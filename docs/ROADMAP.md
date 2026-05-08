@@ -8,6 +8,24 @@ StoryGraph occupies design space that no existing tool fills: typed directed edg
 
 ---
 
+## Human Experience Principles
+
+These are declared counter-decisions to the failure modes of heavy AI-augmented process. They are as closed as the Foundational Decisions below. StoryGraph is optimised for the human experience of working with AI, not for the completeness of the process artefact set.
+
+### 1. The spec is the test. There is no second document.
+The scene is the fixture. Expected outcomes are the assertions. Adversarial cases are the edge-case suite. No separate Gherkin file, no separate test plan, no separate acceptance criteria document. Any process that requires a human to generate a second document from the first has already failed — it means the first document was not the real spec.
+
+### 2. Human gates exist only for genuine design decisions.
+A gate that can be resolved by reading the artefacts is not a human gate — it is a validation pass. Human review is reserved for `contradicts` connections (unresolved design decisions) and explicit PM overrides of INVEST/SPIDR hard blocks. Everything else is automated. Gate fatigue is not a scaling problem; it is a design failure that emerges when validation is outsourced to humans.
+
+### 3. The file is the context. There is no handoff document.
+A decision that must be communicated in a separate handoff doc was not captured in the spec. StoryGraph solves this upstream: the `decision_log` field on story nodes captures design reasoning at the moment it is made, in the file where it belongs. Downstream tools read the file. Context is never reconstructed from memory or from a separate document.
+
+### 4. The primary risk is building the wrong thing faster.
+AI does not change what rigorous design requires. It changes how fast poor design reaches production. StoryGraph's validation pipeline — precondition satisfiability, contradiction detection, coverage gaps, INVEST/SPIDR gates — exists to ensure that what AI accelerates is the right work, not just any work.
+
+---
+
 ## Foundational Decisions
 
 These decisions are made and closed. They are not revisited without a documented reason.
@@ -43,13 +61,13 @@ Pass 4 — LLM reasoning    Free-prose consistency, character coherence,
 
 Passes 1–3 are deterministic and fast. Pass 4 is the only LLM call. It runs with injected structured context — resolved variable values, character attributes, world rules in effect — so the reasoning task is constrained rather than open-ended.
 
-### 5. Distribution strategy: Obsidian plugin → standalone → Jira connector.
+### 5. Distribution strategy: Obsidian plugin + Claude plugin → standalone → execution connectors.
 
-**Obsidian plugin first.** The SDD file format is natively readable in Obsidian. The plugin adds SDD-specific node templates, variable rendering, validation pipeline results, and LLM authoring assistance. Obsidian's user base already thinks in linked documents and graphs. Fast path to first users and feedback.
+**Obsidian plugin and Claude plugin first — in parallel.** The SDD file format is natively readable in Obsidian. The Obsidian plugin adds node templates, variable rendering, validation results, and graph view enhancements. The Claude plugin surfaces the authoring assistant and Pass 4 reasoning conversationally, directly in Claude.ai — no file system required. Both target the same Phase 4 milestone. They reach different users: Obsidian reaches document-native teams; Claude reaches anyone already working with AI.
 
-**Standalone web application second.** Adds real-time team collaboration, role-based access, comment threads, review workflows, and the full authoring experience. Obsidian users migrate here for team use.
+**Standalone web application second.** Adds real-time team collaboration, role-based access, comment threads, review workflows, and the full authoring experience. Obsidian and Claude plugin users migrate here for team use.
 
-**Jira connector third.** SDD-validated stories sync downstream into Jira as well-formed tickets. The connector is an adapter, not the product.
+**Execution connectors third.** SDD-validated stories sync downstream into execution tooling (Jira, Gherkin export, delivery pipeline integration). These are adapters, not the product. The connector is always the last mile.
 
 ---
 
@@ -64,6 +82,66 @@ StoryGraph is domain-agnostic. Validating this claim requires constellations in 
 **Medium-term POCs:**
 - `curse-of-strahd` — D&D campaign. Validates: large-scale constellation, antagonist characters, branching arc structure, secrets/scoped content overlay (players vs. DM view).
 - `enterprise-content-model` — Enterprise product modelling. Validates: team-scale collaboration, stakeholder-specific views, Jira connector requirements.
+
+---
+
+## What Else Could the Micro-PRD Graph Model?
+
+The SDD node structure — actors in contexts, interacting with capabilities, under rules, producing world changes — is not a software concept. It is a universal modeling primitive. Any system that can be described as *who does what, where, under what constraints, with what consequences* is a candidate for a micro-PRD graph.
+
+The question is not whether the schema fits. The question is whether making the graph explicit and validated produces value that the current way of working does not. In every domain below, the answer appears to be yes: ambiguity is expensive, contradictions are costly, and the existing artefacts (contracts, codes, zoning maps, design documents) are not connected to each other in a way that makes gaps visible.
+
+### Product Design
+
+Characters: designer, user researcher, engineering lead, design system owner.
+Locations: design phases — discovery, concept, prototype, validation, handoff.
+Objects: components, design tokens, interaction patterns, accessibility standards.
+Scenes: design critique, usability test session, handoff review, design system contribution.
+Rules: brand guidelines, WCAG compliance thresholds, platform constraints.
+
+The graph surfaces what traditional design documentation hides: which components are shared across which user journeys, which accessibility rules are exercised by which interaction patterns, and where a design decision in one scene contradicts an assumption in another.
+
+### Legal Contracts
+
+Characters: parties to the contract, counsel, regulator, arbitrator.
+Locations: contract states — negotiation, executed, in-performance, disputed, terminated.
+Objects: clauses, obligations, rights, representations, deliverables, remedies.
+Scenes: contract execution, obligation trigger, breach event, cure period, dispute resolution.
+Rules: governing law, jurisdiction, statute of limitations, force majeure conditions.
+
+A contract as a graph makes obligations traceable: which clause creates which obligation, which breach of which obligation triggers which remedy, which rule governs which dispute. The `contradicts` connection becomes a legal risk detector — clauses that cannot both be true are spec conflicts, not just ambiguities.
+
+### Corporate Compliance Audits
+
+Characters: auditor, compliance officer, control owner, regulator, executive sponsor.
+Locations: audit phases — scoping, fieldwork, finding review, remediation, sign-off.
+Objects: controls, policies, evidence packages, findings, remediation plans.
+Scenes: control test execution, finding documentation, management response, remediation verification.
+Rules: regulatory requirements (SOX, GDPR, ISO 27001), internal policy thresholds.
+
+The graph makes compliance coverage deterministic: which controls map to which regulatory requirements, which findings have no remediation scene authored yet, which rules are referenced by no control (orphaned requirements). The integrity checker runs compliance gap analysis without a consultant.
+
+### City Planning and Zoning
+
+Characters: developer, resident, city planner, council member, environmental reviewer, neighbour.
+Locations: planning stages — pre-application, public notice, hearing, decision, appeal.
+Objects: permits, zoning variances, development proposals, environmental assessments.
+Scenes: permit application, public hearing, council vote, variance approval, appeal filing.
+Rules: building codes, setback requirements, height limits, land-use restrictions, heritage overlays.
+
+Zoning law is already a graph — every parcel is subject to a set of rules that interact. The micro-PRD graph makes that interaction explicit and queryable: which rules apply to this parcel, which scenes (approval processes) are required before which world changes (development rights) are unlocked, and which proposed development contradicts an existing zoning rule.
+
+---
+
+## Deterministic Visualized Graphs
+
+A deterministic graph layout is one where the same structure always produces the same visual output. This is not a cosmetic preference — it is a communication guarantee.
+
+In all four domains above (and in software product design), the visualized graph is itself a deliverable. A legal team reviewing a contract constellation, a city council reviewing a development proposal, a compliance officer reviewing control coverage — all of them need a graph they can read consistently across sessions, share with colleagues, and annotate without the layout shifting under them.
+
+The design principle: **the graph renders from the structure, not from force-directed physics.** Causal chains (`follows_from`) flow left to right. Parallel paths (`runs_parallel_to`) are vertically aligned. Contradictions (`contradicts`) are rendered in a distinct visual register. Node prominence weights visual size. The same constellation viewed on two different machines produces the same layout.
+
+This is a Phase 4 / Phase 5 design constraint, not an implementation detail. It must be treated as a first-class requirement of the graph visualisation layer.
 
 ---
 
@@ -167,6 +245,22 @@ When architecture document is absent: degrade gracefully to two-signal mode (acc
 
 Hard Block output: split candidates generated in structured format with scene boundaries and handoff conditions, ready for PM to paste directly into the feature pipeline tracker.
 
+**`story.decision_log` (schema v1.2 addition):**
+
+An optional array on story nodes capturing design decisions made during authoring that are not expressible in the formal artefact structure. Each entry names the decision, the alternative that was rejected, and the reason.
+
+```json
+"decision_log": [
+  {
+    "decision": "scope excludes returning users with prior match history",
+    "rejected_alternative": "single story covering both first-time and return states",
+    "reason": "precondition chains would be unsatisfiable — world_change from first-match scene closes the first-time-user state"
+  }
+]
+```
+
+This is the upstream answer to the PM handoff problem: decisions are captured in the spec file at the moment they are made, not reconstructed from conversation after the fact. The Pass 3 validator surfaces stories with an empty `decision_log` as informational — not a block, but a prompt to authors who have made scope choices without recording them.
+
 **Phase complete when:** INVEST and SPIDR checks are specified as Pass 3 extensions in `process/meta.sdd-schema.yaml` and demonstrated against both the Career Compass and Three Little Pigs constellations.
 
 **Success criteria specification (schema v1.2 additions):**
@@ -263,6 +357,17 @@ Pass 2 reference resolution should support a `--depth` flag (1–3) controlling 
 - [ ] Contradiction resolution assistant: explain the design decision required to resolve a `contradicts` connection
 - [ ] Register all LLM calls in `process/meta.reasoning-modules.yaml`
 
+**Reasoning module patterns for the authoring layer:**
+Four interaction patterns, proven in analogous authoring workflows, should be registered as modules rather than designed from scratch:
+
+- **Capability-to-node** — given a natural language description of what a system does, produce a draft `object.` node with `## What This Does`, `## What It Does Not Do`, and a proposed `connections` block. The author edits; the module drafts.
+- **Node review** — given a completed node, assess narrative coherence, character consistency across its scenes, and whether the prose contradicts any referenced node's header fields. This is the Pass 4 reasoning task made interactive.
+- **Failure classification** — when an `eval_result` records a fail, take the failing expected outcomes and produce a structured root-cause classification: which scene section is the source of the gap (setup underspecified, interaction ambiguous, outcome unmeasurable), and what the author should revise.
+- **Authoring plan** — before a single node is written, take a user goal and propose the scene sequence, character set, and precondition chain. The plan is the input to authoring; the graph is the output of authoring. Planning before writing prevents orphaned scenes and unsatisfiable preconditions.
+
+**Claude plugin:**
+A Claude plugin is a natural distribution surface for the authoring layer — all four reasoning module patterns above are conversational by nature. The plugin surfaces the authoring assistant, Pass 4 review, and failure classification directly in Claude.ai without requiring a standalone application. This is a parallel distribution path to the Obsidian plugin, not a replacement for it. Target: Phase 4 alongside Obsidian.
+
 **World Anvil insight — scoped content overlay:**
 Pass 4 should support a `--perspective` flag that suppresses content tagged for other audiences. Example: running Pass 4 from the `player` perspective on a Curse of Strahd constellation suppresses all nodes tagged `dm-only`. This is the secrets/stakeholder-view pattern — structurally, it is a tag filter on the injected context.
 
@@ -311,9 +416,10 @@ At scale (Curse of Strahd, enterprise), some stories contain sub-stories. Rather
 
 ---
 
-### Phase 6 — Jira Connector
-*Execution layer integration. SDD-validated stories flow downstream.*
+### Phase 6 — Execution Connectors
+*SDD-validated stories flow downstream into execution tooling.*
 
+**Jira:**
 - [ ] Story → Epic mapping
 - [ ] Scene → Story mapping
 - [ ] Expected outcomes → Acceptance criteria
@@ -321,6 +427,13 @@ At scale (Curse of Strahd, enterprise), some stories contain sub-stories. Rather
 - [ ] World rules → Non-functional requirements on tickets
 - [ ] Sync on validation pass (only INVEST-passing, SPIDR-clean stories flow to Jira)
 - [ ] Bidirectional status (Jira completion reflected back on story node as `eval_result`)
+
+**Gherkin export:**
+- [ ] Scene preconditions → Given clauses
+- [ ] Scene interaction → When clause
+- [ ] Scene expected outcomes → Then clauses
+- [ ] Export is optional and connector-driven — not a mandatory authoring step
+- [ ] Adversarial cases in `## When It Goes Wrong` exported as separate Scenario Outline variants
 
 ---
 
