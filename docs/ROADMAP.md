@@ -61,7 +61,7 @@ Passes 1–3 are deterministic and fast. Pass 4 is the only LLM call. It runs wi
 - [x] Example constellation: character, location, object, 2 scenes, story, rule
 - [x] Folder structure as ontology (`app/{characters,locations,objects,scenes,stories,rules}`)
 - [x] CLAUDE.md with SDD-native session tasks
-- [x] Legacy SpecGraph nodes preserved in `app/legacy/` and `process/legacy/`
+- [x] Legacy StoryGraph nodes preserved in `app/legacy/` and `process/legacy/`
 
 **Open before Phase 1:**
 - Finalise JSON front matter format (replace current YAML front matter in example files)

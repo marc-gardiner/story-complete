@@ -1,25 +1,34 @@
----
-id: character.returning-student
-version: "1.0"
-status: active
-owned_by: product-team
+```json
+{
+  "id": "character.returning-student",
+  "type": "character",
+  "version": "1.0",
+  "status": "active",
+  "owned_by": "product-team",
+  "name": "Maria",
+  "context": {
+    "work_experience": "twelve years",
+    "prior_field": "dental hygiene",
+    "education_status": "recently completed a data analytics certificate",
+    "job_search_urgency": "moderate to high",
+    "technical_comfort": "moderate",
+    "data_sparsity_risk": "profile may be sparse on recent experience relevant to target field"
+  },
+  "connections": {
+    "appears_in": ["story.job-search-journey", "story.sparse-profile-journey"]
+  }
+}
+```
 
-connections:
-  appears_in:
-    - story.job-search-journey
-    - story.sparse-profile-journey
-  shares_scenes_with: []
----
-
-# Character: The Returning Student
+# Character: {{self.name}}
 
 ## Who They Are
 
-Maria is 41. She spent twelve years as a dental hygienist, put her career on pause for caregiving responsibilities, and spent the last two years completing a data analytics certificate through an online program. She came to analytics not as a passion but as a calculated bet: her attention to detail, her experience with systematic clinical workflows, and her comfort working with patient records would translate. She researched the field carefully before committing to it.
+{{self.name}} is 41. She spent {{self.context.work_experience}} as a {{self.context.prior_field}}, put her career on pause for caregiving responsibilities, and spent the last two years completing a data analytics certificate through an online program. She came to analytics not as a passion but as a calculated bet: her attention to detail, her experience with systematic clinical workflows, and her comfort working with patient records would translate. She researched the field carefully before committing to it.
 
 She is not starting over. She knows she is not starting over. But everything in the hiring market treats her like she is — the job descriptions assume continuous progression, the salary bands reflect years of role-specific experience she doesn't have, and the application tracking systems she's encountered have filtered her out before a human ever read her resume.
 
-She has a certificate, a portfolio of coursework projects, and twelve years of applied analytical thinking that nobody has given her language to describe in the new context. Career Compass exists, for her, to provide that language and that signal.
+She has a certificate, a portfolio of coursework projects, and {{self.context.work_experience}} of applied analytical thinking that nobody has given her language to describe in the new context. StoryGraph exists, for her, to provide that language and that signal.
 
 ## What She Wants
 
@@ -39,7 +48,7 @@ The biggest frustration is ambiguity about whether she's in the right territory 
 
 ## How She Thinks
 
-She approaches Career Compass the way she approached patient cases: systematically. She will fill out her profile carefully and completely. She will read results thoroughly before acting on them. She is not a power user — she will not explore settings tabs or advanced filters — but she is a careful one who reads what the system shows her.
+She approaches Career Compass the way she approached patient cases: systematically. She will fill out her profile carefully and completely. She will read results thoroughly before acting on them. Her technical comfort is {{self.context.technical_comfort}} — she will not explore settings tabs or advanced filters — but she is a careful user who reads what the system shows her.
 
 She interprets relevance scores relative to each other, not in isolation. She does not know what 72% means in absolute terms. She knows that 72% versus 41% tells her something, and she will use that comparison to decide where to spend her attention. If the signal is presented without comparison — if every result shows "Good match" — she cannot use it.
 
@@ -55,17 +64,8 @@ She fears that "data analytics" is too broad and that the system will return res
 
 ## The Anti-Character
 
-Maria is not a recent graduate. A recent graduate has limited experience and needs broad exploration — they are genuinely exploring what careers exist. Maria has significant experience in a specific domain and needs targeted translation. Features designed for Maria must not assume sparse work history. They assume rich, mismatched history: deep experience in one field, targeted intent in another, and a system that can bridge the two.
+{{self.name}} is not a recent graduate. A recent graduate has limited experience and needs broad exploration — they are genuinely exploring what careers exist. {{self.name}} has significant experience in a specific domain and needs targeted translation. Features designed for {{self.name}} must not assume sparse work history. They assume rich, mismatched history: deep experience in one field, targeted intent in another, and a system that can bridge the two.
 
-Maria is also not a career-changer who is walking away from something she outgrew or disliked. She has pride in her work as a dental hygienist. A system that implicitly treats her prior career as something to move past — rather than something to build from — will lose her.
+{{self.name}} is also not a career-changer who is walking away from something she outgrew or disliked. She has pride in her work as a {{self.context.prior_field}}. A system that implicitly treats her prior career as something to move past — rather than something to build from — will lose her.
 
 The node `character.recent-graduate` covers the sparse-experience case. That character needs different features, different tone, and different signals. Conflating the two is a product failure.
-
-## Connections
-
-```yaml
-appears_in:
-  - story.job-search-journey
-  - story.sparse-profile-journey
-shares_scenes_with: []
-```
