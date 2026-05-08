@@ -117,7 +117,7 @@ Report failures with the node ID and the broken reference.
 
 ```
 Using meta.graph-schema.yaml and meta.solid-rubric.yaml as constraints,
-help me draft a new micro-PRD for [capability]. Ask me clarifying
+help me draft a new story for [capability]. Ask me clarifying
 questions to ensure Single Responsibility before writing the file.
 ```
 
