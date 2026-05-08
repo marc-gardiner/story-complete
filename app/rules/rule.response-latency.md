@@ -7,7 +7,7 @@
   "owned_by": "platform-team",
   "category": "performance",
   "assertion": "p95 response time for object.job-matching < 2000ms under 100 concurrent users. p99 < 5000ms.",
-  "applies_to": ["object.job-matching", "object.skills-gap-analysis"],
+  "applies_to": ["object.job-matching"],
   "review_frequency": "every-release",
   "thresholds": {
     "p95_target_ms": 2000,
@@ -51,9 +51,7 @@ The cached experience is honest: the character sees results and knows they may n
 
 ## Applies To
 
-This rule governs:
-- `{{self.applies_to.0}}`
-- `{{self.applies_to.1}}`
+This rule currently governs `{{self.applies_to.0}}`. When `object.skills-gap-analysis` and other latency-sensitive objects are authored, they should be added to the `applies_to` array and this rule re-evaluated for each.
 
 ## Measurement
 

@@ -8,27 +8,26 @@
   "primary_character": "character.returning-student",
   "location": "location.job-results-page",
   "object": "object.job-matching",
-  "threshold": 0.70,
+  "pass_threshold": 0.70,
   "character_gate": "character.profile_completeness < 0.5",
   "preconditions": [
-    { "source": "object.onboarding", "outcome": "profile-saved" },
+    { "source": "object.onboarding", "outcome": "profile-incomplete" },
     { "condition": "character.profile_entries < 3" },
     { "condition": "character.search_count == 0" }
   ],
   "connections": {
-    "follows_from": ["scene.minimal-profile-submission"],
-    "leads_to": ["scene.profile-improvement-prompt"],
     "contrasts_with": ["scene.first-match-encounter"],
-    "rules_in_effect": ["rule.response-latency", "rule.data-privacy"]
+    "rules_in_effect": ["rule.response-latency", "rule.data-privacy"],
+    "foreshadows": ["scene.minimal-profile-submission", "scene.profile-improvement-prompt"]
   }
 }
 ```
 
 # Scene: Sparse Profile — First Match
 
-This is the adversarial counterpart to `{{connections.contrasts_with.0}}`. The character is the same. The location is the same. The object is the same. The data available to the system is not.
+This is the sparse-profile variant of `{{connections.contrasts_with.0}}`. The character is the same. The location is the same. The object is the same. The data available to the system is not.
 
-The pass threshold for this scene is `{{self.threshold}}`, lower than the `0.85` threshold for the full-profile scene. This is not a concession — it is honesty. A sparse profile produces less confident matches. A system that claims full-profile confidence on sparse input is misrepresenting its certainty.
+The pass threshold for this scene is `{{self.pass_threshold}}`, lower than the `0.85` threshold for the full-profile scene. This is not a concession — it is honesty. A sparse profile produces less confident matches. A system that claims full-profile confidence on sparse input is misrepresenting its certainty.
 
 This scene is only reachable when `{{self.character_gate}}`.
 
@@ -79,5 +78,5 @@ After this scene:
 
 - {{character.name}} has seen the sparse-profile results state and has a reference point for what limited-data results look like
 - {{character.name}} knows (if the improvement prompt fired correctly) that more profile data would produce better results
-- {{character.name}} may proceed to `{{connections.leads_to.0}}` or exit the session
+- {{character.name}} may proceed to `scene.profile-improvement-prompt` (foreshadowed) or exit the session
 - {{character.name}}'s trust is conditional: she trusts that the system was honest about its uncertainty, but she has not yet seen what it can do with full data

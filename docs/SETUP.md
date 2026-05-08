@@ -1,219 +1,198 @@
-# Setup Instructions — Career Compass Governance System
+# Setup Instructions — StoryGraph
 
 ## Overview
 
-This document covers how to initialize, validate, and maintain the
-specification constellation using Claude Code on your local machine.
+This document covers how to initialise, validate, and maintain a StoryGraph constellation using Claude Code. A constellation is a set of narrative node files — characters, locations, objects, scenes, stories, rules — whose relationships form a validated story graph.
 
 ---
 
 ## Prerequisites
 
 - Claude Code installed and authenticated
-- Node.js 20+ (for the graph validator CLI, when built)
-- A Git repository for version control of YAML source files
-- A text editor with YAML syntax support (VS Code recommended)
+- Git for version control
+- A text editor with markdown support (VS Code recommended)
+- Node.js 20+ (for the graph validator CLI, when built in Phase 2)
 
 ---
 
-## Step 1 — Repository Initialization
+## Step 1 — Repository Initialisation
 
-Create the following directory structure at the root of your project:
+Create the directory structure:
 
 ```bash
-mkdir -p governance/meta
-mkdir -p governance/personas
-mkdir -p governance/prds
-mkdir -p governance/nfrs
-mkdir -p governance/evals/behavioral
-mkdir -p governance/evals/functional
-mkdir -p governance/evals/integration
-mkdir -p governance/evals/adversarial
-mkdir -p governance/evals/nfr
-mkdir -p governance/modules
-mkdir -p governance/fixtures
+mkdir -p app/characters
+mkdir -p app/locations
+mkdir -p app/objects
+mkdir -p app/scenes
+mkdir -p app/stories
+mkdir -p app/rules
+mkdir -p app/conditions
+mkdir -p app/eval_results
+mkdir -p process
+mkdir -p docs
 ```
 
-Copy all files from this skeleton into `governance/` maintaining
-the directory structure.
+Copy the `process/meta.*` schema files into `process/`. These are the governance layer — do not modify them without a PR.
 
 ---
 
-## Step 2 — Claude Code Project Setup
+## Step 2 — Node File Format
 
-Create a `CLAUDE.md` file at the root of your repository. This is
-Claude Code's project memory — it persists context across sessions.
+Every node is a markdown file with a JSON front-matter block followed by free-form prose:
 
-```markdown
-# Career Compass — Claude Code Project Context
-
-## Governance System
-All specification files live in /governance.
-Node taxonomy and schemas are defined in /governance/meta.
-Never modify meta schemas without updating meta.scalability-constraints.yaml.
-
-## SOLID Rubric
-Every PRD must pass the five-check rubric in meta.solid-rubric.yaml
-before being considered review-ready.
-
-## Determinism Boundary
-Do not add Claude API calls to the graph parser or schema validator.
-Reasoning modules are registered in meta.reasoning-modules.yaml.
-New reasoning modules require a PR with a named eval covering their output.
-
-## Eval Nodes
-Evals are linked nodes. Never embed acceptance criteria as prose inside
-a PRD. If an assertion exists, it belongs in an eval node with an ID.
-
-## File Naming
-All files follow the pattern: {prefix}.{kebab-case-name}.yaml
-Example: prd.job-matching.yaml, eval.career-clarity.yaml
-
-## Graph Integrity
-Run graph validation before any review session.
-All linked_prds, eval_ref, and applies_to fields must resolve.
-Circular dependencies are a blocking error.
+````
+```json
+{
+  "id": "scene.first-match-encounter",
+  "type": "scene",
+  "version": "1.0",
+  "status": "draft",
+  "owned_by": "product-team",
+  "primary_character": "character.returning-student",
+  "location": "location.job-results-page",
+  "object": "object.job-matching",
+  "connections": {
+    "follows_from": ["scene.profile-completion"],
+    "rules_in_effect": ["rule.response-latency"]
+  }
+}
 ```
+
+# Scene: The First Match Encounter
+
+[Narrative prose begins here...]
+````
+
+Always read `process/meta.sdd-schema.yaml` before authoring a new node type. Never infer the schema from an example file.
 
 ---
 
 ## Step 3 — Claude Code Session Workflow
 
-### Starting a spec authoring session
-
-Open Claude Code in your governance directory and use prompts like:
+### Authoring a new character
 
 ```
-Read the meta schemas in /governance/meta and help me author a new
-PRD for [capability]. Validate it against the SOLID rubric before
-presenting it.
+Read process/meta.sdd-schema.yaml (character section).
+Help me write a character file for [user type].
+Ask about: prior experience, current frustration, specific fear, the moment
+they'd abandon this product, and who they are NOT (the anti-character).
 ```
 
-```
-Check all eval_ref fields in /governance/prds and identify any PRDs
-with missing or unresolved eval coverage.
-```
+### Authoring a new scene
 
 ```
-Review prd.job-matching.yaml against meta.solid-rubric.yaml and
-report which principles pass and which need remediation.
+Read process/meta.sdd-schema.yaml (scene section).
+Read app/characters/character.[name].md.
+Read app/locations/location.[name].md.
+Read app/objects/object.[name].md.
+Help me write the scene where [character] [does something] at [location].
+Ask: what is the character's state entering this scene?
+     what does success look like (expected outcomes)?
+     what is the worst realistic failure mode (when it goes wrong)?
+     what changes in the world after this scene (world change)?
+     what must be true before this scene can occur (preconditions)?
 ```
 
-### Running graph integrity checks
-
-Until the CLI validator is built, use Claude Code directly:
+### Authoring a new story
 
 ```
-Read all YAML files in /governance and verify:
-1. All linked_prds references resolve to existing prd. files
-2. All eval_ref references resolve to existing eval. files
-3. All applies_to references in nfr files resolve
-4. No node has a circular dependency chain
-5. Every prd. file has at least one eval_ref
-Report failures with the node ID and the broken reference.
-```
-
-### Authoring a new PRD
-
-```
-Using meta.graph-schema.yaml and meta.solid-rubric.yaml as constraints,
-help me draft a new story for [capability]. Ask me clarifying
-questions to ensure Single Responsibility before writing the file.
+Read process/meta.sdd-schema.yaml (story section).
+Read app/characters/character.[name].md.
+Read all scene files this story will reference.
+Help me write the story where [character] accomplishes [goal].
+Ask: what is the entry condition for this story?
+     what scenes form the journey in order?
+     what is the cumulative world effect on completion?
+     what stories does this foreshadow?
 ```
 
 ---
 
-## Step 4 — Review Session Workflow
+## Step 4 — Graph Integrity Check
 
-### Pre-review checklist (run before every review meeting)
-
-Ask Claude Code:
+Until the CLI validator is built (Phase 2), run integrity checks via Claude Code:
 
 ```
-Run a full graph integrity check on /governance.
-Then for each prd. file, assess SOLID compliance using
-meta.solid-rubric.yaml and flag any principle with status: fail.
-Produce a review-ready summary grouped by: blocking issues,
-warnings, and clean nodes.
+Read all files in app/ and verify:
+1. All connection references resolve to existing node files
+2. Every scene precondition is satisfiable by a prior scene's world_change
+3. Every object has at least one scene
+4. Every character appears in at least one story
+5. Every rule is referenced by at least one scene
+6. No circular follows_from chains exist
+7. No unresolved contradicts connections exist
+Report failures with node ID, connection field, and broken reference.
 ```
 
-### Reviewing a specific PRD
+### Check scene coverage for an object
 
 ```
-I need to review prd.skills-gap-analysis.yaml. Show me:
-1. Its SOLID assessment
-2. All eval nodes that cover it
-3. All NFRs that apply to it
-4. Any linked PRDs that depend on it
-5. What breaks if this PRD changes
+Read app/objects/object.[name].md and all scenes in app/scenes/.
+For the object, list:
+- Scenes that exercise it
+- Scene types covered (full-profile, sparse-profile, adversarial, edge-case)
+- Missing adversarial coverage
+- Whether precondition chains are complete
+```
+
+### Review a story for a stakeholder
+
+```
+Read app/stories/story.[name].md and all scenes it references.
+Produce a stakeholder summary (no JSON syntax, no markdown headers):
+1. Who this story is about and what they are trying to accomplish
+2. What a successful outcome looks like in plain language
+3. Where this story can go wrong
+4. Review status with one-sentence reason
 ```
 
 ---
 
-## Step 5 — Versioning and Change Control
+## Step 5 — Git Conventions
 
-### Git conventions
+Branch and PR for every change. Never push directly to main.
 
 ```
-feat(prd): add prd.career-path-exploration.yaml
-fix(eval): update eval.career-clarity threshold to 0.80
-refactor(meta): extract base behavioral eval schema
-risk(meta): log graph-link-resolution O(n²) threshold concern
+feat(character): add character.career-changer
+feat(scene): add scene.match-explanation-review
+feat(story): add story.sparse-profile-journey
+feat(rule): add rule.data-privacy
+fix(scene): correct sparse-profile threshold rationale
+refactor(meta): clarify world-change integrity rule
+risk(meta): log contradiction-resolution latency concern
 ```
 
-### When to update meta.scalability-constraints.yaml
+---
 
-Update this file whenever:
+## Step 6 — Maintenance Triggers
+
+Update `process/meta.scalability-constraints.yaml` whenever:
 - A new experimental pattern is introduced
 - A known risk threshold is reached or validated
 - A mitigation is proven or disproven
 - The constellation exceeds 20 nodes (triggers scheduled review)
 
----
-
-## Step 6 — Visualizer Setup (future state)
-
-The visualizer is planned as a Claude-powered artifact. When available:
-
-1. Open the visualizer artifact in Claude.ai or embed it locally
-2. Point it at your `/governance` directory export (JSON graph)
-3. Use Claude Code to generate the JSON graph:
-
-```
-Read all YAML files in /governance and produce a single
-graph.json file with nodes and edges suitable for D3 visualization.
-Include SOLID status, eval coverage count, and NFR applicability
-for each node.
-```
+Run a full graph integrity check after:
+- Any new scene, story, or object is merged
+- Any meta schema changes
+- Any reasoning module prompt is updated (also increment `prompt_version`)
+- Any rule assertion threshold changes
 
 ---
 
 ## Troubleshooting
 
-### "linked_prds reference does not resolve"
-The target PRD file does not exist yet. Either create it or remove
-the reference. Dangling references are a blocking graph error.
+### "Connection reference does not resolve"
+The target node file does not exist yet. If the node is planned but not yet authored, use a `foreshadows` connection instead of `follows_from` or `leads_to`. Dangling hard references are a blocking integrity error.
 
-### "PRD fails Single Responsibility"
-The PRD likely covers more than one capability. Split it. Use the
-`depends_on` field to link the resulting sibling PRDs.
+### "Scene precondition is unsatisfiable"
+No earlier scene in any story containing this scene produces the required world_change. Either author the missing preceding scene, or adjust the precondition to match what actually exists in the graph.
 
-### "No eval coverage for this PRD"
-Add an `eval_ref` pointing to an existing eval node, or author a
-new eval node first, then reference it.
+### "Object has no scene"
+Every object must be exercised by at least one scene. Author the scene before merging the object node.
 
-### "Circular dependency detected"
-A → B → A chains are not permitted. Introduce an abstraction node
-that both depend on, or invert one of the dependencies.
+### "Contradicts connection is unresolved"
+Two scenes make incompatible assumptions. Read both scenes, identify the design decision that must be made, document it in the resolution_note, update both scenes, and replace the `contradicts` connection with `contrasts_with` if the scenes are now intentional variants.
 
----
-
-## Maintenance Schedule
-
-| Trigger | Action |
-|---|---|
-| Any new PRD merged | Run SOLID check, verify eval coverage |
-| Constellation exceeds 20 nodes | Review meta.scalability-constraints.yaml |
-| Sprint boundary | NFR eval re-validation |
-| Any meta schema change | Full graph integrity re-check |
-| Reasoning module prompt updated | Increment module version, log in meta.reasoning-modules.yaml |
+### "Circular follows_from chain"
+Scene A follows from Scene B which follows from Scene A. Introduce a shared precondition node, or invert one of the connections.
