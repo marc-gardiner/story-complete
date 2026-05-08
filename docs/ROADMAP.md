@@ -603,6 +603,110 @@ For `continuous` constellations only. Declares that the entry conditions of a do
 
 The checker verifies that at least one world_change outcome in the upstream story satisfies at least one entry condition of the downstream story for the shared character. If no compatible path exists, the downstream story is unreachable from the upstream story — a story ordering error, not a reference error.
 
+**`constellation.genre` and `process/meta.genre-profiles.yaml` (schema v1.2 addition):**
+
+The coherence model is one axis of validation behaviour. Genre is the full set. Different domains require different rule sets across every pass — not just whether world state propagates, but whether adversarial coverage is required, how contradictions are treated, how strict precondition satisfiability must be, and which scene types count as mandatory coverage.
+
+A product specification and a clinical care pathway both use continuous coherence. They need completely different validation rules. A product spec treats a `contradicts` connection as a blocking merge error. A legal contract surfaces it as a legal risk indicator — the contradiction may be intentional ambiguity that counsel needs to resolve, but it does not block. An episodic comedy suppresses adversarial scene requirements entirely — failure is the premise of the comedy, not a coverage gap.
+
+`constellation.genre` — a required string on every constellation node referencing a named profile in `process/meta.genre-profiles.yaml`.
+
+`process/meta.genre-profiles.yaml` — a registry of named genre profiles. Each profile declares override rules for each validation pass: which checks are `blocking`, `warning`, or `suppressed`. Checks not overridden inherit the default (`product-spec`) behaviour.
+
+Initial genre profiles:
+
+```yaml
+genre_profiles:
+
+  product-spec:
+    description: Software product specification. Strict continuous coherence.
+    coherence_model: continuous
+    checks:
+      cross_story_coherence: blocking
+      character_consistency_cross_story: blocking
+      adversarial_scene_required: warning
+      contradicts_unresolved: blocking
+      precondition_satisfiability: blocking
+      branching_outcomes_required: false
+
+  episodic-comedy:
+    description: >
+      Comedic works where world state resets between stories. Character
+      inconsistency across stories is a feature, not a defect. Failure
+      is the premise; adversarial coverage is not meaningful.
+    coherence_model: episodic
+    checks:
+      cross_story_coherence: suppressed
+      character_consistency_cross_story: suppressed
+      adversarial_scene_required: suppressed
+      contradicts_unresolved: warning
+      precondition_satisfiability: warning
+      branching_outcomes_required: false
+
+  serialized-drama:
+    description: >
+      Continuous narrative where character decisions have lasting
+      consequences. Stricter than product-spec on character consistency.
+    coherence_model: continuous
+    checks:
+      cross_story_coherence: blocking
+      character_consistency_cross_story: blocking
+      adversarial_scene_required: blocking
+      contradicts_unresolved: blocking
+      precondition_satisfiability: blocking
+      branching_outcomes_required: false
+
+  clinical-pathway:
+    description: >
+      Healthcare protocol. Every branch point requires explicit failure
+      handling. Contraindications are contradicts edges. No episodic
+      reset ever — patient history always accumulates.
+    coherence_model: continuous
+    checks:
+      cross_story_coherence: blocking
+      character_consistency_cross_story: blocking
+      adversarial_scene_required: blocking
+      contradicts_unresolved: blocking
+      precondition_satisfiability: blocking
+      branching_outcomes_required: true
+      branching_outcomes_note: >
+        Every scene with a rule threshold must declare an explicit
+        outcome for when the threshold is not met.
+
+  legal-contract:
+    description: >
+      Contract or compliance document. Contradictions are legal risk
+      signals, not hard blockers — they may be intentional ambiguity
+      requiring counsel review. Every obligation requires a breach scene.
+    coherence_model: continuous
+    checks:
+      cross_story_coherence: blocking
+      character_consistency_cross_story: blocking
+      adversarial_scene_required: blocking
+      contradicts_unresolved: warning
+      precondition_satisfiability: blocking
+      branching_outcomes_required: true
+
+  game-campaign:
+    description: >
+      Tabletop or video game campaign. Continuous coherence within arcs;
+      branching outcomes replace adversarial scenes; scoped content overlay
+      (player vs DM/GM) is a first-class concept.
+    coherence_model: continuous
+    checks:
+      cross_story_coherence: blocking
+      character_consistency_cross_story: blocking
+      adversarial_scene_required: suppressed
+      contradicts_unresolved: blocking
+      precondition_satisfiability: blocking
+      branching_outcomes_required: true
+      scoped_overlay: true
+```
+
+The genre profile is the single source of truth for what validation means in a given domain. When the validator loads a constellation, it reads `constellation.genre`, loads the corresponding profile, and applies its check overrides before running any pass. A new domain that doesn't fit an existing profile authors a new entry in `meta.genre-profiles.yaml` — the validator requires no code change.
+
+The `coherence_model` field on the constellation node is superseded by the genre profile's `coherence_model` declaration. If both are present and conflict, the genre profile wins and the validator emits a warning. In v1.3, `coherence_model` on the constellation node will be deprecated in favour of genre profile inheritance.
+
 **`story.decision_log` (schema v1.2 addition):**
 
 An optional array on story nodes capturing design decisions made during authoring that are not expressible in the formal artefact structure. Each entry names the decision, the alternative that was rejected, and the reason.
@@ -721,7 +825,15 @@ The goal over time: maximise the surface covered by Layers 1 and 2. Every Layer 
 - [ ] Cross-story coherence (`continuous` constellations only):
   - [ ] For each pair of stories sharing a character or object, verify no story's entry conditions are permanently closed by a prior story's `world_change[].closes`
   - [ ] Flag stories whose entry conditions require world state that no other story in the constellation produces (unreachable story — distinct from orphaned scene)
-  - [ ] Suppress all cross-story checks when `constellation.coherence_model` is `episodic` or `anthology`
+  - [ ] Suppress all cross-story checks when genre profile declares `cross_story_coherence: suppressed`
+
+**Genre-aware pass execution:**
+- [ ] On validation start: load `constellation.genre`, resolve profile from `process/meta.genre-profiles.yaml`
+- [ ] Apply profile check overrides before running any pass — `blocking` / `warning` / `suppressed` per check
+- [ ] `branching_outcomes_required: true` in genre profile activates a Pass 3 check: every scene with a rule threshold or multi-path precondition must declare ≥2 outcomes in `world_change[]` (a pass outcome and a fail/alternate outcome)
+- [ ] `scoped_overlay: true` activates tag-based content filtering per `--perspective` flag (see Phase 3)
+- [ ] Unknown genre profile name is a blocking Pass 1 error — the validator does not fall back silently
+- [ ] `--genre-report` flag: emit a table of which checks are active/suppressed for this constellation's genre before running passes
 
 **Pass 3L2 — Constellation Fixture Assertions (fully deterministic)**
 
@@ -767,7 +879,7 @@ The goal of Pass 3.5 is to make the prose precondition surface visible and bound
 | `object.outcomes` standardised (Phase 1 v1.2) | First-scene preconditions checkable | 1 | Full |
 | `scene.world_change` array added (Phase 1 v1.2) | Mid-journey scene-to-scene chains checkable | 1 | Full |
 | `condition.` nodes for shared states (v1.1, done) | Complex multi-scene state flows checkable | 1 | Full |
-| `constellation.coherence_model` declared | Cross-story checks scoped correctly; episodic suppresses them | 1 | Full |
+| `constellation.genre` declared + genre profile authored | All check severities resolved from profile; no per-check manual overrides | 1 | Full |
 | `constellation.` fixture node authored per constellation | Domain invariants named and executable | 2 | Full |
 | `story_state_compatible` assertions authored | Cross-story entry condition compatibility checkable | 2 | Full |
 | Constrained LLM for prose preconditions (Pass 3.5) | Remaining open-string conditions auditable | 1 | Semi |
