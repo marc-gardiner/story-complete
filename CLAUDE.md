@@ -6,7 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Project Is
 
-A Story-Driven Development (SDD) specification system for Career Compass — an AI-powered career guidance product. Specifications are markdown files organized as narrative nodes: characters, locations, objects, scenes, stories, arcs, and rules. The graph connecting them emerges from narrative relationships declared in each file's `connections` block.
+A Story-Driven Development (SDD) specification system. Specifications are markdown files organized as narrative nodes: characters, locations, objects, scenes, stories, arcs, and rules. The graph connecting them emerges from narrative relationships declared in each file's `connections` block.
+
+Two active constellations live in `app/`:
+- **Career Compass** — an AI-powered career guidance product (primary constellation; tags: `career-compass`)
+- **Three Pigs** — a POC/demo constellation using the Three Little Pigs narrative (tags: `three-little-pigs`)
 
 **Directory layout:**
 - `docs/` — README.md, SETUP.md, ROADMAP.md
@@ -17,9 +21,6 @@ A Story-Driven Development (SDD) specification system for Career Compass — an 
 - `app/scenes/` — scene nodes (atomic interactions — the eval fixtures)
 - `app/stories/` — story nodes (user journeys)
 - `app/rules/` — rule nodes (world rules / NFRs)
-- `app/legacy/` — prior StoryGraph nodes (reference only)
-- `process/legacy/` — prior StoryGraph meta schemas (reference only)
-
 The folder structure is the ontology. Each subfolder corresponds to one node type.
 
 ---
@@ -52,6 +53,49 @@ Every scene `precondition` must be producible by the `world_change` of some earl
 
 ---
 
+## Node File Format
+
+Every node is a markdown file with a JSON front-matter block in a fenced code block, followed by free-form prose:
+
+````
+```json
+{
+  "id": "scene.first-match-encounter",
+  "type": "scene",
+  "version": "1.0",
+  "primary_character": "character.returning-student",
+  "location": "location.job-results-page",
+  "object": "object.job-matching",
+  "connections": {
+    "follows_from": ["scene.profile-completion"],
+    "rules_in_effect": ["rule.response-latency"]
+  }
+}
+```
+
+# Scene: The First Match Encounter
+...prose...
+````
+
+The JSON block is machine-parseable. The prose is human-readable. Never infer a schema from an example — always read `process/meta.sdd-schema.yaml`.
+
+### Variable Injection
+
+Prose sections may reference structured field values from connected nodes using `{{scope.field.path}}` tokens. The resolver reads the referenced node's JSON header at render/validation time.
+
+| Scope | Resolves from |
+|---|---|
+| `{{self.*}}` | Current node's own JSON header |
+| `{{character.*}}` | The character node declared in the header |
+| `{{location.*}}` | The location node declared in the header |
+| `{{object.*}}` | The object node declared in the header |
+| `{{preconditions.N.*}}` | Nth entry in the `preconditions` array |
+| `{{connections.*}}` | The current node's `connections` block |
+
+Additional scopes can be declared via `context_refs` in the header. Unresolved variables block merge. See `process/meta.variable-injection.yaml` for full spec.
+
+---
+
 ## File Naming Convention
 
 ```
@@ -67,6 +111,8 @@ Every scene `precondition` must be producible by the `world_change` of some earl
 | `story.` | `app/stories/` | Story (user journey) |
 | `arc.` | `app/arcs/` | Arc (epic, optional) |
 | `rule.` | `app/rules/` | World rule (NFR) |
+| `condition.` | `app/conditions/` | Named world state (reusable predicate) |
+| `eval_result.` | `app/eval_results/` | Immutable evaluation run record |
 | `module.` | `process/` | Reasoning module |
 | `meta.` | `process/` | Meta / System |
 
@@ -75,8 +121,8 @@ Every scene `precondition` must be producible by the `world_change` of some earl
 ## Current Constellation Status
 
 **Phase:** 0 — Foundation (SDD migration)
-**Nodes:** 8 SDD nodes (2 process/meta, 1 character, 1 location, 1 object, 2 scenes, 1 story, 1 rule)
-**Legacy nodes:** 5 (in `app/legacy/` — reference only)
+**Nodes (as of last update):** 23 app nodes — 5 characters, 5 locations, 3 objects, 6 scenes, 2 stories, 2 rules; plus 5 `process/meta` files
+**Schema version:** 1.1 (adds `secondary_characters`, `tags`, `prominence`, `condition` type, `eval_result` type)
 **Open questions:** See `app/objects/object.job-matching.md` → Open Questions
 **Next milestone:** Phase 1 — Complete character and location set; author remaining core scenes
 
@@ -181,3 +227,5 @@ Run a full graph integrity check after:
 - Do not set a scene's `pass_threshold` equal to the threshold of its contrasting adversarial scene
 - Do not update a reasoning module prompt without incrementing `prompt_version`
 - Do not author a `character_gate` that references a character ID — gates reference character attributes
+- Do not edit an `eval_result` node after creation — it is an immutable run record; create a new node for a new run
+- Do not remove a `foreshadows` connection without replacing it with `follows_from` or `leads_to` once the target node is authored
