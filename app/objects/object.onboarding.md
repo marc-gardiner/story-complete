@@ -47,7 +47,7 @@ A character with `profile_entries < {{self.completeness_thresholds.sparse_thresh
 
 ## What It Does Not Do
 
-Onboarding does not validate the accuracy of the character's input. If {{character_example}} says she has twelve years of experience, the system records twelve years. Whether that claim can be verified is out of scope for this object.
+Onboarding does not validate the accuracy of the character's input. If a character says she has twelve years of experience, the system records twelve years. Whether that claim can be verified is out of scope for this object.
 
 Onboarding does not make match recommendations. It collects. Matching is `object.job-matching`. The boundary between these two objects is the `profile-saved` outcome — onboarding produces it, matching consumes it.
 
@@ -60,5 +60,5 @@ Nothing. `{{connections.depends_on}}` is empty. Onboarding is the first object i
 ## Connections
 
 Scenes that exercise this object:
-- `{{connections.scenes.0}}` — happy path; full profile submitted; produces `profile-saved`
-- `{{connections.scenes.1}}` — adversarial path; sparse profile submitted; exercises the `profile-incomplete` routing
+- `{{connections.scenes.0}}` — full-profile path; sufficient data submitted; produces `profile-saved`
+- `{{connections.scenes.1}}` — sparse-profile path; minimal data submitted; produces `profile-incomplete` and exercises lower-confidence routing
