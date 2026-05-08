@@ -87,6 +87,61 @@ known_risks:
       audit whether version increments are being honored.
     last_reviewed: null
 
+  - id: risk.over-specification
+    description: >
+      Specifications can become too granular, producing nodes that model
+      implementation mechanics rather than product decisions. When this
+      happens, the graph becomes harder to navigate, narrative context is
+      buried in structural noise, and the spec becomes a second codebase
+      requiring synchronisation with the first — rather than a living design
+      record that informs it.
+    category: reliability
+    threshold: >
+      When a reviewer cannot follow the product narrative by reading only
+      story and scene nodes — when understanding the user journey requires
+      reading location nodes for UI layout or rule nodes for implementation
+      thresholds — the constellation has crossed into over-specification.
+    signals:
+      - Scene nodes that model a single UI gesture (clicking a button,
+        closing a modal) rather than a meaningful interaction with observable
+        outcomes and a world_change
+      - Location nodes that differ only in UI-layer state (which tab is
+        active, whether a modal is open) rather than system state (what data
+        exists, what the user has done)
+      - Rule nodes that specify implementation choices (cache TTL, API
+        endpoint names, database schemas) rather than constraints (max
+        latency, privacy boundaries, structural integrity)
+      - Precondition chains longer than 5 hops with no meaningful user
+        decision between any two adjacent scenes
+      - More than 3 scene nodes covering a single user intent — the
+        "save a result" intent needs one scene, not one per UI state
+      - Objects that represent UI components rather than product capabilities
+        (object.save-button is over-specification; object.job-matching is not)
+    mitigation: >
+      Apply the design-decision test before authoring any node: a node earns
+      its place if removing it would force a reviewer to make a product
+      decision without sufficient context. If removing the node is painless,
+      the node should not exist.
+
+      Distinguish specification depth from implementation depth. Specification
+      describes what happens from the character's perspective and what changes
+      in the world. Implementation describes how. Prose that describes
+      technical mechanisms belongs in process/meta files or not at all.
+
+      Use the Three Little Pigs as the calibration reference: that
+      constellation models a complete narrative arc (decision → test →
+      resolution) in 5 scenes, 1 object, 1 rule, 3 locations, and 4
+      characters. If a software feature of similar cognitive complexity
+      requires significantly more nodes, audit for over-specification.
+    status: acknowledged
+    watch_signal: >
+      Constellation review session length. If a full review of one
+      constellation exceeds 60 minutes for a single reviewer, audit for
+      over-specification. A well-specified constellation should be readable
+      end-to-end by a non-technical stakeholder in one sitting without
+      reference to other files.
+    last_reviewed: null
+
   - id: risk.review-fatigue-without-visualizer
     description: >
       Stakeholder review of raw YAML may become unsustainable before
