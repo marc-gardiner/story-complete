@@ -450,6 +450,159 @@ The sequencing:
 
 All three together give the Pass 3 satisfiability checker a fully deterministic path for any precondition written in the structured `{ "source": "...", "outcome": "..." }` form. Prose-only preconditions are the bounded remaining case — handled by Pass 3.5 (see Phase 2).
 
+**`constellation.` node type (schema v1.2 addition):**
+
+A new node type that serves as the assertion set for a named constellation. A constellation node declares which nodes belong to the constellation and what must be true about the relationships between them — claims that the generic graph checker cannot derive from the schema alone because they encode domain knowledge specific to this story.
+
+Constellation nodes live in `app/constellations/`. Naming: `constellation.{name}.md`. One per constellation.
+
+The JSON header contains an `assertions[]` array. Each assertion has an `id` (the claim name — used in failure reports), a `description` (human-readable statement of what is being checked), a `severity` (`blocking` or `warning`), a `type` (the assertion class), and a `claim` block whose fields depend on the type.
+
+Six assertion types cover the full surface of Layer 2 checks:
+
+**`all_reference`** — every node in `subjects[]` must include `target` in `field`:
+```json
+{
+  "id": "three-pigs.all-challenge-scenes-reference-structural-rule",
+  "description": "Every wolf challenge scene must declare rule.structural-integrity in rules_in_effect",
+  "severity": "blocking",
+  "type": "all_reference",
+  "subjects": [
+    "scene.wolf-challenges-straw-house",
+    "scene.wolf-challenges-stick-house",
+    "scene.wolf-challenges-brick-house"
+  ],
+  "field": "connections.rules_in_effect",
+  "target": "rule.structural-integrity"
+}
+```
+
+**`field_unique`** — the value of `field` must be distinct across every node in `subjects[]`:
+```json
+{
+  "id": "three-pigs.challenge-scenes-distinct-locations",
+  "description": "Each wolf challenge scene must take place at a different location",
+  "severity": "blocking",
+  "type": "field_unique",
+  "subjects": [
+    "scene.wolf-challenges-straw-house",
+    "scene.wolf-challenges-stick-house",
+    "scene.wolf-challenges-brick-house"
+  ],
+  "field": "location"
+}
+```
+
+**`field_ordered`** — the resolved values of `ascending[]` field paths must be strictly increasing:
+```json
+{
+  "id": "career-compass.latency-thresholds-ordered",
+  "description": "Response latency thresholds must be in ascending order",
+  "severity": "blocking",
+  "type": "field_ordered",
+  "ascending": [
+    "rule.response-latency.thresholds.p95_target_ms",
+    "rule.response-latency.thresholds.p99_target_ms",
+    "rule.response-latency.thresholds.p95_escalation_ms",
+    "rule.response-latency.thresholds.p99_activation_ms"
+  ]
+}
+```
+
+**`outcome_exists`** / **`outcome_absent`** — a named outcome must (or must not) appear in a node's `world_change[]` or `outcomes` map:
+```json
+{
+  "id": "three-pigs.brick-house-holds",
+  "description": "The brick house challenge must declare outcome brick-house-held",
+  "severity": "blocking",
+  "type": "outcome_exists",
+  "subject": "scene.wolf-challenges-brick-house",
+  "outcome": "brick-house-held"
+}
+```
+```json
+{
+  "id": "three-pigs.vulnerable-houses-fail",
+  "description": "Straw and stick house scenes must not declare a house-held outcome",
+  "severity": "blocking",
+  "type": "outcome_absent",
+  "subjects": ["scene.wolf-challenges-straw-house", "scene.wolf-challenges-stick-house"],
+  "outcome": "house-held"
+}
+```
+
+**`mutual_exclusion`** — two nodes must not both appear in the same parent node's array field:
+```json
+{
+  "id": "career-compass.profile-paths-mutually-exclusive",
+  "description": "Full-profile and sparse-profile scenes cannot both appear in the same story",
+  "severity": "blocking",
+  "type": "mutual_exclusion",
+  "nodes": ["scene.first-match-encounter", "scene.sparse-profile-first-match"],
+  "in_field": "story.scenes"
+}
+```
+
+**`complete_cluster`** — every node in `subjects[]` must reference every other node via `via`:
+```json
+{
+  "id": "three-pigs.contrasts-with-complete-cluster",
+  "description": "All three challenge scenes must form a complete contrasts_with cluster",
+  "severity": "warning",
+  "type": "complete_cluster",
+  "subjects": [
+    "scene.wolf-challenges-straw-house",
+    "scene.wolf-challenges-stick-house",
+    "scene.wolf-challenges-brick-house"
+  ],
+  "via": "connections.contrasts_with"
+}
+```
+
+The `id` on each assertion is the unit of the failure report. A failing run names the assertion ID, the nodes involved, the field checked, and the actual value found. `"three-pigs.brick-house-holds FAILED: scene.wolf-challenges-brick-house.world_change[] does not contain outcome brick-house-held"` is actionable. `"world_change validation error"` is not.
+
+Constellation nodes also carry a required `## What This Constellation Asserts` prose section documenting the domain logic behind each assertion — not just what the checker tests, but why the claim must be true for the story to make sense. This is the record of design intent that cannot be recovered from the assertion JSON alone.
+
+**`constellation.coherence_model` — cross-story coherence declaration:**
+
+A required field on every constellation node declaring how world_change propagates across story boundaries. Three values:
+
+- `continuous` — world_change propagates across stories. Story B's entry conditions may be satisfied or closed by Story A's world_change. This is the default for product constellations, serialised narratives, and any domain where history accumulates (clinical care pathways, legal contracts, compliance audits). Cross-story world state checking is active.
+
+- `episodic` — world_change resets at story boundaries. Each story's entry conditions are evaluated independently of every other story's world_change. Characters may appear in states that would be impossible in a continuous model. This is the correct model for comedic works where the reset is a genre convention: the Stooges never accumulate injuries, Basil Fawlty is always in the same financial difficulty, Looney Tunes physics reset per scene. It is also correct for tutorial sequences, game levels, and product onboarding variants where each story is deliberately self-contained. Cross-story world state checking is suppressed.
+
+- `anthology` — stories share a setting or world rules but not characters or world state. Each story could stand alone in a different constellation. No cross-story checking of any kind. Correct for Black Mirror-style episodic works and multi-persona product constellations where personas never intersect.
+
+The episodic model is not an absence of coherence — it is a coherence model choice. An episodic constellation with internally incoherent stories is still invalid; Layer 1 and Layer 2 checks still run within each story. What is suppressed is the cross-story world state propagation check only.
+
+**Practical story count by coherence model:**
+
+| Model | Practical ceiling without tooling | With tooling | Scaling mechanism |
+|---|---|---|---|
+| `continuous` | 5–8 stories sharing characters/objects | 25–30 stories | Arc grouping partitions the coherence surface |
+| `episodic` | No practical limit | No practical limit | Each story is self-contained |
+| `anthology` | No practical limit | No practical limit | Stories are independent |
+
+For continuous constellations, complexity grows with the number of stories that share characters and objects — not with total story count. A constellation with 20 stories across 4 independent character arcs has the same coherence complexity as four 5-story constellations. Arc grouping is the mechanism for managing this: stories within an arc share coherence checking; arcs share only world rules and locations.
+
+**New assertion type — `story_state_compatible`:**
+
+For `continuous` constellations only. Declares that the entry conditions of a downstream story are compatible with the world_change of an upstream story sharing the same character and objects:
+
+```json
+{
+  "id": "career-compass.return-visit-requires-prior-search",
+  "description": "story.return-visit-job-search entry condition search_count > 0 must be satisfiable from story.job-search-journey world_change",
+  "severity": "blocking",
+  "type": "story_state_compatible",
+  "upstream": "story.job-search-journey",
+  "downstream": "story.return-visit-job-search",
+  "via": "character.returning-student"
+}
+```
+
+The checker verifies that at least one world_change outcome in the upstream story satisfies at least one entry condition of the downstream story for the shared character. If no compatible path exists, the downstream story is unreachable from the upstream story — a story ordering error, not a reference error.
+
 **`story.decision_log` (schema v1.2 addition):**
 
 An optional array on story nodes capturing design decisions made during authoring that are not expressible in the formal artefact structure. Each entry names the decision, the alternative that was rejected, and the reason.
@@ -525,6 +678,20 @@ events:
 
 The boundary between deterministic and non-deterministic validation is not a product decision — it is a data structure decision. Wherever a constraint is expressed as structured JSON in a node header, it can be checked without an LLM. Wherever it is expressed as prose, it cannot. The schema additions in Phase 1 (v1.2) are designed to push as much of the precondition satisfiability surface as possible into structured fields before the validator is built.
 
+**Validation layer taxonomy:**
+
+Three distinct layers of checks, each with different authoring cost and different failure signal:
+
+| Layer | Scope | Determinism | Failure signal |
+|---|---|---|---|
+| **Layer 1 — Graph structural** | Constellation-agnostic. Schema conformance, reference resolution, coverage, cycles, variable injection. Write once, run against any constellation. | Full | "node X, field Y, broken reference Z" |
+| **Layer 2 — Constellation fixture** | Constellation-specific. Named assertions declaring what must be true about *these* relationships — domain invariants the generic checker cannot derive. Lives in `constellation.` node. | Full | "assertion ID FAILED: subject, field, actual value found" |
+| **Layer 3 — Domain logic** | Story-level correctness. Narrative coherence, character consistency across scenes, outcome asymmetry that depends on understanding what the story means. Requires LLM reasoning or explicit structural encoding (world_change[], outcome_exists assertions). | Auditable (Pass 4) or Full (if encoded in Layer 2 assertions) | Pass 4 reasoning output with logged context |
+
+Layer 1 catches authoring errors. Layer 2 catches design errors — claims that are structurally valid but narratively wrong. Layer 3 catches coherence gaps — things that are both structurally valid and individually correct but don't hold together as a story.
+
+The goal over time: maximise the surface covered by Layers 1 and 2. Every Layer 3 finding that can be expressed as a named structural claim belongs in a Layer 2 assertion. Layer 3 should handle only what genuinely cannot be encoded without natural language reasoning.
+
 **Pass 1 — Structural (fully deterministic)**
 - [ ] JSON schema validation: every node's JSON header conforms to its type schema (required fields present, values in allowed sets, types correct)
 - [ ] `pass_threshold` range check: float between 0.0 and 1.0
@@ -551,6 +718,30 @@ The boundary between deterministic and non-deterministic validation is not a pro
 - [ ] INVEST compliance check (from Phase 1 spec)
 - [ ] SPIDR sizing signal computation (from Phase 1 spec)
 - [ ] `decision_log` prompt: stories with scope-narrowing connections and empty `decision_log` surface as informational
+- [ ] Cross-story coherence (`continuous` constellations only):
+  - [ ] For each pair of stories sharing a character or object, verify no story's entry conditions are permanently closed by a prior story's `world_change[].closes`
+  - [ ] Flag stories whose entry conditions require world state that no other story in the constellation produces (unreachable story — distinct from orphaned scene)
+  - [ ] Suppress all cross-story checks when `constellation.coherence_model` is `episodic` or `anthology`
+
+**Pass 3L2 — Constellation Fixture Assertions (fully deterministic)**
+
+Runs after Pass 3. Loads the `constellation.` node for the constellation being validated. Executes each assertion in `assertions[]` against the live node files. Reports failures by assertion ID with the nodes, fields, and actual values involved.
+
+Assertion type implementations:
+- `all_reference`: for each subject, load its JSON header, traverse `field` path, check `target` is present in the resulting array
+- `field_unique`: load `field` value from each subject; fail if any two values are equal
+- `field_ordered`: resolve each field path to a numeric value; fail if the sequence is not strictly ascending
+- `outcome_exists` / `outcome_absent`: load `world_change[]` or `outcomes` map from subject; check presence or absence of named outcome
+- `mutual_exclusion`: scan all story nodes; fail if any story's `scenes[]` contains both listed nodes
+- `complete_cluster`: for each subject, load `via` field; fail if any other subject is not present in the resulting array
+
+- [ ] Implement Pass 3L2: constellation fixture assertion runner
+- [ ] Author `app/constellations/constellation.career-compass.md` — assertions for Career Compass domain invariants
+- [ ] Author `app/constellations/constellation.three-little-pigs.md` — assertions for Three Pigs structural progression and outcome asymmetry
+- [ ] Validation CLI: `--layer2` flag to run Pass 3L2 only; `--constellation` flag to target a specific constellation
+- [ ] Add `app/constellations/` to Phase 0 directory structure in CLAUDE.md
+
+Fixture authoring sequence: write the assertion, run the checker against the current constellation, confirm it passes. If it fails, either the assertion is wrong or the constellation has a gap — both are valid findings. A Layer 2 assertion that passes on authoring and then fails on a future commit is a regression: a design invariant was violated by a later change.
 
 **Pass 3.5 — Constrained LLM for Prose Preconditions (semi-deterministic)**
 
@@ -571,15 +762,18 @@ The goal of Pass 3.5 is to make the prose precondition surface visible and bound
 
 **Determinism progression (implementation sequencing):**
 
-| Step | What it unlocks | Determinism |
-|---|---|---|
-| `object.outcomes` standardised (Phase 1 v1.2) | All first-scene preconditions checkable | Full |
-| `scene.world_change` array added (Phase 1 v1.2) | Mid-journey scene-to-scene chains checkable | Full |
-| `condition.` nodes for shared states (schema v1.1, already done) | Complex multi-scene state flows checkable | Full |
-| Constrained LLM for prose preconditions (Pass 3.5) | Remaining open-string conditions auditable | Semi |
-| Pass 4 with logged context (Phase 3) | Narrative coherence auditable across runs | Auditable |
+| Step | What it unlocks | Layer | Determinism |
+|---|---|---|---|
+| `object.outcomes` standardised (Phase 1 v1.2) | First-scene preconditions checkable | 1 | Full |
+| `scene.world_change` array added (Phase 1 v1.2) | Mid-journey scene-to-scene chains checkable | 1 | Full |
+| `condition.` nodes for shared states (v1.1, done) | Complex multi-scene state flows checkable | 1 | Full |
+| `constellation.coherence_model` declared | Cross-story checks scoped correctly; episodic suppresses them | 1 | Full |
+| `constellation.` fixture node authored per constellation | Domain invariants named and executable | 2 | Full |
+| `story_state_compatible` assertions authored | Cross-story entry condition compatibility checkable | 2 | Full |
+| Constrained LLM for prose preconditions (Pass 3.5) | Remaining open-string conditions auditable | 1 | Semi |
+| Pass 4 with logged context (Phase 3) | Narrative coherence auditable across runs | 3 | Auditable |
 
-Build in this order. The first three steps are data structure changes with no LLM cost. Pass 3.5 is the bounded fallback. Pass 4 is the reasoning layer. The proportion of checks requiring an LLM should decrease as the constellation matures and prose preconditions are progressively restructured.
+Build in this order. Steps 1–4 are data structure changes with no LLM cost. Pass 3.5 is the bounded fallback for prose that has not yet been made structural. Pass 4 is the reasoning layer for what genuinely requires natural language. The proportion of checks requiring an LLM decreases as the constellation matures.
 
 **Instrumentation registry validation (Pass 3 extension):**
 - [ ] Author `process/meta.instrumentation-registry.yaml` — event registry for Career Compass constellation
