@@ -94,9 +94,9 @@ StoryGraph is domain-agnostic. Validating this claim requires constellations in 
 
 ---
 
-## What Else Could the Micro-PRD Graph Model?
+## What Else Could the Story Graph Model?
 
-The SDD node structure — actors in contexts, interacting with capabilities, under rules, producing world changes — is not a software concept. It is a universal modeling primitive. Any system that can be described as *who does what, where, under what constraints, with what consequences* is a candidate for a micro-PRD graph.
+The SDD node structure — actors in contexts, interacting with capabilities, under rules, producing world changes — is not a software concept. It is a universal modeling primitive. Any system that can be described as *who does what, where, under what constraints, with what consequences* is a candidate for a story graph.
 
 The question is not whether the schema fits. The question is whether making the graph explicit and validated produces value that the current way of working does not. In every domain below, the answer appears to be yes: ambiguity is expensive, contradictions are costly, and the existing artefacts (contracts, codes, zoning maps, design documents) are not connected to each other in a way that makes gaps visible.
 
@@ -138,7 +138,7 @@ Objects: permits, zoning variances, development proposals, environmental assessm
 Scenes: permit application, public hearing, council vote, variance approval, appeal filing.
 Rules: building codes, setback requirements, height limits, land-use restrictions, heritage overlays.
 
-Zoning law is already a graph — every parcel is subject to a set of rules that interact. The micro-PRD graph makes that interaction explicit and queryable: which rules apply to this parcel, which scenes (approval processes) are required before which world changes (development rights) are unlocked, and which proposed development contradicts an existing zoning rule.
+Zoning law is already a graph — every parcel is subject to a set of rules that interact. The story graph makes that interaction explicit and queryable: which rules apply to this parcel, which scenes (approval processes) are required before which world changes (development rights) are unlocked, and which proposed development contradicts an existing zoning rule.
 
 ### Clinical Care Pathways
 
