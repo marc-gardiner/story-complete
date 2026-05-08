@@ -8,7 +8,7 @@
   "primary_character": "character.returning-student",
   "location": "location.job-results-page",
   "object": "object.job-matching",
-  "threshold": 0.85,
+  "pass_threshold": 0.85,
   "character_gate": null,
   "preconditions": [
     { "source": "object.onboarding", "outcome": "profile-saved" },
@@ -17,9 +17,9 @@
   ],
   "connections": {
     "follows_from": ["scene.profile-completion"],
-    "leads_to": ["scene.match-explanation-review", "scene.saving-a-result"],
     "contrasts_with": ["scene.sparse-profile-first-match"],
-    "rules_in_effect": ["rule.response-latency", "rule.data-privacy"]
+    "rules_in_effect": ["rule.response-latency", "rule.data-privacy"],
+    "foreshadows": ["scene.match-explanation-review", "scene.saving-a-result"]
   }
 }
 ```

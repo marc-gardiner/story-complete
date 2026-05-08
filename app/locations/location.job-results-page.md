@@ -13,8 +13,7 @@
     "result_count_minimum": 1
   },
   "connections": {
-    "reached_from": ["location.profile-setup", "location.search-refinement"],
-    "leads_to": ["location.match-explanation-panel", "location.saved-jobs", "location.search-refinement"],
+    "reached_from": ["location.profile-setup"],
     "characters_who_visit": ["character.returning-student"],
     "objects_present": ["object.job-matching"],
     "rules_in_effect": ["rule.response-latency", "rule.data-privacy"]
@@ -47,9 +46,9 @@ If the character encounters one result that is obviously wrong, the atmosphere s
 - A ranked list of job match cards produced by `{{connections.objects_present.0}}`
 - A per-card relevance signal (normalised; not a raw score; interpretable in comparison to other results)
 - An attribution note on the top result indicating why it ranked highest
-- The ability to open a result card for full explanation (transitions to `location.match-explanation-panel`)
-- The ability to save a result
-- Filtering controls (v1 scope: basic)
+- The ability to open a result card for full explanation (transitions to `location.match-explanation-panel`, planned)
+- The ability to save a result (transitions to `location.saved-jobs`, planned)
+- Filtering controls (v1 scope: basic; triggers `location.search-refinement`, planned)
 
 What is not present: raw scores, model-internal scores, percentile ranks against other users, or any signal that requires outside context to interpret.
 
@@ -57,15 +56,15 @@ What is not present: raw scores, model-internal scores, percentile ranks against
 
 You arrive here from `{{connections.reached_from.0}}` after a profile with sufficient data is submitted and a search runs successfully — meaning the system returns at least `{{self.system_state.result_count_minimum}}` result within the latency bound set by `{{connections.rules_in_effect.0}}`.
 
-You may also arrive from `{{connections.reached_from.1}}` after adjusting a prior search.
+You may also arrive from `location.search-refinement` (planned) after adjusting a prior search.
 
 A character with an incomplete profile cannot arrive here directly. The sparse-profile variant of this location has the same system state but different scene expectations — see `scene.sparse-profile-first-match`.
 
 ## How You Leave
 
-- Opening a result for full explanation → `{{connections.leads_to.0}}`
-- Saving a result → `{{connections.leads_to.1}}` (returns here after saving)
-- Refining the search → `{{connections.leads_to.2}}`
+- Opening a result for full explanation → `location.match-explanation-panel` (planned)
+- Saving a result → `location.saved-jobs` (planned; returns here after saving)
+- Refining the search → `location.search-refinement` (planned)
 - Restarting the profile → `location.profile-setup`
 - Session end
 
