@@ -17,8 +17,8 @@ A Story-Driven Development (SDD) specification system for Career Compass — an 
 - `app/scenes/` — scene nodes (atomic interactions — the eval fixtures)
 - `app/stories/` — story nodes (user journeys)
 - `app/rules/` — rule nodes (world rules / NFRs)
-- `app/legacy/` — prior SpecGraph YAML nodes (reference only)
-- `process/legacy/` — prior SpecGraph meta schemas (reference only)
+- `app/legacy/` — prior StoryGraph nodes (reference only)
+- `process/legacy/` — prior StoryGraph meta schemas (reference only)
 
 The folder structure is the ontology. Each subfolder corresponds to one node type.
 
