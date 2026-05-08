@@ -138,7 +138,7 @@ experimental_ideas_under_observation:
       Applying SPIDR story decomposition to PRD decomposition.
       The spine PRD defines the walking skeleton; other PRDs hang off it.
     hypothesis: >
-      SPIDR decomposition produces more reviewable micro-PRDs
+      SPIDR decomposition produces more reviewable stories
       than capability-first decomposition.
     status: in_progress
     validation_criteria: >
