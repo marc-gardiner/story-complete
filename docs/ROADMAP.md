@@ -259,6 +259,145 @@ The GitHub repository is the reference implementation. The articles drive reader
 
 ---
 
+## Near-Term Goals
+
+### 1. Naming and Brand Architecture
+
+The system has three surfaces that need coherent names before going public:
+
+- **The methodology** — the intellectual framework. Already named: **Story Graph Integrity**. This is what the articles stake. It is the thing you own before the product exists.
+- **The harness** — the validation pipeline. Already named: **the Story Graph Harness** (or **StoryGraph Harness**). This is the technical artifact — the CLI, the passes, the genre profiles, the assertion runner.
+- **The product** — the full authoring and validation experience: author a constellation, run the harness, export the outputs. This needs a name.
+
+**Candidate product names:**
+
+| Name | Rationale |
+|---|---|
+| **StoryGraph** | Already in use as the project name. Clean. The methodology and the product share the brand. Risk: too literal, sounds like a graphing tool. |
+| **Constella** | References constellation — the unit of the design system. Short, memorable, domain-agnostic. |
+| **Storyform** | Form as in structure — the form a story takes when it's been made structural and validated. Captures both narrative and rigor. |
+| **Groundwork** | The design ground truth before implementation. But loses the narrative framing. |
+
+Decision needed: pick one. The name appears in articles, the GitHub repo URL, and the Obsidian plugin listing. It should be chosen before the first article publishes.
+
+**The three-surface offering:**
+
+```
+[Author]         →     [Validate]       →     [Export]
+Claude plugin         StoryGraph Harness      Stakeholder summary
+Obsidian plugin       Genre-aware passes      Architecture brief
+Standalone app        Layer 1/2/3 checks      UI design brief
+                      Constellation fixtures  Jira tickets
+                                              Gherkin tests
+```
+
+The product is not a linter. It is not a documentation tool. It is the authoring and validation layer that sits between a product idea and its implementation — and the export layer that makes the validated model consumable by every downstream discipline.
+
+**Open source strategy:**
+
+Open source the schema and harness; sell the authoring experience and team collaboration.
+
+- `process/meta.*.yaml` files: public, versioned, forkable. The schema is the methodology. It gets cited.
+- Validation CLI: open source. The harness validates the open schema. Anyone can run it.
+- Authoring experience (Claude plugin, Obsidian plugin, standalone app): the product. Team features, role-based access, stakeholder views, constellation management.
+- Consulting wedge: "I will run Story Graph Integrity on your product spec and show you what's broken." This is the enterprise entry point for the buyer already defined.
+
+---
+
+### 2. Product Design as the Primary Genre
+
+The `product-spec` genre profile is the flagship. Every other genre is a proof of domain-agnosticism. The product design genre is the one that gets the integration work, the documentation, and the examples.
+
+**The near-term integration vision:** a validated product-spec constellation becomes the input to three downstream disciplines simultaneously:
+
+**Architecture design:**
+
+The story graph already encodes bounded contexts (objects), event flows (follows_from chains), domain events (world_change outcomes), NFR contracts (rules), and service ownership (owned_by fields). A validated constellation can generate an architecture brief:
+- Objects → service or bounded context candidates
+- Follows_from chains with world_change → event flow diagrams
+- Rules → NFR contract inputs (latency SLAs, privacy boundaries, structural integrity)
+- Character gates → access control / feature flag requirements
+- Connections.depends_on → dependency graph
+
+**UI design:**
+
+The story graph already encodes everything a UI designer needs:
+- Character state at scene entry → emotional design brief (what is the character feeling when they see this screen?)
+- Expected outcomes → success states (what does done look like?)
+- When it goes wrong → error states and empty states (what does the system show when the outcome doesn't occur?)
+- Location atmosphere prose → visual design brief (what is the UX register of this context?)
+- Emotional arc beats → micro-copy brief (what does the copy at each transition need to do emotionally?)
+
+**The output artifacts** from a validated product-spec constellation:
+
+| Artifact | Produced from | Consumer |
+|---|---|---|
+| Stakeholder narrative summary | Story + scene prose | PM, exec, customer |
+| Architecture brief | Objects, follows_from, rules, owned_by | Engineering lead |
+| UI design brief | Character states, expected outcomes, location atmosphere, emotional arc | Designer |
+| Jira epic/story structure | Story → scene → expected outcomes | Delivery team |
+| Gherkin test suite | Scene preconditions → Given, interaction → When, outcomes → Then | QA |
+| `eval_result` record | Validation run output | Audit trail |
+
+Each of these is a Phase 6 connector. The product design genre is the one that exercises all of them. It is the genre that proves the product is not a specification tool — it is a design coordination layer.
+
+**Priority:** Author the architecture brief and UI design brief output connectors before any other genre-specific integration work. These are the two that create the "build the right thing faster" value proposition.
+
+---
+
+### 3. Scale and Genre Testing Program
+
+Running the harness only against Three Pigs (small, fantasy) and Career Compass (medium, product-spec) is insufficient to validate the genre profile system, the coherence model, or the scale claims. We need constellations at multiple sizes and across multiple genre profiles before the methodology is publishable as a framework.
+
+**Required test constellations:**
+
+| Constellation | Genre | Scale | What it validates |
+|---|---|---|---|
+| `three-little-pigs` | episodic-comedy (currently product-spec) | Small (6 scenes) | Cross-story suppression, outcome asymmetry ✅ exists |
+| `career-compass` | product-spec | Medium (8–12 scenes) | Full validation pipeline, emotional arc ✅ exists |
+| `oss-product-brief` | product-spec | Small (3–5 scenes) | Minimal viable product-spec constellation |
+| `curse-of-strahd` | game-campaign | Large (30+ scenes, 3+ arcs) | Arc-level coherence, scoped overlay, scale ceiling |
+| `legal-nda` | legal-contract | Small (4–6 clauses as scenes) | Contradicts-as-warning, breach scene requirement |
+| `clinical-triage` | clinical-pathway | Medium (8–10 scenes) | branching_outcomes_required, contraindication as contradicts |
+| `curriculum-unit` | serialized-drama | Small (5–7 scenes) | prerequisite chains, serialized character development |
+
+**Scale tiers to validate explicitly:**
+
+- **Micro** (1–3 stories, ≤8 scenes): harness runs in <1 second; authoring time <2 hours
+- **Small** (3–6 stories, 8–20 scenes): harness runs in <5 seconds; authoring time <1 day
+- **Medium** (6–15 stories, 20–50 scenes): harness runs in <30 seconds; arc grouping optional
+- **Large** (15+ stories, 50+ scenes): arc grouping required; harness runtime is a design constraint
+
+The Curse of Strahd constellation is the explicit large-scale stress test. It has branching arc structure, antagonist characters with their own arc, secrets (scoped overlay), and enough scenes to surface the O(n²) coherence checking concern documented in `meta.scalability-constraints.yaml`.
+
+**Testing priority:** `oss-product-brief` first (validates the minimal path; low cost), `legal-nda` second (validates the contradicts-as-warning genre rule in a real domain), `clinical-triage` third (validates branching_outcomes_required with real clinical logic).
+
+---
+
+### 4. Architecture and UI Design Skill Integration
+
+This is the highest-leverage near-term integration. A validated product-spec constellation already contains the information that architecture and UI design decisions are made from. Making that information consumable by downstream skills closes the loop between product specification and implementation.
+
+**Architecture skill integration (Phase 3 / Phase 6):**
+
+The architecture brief output is a reasoning module: `module.architecture-brief`. Input: the full validated constellation. Output: a structured brief containing service/bounded context candidates (from objects), event flow sketch (from follows_from + world_change chains), NFR contract list (from rules), and dependency graph (from connections.depends_on).
+
+This is not code generation. It is design input. The brief is reviewed by an engineering lead before any architectural decision is made. The module generates the brief; the human makes the decision.
+
+**UI design skill integration (Phase 3 / Phase 6):**
+
+The UI design brief output is a reasoning module: `module.ui-brief`. Input: a specific scene + its character node + its location node + the story's emotional_arc. Output: a structured brief containing the emotional design brief (character_state entering this scene), the success state (expected outcomes), the error/empty states (When It Goes Wrong cases), the visual register (location atmosphere), and the micro-copy brief (emotional arc beat at this scene).
+
+This brief is the handoff artifact from the story graph to a design tool (Figma, etc.). It replaces the design brief that would otherwise be written from memory by a PM who has read the PRD. The scene is the PRD. The brief is generated from it.
+
+**Implementation path:**
+
+Both modules are Phase 3 reasoning modules registered in `process/meta.reasoning-modules.yaml`. They run on demand (not as part of the automated validation pipeline — they are authoring outputs, not integrity checks). The output format is markdown, designed to be pasted into Figma, a Confluence page, or a GitHub issue.
+
+The Claude plugin is the natural delivery surface: "Generate architecture brief for career-compass constellation" runs `module.architecture-brief` conversationally and returns the brief in the Claude interface. No file system required.
+
+---
+
 ## Proof of Concept Domains
 
 StoryGraph is domain-agnostic. Validating this claim requires constellations in multiple domains before distribution tooling is built. Short-term and medium-term POC targets:
