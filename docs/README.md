@@ -39,18 +39,20 @@ SDD addresses each of these through structure, not process:
 ## Node Types
 
 ```
-character.   Who inhabits this world
-location.    Where interactions occur
-object.      What characters interact with
-scene.       A single interaction: character + location + object + outcome
-story.       A sequence of scenes forming a user journey
-arc.         A sequence of stories forming an epic (optional)
-rule.        A world rule — always true, governs all scenes
-module.      A bounded LLM reasoning call (inherited, versioned)
-meta.        System-level governance nodes
+character.    Who inhabits this world
+location.     Where interactions occur
+object.       What characters interact with
+scene.        A single interaction: character + location + object + outcome
+story.        A sequence of scenes forming a user journey
+arc.          A sequence of stories forming an epic (optional)
+rule.         A world rule — always true, governs all scenes
+condition.    A named world state — a reusable boolean predicate
+eval_result.  An immutable record of a scene evaluation run
+module.       A bounded LLM reasoning call (registered, versioned)
+meta.         System-level governance nodes
 ```
 
-Each is a markdown file. Each has a structured header block for machine parsing. The narrative body is free-form prose.
+Each is a markdown file with a JSON front-matter block for machine parsing. The narrative body is free-form prose.
 
 ### The Cast: `character.`
 
@@ -112,11 +114,70 @@ A world rule is a constraint that is true everywhere in the story-world. Rules r
 
 Rules carry a measurable assertion (p95 latency < 2000ms), a consequence if violated (scene fails), and a mitigation (what the system does when physics break).
 
+### The State: `condition.`
+
+A condition is a named, reusable world state — a boolean predicate about the story-world. Conditions promote inline precondition strings to first-class nodes when a state is shared across multiple scenes, requires a full narrative explanation, or needs its own satisfiability tracking.
+
+A condition is a pure predicate: either true or false. It is not a scene. It declares what satisfies it (`satisfied_by`) and what violates it (`violated_by`), which allows the integrity checker to trace state flows through the graph.
+
+Simple single-use conditions may remain as inline strings in a scene's `preconditions` array. Author a condition node when the same state appears as a precondition on more than one scene.
+
+### The Evidence: `eval_result.`
+
+An eval_result is an immutable execution record for a scene evaluation run. It records which scene was run, what the fixture inputs were, which expected outcomes passed and which failed, and the overall pass rate against the scene's declared `pass_threshold`.
+
+Once recorded, an eval_result is never edited. A new run produces a new node. The node ID encodes the scene ID and run date for traceability: `eval_result.{scene-id}-{YYYY-MM-DD}-{run-index}`.
+
+---
+
+## Node File Format
+
+Every node is a markdown file. The JSON front-matter block comes first, in a fenced code block. Everything after the closing fence is narrative prose.
+
+````
+```json
+{
+  "id": "scene.first-match-encounter",
+  "type": "scene",
+  "version": "1.0",
+  "status": "draft",
+  "primary_character": "character.returning-student",
+  "location": "location.job-results-page",
+  "object": "object.job-matching",
+  "connections": {
+    "follows_from": ["scene.profile-completion"],
+    "rules_in_effect": ["rule.response-latency"]
+  }
+}
+```
+
+# Scene: The First Match Encounter
+
+[Narrative prose begins here...]
+````
+
+The JSON block is machine-parseable. The prose is human-readable. Never infer a schema from an example — always read `process/meta.sdd-schema.yaml`.
+
+### Variable Injection
+
+Prose sections may reference structured field values from connected nodes using `{{scope.field.path}}` tokens. The resolver reads the referenced node's JSON header at render and validation time.
+
+| Scope | Resolves from |
+|---|---|
+| `{{self.*}}` | Current node's own JSON header |
+| `{{character.*}}` | The character node declared in the header |
+| `{{location.*}}` | The location node declared in the header |
+| `{{object.*}}` | The object node declared in the header |
+| `{{preconditions.N.*}}` | Nth entry in the preconditions array |
+| `{{connections.*}}` | The current node's connections block |
+
+Unresolved variables block merge. Additional scopes can be declared via `context_refs` in the header. See `process/meta.variable-injection.yaml` for the full spec.
+
 ---
 
 ## The Emergent Graph
 
-The graph in SDD is not defined by a schema of reference fields. It emerges from the narrative connections between nodes. Connections are declared in a `connections:` block in each file and have types that carry meaning:
+The graph in SDD is not defined by a schema of reference fields. It emerges from the narrative connections between nodes. Connections are declared in a `connections` block in each file and have types that carry meaning:
 
 | Connection Type | Meaning | Example |
 |---|---|---|
@@ -127,7 +188,7 @@ The graph in SDD is not defined by a schema of reference fields. It emerges from
 | `shares_location` | Same location appears in another story | Job results page appears in multiple journeys |
 | `shares_object` | Same object appears in another story | The job-matching object is central to three stories |
 | `contradicts` | These two scenes cannot both be true | Triggers mandatory review — this is a spec conflict |
-| `foreshadows` | This story sets up a planned future story | Onboarding foreshadows career-path exploration |
+| `foreshadows` | This node sets up a planned future node | Onboarding foreshadows career-path exploration |
 
 Connections of type `contradicts` are the most valuable. A contradiction between two scenes is not a bug in the spec system — it is the spec system working. A contradiction reveals a design decision that has not been made. Making it visible forces the decision.
 
@@ -146,99 +207,86 @@ The folder structure is the ontology. Each subfolder corresponds to one node typ
 /process                             ← the governance framework (meta layer)
   meta.sdd-schema.yaml               ← node type definitions and field schemas
   meta.sdd-connection-types.yaml     ← narrative connection type taxonomy
+  meta.variable-injection.yaml       ← variable injection scope and resolver spec
   meta.reasoning-modules.yaml        ← bounded LLM call registry
   meta.scalability-constraints.yaml  ← honest risk tracking
-  /legacy                            ← prior StoryGraph schema files (reference)
-    meta.graph-schema.yaml
-    meta.solid-rubric.yaml
-    meta.eval-schema.yaml
-    meta.nfr-schema.yaml
 
 /app                                 ← the product specification (story layer)
   /characters                        ← who inhabits this world
-    character.returning-student.md
-    character.career-changer.md
-    character.recent-graduate.md
+    character.returning-student.md   ← Career Compass: primary persona
+    character.big-bad-wolf.md        ← Three Pigs: antagonist
+    character.first-pig.md           ← Three Pigs: impulsive builder
+    character.second-pig.md          ← Three Pigs: pragmatic builder
+    character.third-pig.md           ← Three Pigs: methodical builder
 
   /locations                         ← where interactions occur
-    location.job-results-page.md
-    location.profile-setup.md
-    location.match-explanation-panel.md
+    location.job-results-page.md     ← Career Compass: post-search state
+    location.profile-setup.md        ← Career Compass: onboarding state
+    location.brick-house.md          ← Three Pigs: fortified structure
+    location.stick-house.md          ← Three Pigs: intermediate structure
+    location.straw-house.md          ← Three Pigs: fragile structure
 
   /objects                           ← what characters interact with
-    object.job-matching.md
-    object.skills-gap-analysis.md
-    object.career-path-exploration.md
-    object.onboarding.md
+    object.job-matching.md           ← Career Compass: matching capability
+    object.onboarding.md             ← Career Compass: profile collection
+    object.shelter.md                ← Three Pigs: structural defence capability
 
   /scenes                            ← atomic interactions (the eval fixtures)
     scene.first-match-encounter.md
+    scene.profile-completion.md
     scene.sparse-profile-first-match.md
-    scene.match-explanation-review.md
+    scene.wolf-challenges-brick-house.md
+    scene.wolf-challenges-stick-house.md
+    scene.wolf-challenges-straw-house.md
 
   /stories                           ← user journeys (sequences of scenes)
     story.job-search-journey.md
-    story.sparse-profile-journey.md
+    story.three-pigs-survival.md
 
   /rules                             ← world rules (cross-cutting constraints)
-    rule.response-latency.md
-    rule.data-privacy.md
-    rule.accessibility.md
+    rule.response-latency.md         ← Career Compass: latency SLA
+    rule.structural-integrity.md     ← Three Pigs: structural physics
 
-  /legacy                            ← prior StoryGraph YAML nodes (reference)
-    persona.returning-student.yaml
-    prd.job-matching.yaml
-    nfr.response-latency.yaml
-    eval.career-clarity.yaml
-    eval.edge-case-sparse-profile.yaml
+  /conditions                        ← named world states (reusable predicates)
+  /eval_results                      ← immutable evaluation run records
 ```
 
-The `legacy/` directories preserve the Phase 0 StoryGraph nodes for reference and as a migration target — showing the correspondence between the YAML-first approach and the SDD narrative approach.
+Two constellations currently live in `app/`:
+- **Career Compass** — an AI-powered career guidance product (primary constellation; tags: `career-compass`)
+- **Three Pigs** — a POC/demo constellation using the Three Little Pigs narrative to validate the SDD model across a non-software domain (tags: `three-little-pigs`)
 
 ---
 
 ## Scene Mechanics: Conditions, Gates, and World Change
 
-Scenes are not isolated snapshots. They have guards that control entry, and they have effects that change what comes after. These three mechanics are the system's equivalent of conditional logic, access control, and state mutation — written in narrative form.
+Scenes are not isolated snapshots. They have guards that control entry, and they have effects that change what comes after. These mechanics are the system's equivalent of conditional logic, access control, and state mutation — written in narrative form.
 
 ### Preconditions — Conditional Execution
 
-A scene's `preconditions` field declares what must be true in the world for this scene to be reachable. Preconditions are the guard clause of the story. If they are not satisfied, the character cannot be in this scene — not because the system blocks them, but because the story doesn't make sense without them.
+A scene's `preconditions` field (in the JSON header) declares what must be true in the world for this scene to be reachable. Preconditions are the guard clause of the story. If they are not satisfied, the character cannot be in this scene — not because the system blocks them, but because the story doesn't make sense without them.
 
-```yaml
-preconditions:
-  - "character has completed onboarding (object.onboarding outcome: profile-saved)"
-  - "this is the character's first job search on this profile"
+```json
+"preconditions": [
+  "character has completed onboarding (object.onboarding outcome: profile-saved)",
+  "this is the character's first job search on this profile"
+]
 ```
 
-The integrity checker validates satisfiability: every precondition must be reachable via the `world_change` of some earlier scene in a story containing this scene. A scene with an unsatisfiable precondition is an orphaned scene — it can never occur, which means it is specifying behavior the product cannot produce.
+Preconditions may reference `condition.` node IDs for named shared states, or inline strings for scene-specific guards. The integrity checker validates satisfiability: every precondition must be reachable via the `world_change` of some earlier scene in a story containing this scene. A scene with an unsatisfiable precondition is an orphaned scene.
 
 ### Character Gates — Restricted Access
 
 A scene's `character_gate` field declares a condition on the character that restricts who can enter this scene. Gates are used for segment-restricted scenes, feature-flagged flows, premium-only behaviors, and persona-specific variants of shared locations.
 
-```yaml
-character_gate: "character.profile_completeness_score < 0.5"
+```json
+"character_gate": "character.profile_completeness_score < 0.5"
 ```
 
-Gates reference character attributes, not character IDs. A gate that references a specific character ID is not a gate — it is a misplaced character field. The distinction matters: a gate expresses a *property* that any character might or might not have, not an identity. Multiple characters could satisfy the same gate. A gate that only one character can satisfy is a signal that the scene should simply reference that character directly.
-
-Gates propagate from stories to scenes: a story with a `character_gate` applies that gate to all its scenes unless a scene declares a more specific gate.
+Gates reference character attributes, not character IDs. A gate that references a specific character ID is a misplaced character field. Gates express a *property* that any character might or might not have. Gates propagate from stories to scenes: a story with a `character_gate` applies that gate to all its scenes unless a scene declares a more specific gate.
 
 ### World Change — Post-Event Influence
 
-A scene's `world_change` section declares what is different in the world after this scene completes successfully. World changes are the scene's output state — they are what makes subsequent scenes possible, and what makes some earlier scenes unreachable after this one occurs.
-
-```yaml
-## World Change
-
-After this scene completes successfully:
-- The character now has a match history
-- The first-time-user state for job matching is closed
-- The character has calibrated to the relevance signal format
-```
-
-World changes are the connective tissue of the story graph. They are what `follows_from` connections are made of: scene B follows from scene A because scene A's world change produces what scene B's preconditions require. The integrity checker validates this chain.
+A scene's `## World Change` prose section declares what is different in the world after this scene completes successfully. World changes are the connective tissue of the story graph — they are what `follows_from` connections are made of: scene B follows from scene A because scene A's world change produces what scene B's preconditions require.
 
 World changes can open new paths (saving a result makes the saved-jobs location accessible) and close old ones (the first-time-encounter variant is no longer reachable after the character has seen results). Both directions are important. A spec that only declares what world changes open — and not what they close — is incomplete.
 
@@ -246,7 +294,7 @@ World changes can open new paths (saving a result makes the saved-jobs location 
 
 ## Quality Gates
 
-SDD replaces the SOLID rubric with quality gates that are native to narrative:
+SDD validates quality through gates that are native to narrative:
 
 ### 1. Narrative Coherence
 Can a first-time reader follow the story without outside context? A story that requires explanation to understand reveals a gap. Applied to each scene and story node. Assessed by human reviewer or LLM summary.
@@ -264,7 +312,7 @@ Do the scenes declare the rules that govern them? Does any scene imply behavior 
 - Any object with zero adversarial scenes (where things go wrong) is flagged.
 
 ### 5. Contradiction Detection
-Scenes of type `contradicts` trigger mandatory review before merge. The contradiction must be resolved — either one scene is wrong, or a design decision must be made explicit and both scenes updated to reflect it.
+Scenes with a `contradicts` connection trigger mandatory review before merge. The contradiction must be resolved — either one scene is wrong, or a design decision must be made explicit and both scenes updated to reflect it.
 
 ---
 
@@ -297,7 +345,7 @@ Read all files in app/ and verify:
 2. Every object has at least one scene
 3. Every character appears in at least one story
 4. Every rule is referenced by at least one scene
-5. No scene of type contradicts is unreviewed
+5. No scene with contradicts connection is unreviewed
 6. No circular dependency chains exist in follows_from connections
 Report failures with node ID, connection field, and broken reference.
 ```
@@ -333,8 +381,9 @@ Flag as potential contradictions for review.
 | Every `character.` node appears in at least one story | blocking |
 | Every `rule.` is referenced by at least one scene | warning |
 | Every object has at least one adversarial scene | warning |
-| Unresolved `contradicts` connections are reviewed before merge | blocking |
+| Unresolved `contradicts` connections reviewed before merge | blocking |
 | Every `module.` has an eval scene covering its output quality | blocking |
+| Every `eval_result.scene_id` references an existing scene node | blocking |
 
 ---
 
@@ -349,6 +398,7 @@ Connection type validation             Contradiction explanation
 Coverage gap detection                 Stakeholder summary generation
 Rule compliance check                  Adversarial scene generation
 Contradiction flagging
+Variable injection resolution
 ```
 
 The boundary is enforced by `process/meta.reasoning-modules.yaml`. Every LLM call is registered there. The graph parser, integrity checker, and coverage tools are always deterministic.
@@ -371,5 +421,6 @@ The structural equivalences:
 | SOLID rubric | Narrative coherence gates | Tests real comprehension, not structural patterns |
 | *(absent)* | `location.` Markdown | New — the missing context dimension |
 | *(absent)* | `contradicts` connection | Explicit spec conflict detection |
-
-The `module.` and `meta.` node types carry forward unchanged. The determinism boundary is preserved. The graph integrity rules tighten.
+| *(absent)* | `condition.` Markdown | Named world states as first-class nodes |
+| *(absent)* | `eval_result.` Markdown | Immutable execution records linked to scenes |
+| *(absent)* | Variable injection (`{{scope.*}}`) | Live field resolution in prose at render time |
