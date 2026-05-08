@@ -29,6 +29,63 @@ Current tooling conflates two questions: "does this feature work?" and "does the
 
 ---
 
+## Story Spine and Emotional Arc
+
+The story spine is a structural pattern from dramatic writing: a sequence of beats that identifies the events and emotional experience of a character at each significant moment in the narrative. The beats are not a plot summary — they are an emotional map. "Once upon a time... Every day... Until one day... Because of that... Because of that... Until finally... And ever since then." Each beat names both what happens and what the character feels or decides as a result.
+
+This is directly relevant to SDD. The scene is the atomic unit of the story graph. But scenes as currently modelled capture what happens and what changes — not the emotional register of the character moving through them. A story can be structurally valid (all preconditions satisfied, all world changes produced, no contradictions) and emotionally incoherent: the character arrives at the results page in a state of anxiety, has a perfectly successful matching experience, and the story never acknowledges the transition from anxious to confident. The emotional arc is a design gap, not a missing test.
+
+The emotional arc across a story is the sequence of character states — internal, affective, not just systemic. The scene already captures external state change (`world_change`). The story spine captures internal state change: what the character is feeling at the start of each scene, and how that feeling shifts as a result of what happens.
+
+**What this means for the schema:**
+
+`scene.character_state` — the character's emotional or motivational state *entering* this scene. Not the system state (that is `preconditions`) — the internal state. How is she feeling? What is she expecting? What is she afraid of? This is what the character brings to the interaction before the scene begins.
+
+```json
+"character_state": {
+  "emotional": "anxious",
+  "expectation": "results may not reflect her actual skills",
+  "fear": "the system will show her jobs she is obviously underqualified for"
+}
+```
+
+`scene.character_state_after` — the character's internal state *leaving* this scene on the happy path. The world_change captures what the world is different. This captures what the character is different.
+
+```json
+"character_state_after": {
+  "emotional": "cautiously hopeful",
+  "shift": "the relevance signal made the ranking legible; she understood why the top result ranked first"
+}
+```
+
+`story.emotional_arc` — an ordered array of beat declarations on the story node, naming the emotional beat at each scene in the story. The beats form the spine. A story with no emotional arc declared is a sequence of world state changes, not a story.
+
+```json
+"emotional_arc": [
+  { "scene": "scene.profile-completion", "beat": "investment — she put effort in; the system now owes her something" },
+  { "scene": "scene.first-match-encounter", "beat": "reckoning — does what came back match what she put in?" },
+  { "scene": "scene.match-explanation-review", "beat": "recognition — she understands why, not just what; trust is conditional" },
+  { "scene": "scene.saving-a-result", "beat": "commitment — she saved something; she has a next step" }
+]
+```
+
+The beats name the emotional event, not just the plot event. A story whose emotional arc reads "does task, does task, does task, completes task" has not been written as a story — it has been written as a checklist. The beat at each scene should name something that could not be inferred from the scene title alone.
+
+**Validation implications:**
+
+- A story with `emotional_arc` declared can be checked by Pass 4 for arc coherence: does the prose of each scene support the declared beat? Does the character state after one scene make sense as the character state entering the next?
+- A story with a broken emotional arc — where the character arrives at a scene in an emotional state inconsistent with the previous beat — is a Layer 3 defect. The structure validates; the story does not hold.
+- The `character_state` field on scenes, when present, becomes the ground truth for emotional consistency checking: Pass 4 can compare `scene[n].character_state_after` against `scene[n+1].character_state` and flag mismatches.
+- Genre profiles affect emotional arc validation: `product-spec` makes `emotional_arc` optional with a warning if absent; `serialized-drama` makes it required; `episodic-comedy` may declare emotional beats that deliberately contradict the previous story's arc (the reset is the joke).
+
+**Roadmap placement:**
+
+`character_state`, `character_state_after`, and `story.emotional_arc` are schema v1.3 additions. They are additive — existing nodes without these fields continue to validate. They become required fields under the `serialized-drama` genre profile.
+
+Pass 4 emotional arc coherence check is a Phase 3 reasoning module: `module.emotional-arc-review`. Input: the story's declared `emotional_arc` beats + the prose of each referenced scene. Output: whether the prose supports the declared beat at each scene, and whether the arc transition from beat to beat is coherent.
+
+---
+
 ## Foundational Decisions
 
 These decisions are made and closed. They are not revisited without a documented reason.
@@ -603,6 +660,110 @@ For `continuous` constellations only. Declares that the entry conditions of a do
 
 The checker verifies that at least one world_change outcome in the upstream story satisfies at least one entry condition of the downstream story for the shared character. If no compatible path exists, the downstream story is unreachable from the upstream story — a story ordering error, not a reference error.
 
+**`constellation.genre` and `process/meta.genre-profiles.yaml` (schema v1.2 addition):**
+
+The coherence model is one axis of validation behaviour. Genre is the full set. Different domains require different rule sets across every pass — not just whether world state propagates, but whether adversarial coverage is required, how contradictions are treated, how strict precondition satisfiability must be, and which scene types count as mandatory coverage.
+
+A product specification and a clinical care pathway both use continuous coherence. They need completely different validation rules. A product spec treats a `contradicts` connection as a blocking merge error. A legal contract surfaces it as a legal risk indicator — the contradiction may be intentional ambiguity that counsel needs to resolve, but it does not block. An episodic comedy suppresses adversarial scene requirements entirely — failure is the premise of the comedy, not a coverage gap.
+
+`constellation.genre` — a required string on every constellation node referencing a named profile in `process/meta.genre-profiles.yaml`.
+
+`process/meta.genre-profiles.yaml` — a registry of named genre profiles. Each profile declares override rules for each validation pass: which checks are `blocking`, `warning`, or `suppressed`. Checks not overridden inherit the default (`product-spec`) behaviour.
+
+Initial genre profiles:
+
+```yaml
+genre_profiles:
+
+  product-spec:
+    description: Software product specification. Strict continuous coherence.
+    coherence_model: continuous
+    checks:
+      cross_story_coherence: blocking
+      character_consistency_cross_story: blocking
+      adversarial_scene_required: warning
+      contradicts_unresolved: blocking
+      precondition_satisfiability: blocking
+      branching_outcomes_required: false
+
+  episodic-comedy:
+    description: >
+      Comedic works where world state resets between stories. Character
+      inconsistency across stories is a feature, not a defect. Failure
+      is the premise; adversarial coverage is not meaningful.
+    coherence_model: episodic
+    checks:
+      cross_story_coherence: suppressed
+      character_consistency_cross_story: suppressed
+      adversarial_scene_required: suppressed
+      contradicts_unresolved: warning
+      precondition_satisfiability: warning
+      branching_outcomes_required: false
+
+  serialized-drama:
+    description: >
+      Continuous narrative where character decisions have lasting
+      consequences. Stricter than product-spec on character consistency.
+    coherence_model: continuous
+    checks:
+      cross_story_coherence: blocking
+      character_consistency_cross_story: blocking
+      adversarial_scene_required: blocking
+      contradicts_unresolved: blocking
+      precondition_satisfiability: blocking
+      branching_outcomes_required: false
+
+  clinical-pathway:
+    description: >
+      Healthcare protocol. Every branch point requires explicit failure
+      handling. Contraindications are contradicts edges. No episodic
+      reset ever — patient history always accumulates.
+    coherence_model: continuous
+    checks:
+      cross_story_coherence: blocking
+      character_consistency_cross_story: blocking
+      adversarial_scene_required: blocking
+      contradicts_unresolved: blocking
+      precondition_satisfiability: blocking
+      branching_outcomes_required: true
+      branching_outcomes_note: >
+        Every scene with a rule threshold must declare an explicit
+        outcome for when the threshold is not met.
+
+  legal-contract:
+    description: >
+      Contract or compliance document. Contradictions are legal risk
+      signals, not hard blockers — they may be intentional ambiguity
+      requiring counsel review. Every obligation requires a breach scene.
+    coherence_model: continuous
+    checks:
+      cross_story_coherence: blocking
+      character_consistency_cross_story: blocking
+      adversarial_scene_required: blocking
+      contradicts_unresolved: warning
+      precondition_satisfiability: blocking
+      branching_outcomes_required: true
+
+  game-campaign:
+    description: >
+      Tabletop or video game campaign. Continuous coherence within arcs;
+      branching outcomes replace adversarial scenes; scoped content overlay
+      (player vs DM/GM) is a first-class concept.
+    coherence_model: continuous
+    checks:
+      cross_story_coherence: blocking
+      character_consistency_cross_story: blocking
+      adversarial_scene_required: suppressed
+      contradicts_unresolved: blocking
+      precondition_satisfiability: blocking
+      branching_outcomes_required: true
+      scoped_overlay: true
+```
+
+The genre profile is the single source of truth for what validation means in a given domain. When the validator loads a constellation, it reads `constellation.genre`, loads the corresponding profile, and applies its check overrides before running any pass. A new domain that doesn't fit an existing profile authors a new entry in `meta.genre-profiles.yaml` — the validator requires no code change.
+
+The `coherence_model` field on the constellation node is superseded by the genre profile's `coherence_model` declaration. If both are present and conflict, the genre profile wins and the validator emits a warning. In v1.3, `coherence_model` on the constellation node will be deprecated in favour of genre profile inheritance.
+
 **`story.decision_log` (schema v1.2 addition):**
 
 An optional array on story nodes capturing design decisions made during authoring that are not expressible in the formal artefact structure. Each entry names the decision, the alternative that was rejected, and the reason.
@@ -721,7 +882,15 @@ The goal over time: maximise the surface covered by Layers 1 and 2. Every Layer 
 - [ ] Cross-story coherence (`continuous` constellations only):
   - [ ] For each pair of stories sharing a character or object, verify no story's entry conditions are permanently closed by a prior story's `world_change[].closes`
   - [ ] Flag stories whose entry conditions require world state that no other story in the constellation produces (unreachable story — distinct from orphaned scene)
-  - [ ] Suppress all cross-story checks when `constellation.coherence_model` is `episodic` or `anthology`
+  - [ ] Suppress all cross-story checks when genre profile declares `cross_story_coherence: suppressed`
+
+**Genre-aware pass execution:**
+- [ ] On validation start: load `constellation.genre`, resolve profile from `process/meta.genre-profiles.yaml`
+- [ ] Apply profile check overrides before running any pass — `blocking` / `warning` / `suppressed` per check
+- [ ] `branching_outcomes_required: true` in genre profile activates a Pass 3 check: every scene with a rule threshold or multi-path precondition must declare ≥2 outcomes in `world_change[]` (a pass outcome and a fail/alternate outcome)
+- [ ] `scoped_overlay: true` activates tag-based content filtering per `--perspective` flag (see Phase 3)
+- [ ] Unknown genre profile name is a blocking Pass 1 error — the validator does not fall back silently
+- [ ] `--genre-report` flag: emit a table of which checks are active/suppressed for this constellation's genre before running passes
 
 **Pass 3L2 — Constellation Fixture Assertions (fully deterministic)**
 
@@ -767,7 +936,7 @@ The goal of Pass 3.5 is to make the prose precondition surface visible and bound
 | `object.outcomes` standardised (Phase 1 v1.2) | First-scene preconditions checkable | 1 | Full |
 | `scene.world_change` array added (Phase 1 v1.2) | Mid-journey scene-to-scene chains checkable | 1 | Full |
 | `condition.` nodes for shared states (v1.1, done) | Complex multi-scene state flows checkable | 1 | Full |
-| `constellation.coherence_model` declared | Cross-story checks scoped correctly; episodic suppresses them | 1 | Full |
+| `constellation.genre` declared + genre profile authored | All check severities resolved from profile; no per-check manual overrides | 1 | Full |
 | `constellation.` fixture node authored per constellation | Domain invariants named and executable | 2 | Full |
 | `story_state_compatible` assertions authored | Cross-story entry condition compatibility checkable | 2 | Full |
 | Constrained LLM for prose preconditions (Pass 3.5) | Remaining open-string conditions auditable | 1 | Semi |
