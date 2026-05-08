@@ -8,9 +8,7 @@
   "character": "character.returning-student",
   "scenes": [
     "scene.profile-completion",
-    "scene.first-match-encounter",
-    "scene.match-explanation-review",
-    "scene.saving-a-result"
+    "scene.first-match-encounter"
   ],
   "entry_conditions": [
     { "source": "object.onboarding", "condition": "character has an account" },
@@ -24,10 +22,16 @@
     "character trust level: conditional — established on story success, broken on story failure"
   ],
   "connections": {
-    "follows_from": ["story.account-creation"],
-    "leads_to": ["story.return-visit-job-search", "story.applying-to-a-match"],
     "contrasts_with": ["story.sparse-profile-journey"],
-    "foreshadows": ["story.skills-gap-exploration", "story.career-path-exploration"]
+    "foreshadows": [
+      "story.account-creation",
+      "story.return-visit-job-search",
+      "story.applying-to-a-match",
+      "story.skills-gap-exploration",
+      "story.career-path-exploration",
+      "scene.match-explanation-review",
+      "scene.saving-a-result"
+    ]
   }
 }
 ```
@@ -38,7 +42,7 @@
 
 {{character.name}} creates her profile, works through onboarding, and runs her first job search. She arrives at the results page for the first time and sees a ranked list of matches with relevance signals. She opens the explanation for the top result and learns why the system ranked it first — not just that it matched, but what specifically in her background drove the match. She saves a result she wants to return to.
 
-This is the core journey. Every other story in the Career Compass constellation either precedes this one (`{{connections.follows_from.0}}`) or branches from it (`{{connections.leads_to.0}}`, `{{connections.leads_to.1}}`). Getting this story right is the primary success condition for v1.
+This is the core journey. Every other story in the Career Compass constellation either precedes this one (`story.account-creation`) or branches from it (`story.return-visit-job-search`, `story.applying-to-a-match`). Getting this story right is the primary success condition for v1.
 
 The entry conditions are: `{{entry_conditions.0.condition}}` (via `{{entry_conditions.0.source}}`) and `{{entry_conditions.1.condition}}`. The story ends when {{character.name}} has at least one saved result and understands, at a general level, why the system showed her what it showed her. She does not need to have applied to anything. She does not need to agree with every result. She needs to trust the system enough to come back.
 
@@ -74,4 +78,4 @@ On successful completion, the world has changed in the following ways — these 
 - {{self.world_effects.3}}
 - {{self.world_effects.4}}
 
-This story foreshadows `{{connections.foreshadows.0}}` and `{{connections.foreshadows.1}}` — both require the world state produced here.
+This story foreshadows `story.skills-gap-exploration` and `story.career-path-exploration` — both require the world state produced here. It also foreshadows `scene.match-explanation-review` and `scene.saving-a-result`, the next two scenes in this journey.
