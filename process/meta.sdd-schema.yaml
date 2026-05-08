@@ -1,30 +1,43 @@
 id: meta.sdd-schema
-version: "1.0"
+version: "1.1"
 description: >
   Defines all node types in the Story-Driven Development specification system.
   Every file in /app must conform to one of these node schemas.
-  Nodes are markdown files with a structured YAML header block.
-  The narrative body is free-form prose. The header is machine-parseable.
+  Nodes are markdown files with a JSON front-matter block followed by free-form prose.
+  The JSON header is machine-parseable and LLM-generated. The prose is read by humans.
 status: active
 owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
+
+changelog:
+  "1.1": >
+    Renamed scene.character to scene.primary_character; added secondary_characters.
+    Added tags optional field to all node types.
+    Added prominence optional field to scene.
+    Added condition node type (WorldState as first-class predicate).
+    Added eval_result node type (execution record).
 
 ---
 
 header_format:
   description: >
-    Every SDD node begins with a YAML front-matter block enclosed in --- delimiters.
-    Everything after the closing --- is narrative prose, free-form markdown.
-    The front matter is parsed by the integrity checker. The prose is read by humans.
+    Every SDD node begins with a JSON front-matter block enclosed in a ```json fenced
+    code block. Everything after the closing ``` fence is narrative prose, free-form
+    markdown. The JSON block is parsed by the integrity checker. The prose is read by
+    humans (and injected into LLM reasoning passes). Variable interpolation tokens
+    {{scope.field.path}} in prose are resolved against referenced node files.
   example: |
-    ---
-    id: scene.first-match-encounter
-    version: "1.0"
-    type: scene
-    character: character.returning-student
-    location: location.job-results-page
-    object: object.job-matching
-    ---
+    ```json
+    {
+      "id": "scene.first-match-encounter",
+      "type": "scene",
+      "version": "1.0",
+      "primary_character": "character.returning-student",
+      "location": "location.job-results-page",
+      "object": "object.job-matching",
+      "tags": ["career-compass", "v1", "happy-path"]
+    }
+    ```
 
     # Scene: The First Match Encounter
 
@@ -38,11 +51,11 @@ node_types:
     prefix: character.
     file_extension: .md
     description: >
-      A user, stakeholder, or system actor. Written as a person, not a profile.
-      Rich enough that a designer can read it and resolve ambiguous decisions
+      A user, stakeholder, system actor, or narrative agent. Written as a person, not
+      a profile. Rich enough that a designer can read it and resolve ambiguous decisions
       without further research. The anti-character section is required to prevent
-      scope creep — knowing who the character is NOT is as important as knowing
-      who they are.
+      scope creep — knowing who the character is NOT is as important as knowing who
+      they are. Characters may be protagonists, antagonists, or supporting cast.
     required_header_fields:
       id:
         pattern: "character.{kebab-case-name}"
@@ -53,10 +66,16 @@ node_types:
       status:
         values: [draft, active, deprecated]
       owned_by:
-        description: Team or role responsible for this character definition
+        description: Team or author responsible for this character definition
     optional_header_fields:
       aliases:
         description: Alternative names used in conversation (e.g., "the returner")
+      tags:
+        type: list
+        description: >
+          Orthogonal taxonomy labels. Used to group nodes by domain, theme, project,
+          or phase without altering the node type hierarchy.
+          Example: ["three-little-pigs", "poc", "antagonist"]
     required_narrative_sections:
       - "## Who They Are"
       - "## What They Want"
@@ -102,6 +121,9 @@ node_types:
           Machine-readable description of the system state that defines this location.
           Used for integrity checking and automated test setup.
         example: "{ profile_complete: true, has_prior_searches: false }"
+      tags:
+        type: list
+        description: Orthogonal taxonomy labels. See character.tags for usage.
     required_narrative_sections:
       - "## What This Place Is"
       - "## The Atmosphere"
@@ -147,6 +169,9 @@ node_types:
         type: list
         description: Object IDs that must exist before this object can function
         example: [object.onboarding]
+      tags:
+        type: list
+        description: Orthogonal taxonomy labels. See character.tags for usage.
     required_narrative_sections:
       - "## What This Does"
       - "## What It Does Not Do"
@@ -164,20 +189,23 @@ node_types:
     prefix: scene.
     file_extension: .md
     description: >
-      The atomic unit of SDD. One character, one location, one object,
-      one outcome. The scene is the eval fixture — there are no separate
-      fixture files. The setup section defines the input state.
-      The expected outcomes section defines the assertions.
-      The "when it goes wrong" section defines the adversarial cases.
-      A scene that cannot be written coherently reveals a spec gap.
+      The atomic unit of SDD. One primary character, one location, one object,
+      one outcome. Secondary characters may be declared when ensemble interaction
+      is central to the scene. The scene is the eval fixture — there are no separate
+      fixture files. The setup section defines the input state. The expected outcomes
+      section defines the assertions. The "when it goes wrong" section defines the
+      adversarial cases. A scene that cannot be written coherently reveals a spec gap.
     required_header_fields:
       id:
         pattern: "scene.{kebab-case-name}"
         example: scene.first-match-encounter
       version:
         pattern: "{major}.{minor}"
-      character:
-        description: The single character active in this scene
+      primary_character:
+        description: >
+          The character whose perspective this scene is written from — the protagonist
+          or focal agent of this interaction. This character's experience is the
+          measure of the scene's success.
         type: character node ID
       location:
         description: The location where this scene takes place
@@ -190,20 +218,31 @@ node_types:
       owned_by:
         description: Team responsible for this scene's outcome
     optional_header_fields:
+      secondary_characters:
+        type: list
+        description: >
+          Additional characters who participate in this scene. Declare secondary
+          characters when their presence materially affects the scene's expected
+          outcomes — not merely as background. Each must reference a valid character
+          node ID. The primary_character + secondary_characters together define the
+          scene's cast. Variable scope for secondary characters uses
+          {{secondary_characters.N.field}} where N is zero-indexed array position.
+        example: ["character.big-bad-wolf"]
       character_gate:
         description: >
           If present, this scene is only reachable by characters matching
           this condition. Used when a scene is role-restricted, feature-flagged
           to a user segment, or persona-specific within a multi-persona story.
           Must reference a character attribute or segment, not a specific character ID —
-          character IDs belong in the character field.
+          character IDs belong in the primary_character field.
         example: "character.account_tier == 'premium'"
       preconditions:
         description: >
           Conditions that must be true in the world for this scene to be reachable.
           Defines the guard on this scene's entry. A scene whose preconditions
           are never satisfied by any prior scene's world_change is an orphaned scene —
-          flagged by integrity checker.
+          flagged by integrity checker. May reference condition node IDs for
+          named world states, or inline condition strings for scene-specific guards.
         type: list
         example:
           - "character has completed profile (object.onboarding outcome: profile-saved)"
@@ -215,6 +254,17 @@ node_types:
           Default 0.85 for behavioral/functional scenes.
           Adversarial scenes should declare a lower threshold explicitly.
         example: 0.85
+      prominence:
+        description: >
+          The narrative weight of this scene in its story. Used by the coverage
+          checker to prioritize review attention and by the authoring assistant to
+          calibrate prose depth. Major scenes are pivotal — their failure breaks
+          the story. Minor scenes are transitional.
+        values: [minor, moderate, major]
+        default: moderate
+      tags:
+        type: list
+        description: Orthogonal taxonomy labels. See character.tags for usage.
     required_narrative_sections:
       - "## Setup"
       - "## The Interaction"
@@ -326,6 +376,9 @@ node_types:
         example:
           - "character has run at least one job search"
           - "character has a match history"
+      tags:
+        type: list
+        description: Orthogonal taxonomy labels. See character.tags for usage.
     required_narrative_sections:
       - "## The Journey"
       - "## How We Know It Worked"
@@ -381,6 +434,9 @@ node_types:
       phase:
         description: Development phase this arc targets
         example: "Phase 1 — Persona and Core Eval Foundation"
+      tags:
+        type: list
+        description: Orthogonal taxonomy labels. See character.tags for usage.
 
   rule:
     prefix: rule.
@@ -399,18 +455,20 @@ node_types:
       version:
         pattern: "{major}.{minor}"
       category:
-        values: [performance, security, accessibility, reliability, scalability, privacy]
+        values: [performance, security, accessibility, reliability, scalability, privacy, physics]
+        note: physics category is for world-rule constraints in non-software constellations
       assertion:
         description: >
           A single measurable statement. Must be falsifiable.
           "The system should be fast" is not a rule. "p95 < 2000ms" is a rule.
+          "A straw shelter cannot withstand a breath-load > 1" is a rule.
       applies_to:
         type: list
         description: Object IDs this rule governs
       review_frequency:
-        values: [every-sprint, every-release, monthly, on-architecture-change, on-dependency-update]
+        values: [every-sprint, every-release, monthly, on-architecture-change, on-dependency-update, on-world-change]
       owned_by:
-        description: Team responsible for enforcing this rule
+        description: Team or author responsible for enforcing this rule
       status:
         values: [draft, active, deprecated]
     optional_header_fields:
@@ -418,6 +476,127 @@ node_types:
         description: The value at which rule violation triggers architecture review
       mitigation:
         description: What the system does when this rule cannot be satisfied
+      tags:
+        type: list
+        description: Orthogonal taxonomy labels. See character.tags for usage.
+
+  condition:
+    prefix: condition.
+    file_extension: .md
+    description: >
+      A named world state — a condition that is either true or false at a given
+      moment in the story-world. Condition nodes promote inline precondition strings
+      to first-class referenceable nodes when a state is shared across multiple scenes.
+      A condition is a pure predicate: a boolean statement about the world. It is not
+      a scene (no interaction or outcome). It is satisfied or not satisfied.
+      Use condition nodes for states that: (a) appear as preconditions on more than
+      one scene, (b) require a full narrative explanation, or (c) need their own
+      satisfiability checking because they can be both produced and consumed by
+      different scenes. Simple single-use conditions may remain as inline strings
+      in the scene's preconditions array.
+    required_header_fields:
+      id:
+        pattern: "condition.{kebab-case-name}"
+        example: condition.profile-complete
+      version:
+        pattern: "{major}.{minor}"
+      status:
+        values: [draft, active, deprecated]
+      owned_by:
+        description: Team or author responsible for maintaining this condition definition
+      assertion:
+        description: >
+          The boolean predicate this condition represents, written as a falsifiable
+          statement. "character.profile_entries >= 3 AND onboarding outcome == profile-saved".
+      satisfied_by:
+        type: list
+        description: >
+          Scene IDs whose world_change produces the state that satisfies this condition.
+          The integrity checker uses this to verify satisfiability.
+    optional_header_fields:
+      violated_by:
+        type: list
+        description: >
+          Scene IDs whose world_change can un-satisfy this condition. Used to track
+          state invalidation — e.g., a profile-reset scene would violate condition.profile-complete.
+      tags:
+        type: list
+        description: Orthogonal taxonomy labels. See character.tags for usage.
+    required_narrative_sections:
+      - "## What This State Means"
+      - "## How It Is Reached"
+      - "## How It Is Broken"
+      - "## Connections"
+    connections_block:
+      satisfied_by:
+        description: Scene IDs that produce this condition
+      violated_by:
+        description: Scene IDs that destroy this condition
+      required_by:
+        description: Scene IDs that require this condition as a precondition
+
+  eval_result:
+    prefix: eval_result.
+    file_extension: .md
+    description: >
+      An immutable execution record for a scene evaluation run. eval_result nodes
+      are generated by the validation pipeline (or manually authored during
+      narrative review) and linked to the scene they evaluate.
+      They are not design artefacts — they are evidence that expected outcomes
+      were tested against actual system behaviour. An eval_result records: which
+      scene was run, what the fixture inputs were, which expected outcomes passed
+      and which failed, and the overall pass rate against the scene's declared threshold.
+      Once recorded, an eval_result is not edited. A new run produces a new node.
+      The node ID encodes the scene ID and run date for traceability.
+    required_header_fields:
+      id:
+        pattern: "eval_result.{scene-id}-{YYYY-MM-DD}-{run-index}"
+        example: eval_result.first-match-encounter-2026-05-08-001
+      version:
+        pattern: "{major}.{minor}"
+      scene_id:
+        description: The scene node ID this result evaluates
+        type: scene node ID
+      run_date:
+        pattern: "YYYY-MM-DD"
+      pass_rate:
+        type: float
+        description: Proportion of expected outcomes that passed this run
+      threshold:
+        type: float
+        description: The scene's declared pass_threshold at time of run
+      result:
+        values: [pass, fail, inconclusive]
+        description: >
+          pass — pass_rate >= threshold.
+          fail — pass_rate < threshold.
+          inconclusive — run was interrupted or inputs did not satisfy preconditions.
+      owned_by:
+        description: Team or pipeline that produced this result
+    optional_header_fields:
+      fixture_inputs:
+        type: object
+        description: Key-value snapshot of the fixture inputs used for this run
+      outcome_detail:
+        type: list
+        description: >
+          Per-outcome results. Each item names the outcome, declares its severity,
+          and records pass/fail/skip for this run.
+        example:
+          - outcome: "The character can identify at least one specific, actionable next step"
+            severity: blocking
+            result: pass
+          - outcome: "The response acknowledges the character's prior experience"
+            severity: warning
+            result: fail
+      tags:
+        type: list
+        description: Orthogonal taxonomy labels. See character.tags for usage.
+    required_narrative_sections:
+      - "## What Was Tested"
+      - "## What Passed"
+      - "## What Failed"
+      - "## Interpretation"
 
 ---
 
@@ -466,5 +645,24 @@ integrity_rules:
     description: >
       character_gate values must reference character attributes (e.g., account_tier),
       not specific character node IDs. Specific character IDs belong in the
-      character field of the scene header, not in gates.
+      primary_character field of the scene header, not in gates.
     severity: warning
+
+  - rule: condition_satisfiability_traceable
+    description: >
+      Every condition node must have at least one scene listed in satisfied_by.
+      A condition with no satisfying scenes is an orphaned predicate — it can
+      never be true, so no scene that requires it is reachable.
+    severity: blocking
+
+  - rule: eval_result_links_valid_scene
+    description: >
+      Every eval_result.scene_id must reference an existing scene node.
+      Orphaned eval_results (pointing at deleted or renamed scenes) are blocking.
+    severity: blocking
+
+  - rule: secondary_characters_are_valid_nodes
+    description: >
+      Every ID in a scene's secondary_characters array must resolve to an
+      existing character node file.
+    severity: blocking
