@@ -1,0 +1,470 @@
+id: meta.sdd-schema
+version: "1.0"
+description: >
+  Defines all node types in the Story-Driven Development specification system.
+  Every file in /app must conform to one of these node schemas.
+  Nodes are markdown files with a structured YAML header block.
+  The narrative body is free-form prose. The header is machine-parseable.
+status: active
+owned_by: meta
+review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
+
+---
+
+header_format:
+  description: >
+    Every SDD node begins with a YAML front-matter block enclosed in --- delimiters.
+    Everything after the closing --- is narrative prose, free-form markdown.
+    The front matter is parsed by the integrity checker. The prose is read by humans.
+  example: |
+    ---
+    id: scene.first-match-encounter
+    version: "1.0"
+    type: scene
+    character: character.returning-student
+    location: location.job-results-page
+    object: object.job-matching
+    ---
+
+    # Scene: The First Match Encounter
+
+    [Narrative prose begins here...]
+
+---
+
+node_types:
+
+  character:
+    prefix: character.
+    file_extension: .md
+    description: >
+      A user, stakeholder, or system actor. Written as a person, not a profile.
+      Rich enough that a designer can read it and resolve ambiguous decisions
+      without further research. The anti-character section is required to prevent
+      scope creep — knowing who the character is NOT is as important as knowing
+      who they are.
+    required_header_fields:
+      id:
+        pattern: "character.{kebab-case-name}"
+        example: character.returning-student
+      version:
+        pattern: "{major}.{minor}"
+        example: "1.0"
+      status:
+        values: [draft, active, deprecated]
+      owned_by:
+        description: Team or role responsible for this character definition
+    optional_header_fields:
+      aliases:
+        description: Alternative names used in conversation (e.g., "the returner")
+    required_narrative_sections:
+      - "## Who They Are"
+      - "## What They Want"
+      - "## What Frustrates Them"
+      - "## How They Think"
+      - "## What They Fear Getting Wrong"
+      - "## The Anti-Character"
+      - "## Connections"
+    connections_block:
+      appears_in:
+        description: Story and scene IDs where this character is active
+      shares_scenes_with:
+        description: Other character IDs who appear in overlapping stories
+    quality_check: >
+      A character file passes review when a reviewer can answer "what would
+      this character do if shown X?" without additional context. If the answer
+      requires inference, the file is underspecified.
+
+  location:
+    prefix: location.
+    file_extension: .md
+    description: >
+      A context, system state, or environment where interactions occur.
+      Not a page or a screen — a state of the world. Two screens in the same
+      system state are the same location. The same screen in two different
+      system states is two different locations.
+      Location is the dimension most commonly missing from product specs.
+      Every user story implies a location. Making it explicit forces the question:
+      what must be true for the user to be here?
+    required_header_fields:
+      id:
+        pattern: "location.{kebab-case-name}"
+        example: location.job-results-page
+      version:
+        pattern: "{major}.{minor}"
+      status:
+        values: [draft, active, deprecated]
+      owned_by:
+        description: Team responsible for this context
+    optional_header_fields:
+      system_state:
+        description: >
+          Machine-readable description of the system state that defines this location.
+          Used for integrity checking and automated test setup.
+        example: "{ profile_complete: true, has_prior_searches: false }"
+    required_narrative_sections:
+      - "## What This Place Is"
+      - "## The Atmosphere"
+      - "## What Is Present Here"
+      - "## How You Arrive"
+      - "## How You Leave"
+      - "## Connections"
+    connections_block:
+      reached_from:
+        description: Location IDs that transition into this location
+      leads_to:
+        description: Location IDs that this location transitions into
+      characters_who_visit:
+        description: Character IDs who appear in scenes at this location
+      objects_present:
+        description: Object IDs available for interaction at this location
+      rules_in_effect:
+        description: Rule IDs that govern interactions at this location
+
+  object:
+    prefix: object.
+    file_extension: .md
+    description: >
+      A feature, capability, or artifact that characters interact with.
+      An object specifies what the system can do — one thing, coherently.
+      Single responsibility is enforced not by schema but by narrative:
+      an object with two distinct capabilities produces incoherent scenes,
+      because the scenes will have nothing in common except their header field.
+      If you cannot write a scene that exercises both capabilities at once,
+      they belong in separate objects.
+    required_header_fields:
+      id:
+        pattern: "object.{kebab-case-name}"
+        example: object.job-matching
+      version:
+        pattern: "{major}.{minor}"
+      status:
+        values: [draft, active, deprecated]
+      owned_by:
+        description: Team responsible for building this capability
+    optional_header_fields:
+      depends_on:
+        type: list
+        description: Object IDs that must exist before this object can function
+        example: [object.onboarding]
+    required_narrative_sections:
+      - "## What This Does"
+      - "## What It Does Not Do"
+      - "## What It Depends On"
+      - "## Connections"
+    connections_block:
+      scenes:
+        description: Scene IDs that exercise this object
+      rules:
+        description: Rule IDs that govern this object's behavior
+      depends_on:
+        description: Object IDs this object requires
+
+  scene:
+    prefix: scene.
+    file_extension: .md
+    description: >
+      The atomic unit of SDD. One character, one location, one object,
+      one outcome. The scene is the eval fixture — there are no separate
+      fixture files. The setup section defines the input state.
+      The expected outcomes section defines the assertions.
+      The "when it goes wrong" section defines the adversarial cases.
+      A scene that cannot be written coherently reveals a spec gap.
+    required_header_fields:
+      id:
+        pattern: "scene.{kebab-case-name}"
+        example: scene.first-match-encounter
+      version:
+        pattern: "{major}.{minor}"
+      character:
+        description: The single character active in this scene
+        type: character node ID
+      location:
+        description: The location where this scene takes place
+        type: location node ID
+      object:
+        description: The primary object the character interacts with
+        type: object node ID
+      status:
+        values: [draft, active, deprecated]
+      owned_by:
+        description: Team responsible for this scene's outcome
+    optional_header_fields:
+      character_gate:
+        description: >
+          If present, this scene is only reachable by characters matching
+          this condition. Used when a scene is role-restricted, feature-flagged
+          to a user segment, or persona-specific within a multi-persona story.
+          Must reference a character attribute or segment, not a specific character ID —
+          character IDs belong in the character field.
+        example: "character.account_tier == 'premium'"
+      preconditions:
+        description: >
+          Conditions that must be true in the world for this scene to be reachable.
+          Defines the guard on this scene's entry. A scene whose preconditions
+          are never satisfied by any prior scene's world_change is an orphaned scene —
+          flagged by integrity checker.
+        type: list
+        example:
+          - "character has completed profile (object.onboarding outcome: profile-saved)"
+          - "at least one prior job search has been run"
+      pass_threshold:
+        type: float
+        description: >
+          Proportion of fixture runs on which the expected outcomes must all pass.
+          Default 0.85 for behavioral/functional scenes.
+          Adversarial scenes should declare a lower threshold explicitly.
+        example: 0.85
+    required_narrative_sections:
+      - "## Setup"
+      - "## The Interaction"
+      - "## Expected Outcomes"
+      - "## When It Goes Wrong"
+      - "## World Change"
+      - "## Connections"
+    section_descriptions:
+      setup: >
+        The character's state entering this scene. What they know, what they
+        have already done, what they are feeling. This is the fixture input.
+        Written in second person or close third — the reader should feel the
+        entry state, not just know it.
+      the_interaction: >
+        What happens. Written as narrative. Not a step list — a scene.
+        The interaction is the test case body. It describes the action,
+        the system's response, and the character's interpretation of that response.
+      expected_outcomes: >
+        What a successful scene produces. These are the assertions.
+        Each outcome is stated as an observable result, not an internal state.
+        Severity (blocking / warning) may be declared per outcome.
+        Example format:
+          - outcome: The character can identify at least one specific, actionable next step
+            severity: blocking
+          - outcome: The relevance signal is meaningful, not a raw number
+            severity: blocking
+          - outcome: The response acknowledges the character's prior experience
+            severity: warning
+      when_it_goes_wrong: >
+        Edge cases as story beats. Each "wrong" variation is a mini-scene:
+        a specific failure input, what the system does, and what the character
+        experiences. These are the adversarial fixture cases. Writing them as
+        narrative forces specificity — "an error occurs" is not a story beat.
+      world_change: >
+        What is different in the world after this scene completes successfully.
+        This is the scene's post-condition and side effects. World changes enable
+        subsequent scenes: if scene B requires "character has saved a job" as a
+        precondition, scene A must declare "character now has a saved job" as a
+        world change. The integrity checker validates that every precondition
+        is satisfiable by some prior scene's world change.
+        World changes can also restrict: "character has seen their first match"
+        means the first-time-experience variant of the results page is no longer
+        reachable.
+    connections_block:
+      follows_from:
+        description: Scene or story IDs that causally precede this scene
+      leads_to:
+        description: Scene or story IDs that this scene enables
+      contrasts_with:
+        description: Scenes that share character/location/object but differ in outcome
+      contradicts:
+        description: >
+          Scenes whose expected outcomes conflict with this scene's expected outcomes.
+          Mandatory review before either scene can merge. The contradiction must be
+          resolved — either one scene is wrong, or a design decision must be made
+          explicit and both scenes updated.
+      runs_parallel_to:
+        description: Scenes that occur simultaneously in the story-world
+
+  story:
+    prefix: story.
+    file_extension: .md
+    description: >
+      A sequence of scenes forming a complete user journey. A through-line
+      from a character's initial state to a resolved outcome. Stories are
+      the unit of stakeholder review. A story should be readable end-to-end
+      in one sitting without reference to other files.
+    required_header_fields:
+      id:
+        pattern: "story.{kebab-case-name}"
+        example: story.job-search-journey
+      version:
+        pattern: "{major}.{minor}"
+      character:
+        description: The primary character this story follows
+        type: character node ID
+      scenes:
+        type: ordered list of scene node IDs
+        description: >
+          The scenes in this story, in narrative order. Order implies follows_from —
+          each scene in the list is considered to follow from the prior one unless
+          the scene's own connections declare otherwise.
+      status:
+        values: [draft, active, deprecated]
+      owned_by:
+        description: Team responsible for this user journey
+    optional_header_fields:
+      character_gate:
+        description: >
+          If present, this story is only accessible to characters matching
+          this condition. Used for role-restricted journeys, beta-user stories,
+          or segment-specific flows. Propagates to all scenes in the story
+          unless a scene declares a more specific gate.
+        example: "character.has_completed_onboarding == true"
+      entry_conditions:
+        description: >
+          Story-level preconditions. Conditions that must be true before the
+          story's first scene can begin. Equivalent to a scene precondition
+          applied to the whole journey.
+        type: list
+        example:
+          - "character has an account (object.onboarding complete)"
+      world_effects:
+        description: >
+          Cumulative world changes after the story completes. The sum of
+          all scene world_changes plus any story-level state transitions.
+          Subsequent stories may declare these as preconditions.
+        type: list
+        example:
+          - "character has run at least one job search"
+          - "character has a match history"
+    required_narrative_sections:
+      - "## The Journey"
+      - "## How We Know It Worked"
+      - "## Where It Can Go Wrong"
+      - "## Connections"
+    section_descriptions:
+      the_journey: >
+        A narrative summary of the full story arc. Written in prose.
+        Should be readable by a non-technical stakeholder without any
+        prior knowledge of the system. This is the acceptance summary.
+      how_we_know_it_worked: >
+        The combined expected outcomes across all scenes in this story,
+        summarized as story-level success conditions. These are the
+        story's behavioral assertions — the highest-level eval.
+      where_it_can_go_wrong: >
+        Story-level adversarial scenarios. Situations where the journey
+        breaks down entirely, not just individual scene failures. What
+        does the character experience when the whole journey fails?
+    connections_block:
+      follows_from:
+        description: Story IDs that must complete before this story begins
+      leads_to:
+        description: Story IDs that this story enables
+      contrasts_with:
+        description: Stories with the same character goal but different circumstances
+      runs_parallel_to:
+        description: Stories that occur simultaneously in the product timeline
+      contradicts:
+        description: Stories whose world_effects conflict with this story's preconditions
+      foreshadows:
+        description: >
+          Stories that are planned but not yet authored. Declaring the foreshadow
+          makes planned work visible in the graph and prevents orphaned preconditions.
+
+  arc:
+    prefix: arc.
+    file_extension: .md
+    description: >
+      A sequence of stories forming a larger narrative. Optional — small
+      constellations do not need arcs. Use arcs when multiple user journeys
+      share a character development through-line, when phase boundaries need
+      to be explicit, or when a set of stories only makes sense understood together.
+    required_header_fields:
+      id:
+        pattern: "arc.{kebab-case-name}"
+      version:
+        pattern: "{major}.{minor}"
+      stories:
+        type: ordered list of story node IDs
+      owned_by:
+        description: Team responsible for this epic
+    optional_header_fields:
+      phase:
+        description: Development phase this arc targets
+        example: "Phase 1 — Persona and Core Eval Foundation"
+
+  rule:
+    prefix: rule.
+    file_extension: .md
+    description: >
+      A world rule — a constraint that is true everywhere in the story-world.
+      Rules replace non-functional requirements. They are declared once,
+      referenced by the scenes and locations they govern, and treated as
+      the physics of the product. When a rule is violated, the scene fails —
+      not because of a product bug but because the world's physics were broken.
+      Every rule is falsifiable and has a declared consequence.
+    required_header_fields:
+      id:
+        pattern: "rule.{kebab-case-name}"
+        example: rule.response-latency
+      version:
+        pattern: "{major}.{minor}"
+      category:
+        values: [performance, security, accessibility, reliability, scalability, privacy]
+      assertion:
+        description: >
+          A single measurable statement. Must be falsifiable.
+          "The system should be fast" is not a rule. "p95 < 2000ms" is a rule.
+      applies_to:
+        type: list
+        description: Object IDs this rule governs
+      review_frequency:
+        values: [every-sprint, every-release, monthly, on-architecture-change, on-dependency-update]
+      owned_by:
+        description: Team responsible for enforcing this rule
+      status:
+        values: [draft, active, deprecated]
+    optional_header_fields:
+      escalation_threshold:
+        description: The value at which rule violation triggers architecture review
+      mitigation:
+        description: What the system does when this rule cannot be satisfied
+
+---
+
+integrity_rules:
+  - rule: all_connection_references_resolve
+    description: Every node ID in any connections block must resolve to an existing file
+    severity: blocking
+
+  - rule: scene_preconditions_satisfiable
+    description: >
+      Every precondition declared on a scene must be satisfiable by the world_change
+      of some scene that appears earlier in a story containing this scene.
+      Unsatisfiable preconditions are orphaned scenes.
+    severity: blocking
+
+  - rule: every_object_has_scene
+    description: Every object node must be exercised by at least one scene
+    severity: blocking
+
+  - rule: every_character_has_story
+    description: Every character node must appear in at least one story
+    severity: blocking
+
+  - rule: contradictions_reviewed_before_merge
+    description: >
+      Any scene with a contradicts connection may not merge until the
+      contradiction is resolved — one scene is corrected, or a design decision
+      is documented and both scenes updated to reflect it.
+    severity: blocking
+
+  - rule: every_object_has_adversarial_scene
+    description: >
+      Every object node must have at least one scene with adversarial content
+      in its "when it goes wrong" section.
+    severity: warning
+
+  - rule: every_rule_referenced_by_scene
+    description: Every rule must be referenced by at least one scene's connections block
+    severity: warning
+
+  - rule: no_circular_follows_from
+    description: No scene may transitively follow from itself
+    severity: blocking
+
+  - rule: character_gate_references_attribute_not_id
+    description: >
+      character_gate values must reference character attributes (e.g., account_tier),
+      not specific character node IDs. Specific character IDs belong in the
+      character field of the scene header, not in gates.
+    severity: warning
