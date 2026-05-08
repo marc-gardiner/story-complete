@@ -148,7 +148,7 @@ The folder structure is the ontology. Each subfolder corresponds to one node typ
   meta.sdd-connection-types.yaml     ← narrative connection type taxonomy
   meta.reasoning-modules.yaml        ← bounded LLM call registry
   meta.scalability-constraints.yaml  ← honest risk tracking
-  /legacy                            ← prior SpecGraph schema files (reference)
+  /legacy                            ← prior StoryGraph schema files (reference)
     meta.graph-schema.yaml
     meta.solid-rubric.yaml
     meta.eval-schema.yaml
@@ -185,7 +185,7 @@ The folder structure is the ontology. Each subfolder corresponds to one node typ
     rule.data-privacy.md
     rule.accessibility.md
 
-  /legacy                            ← prior SpecGraph YAML nodes (reference)
+  /legacy                            ← prior StoryGraph YAML nodes (reference)
     persona.returning-student.yaml
     prd.job-matching.yaml
     nfr.response-latency.yaml
@@ -193,7 +193,7 @@ The folder structure is the ontology. Each subfolder corresponds to one node typ
     eval.edge-case-sparse-profile.yaml
 ```
 
-The `legacy/` directories preserve the Phase 0 SpecGraph nodes for reference and as a migration target — showing the correspondence between the YAML-first approach and the SDD narrative approach.
+The `legacy/` directories preserve the Phase 0 StoryGraph nodes for reference and as a migration target — showing the correspondence between the YAML-first approach and the SDD narrative approach.
 
 ---
 
@@ -355,13 +355,13 @@ The boundary is enforced by `process/meta.reasoning-modules.yaml`. Every LLM cal
 
 ---
 
-## Evolution from SpecGraph
+## Evolution from StoryGraph
 
-SDD evolved from a YAML-based specification graph (SpecGraph) by applying one key insight: **stories can be connected to each other**, and those connections are richer than any predefined schema of typed reference fields.
+SDD evolved from a YAML-based specification graph (StoryGraph) by applying one key insight: **stories can be connected to each other**, and those connections are richer than any predefined schema of typed reference fields.
 
 The structural equivalences:
 
-| SpecGraph | SDD | What Changed |
+| StoryGraph | SDD | What Changed |
 |---|---|---|
 | `persona.` YAML | `character.` Markdown | Narrative depth; resolves design decisions |
 | `prd.` YAML | `object.` Markdown | Object-level single responsibility, not schema-enforced |
