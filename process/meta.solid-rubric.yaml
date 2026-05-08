@@ -1,0 +1,164 @@
+id: meta.solid-rubric
+version: 1.0
+description: >
+  The five-check SOLID assessment rubric for PRD unit testing.
+  Every prd. and nfr. node must pass all five checks before
+  being considered review-ready. Checks are applied in order —
+  deterministic pre-checks run first, reasoning assessment second.
+status: active
+owned_by: meta
+review_trigger: rubric produces ambiguous results on two or more consecutive PRDs
+
+---
+
+principles:
+
+  single_responsibility:
+    label: S — Single Responsibility
+    prd_question: Does this PRD specify exactly one capability or decision boundary?
+    deterministic_pre_checks:
+      - check: capability_field_is_singular
+        description: The capability field contains exactly one noun phrase
+        method: field_length_and_conjunction_detection
+      - check: no_and_in_description
+        description: >
+          The description field does not contain "and [verb]" patterns
+          suggesting compound responsibilities
+        method: conjunction_pattern_match
+    reasoning_assessment:
+      prompt: >
+        Given this PRD, does it specify exactly one capability?
+        A failure is when two distinct user goals could be served by
+        different implementations. Respond with: PASS, WARN, or FAIL,
+        followed by one sentence of explanation.
+    failure_modes:
+      - name: compound_capability
+        description: PRD covers two or more distinct user goals
+        remediation: Split into sibling PRDs, link with depends_on
+      - name: implementation_leakage
+        description: PRD specifies how, not what
+        remediation: Remove implementation details, reference contracts
+    severity_on_fail: blocking
+
+  open_closed:
+    label: O — Open/Closed
+    prd_question: >
+      Can new stories or requirements be added without modifying
+      the core capability contract?
+    deterministic_pre_checks:
+      - check: acceptance_criteria_are_additive
+        description: >
+          Acceptance criteria do not contain "only", "exclusively",
+          or "must not include" patterns that would be violated by extension
+        method: exclusion_pattern_match
+    reasoning_assessment:
+      prompt: >
+        Given this PRD's acceptance criteria, would adding a new user
+        story require modifying existing criteria, or only adding new ones?
+        Respond with: PASS, WARN, or FAIL, followed by one sentence.
+    failure_modes:
+      - name: closed_criteria
+        description: Acceptance criteria are written as exhaustive lists
+        remediation: Rewrite criteria as minimum contracts, not complete enumerations
+    severity_on_fail: warning
+
+  liskov_substitution:
+    label: L — Liskov Substitution
+    prd_question: >
+      Could two independent teams build from this PRD and produce
+      substitutable implementations?
+    deterministic_pre_checks:
+      - check: no_technology_specificity
+        description: PRD does not name specific libraries, frameworks, or APIs
+        method: technology_term_blocklist
+      - check: eval_ref_present
+        description: >
+          PRD has at least one eval_ref — without an eval, substitutability
+          cannot be verified
+        method: field_presence_check
+    reasoning_assessment:
+      prompt: >
+        Given this PRD's capability description and acceptance criteria,
+        identify any hidden assumptions that would force a specific
+        implementation approach. Respond with: PASS, WARN, or FAIL,
+        followed by one sentence naming the hidden assumption if present.
+    failure_modes:
+      - name: hidden_implementation_assumption
+        description: Acceptance criteria imply a specific technical approach
+        remediation: Abstract the criterion to the observable behavior
+      - name: missing_eval_coverage
+        description: No eval exists to verify substitutability
+        remediation: Author and link an eval node before merging
+    severity_on_fail: blocking
+
+  interface_segregation:
+    label: I — Interface Segregation
+    prd_question: >
+      Do linked personas only depend on the parts of this spec relevant to them?
+      Does this PRD avoid forcing consumers to depend on capabilities they don't need?
+    deterministic_pre_checks:
+      - check: persona_ref_is_specific
+        description: persona_ref does not reference all personas (catch-all anti-pattern)
+        method: wildcard_detection
+    reasoning_assessment:
+      prompt: >
+        Given this PRD and its persona_ref, are there sections of this spec
+        that the referenced persona would never interact with?
+        If yes, those sections may belong in a separate PRD.
+        Respond with: PASS, WARN, or FAIL, followed by one sentence.
+    failure_modes:
+      - name: bloated_prd
+        description: PRD contains sections irrelevant to its declared persona
+        remediation: Extract irrelevant sections into a separate PRD
+      - name: catch_all_persona
+        description: PRD claims to serve all personas without differentiation
+        remediation: Create persona-specific PRDs or a shared capability PRD
+    severity_on_fail: warning
+
+  dependency_inversion:
+    label: D — Dependency Inversion
+    prd_question: >
+      Do all dependencies reference node IDs and contracts,
+      not concrete implementation details?
+    deterministic_pre_checks:
+      - check: depends_on_uses_node_ids
+        description: All depends_on values follow the node ID pattern (prefix.name)
+        method: node_id_format_validation
+      - check: no_inline_data_definitions
+        description: >
+          PRD does not define data structures inline that belong
+          in a contract or eval node
+        method: inline_schema_detection
+    reasoning_assessment:
+      prompt: >
+        Does this PRD reference any concrete implementation details —
+        specific data formats, API endpoints, database fields, or
+        service names — that should instead be abstracted into a
+        referenced contract node?
+        Respond with: PASS, WARN, or FAIL, followed by one sentence.
+    failure_modes:
+      - name: concrete_dependency
+        description: PRD names a specific service, endpoint, or data structure
+        remediation: Extract to a contract node, reference by ID
+      - name: inline_schema
+        description: PRD defines a data schema that other PRDs will need to share
+        remediation: Move to a shared eval or NFR node, reference by ID
+    severity_on_fail: blocking
+
+---
+
+assessment_process:
+  step_1: Run all deterministic_pre_checks for all five principles
+  step_2: For any principle where pre_checks pass, run reasoning_assessment
+  step_3: For any principle where pre_checks fail, mark as FAIL without calling Claude
+  step_4: Aggregate results into a five-row summary table
+  step_5: Any blocking FAIL prevents merge. Warnings require acknowledgment.
+
+scoring:
+  PASS: Principle satisfied
+  WARN: Principle partially satisfied — acknowledged risk, may proceed
+  FAIL: Principle violated — must remediate before merge
+
+overall_status:
+  review_ready: all principles PASS or WARN
+  blocked: any principle FAIL on a blocking severity
