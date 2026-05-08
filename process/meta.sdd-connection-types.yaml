@@ -1,0 +1,222 @@
+id: meta.sdd-connection-types
+version: "1.0"
+description: >
+  Defines the narrative connection types used in the SDD graph.
+  Connections are declared in the connections block of each node file.
+  The type of connection carries semantic meaning — it is not metadata,
+  it is part of the specification. Two nodes connected by follows_from
+  are making a causal claim. Two nodes connected by contradicts are
+  flagging an unresolved design decision.
+status: active
+owned_by: meta
+review_trigger: a connection type is needed that cannot be expressed by any existing type
+
+---
+
+connection_types:
+
+  follows_from:
+    applies_to: [scene, story, arc]
+    direction: this node is caused by or enabled by the referenced node
+    description: >
+      The primary causal connection. Declares that this scene or story
+      could not logically occur without a prior scene or story having
+      occurred first. Follows_from is the backbone of the plot graph.
+      It is directional: A follows_from B means B → A, not A → B.
+    integrity_rule: >
+      The world_change of the referenced node must include or enable
+      the preconditions of this node. The integrity checker validates
+      that follows_from chains are satisfiable — if scene B follows_from
+      scene A, scene A's world_change must produce what scene B's
+      preconditions require.
+    circular_dependency: blocking — no node may transitively follow from itself
+    example: >
+      scene.first-match-encounter follows_from scene.profile-completion.
+      The first match cannot occur until a profile exists.
+    anti_pattern: >
+      Do not use follows_from to express temporal sequence without
+      causal dependency. If scene B happens after scene A but could
+      logically happen without A, use a precondition on B instead,
+      or consider whether the connection is needed at all.
+
+  leads_to:
+    applies_to: [scene, story, arc]
+    direction: this node enables or transitions into the referenced node
+    description: >
+      The inverse of follows_from, declared from the enabling side.
+      leads_to and follows_from describe the same edge from opposite ends.
+      Declare both when the relationship is bidirectionally important.
+      Declare only one when only one side's perspective is meaningful.
+    note: >
+      leads_to is informational — it does not create an additional
+      integrity obligation beyond what follows_from already declares.
+      Do not declare both unless the relationship is genuinely symmetric
+      in both causal importance and reviewer relevance.
+
+  contrasts_with:
+    applies_to: [scene, story]
+    direction: symmetric — neither node is prior to the other
+    description: >
+      Two nodes share a character, location, and object but produce
+      different outcomes or require different preconditions. The contrast
+      is the specification of the design boundary between them.
+      Writing the contrasting scene forces you to specify exactly what
+      the difference is — the answer is always more precise than the
+      question "what about the other case?"
+    integrity_rule: >
+      Both nodes in a contrasts_with relationship must share at least
+      two of: character, location, object. A contrast between nodes
+      with nothing in common is not a contrast — it is unrelated nodes.
+    example: >
+      scene.first-match-encounter contrasts_with scene.sparse-profile-first-match.
+      Same character, same location, same object. Different input data,
+      different expected outcomes, different pass threshold.
+    diagnostic_value: >
+      contrasts_with connections are the primary tool for ensuring
+      adversarial coverage. Every scene should have at least one
+      contrasting adversarial scene. A scene with no contrasts_with
+      connection is a scene that has only been considered in its
+      happy-path form.
+
+  runs_parallel_to:
+    applies_to: [scene, story, arc]
+    direction: symmetric — neither node is prior to the other
+    description: >
+      These nodes occur simultaneously in the story-world. Declaring
+      parallelism forces questions about shared state: if two stories
+      are happening at the same time, can they conflict? Do they share
+      a location that cannot host both? Do they both depend on a resource
+      that cannot be accessed concurrently?
+      Parallel connections are the specification-level equivalent of
+      race condition analysis.
+    integrity_rule: >
+      Two nodes declared parallel may not be connected by follows_from —
+      a node cannot both follow from and run parallel to the same node.
+    example: >
+      story.account-creation runs_parallel_to story.data-source-ingestion.
+      While the user is onboarding, the platform is populating the job data
+      that will be available for their first search. These happen simultaneously.
+
+  shares_character:
+    applies_to: [scene, story]
+    direction: symmetric
+    description: >
+      The same character appears in both nodes. Declares a character
+      through-line — a continuity of identity across the graph.
+      The primary use is to make character consistency checking possible:
+      if two scenes share a character, their depictions of that character
+      must be consistent. A character who is technically sophisticated
+      in one scene should not be described as a novice in another.
+    integrity_check: >
+      The graph integrity checker collects all scenes for each character
+      and flags pairs where the character's behavior or knowledge state
+      appears inconsistent with their character file.
+
+  shares_location:
+    applies_to: [scene, story]
+    direction: symmetric
+    description: >
+      The same location appears in both nodes. Declares a location
+      through-line — the same place, visited in different stories
+      or under different conditions. Useful for ensuring that the
+      location description covers all scenarios in which it appears.
+    diagnostic_value: >
+      A location referenced by many scenes is a high-traffic location.
+      High-traffic locations warrant more detailed specification and
+      more adversarial scene coverage. The graph makes this detectable.
+
+  shares_object:
+    applies_to: [scene, story]
+    direction: symmetric
+    description: >
+      The same object is exercised in both nodes. Declares an object
+      through-line — the same capability, appearing in multiple contexts.
+      This is the primary mechanism for tracking cross-story object coverage.
+      An object that appears in many stories is load-bearing; an object
+      that appears in one story is peripheral.
+
+  contradicts:
+    applies_to: [scene, story]
+    direction: symmetric
+    severity: BLOCKING — both nodes are merge-blocked until resolved
+    description: >
+      The expected outcomes of these two nodes cannot both be true.
+      This is a spec conflict, not a system error. The contradiction
+      reveals a design decision that has not been made.
+      Contradicts is the most valuable connection type in the system.
+      A spec with no contradictions has not been stress-tested.
+      A spec with unresolved contradictions is dangerous.
+    resolution_process:
+      step_1: >
+        Identify exactly what the two nodes disagree about.
+        Write the disagreement as a single sentence.
+      step_2: >
+        Make the design decision. Document it in the resolution_note
+        field of the contradicts connection.
+      step_3: >
+        Update both nodes to reflect the decision. Remove the contradicts
+        connection. Add a contrasts_with connection if the two nodes are
+        now intentionally different variants of the same scenario.
+    merge_rule: >
+      No node with an unresolved contradicts connection may be merged.
+      The contradiction must be resolved — not removed without resolution.
+      Removing a contradicts connection without documenting the resolution
+      is a governance violation.
+    example: >
+      scene.first-match-returns-healthcare-results contradicts
+      scene.first-match-returns-general-results. These cannot both be
+      the correct behavior. The design decision (should v1 be domain-specific
+      or general?) must be made before either scene can merge.
+
+  foreshadows:
+    applies_to: [scene, story, arc]
+    direction: this node implies the existence of a not-yet-authored referenced node
+    description: >
+      Declares that a planned scene or story is implied by this node's
+      world_change or narrative but has not yet been authored. Foreshadows
+      make planned work visible in the graph and prevent orphaned
+      preconditions — if scene A produces a world_change that scene B
+      will need as a precondition, and scene B is not yet written,
+      the foreshadows connection documents that gap.
+    integrity_rule: >
+      The referenced node in a foreshadows connection may not exist yet.
+      The integrity checker treats missing foreshadows targets as warnings,
+      not errors — they represent intended future work, not broken references.
+      When the referenced node is authored, the foreshadows connection
+      should be replaced with follows_from or leads_to as appropriate.
+    example: >
+      story.job-search-journey foreshadows story.skills-gap-exploration.
+      The job search journey's world_change includes "character has seen
+      match results" — a precondition for skills gap exploration to be
+      meaningful. The foreshadows connection makes that dependency visible
+      before skills-gap-exploration is authored.
+
+---
+
+connection_governance:
+
+  declaring_both_directions:
+    description: >
+      follows_from and leads_to are inverses. You may declare both
+      (in their respective node files) or only one. Declare both when
+      the relationship is important from both nodes' perspectives.
+      Declare only leads_to when you're noting a downstream consequence
+      that the downstream node does not need to know about upstream.
+    recommendation: >
+      Default to declaring from the dependent side (follows_from on the
+      later node). Add leads_to on the earlier node only if the
+      earlier node's reviewer needs to know what it enables.
+
+  connection_density:
+    description: >
+      A node with many connections is a structural signal, not a problem.
+      A scene connected to many others is a pivotal scene — it should receive
+      more review attention and more adversarial coverage.
+      A scene with no connections (no follows_from, no contrasts_with,
+      no leads_to) is an orphaned scene — flagged by the integrity checker.
+
+  naming_the_connection:
+    description: >
+      Connections reference node IDs, not node titles. The ID is the
+      canonical identifier. If the referenced node is renamed, the
+      connection must be updated — the integrity checker will catch this.

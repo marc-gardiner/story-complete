@@ -6,12 +6,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Project Is
 
-A specification governance system for Career Compass — an AI-powered career guidance product. Specifications are YAML nodes in a directed graph. The graph is queryable, testable, and visualizable.
+A Story-Driven Development (SDD) specification system for Career Compass — an AI-powered career guidance product. Specifications are markdown files organized as narrative nodes: characters, locations, objects, scenes, stories, arcs, and rules. The graph connecting them emerges from narrative relationships declared in each file's `connections` block.
 
 **Directory layout:**
 - `docs/` — README.md, SETUP.md, ROADMAP.md
-- `process/` — meta.\* schema and rubric files (the governance framework)
-- `app/` — persona.\*, prd.\*, nfr.\*, eval.\* (Career Compass spec nodes)
+- `process/` — meta.\* schema files and reasoning module registry (the governance framework)
+- `app/characters/` — character nodes (who inhabits this world)
+- `app/locations/` — location nodes (where interactions occur)
+- `app/objects/` — object nodes (what characters interact with)
+- `app/scenes/` — scene nodes (atomic interactions — the eval fixtures)
+- `app/stories/` — story nodes (user journeys)
+- `app/rules/` — rule nodes (world rules / NFRs)
+- `app/legacy/` — prior StoryGraph nodes (reference only)
+- `process/legacy/` — prior StoryGraph meta schemas (reference only)
+
+The folder structure is the ontology. Each subfolder corresponds to one node type.
 
 ---
 
@@ -20,101 +29,114 @@ A specification governance system for Career Compass — an AI-powered career gu
 ### 1. Determinism boundary
 Never add a Claude API call outside of a registered reasoning module.
 Reasoning modules are registered in `process/meta.reasoning-modules.yaml`.
-The graph parser, schema validator, and integrity checker are always deterministic.
+The graph parser, integrity checker, and coverage tools are always deterministic.
 
-### 2. Evals are linked nodes
-Never embed acceptance criteria as prose inside a PRD.
-If an assertion exists, it belongs in an eval node with an ID.
-PRDs reference evals by ID in their `eval_ref` field.
+### 2. Scenes are the fixtures
+Never create a separate fixture file for a scene's test inputs.
+The scene's `## Setup` section is the fixture. The `## Expected Outcomes` section is the assertion list. The `## When It Goes Wrong` section is the adversarial case set.
 
-### 3. SOLID before merge
-Every new or modified `prd.` or `nfr.` node must pass SOLID assessment before it is review-ready.
-Assessment process: run all deterministic pre-checks first; only call Claude for principles where pre-checks pass. Any blocking FAIL prevents merge. See `process/meta.solid-rubric.yaml` for the full rubric.
+### 3. Rules govern objects, not the reverse
+Rule nodes declare `applies_to` pointing at object node IDs.
+Object nodes do not define performance thresholds or security constraints inline.
 
-### 4. NFRs govern PRDs, not the reverse
-NFR nodes declare `applies_to` pointing at PRD node IDs.
-PRD nodes do not define NFR thresholds inline.
+### 4. Contradictions must be resolved before merge
+Any scene with a `contradicts` connection is merge-blocked.
+The contradiction must be resolved — one scene corrected, or a design decision documented and both scenes updated — before either scene can merge.
 
 ### 5. Meta files are the source of truth for schemas
 Never infer a schema from an example file.
-Always read the relevant meta schema before authoring a new node.
+Always read `process/meta.sdd-schema.yaml` and `process/meta.sdd-connection-types.yaml` before authoring a new node.
+
+### 6. World changes must be satisfiable
+Every scene `precondition` must be producible by the `world_change` of some earlier scene in a story containing this scene. Unsatisfiable preconditions are orphaned scenes.
 
 ---
 
 ## File Naming Convention
 
 ```
-{prefix}.{kebab-case-name}.yaml
+{prefix}.{kebab-case-name}.md
 ```
 
-| Prefix | Type |
-|---|---|
-| `persona.` | Persona |
-| `prd.` | Feature PRD |
-| `nfr.` | Non-Functional Requirement |
-| `eval.` | Eval Node |
-| `module.` | Reasoning Module |
-| `meta.` | Meta / System |
+| Prefix | Folder | Type |
+|---|---|---|
+| `character.` | `app/characters/` | Character |
+| `location.` | `app/locations/` | Location |
+| `object.` | `app/objects/` | Object (capability) |
+| `scene.` | `app/scenes/` | Scene (interaction + eval) |
+| `story.` | `app/stories/` | Story (user journey) |
+| `arc.` | `app/arcs/` | Arc (epic, optional) |
+| `rule.` | `app/rules/` | World rule (NFR) |
+| `module.` | `process/` | Reasoning module |
+| `meta.` | `process/` | Meta / System |
 
 ---
 
 ## Current Constellation Status
 
-**Phase:** 0 — Foundation  
-**Nodes:** 11 (5 meta, 1 persona, 1 prd, 1 nfr, 2 eval, 1 example)  
-**Open questions:** See `app/prd.job-matching.yaml` → `open_questions`  
-**Next milestone:** Phase 1 — Persona and Core Eval Foundation
+**Phase:** 0 — Foundation (SDD migration)
+**Nodes:** 8 SDD nodes (2 process/meta, 1 character, 1 location, 1 object, 2 scenes, 1 story, 1 rule)
+**Legacy nodes:** 5 (in `app/legacy/` — reference only)
+**Open questions:** See `app/objects/object.job-matching.md` → Open Questions
+**Next milestone:** Phase 1 — Complete character and location set; author remaining core scenes
 
 ---
 
 ## Common Session Tasks
 
-### Author a new PRD
+### Author a new character
 ```
-Read process/meta.graph-schema.yaml and process/meta.solid-rubric.yaml.
-Help me author a new PRD for [capability].
-Ask clarifying questions to verify Single Responsibility before drafting.
+Read process/meta.sdd-schema.yaml (character section).
+Help me write a character file for [user type].
+Ask about: prior experience, current frustration, specific fear, the moment
+they'd abandon this product, and who they are NOT (the anti-character).
 ```
 
-### Run SOLID assessment on a PRD
+### Author a new scene
 ```
-Read process/meta.solid-rubric.yaml and app/prd.[name].yaml.
-Run all deterministic pre-checks first.
-For any principle where pre-checks pass, run the reasoning assessment.
-For any principle where pre-checks fail, mark FAIL without calling Claude.
-Return a five-row table: principle | status | explanation.
+Read process/meta.sdd-schema.yaml (scene section).
+Read app/characters/character.[name].md.
+Read app/locations/location.[name].md.
+Read app/objects/object.[name].md.
+Help me write the scene where [character] [does something] at [location].
+Ask: what is the character's state entering this scene?
+     what does success look like (expected outcomes)?
+     what is the worst realistic failure mode (when it goes wrong)?
+     what changes in the world after this scene (world change)?
+     what must be true before this scene can occur (preconditions)?
 ```
 
 ### Run graph integrity check
 ```
-Read all YAML files in app/ and process/ and verify:
-1. All linked_prds references resolve to existing prd. files in app/
-2. All eval_ref references resolve to existing eval. files in app/
-3. All applies_to references in nfr files resolve
-4. All persona_ref references resolve to existing persona. files in app/
-5. All depends_on references resolve to existing nodes
-6. No circular dependency chains exist
-7. Every prd. file has at least one eval_ref
-8. Every persona. file has at least one eval_ref
-Report failures with node ID, field name, and broken reference.
+Read all files in app/ and verify:
+1. All connection references resolve to existing node files
+2. Every scene precondition is satisfiable by a prior scene's world_change
+3. Every object has at least one scene
+4. Every character appears in at least one story
+5. Every rule is referenced by at least one scene
+6. No circular follows_from chains exist
+7. No unresolved contradicts connections exist
+Report failures with node ID, connection field, and broken reference.
 ```
 
-### Review a PRD for a stakeholder
+### Review a story for a stakeholder
 ```
-Read app/prd.[name].yaml and all nodes it references.
-Produce a stakeholder-ready summary (no YAML syntax):
-1. What this capability does (1-2 sentences, plain language)
-2. Who it serves (persona name and one-sentence description)
-3. How we know it works (eval names in plain language)
+Read app/stories/story.[name].md and all scenes it references.
+Produce a stakeholder summary (no YAML syntax, no markdown headers):
+1. Who this story is about and what they are trying to accomplish
+2. What a successful outcome looks like in plain language
+3. Where this story can go wrong
 4. Review status with one-sentence reason
 ```
 
-### Check eval coverage
+### Check scene coverage for an object
 ```
-Read all prd. and eval. files in app/.
-For each PRD list: eval_ref count, eval types covered
-(behavioral, functional, integration, adversarial), missing types.
-Flag any PRD with zero adversarial eval coverage as a warning.
+Read app/objects/object.[name].md and all scenes in app/scenes/.
+For the object, list:
+- Scenes that exercise it
+- Scene types covered (happy-path, adversarial, edge-case)
+- Missing adversarial coverage
+- Whether precondition chains are complete
 ```
 
 ---
@@ -122,10 +144,13 @@ Flag any PRD with zero adversarial eval coverage as a warning.
 ## Git Commit Conventions
 
 ```
-feat(prd): add prd.career-path-exploration.yaml
-fix(eval): update eval.career-clarity threshold to 0.80
-refactor(meta): extract base behavioral eval schema
-risk(meta): log graph-link-resolution O(n²) threshold concern
+feat(character): add character.career-changer
+feat(scene): add scene.match-explanation-review
+feat(story): add story.sparse-profile-journey
+feat(rule): add rule.data-privacy
+fix(scene): update sparse-profile threshold rationale
+refactor(meta): clarify world-change integrity rule
+risk(meta): log contradiction-resolution latency concern
 ```
 
 ---
@@ -139,18 +164,20 @@ Update `process/meta.scalability-constraints.yaml` whenever:
 - The constellation exceeds 20 nodes (triggers scheduled review)
 
 Run a full graph integrity check after:
-- Any new PRD is merged
+- Any new scene, story, or object is merged
 - Any meta schema changes
 - Any reasoning module prompt is updated (also increment `prompt_version`)
+- Any rule assertion threshold changes
 
 ---
 
 ## What Not To Do
 
-- Do not author a PRD without reading the meta schema first
-- Do not embed data schemas inside PRDs (DIP violation)
-- Do not reference "the database" or "the API" in a PRD (concrete dependency)
-- Do not create an eval with a prose assertion (must be falsifiable)
-- Do not set adversarial eval thresholds equal to functional thresholds
+- Do not author a scene without reading the character, location, and object files it references
+- Do not create a separate fixture file — the scene is the fixture
+- Do not embed rule assertions inside object files
+- Do not reference concrete technology (API names, database schemas, frameworks) in any node except `process/meta.reasoning-modules.yaml`
+- Do not resolve a `contradicts` connection by removing it without documenting the design decision
+- Do not set a scene's `pass_threshold` equal to the threshold of its contrasting adversarial scene
 - Do not update a reasoning module prompt without incrementing `prompt_version`
-- Do not create a `module.` node without a corresponding `eval_ref`
+- Do not author a `character_gate` that references a character ID — gates reference character attributes

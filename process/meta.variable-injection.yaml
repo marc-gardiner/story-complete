@@ -1,0 +1,217 @@
+id: meta.variable-injection
+version: "1.0"
+description: >
+  Defines the variable injection system for StoryGraph node files.
+  Variables are the bridge between the structured JSON header and the
+  narrative markdown body. They enforce cross-file consistency
+  deterministically: a prose section that references a variable cannot
+  describe that value differently than the source node declares it.
+status: active
+owned_by: meta
+
+---
+
+syntax:
+  delimiter: "{{ }}"
+  format: "{{scope.field.subfield}}"
+  examples:
+    - "{{character.name}}"
+    - "{{character.context.work_experience}}"
+    - "{{location.name}}"
+    - "{{self.threshold}}"
+    - "{{preconditions.0.source}}"
+    - "{{connections.rules_in_effect.0}}"
+
+---
+
+scopes:
+  description: >
+    Variables are resolved relative to scopes. A scope is a node
+    whose fields are available for interpolation. The available scopes
+    in any file depend on what that file declares in its JSON header.
+
+  self:
+    description: >
+      The current node's own JSON header fields.
+    resolution: Read from the current file's JSON header block.
+    available_in: all node types
+    examples:
+      - "{{self.id}}"           # → "scene.first-match-encounter"
+      - "{{self.threshold}}"    # → 0.85
+      - "{{self.status}}"       # → "draft"
+
+  character:
+    description: >
+      The character node declared in the current file's "character" field.
+      Resolves to fields in that character's JSON header.
+    resolution: >
+      Read current file's "character" field → locate
+      app/characters/{value}.md → read its JSON header.
+    available_in: [scene, story]
+    examples:
+      - "{{character.name}}"
+      - "{{character.context.work_experience}}"
+      - "{{character.context.prior_field}}"
+      - "{{character.context.technical_comfort}}"
+
+  location:
+    description: >
+      The location node declared in the current file's "location" field.
+    resolution: >
+      Read current file's "location" field → locate
+      app/locations/{value}.md → read its JSON header.
+    available_in: [scene]
+    examples:
+      - "{{location.name}}"
+      - "{{location.system_state.profile_complete}}"
+
+  object:
+    description: >
+      The object node declared in the current file's "object" field.
+    resolution: >
+      Read current file's "object" field → locate
+      app/objects/{value}.md → read its JSON header.
+    available_in: [scene]
+    examples:
+      - "{{object.id}}"
+      - "{{object.status}}"
+
+  preconditions:
+    description: >
+      Array of precondition objects declared in the current file's
+      "preconditions" field. Indexed from 0.
+    resolution: Read from the current file's JSON header.
+    available_in: [scene, story]
+    examples:
+      - "{{preconditions.0.source}}"
+      - "{{preconditions.0.outcome}}"
+      - "{{preconditions.1.condition}}"
+
+  connections:
+    description: >
+      The current node's connections block. Useful for referencing
+      connected node IDs in prose without duplicating them.
+    resolution: Read from the current file's JSON header connections block.
+    available_in: all node types
+    examples:
+      - "{{connections.follows_from.0}}"
+      - "{{connections.rules_in_effect.0}}"
+
+---
+
+resolution_algorithm:
+  steps:
+    1: >
+      Scan the markdown body for all tokens matching the pattern
+      \{\{[a-zA-Z0-9_.]+\}\}.
+    2: >
+      For each token, extract the scope (first path segment) and the
+      field path (remaining segments).
+    3: >
+      Resolve the scope to a source:
+        - "self" → current file's JSON header
+        - "character" → load the file at app/characters/{header.character}.md,
+          parse its JSON header
+        - "location" → load app/locations/{header.location}.md
+        - "object" → load app/objects/{header.object}.md
+        - "preconditions" → current file's JSON header preconditions array
+        - "connections" → current file's JSON header connections block
+    4: >
+      Traverse the field path on the resolved source using dot notation.
+      Array indices are expressed as integers: "preconditions.0.source"
+      reads preconditions[0].source.
+    5: >
+      If the path resolves to a value, substitute it in the rendered output.
+      If the path does not resolve, apply the failure behaviour below.
+
+  failure_behaviour:
+    during_authoring: >
+      Render as [UNRESOLVED: {{path}}] in the preview. Visible to the
+      author. Does not block saving.
+    during_validation_pass_2: >
+      Flag as a Pass 2 error: "Unresolved variable {{path}} in
+      {node_id} at line {n}." Blocks merge.
+    in_production: >
+      Unresolved variables in production output are a deployment blocker.
+      Pass 2 must be green before any node reaches production.
+
+---
+
+field_path_rules:
+  dot_notation: >
+    Nested JSON fields are accessed with dots: "context.work_experience"
+    reads json["context"]["work_experience"].
+  array_indexing: >
+    Arrays are accessed with integer indices: "preconditions.0.source"
+    reads json["preconditions"][0]["source"].
+  string_coercion: >
+    All resolved values are coerced to strings at substitution time.
+    Numbers, booleans, and null render as their JSON string representations
+    (0.85 → "0.85", true → "true", null → "null").
+  no_expression_evaluation: >
+    Variable paths are resolved only — no arithmetic, no conditionals,
+    no function calls. "{{self.threshold * 100}}" is not valid.
+    Variables reference values; they do not compute them.
+  max_depth: >
+    Variable paths may not exceed 5 segments. Deeper nesting signals
+    that the source node's JSON structure is too complex.
+
+---
+
+scope_extension:
+  description: >
+    A node may declare additional scopes beyond its defaults using the
+    "context_refs" field in its JSON header. This allows variables to
+    reference nodes not in the standard character/location/object fields.
+  format: >
+    "context_refs": {
+      "alias": "node.id"
+    }
+  example: >
+    A story node that wants to reference a rule in its prose:
+    "context_refs": { "latency_rule": "rule.response-latency" }
+    Then in prose: "{{latency_rule.assertion}}"
+  resolution: >
+    "alias" becomes a valid scope. Resolved by loading the node file
+    at the path corresponding to its type prefix and the declared ID.
+  constraint: >
+    context_refs aliases may not shadow built-in scopes
+    (self, character, location, object, preconditions, connections).
+
+---
+
+what_variables_are_not:
+  - >
+    Variables are not a templating language. There are no conditionals,
+    loops, or macros. If a prose section requires conditional logic,
+    that is a signal the section should be split into two scenes.
+  - >
+    Variables are not a data query language. You cannot join across
+    multiple nodes in a single variable expression. Each variable
+    resolves from exactly one source node.
+  - >
+    Variables are not required in every prose section. Free prose
+    that makes no claims about structured field values needs no variables.
+    Variables are used where cross-file consistency must be enforced —
+    not as a formatting preference.
+  - >
+    Variables are not visible to end users. The application renders
+    them before display. Raw variable tokens in user-facing output
+    are a rendering failure, not a formatting convention.
+
+---
+
+validation_integration:
+  pass_2_checks:
+    - All variable scope names are valid (self, character, location,
+      object, preconditions, connections, or declared context_refs)
+    - The source node referenced by each scope exists as a file
+    - The field path resolves to a value in the source node's JSON header
+    - No variable path exceeds 5 segments
+    - No context_refs alias shadows a built-in scope
+  pass_3_checks:
+    - Variables referencing character attributes are consistent with
+      the character_gate condition (if present): a scene gated on
+      "profile_completeness < 0.5" should not reference
+      character.context.profile_completeness in a way that assumes
+      a high-completeness profile
