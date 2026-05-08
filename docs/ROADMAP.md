@@ -74,6 +74,134 @@ Passes 1–3 are deterministic and fast. Pass 4 is the only LLM call. It runs wi
 
 ---
 
+## Framework Identity and Public Presence
+
+The story graph model needs a name before it needs a product. A named framework is owned. An unnamed methodology is just a practice someone else will eventually name and claim.
+
+The intellectual moat is not the code. It is being the person who articulated the idea in public, specifically, before anyone else did.
+
+---
+
+### The Name
+
+**Story Graph Integrity** — the practice of validating that a product's narrative model is internally coherent: all scenes are reachable, all preconditions are satisfiable, all contradictions are resolved, and all world changes are traceable through the graph.
+
+The name owns two things simultaneously. *Story graph* is the artifact — a directed graph of narrative nodes connected by causal and semantic relationships. *Integrity* is the test — not "does the feature work" but "does the product model hold together." These are different questions. No existing methodology names the second one.
+
+Tagline: **"If you can't tell a coherent story about how your product works, the spec has a gap."**
+
+Supporting term: **story graph harness** — the validation pipeline that enforces integrity. Used when the emphasis is on the tooling rather than the methodology.
+
+---
+
+### The Public Presence Strategy
+
+The goal is not awareness. The goal is citation. Write the pieces that get quoted when someone else tries to articulate what is wrong with flat backlogs. Be the reference, not the summary.
+
+Distribution: LinkedIn for reach within product and engineering leadership. Substack for depth and permanent URL. Cross-post everything. LinkedIn posts drive readers to Substack for the full argument.
+
+Pace: one piece every two to three weeks. Quality over frequency. Each piece must make a single, sharp, defensible claim — not a listicle, not a framework overview, not a thought leadership paragraph. A claim you could be wrong about, and are prepared to defend.
+
+---
+
+### The Writing Plan
+
+**Piece 1 — The Flat Backlog Problem**
+
+Working title: *"Your backlog is a list. Lists cannot have integrity."*
+
+The argument: a flat list of tickets describes work to be done. It cannot describe whether that work is coherent — whether the features it contains can be assembled into a product that makes sense. A ticket can be well-written and still contradict another ticket. A sprint can be fully delivered and still leave the product in a state no character can navigate. The backlog has no topology. It cannot tell you whether the story holds together because it was never a story.
+
+Opening move: describe a realistic sprint that shipped everything and still broke the user journey — not because of bugs, but because two well-written tickets made incompatible assumptions about the world. Neither ticket was wrong. The product was wrong.
+
+Closing claim: product integrity is a property of the graph, not the list. You cannot test it at the ticket level. You need a model with edges.
+
+Target: product managers and engineering leads who have experienced this failure and don't have a name for it.
+
+---
+
+**Piece 2 — What a Story Graph Actually Is**
+
+Working title: *"The spec artifact nobody built: a product model with edges."*
+
+The argument: existing spec artifacts — PRDs, user stories, acceptance criteria — describe nodes. They do not describe edges. A user story says what happens. It does not say what must be true before it can happen, what changes about the world after it happens, or what other stories it contradicts. These relationships are real — every PM knows them implicitly — but they are never written down. The consequence: every handoff reconstructs them from memory, and every reconstruction introduces drift.
+
+The story graph is the artifact that captures the edges. Characters, locations, objects, scenes, stories — these are the nodes. Follows-from, leads-to, contradicts, foreshadows — these are the edges. The graph is not a new layer of process. It is the structure that was always implicit in the spec, made explicit.
+
+Concrete demonstration: take a two-sentence user story ("As a returning student, I want to see job matches so that I can identify next steps") and show the full graph node that replaces it. Character with backstory. Location with system state. Scene with preconditions, expected outcomes, adversarial cases, and world change. The same information, but now machine-readable, integrity-checkable, and reviewer-readable without a meeting.
+
+Closing claim: the PRD was never the spec. The story was. We just stopped writing it down.
+
+---
+
+**Piece 3 — What Integrity Testing Means for a Product**
+
+Working title: *"You unit-test your code. Why don't you integrity-test your product?"*
+
+The argument: software teams test whether features work. Nobody tests whether the product is coherent. These are different questions. A scene can pass every acceptance criterion and still be unreachable — no valid entry point leads to it. A feature can be fully implemented and still contradict an adjacent feature's assumption about the world. A rule can be documented and still be violated by three scenes that nobody cross-referenced.
+
+These are not implementation bugs. They are specification defects. They exist in the spec before a line of code is written. Integrity testing is what catches them.
+
+Name the four passes: structural (does the node conform to schema), reference (do all links resolve), semantic graph (are preconditions satisfiable, are contradictions resolved, is coverage complete), LLM reasoning (does the prose cohere with the structure). The first three are deterministic. The fourth is bounded. None of them require running the software.
+
+The key distinction: "does this feature work" is a question tests answer. "Does this product make sense" is a question the graph answers. You need both. Most teams only have the first.
+
+Closing claim: a product with no unresolved contradictions, no unreachable scenes, and no uncovered adversarial cases is a product someone actually designed. Most shipped products are not this. Story Graph Integrity makes the gap visible before it reaches users.
+
+---
+
+**Piece 4 — The Story Graph as the Contract for AI-Generated Code**
+
+Working title: *"The prompt is not the spec. The graph is."*
+
+The argument: AI code generation has a specification problem. The current practice is to describe a feature in natural language and ask the model to build it. The model builds something. A human reviews it. The result depends entirely on how well the description was written, which is to say: it depends on the quality of the spec, which is the part nobody fixed.
+
+A validated story graph changes the prompt. Instead of "build a profile completion feature," the instruction is: "implement this scene such that all preconditions are satisfiable from the declared upstream world change, all expected outcomes pass at the declared threshold, and the downstream scene's preconditions remain satisfiable after your implementation." The graph does not describe what success looks like in prose. It declares it as testable invariants.
+
+The harness runs after generation. It produces an eval_result. If it fails, the agent revises against specific failing outcomes, not against a human's vague sense that something is off. The loop from story to code to validation back to story is closed. Every step is traceable to a node.
+
+This is not a current capability. It is where the architecture points. The file format, the JSON front matter, the determinism boundary, the multi-pass validation — every decision in this roadmap was made to make this possible.
+
+Closing claim: the story graph is not a better PRD. It is a new kind of artifact — one that can be consumed by both humans and AI, that enforces its own integrity, and that makes the jump from "here is what we want" to "here is whether what we built matches it" traceable for the first time.
+
+---
+
+### The Buyer
+
+Pain statement that opens the door: **"Your backlog is a list. Your product is a graph. Nobody is testing the difference."**
+
+The buyer is a VP Engineering or Head of Product at a Series B to pre-IPO SaaS company. Engineering org is 50–200 people. The product has been growing faster than anyone's ability to reason about it.
+
+What is true of this buyer:
+
+- PMs are writing stories in Jira. Nobody is validating the model underneath them. Stories are well-formed tickets, not coherent product specifications.
+- The VP Eng is being asked to report on product health. They have no coherent way to do it. They can report on velocity, coverage, incidents, and cycle time. They cannot report on whether the product makes sense as a system.
+- Test coverage has grown alongside the product but it tests features in isolation. Nobody is testing whether the features assemble into coherent user journeys. Regressions surface as user complaints, not test failures.
+- They have budget. They can move in weeks, not quarters. The problem is real, the cost is visible, and there is a named person who owns it.
+
+Why this is a genuine edge: this is not a hypothesized buyer. This is a person you have been. You have reported on product health without coherent tooling. You have managed PMs writing stories that nobody validated at the model level. You have been the person who discovered a product incoherence in production that was a design defect from the beginning. The buyer's pain is your prior experience. That is not a positioning statement — it is a genuine informational advantage.
+
+The coherent position: a one-person product studio where the story graph methodology is both the operating system and the first product. The methodology is how you work. The product is what you are building with it. Every article published, every constellation committed, every schema versioned is simultaneously a demonstration of the methodology and development of the product. The work is the proof.
+
+---
+
+### Deliverables
+
+| Deliverable | Purpose | Target |
+|---|---|---|
+| Framework name: **Story Graph Integrity** | Owned, referenceable, citable | Before first article publishes |
+| Tagline: *"If you can't tell a coherent story..."* | Consistent anchor across all posts | Before first article publishes |
+| Piece 1: Flat Backlog Problem | Claim-staking: name the failure mode | LinkedIn + Substack |
+| Piece 2: What a Story Graph Is | Claim-staking: name the artifact | LinkedIn + Substack |
+| Piece 3: Integrity Testing for Products | Claim-staking: name the methodology | LinkedIn + Substack |
+| Piece 4: Story Graph as AI Contract | Forward-staking: the destination | LinkedIn + Substack |
+| GitHub repository (public) | Permanent URL; readable schema; forkable | After Piece 2 publishes |
+| `process/meta.*.yaml` files as public schema | The framework is the schema, not a blog post | Alongside GitHub repo |
+
+The GitHub repository is the reference implementation. The articles drive readers to it. The schema files are the primary artifact — they are what gets cited, forked, and argued with. A blog post disappears. A schema with a version number and a commit history does not.
+
+---
+
 ## Proof of Concept Domains
 
 StoryGraph is domain-agnostic. Validating this claim requires constellations in multiple domains before distribution tooling is built. Short-term and medium-term POC targets:
