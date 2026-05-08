@@ -5,7 +5,7 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "product-team",
-  "character": "character.returning-student",
+  "primary_character": "character.returning-student",
   "location": "location.job-results-page",
   "object": "object.job-matching",
   "threshold": 0.85,

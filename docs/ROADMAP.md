@@ -4,6 +4,8 @@
 
 A **collaborative narrative product modeller**. Teams design their products as a graph of stories — rich characters, locations, objects, scenes, stories, arcs, and world rules — with an LLM-powered authoring assistant and a multi-pass validation pipeline that enforces structural integrity, cross-file consistency, and narrative coherence.
 
+StoryGraph occupies design space that no existing tool fills: typed directed edges between narrative nodes, world rules as first-class physics, and scenes as self-contained eval fixtures. This is the primary differentiator identified by analysis of competing approaches (including World Anvil, which explicitly declined to build typed edges despite sustained user demand).
+
 ---
 
 ## Foundational Decisions
@@ -51,66 +53,177 @@ Passes 1–3 are deterministic and fast. Pass 4 is the only LLM call. It runs wi
 
 ---
 
+## Proof of Concept Domains
+
+StoryGraph is domain-agnostic. Validating this claim requires constellations in multiple domains before distribution tooling is built. Short-term and medium-term POC targets:
+
+**Short-term POCs (current phase):**
+- `three-little-pigs` — Children's story. Validates: multi-character scenes, world rules as physics, three-variant `contrasts_with` cluster. ✅ Complete.
+- `oss-product-brief` — Small open source product brief. Validates: the SDD stack in a software product context without enterprise complexity.
+
+**Medium-term POCs:**
+- `curse-of-strahd` — D&D campaign. Validates: large-scale constellation, antagonist characters, branching arc structure, secrets/scoped content overlay (players vs. DM view).
+- `enterprise-content-model` — Enterprise product modelling. Validates: team-scale collaboration, stakeholder-specific views, Jira connector requirements.
+
+---
+
 ## Roadmap Phases
 
-### Phase 0 — Foundation `[current]`
+### Phase 0 — Foundation `[complete]`
 *SDD system design and reference implementation for Career Compass.*
 
 - [x] SDD node type schema (`process/meta.sdd-schema.yaml`)
 - [x] Connection type taxonomy (`process/meta.sdd-connection-types.yaml`)
-- [x] Example constellation: character, location, object, 2 scenes, story, rule
 - [x] Folder structure as ontology (`app/{characters,locations,objects,scenes,stories,rules}`)
 - [x] CLAUDE.md with SDD-native session tasks
 - [x] Legacy StoryGraph nodes preserved in `app/legacy/` and `process/legacy/`
-
-**Open before Phase 1:**
-- Finalise JSON front matter format (replace current YAML front matter in example files)
-- Define variable interpolation syntax and resolution rules
-- Define validation pass specifications
+- [x] JSON front matter format (all example nodes converted)
+- [x] Variable interpolation syntax and resolution specification (`process/meta.variable-injection.yaml`)
+- [x] Example constellation: Career Compass (character, location, object, 2 scenes, story, rule)
 
 ---
 
-### Phase 1 — Complete Core Constellation
-*Full character, location, and object set for Career Compass. Every story has all its nodes.*
+### Phase 0.5 — Schema v1.1 and Three Little Pigs POC `[current]`
+*Multi-character support, domain-agnostic node types, and first non-software POC.*
 
-**Characters**
-- [ ] `character.career-changer` — has the experience, not the credential
-- [ ] `character.recent-graduate` — sparse history, genuine exploration needed
-- [ ] `character.hiring-manager` — secondary character in explanation scenes
+**Schema updates (v1.0 → v1.1):**
+- [x] `scene.character` renamed to `scene.primary_character`; `secondary_characters` array added
+- [x] `tags` optional field on all node types (orthogonal taxonomy)
+- [x] `prominence` optional field on scene (`minor` / `moderate` / `major`)
+- [x] `condition` node type added (WorldState as first-class referenceable predicate)
+- [x] `eval_result` node type added (immutable execution record)
+- [x] `rule.category` extended with `physics` value for non-software world rules
+- [x] `rule.review_frequency` extended with `on-world-change` value
 
-**Locations**
-- [ ] `location.profile-setup` — onboarding context
-- [ ] `location.match-explanation-panel` — why this job was surfaced
-- [ ] `location.skills-gap-view` — gap between profile and target role
-- [ ] `location.no-results` — failure state requiring its own scene coverage
+**Three Little Pigs POC:**
+- [x] 4 characters: first-pig, second-pig, third-pig, big-bad-wolf
+- [x] 3 locations: straw-house, stick-house, brick-house
+- [x] 1 object: shelter
+- [x] 1 rule: structural-integrity
+- [x] 3 scenes: wolf-challenges-{straw,stick,brick}-house
+- [x] 1 story: three-pigs-survival
 
-**Objects**
-- [ ] `object.onboarding` — profile creation and sparse data handling
-- [ ] `object.match-explanation` — why a job was matched
-- [ ] `object.skills-gap-analysis` — what stands between profile and target
+**Open before Phase 1:**
+- [ ] `oss-product-brief` POC constellation (small open source product brief)
 
-**Scenes**
-- [ ] `scene.profile-completion` — satisfies precondition for first-match scenes
-- [ ] `scene.match-explanation-review` — follows from first-match-encounter
-- [ ] `scene.saving-a-result` — follows from match encounter
-- [ ] `scene.profile-improvement-prompt` — follows from sparse-profile scene
+---
 
-**Stories**
-- [ ] `story.sparse-profile-journey` — contrasts with job-search-journey
+### Phase 1 — User Story Taxonomy and Story Readiness Framework
+*Formal classification of story and scene types. INVEST/SPIDR quality gates.*
 
-**Rules**
-- [ ] `rule.data-privacy`
-- [ ] `rule.accessibility`
+**Story taxonomy registry (`process/meta.story-taxonomy.yaml`):**
+Classifies stories and scenes by type to enable automated coverage analysis.
 
-**Phase complete when:** graph integrity check passes with zero broken references and every object has at least one adversarial scene.
+Story types:
+- `onboarding` — first encounter with a capability
+- `core-journey` — primary value delivery path
+- `return-visit` — character re-engaging after initial experience
+- `error-recovery` — handling of system failure or unexpected state
+- `adversarial` — deliberate attempt to break expected behaviour
+- `state-transition` — scene whose primary purpose is world_change propagation
+- `edge-case` — boundary condition of an object's defined behaviour
+
+Scene taxonomy applies to `## When It Goes Wrong` sub-cases:
+- `empty-state` — object has no data to return
+- `timeout` — object does not respond within rule threshold
+- `invalid-input` — precondition satisfied but input is malformed
+- `concurrent-conflict` — two parallel scenes produce conflicting world changes
+- `permission-denied` — character_gate blocks access unexpectedly
+
+**INVEST quality gate (Pass 3 extension):**
+Every story is evaluated against INVEST criteria before merge:
+- **I**ndependent — story can be delivered without requiring another story to ship first
+- **N**egotiable — the story has explicit scope boundaries (documented in `## Where It Can Go Wrong`)
+- **V**aluable — the story's `## How We Know It Worked` section names a concrete character outcome
+- **E**stimable — every scene in the story has a declared `owned_by` and an object
+- **S**mall — story has ≤ 8 scenes (warning above 5, blocking above 8 without documented justification)
+- **T**estable — every expected outcome in every scene is stated as an observable result
+
+INVEST violations surface as Pass 3 warnings (V, E, T) or soft blocks (I, N, S). Hard blocks require explicit PM justification recorded in the node.
+
+**SPIDR sizing gate (spec-review Phase 2f):**
+Runs after INVEST as a story-splitting signal. Three independent signals:
+
+| Signal | Opportunity | Soft Block | Hard Block |
+|---|---|---|---|
+| Architecture Adjusted Complexity Units (AACU) | 2.0–3.0 | 3.0–4.5 | > 4.5 |
+| Acceptance criteria count (total expected outcomes across all scenes) | 6–8 | 8–11 | > 11 |
+| SPIDR dimensions triggered | 1 | 2 | 3+ |
+
+SPIDR dimensions:
+- **S**plit — can any scene be extracted as a standalone story without losing coherence?
+- **P**erformance — does any scene invoke a rule with a quantitative threshold?
+- **I**nterfaces — does any scene depend on an object declared `depends_on` another object?
+- **D**ata — does any scene have more than 3 preconditions?
+- **R**ules — does any scene reference more than 2 rules simultaneously?
+
+Escalation logic:
+- Any single Hard signal → Hard Block (forced NEEDS REVISION; not overridable)
+- Two or more Soft signals simultaneously → Hard Block
+- Single Soft signal → Soft Block (PM override with written justification)
+- Opportunity signal only → Informational (no verdict effect)
+
+When architecture document is absent: degrade gracefully to two-signal mode (acceptance criteria count + SPIDR only).
+
+Hard Block output: split candidates generated in structured format with scene boundaries and handoff conditions, ready for PM to paste directly into the feature pipeline tracker.
+
+**Phase complete when:** INVEST and SPIDR checks are specified as Pass 3 extensions in `process/meta.sdd-schema.yaml` and demonstrated against both the Career Compass and Three Little Pigs constellations.
+
+**Success criteria specification (schema v1.2 additions):**
+
+Every story declares *why it matters* in prose (`## How We Know It Worked`). That section must also become machine-readable. Two additions to the schema:
+
+`story.success_criteria` — optional structured block declaring story-level product KPIs. Each criterion names the outcome, its measurement method, and the signal that confirms it in production:
+
+```json
+"success_criteria": [
+  {
+    "criterion": "character completes profile without abandonment",
+    "measurement": "telemetry",
+    "event": "profile.submitted",
+    "condition": "event.profile_entries >= 5"
+  },
+  {
+    "criterion": "character returns within 7 days",
+    "measurement": "retention-metric",
+    "metric": "d7_retention",
+    "threshold": 0.40
+  }
+]
+```
+
+`scene.expected_outcomes[].telemetry` — optional field on each expected outcome binding it to a specific analytics event. This makes the scene's assertions observable in production, not just testable in eval:
+
+```json
+{
+  "outcome": "The character can identify at least one specific, actionable next step",
+  "severity": "blocking",
+  "telemetry": {
+    "event": "job.saved_or_applied",
+    "window_minutes": 10,
+    "confirms": "character took an action within the session"
+  }
+}
+```
+
+`process/meta.instrumentation-registry.yaml` — registry of all telemetry events declared across the constellation. Maps event names to their producing system, firing conditions, and which scene outcomes they confirm. The Pass 3 validator checks that every `telemetry.event` reference resolves to a registered event.
+
+Instrumentation registry entry format:
+```yaml
+events:
+  profile.submitted:
+    fired_by: object.onboarding
+    condition: user submits profile form
+    properties: [profile_entries, completeness_score, target_field]
+    confirms_outcomes:
+      - scene.profile-completion → "object.onboarding outcome: profile-saved"
+```
 
 ---
 
 ### Phase 2 — Variable Injection and Validation Pipeline
 *Make cross-file consistency deterministic. Make validation runnable.*
 
-- [ ] Update all example nodes to JSON front matter format
-- [ ] Define and document `{{variable.path}}` interpolation specification
 - [ ] Implement Pass 1: JSON schema validation against node type schemas
 - [ ] Implement Pass 2: reference resolution (all node IDs resolve to files)
 - [ ] Implement Pass 3: semantic graph checks
@@ -118,10 +231,22 @@ Passes 1–3 are deterministic and fast. Pass 4 is the only LLM call. It runs wi
   - [ ] Circular `follows_from` detection
   - [ ] Coverage: every object has a scene, every character has a story
   - [ ] Contradiction flagging: unresolved `contradicts` connections
+  - [ ] INVEST compliance check (from Phase 1 spec)
+  - [ ] SPIDR sizing signal computation (from Phase 1 spec)
 - [ ] Implement variable resolver: extract all `{{paths}}` from prose, resolve against referenced node files, fail on missing paths
-- [ ] Validation CLI: run all passes, report results per node
+- [ ] Validation CLI: run all passes, report results per node with node ID, field, failure reason
 
-**Phase complete when:** the validation pipeline can be run from the command line against the Career Compass constellation and produces a pass/fail report with specific failure locations.
+**Instrumentation registry validation (Pass 3 extension):**
+- [ ] Author `process/meta.instrumentation-registry.yaml` — event registry for Career Compass constellation
+- [ ] Pass 3 check: every `telemetry.event` referenced in scene expected_outcomes resolves to a registered event
+- [ ] Pass 3 check: every story `success_criteria` entry with `measurement: telemetry` references a registered event
+- [ ] Pass 3 warning: expected outcomes without a `telemetry` binding are flagged as unobservable — they can be validated in eval but cannot be confirmed in production
+- [ ] Pass 3 report: coverage summary — what proportion of blocking outcomes have telemetry bindings
+
+**World Anvil insight — granularity parameter:**
+Pass 2 reference resolution should support a `--depth` flag (1–3) controlling how many levels of connections are resolved and included in validation context. This matches the pattern identified in World Anvil's API design where progressive node expansion is more useful than always loading the full graph.
+
+**Phase complete when:** the validation pipeline can be run from the command line against both constellations and produces a pass/fail report with specific failure locations, including instrumentation coverage warnings.
 
 ---
 
@@ -130,23 +255,35 @@ Passes 1–3 are deterministic and fast. Pass 4 is the only LLM call. It runs wi
 
 - [ ] Authoring prompts for each node type (character, location, scene, etc.)
 - [ ] Implement Pass 4: LLM reasoning with injected structured context
-  - [ ] Character consistency across scenes
+  - [ ] Character consistency across scenes (including secondary_characters)
   - [ ] Adversarial coverage adequacy
   - [ ] Free-prose coherence against character attributes
+  - [ ] INVEST/SPIDR natural language feedback for stories that fail the gate
 - [ ] Story review generator: produce stakeholder summaries from story + scene files
 - [ ] Contradiction resolution assistant: explain the design decision required to resolve a `contradicts` connection
 - [ ] Register all LLM calls in `process/meta.reasoning-modules.yaml`
+
+**World Anvil insight — scoped content overlay:**
+Pass 4 should support a `--perspective` flag that suppresses content tagged for other audiences. Example: running Pass 4 from the `player` perspective on a Curse of Strahd constellation suppresses all nodes tagged `dm-only`. This is the secrets/stakeholder-view pattern — structurally, it is a tag filter on the injected context.
+
+**World Anvil insight — stub/draft distinction:**
+The `status: draft` value on node headers should be extended to `status: stub` for nodes that exist as foreshadow targets but have no authored content yet. Stubs can be referenced in connections without failing Pass 2; they fail with a warning rather than a block. When a stub is fleshed out, it transitions to `draft` then `active`.
 
 ---
 
 ### Phase 4 — Obsidian Plugin
 *First distribution channel. Proof of concept with real users.*
 
-- [ ] Node template vault for Obsidian (one template per node type)
+- [ ] Node template vault for Obsidian (one template per node type, including new condition and eval_result types)
 - [ ] Variable rendering plugin (resolves `{{paths}}` on file open)
 - [ ] Validation results surfaced as inline callouts
 - [ ] LLM authoring assistant accessible from within Obsidian editor
-- [ ] Graph view enhancement: connection type labelling, node type colouring
+- [ ] Graph view enhancement: connection type labelling, node type colouring, prominence weight
+- [ ] Tag-based filtering in graph view (domain filter, status filter)
+
+**World Anvil insight — hub article pattern:**
+Add an `overview` node type (or a designated `prominence: hub` flag on story nodes) that summarises an entire constellation for first-time readers. Hub nodes are navigation aids, not design documents — they are generated by the authoring assistant, not hand-authored.
+
 - [ ] Community plugin submission
 
 ---
@@ -155,12 +292,22 @@ Passes 1–3 are deterministic and fast. Pass 4 is the only LLM call. It runs wi
 *Team collaboration. The full product.*
 
 - [ ] Real-time collaborative editing
-- [ ] Role-based access (author, reviewer, stakeholder)
+- [ ] Role-based access (author, reviewer, stakeholder, read-only)
 - [ ] Comment threads on nodes
-- [ ] Review and approval workflow
-- [ ] Graph visualisation: story flow, coverage heatmap, contradiction highlighting
+- [ ] Review and approval workflow with INVEST/SPIDR gate results surfaced inline
+- [ ] Graph visualisation: story flow, coverage heatmap, contradiction highlighting, prominence weighting
+- [ ] Scoped content overlay: `--perspective` tag filter for stakeholder-specific views (DM vs. player, PM vs. engineer)
 - [ ] Export to vault (markdown files, git-ready)
 - [ ] Import from vault
+
+**Production telemetry integration:**
+- [ ] Connect `eval_result` nodes to production telemetry: an `eval_result` can have `source: production` in addition to `source: eval-run`, populated from real event streams
+- [ ] Story success criteria dashboard: for each story with `success_criteria`, surface live metric values alongside the declared thresholds
+- [ ] Telemetry drift alerting: when a registered event stops firing (object was changed, event was renamed), flag the affected scene outcomes as unverified
+- [ ] Instrumentation gap report: scenes that have shipped but have expected outcomes with no `telemetry` binding — the spec promises something the system cannot confirm is happening
+
+**World Anvil insight — self-referential story nesting:**
+At scale (Curse of Strahd, enterprise), some stories contain sub-stories. Rather than requiring a separate `arc.` node for every nesting level, support a `parent_story` field on story nodes pointing to another story. This is simpler than the arc abstraction and composes naturally — a story can be both a child of another story and a parent of further sub-stories. Reserve `arc` for the top-level narrative container only.
 
 ---
 
@@ -170,9 +317,34 @@ Passes 1–3 are deterministic and fast. Pass 4 is the only LLM call. It runs wi
 - [ ] Story → Epic mapping
 - [ ] Scene → Story mapping
 - [ ] Expected outcomes → Acceptance criteria
+- [ ] INVEST/SPIDR gate results embedded in ticket metadata
 - [ ] World rules → Non-functional requirements on tickets
-- [ ] Sync on validation pass (only validated stories flow to Jira)
-- [ ] Bidirectional status (Jira completion reflected back on story node)
+- [ ] Sync on validation pass (only INVEST-passing, SPIDR-clean stories flow to Jira)
+- [ ] Bidirectional status (Jira completion reflected back on story node as `eval_result`)
+
+---
+
+## World Anvil Opportunity Map
+
+Analysis of World Anvil's architecture identified the following opportunities for StoryGraph. Items are mapped to the phase where they are addressed.
+
+| Opportunity | Phase | Status |
+|---|---|---|
+| Typed directed edges (primary differentiator — WA has none) | 0 | ✅ Done |
+| Tags as orthogonal secondary taxonomy | 0.5 | ✅ Done |
+| `prominence` / importance levels on scenes | 0.5 | ✅ Done |
+| WorldState (`condition.`) as first-class node type | 0.5 | ✅ Done |
+| `eval_result` node type (Session Report analogue) | 0.5 | ✅ Done |
+| `granularity` / `--depth` parameter for graph traversal | 2 | Planned |
+| Scoped content overlay (secrets / stakeholder views) | 3 | Planned |
+| `status: stub` for foreshadow targets | 3 | Planned |
+| Hub article / overview node pattern | 4 | Planned |
+| Self-referential story nesting (`parent_story` field) | 5 | Planned |
+| Tag-based graph filtering | 4 | Planned |
+| INVEST/SPIDR quality gates (no WA equivalent) | 1 | Planned |
+| Success criteria specification (`story.success_criteria`, `outcome.telemetry`) | 1 | Planned |
+| Instrumentation registry (telemetry-to-outcome binding) | 2 | Planned |
+| Production telemetry integration (live metric confirmation) | 5 | Planned |
 
 ---
 
@@ -181,3 +353,4 @@ Passes 1–3 are deterministic and fast. Pass 4 is the only LLM call. It runs wi
 - **SDD does not manage implementation.** Task estimation, sprint planning, and velocity tracking belong in the execution layer.
 - **SDD does not replace design tools.** Wireframes, prototypes, and visual design live in Figma and equivalent tools. SDD is the narrative layer that informs design, not a design tool.
 - **SDD does not manage code.** The transformation from product model to code is out of scope. SDD produces the validated specification; engineering produces the implementation.
+- **SDD does not replace World Anvil.** World Anvil is a world-building tool for fiction writers. StoryGraph is a product modelling tool that is also domain-agnostic. The overlap is superficial; the use cases are different.
