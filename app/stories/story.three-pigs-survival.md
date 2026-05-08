@@ -8,9 +8,11 @@
   "character": "character.third-pig",
   "tags": ["three-little-pigs", "poc", "fiction"],
   "scenes": [
+    "scene.pigs-choose-materials",
     "scene.wolf-challenges-straw-house",
     "scene.wolf-challenges-stick-house",
-    "scene.wolf-challenges-brick-house"
+    "scene.wolf-challenges-brick-house",
+    "scene.aftermath-in-the-brick-house"
   ],
   "entry_conditions": [
     { "condition": "all three pigs have built their shelters" },
