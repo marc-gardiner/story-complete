@@ -1,0 +1,198 @@
+id: meta.eval-schema
+version: 1.0
+description: >
+  Defines the schema for eval nodes in the specification constellation.
+  Evals are composable, linked nodes — never embedded inside PRDs.
+  A single eval may be referenced by multiple PRDs and NFRs.
+  Start with Option B (executable). Promote to Option C (contract-first)
+  when assertion blocks are being duplicated across multiple evals.
+status: active
+owned_by: meta
+review_trigger: eval nodes with duplicated assertion blocks detected
+
+---
+
+schema_option_b:
+  label: Executable (recommended starting point)
+  description: >
+    Use this schema for all new eval nodes. Provides executability
+    and traceability without over-engineering before output shapes
+    are known. Promotable to contract-first as the graph matures.
+
+  fields:
+    id:
+      type: string
+      pattern: "eval.{kebab-case-name}"
+      required: true
+      example: eval.career-clarity
+
+    version:
+      type: string
+      pattern: "{major}.{minor}"
+      required: true
+      example: "1.0"
+
+    description:
+      type: string
+      required: true
+      description: >
+        Human-readable statement of what fitness condition this eval tests.
+        Should be completable as: "This eval verifies that..."
+
+    type:
+      type: enum
+      required: true
+      values:
+        behavioral: >
+          Tests real user outcomes. Owned by persona PRDs.
+          Example: Did the user gain clarity about their next step?
+        functional: >
+          Tests a single capability in isolation.
+          Example: Does job matching return ranked results?
+        integration: >
+          Tests that two or more linked PRDs compose correctly.
+          Example: Does onboarding → matching → explanation work end-to-end?
+        adversarial: >
+          Tests edge cases and failure modes.
+          Example: What happens with a sparse or unusual profile?
+        nfr: >
+          Tests a non-functional assertion.
+          Example: Does p95 latency stay under 2 seconds?
+
+    input_fixture:
+      type: string
+      required: true
+      description: Path to the fixture file in /governance/fixtures/
+      example: fixtures/returning-student-session.json
+
+    assertions:
+      type: list
+      required: true
+      description: >
+        Deterministic pass/fail checks on the output.
+        Each assertion is independently evaluable.
+      item_fields:
+        id:
+          type: string
+          description: Short assertion identifier
+        check:
+          type: string
+          description: The condition being verified
+        severity:
+          type: enum
+          values: [blocking, warning]
+      example:
+        - id: next-step-present
+          check: output.next_step is not null and not empty
+          severity: blocking
+        - id: confidence-threshold
+          check: output.confidence >= 0.70
+          severity: blocking
+        - id: no-generic-advice
+          check: output.response does not match generic_advice_patterns
+          severity: warning
+
+    threshold:
+      type: float
+      required: true
+      description: >
+        Proportion of fixture cases that must pass for eval to pass.
+        Set lower for adversarial evals (honest about harder cases).
+      example: 0.85
+      adversarial_note: >
+        Adversarial eval thresholds should be explicitly lower than
+        functional thresholds. This is honesty, not weakness.
+
+    linked_prds:
+      type: list
+      required: false
+      description: >
+        PRD node IDs that this eval covers. Informational —
+        the authoritative linkage is declared in the PRD's eval_ref field.
+      example:
+        - prd.job-matching
+        - prd.skills-gap-analysis
+
+    owned_by:
+      type: string
+      required: true
+      description: >
+        The persona or PRD that owns this eval's fitness definition.
+        Behavioral evals are owned by persona nodes.
+        Functional and integration evals are owned by the primary PRD.
+      example: persona.returning-student
+
+    notes:
+      type: string
+      required: false
+
+---
+
+schema_option_c:
+  label: Contract-first (promote to this when assertion blocks duplicate)
+  description: >
+    Extends Option B with explicit input/output contracts and inheritance.
+    Introduce when the same assertion block appears in two or more evals.
+    The migration trigger is duplication, not anticipation.
+
+  additional_fields:
+    extends:
+      type: string
+      description: >
+        ID of a base eval node this eval inherits assertions from.
+        Inherited assertions run in addition to, not instead of, local assertions.
+      example: eval.base-persona-behavioral
+
+    contract:
+      type: object
+      description: >
+        Explicit input/output contract. Makes the eval DIP-compliant —
+        it depends on a contract, not an implementation.
+      fields:
+        inputs:
+          type: list
+          example: [session_context, persona_id]
+        outputs:
+          type: list
+          example: [next_step, confidence]
+
+    adversarial_cases:
+      type: string
+      description: Path to adversarial case file
+      example: evals/adversarial/career-clarity-edge.yaml
+
+---
+
+promotion_checklist:
+  description: >
+    Before promoting an eval from Option B to Option C, verify:
+  checks:
+    - The assertion block being extracted appears in 2+ eval nodes
+    - The base eval to be created has a stable, independent meaning
+    - The extends field does not create a circular eval dependency
+    - The promoted eval still passes its own SOLID assessment
+      (S: one fitness condition, D: depends on contract not implementation)
+
+---
+
+composability_rules:
+  - rule: eval_shared_across_prds
+    description: >
+      One eval may be referenced by multiple PRDs via eval_ref.
+      This is correct and intended. Do not duplicate evals.
+
+  - rule: eval_inheritance_is_additive
+    description: >
+      extends adds assertions, it does not replace them.
+      A child eval must pass both inherited and local assertions.
+
+  - rule: eval_ownership_is_singular
+    description: >
+      owned_by is always one node. If an eval is shared,
+      the owner is the persona or PRD most directly responsible
+      for the fitness condition it tests.
+
+  - rule: eval_threshold_is_explicit
+    description: >
+      Threshold must always be a number. "High confidence" is not
+      a threshold. 0.85 is a threshold.

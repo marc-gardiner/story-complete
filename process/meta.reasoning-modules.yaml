@@ -1,0 +1,140 @@
+id: meta.reasoning-modules
+version: 1.0
+description: >
+  Registry of all bounded LLM reasoning calls in the Career Compass
+  specification constellation. Reasoning modules are non-deterministic
+  by nature. Every module must declare its input/output contract,
+  a versioned prompt, an eval covering its output quality, and a
+  deterministic fallback behavior for failure cases.
+  New modules require a PR. Prompt updates require a version increment.
+status: active
+owned_by: meta
+review_trigger: any module prompt updated without version increment
+
+---
+
+determinism_boundary:
+  description: >
+    Reasoning modules are the only components permitted to call Claude.
+    Everything outside this registry is deterministic. If a new Claude
+    call is proposed outside a registered module, it must either be
+    registered here or declined.
+  permitted_callers:
+    - graph_validator (for SOLID reasoning assessment only)
+    - visualizer (for natural language summaries only)
+    - registered modules below
+
+---
+
+registered_modules:
+
+  - id: module.solid-assessment
+    version: "1.0"
+    description: >
+      Assesses a PRD against the SOLID rubric's reasoning assessment
+      layer. Only called after deterministic pre-checks pass.
+      Produces a structured PASS/WARN/FAIL result per principle.
+    model: claude-sonnet-4-20250514
+    prompt_version: "1.0"
+    prompt_template: |
+      You are assessing a product requirements document (PRD) against
+      one SOLID principle. You will respond ONLY with a JSON object.
+
+      Principle: {{principle_label}}
+      Question: {{principle_question}}
+      PRD content: {{prd_content}}
+
+      Respond with exactly:
+      {
+        "result": "PASS" | "WARN" | "FAIL",
+        "explanation": "One sentence. Name the specific issue if FAIL or WARN.",
+        "principle": "{{principle_id}}"
+      }
+    input_contract:
+      - principle_label: string
+      - principle_question: string
+      - principle_id: string
+      - prd_content: string (YAML)
+    output_contract:
+      - result: enum [PASS, WARN, FAIL]
+      - explanation: string (max 1 sentence)
+      - principle: string
+    eval_ref: eval.solid-assessment-quality
+    fallback_behavior: >
+      If Claude call fails or times out, result is WARN with
+      explanation "Reasoning assessment unavailable — manual review required."
+      Deterministic pre-check results are still surfaced.
+    temperature: 0
+    max_tokens: 150
+    notes: >
+      Temperature 0 for maximum determinism. Short max_tokens
+      enforces the structured output contract.
+
+  - id: module.prd-natural-language-summary
+    version: "1.0"
+    description: >
+      Generates a human-readable summary of a PRD for the visualizer
+      review panel. Used by stakeholders who cannot read YAML.
+    model: claude-sonnet-4-20250514
+    prompt_version: "1.0"
+    prompt_template: |
+      You are summarizing a product requirements document for a
+      non-technical stakeholder review. Be concise and direct.
+
+      PRD: {{prd_content}}
+      Linked personas: {{persona_summaries}}
+      Eval coverage: {{eval_count}} evals covering this PRD
+      SOLID status: {{solid_status}}
+
+      Produce a summary with exactly three parts:
+      1. What this capability does (1-2 sentences)
+      2. Who it serves (reference persona names only)
+      3. Review status: [READY | NEEDS ATTENTION] with one sentence reason
+
+      Do not use bullet points. Do not exceed 100 words total.
+    input_contract:
+      - prd_content: string (YAML)
+      - persona_summaries: string
+      - eval_count: integer
+      - solid_status: string
+    output_contract:
+      - summary: string (max 100 words, three parts)
+    eval_ref: eval.summary-quality
+    fallback_behavior: >
+      If Claude call fails, display raw YAML in the visualizer panel
+      with a banner: "Summary unavailable — showing raw specification."
+    temperature: 0.3
+    max_tokens: 200
+    notes: >
+      Slightly higher temperature than SOLID assessment to allow
+      more natural language variation. Still constrained by
+      explicit output structure requirements.
+
+---
+
+planned_modules:
+
+  - id: module.skills-extraction
+    description: >
+      Extracts structured skills from unstructured resume text.
+      Planned for Phase 3. Not yet registered — will require
+      fixture design and eval authoring before registration.
+    status: planned
+    target_phase: 3
+
+  - id: module.adversarial-case-generation
+    description: >
+      Generates novel edge cases from persona descriptions for
+      adversarial eval coverage. Planned for Phase 6.
+    status: planned
+    target_phase: 6
+
+---
+
+module_governance_rules:
+  - Any new module must be registered here before its first call
+  - Prompt changes require incrementing prompt_version
+  - prompt_version mismatch from eval baseline is a blocking error
+  - Every module must have eval_ref before going to production
+  - fallback_behavior is required — no module may fail silently
+  - temperature: 0 is default; increases require documented justification

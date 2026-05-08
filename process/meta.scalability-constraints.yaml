@@ -1,0 +1,173 @@
+id: meta.scalability-constraints
+version: 1.0
+description: >
+  Honest tracking of experimental ideas, unvalidated bets, and known
+  scaling risks in the Career Compass governance system.
+  This file is updated whenever a risk is validated, invalidated,
+  or a threshold is reached. It is reviewed when the constellation
+  exceeds 20 nodes. Unknown risks are not failure — undisclosed
+  risks are.
+status: active
+owned_by: meta
+review_trigger: constellation exceeds 20 nodes, or any risk reaches threshold
+
+---
+
+known_risks:
+
+  - id: risk.solid-assessment-latency
+    description: >
+      SOLID checks via Claude reasoning may not scale beyond 50 PRDs
+      per review session. Each PRD requires up to 5 bounded Claude calls.
+      At 50 PRDs, a full assessment could require 250 API calls.
+    category: performance
+    threshold: 50 PRDs in a single review session
+    current_constellation_size: 0
+    mitigation: >
+      Deterministic pre-checks reduce Claude calls by estimated 60%
+      by catching structural failures before reasoning assessment.
+      Only ambiguous or pre-check-passing PRDs reach the reasoning layer.
+    status: unvalidated
+    validation_method: >
+      Time a full SOLID assessment at 10, 25, and 50 PRDs.
+      If p95 review session time exceeds 10 minutes, mitigation is insufficient.
+    last_reviewed: null
+
+  - id: risk.graph-link-resolution
+    description: >
+      Circular dependency detection in large constellations is potentially
+      O(n²) depending on graph traversal implementation. At 100+ nodes
+      with dense linking, this could make integrity checks prohibitively slow.
+    category: scalability
+    threshold: unknown — not yet measured
+    current_constellation_size: 0
+    mitigation: >
+      Staged validation with fail-fast on cycle detection.
+      Cache resolved link maps between sessions.
+      Consider topological sort as the primary traversal strategy.
+    status: unvalidated
+    validation_method: >
+      Run integrity check with 20, 50, and 100 simulated nodes.
+      If check time exceeds 30 seconds, escalate to architecture review.
+    last_reviewed: null
+
+  - id: risk.eval-node-orphaning
+    description: >
+      As the constellation grows, eval nodes may accumulate that are
+      no longer referenced by any PRD (due to PRD splits, merges, or
+      deprecations). Orphaned evals become noise and erode trust
+      in coverage metrics.
+    category: reliability
+    threshold: more than 10% of eval nodes are orphaned
+    current_orphan_count: 0
+    mitigation: >
+      Graph integrity check flags eval nodes with zero linked_prds
+      references as warnings. Scheduled cleanup pass each phase boundary.
+    status: unvalidated
+    validation_method: >
+      Count orphaned evals after Phase 3 and Phase 4 completion.
+      If > 10% orphaned, introduce mandatory deprecation workflow.
+    last_reviewed: null
+
+  - id: risk.reasoning-module-prompt-drift
+    description: >
+      Reasoning module prompts may be updated informally without
+      incrementing the version field, causing eval results to become
+      inconsistent with prior assessments. This undermines the
+      determinism of the review process.
+    category: reliability
+    threshold: any version mismatch detected between module prompt and its eval baseline
+    mitigation: >
+      Prompt version is a required field in module nodes.
+      Git blame on meta.reasoning-modules.yaml provides audit trail.
+      Module eval results are tagged with the prompt version used.
+    status: unvalidated
+    validation_method: >
+      After first reasoning module is introduced (Phase 3),
+      audit whether version increments are being honored.
+    last_reviewed: null
+
+  - id: risk.review-fatigue-without-visualizer
+    description: >
+      Stakeholder review of raw YAML may become unsustainable before
+      the visualizer is built (planned Phase 5). If reviewers begin
+      skipping nodes, the SOLID contract is weakened.
+    category: reliability
+    threshold: any reviewer reports skipping a node due to format fatigue
+    mitigation: >
+      Claude Code can generate a Markdown-rendered summary of any
+      PRD on demand as an interim review substrate.
+      Visualizer is prioritized in Phase 5, not deferred indefinitely.
+    status: unvalidated
+    watch_signal: reviewer complaints or review meeting overruns
+    last_reviewed: null
+
+  - id: risk.manual-sync-to-project-knowledge-base
+    description: >
+      The current workflow requires manual upload of governance files
+      to Claude Project knowledge base. At scale, this sync step
+      could introduce lag between the canonical YAML and the context
+      available in Claude sessions.
+    category: reliability
+    threshold: sync lag causes a Claude session to reference a stale node version
+    mitigation: >
+      Claude Code operates directly on local files, avoiding the
+      sync requirement for authoring sessions.
+      Claude.ai Project knowledge base is supplementary, not canonical.
+      Canonical source of truth is always the local Git repository.
+    status: acknowledged
+    last_reviewed: null
+
+---
+
+invalidated_risks: []
+  # Risks that have been tested and proven not to be problems
+  # at the constellation sizes reached so far.
+  # Format:
+  # - id: risk.example
+  #   invalidated_at: Phase 2
+  #   finding: Description of what was found when tested
+  #   action_taken: What was done as a result
+
+---
+
+experimental_ideas_under_observation:
+
+  - id: experiment.spidr-applied-to-prds
+    description: >
+      Applying SPIDR story decomposition to PRD decomposition.
+      The spine PRD defines the walking skeleton; other PRDs hang off it.
+    hypothesis: >
+      SPIDR decomposition produces more reviewable micro-PRDs
+      than capability-first decomposition.
+    status: in_progress
+    validation_criteria: >
+      After Phase 2, assess whether the walking skeleton PRDs
+      are independently implementable (LSP test).
+    introduced: Phase 0
+
+  - id: experiment.solid-as-prd-unit-tests
+    description: >
+      Treating SOLID principles as the passing condition for a
+      well-formed PRD, assessed via English-language rubric.
+    hypothesis: >
+      SOLID assessment catches more spec defects pre-implementation
+      than traditional review, with fewer false positives.
+    status: in_progress
+    validation_criteria: >
+      After Phase 2, count defects caught by SOLID assessment vs.
+      defects found in implementation. Target: SOLID catches > 50%
+      of pre-implementation defects.
+    introduced: Phase 0
+
+  - id: experiment.composable-eval-nodes
+    description: >
+      Evals as linked graph nodes rather than embedded acceptance criteria.
+    hypothesis: >
+      Composable eval nodes reduce eval duplication and increase
+      coverage traceability compared to embedded criteria.
+    status: in_progress
+    validation_criteria: >
+      After Phase 3, measure eval reuse rate (evals referenced
+      by more than one PRD). Target: > 20% of evals are shared.
+    introduced: Phase 0

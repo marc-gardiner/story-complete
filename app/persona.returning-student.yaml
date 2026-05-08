@@ -1,0 +1,51 @@
+id: persona.returning-student
+version: "1.0"
+description: >
+  An adult learner returning to the workforce after a gap period,
+  or completing a degree program later in life. Has prior work
+  experience in a different field. Motivated but uncertain about
+  how their existing skills translate to current job market demands.
+status: draft
+owned_by: product-team
+
+---
+
+goals:
+  - Understand which of their existing skills are marketable
+  - Identify realistic next career steps given their background
+  - Gain confidence that a career transition is achievable
+  - Find specific job opportunities, not just career categories
+
+frustrations:
+  - Generic career advice that ignores their prior experience
+  - Job descriptions that feel like they require starting from zero
+  - Feeling behind peers who have continuous career progression
+  - Unclear gap between where they are and where they want to be
+
+context:
+  work_experience: Prior career in a different field, 5-15 years
+  education_status: Completing or recently completed a degree or certificate
+  job_search_urgency: Moderate to high — financial or time pressure present
+  technical_comfort: Moderate — uses digital tools but not a power user
+  data_sparsity_risk: >
+    Profile may be sparse on recent experience relevant to target field.
+    This is the primary adversarial scenario for this persona.
+
+anti_persona:
+  description: >
+    A recent graduate with no prior work experience. Career Compass
+    features designed for returning-student must not assume
+    sparse work history — they assume rich but mismatched history.
+    A separate persona.recent-graduate node covers the sparse case.
+
+eval_ref:
+  - eval.persona-baseline
+  - eval.career-clarity
+
+notes: >
+  This is the primary design target for Career Compass v1.
+  All Phase 1 and Phase 2 PRDs are validated against this persona first.
+  SOLID assessment: this persona node has Single Responsibility —
+  it describes one archetype. The returning-student is distinct from
+  the career-changer (who may not have a degree gap) and the
+  recent-graduate (who lacks prior experience).
