@@ -24,6 +24,9 @@ A decision that must be communicated in a separate handoff doc was not captured 
 ### 4. The primary risk is building the wrong thing faster.
 AI does not change what rigorous design requires. It changes how fast poor design reaches production. StoryGraph's validation pipeline — precondition satisfiability, contradiction detection, coverage gaps, INVEST/SPIDR gates — exists to ensure that what AI accelerates is the right work, not just any work.
 
+### 5. The harness answers a question nobody else is answering.
+Current tooling conflates two questions: "does this feature work?" and "does the product make sense?" The first question is answered by tests. The second question — reachability, completeness, contradiction, transitivity — is answered by the story graph. A story that cannot be reached from any valid entry point isn't a missing test. It's an architectural incoherence. A decision branch with no coverage for its failure case isn't a test gap. It's a deferred design decision that someone forgot to make. StoryGraph makes these visible before a line of code is written.
+
 ---
 
 ## Foundational Decisions
@@ -83,6 +86,12 @@ StoryGraph is domain-agnostic. Validating this claim requires constellations in 
 - `curse-of-strahd` — D&D campaign. Validates: large-scale constellation, antagonist characters, branching arc structure, secrets/scoped content overlay (players vs. DM view).
 - `enterprise-content-model` — Enterprise product modelling. Validates: team-scale collaboration, stakeholder-specific views, Jira connector requirements.
 
+**Long-term POCs (domain expansion):**
+- `clinical-care-pathway` — Healthcare protocol. Validates: diagnosis as precondition to treatment, contraindication as `contradicts` edge, discharge criteria as terminal node cluster. Tests whether the harness catches pathways that are internally incoherent before they touch a patient.
+- `curriculum-design` — Learning objectives as stories. Validates: prerequisite chains as `follows_from` edges, reachability failures (calculus before algebra), coverage gaps (objectives no lesson connects to). The graph is the curriculum audit.
+- `organizational-process` — Business process modelling. Validates: approvals and handoffs as scenes, exception paths as adversarial cases, process nodes nobody can reach as orphaned design defects. Runs the harness in the strategy room, not just the sprint.
+- `public-policy` — Government service delivery. Validates: citizen eligibility journeys, policy contradictions (two stories making incompatible eligibility claims), service deserts (populations with no reachable path to any benefit), procedural loops with no terminal success state.
+
 ---
 
 ## What Else Could the Micro-PRD Graph Model?
@@ -131,6 +140,46 @@ Rules: building codes, setback requirements, height limits, land-use restriction
 
 Zoning law is already a graph — every parcel is subject to a set of rules that interact. The micro-PRD graph makes that interaction explicit and queryable: which rules apply to this parcel, which scenes (approval processes) are required before which world changes (development rights) are unlocked, and which proposed development contradicts an existing zoning rule.
 
+### Clinical Care Pathways
+
+Characters: patient, clinician, specialist, care coordinator.
+Locations: care stages — triage, diagnosis, treatment, monitoring, discharge.
+Objects: diagnostic protocols, treatment plans, medications, contraindications.
+Scenes: initial assessment, diagnosis confirmation, treatment initiation, adverse event response, discharge.
+Rules: clinical guidelines, contraindication thresholds, escalation criteria.
+
+A diagnosis scene is a precondition to a treatment scene. A contraindication is a `contradicts` edge between two treatment stories. Missing discharge criteria are gaps in the terminal node cluster. The harness validates whether the pathway is internally coherent before it ever reaches a patient. An orphaned treatment node — one no diagnostic path leads to — is not a missing test. It is a care pathway that cannot be triggered.
+
+### Curriculum Design
+
+Characters: student, instructor, curriculum designer, assessment writer.
+Locations: learning stages — introduction, practice, assessment, mastery.
+Objects: learning objectives, lessons, assessments, prerequisites.
+Scenes: concept introduction, guided practice, formative assessment, remediation, mastery demonstration.
+Rules: prerequisite dependencies, cognitive load limits, assessment validity standards.
+
+Learning objectives are stories: "As a student, I can solve quadratic equations so that I can model projectile motion." Prerequisites are `follows_from` edges. A curriculum with a reachability failure — calculus required before algebra is taught — is a design defect, not a sequencing preference. Coverage gaps appear as learning objectives that no lesson scene connects to. The graph is the curriculum audit.
+
+### Organizational Process Design
+
+Characters: requester, approver, process owner, exception handler, auditor.
+Locations: process stages — initiation, review, approval, execution, closure.
+Objects: forms, approvals, escalation paths, exception protocols, audit trails.
+Scenes: request submission, manager review, exception trigger, escalation, final approval.
+Rules: approval authority thresholds, turnaround SLAs, audit requirements.
+
+A process node that nobody can reach is an orphaned design defect — a step that exists in the documentation but has no inbound path from any valid process start. An approval step that preconditions itself is a cycle. Exception handling with no terminal success state is a process that can trap people indefinitely. The harness runs in the strategy room.
+
+### Public Policy and Citizen Services
+
+Characters: citizen, caseworker, eligibility officer, appeals adjudicator, regulator.
+Locations: service stages — awareness, application, assessment, determination, appeal.
+Objects: benefits, eligibility criteria, application forms, determination notices, appeal rights.
+Scenes: eligibility check, application submission, assessment review, determination, appeal filing.
+Rules: eligibility thresholds, processing time limits, appeal windows, benefit interaction rules.
+
+Policy contradictions — two stories making incompatible eligibility claims — are graph failures. Service deserts — entire populations with no reachable path to any benefit — are coverage gaps. Procedural loops with no terminal success state are cycles the graph detects. The harness makes policy coherence testable without waiting for a citizen to discover the gap.
+
 ---
 
 ## Deterministic Visualized Graphs
@@ -140,6 +189,10 @@ A deterministic graph layout is one where the same structure always produces the
 In all four domains above (and in software product design), the visualized graph is itself a deliverable. A legal team reviewing a contract constellation, a city council reviewing a development proposal, a compliance officer reviewing control coverage — all of them need a graph they can read consistently across sessions, share with colleagues, and annotate without the layout shifting under them.
 
 The design principle: **the graph renders from the structure, not from force-directed physics.** Causal chains (`follows_from`) flow left to right. Parallel paths (`runs_parallel_to`) are vertically aligned. Contradictions (`contradicts`) are rendered in a distinct visual register. Node prominence weights visual size. The same constellation viewed on two different machines produces the same layout.
+
+**Chronological layout** is the primary axis for story and scene graphs. The horizontal axis is time — earlier scenes on the left, later scenes on the right, determined by `follows_from` depth from the root. The vertical axis is populated by character or domain grouping. This gives every constellation a natural swimlane layout: the reader scans left to right to follow the causal chain, and top to bottom to compare parallel journeys happening at the same narrative moment. A user who has never seen the constellation before can orient immediately — the layout teaches the structure without a legend.
+
+This is not achievable with force-directed layouts. It is the reason deterministic rendering is a first-class requirement and not a cosmetic choice.
 
 This is a Phase 4 / Phase 5 design constraint, not an implementation detail. It must be treated as a first-class requirement of the graph visualisation layer.
 
@@ -337,10 +390,19 @@ events:
 - [ ] Pass 3 warning: expected outcomes without a `telemetry` binding are flagged as unobservable — they can be validated in eval but cannot be confirmed in production
 - [ ] Pass 3 report: coverage summary — what proportion of blocking outcomes have telemetry bindings
 
+**Graph delta analysis:**
+When the constellation changes, the diff is not "new node added" — it is "new edges, modified world state, removed paths." The validation CLI should support a `--diff` mode that compares the current constellation against a prior commit and reports:
+- Reachability regressions: stories that were reachable before the change and are not after
+- New contradictions introduced: `contradicts` edges that did not exist in the prior state
+- Downstream confidence impact: scenes whose precondition chains now pass through a modified scene
+- Coverage regressions: objects or characters that had scene coverage before and do not after
+
+This is product model regression testing. A code change that breaks a user's path through the product is a regression whether or not any individual feature test fails.
+
 **World Anvil insight — granularity parameter:**
 Pass 2 reference resolution should support a `--depth` flag (1–3) controlling how many levels of connections are resolved and included in validation context. This matches the pattern identified in World Anvil's API design where progressive node expansion is more useful than always loading the full graph.
 
-**Phase complete when:** the validation pipeline can be run from the command line against both constellations and produces a pass/fail report with specific failure locations, including instrumentation coverage warnings.
+**Phase complete when:** the validation pipeline can be run from the command line against both constellations and produces a pass/fail report with specific failure locations, including instrumentation coverage warnings and delta analysis against the prior commit.
 
 ---
 
@@ -364,6 +426,11 @@ Four interaction patterns, proven in analogous authoring workflows, should be re
 - **Node review** — given a completed node, assess narrative coherence, character consistency across its scenes, and whether the prose contradicts any referenced node's header fields. This is the Pass 4 reasoning task made interactive.
 - **Failure classification** — when an `eval_result` records a fail, take the failing expected outcomes and produce a structured root-cause classification: which scene section is the source of the gap (setup underspecified, interaction ambiguous, outcome unmeasurable), and what the author should revise.
 - **Authoring plan** — before a single node is written, take a user goal and propose the scene sequence, character set, and precondition chain. The plan is the input to authoring; the graph is the output of authoring. Planning before writing prevents orphaned scenes and unsatisfiable preconditions.
+
+**AI-inferred edge proposals:**
+Many relationships between stories are implicit — developers know that Story B preconditions Story A, but they never write it down. An LLM that understands the constellation can propose connections based on shared characters, shared objects, overlapping world state, and shared prose entities. Each proposed edge is surfaced for human confirmation or rejection. The graph starts partially inferred, earns trust as proposals are validated, and becomes authoritative over time. This closes the bootstrapping problem: the first 20% of edges are the hardest to author; inferred proposals reduce that friction without replacing human judgment.
+
+This is a Pass 4 reasoning module: `module.edge-inference`. Input: two candidate nodes. Output: proposed connection type with rationale. Human confirms, rejects, or modifies.
 
 **Claude plugin:**
 A Claude plugin is a natural distribution surface for the authoring layer — all four reasoning module patterns above are conversational by nature. The plugin surfaces the authoring assistant, Pass 4 review, and failure classification directly in Claude.ai without requiring a standalone application. This is a parallel distribution path to the Obsidian plugin, not a replacement for it. Target: Phase 4 alongside Obsidian.
@@ -411,6 +478,15 @@ Add an `overview` node type (or a designated `prominence: hub` flag on story nod
 - [ ] Telemetry drift alerting: when a registered event stops firing (object was changed, event was renamed), flag the affected scene outcomes as unverified
 - [ ] Instrumentation gap report: scenes that have shipped but have expected outcomes with no `telemetry` binding — the spec promises something the system cannot confirm is happening
 
+**Confidence propagation:**
+Each `eval_result` records a `pass_rate` for its scene. That signal should not stay local to the scene — it should propagate downstream through the `follows_from` graph. When a scene's pass_rate drops below its declared `pass_threshold`, every scene that depends on it (directly or transitively) has its confidence downgraded. The result is a product health topology: not a list of failing tests, but a map of where confidence is decaying through the system and how far that decay reaches.
+
+Implementation:
+- Each scene carries a `derived_confidence` field computed by the validation pipeline from its own `eval_result` records and the confidence of its upstream dependencies
+- `derived_confidence` degrades multiplicatively: if Scene A has 0.70 confidence and Scene B follows_from Scene A with its own 0.90 pass_rate, Scene B's derived confidence is 0.63
+- The Phase 5 graph visualisation surfaces derived confidence as a heatmap overlay — scenes glow by health, and the decay path is visible
+- Stories whose `success_criteria` depend on low-confidence scenes are flagged in the story dashboard before a stakeholder review
+
 **World Anvil insight — self-referential story nesting:**
 At scale (Curse of Strahd, enterprise), some stories contain sub-stories. Rather than requiring a separate `arc.` node for every nesting level, support a `parent_story` field on story nodes pointing to another story. This is simpler than the arc abstraction and composes naturally — a story can be both a child of another story and a parent of further sub-stories. Reserve `arc` for the top-level narrative container only.
 
@@ -434,6 +510,26 @@ At scale (Curse of Strahd, enterprise), some stories contain sub-stories. Rather
 - [ ] Scene expected outcomes → Then clauses
 - [ ] Export is optional and connector-driven — not a mandatory authoring step
 - [ ] Adversarial cases in `## When It Goes Wrong` exported as separate Scenario Outline variants
+
+---
+
+### Long-term Vision — The Story Graph as the Contract for AI-Generated Code
+
+This is the closing of the loop the entire roadmap builds toward.
+
+Today, AI code generation is prompted with descriptions: "build a profile completion feature." The result is code that may or may not match what the product needs, validated after the fact by tests that may or may not cover the right cases. The spec, the code, and the tests are three separate artefacts with no enforced relationship between them.
+
+The story graph changes this. When the constellation is authoritative — validated, contradiction-free, with complete precondition chains and adversarial coverage — it becomes the specification language for AI development. The prompt is no longer a description. It is a graph invariant:
+
+> "Implement `scene.profile-completion` such that:
+> — all preconditions are satisfiable from `scene.onboarding-complete`'s world_change
+> — all expected outcomes pass at the declared threshold
+> — `scene.first-match-encounter`'s preconditions remain satisfiable after this implementation
+> — `rule.response-latency` is not violated"
+
+The AI code generation agent does not decide what success looks like. The graph already decided. The harness runs after generation and produces an `eval_result`. If the result fails, the agent revises. If it passes, the scene is closed. The loop from story to code to validation back to story is complete — and every step is traceable to a node in the graph.
+
+This is not a near-term milestone. It requires a mature constellation, a running validation pipeline, and a code generation agent that can consume structured graph context. But it is the destination the architecture is designed for. Every decision in the roadmap above — the file format, the JSON front matter, the determinism boundary, the multi-pass validation — exists to make this possible.
 
 ---
 
