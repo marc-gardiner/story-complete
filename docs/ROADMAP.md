@@ -563,6 +563,46 @@ The `id` on each assertion is the unit of the failure report. A failing run name
 
 Constellation nodes also carry a required `## What This Constellation Asserts` prose section documenting the domain logic behind each assertion — not just what the checker tests, but why the claim must be true for the story to make sense. This is the record of design intent that cannot be recovered from the assertion JSON alone.
 
+**`constellation.coherence_model` — cross-story coherence declaration:**
+
+A required field on every constellation node declaring how world_change propagates across story boundaries. Three values:
+
+- `continuous` — world_change propagates across stories. Story B's entry conditions may be satisfied or closed by Story A's world_change. This is the default for product constellations, serialised narratives, and any domain where history accumulates (clinical care pathways, legal contracts, compliance audits). Cross-story world state checking is active.
+
+- `episodic` — world_change resets at story boundaries. Each story's entry conditions are evaluated independently of every other story's world_change. Characters may appear in states that would be impossible in a continuous model. This is the correct model for comedic works where the reset is a genre convention: the Stooges never accumulate injuries, Basil Fawlty is always in the same financial difficulty, Looney Tunes physics reset per scene. It is also correct for tutorial sequences, game levels, and product onboarding variants where each story is deliberately self-contained. Cross-story world state checking is suppressed.
+
+- `anthology` — stories share a setting or world rules but not characters or world state. Each story could stand alone in a different constellation. No cross-story checking of any kind. Correct for Black Mirror-style episodic works and multi-persona product constellations where personas never intersect.
+
+The episodic model is not an absence of coherence — it is a coherence model choice. An episodic constellation with internally incoherent stories is still invalid; Layer 1 and Layer 2 checks still run within each story. What is suppressed is the cross-story world state propagation check only.
+
+**Practical story count by coherence model:**
+
+| Model | Practical ceiling without tooling | With tooling | Scaling mechanism |
+|---|---|---|---|
+| `continuous` | 5–8 stories sharing characters/objects | 25–30 stories | Arc grouping partitions the coherence surface |
+| `episodic` | No practical limit | No practical limit | Each story is self-contained |
+| `anthology` | No practical limit | No practical limit | Stories are independent |
+
+For continuous constellations, complexity grows with the number of stories that share characters and objects — not with total story count. A constellation with 20 stories across 4 independent character arcs has the same coherence complexity as four 5-story constellations. Arc grouping is the mechanism for managing this: stories within an arc share coherence checking; arcs share only world rules and locations.
+
+**New assertion type — `story_state_compatible`:**
+
+For `continuous` constellations only. Declares that the entry conditions of a downstream story are compatible with the world_change of an upstream story sharing the same character and objects:
+
+```json
+{
+  "id": "career-compass.return-visit-requires-prior-search",
+  "description": "story.return-visit-job-search entry condition search_count > 0 must be satisfiable from story.job-search-journey world_change",
+  "severity": "blocking",
+  "type": "story_state_compatible",
+  "upstream": "story.job-search-journey",
+  "downstream": "story.return-visit-job-search",
+  "via": "character.returning-student"
+}
+```
+
+The checker verifies that at least one world_change outcome in the upstream story satisfies at least one entry condition of the downstream story for the shared character. If no compatible path exists, the downstream story is unreachable from the upstream story — a story ordering error, not a reference error.
+
 **`story.decision_log` (schema v1.2 addition):**
 
 An optional array on story nodes capturing design decisions made during authoring that are not expressible in the formal artefact structure. Each entry names the decision, the alternative that was rejected, and the reason.
@@ -678,6 +718,10 @@ The goal over time: maximise the surface covered by Layers 1 and 2. Every Layer 
 - [ ] INVEST compliance check (from Phase 1 spec)
 - [ ] SPIDR sizing signal computation (from Phase 1 spec)
 - [ ] `decision_log` prompt: stories with scope-narrowing connections and empty `decision_log` surface as informational
+- [ ] Cross-story coherence (`continuous` constellations only):
+  - [ ] For each pair of stories sharing a character or object, verify no story's entry conditions are permanently closed by a prior story's `world_change[].closes`
+  - [ ] Flag stories whose entry conditions require world state that no other story in the constellation produces (unreachable story — distinct from orphaned scene)
+  - [ ] Suppress all cross-story checks when `constellation.coherence_model` is `episodic` or `anthology`
 
 **Pass 3L2 — Constellation Fixture Assertions (fully deterministic)**
 
@@ -723,7 +767,9 @@ The goal of Pass 3.5 is to make the prose precondition surface visible and bound
 | `object.outcomes` standardised (Phase 1 v1.2) | First-scene preconditions checkable | 1 | Full |
 | `scene.world_change` array added (Phase 1 v1.2) | Mid-journey scene-to-scene chains checkable | 1 | Full |
 | `condition.` nodes for shared states (v1.1, done) | Complex multi-scene state flows checkable | 1 | Full |
-| `constellation.` node type authored per constellation | Domain invariants named and executable | 2 | Full |
+| `constellation.coherence_model` declared | Cross-story checks scoped correctly; episodic suppresses them | 1 | Full |
+| `constellation.` fixture node authored per constellation | Domain invariants named and executable | 2 | Full |
+| `story_state_compatible` assertions authored | Cross-story entry condition compatibility checkable | 2 | Full |
 | Constrained LLM for prose preconditions (Pass 3.5) | Remaining open-string conditions auditable | 1 | Semi |
 | Pass 4 with logged context (Phase 3) | Narrative coherence auditable across runs | 3 | Auditable |
 
