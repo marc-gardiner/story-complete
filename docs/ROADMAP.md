@@ -426,6 +426,30 @@ When architecture document is absent: degrade gracefully to two-signal mode (acc
 
 Hard Block output: split candidates generated in structured format with scene boundaries and handoff conditions, ready for PM to paste directly into the feature pipeline tracker.
 
+**Determinism-enabling schema additions (v1.2):**
+
+Two additions whose primary purpose is to push precondition satisfiability checking from semi-deterministic (LLM-matched prose) into fully deterministic (structured field lookup). These belong in Phase 1 because the validation pipeline in Phase 2 is designed around them — the data must exist before the checks can be written.
+
+`scene.world_change` — a structured array on the scene JSON header declaring named outcomes produced by the scene. Alongside the existing prose `## World Change` section, which remains for human readability:
+
+```json
+"world_change": [
+  { "outcome": "profile-saved" },
+  { "outcome": "match-history-started", "closes": ["character.search_count == 0"] }
+]
+```
+
+With this field present, the integrity checker can verify that a downstream scene's `{ "source": "scene.profile-completion", "outcome": "profile-saved" }` precondition is satisfiable by doing a direct field lookup — no prose analysis required. The `closes` array declares which precondition conditions are no longer satisfiable after this scene completes, enabling both forward satisfiability and backward reachability analysis.
+
+`object.outcomes` standardisation — object nodes already declare an `outcomes` map for some constellations (onboarding has `profile-saved`, `profile-incomplete`, `profile-abandoned`). This becomes a required field on all object nodes in v1.2. With it, every first-scene precondition of the form `{ "source": "object.onboarding", "outcome": "profile-saved" }` is checkable by direct JSON field lookup. This covers the majority of story entry conditions without any prose analysis.
+
+The sequencing:
+1. `object.outcomes` standardised first (covers first-scene preconditions — the most common case)
+2. `scene.world_change` array added (covers mid-journey scene-to-scene chains)
+3. `condition.` nodes used for shared states that are consumed by multiple scenes (already in schema v1.1)
+
+All three together give the Pass 3 satisfiability checker a fully deterministic path for any precondition written in the structured `{ "source": "...", "outcome": "..." }` form. Prose-only preconditions are the bounded remaining case — handled by Pass 3.5 (see Phase 2).
+
 **`story.decision_log` (schema v1.2 addition):**
 
 An optional array on story nodes capturing design decisions made during authoring that are not expressible in the formal artefact structure. Each entry names the decision, the alternative that was rejected, and the reason.
@@ -499,17 +523,63 @@ events:
 ### Phase 2 — Variable Injection and Validation Pipeline
 *Make cross-file consistency deterministic. Make validation runnable.*
 
-- [ ] Implement Pass 1: JSON schema validation against node type schemas
-- [ ] Implement Pass 2: reference resolution (all node IDs resolve to files)
-- [ ] Implement Pass 3: semantic graph checks
-  - [ ] Precondition satisfiability via `world_change` chains
-  - [ ] Circular `follows_from` detection
-  - [ ] Coverage: every object has a scene, every character has a story
-  - [ ] Contradiction flagging: unresolved `contradicts` connections
-  - [ ] INVEST compliance check (from Phase 1 spec)
-  - [ ] SPIDR sizing signal computation (from Phase 1 spec)
+The boundary between deterministic and non-deterministic validation is not a product decision — it is a data structure decision. Wherever a constraint is expressed as structured JSON in a node header, it can be checked without an LLM. Wherever it is expressed as prose, it cannot. The schema additions in Phase 1 (v1.2) are designed to push as much of the precondition satisfiability surface as possible into structured fields before the validator is built.
+
+**Pass 1 — Structural (fully deterministic)**
+- [ ] JSON schema validation: every node's JSON header conforms to its type schema (required fields present, values in allowed sets, types correct)
+- [ ] `pass_threshold` range check: float between 0.0 and 1.0
+- [ ] `eval_result` immutability: `eval_result` nodes have no edit history after initial creation (checked via git blame)
+- [ ] `contradicts` resolution check: any scene with a `contradicts` connection and no `resolution_note` field is a blocking failure
+
+**Pass 2 — Reference Resolution (fully deterministic)**
+- [ ] Node ID resolution: every string ID in any `connections` block, `source` field, `preconditions[].source`, `applies_to`, `satisfied_by`, `violated_by`, `required_by` resolves to an existing file
+- [ ] Outcome reference resolution: every `{ "source": "X", "outcome": "Y" }` precondition resolves — `object.X.outcomes["Y"]` exists, or `scene.X.world_change[].outcome == "Y"` exists
+- [ ] `condition.` node satisfiability: every `condition.satisfied_by` entry resolves to an existing scene; every `condition.required_by` entry resolves to an existing scene
+- [ ] `eval_result` orphan check: every `eval_result.scene_id` resolves to an existing scene node
+- [ ] `--depth` flag (1–3): controls how many connection levels are resolved and included in validation context; progressive expansion rather than full-graph load
+
+**Pass 3 — Semantic Graph (fully deterministic)**
+- [ ] Precondition satisfiability (structured): for every scene precondition in `{ "source", "outcome" }` form, verify the outcome exists in the source node's `outcomes` or `world_change` array — no prose analysis, direct field lookup
+- [ ] Precondition reachability: for every scene in a story, verify there exists an inbound `follows_from` path from the story's entry condition to this scene (graph traversal, not prose matching)
+- [ ] World change closure: for every `world_change[].closes` entry, verify the named condition is a valid precondition string that appears in a downstream scene — no orphaned closure declarations
+- [ ] Circular `follows_from` detection: DFS cycle check on the full follows_from graph
+- [ ] Coverage checks:
+  - [ ] Every `object.` node has ≥1 `scene.` in `connections.scenes`
+  - [ ] Every `character.` node appears in ≥1 story
+  - [ ] Every `rule.` is referenced by ≥1 scene's `rules_in_effect`
+  - [ ] Every `object.` with ≥1 happy-path scene also has ≥1 adversarial scene (warning, not block)
+- [ ] INVEST compliance check (from Phase 1 spec)
+- [ ] SPIDR sizing signal computation (from Phase 1 spec)
+- [ ] `decision_log` prompt: stories with scope-narrowing connections and empty `decision_log` surface as informational
+
+**Pass 3.5 — Constrained LLM for Prose Preconditions (semi-deterministic)**
+
+The bounded remaining case after Passes 1–3: preconditions written as open prose strings (`{ "condition": "all three pigs are inside location.brick-house" }`) that cannot be resolved by field lookup.
+
+For these, the checker runs a constrained LLM call:
+- Input: the prose precondition string + the upstream scene's full `## World Change` section
+- Output format: `{ "satisfiable": true/false, "reason": "one sentence", "confidence": "high/medium/low" }`
+- Stability check: run twice; if results differ, flag the precondition as requiring restructuring into a `condition.` node or `{ "source", "outcome" }` form
+
+A `confidence: low` or unstable result is not a validation failure — it is an authoring signal: this precondition is too ambiguous to check mechanically and should be made structural.
+
+The goal of Pass 3.5 is to make the prose precondition surface visible and bounded — not to keep it indefinitely. Every prose precondition that Pass 3.5 flags is a candidate for restructuring into fully deterministic form. Over time, Pass 3.5 should shrink toward zero.
+
 - [ ] Implement variable resolver: extract all `{{paths}}` from prose, resolve against referenced node files, fail on missing paths
 - [ ] Validation CLI: run all passes, report results per node with node ID, field, failure reason
+- [ ] Pass 3.5: constrained LLM satisfiability check for prose preconditions; stability detection; restructuring recommendations
+
+**Determinism progression (implementation sequencing):**
+
+| Step | What it unlocks | Determinism |
+|---|---|---|
+| `object.outcomes` standardised (Phase 1 v1.2) | All first-scene preconditions checkable | Full |
+| `scene.world_change` array added (Phase 1 v1.2) | Mid-journey scene-to-scene chains checkable | Full |
+| `condition.` nodes for shared states (schema v1.1, already done) | Complex multi-scene state flows checkable | Full |
+| Constrained LLM for prose preconditions (Pass 3.5) | Remaining open-string conditions auditable | Semi |
+| Pass 4 with logged context (Phase 3) | Narrative coherence auditable across runs | Auditable |
+
+Build in this order. The first three steps are data structure changes with no LLM cost. Pass 3.5 is the bounded fallback. Pass 4 is the reasoning layer. The proportion of checks requiring an LLM should decrease as the constellation matures and prose preconditions are progressively restructured.
 
 **Instrumentation registry validation (Pass 3 extension):**
 - [ ] Author `process/meta.instrumentation-registry.yaml` — event registry for Career Compass constellation
@@ -546,6 +616,16 @@ Pass 2 reference resolution should support a `--depth` flag (1–3) controlling 
 - [ ] Story review generator: produce stakeholder summaries from story + scene files
 - [ ] Contradiction resolution assistant: explain the design decision required to resolve a `contradicts` connection
 - [ ] Register all LLM calls in `process/meta.reasoning-modules.yaml`
+
+**Pass 4 audit logging:**
+
+Pass 4 is non-deterministic by nature — the same constellation run twice can produce different reasoning output. This is not a flaw; it reflects genuine ambiguity in narrative prose. But non-determinism without auditability is noise. The mitigation is logging, not determinism.
+
+Every Pass 4 call logs three things: the prompt template used (by module ID and `prompt_version`), the structured context injected (resolved variable values, character attributes, world rules in effect — the deterministic inputs), and the raw output. Logs are stored as `eval_result` nodes with `source: pass4-reasoning`.
+
+Stability detection: when the same node is checked on two consecutive runs against an unchanged file, diff the outputs. Significant divergence is a signal that either the prompt is underspecified or the node's prose is genuinely ambiguous. Both are authoring signals, not infrastructure failures. Surface them as Pass 4 warnings alongside the reasoning output.
+
+Over time, the audit log becomes a training signal: Pass 4 outputs that were confirmed correct by human review are the ground truth for improving the prompt templates. `prompt_version` on each reasoning module exists for this reason — when the prompt improves, the version increments and prior run records remain attributed to the version that produced them.
 
 **Reasoning module patterns for the authoring layer:**
 Four interaction patterns, proven in analogous authoring workflows, should be registered as modules rather than designed from scratch:
