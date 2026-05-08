@@ -169,6 +169,56 @@ Hard Block output: split candidates generated in structured format with scene bo
 
 **Phase complete when:** INVEST and SPIDR checks are specified as Pass 3 extensions in `process/meta.sdd-schema.yaml` and demonstrated against both the Career Compass and Three Little Pigs constellations.
 
+**Success criteria specification (schema v1.2 additions):**
+
+Every story declares *why it matters* in prose (`## How We Know It Worked`). That section must also become machine-readable. Two additions to the schema:
+
+`story.success_criteria` — optional structured block declaring story-level product KPIs. Each criterion names the outcome, its measurement method, and the signal that confirms it in production:
+
+```json
+"success_criteria": [
+  {
+    "criterion": "character completes profile without abandonment",
+    "measurement": "telemetry",
+    "event": "profile.submitted",
+    "condition": "event.profile_entries >= 5"
+  },
+  {
+    "criterion": "character returns within 7 days",
+    "measurement": "retention-metric",
+    "metric": "d7_retention",
+    "threshold": 0.40
+  }
+]
+```
+
+`scene.expected_outcomes[].telemetry` — optional field on each expected outcome binding it to a specific analytics event. This makes the scene's assertions observable in production, not just testable in eval:
+
+```json
+{
+  "outcome": "The character can identify at least one specific, actionable next step",
+  "severity": "blocking",
+  "telemetry": {
+    "event": "job.saved_or_applied",
+    "window_minutes": 10,
+    "confirms": "character took an action within the session"
+  }
+}
+```
+
+`process/meta.instrumentation-registry.yaml` — registry of all telemetry events declared across the constellation. Maps event names to their producing system, firing conditions, and which scene outcomes they confirm. The Pass 3 validator checks that every `telemetry.event` reference resolves to a registered event.
+
+Instrumentation registry entry format:
+```yaml
+events:
+  profile.submitted:
+    fired_by: object.onboarding
+    condition: user submits profile form
+    properties: [profile_entries, completeness_score, target_field]
+    confirms_outcomes:
+      - scene.profile-completion → "object.onboarding outcome: profile-saved"
+```
+
 ---
 
 ### Phase 2 — Variable Injection and Validation Pipeline
@@ -186,10 +236,17 @@ Hard Block output: split candidates generated in structured format with scene bo
 - [ ] Implement variable resolver: extract all `{{paths}}` from prose, resolve against referenced node files, fail on missing paths
 - [ ] Validation CLI: run all passes, report results per node with node ID, field, failure reason
 
+**Instrumentation registry validation (Pass 3 extension):**
+- [ ] Author `process/meta.instrumentation-registry.yaml` — event registry for Career Compass constellation
+- [ ] Pass 3 check: every `telemetry.event` referenced in scene expected_outcomes resolves to a registered event
+- [ ] Pass 3 check: every story `success_criteria` entry with `measurement: telemetry` references a registered event
+- [ ] Pass 3 warning: expected outcomes without a `telemetry` binding are flagged as unobservable — they can be validated in eval but cannot be confirmed in production
+- [ ] Pass 3 report: coverage summary — what proportion of blocking outcomes have telemetry bindings
+
 **World Anvil insight — granularity parameter:**
 Pass 2 reference resolution should support a `--depth` flag (1–3) controlling how many levels of connections are resolved and included in validation context. This matches the pattern identified in World Anvil's API design where progressive node expansion is more useful than always loading the full graph.
 
-**Phase complete when:** the validation pipeline can be run from the command line against both constellations and produces a pass/fail report with specific failure locations.
+**Phase complete when:** the validation pipeline can be run from the command line against both constellations and produces a pass/fail report with specific failure locations, including instrumentation coverage warnings.
 
 ---
 
@@ -243,6 +300,12 @@ Add an `overview` node type (or a designated `prominence: hub` flag on story nod
 - [ ] Export to vault (markdown files, git-ready)
 - [ ] Import from vault
 
+**Production telemetry integration:**
+- [ ] Connect `eval_result` nodes to production telemetry: an `eval_result` can have `source: production` in addition to `source: eval-run`, populated from real event streams
+- [ ] Story success criteria dashboard: for each story with `success_criteria`, surface live metric values alongside the declared thresholds
+- [ ] Telemetry drift alerting: when a registered event stops firing (object was changed, event was renamed), flag the affected scene outcomes as unverified
+- [ ] Instrumentation gap report: scenes that have shipped but have expected outcomes with no `telemetry` binding — the spec promises something the system cannot confirm is happening
+
 **World Anvil insight — self-referential story nesting:**
 At scale (Curse of Strahd, enterprise), some stories contain sub-stories. Rather than requiring a separate `arc.` node for every nesting level, support a `parent_story` field on story nodes pointing to another story. This is simpler than the arc abstraction and composes naturally — a story can be both a child of another story and a parent of further sub-stories. Reserve `arc` for the top-level narrative container only.
 
@@ -279,6 +342,9 @@ Analysis of World Anvil's architecture identified the following opportunities fo
 | Self-referential story nesting (`parent_story` field) | 5 | Planned |
 | Tag-based graph filtering | 4 | Planned |
 | INVEST/SPIDR quality gates (no WA equivalent) | 1 | Planned |
+| Success criteria specification (`story.success_criteria`, `outcome.telemetry`) | 1 | Planned |
+| Instrumentation registry (telemetry-to-outcome binding) | 2 | Planned |
+| Production telemetry integration (live metric confirmation) | 5 | Planned |
 
 ---
 
