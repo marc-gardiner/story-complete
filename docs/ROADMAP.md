@@ -29,6 +29,63 @@ Current tooling conflates two questions: "does this feature work?" and "does the
 
 ---
 
+## Story Spine and Emotional Arc
+
+The story spine is a structural pattern from dramatic writing: a sequence of beats that identifies the events and emotional experience of a character at each significant moment in the narrative. The beats are not a plot summary — they are an emotional map. "Once upon a time... Every day... Until one day... Because of that... Because of that... Until finally... And ever since then." Each beat names both what happens and what the character feels or decides as a result.
+
+This is directly relevant to SDD. The scene is the atomic unit of the story graph. But scenes as currently modelled capture what happens and what changes — not the emotional register of the character moving through them. A story can be structurally valid (all preconditions satisfied, all world changes produced, no contradictions) and emotionally incoherent: the character arrives at the results page in a state of anxiety, has a perfectly successful matching experience, and the story never acknowledges the transition from anxious to confident. The emotional arc is a design gap, not a missing test.
+
+The emotional arc across a story is the sequence of character states — internal, affective, not just systemic. The scene already captures external state change (`world_change`). The story spine captures internal state change: what the character is feeling at the start of each scene, and how that feeling shifts as a result of what happens.
+
+**What this means for the schema:**
+
+`scene.character_state` — the character's emotional or motivational state *entering* this scene. Not the system state (that is `preconditions`) — the internal state. How is she feeling? What is she expecting? What is she afraid of? This is what the character brings to the interaction before the scene begins.
+
+```json
+"character_state": {
+  "emotional": "anxious",
+  "expectation": "results may not reflect her actual skills",
+  "fear": "the system will show her jobs she is obviously underqualified for"
+}
+```
+
+`scene.character_state_after` — the character's internal state *leaving* this scene on the happy path. The world_change captures what the world is different. This captures what the character is different.
+
+```json
+"character_state_after": {
+  "emotional": "cautiously hopeful",
+  "shift": "the relevance signal made the ranking legible; she understood why the top result ranked first"
+}
+```
+
+`story.emotional_arc` — an ordered array of beat declarations on the story node, naming the emotional beat at each scene in the story. The beats form the spine. A story with no emotional arc declared is a sequence of world state changes, not a story.
+
+```json
+"emotional_arc": [
+  { "scene": "scene.profile-completion", "beat": "investment — she put effort in; the system now owes her something" },
+  { "scene": "scene.first-match-encounter", "beat": "reckoning — does what came back match what she put in?" },
+  { "scene": "scene.match-explanation-review", "beat": "recognition — she understands why, not just what; trust is conditional" },
+  { "scene": "scene.saving-a-result", "beat": "commitment — she saved something; she has a next step" }
+]
+```
+
+The beats name the emotional event, not just the plot event. A story whose emotional arc reads "does task, does task, does task, completes task" has not been written as a story — it has been written as a checklist. The beat at each scene should name something that could not be inferred from the scene title alone.
+
+**Validation implications:**
+
+- A story with `emotional_arc` declared can be checked by Pass 4 for arc coherence: does the prose of each scene support the declared beat? Does the character state after one scene make sense as the character state entering the next?
+- A story with a broken emotional arc — where the character arrives at a scene in an emotional state inconsistent with the previous beat — is a Layer 3 defect. The structure validates; the story does not hold.
+- The `character_state` field on scenes, when present, becomes the ground truth for emotional consistency checking: Pass 4 can compare `scene[n].character_state_after` against `scene[n+1].character_state` and flag mismatches.
+- Genre profiles affect emotional arc validation: `product-spec` makes `emotional_arc` optional with a warning if absent; `serialized-drama` makes it required; `episodic-comedy` may declare emotional beats that deliberately contradict the previous story's arc (the reset is the joke).
+
+**Roadmap placement:**
+
+`character_state`, `character_state_after`, and `story.emotional_arc` are schema v1.3 additions. They are additive — existing nodes without these fields continue to validate. They become required fields under the `serialized-drama` genre profile.
+
+Pass 4 emotional arc coherence check is a Phase 3 reasoning module: `module.emotional-arc-review`. Input: the story's declared `emotional_arc` beats + the prose of each referenced scene. Output: whether the prose supports the declared beat at each scene, and whether the arc transition from beat to beat is coherent.
+
+---
+
 ## Foundational Decisions
 
 These decisions are made and closed. They are not revisited without a documented reason.
