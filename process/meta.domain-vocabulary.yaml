@@ -298,25 +298,60 @@ coverage:
 
 ---
 
-# Phase 1 terms (defined here as placeholders; detailed spec in Phase 1 deliverables)
+# Phase 1 terms
 
 INVEST:
   definition: >
     A quality gate for user stories: Independent, Negotiable, Valuable, Estimable,
-    Small, Testable. In SDD, INVEST is applied as a Pass 3 extension to story nodes.
-    Each criterion maps to a structural check on the story's scenes, connections,
-    and world_effects. Full specification is a Phase 1 deliverable.
-  usage: "INVEST gate", "this story fails the I criterion"
-  status: placeholder — Phase 1 will expand this entry
+    Small, Testable. In SDD, INVEST checks are split across Pass 3 (deterministic
+    structural checks, pipeline) and Pass 4 (LLM reasoning, on-demand). Each
+    criterion has a defined structural proxy where one exists; the N criterion
+    has no structural proxy and is Pass 4 only. Full spec: process/meta.invest-gate.yaml.
+  usage: "INVEST gate", "this story fails the I criterion", "run the INVEST assessment"
+  criteria:
+    I: >
+      Independent — the story delivers value without requiring another story to ship
+      first. Pass 3 check: story.follows_from non-empty → warn.
+    N: >
+      Negotiable — the story's scope can be adjusted through conversation. No Pass 3
+      proxy; Pass 4 only.
+    V: >
+      Valuable — the story delivers something the character wants. Pass 3 check:
+      no happy-path scene in story → warn.
+    E: >
+      Estimable — the story is specified clearly enough to rough-size. Pass 3 checks:
+      scenes[] empty → block; world_effects absent → warn.
+    S: >
+      Small — the story is small enough to deliver in one iteration. Pass 3 check:
+      > 7 scenes → warn.
+    T: >
+      Testable — failure modes are specified alongside the happy path. Pass 3 check:
+      no adversarial scene and no contrasts_with to one → warn.
+  do_not_confuse_with: SPIDR (a decomposition framework; complements INVEST S criterion)
 
 SPIDR:
   definition: >
-    A story decomposition and scene sizing framework: Spike, Path, Interface,
-    Data, Rules. In SDD, SPIDR is applied to scene sizing — a scene that models
-    more than one SPIDR dimension at once is a candidate for decomposition.
-    Full specification is a Phase 1 deliverable.
-  usage: "SPIDR sizing", "this scene fails the S criterion"
-  status: placeholder — Phase 1 will expand this entry
+    A story decomposition framework: Split, Performance, Interfaces, Data, Rules.
+    In SDD, SPIDR is applied at the scene level — each dimension is triggered by
+    a structural characteristic — and aggregated at the story level to produce a
+    splitting signal. Full spec: process/meta.spidr-gate.yaml.
+  usage: "SPIDR hard block", "story triggers 2 SPIDR dimensions", "SPIDR P dimension"
+  dimensions:
+    S: >
+      Split — can a scene be extracted as a standalone story? No structural proxy; Pass 4 only.
+    P: >
+      Performance — scene references a rule with escalation_threshold. Pass 3 structural check.
+    I: >
+      Interfaces — scene's object has depends_on declared. Pass 3 structural check.
+    D: >
+      Data — scene has more than 3 preconditions. Pass 3 structural check.
+    R: >
+      Rules — scene references more than 2 rules_in_effect. Pass 3 structural check.
+  escalation: >
+    1 structural dimension triggered → inform (opportunity).
+    2 structural dimensions → warn (soft block; splits recommended).
+    3+ structural dimensions → block (hard block; splits required).
+  do_not_confuse_with: INVEST (a story quality rubric; INVEST S criterion is the trigger for running SPIDR)
 
 genre_profile:
   definition: >

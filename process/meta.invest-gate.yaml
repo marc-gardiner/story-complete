@@ -1,0 +1,360 @@
+id: meta.invest-gate
+version: "1.0"
+description: >
+  INVEST gate specification for SDD story nodes. INVEST (Independent, Negotiable,
+  Valuable, Estimable, Small, Testable) is a quality rubric for user stories.
+  In SDD, INVEST checks are split across two passes:
+  Pass 3 (deterministic structural checks) and Pass 4 (LLM reasoning, on-demand).
+  The split is by what can be answered from the JSON header alone vs. what requires
+  reading and reasoning over the story's prose and intent.
+
+  Pass 3 checks run in the standard pipeline. Pass 4 is triggered explicitly
+  (sdd assess --invest story.X) — it is not a pipeline gate. This distinction
+  is intentional: LLM reasoning costs tokens; structural checks are free.
+  The user runs Pass 4 when they want depth, not on every push.
+status: active
+owned_by: meta
+review_trigger: any new INVEST criterion mapping proposed, or when Pass 3 proxy checks are proven insufficient or over-restrictive
+
+---
+
+invest_criteria:
+
+  I:
+    label: Independent
+    definition: >
+      The story delivers value that does not require another story to ship first.
+      An independent story can be deferred, reordered, or deprioritised without
+      making other stories undeliverable. Independence is about delivery ordering,
+      not about shared infrastructure — two stories may share an object without
+      either being dependent on the other.
+    why_it_matters: >
+      Stories that are not independent create sequencing constraints. One blocked
+      story blocks another. The constellation's delivery path becomes fragile —
+      a single deferral cascades. Independence does not mean isolation; it means
+      the story's value does not evaporate if adjacent stories slip.
+
+    pass_3_check:
+      id: invest.i-dependent-story
+      description: >
+        Structural proxy for independence. A story with a non-empty follows_from[]
+        is explicitly declared as dependent on prior stories. This does not mean
+        the story fails the I criterion — some dependencies are acceptable and
+        documented — but it is a signal that independence should be verified at
+        the Pass 4 reasoning level.
+      field: connections.follows_from
+      condition: "len(story.connections.follows_from) > 0"
+      severity: warn
+      message: >
+        story has follows_from connections — verify that story delivers standalone
+        value if prior stories are deferred (INVEST I criterion)
+      note: >
+        This is a signal, not a verdict. A follows_from edge to a setup story
+        (account creation, onboarding) is expected and acceptable. The warn
+        surfaces the dependency for human review.
+
+    pass_4_check:
+      module: module.invest-gate
+      criterion: I
+      question: >
+        Does this story deliver meaningful value to the character if it ships
+        without any other story in this constellation? If the prior stories were
+        never delivered, would this story still be worth building?
+      signals_to_consider:
+        - entry_conditions that require world_effects only producible by another story
+        - world_effects that only make sense if a follow-on story ships
+        - character state that requires prior story completion to be realistic
+
+  N:
+    label: Negotiable
+    definition: >
+      The story's scope is not fixed. It can be narrowed, expanded, or refocused
+      through conversation between the product team and stakeholders. A negotiable
+      story is not a contract — it is a starting point for dialogue. The scenes
+      declare what is intended; they do not prevent the team from agreeing to
+      remove a scene, change a precondition, or reframe the character's goal.
+    why_it_matters: >
+      Over-specified stories cannot adapt. When a story's scenes are each so
+      tightly constrained that removing any one would make the story incoherent,
+      the story has become a contract rather than a collaboration tool.
+      Negotiability is about whether the story can change without collapsing.
+
+    pass_3_check:
+      id: invest.n-no-structural-proxy
+      description: >
+        There is no adequate structural proxy for negotiability. Whether a story's
+        scope is adjustable depends on the intent behind its design — information
+        that lives in the prose, not the header. This criterion is Pass 4 only.
+      severity: none
+      note: >
+        Do not attempt to infer negotiability from scene count, connections, or
+        field presence. That inference will produce false positives on well-specified
+        stories and false negatives on over-constrained ones.
+
+    pass_4_check:
+      module: module.invest-gate
+      criterion: N
+      question: >
+        Could the scope of this story be reduced (fewer scenes, narrower outcomes,
+        a simpler character goal) without making the story meaningless? Is there
+        a smallest-possible version of this story that still delivers the core value?
+      signals_to_consider:
+        - whether removing the last scene would destroy the story's world_effects
+        - whether the character's goal could be met with fewer interactions
+        - whether the expected outcomes are all essential or include nice-to-haves
+
+  V:
+    label: Valuable
+    definition: >
+      The story delivers something the character actually wants. The value is
+      stated as the character's outcome, not the team's feature delivery. A story
+      is Valuable when the character is materially better off after it than before —
+      not just when a feature exists in the system.
+    why_it_matters: >
+      Stories can be Testable, Small, and Estimable and still not be Valuable.
+      A perfectly specified story that nobody needs is waste. The V criterion
+      asks: if this story shipped perfectly, would the character's life be better?
+
+    pass_3_check:
+      id: invest.v-no-happy-path
+      description: >
+        A story with no happy-path scene has no scene modelling the designed success
+        case. This is the primary structural signal that V may be unmet — the story
+        specifies interactions but not the moment of value delivery. The happy-path
+        scene is the scene where the product delivers what it claims to deliver.
+        Absence is a warn, not a block: a story under construction may not yet
+        have all scene types authored.
+      field: scenes[*].scene_type
+      condition: "no scene in story.scenes[] has scene_type containing 'happy-path'"
+      severity: warn
+      message: >
+        story has no happy-path scene — the moment of value delivery is unspecified
+        (INVEST V criterion); add a scene with scene_type: happy-path
+      note: >
+        Scenes without scene_type declared are not counted against this check —
+        they are flagged separately by cov.unclassified-story. A scene with
+        scene_type: ["happy-path", "adversarial"] satisfies this check.
+
+    pass_4_check:
+      module: module.invest-gate
+      criterion: V
+      question: >
+        After this story completes, is the character materially better off in a
+        way they would recognise and care about? Is the value stated in terms of
+        the character's experience, or in terms of the team's delivery?
+      signals_to_consider:
+        - world_effects: do they describe character outcomes or system states?
+        - the happy-path scene's expected outcomes: are they the character's outcomes?
+        - whether the character's frustration (from the character node) is addressed
+
+  E:
+    label: Estimable
+    definition: >
+      The story is specified clearly enough that the team can form a rough estimate
+      of the effort to build it. Estimability does not require precise sizing — it
+      requires that the scenes are specific enough to reveal what is technically
+      involved. A story that nobody can estimate is either too large or too vague.
+    why_it_matters: >
+      Unestimable stories cannot be planned. They slip through planning as
+      "we'll figure it out" items and surface as scope explosions in delivery.
+      The E criterion is not about accuracy — it is about whether the story
+      communicates enough to make estimation possible.
+
+    pass_3_check:
+      id: invest.e-no-scenes
+      description: >
+        A story with an empty scenes[] array cannot be estimated. There is nothing
+        to estimate against. This is a blocking failure — not a warn — because an
+        active story with no scenes is structurally incomplete regardless of INVEST.
+      field: scenes
+      condition: "len(story.scenes[]) == 0"
+      severity: block
+      message: >
+        story has no scenes — cannot estimate or validate a story with no scene
+        specification (INVEST E criterion; also a structural incompleteness)
+
+    pass_3_check_2:
+      id: invest.e-no-world-effects
+      description: >
+        A story without world_effects has no declared definition of done at the
+        story level. The team cannot confirm when the story is complete. This is
+        a warn: some early-stage stories may not yet have world_effects authored.
+      field: world_effects
+      condition: "story.world_effects is absent or empty list"
+      severity: warn
+      message: >
+        story has no world_effects — definition of done is unspecified;
+        story cannot be confirmed complete without world_effects (INVEST E criterion)
+
+    pass_4_check:
+      module: module.invest-gate
+      criterion: E
+      question: >
+        Are the scenes in this story specific enough that a developer could form
+        a rough estimate of the build effort? Do the expected outcomes name
+        observable, implementable behaviours, or are they vague intent statements?
+      signals_to_consider:
+        - whether scenes name specific system behaviours in expected outcomes
+        - whether preconditions reference concrete system states
+        - whether the location's system_state provides enough context for implementation
+
+  S:
+    label: Small
+    definition: >
+      The story is small enough to be delivered in a single sprint or iteration.
+      "Small" is relative to the team's velocity, but as a heuristic, a story
+      with more than seven scenes is a candidate for decomposition. The S criterion
+      is not about the number of scenes per se — it is about whether the story
+      spans too many distinct interactions to be delivered as a coherent unit.
+      Deep sizing analysis uses the SPIDR framework (see meta.spidr-gate.yaml,
+      Phase 1 Step 4 deliverable).
+    why_it_matters: >
+      Large stories are hard to test, hard to review, and hard to ship. They
+      accumulate risk. A story that takes three sprints to deliver is not a story —
+      it is an epic. The S criterion asks teams to split before they start, not
+      after they are stuck.
+
+    pass_3_check:
+      id: invest.s-oversized
+      description: >
+        A story with more than seven scenes is flagged as a candidate for
+        decomposition. Seven is a heuristic, not a hard rule — the warn is a
+        prompt to consider SPIDR decomposition, not a block.
+      field: scenes
+      condition: "len(story.scenes[]) > 7"
+      severity: warn
+      message: >
+        story has {scene_count} scenes — stories with more than 7 scenes are
+        candidates for decomposition (INVEST S criterion; use SPIDR to identify
+        decomposition axes)
+      note: >
+        This check does not apply to arc nodes, which aggregate stories.
+        It applies only to story nodes.
+
+    pass_4_check:
+      module: module.invest-gate
+      criterion: S
+      question: >
+        Could this story be split into two smaller stories, each of which delivers
+        independent value? Is there a natural decomposition point — a scene after
+        which the character has already received partial value?
+      signals_to_consider:
+        - scenes with multiple leads_to (decision points — potential split axes)
+        - contrasts_with connections (alternative paths that could be separate stories)
+        - whether the world_effects could be split into two partial deliveries
+      note: >
+        The SPIDR gate (Phase 1 Step 4) provides structural decomposition analysis
+        along five dimensions: Spike, Path, Interface, Data, Rules. Pass 4 for S
+        is a qualitative complement to that structural analysis.
+
+  T:
+    label: Testable
+    definition: >
+      The story specifies failure modes and adversarial conditions alongside the
+      happy path. A Testable story is one where the team can confirm, from the
+      spec alone, whether an implementation passes or fails — not just whether
+      it runs without errors. Testability requires at least one adversarial scene:
+      a scene that specifies what happens when the system does not achieve the
+      character's goal.
+    why_it_matters: >
+      A story with only a happy path is a wish, not a specification. It says "this
+      should work" but does not say "this is what failure looks like." Without a
+      failure mode, the team cannot test the boundary between success and failure.
+      The T criterion is what makes SDD scenes into eval fixtures rather than
+      documentation.
+
+    pass_3_check:
+      id: invest.t-no-adversarial
+      description: >
+        A story with no adversarial scene and no contrasts_with reference to an
+        adversarial scene is missing a specified failure mode. This is a warn
+        for all story types. For core-journey stories, cov.core-journey-adversarial
+        also fires — both rules may appear in the report for the same story.
+        invest.t-no-adversarial applies universally; cov.core-journey-adversarial
+        is scoped to core-journey type only.
+      field: scenes[*].scene_type and scenes[*].connections.contrasts_with
+      condition: >
+        no scene in story.scenes[] has scene_type containing 'adversarial',
+        AND no scene in story.scenes[] has a contrasts_with reference to a scene
+        with scene_type containing 'adversarial'
+      severity: warn
+      message: >
+        story has no adversarial scene and no contrasts_with reference to one —
+        failure modes are unspecified; story cannot be confirmed testable
+        (INVEST T criterion)
+      note: >
+        A scene's scene_type must be declared for this check to work. Scenes
+        without scene_type are not counted. If scene_type is absent on all scenes,
+        the cov.unclassified-story rule fires first.
+
+    pass_4_check:
+      id: invest.t-pass-4
+      description: >
+        Testability is largely structurally checkable. Pass 4 for T is reserved
+        for qualitative depth: are the adversarial scenes well-specified, or do they
+        merely exist as empty stubs? A stub adversarial scene satisfies invest.t-no-adversarial
+        structurally but not semantically.
+      module: module.invest-gate
+      criterion: T
+      question: >
+        Do the adversarial scenes specify the system's response in enough detail
+        to confirm an implementation has met or failed the requirement? Or do they
+        name failure modes without specifying expected behaviour?
+
+---
+
+pass_3_rules:
+  # Collected for the validator — same content as per-criterion pass_3_check blocks above
+  - id: invest.i-dependent-story
+    criterion: I
+    field: connections.follows_from
+    condition: "len(story.connections.follows_from) > 0"
+    severity: warn
+    pass: 3
+
+  - id: invest.v-no-happy-path
+    criterion: V
+    field: scenes[*].scene_type
+    condition: "no scene in story.scenes[] has scene_type containing 'happy-path'"
+    severity: warn
+    pass: 3
+
+  - id: invest.e-no-scenes
+    criterion: E
+    field: scenes
+    condition: "len(story.scenes[]) == 0"
+    severity: block
+    pass: 3
+
+  - id: invest.e-no-world-effects
+    criterion: E
+    field: world_effects
+    condition: "story.world_effects absent or empty"
+    severity: warn
+    pass: 3
+
+  - id: invest.s-oversized
+    criterion: S
+    field: scenes
+    condition: "len(story.scenes[]) > 7"
+    severity: warn
+    pass: 3
+
+  - id: invest.t-no-adversarial
+    criterion: T
+    field: scenes[*].scene_type and scenes[*].connections.contrasts_with
+    condition: >
+      no scene in story.scenes[] has scene_type 'adversarial',
+      AND no scene has contrasts_with pointing to a scene with scene_type 'adversarial'
+    severity: warn
+    pass: 3
+
+---
+
+pass_4_module: module.invest-gate
+pass_4_trigger: explicit — run with "sdd assess --invest story.X"; not a pipeline gate
+pass_4_covers: [I, N, V, E, S, T] qualitative depth; N has no Pass 3 proxy at all
+pass_4_token_note: >
+  The module processes one story at a time. For a constellation with 10 stories,
+  a full INVEST assessment costs approximately 10 module invocations. Run selectively
+  (before story review, before sprint planning) rather than continuously.
