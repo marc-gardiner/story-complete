@@ -1,0 +1,16 @@
+id: test.unresolved-contradiction
+description: "scene.scene-a declares contradicts: [scene.scene-b] with no resolution documented — Pass 3 must block"
+schema_version: "1.1.1"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: fail
+
+failures:
+  - node_id: scene.scene-a
+    pass: 3
+    field: connections.contradicts[0]
+    severity: block
+    reason: "scene.scene-a contradicts scene.scene-b — contradiction is unresolved; both scenes must be reviewed; one must be corrected or a design decision must be documented and both scenes updated before either can merge"
+
+warnings: []

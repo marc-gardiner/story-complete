@@ -1,0 +1,16 @@
+id: test.broken-location-ref
+description: "Scene references location.nonexistent which has no node file — Pass 2 must block"
+schema_version: "1.1.1"
+
+pass_1_result: pass
+pass_2_result: fail
+pass_3_result: skip
+
+failures:
+  - node_id: scene.broken-loc-ref
+    pass: 2
+    field: location
+    severity: block
+    reason: "referenced node 'location.nonexistent' does not exist in the constellation"
+
+warnings: []

@@ -1,0 +1,50 @@
+id: test.golden-three-pigs
+description: >
+  The Three Pigs constellation is the canonical happy-path fixture — a complete,
+  fully-authored constellation that all three deterministic passes must pass cleanly.
+  If this fixture fails, either the constellation has regressed or the validator has
+  introduced a false positive. Both are blocking.
+schema_version: "1.1.1"
+
+# This fixture validates the canonical app/ constellation filtered to the three-pigs tag.
+# It does not contain inline node files — the constellation lives in app/.
+constellation_path: "../../../app"
+tag_filter: "three-little-pigs"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: pass
+
+failures: []
+warnings: []
+
+# Nodes covered by this fixture (for documentation — the validator reads them from app/):
+nodes:
+  characters:
+    - character.first-pig
+    - character.second-pig
+    - character.third-pig
+    - character.big-bad-wolf
+  locations:
+    - location.building-grounds
+    - location.straw-house
+    - location.stick-house
+    - location.brick-house
+  objects:
+    - object.shelter
+  rules:
+    - rule.structural-integrity
+  scenes:
+    - scene.pigs-choose-materials
+    - scene.wolf-challenges-straw-house
+    - scene.wolf-challenges-stick-house
+    - scene.wolf-challenges-brick-house
+    - scene.aftermath-in-the-brick-house
+  stories:
+    - story.three-pigs-survival
+
+# Regression contract:
+# Any change to the Three Pigs constellation or to the validator that causes this
+# fixture to fail must be treated as a regression until proven otherwise.
+# The Three Pigs is intentionally small and complete — it is the calibration reference
+# for the over-specification risk (see process/meta.scalability-constraints.yaml).
