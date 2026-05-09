@@ -6,6 +6,7 @@
   "status": "active",
   "owned_by": "product-team",
   "character": "character.indie-dev",
+  "story_type": "onboarding",
   "tags": ["oss-product-brief", "poc", "product-spec"],
   "scenes": [
     "scene.embed-tracking-script",
