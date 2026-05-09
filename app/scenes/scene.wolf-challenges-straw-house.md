@@ -11,7 +11,14 @@
   "object": "object.shelter",
   "prominence": "major",
   "pass_threshold": 1.0,
+  "scene_type": "adversarial",
   "tags": ["three-little-pigs", "poc", "fiction", "adversarial"],
+  "world_change": [
+    {
+      "id": "first-pig-escaped",
+      "description": "character.first-pig has fled the collapsed straw house and reached safety at the next shelter"
+    }
+  ],
   "preconditions": [
     { "condition": "location.straw-house.system_state.structural_status == 'intact'" },
     { "condition": "character.first-pig is inside location.straw-house" }

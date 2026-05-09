@@ -1,0 +1,12 @@
+id: test.world-change-outcome-resolvable
+description: >
+  Source scene declares world_change array containing outcome "state-x".
+  Consuming scene references { source: "scene.producing-scene", outcome: "state-x" }
+  in a typed precondition. The outcome ID matches an entry in the source's
+  world_change array. Pass 3 integrity rule typed_precondition_outcome_resolvable
+  should pass without failures or warnings.
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: pass
+failures: []
+warnings: []

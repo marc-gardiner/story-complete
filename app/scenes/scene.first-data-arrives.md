@@ -10,7 +10,18 @@
   "object": "object.analytics-tracker",
   "pass_threshold": 1.0,
   "prominence": "major",
+  "scene_type": "happy-path",
   "tags": ["oss-product-brief", "poc", "product-spec"],
+  "world_change": [
+    {
+      "id": "first-pageview-recorded",
+      "description": "at least one pageview appears in the analytics dashboard; the empty-dashboard state has resolved"
+    },
+    {
+      "id": "dashboard-live",
+      "description": "location.live-dashboard is now the character's analytics home; has_data transitions to true"
+    }
+  ],
   "preconditions": [
     { "source": "scene.embed-tracking-script", "outcome": "script-installed" },
     { "condition": "location.empty-dashboard.system_state.has_data == false" },
