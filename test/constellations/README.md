@@ -68,6 +68,9 @@ warnings:
 | `test.invest-e-no-scenes` | 3 | Active story with `scenes: []` — INVEST E criterion | Pass 3 block |
 | `test.invest-s-oversized` | 3 | Story with 8 scenes (> 7 threshold) — INVEST S criterion | Pass 3 warn |
 | `test.invest-t-no-adversarial` | 3 | Story with no adversarial scene or contrasts_with ref — INVEST T criterion | Pass 3 warn |
+| `test.spidr-d-many-preconditions` | 3 | Scene with 4 preconditions (> 3 threshold) — SPIDR D dimension; 1 dimension = inform only | Pass 3 warn |
+| `test.spidr-story-soft-block` | 3 | Scene triggers D (4 preconditions) + R (3 rules_in_effect) — 2 SPIDR dimensions → soft block | Pass 3 warn |
+| `test.spidr-story-hard-block` | 3 | Object has depends_on (I) + 4 preconditions (D) + 3 rules_in_effect (R) — 3 SPIDR dimensions → hard block | Pass 3 fail |
 
 ## Fixture file conventions
 
