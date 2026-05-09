@@ -1,0 +1,21 @@
+id: test.stub-in-foreshadows
+description: "Active story foreshadows a stub story — Pass 2 must warn but not block"
+schema_version: "1.1.1"
+
+pass_1_result: warn
+pass_2_result: warn
+pass_3_result: pass
+
+failures: []
+
+warnings:
+  - node_id: story.future-story
+    pass: 1
+    field: status
+    severity: warn
+    reason: "node story.future-story has status: stub — content not yet authored"
+  - node_id: story.active-story
+    pass: 2
+    field: connections.foreshadows[0]
+    severity: warn
+    reason: "referenced node 'story.future-story' has status: stub; foreshadows references are permitted for stub targets"

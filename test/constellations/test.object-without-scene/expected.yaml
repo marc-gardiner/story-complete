@@ -1,0 +1,16 @@
+id: test.object-without-scene
+description: "object.isolated has no scenes exercising it — Pass 3 must warn"
+schema_version: "1.1.1"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: object.isolated
+    pass: 3
+    field: connections.scenes
+    severity: warn
+    reason: "object.isolated is not referenced as the 'object' field of any scene in the constellation — no eval coverage"

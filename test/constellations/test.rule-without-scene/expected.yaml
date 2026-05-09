@@ -1,0 +1,16 @@
+id: test.rule-without-scene
+description: "rule.unreferenced is not referenced in any scene's rules_in_effect — Pass 3 must warn"
+schema_version: "1.1.1"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: rule.unreferenced
+    pass: 3
+    field: applies_to
+    severity: warn
+    reason: "rule.unreferenced does not appear in the 'connections.rules_in_effect' of any scene — rule is declared but never exercised; it cannot be empirically validated"
