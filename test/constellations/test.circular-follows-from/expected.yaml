@@ -1,0 +1,16 @@
+id: test.circular-follows-from
+description: "scene.scene-a follows_from scene.scene-b which follows_from scene.scene-a — Pass 3 must block"
+schema_version: "1.1.1"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: fail
+
+failures:
+  - node_id: scene.scene-a
+    pass: 3
+    field: connections.follows_from[0]
+    severity: block
+    reason: "circular follows_from chain detected: scene.scene-a → scene.scene-b → scene.scene-a"
+
+warnings: []
