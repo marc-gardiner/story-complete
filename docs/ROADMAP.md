@@ -594,6 +594,46 @@ StoryGraph needs one public, working distribution artifact before any of these a
 - [ ] `oss-product-brief` POC constellation (small open source product brief)
 - [x] Schema v1.1.1: add `status: stub` as a valid node status — foreshadow targets that are referenced in connections but have no authored content yet. Stubs pass Pass 2 with a warning (not a block); they fail with a block only if referenced as a `follows_from` or `scenes[]` entry in an `active` story. `story.account-creation` updated from `scenes: []` workaround to explicit stub scene references.
 
+**Deterministic regression test corpus (format specced in Phase 0.5; fixtures authored in Phase 2):**
+
+The validation pipeline has no code yet — but the test fixtures can be authored now using the constellation format itself. Each fixture is a minimal constellation designed to exercise exactly one validation property. The Three Pigs constellation is the golden happy-path fixture. Adversarial fixtures exercise failure modes.
+
+Corpus lives at `test/constellations/`. Each fixture directory contains the minimal node files and an `expected.yaml` declaring expected pass/fail per validation pass plus exact failure location:
+
+```yaml
+id: test.orphaned-precondition
+expected_results:
+  pass_1: pass
+  pass_2: pass
+  pass_3: fail
+failures:
+  - node_id: scene.unreachable
+    field: preconditions[0]
+    reason: "no prior scene world_change satisfies: character has completed two searches"
+```
+
+**Fixture set (Phase 2 authoring target):**
+
+| Fixture | Property tested | Expected result |
+|---|---|---|
+| `test.golden-three-pigs` | Full valid constellation | All passes pass |
+| `test.broken-character-ref` | Pass 2: broken character reference | Pass 2 block |
+| `test.broken-location-ref` | Pass 2: broken location reference | Pass 2 block |
+| `test.stub-in-foreshadows` | Pass 2: stub in foreshadows | Pass 2 warn only |
+| `test.stub-in-active-scenes` | Pass 2: stub in active story scenes[] | Pass 2 block |
+| `test.stub-in-draft-scenes` | Pass 2: stub in draft story scenes[] | Pass 2 warn only |
+| `test.circular-follows-from` | Pass 3: circular scene chain | Pass 3 block |
+| `test.orphaned-precondition` | Pass 3: unsatisfiable precondition | Pass 3 block |
+| `test.object-without-scene` | Pass 3: object coverage gap | Pass 3 warn |
+| `test.character-without-story` | Pass 3: character coverage gap | Pass 3 warn |
+| `test.rule-without-scene` | Pass 3: rule coverage gap | Pass 3 warn |
+| `test.unresolved-contradiction` | Pass 3: open contradicts edge | Pass 3 block |
+| `test.schema-missing-required-field` | Pass 1: missing required header field | Pass 1 block |
+| `test.schema-wrong-id-prefix` | Pass 1: id prefix mismatch | Pass 1 block |
+| `test.schema-unknown-status` | Pass 1: invalid status value | Pass 1 block |
+
+Pass 4 (LLM reasoning) is explicitly excluded from this suite — it is non-deterministic and belongs in a separate eval harness once Pass 4 is implemented in Phase 3.
+
 ---
 
 ### Phase 1 — User Story Taxonomy and Story Readiness Framework
