@@ -1,0 +1,225 @@
+id: meta.story-taxonomy
+version: "1.0"
+description: >
+  Registry of story and scene types used in SDD constellations.
+  Types enable automated coverage analysis, INVEST/SPIDR gate classification,
+  and stakeholder review prioritization. A story or scene without a declared
+  type field is flagged by Pass 3 as unclassified (warning, not block).
+  Types are additive — a scene may have multiple types when genuinely warranted
+  (e.g., a scene that is both a discovery and a happy-path).
+status: active
+owned_by: meta
+review_trigger: any Phase 1 INVEST/SPIDR gate introduction, or when a new story pattern cannot be classified by the current type set
+
+---
+
+story_types:
+
+  onboarding:
+    description: >
+      The character's first encounter with the product or a primary capability.
+      They have no prior experience with this system. The scene or story models
+      what the product asks of a first-time user and what it gives them in return.
+    invest_gate: required
+    spidr_gate: recommended
+    coverage_requirement: >
+      At least one onboarding story per primary character archetype.
+      A product with no onboarding story has no model of how new users arrive.
+    pass_3_checks:
+      - Onboarding scenes must not have preconditions that assume prior product familiarity
+      - Entry conditions must be satisfiable by a character with no prior world_effects from this product
+    examples:
+      - story.first-week-with-plausible
+
+  core-journey:
+    description: >
+      The primary value delivery path. The main reason this character archetype
+      uses the product. This is the sequence of scenes that, if it fails, means
+      the product has failed. A constellation with no core-journey story is
+      underspecified — it describes features but not the reason they exist.
+    invest_gate: required
+    spidr_gate: required
+    coverage_requirement: >
+      Required — at least one core-journey story per primary character archetype.
+      Absence is a Pass 3 block, not a warning.
+    pass_3_checks:
+      - Core-journey stories must have a resolution scene
+      - Core-journey stories must have at least one adversarial scene or contrasts_with reference
+    examples:
+      - story.job-search-journey
+      - story.three-pigs-survival
+
+  recovery:
+    description: >
+      The character recovers from a failure state — an error, bad data, an
+      abandoned flow, or a system fault. Recovery stories model what the product
+      does when things go wrong and whether the character can continue.
+      Distinct from adversarial scenes: adversarial models the failure itself;
+      recovery models what happens after.
+    invest_gate: recommended
+    spidr_gate: optional
+    coverage_requirement: recommended per core-journey story
+    pass_3_checks:
+      - Recovery story entry_conditions must reference a world state produced by a failure or error scene
+    examples: []
+
+  adversarial:
+    description: >
+      Primary failure mode testing. Models what happens when the system behaves
+      unexpectedly, input is invalid or extreme, or the character's assumptions
+      are wrong. Adversarial stories (as opposed to adversarial scenes within a
+      story) model failure modes that span multiple scenes or require their own
+      character journey.
+    invest_gate: optional
+    spidr_gate: optional
+    coverage_requirement: at least one per primary object (may be a scene rather than a full story)
+    examples: []
+
+  migration:
+    description: >
+      The character is transitioning from another tool, process, or workflow
+      into this product. Migration stories model the handoff: what the character
+      brings with them, what they lose, and what the product must do to make
+      the transition feel worthwhile rather than punishing.
+    invest_gate: recommended
+    spidr_gate: optional
+    coverage_requirement: optional — required only if the product explicitly targets users of a named competing tool
+    pass_3_checks:
+      - Migration stories must declare what prior tool or workflow is being replaced (in entry_conditions or prose)
+    examples: []
+
+  accessibility:
+    description: >
+      Stories that model how a character with a specific access requirement
+      (screen reader, keyboard-only navigation, high-contrast mode, slow
+      connection) experiences the product. Accessibility stories are not
+      variations of core-journey stories — they are the core journey, written
+      from the perspective of a character whose access modality differs.
+    invest_gate: recommended
+    spidr_gate: optional
+    coverage_requirement: recommended per primary character archetype where accessibility is a product commitment
+    examples: []
+
+---
+
+scene_types:
+
+  happy-path:
+    description: >
+      Nominal success. The character arrives with valid preconditions, interacts
+      with the object as designed, achieves their goal, and the world changes as
+      expected. The system behaves correctly. This is not a best-case scenario —
+      it is the designed case.
+    pass_threshold_default: 0.85
+    coverage_requirement: required for every object
+    invest_signal: this scene type is the primary signal that a story satisfies the V (Valuable) criterion
+    examples:
+      - scene.first-match-encounter
+      - scene.reading-the-dashboard
+
+  adversarial:
+    description: >
+      Expected failure mode. The character encounters an error, edge case,
+      system limit, or invalid input. The system's response — not the failure
+      itself — is what this scene specifies. A scene is adversarial when its
+      primary purpose is to model what happens when the system does not achieve
+      the character's goal.
+    pass_threshold_default: 0.70
+    coverage_requirement: required for every object (at least one adversarial scene)
+    invest_signal: adversarial scene coverage is the primary signal that a story satisfies the T (Testable) criterion
+    examples:
+      - scene.wolf-challenges-straw-house
+      - scene.unexplained-spike
+
+  edge-case:
+    description: >
+      Boundary condition. The character or the system is operating at the limit
+      of a rule, threshold, or constraint. Edge-case scenes are required wherever
+      a rule node declares a numeric threshold — the scene at the boundary is the
+      empirical validation of the rule.
+    pass_threshold_default: 0.70
+    coverage_requirement: recommended where rules have explicit thresholds
+    invest_signal: edge-case scenes with rule references directly satisfy rule coverage in Pass 3
+    examples:
+      - scene.wolf-challenges-brick-house  # material_strength exactly at the threshold
+
+  discovery:
+    description: >
+      The character's first encounter with a specific object or capability within
+      a story. Discovery scenes model the learning curve: what the character must
+      understand to use the object, and whether the product communicates that
+      without requiring external instruction.
+    pass_threshold_default: 0.85
+    coverage_requirement: recommended per object (one discovery scene per character archetype)
+    examples:
+      - scene.embed-tracking-script
+      - scene.pigs-choose-materials
+
+  decision:
+    description: >
+      The character makes a consequential choice that produces different world
+      changes depending on the branch taken. Decision scenes are required when
+      a scene has multiple leads_to targets — each branch is a separate world
+      state, and the decision scene is the point of divergence.
+    pass_threshold_default: 0.85
+    coverage_requirement: required when a scene declares multiple leads_to targets
+    pass_3_checks:
+      - Decision scenes must declare at least two leads_to targets
+      - Each leads_to target must have a distinct expected world_change
+    examples:
+      - scene.profile-improvement-prompt
+
+  resolution:
+    description: >
+      Story arc completion. The terminal scene of a story — it has no leads_to
+      and it closes the narrative loop opened by the story's entry conditions.
+      The world_change of a resolution scene must satisfy the story's world_effects.
+      Every story must have exactly one resolution scene.
+    pass_threshold_default: 1.0
+    coverage_requirement: >
+      Required — every active story must have exactly one resolution scene
+      (a scene with no leads_to that is the final entry in the story's scenes[]).
+      A story without a resolution scene is a Pass 3 block.
+    pass_3_checks:
+      - Resolution scene must have empty leads_to
+      - Resolution scene must be the last entry in the story's scenes[] array
+      - Resolution scene's world_change must collectively satisfy the story's world_effects
+    examples:
+      - scene.aftermath-in-the-brick-house
+      - scene.saving-a-result
+
+---
+
+coverage_rules:
+  - id: cov.object-happy-path
+    rule: Every object must have at least one happy-path scene
+    severity: block
+    pass: 3
+
+  - id: cov.object-adversarial
+    rule: Every object must have at least one adversarial or edge-case scene
+    severity: warn
+    pass: 3
+
+  - id: cov.story-resolution
+    rule: Every active story must have exactly one resolution scene (final scene with no leads_to)
+    severity: block
+    pass: 3
+
+  - id: cov.core-journey-required
+    rule: Every constellation must have at least one core-journey story per primary character archetype
+    severity: block
+    pass: 3
+
+  - id: cov.core-journey-adversarial
+    rule: Every core-journey story must have at least one adversarial scene or a contrasts_with reference to one
+    severity: warn
+    pass: 3
+
+  - id: cov.unclassified-story
+    rule: Stories and scenes without a declared type are flagged as unclassified
+    severity: warn
+    pass: 3
+    note: >
+      type field is optional in schema v1.1.1; this coverage rule anticipates
+      the schema v1.2 addition of type as a recommended field.

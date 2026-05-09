@@ -1,0 +1,329 @@
+id: meta.domain-vocabulary
+version: "1.0"
+description: >
+  Canonical definitions for all terms used in SDD node files, meta files,
+  validation pass descriptions, and CLAUDE.md session tasks. When a term
+  appears in this registry, its definition here is authoritative.
+  Prose in node files should use these terms consistently.
+  Inconsistent usage is a Pass 4 (reasoning) warning.
+  New terms introduced by schema versions or phase deliverables are added here
+  at the time they are introduced — not retroactively.
+status: active
+owned_by: meta
+review_trigger: any new schema version, any new meta file, any Phase deliverable that introduces new terminology
+
+---
+
+# Core structural terms
+
+constellation:
+  definition: >
+    The complete set of SDD nodes for a single product, narrative, or domain.
+    A constellation has a name, a tag set, and a set of characters, locations,
+    objects, scenes, stories, arcs, rules, and conditions that together form
+    a coherent product model. Multiple constellations may coexist in the same
+    repository. Constellations are identified by their shared tag.
+  usage: >
+    "The Three Pigs constellation" = all nodes tagged three-little-pigs.
+    "The Career Compass constellation" = all nodes tagged career-compass.
+    Do not use "project" or "system" as synonyms — those terms refer to the
+    software product being specified, not the SDD representation of it.
+  do_not_confuse_with: repository (a repository may contain multiple constellations)
+
+node:
+  definition: >
+    A single SDD file. Every node has a type (character, location, object, scene,
+    story, arc, rule, condition, eval_result), a machine-parseable JSON header,
+    and a human-readable prose body. Nodes are the vertices of the constellation graph.
+  usage: "author a node", "the node is active", "this node resolves"
+  do_not_confuse_with: entity (too generic); record (implies database, not file)
+
+edge:
+  definition: >
+    A declared relationship between two nodes. Edges are declared in a node's
+    connections block. Edge types include follows_from, leads_to, contrasts_with,
+    contradicts, foreshadows, runs_parallel_to, and rules_in_effect.
+    Edges are directional. The constellation graph is a directed graph of nodes and edges.
+  usage: "the edge from scene.A to scene.B", "a foreshadows edge"
+  do_not_confuse_with: link (acceptable synonym in informal use but not in schema definitions)
+
+---
+
+# Scene terms
+
+fixture:
+  definition: >
+    The scene, used as a unit of test specification. The scene IS the fixture —
+    there is no separate fixture file. The Setup section is the fixture input.
+    The Expected Outcomes section is the assertion list.
+    The When It Goes Wrong section is the adversarial case set.
+  usage: "the scene is the fixture", "run the fixture", "fixture inputs"
+  do_not_confuse_with: test case (acceptable synonym); test plan (a test plan is an artefact; a fixture is a file)
+  canonical_principle: "The spec is the test. There is no second document."
+
+world:
+  definition: >
+    The total state of everything that exists in the narrative or product model
+    at a given point in time. The world is not the system — it includes the
+    characters' states, the locations' system states, the objects' availability,
+    and the history of what has happened. The world changes when a scene
+    completes. Preconditions query the world. World changes update it.
+  usage: "the world state", "what changes in the world after this scene"
+  do_not_confuse_with: system (the software product being built); database (a component of the system)
+
+world_change:
+  definition: >
+    The post-conditions of a scene. What is different in the world after this
+    scene completes successfully. World changes are what make subsequent scenes
+    possible: if scene B requires "character has saved a job" as a precondition,
+    scene A must declare "character now has a saved job" as a world_change.
+    World changes are currently specified in the prose World Change section.
+    Schema v1.2 will add a machine-readable world_change JSON field to enable
+    deterministic precondition satisfiability checking.
+  usage: "this scene's world_change", "the world_change produces outcome X"
+  do_not_confuse_with: world_effect (a story-level concept; the cumulative world_change across all scenes in a story)
+
+world_effect:
+  definition: >
+    The cumulative world changes after a story completes. The sum of all scene
+    world_changes plus any story-level state transitions. Declared on story nodes
+    in the world_effects field. Subsequent stories may declare these as entry_conditions.
+  usage: "the story's world_effects", "this world_effect enables the next story"
+  do_not_confuse_with: world_change (scene-level); outcome (a named result of a specific scene)
+
+precondition:
+  definition: >
+    A condition that must be true in the world for a scene to be reachable.
+    Declared in the scene's preconditions array. May be an inline condition string
+    or a typed reference { source, outcome } pointing at a prior scene's
+    named outcome. An unsatisfiable precondition — one that no prior scene in
+    the story's scene chain can produce — is an orphaned precondition and is
+    flagged by Pass 3.
+  usage: "the scene's preconditions", "this precondition is satisfied by scene.X"
+  do_not_confuse_with: entry_condition (story-level precondition applied to the whole journey)
+
+entry_condition:
+  definition: >
+    A story-level precondition. Conditions that must be true before the story's
+    first scene can begin. Functionally identical to a scene precondition but
+    scoped to the story rather than an individual scene. Declared in the story's
+    entry_conditions array.
+  usage: "the story's entry_conditions"
+  do_not_confuse_with: precondition (scene-level)
+
+outcome:
+  definition: >
+    A named result of a specific scene, referenced in typed preconditions using
+    the { source: "scene.X", outcome: "name" } format. Outcomes make precondition
+    satisfiability checking deterministic: the checker can verify that scene.X
+    declares outcome "name" without parsing prose. Schema v1.2 will add a
+    machine-readable outcomes field to scene nodes.
+  usage: >
+    { "source": "scene.wolf-challenges-straw-house", "outcome": "first-pig-escaped" }
+  do_not_confuse_with: expected_outcome (an assertion in the Expected Outcomes section, not a typed reference)
+
+pass_threshold:
+  definition: >
+    The minimum proportion of fixture runs on which all expected outcomes must
+    pass for the scene to be considered validated. Declared as a float between
+    0 and 1. Default is 0.85 for behavioural scenes. Resolution scenes default
+    to 1.0. Adversarial scenes may declare lower thresholds explicitly to
+    acknowledge that some failure modes are probabilistic.
+  usage: "pass_threshold: 0.85", "the scene's pass threshold"
+  do_not_confuse_with: severity (a per-outcome property; pass_threshold is a per-scene property)
+
+prominence:
+  definition: >
+    The narrative weight of a scene in its story. Values: major, moderate, minor.
+    Major scenes are pivotal — their failure breaks the story.
+    Moderate scenes are transitional — they advance the story but are not load-bearing.
+    Minor scenes are supporting — they add texture but the story holds without them.
+    Used by the coverage checker to prioritise review attention and by the authoring
+    assistant to calibrate prose depth.
+  usage: "prominence: major", "this is a minor scene"
+
+---
+
+# Connection terms
+
+follows_from:
+  definition: >
+    Causal precedence in the narrative graph. Scene or story B follows_from
+    scene or story A when A must complete before B can begin. This is the
+    primary ordering relationship in the graph. Story.scenes[] implies
+    follows_from between adjacent entries unless overridden.
+  usage: "scene.B follows_from scene.A"
+  do_not_confuse_with: depends_on (object-level dependency); precondition (condition-level guard)
+
+leads_to:
+  definition: >
+    Causal consequence in the narrative graph. Scene A leads_to scene B when
+    A's completion enables B. The inverse of follows_from as declared on the
+    leading node rather than the following node.
+  usage: "scene.A leads_to scene.B"
+
+contrasts_with:
+  definition: >
+    Two scenes share the same primary character, location, and object but differ
+    in input state or expected outcome. Contrasts_with is the primary connection
+    for modelling the same interaction under different conditions. It is not an
+    adversarial relationship — both scenes may be valid; they simply produce
+    different worlds.
+  usage: "scene.reading-the-dashboard contrasts_with scene.unexplained-spike"
+  do_not_confuse_with: contradicts (conflicting expected outcomes — a design problem); adversarial (a scene type, not a connection type)
+
+contradicts:
+  definition: >
+    Two scenes declare expected outcomes that conflict. A contradicts connection
+    is a design problem, not a design choice. It means two scenes cannot both
+    be correct — one must be wrong, or a design decision must be made and
+    documented. Any scene with an unresolved contradicts connection is
+    merge-blocked. Removing the connection without resolving the conflict is not permitted.
+  usage: "scene.A contradicts scene.B — merge blocked until resolved"
+  do_not_confuse_with: contrasts_with (not a conflict — two valid alternatives)
+
+foreshadows:
+  definition: >
+    A connection to a planned but not yet authored node. Foreshadows makes
+    planned work visible in the graph and prevents orphaned preconditions when
+    the target node is eventually authored. A foreshadows connection to a stub
+    node passes Pass 2 with a warning. Once the target is authored and active,
+    the foreshadows connection is replaced with follows_from or leads_to.
+  usage: "this story foreshadows story.account-creation"
+  do_not_confuse_with: stub (a node status, not a connection type)
+
+rules_in_effect:
+  definition: >
+    The set of rule nodes that govern interactions in this scene or location.
+    Rules in effect are the physics of the world during this scene — their
+    assertions constrain what the system can and cannot do. A rule that is
+    in_effect but never tested (no adversarial scene exercises it) is flagged
+    by Pass 3.
+  usage: "connections.rules_in_effect: [rule.structural-integrity]"
+
+character_gate:
+  definition: >
+    A condition on a scene or story that restricts which character archetypes
+    can reach it. Character gates reference character attributes or segment
+    conditions — never specific character IDs. A character_gate propagates
+    from a story to all its scenes unless a scene declares a more specific gate.
+  usage: "character_gate: character.account_tier == 'premium'"
+  do_not_confuse_with: precondition (a world-state guard, not a character-identity guard)
+
+---
+
+# Lifecycle terms
+
+stub:
+  definition: >
+    A node that is referenced in the graph but whose content has not yet been
+    authored. Stubs make planned work visible without requiring premature authoring.
+    A stub node has a valid id, type, version, and status field. Its prose may
+    be empty. Lifecycle: stub → draft → active. Pass 2 warns on stubs; blocks
+    only when a stub appears in scenes[] or follows_from of an active node.
+  usage: "this scene is a stub", "status: stub"
+  do_not_confuse_with: draft (authoring is in progress); placeholder (not a formal status)
+
+draft:
+  definition: >
+    A node whose content is partially authored. Authoring is in progress.
+    A draft node passes Pass 1 schema validation and Pass 2 reference resolution.
+    Pass 3 semantic checks may partially apply. Draft nodes may appear in
+    scenes[] of other draft nodes; they produce warnings when referenced
+    in active contexts.
+  usage: "status: draft"
+
+active:
+  definition: >
+    A node that is fully authored and has passed all applicable validation
+    passes. Active is the only status in which a node is considered a complete
+    part of the constellation. A story cannot reach active status while any
+    of its scenes[] entries are stubs or drafts.
+  usage: "status: active"
+
+deprecated:
+  definition: >
+    A node that was once active but is no longer part of the current product
+    model. Deprecated nodes remain in the repository for historical reference.
+    They are excluded from Pass 3 coverage checks. They should not be referenced
+    by active nodes.
+  usage: "status: deprecated"
+
+---
+
+# Validation terms
+
+pass:
+  definition: >
+    A distinct validation stage in the SDD pipeline. There are four passes:
+    Pass 1 (schema conformance), Pass 2 (reference resolution),
+    Pass 3 (semantic graph checks), Pass 4 (LLM reasoning).
+    Passes run in order. A blocking failure in an earlier pass skips later passes
+    for the affected node.
+  usage: "this fails Pass 2", "a Pass 3 warning"
+  do_not_confuse_with: pass_threshold (a scene-level numeric field)
+
+blocking:
+  definition: >
+    A validation failure that prevents a PR from merging. The node with the
+    blocking failure must be corrected before it can merge. Blocking failures
+    are reported per-node with the field path and reason.
+  usage: "severity: block", "this is a blocking failure"
+  do_not_confuse_with: warning (flagged but not merge-blocking)
+
+warning:
+  definition: >
+    A validation finding that is flagged but does not prevent merging. Warnings
+    accumulate in the validation report and are reviewed before merge but do not
+    block it. A warning that is never addressed may become a block in a future
+    schema version.
+  usage: "severity: warn", "this produces a warning"
+
+orphaned:
+  definition: >
+    A node or precondition that is unreachable via the story graph. An orphaned
+    scene is one that exists in the constellation but does not appear in any
+    story's scenes[] and has no follows_from or leads_to connections to reachable
+    scenes. An orphaned precondition is one whose source scene is not in the story
+    chain that leads to the scene declaring it. Both are Pass 3 failures.
+  usage: "orphaned precondition", "orphaned scene", "orphaned eval node"
+
+coverage:
+  definition: >
+    The extent to which the constellation's scenes exercise the declared objects,
+    rules, and character archetypes. Coverage is measured by Pass 3 against the
+    coverage rules declared in meta.story-taxonomy.yaml. An object with no scenes
+    has zero coverage. A rule with no scenes exercising it has zero empirical coverage.
+  usage: "coverage gap", "coverage check", "eval coverage"
+
+---
+
+# Phase 1 terms (defined here as placeholders; detailed spec in Phase 1 deliverables)
+
+INVEST:
+  definition: >
+    A quality gate for user stories: Independent, Negotiable, Valuable, Estimable,
+    Small, Testable. In SDD, INVEST is applied as a Pass 3 extension to story nodes.
+    Each criterion maps to a structural check on the story's scenes, connections,
+    and world_effects. Full specification is a Phase 1 deliverable.
+  usage: "INVEST gate", "this story fails the I criterion"
+  status: placeholder — Phase 1 will expand this entry
+
+SPIDR:
+  definition: >
+    A story decomposition and scene sizing framework: Spike, Path, Interface,
+    Data, Rules. In SDD, SPIDR is applied to scene sizing — a scene that models
+    more than one SPIDR dimension at once is a candidate for decomposition.
+    Full specification is a Phase 1 deliverable.
+  usage: "SPIDR sizing", "this scene fails the S criterion"
+  status: placeholder — Phase 1 will expand this entry
+
+genre_profile:
+  definition: >
+    A named configuration of validation rules, required fields, and coverage
+    requirements that applies to a specific constellation type. Examples:
+    product-spec (software product brief), serialized-drama (ongoing narrative),
+    episodic-comedy (self-contained episodes). Genre profiles are declared in
+    process/meta.genre-profiles.yaml (Phase 1 deliverable).
+  usage: "the product-spec genre profile", "this constellation uses genre: episodic-comedy"
+  status: placeholder — Phase 1 will expand this entry
