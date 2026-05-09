@@ -1,0 +1,21 @@
+id: test.world-change-outcome-mismatch
+description: >
+  Source scene declares world_change array containing only outcome "state-x".
+  Consuming scene references { source: "scene.producing-scene", outcome: "state-y" }
+  in a typed precondition. "state-y" does not appear in the source's world_change
+  array. Pass 3 integrity rule typed_precondition_outcome_resolvable must block.
+  Note: Pass 2 passes because scene.producing-scene exists as a file — this is
+  not a broken reference. The mismatch is a semantic (Pass 3) failure.
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: fail
+failures:
+  - node_id: scene.consuming-scene
+    pass: 3
+    field: preconditions[0]
+    severity: block
+    reason: >
+      typed precondition references outcome "state-y" from scene.producing-scene,
+      but scene.producing-scene.world_change[] does not contain an entry with
+      id "state-y"; declared outcomes are: ["state-x"]
+warnings: []
