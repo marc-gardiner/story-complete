@@ -522,6 +522,38 @@ This is a Phase 4 / Phase 5 design constraint, not an implementation detail. It 
 
 ---
 
+## Competitive Landscape and Timing
+
+The SDD category is forming now. Three well-resourced actors are approaching the same unclaimed position from adjacent angles. The window to establish StoryGraph as the canonical spec-graph format is measured in months, not years.
+
+### Actors to Watch
+
+**GitHub Spec-Kit (Microsoft)** — 71k stars, open source, CLI-first. Flat markdown specs today; no typed edges, no graph integrity, no narrative ontology. If the team adds typed edges and an integrity checker, Microsoft's distribution closes the gap overnight. Watch for: any mention of "graph" or "typed connections" in the Spec-Kit changelog.
+
+**Kiro (AWS)** — Spec-driven IDE with "spec correctness testing" (property-based tests from spec prose). Three flat markdown files today; no graph. AWS IDE distribution is formidable. The pricing controversy (early 2026) is a near-term weakness, not a long-term constraint. Watch for: graph layer, narrative vocabulary additions, or a PM-audience pivot.
+
+**Tessl (Series A)** — Most ambitious vision in the category: "humans write specs, AI writes all code." Specs are documents today; no graph. Best-funded pure-play SDD actor. Watch for: Series B announcement, which typically precedes a major product expansion.
+
+**Jira Product Discovery + Atlassian Teamwork Graph** — Atlassian has PM mindshare, Jira integration network, and Rovo AI. Generic typed links exist ("blocks," "relates to"); no spec-graph semantics. Watch for: any announcement of "narrative traceability" or "spec-level dependency types" in Product Discovery.
+
+**Narrative Driven Development (narrativedriven.org)** — Closest conceptual competitor targeting product teams. Hierarchy-based, not graph-based; no typed edges; Miro-dependent. Lower threat, higher conversion opportunity — NDD practitioners are the warmest possible StoryGraph audience.
+
+### Response Strategy by Phase
+
+| Threat | Response | Phase |
+|---|---|---|
+| Spec-Kit adds typed edges | CI/CD integration already shipped; StoryGraph has world rules + eval fixtures they don't | 2 |
+| Kiro adds graph layer | Obsidian plugin + Claude plugin already in users' hands | 4 |
+| Tessl announces graph spec format | Category definition article already public; typed-edge claim already staked | 4 |
+| Jira adds spec-graph semantics | Execution connector already published; StoryGraph positioned as upstream of Jira, not competitive | 6 |
+| NDD tooling matures | Offer NDD-to-SDD migration path; NDD practitioners already understand the value prop | 3 |
+
+### The Timing Constraint
+
+StoryGraph needs one public, working distribution artifact before any of these actors adds graph semantics to their product. That artifact is the **validation CLI** (Phase 2) + a **GitHub Actions integration** that makes the integrity checker drop into existing developer workflows in under five minutes. This is precisely how Spec-Kit reached 71k stars. The CLI is the competitive response to Spec-Kit; the Obsidian plugin is the competitive response to Kiro; the Claude plugin stakes the category claim.
+
+---
+
 ## Roadmap Phases
 
 ### Phase 0 — Foundation `[complete]`
@@ -560,6 +592,7 @@ This is a Phase 4 / Phase 5 design constraint, not an implementation detail. It 
 
 **Open before Phase 1:**
 - [ ] `oss-product-brief` POC constellation (small open source product brief)
+- [ ] Schema v1.1.1: add `status: stub` as a valid node status — foreshadow targets that are referenced in connections but have no authored content yet. Stubs pass Pass 2 with a warning (not a block); they fail with a block only if referenced as a `follows_from` or `scenes[]` entry in an `active` story. This is needed now: `story.account-creation` currently uses an empty scenes array as a workaround.
 
 ---
 
@@ -1102,7 +1135,20 @@ This is product model regression testing. A code change that breaks a user's pat
 **World Anvil insight — granularity parameter:**
 Pass 2 reference resolution should support a `--depth` flag (1–3) controlling how many levels of connections are resolved and included in validation context. This matches the pattern identified in World Anvil's API design where progressive node expansion is more useful than always loading the full graph.
 
-**Phase complete when:** the validation pipeline can be run from the command line against both constellations and produces a pass/fail report with specific failure locations, including instrumentation coverage warnings and delta analysis against the prior commit.
+**CI/CD integration (Phase 2 extension — competitive priority):**
+
+This is the distribution event for the validation CLI. Spec-Kit reached 71k stars because it dropped into existing developer workflows in five minutes. The CLI alone does not produce that effect; the CI integration does.
+
+- [ ] GitHub Actions workflow: run all validation passes on PR; fail PR on any Pass 2/3 blocking violation; post structured validation report as PR comment with node ID, field, and failure reason
+- [ ] Pre-commit hook (husky / git hooks): run Pass 1–2 locally before commit; block commit on blocking violations; warn on warnings
+- [ ] GitLab CI template: equivalent workflow for GitLab-hosted constellations
+- [ ] `--depth` flag for Pass 2 reference resolution (1–3 levels of progressive node expansion, matching the World Anvil insight above)
+- [ ] `--format` flag: machine-readable JSON output for downstream tooling, in addition to human-readable report
+
+**Convert from Gherkin (Phase 2 extension):**
+- [ ] Gherkin import utility: parse `.feature` files and scaffold SDD scene nodes from Given/When/Then structure. `Given` → `preconditions`, `When` → `## The Interaction`, `Then` → `## Expected Outcomes`. Output is draft scenes for author review, not auto-merged nodes. This is the primary BDD-fatigue on-ramp.
+
+**Phase complete when:** the validation pipeline can be run from the command line against both constellations, produces a pass/fail report with specific failure locations including instrumentation coverage warnings, and a GitHub Actions workflow file exists that can be dropped into any constellation repository.
 
 ---
 
@@ -1145,6 +1191,15 @@ This is a Pass 4 reasoning module: `module.edge-inference`. Input: two candidate
 **Claude plugin:**
 A Claude plugin is a natural distribution surface for the authoring layer — all four reasoning module patterns above are conversational by nature. The plugin surfaces the authoring assistant, Pass 4 review, and failure classification directly in Claude.ai without requiring a standalone application. This is a parallel distribution path to the Obsidian plugin, not a replacement for it. Target: Phase 4 alongside Obsidian.
 
+**Coding agent context format (Phase 3 extension):**
+
+The Claude plugin is one distribution surface. StoryGraph specs are structurally superior context for *any* coding agent. A single export command should produce agent-ready context without requiring the agent to understand the SDD format natively.
+
+- [ ] `sdd-context export` command: produces a flattened, dereferenced `sdd-context.md` optimised for agent system-prompt injection. Contains: active scene summaries with preconditions and expected outcomes, world rules in effect, character constraints, object boundaries. Excludes: node metadata, version fields, connection graph internals.
+- [ ] Format variants: `--format cursor` (Cursor rules file), `--format copilot` (GitHub Copilot instructions), `--format generic` (plain markdown for any agent). Agents should not need to know the SDD schema to use StoryGraph specs as context.
+- [ ] NDD migration path: a guided authoring session pattern that converts an NDD narrative hierarchy into SDD scene nodes. NDD practitioners are the warmest possible StoryGraph audience — they already understand "narrative as specification" and only need the typed-edge + eval-fixture layer added.
+- [ ] Notion PRD import: parse a Notion export and scaffold SDD character, object, and scene stubs from the PRD structure. User stories in Notion → scene preconditions + expected outcomes. This is the primary PM on-ramp.
+
 **World Anvil insight — scoped content overlay:**
 Pass 4 should support a `--perspective` flag that suppresses content tagged for other audiences. Example: running Pass 4 from the `player` perspective on a Curse of Strahd constellation suppresses all nodes tagged `dm-only`. This is the secrets/stakeholder-view pattern — structurally, it is a tag filter on the injected context.
 
@@ -1167,6 +1222,15 @@ The `status: draft` value on node headers should be extended to `status: stub` f
 Add an `overview` node type (or a designated `prominence: hub` flag on story nodes) that summarises an entire constellation for first-time readers. Hub nodes are navigation aids, not design documents — they are generated by the authoring assistant, not hand-authored.
 
 - [ ] Community plugin submission
+
+**Community launch (Phase 4 — parallel to plugin submission):**
+
+The Obsidian plugin is the distribution artifact. The community launch is what turns distribution into adoption. These must ship together.
+
+- [ ] Public reference constellation: publish the Three Little Pigs + Career Compass constellations as a public showcase. This stakes the typed-edge claim with working examples before any competitor does. The Three Pigs demonstrates domain-agnosticism; Career Compass demonstrates software product applicability.
+- [ ] "30 minutes to first scene" starter kit: a guided authoring path that produces a working 3-node constellation (one character, one location, one object, one scene) without requiring the author to read the full schema first. The starter kit is a template vault for Obsidian with pre-filled variable injection examples and inline guidance. Methodology overhead is the primary adoption barrier; this is the answer to it.
+- [ ] Category definition article: a public post establishing the typed-edge + world-rule + eval-fixture claim in the SDD category before adjacent competitors define the vocabulary. Title target: "Why Spec-Driven Development Needs a Graph." This is a timing-sensitive competitive move — publish before Phase 5 ships or the window may close.
+- [ ] SDD vs. BDD comparison guide: specific, honest comparison of StoryGraph scenes against Gherkin scenarios. Target audience: teams that tried Cucumber and found it brittle. This is the BDD-fatigue conversion asset.
 
 ---
 
@@ -1264,6 +1328,44 @@ Analysis of World Anvil's architecture identified the following opportunities fo
 | Success criteria specification (`story.success_criteria`, `outcome.telemetry`) | 1 | Planned |
 | Instrumentation registry (telemetry-to-outcome binding) | 2 | Planned |
 | Production telemetry integration (live metric confirmation) | 5 | Planned |
+
+---
+
+## Go-to-Market and Category Definition
+
+This section addresses the gaps the roadmap phases do not: how StoryGraph establishes market position, acquires its first users, and defines the SDD category before adjacent competitors do.
+
+### The Category Claim
+
+StoryGraph's core claim must be staked publicly and specifically before any competitor makes a similar claim with more distribution behind it:
+
+> *Story-Driven Development requires a typed directed graph. A flat document with narrative structure is not an SDD specification — it is a PRD with a story metaphor applied to it. The graph is not a feature; it is the architecture. Without typed edges, there is no precondition chain, no world-rule scope, no integrity check, and no coverage analysis. SDD without a graph is BDD without step definitions.*
+
+This claim appears nowhere publicly yet. It needs to exist — as a blog post, a GitHub README, or a documentation page — before Phase 5 ships.
+
+### Adoption Sequence
+
+**Developer-first, then PM.** Developers adopt tools that drop into existing workflows without requiring team consensus. The validation CLI + GitHub Actions integration (Phase 2) targets developers directly. A developer who installs the pre-commit hook and gets their first integrity-check report is a user before their PM has been asked to evaluate anything. PM adoption follows from developer advocacy, not the reverse. This is exactly how Cucumber, SpecFlow, and Spec-Kit grew.
+
+**BDD practitioners first, then Notion users.** BDD practitioners already understand "spec as executable fixture" — they just find Gherkin brittle and maintenance-heavy. They need the least education. Notion users understand "spec as living document" — they need to understand why machine-parseable is better than freeform. Sequence: BDD practitioners (Phase 2 Gherkin import) → Obsidian-native document teams (Phase 4 plugin) → Notion-native PM teams (Phase 3 Notion import + Phase 5 web app).
+
+### What Success Looks Like at Each Phase
+
+| Phase | Success signal |
+|---|---|
+| Phase 2 | Validation CLI installed in at least 2 external repositories; first GitHub Actions integration used by a non-author |
+| Phase 3 | NDD or BDD practitioners publishing SDD-converted constellations using the migration paths |
+| Phase 4 | Obsidian plugin approved and listed in the community plugin directory; reference constellations starred/forked by external users |
+| Phase 5 | At least one team using the standalone app for a live product specification; first enterprise POC constellation (legal contract or compliance domain) |
+| Phase 6 | At least one team running SDD-validated stories through the Jira connector; first external eval_result node published against a production constellation |
+
+### Deliberate Non-Decisions
+
+The following go-to-market questions are deliberately deferred until Phase 4 (when there are users to learn from):
+- Pricing model (open-core vs. SaaS vs. enterprise licence)
+- Primary target vertical (software product teams vs. legal vs. compliance vs. game design)
+- Community platform (GitHub Discussions vs. Discord vs. forum)
+- Whether to seek external funding
 
 ---
 
