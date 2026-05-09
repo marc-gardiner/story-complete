@@ -1,0 +1,18 @@
+id: test.invest-s-oversized
+description: >
+  Story with 8 scenes — one above the invest.s-oversized threshold of 7.
+  All other INVEST structural checks pass: T (adversarial scene 8), V (happy-path
+  scenes 1-7), I (no follows_from), E (non-empty scenes, world_effects declared).
+  Only invest.s-oversized fires.
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+failures: []
+warnings:
+  - node_id: story.fat-story
+    pass: 3
+    field: scenes
+    severity: warn
+    reason: >
+      story has 8 scenes — stories with more than 7 scenes are candidates for
+      decomposition (INVEST S criterion; use SPIDR to identify decomposition axes)

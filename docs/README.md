@@ -316,6 +316,45 @@ Scenes with a `contradicts` connection trigger mandatory review before merge. Th
 
 ---
 
+## Automated Validation Pipeline
+
+Story nodes and their connected scenes are validated across four passes. Passes 1–3 are fully deterministic. Pass 4 is LLM-powered and on-demand only — it is never a pipeline blocker.
+
+### Pass 1 — Schema Integrity
+JSON front-matter is valid. Required fields are present. Node IDs match the declared `type` prefix. Status values are from the allowed set. Errors here block all downstream passes.
+
+### Pass 2 — Reference Resolution
+All connection references resolve to existing node files. A reference to a non-existent node is a block. A reference to a `stub` node in an active story is a warn; in a draft story, it is informational.
+
+### Pass 3 — Semantic Graph
+Cross-file structural rules that require reading multiple nodes:
+
+- **World change satisfiability** — every `preconditions[].outcome` reference resolves to an id in the source scene's `world_change` array or the source object's `outcomes` map.
+- **Follows-from acyclicity** — no circular chains in `follows_from` connections.
+- **Coverage** — every object has at least one scene; every character appears in at least one story; every rule is referenced by at least one scene.
+- **INVEST gate** — structural proxies for 5 of 6 INVEST criteria (N has no structural proxy):
+  - `invest.i-dependent-story` — warn if story has non-empty `follows_from[]`
+  - `invest.v-no-happy-path` — warn if no scene with `scene_type: happy-path`
+  - `invest.e-no-scenes` — block if `scenes[]` is empty
+  - `invest.s-oversized` — warn if story has more than 7 scenes
+  - `invest.t-no-adversarial` — warn if no scene with `scene_type: adversarial` and no `contrasts_with` reference
+- **SPIDR gate** — structural proxies for 4 of 5 SPIDR dimensions (S requires prose analysis, Pass 4 only):
+  - `spidr.p-quantitative-rule` — inform if scene's `rules_in_effect` includes a rule with `escalation_threshold`
+  - `spidr.i-interface-dependency` — inform if scene's object has `connections.depends_on` non-empty
+  - `spidr.d-many-preconditions` — inform if scene has more than 3 preconditions
+  - `spidr.r-multi-rule` — inform if scene has more than 2 `rules_in_effect`
+  - Story-level SPIDR aggregation: 1 dimension = inform, 2 dimensions = warn (soft block), 3+ dimensions = block (hard block)
+
+### Pass 4 — LLM Reasoning (on-demand)
+Triggered explicitly via `sdd assess --invest story.X` or `sdd assess --spidr story.X`. Never a pipeline requirement. Modules are registered in `process/meta.reasoning-modules.yaml`. Each module is bounded: fixed input schema, temperature 0, declared max token budget, versioned prompt.
+
+- `module.invest-gate` — assesses all 6 INVEST criteria including N (Negotiable); uses scene headers only for token efficiency
+- `module.spidr-gate` — assesses all 5 SPIDR dimensions including S (Split candidate); uses full scene prose
+
+See `process/meta.invest-gate.yaml` and `process/meta.spidr-gate.yaml` for the full gate specifications.
+
+---
+
 ## Common Session Tasks
 
 ### Author a new character
