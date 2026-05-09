@@ -3,11 +3,16 @@
   "id": "story.account-creation",
   "type": "story",
   "version": "1.0",
-  "status": "draft",
+  "status": "stub",
   "owned_by": "product-team",
   "character": "character.returning-student",
   "tags": ["career-compass", "v1"],
-  "scenes": [],
+  "scenes": [
+    "scene.account-discovery",
+    "scene.registration",
+    "scene.email-verification",
+    "scene.initial-landing"
+  ],
   "entry_conditions": [
     { "condition": "character has no existing account" }
   ],
@@ -36,7 +41,7 @@ The story is intentionally minimal in the SDD graph. Account creation is a unive
 
 The world_effects are the guarantee: `{{world_effects.1}}` and `{{world_effects.2}}`. Every story that follows depends on these being true.
 
-**Note:** Scene-level nodes for account creation are deferred. The scenes that will compose this story (discovery, registration, email verification, initial landing) are authoring backlog items for Phase 1. This stub satisfies the `follows_from` reference in `story.job-search-journey` and `scene.profile-completion` without over-specifying a flow that is not yet the product's primary evaluation concern.
+**Note:** This story is `status: stub` — the scene nodes it references (`scene.account-discovery`, `scene.registration`, `scene.email-verification`, `scene.initial-landing`) are authoring backlog items for Phase 1. Pass 2 will emit warnings for each unwritten scene; none will block because this story is not yet `active`. This story satisfies the `follows_from` reference in `story.job-search-journey` and `scene.profile-completion` without over-specifying a flow that is not yet the product's primary evaluation concern.
 
 ## How We Know It Worked
 

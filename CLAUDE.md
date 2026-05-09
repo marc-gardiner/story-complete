@@ -120,11 +120,11 @@ Additional scopes can be declared via `context_refs` in the header. Unresolved v
 
 ## Current Constellation Status
 
-**Phase:** 0 — Foundation (SDD migration)
-**Nodes (as of last update):** 23 app nodes — 5 characters, 5 locations, 3 objects, 6 scenes, 2 stories, 2 rules; plus 5 `process/meta` files
-**Schema version:** 1.1 (adds `secondary_characters`, `tags`, `prominence`, `condition` type, `eval_result` type)
+**Phase:** 0.5 — Schema v1.1.1 and Three Little Pigs POC
+**Nodes (as of last update):** 28 app nodes — 5 characters, 7 locations, 4 objects, 9 scenes, 3 stories, 2 rules; plus 5 `process/meta` files
+**Schema version:** 1.1.1 (adds `status: stub` for foreshadow targets; stub lifecycle: stub → draft → active)
 **Open questions:** See `app/objects/object.job-matching.md` → Open Questions
-**Next milestone:** Phase 1 — Complete character and location set; author remaining core scenes
+**Next milestone:** Phase 1 — User story taxonomy, INVEST/SPIDR gates, genre profiles
 
 ---
 
