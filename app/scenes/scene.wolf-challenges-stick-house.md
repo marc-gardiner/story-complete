@@ -11,7 +11,14 @@
   "object": "object.shelter",
   "prominence": "major",
   "pass_threshold": 1.0,
+  "scene_type": "adversarial",
   "tags": ["three-little-pigs", "poc", "fiction", "adversarial"],
+  "world_change": [
+    {
+      "id": "both-pigs-escaped",
+      "description": "character.first-pig and character.second-pig have fled the collapsed stick house and reached location.brick-house"
+    }
+  ],
   "preconditions": [
     { "condition": "location.stick-house.system_state.structural_status == 'intact'" },
     { "condition": "character.second-pig is inside location.stick-house" },

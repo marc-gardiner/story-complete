@@ -10,7 +10,14 @@
   "object": "object.analytics-tracker",
   "pass_threshold": 1.0,
   "prominence": "major",
+  "scene_type": "discovery",
   "tags": ["oss-product-brief", "poc", "product-spec"],
+  "world_change": [
+    {
+      "id": "script-installed",
+      "description": "tracking script tag is deployed on the target site with correct data-domain; analytics pipeline is active"
+    }
+  ],
   "preconditions": [
     { "condition": "character has a Plausible account or self-hosted instance" },
     { "condition": "character has access to the target site's source" },
