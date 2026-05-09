@@ -120,11 +120,11 @@ Additional scopes can be declared via `context_refs` in the header. Unresolved v
 
 ## Current Constellation Status
 
-**Phase:** 0 — Foundation (SDD migration)
-**Nodes (as of last update):** 23 app nodes — 5 characters, 5 locations, 3 objects, 6 scenes, 2 stories, 2 rules; plus 5 `process/meta` files
-**Schema version:** 1.1 (adds `secondary_characters`, `tags`, `prominence`, `condition` type, `eval_result` type)
+**Phase:** 0.5 — Schema v1.1.1 and Three Little Pigs POC
+**Nodes (as of last update):** 28 app nodes — 5 characters, 7 locations, 4 objects, 9 scenes, 3 stories, 2 rules; plus 5 `process/meta` files
+**Schema version:** 1.1.1 (adds `status: stub` for foreshadow targets; stub lifecycle: stub → draft → active)
 **Open questions:** See `app/objects/object.job-matching.md` → Open Questions
-**Next milestone:** Phase 1 — Complete character and location set; author remaining core scenes
+**Next milestone:** Phase 1 — User story taxonomy, INVEST/SPIDR gates, genre profiles
 
 ---
 
@@ -201,6 +201,29 @@ risk(meta): log contradiction-resolution latency concern
 
 ---
 
+## Pre-PR Gate
+
+**The deterministic test corpus must pass before opening any PR.**
+
+Run the full test suite manually before calling `git push` for a PR branch:
+
+```
+For each fixture in test/constellations/:
+  Read the fixture's expected.yaml.
+  Read all node files in the fixture directory.
+  Run Pass 1–3 checks against those files.
+  Confirm the result matches expected.yaml exactly —
+    same pass/fail per pass, same failures list, same warnings list.
+  If any fixture produces a different result, the suite has failed.
+Do not open the PR until all 15 fixtures pass.
+```
+
+Until the validation CLI exists (Phase 2), this check is performed manually using the graph integrity check task below. After Phase 2, this gate is automated via the GitHub Actions workflow.
+
+The golden fixture (`test.golden-three-pigs`) references the live `app/` constellation. Any change to app/ nodes tagged `three-little-pigs` must be verified against this fixture explicitly.
+
+---
+
 ## Maintenance Triggers
 
 Update `process/meta.scalability-constraints.yaml` whenever:
@@ -218,6 +241,8 @@ Run a full graph integrity check after:
 ---
 
 ## What Not To Do
+
+- Do not open a PR without running the test corpus first — see Pre-PR Gate above
 
 - Do not author a scene without reading the character, location, and object files it references
 - Do not create a separate fixture file — the scene is the fixture

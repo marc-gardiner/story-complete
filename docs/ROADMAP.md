@@ -592,7 +592,47 @@ StoryGraph needs one public, working distribution artifact before any of these a
 
 **Open before Phase 1:**
 - [ ] `oss-product-brief` POC constellation (small open source product brief)
-- [ ] Schema v1.1.1: add `status: stub` as a valid node status — foreshadow targets that are referenced in connections but have no authored content yet. Stubs pass Pass 2 with a warning (not a block); they fail with a block only if referenced as a `follows_from` or `scenes[]` entry in an `active` story. This is needed now: `story.account-creation` currently uses an empty scenes array as a workaround.
+- [x] Schema v1.1.1: add `status: stub` as a valid node status — foreshadow targets that are referenced in connections but have no authored content yet. Stubs pass Pass 2 with a warning (not a block); they fail with a block only if referenced as a `follows_from` or `scenes[]` entry in an `active` story. `story.account-creation` updated from `scenes: []` workaround to explicit stub scene references.
+
+**Deterministic regression test corpus (format specced in Phase 0.5; fixtures authored in Phase 2):**
+
+The validation pipeline has no code yet — but the test fixtures can be authored now using the constellation format itself. Each fixture is a minimal constellation designed to exercise exactly one validation property. The Three Pigs constellation is the golden happy-path fixture. Adversarial fixtures exercise failure modes.
+
+Corpus lives at `test/constellations/`. Each fixture directory contains the minimal node files and an `expected.yaml` declaring expected pass/fail per validation pass plus exact failure location:
+
+```yaml
+id: test.orphaned-precondition
+expected_results:
+  pass_1: pass
+  pass_2: pass
+  pass_3: fail
+failures:
+  - node_id: scene.unreachable
+    field: preconditions[0]
+    reason: "no prior scene world_change satisfies: character has completed two searches"
+```
+
+**Fixture set (Phase 2 authoring target):**
+
+| Fixture | Property tested | Expected result |
+|---|---|---|
+| `test.golden-three-pigs` | Full valid constellation | All passes pass |
+| `test.broken-character-ref` | Pass 2: broken character reference | Pass 2 block |
+| `test.broken-location-ref` | Pass 2: broken location reference | Pass 2 block |
+| `test.stub-in-foreshadows` | Pass 2: stub in foreshadows | Pass 2 warn only |
+| `test.stub-in-active-scenes` | Pass 2: stub in active story scenes[] | Pass 2 block |
+| `test.stub-in-draft-scenes` | Pass 2: stub in draft story scenes[] | Pass 2 warn only |
+| `test.circular-follows-from` | Pass 3: circular scene chain | Pass 3 block |
+| `test.orphaned-precondition` | Pass 3: unsatisfiable precondition | Pass 3 block |
+| `test.object-without-scene` | Pass 3: object coverage gap | Pass 3 warn |
+| `test.character-without-story` | Pass 3: character coverage gap | Pass 3 warn |
+| `test.rule-without-scene` | Pass 3: rule coverage gap | Pass 3 warn |
+| `test.unresolved-contradiction` | Pass 3: open contradicts edge | Pass 3 block |
+| `test.schema-missing-required-field` | Pass 1: missing required header field | Pass 1 block |
+| `test.schema-wrong-id-prefix` | Pass 1: id prefix mismatch | Pass 1 block |
+| `test.schema-unknown-status` | Pass 1: invalid status value | Pass 1 block |
+
+Pass 4 (LLM reasoning) is explicitly excluded from this suite — it is non-deterministic and belongs in a separate eval harness once Pass 4 is implemented in Phase 3.
 
 ---
 
@@ -1260,8 +1300,8 @@ The Claude plugin is one distribution surface. StoryGraph specs are structurally
 **World Anvil insight — scoped content overlay:**
 Pass 4 should support a `--perspective` flag that suppresses content tagged for other audiences. Example: running Pass 4 from the `player` perspective on a Curse of Strahd constellation suppresses all nodes tagged `dm-only`. This is the secrets/stakeholder-view pattern — structurally, it is a tag filter on the injected context.
 
-**World Anvil insight — stub/draft distinction:**
-The `status: draft` value on node headers should be extended to `status: stub` for nodes that exist as foreshadow targets but have no authored content yet. Stubs can be referenced in connections without failing Pass 2; they fail with a warning rather than a block. When a stub is fleshed out, it transitions to `draft` then `active`.
+**World Anvil insight — stub/draft distinction:** ✅ Implemented in schema v1.1.1.
+`status: stub` is now a valid node status for foreshadow targets. Stubs pass Pass 2 with a warning and block only when referenced in `scenes[]` or `follows_from` of an `active` node. Lifecycle: `stub` → `draft` (authoring begins) → `active` (passes all four passes).
 
 ---
 
@@ -1384,7 +1424,7 @@ Analysis of World Anvil's architecture identified the following opportunities fo
 | `eval_result` node type (Session Report analogue) | 0.5 | ✅ Done |
 | `granularity` / `--depth` parameter for graph traversal | 3 | Planned |
 | Scoped content overlay (secrets / stakeholder views) | 4 | Planned |
-| `status: stub` for foreshadow targets | 0.5 | Planned |
+| `status: stub` for foreshadow targets | 0.5 | ✅ Done |
 | Hub article / overview node pattern | 2 | Planned |
 | Self-referential story nesting (`parent_story` field) | 5 | Planned |
 | Tag-based graph filtering | 2 | Planned |
