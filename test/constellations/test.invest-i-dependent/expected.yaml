@@ -1,0 +1,19 @@
+id: test.invest-i-dependent
+description: >
+  Story with a non-empty follows_from[] connection (story.prior-story exists as a valid
+  node). Pass 2 passes — the reference resolves. Pass 3 warns on invest.i-dependent-story
+  because the story has explicit delivery-order dependencies. T is satisfied (has adversarial
+  scene), V is satisfied (has happy-path scene), E is satisfied (has scenes and world_effects),
+  S is satisfied (2 scenes). Only I fires.
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+failures: []
+warnings:
+  - node_id: story.dependent-story
+    pass: 3
+    field: connections.follows_from
+    severity: warn
+    reason: >
+      story has follows_from connections — verify that story delivers standalone value
+      if prior stories are deferred (INVEST I criterion)

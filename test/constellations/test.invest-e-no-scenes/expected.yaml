@@ -1,0 +1,45 @@
+id: test.invest-e-no-scenes
+description: >
+  Active story with scenes: [] triggers invest.e-no-scenes (block). Also triggers
+  invest.e-no-world-effects (warn), invest.v-no-happy-path (warn), invest.t-no-adversarial
+  (warn) because no scenes means no scene types. The object has no scenes either,
+  triggering cov.object-happy-path (block) and every_object_has_scene (block).
+  Primary test: invest.e-no-scenes blocks on empty scenes[].
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: fail
+failures:
+  - node_id: story.empty-scenes-story
+    pass: 3
+    field: scenes
+    severity: block
+    reason: >
+      story has no scenes — cannot estimate or validate a story with no scene
+      specification (INVEST E criterion; also a structural incompleteness)
+  - node_id: object.test-object
+    pass: 3
+    field: connections.scenes
+    severity: block
+    reason: >
+      object.test-object is not exercised by any scene (every_object_has_scene rule)
+warnings:
+  - node_id: story.empty-scenes-story
+    pass: 3
+    field: world_effects
+    severity: warn
+    reason: >
+      story has no world_effects — definition of done is unspecified (INVEST E criterion)
+  - node_id: story.empty-scenes-story
+    pass: 3
+    field: scenes[*].scene_type
+    severity: warn
+    reason: >
+      story has no happy-path scene — the moment of value delivery is unspecified
+      (INVEST V criterion)
+  - node_id: story.empty-scenes-story
+    pass: 3
+    field: scenes[*].scene_type
+    severity: warn
+    reason: >
+      story has no adversarial scene and no contrasts_with reference to one
+      (INVEST T criterion)

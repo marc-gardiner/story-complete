@@ -63,6 +63,11 @@ warnings:
 | `test.unresolved-contradiction` | 3 | Open `contradicts` edge between two scenes | Pass 3 block |
 | `test.world-change-outcome-resolvable` | 3 | Typed precondition outcome found in source's `world_change` array | All pass |
 | `test.world-change-outcome-mismatch` | 3 | Typed precondition outcome not in source's `world_change` array | Pass 3 block |
+| `test.invest-i-dependent` | 3 | Story with non-empty `follows_from[]` — INVEST I criterion | Pass 3 warn |
+| `test.invest-v-no-happy-path` | 3 | Story with no happy-path scene — INVEST V criterion | Pass 3 warn |
+| `test.invest-e-no-scenes` | 3 | Active story with `scenes: []` — INVEST E criterion | Pass 3 block |
+| `test.invest-s-oversized` | 3 | Story with 8 scenes (> 7 threshold) — INVEST S criterion | Pass 3 warn |
+| `test.invest-t-no-adversarial` | 3 | Story with no adversarial scene or contrasts_with ref — INVEST T criterion | Pass 3 warn |
 
 ## Fixture file conventions
 
