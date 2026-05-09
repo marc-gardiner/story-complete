@@ -522,6 +522,38 @@ This is a Phase 4 / Phase 5 design constraint, not an implementation detail. It 
 
 ---
 
+## Competitive Landscape and Timing
+
+The SDD category is forming now. Three well-resourced actors are approaching the same unclaimed position from adjacent angles. The window to establish StoryGraph as the canonical spec-graph format is measured in months, not years.
+
+### Actors to Watch
+
+**GitHub Spec-Kit (Microsoft)** — 71k stars, open source, CLI-first. Flat markdown specs today; no typed edges, no graph integrity, no narrative ontology. If the team adds typed edges and an integrity checker, Microsoft's distribution closes the gap overnight. Watch for: any mention of "graph" or "typed connections" in the Spec-Kit changelog.
+
+**Kiro (AWS)** — Spec-driven IDE with "spec correctness testing" (property-based tests from spec prose). Three flat markdown files today; no graph. AWS IDE distribution is formidable. The pricing controversy (early 2026) is a near-term weakness, not a long-term constraint. Watch for: graph layer, narrative vocabulary additions, or a PM-audience pivot.
+
+**Tessl (Series A)** — Most ambitious vision in the category: "humans write specs, AI writes all code." Specs are documents today; no graph. Best-funded pure-play SDD actor. Watch for: Series B announcement, which typically precedes a major product expansion.
+
+**Jira Product Discovery + Atlassian Teamwork Graph** — Atlassian has PM mindshare, Jira integration network, and Rovo AI. Generic typed links exist ("blocks," "relates to"); no spec-graph semantics. Watch for: any announcement of "narrative traceability" or "spec-level dependency types" in Product Discovery.
+
+**Narrative Driven Development (narrativedriven.org)** — Closest conceptual competitor targeting product teams. Hierarchy-based, not graph-based; no typed edges; Miro-dependent. Lower threat, higher conversion opportunity — NDD practitioners are the warmest possible StoryGraph audience.
+
+### Response Strategy by Phase
+
+| Threat | Response | Phase |
+|---|---|---|
+| Spec-Kit adds typed edges | CI/CD integration already shipped; StoryGraph has world rules + eval fixtures they don't | 3 |
+| Kiro adds graph layer | Obsidian plugin + Claude plugin already in users' hands | 2 |
+| Tessl announces graph spec format | Category definition article already public; typed-edge claim already staked | 2 |
+| Jira adds spec-graph semantics | Execution connector already published; StoryGraph positioned as upstream of Jira, not competitive | 6 |
+| NDD tooling matures | Offer NDD-to-SDD migration path; NDD practitioners already understand the value prop | 4 |
+
+### The Timing Constraint
+
+StoryGraph needs one public, working distribution artifact before any of these actors adds graph semantics to their product. That artifact is the **Obsidian plugin** (Phase 2) with graph view and node templates — the visualiser is both the adoption lever and the competitive signal. The **validation CLI + GitHub Actions** (Phase 3) is the follow-on that makes the integrity checker drop into developer workflows in under five minutes, responding to Spec-Kit. The Obsidian plugin is the competitive response to Kiro; the Claude plugin stakes the category claim.
+
+---
+
 ## Roadmap Phases
 
 ### Phase 0 — Foundation `[complete]`
@@ -560,6 +592,7 @@ This is a Phase 4 / Phase 5 design constraint, not an implementation detail. It 
 
 **Open before Phase 1:**
 - [ ] `oss-product-brief` POC constellation (small open source product brief)
+- [ ] Schema v1.1.1: add `status: stub` as a valid node status — foreshadow targets that are referenced in connections but have no authored content yet. Stubs pass Pass 2 with a warning (not a block); they fail with a block only if referenced as a `follows_from` or `scenes[]` entry in an `active` story. This is needed now: `story.account-creation` currently uses an empty scenes array as a workaround.
 
 ---
 
@@ -921,7 +954,57 @@ This is the upstream answer to the PM handoff problem: decisions are captured in
 
 **Phase complete when:** INVEST and SPIDR checks are specified as Pass 3 extensions in `process/meta.sdd-schema.yaml` and demonstrated against both the Career Compass and Three Little Pigs constellations.
 
-**Success criteria specification (schema v1.2 additions):**
+**Chronological roadmap coherence (schema v1.2 addition — Phase 1 spec, Phase 3 implementation):**
+
+This is the capability that makes StoryGraph a roadmap tool, not just a spec tool. The graph encodes planned product growth across increments, and the integrity checker proves that growth remains internally coherent at every increment boundary — before anything ships.
+
+The core insight: precondition chains and world_changes already model what must be true before a scene can occur and what changes after it completes. That same mechanism, applied across milestones, proves whether a planned increment is reachable given only what has shipped before it. Defer a story from Q2 to Q3, and the checker tells you immediately whether anything in Q4 is now orphaned.
+
+No existing roadmap tool, story mapping tool, or SDD tool does this. Avion and Jira Product Discovery can sequence stories; they cannot prove the sequence is coherent.
+
+**Schema addition — `milestone` field:**
+
+An optional field on story and scene nodes declaring which product increment this node targets for completion. Milestone IDs are free-form strings — teams use whatever labelling scheme fits their planning cadence (`"v1.0"`, `"2026-Q3"`, `"increment-2"`, `"phase-foundation"`).
+
+```json
+{
+  "id": "story.job-search-journey",
+  "type": "story",
+  "milestone": "v1.0",
+  ...
+}
+```
+
+Nodes without a `milestone` field are considered evergreen — they have no planned delivery target and are not included in milestone-scoped coherence checks.
+
+**Pass 3 extension — `--as-of <milestone>` flag (Phase 3 implementation):**
+
+When a milestone is specified, Pass 3 simulates the world state as of that milestone: only nodes with `milestone <= <target>` are treated as shipped; nodes with later milestones are treated as stubs; nodes with no milestone are always included. The check then validates:
+
+1. **Forward coherence** — every scene and story in milestone N has all preconditions satisfiable by the world_changes of nodes in milestones 1 through N. A scene whose precondition requires a world_change that ships in milestone N+1 is unreachable at milestone N: blocking violation.
+
+2. **No orphaning** — deferring a node from milestone N to milestone N+1 does not leave any milestone N+1 or N+2 node with an unsatisfiable precondition. This is the "scope change coherence" check — it catches cascading deferrals before they cascade.
+
+3. **Increment boundary report** — for each milestone boundary in the constellation, a summary of: what world state is produced by milestone N, what new preconditions milestone N+1 introduces, and whether all of them are satisfied. This is the roadmap coherence report — a machine-generated proof that the planned trajectory holds.
+
+**Example output:**
+```
+Milestone coherence report — as of v1.0
+  ✓ story.account-creation → world_change satisfies story.job-search-journey entry conditions
+  ✓ scene.profile-completion → world_change satisfies scene.first-match-encounter preconditions
+  ✗ story.sparse-profile-journey (milestone: v1.1) — precondition requires scene.minimal-profile-submission
+    scene.minimal-profile-submission has no milestone — evergreen, always available ✓
+  → v1.0 is coherent. 12 nodes active, 4 stubs, 0 orphaned preconditions.
+
+  Milestone v1.1 delta:
+  + story.sparse-profile-journey introduces 2 new preconditions
+  ✓ both satisfiable by v1.0 world state
+  → v1.1 is coherent given v1.0 completion.
+```
+
+This makes the roadmap a first-class SDD artefact: not a slide deck or a Jira board, but a machine-validated sequence of world states, each proven reachable from the last.
+
+
 
 Every story declares *why it matters* in prose (`## How We Know It Worked`). That section must also become machine-readable. Two additions to the schema:
 
@@ -973,7 +1056,7 @@ events:
 
 ---
 
-### Phase 2 — Variable Injection and Validation Pipeline
+### Phase 3 — Variable Injection and Validation Pipeline
 *Make cross-file consistency deterministic. Make validation runnable.*
 
 The boundary between deterministic and non-deterministic validation is not a product decision — it is a data structure decision. Wherever a constraint is expressed as structured JSON in a node header, it can be checked without an LLM. Wherever it is expressed as prose, it cannot. The schema additions in Phase 1 (v1.2) are designed to push as much of the precondition satisfiability surface as possible into structured fields before the validator is built.
@@ -1099,14 +1182,34 @@ When the constellation changes, the diff is not "new node added" — it is "new 
 
 This is product model regression testing. A code change that breaks a user's path through the product is a regression whether or not any individual feature test fails.
 
+**Chronological roadmap coherence (Phase 3 implementation of Phase 1 spec):**
+- [ ] `--as-of <milestone>` flag: simulate world state at a given milestone; treat nodes with later milestones as stubs; treat nodes with no milestone as evergreen
+- [ ] Pass 3 forward coherence check: every scene/story in milestone N has all preconditions satisfiable by world_changes of milestones 1..N
+- [ ] Pass 3 orphaning check: flag any node whose precondition becomes unsatisfiable after a milestone deferral
+- [ ] Milestone boundary report: for each milestone boundary, produce a machine-readable summary of world state produced, new preconditions introduced, and whether all are satisfied
+- [ ] `milestone` field added to node schema (story and scene); Pass 3 warning for active stories with no `milestone` declared in a constellation that uses milestones elsewhere
+
 **World Anvil insight — granularity parameter:**
 Pass 2 reference resolution should support a `--depth` flag (1–3) controlling how many levels of connections are resolved and included in validation context. This matches the pattern identified in World Anvil's API design where progressive node expansion is more useful than always loading the full graph.
 
-**Phase complete when:** the validation pipeline can be run from the command line against both constellations and produces a pass/fail report with specific failure locations, including instrumentation coverage warnings and delta analysis against the prior commit.
+**CI/CD integration (Phase 3 extension — competitive priority):**
+
+This is the distribution event for the validation CLI. Spec-Kit reached 71k stars because it dropped into existing developer workflows in five minutes. The CLI alone does not produce that effect; the CI integration does.
+
+- [ ] GitHub Actions workflow: run all validation passes on PR; fail PR on any Pass 2/3 blocking violation; post structured validation report as PR comment with node ID, field, and failure reason
+- [ ] Pre-commit hook (husky / git hooks): run Pass 1–2 locally before commit; block commit on blocking violations; warn on warnings
+- [ ] GitLab CI template: equivalent workflow for GitLab-hosted constellations
+- [ ] `--depth` flag for Pass 2 reference resolution (1–3 levels of progressive node expansion, matching the World Anvil insight above)
+- [ ] `--format` flag: machine-readable JSON output for downstream tooling, in addition to human-readable report
+
+**Convert from Gherkin (Phase 3 extension):**
+- [ ] Gherkin import utility: parse `.feature` files and scaffold SDD scene nodes from Given/When/Then structure. `Given` → `preconditions`, `When` → `## The Interaction`, `Then` → `## Expected Outcomes`. Output is draft scenes for author review, not auto-merged nodes. This is the primary BDD-fatigue on-ramp.
+
+**Phase complete when:** the validation pipeline can be run from the command line against both constellations, produces a pass/fail report with specific failure locations including instrumentation coverage warnings, and a GitHub Actions workflow file exists that can be dropped into any constellation repository.
 
 ---
 
-### Phase 3 — LLM Authoring Layer
+### Phase 4 — LLM Authoring Layer
 *The authoring assistant. Pass 4 validation. The product becomes interactive.*
 
 - [ ] Authoring prompts for each node type (character, location, scene, etc.)
@@ -1143,7 +1246,16 @@ Many relationships between stories are implicit — developers know that Story B
 This is a Pass 4 reasoning module: `module.edge-inference`. Input: two candidate nodes. Output: proposed connection type with rationale. Human confirms, rejects, or modifies.
 
 **Claude plugin:**
-A Claude plugin is a natural distribution surface for the authoring layer — all four reasoning module patterns above are conversational by nature. The plugin surfaces the authoring assistant, Pass 4 review, and failure classification directly in Claude.ai without requiring a standalone application. This is a parallel distribution path to the Obsidian plugin, not a replacement for it. Target: Phase 4 alongside Obsidian.
+A Claude plugin is a natural distribution surface for the authoring layer — all four reasoning module patterns above are conversational by nature. The plugin surfaces the authoring assistant, Pass 4 review, and failure classification directly in Claude.ai without requiring a standalone application. This is a parallel distribution path to the Obsidian plugin, not a replacement for it. Target: Phase 4 alongside the LLM authoring items in the Obsidian plugin (Wave 3 below).
+
+**Coding agent context format (Phase 4 extension):**
+
+The Claude plugin is one distribution surface. StoryGraph specs are structurally superior context for *any* coding agent. A single export command should produce agent-ready context without requiring the agent to understand the SDD format natively.
+
+- [ ] `sdd-context export` command: produces a flattened, dereferenced `sdd-context.md` optimised for agent system-prompt injection. Contains: active scene summaries with preconditions and expected outcomes, world rules in effect, character constraints, object boundaries. Excludes: node metadata, version fields, connection graph internals.
+- [ ] Format variants: `--format cursor` (Cursor rules file), `--format copilot` (GitHub Copilot instructions), `--format generic` (plain markdown for any agent). Agents should not need to know the SDD schema to use StoryGraph specs as context.
+- [ ] NDD migration path: a guided authoring session pattern that converts an NDD narrative hierarchy into SDD scene nodes. NDD practitioners are the warmest possible StoryGraph audience — they already understand "narrative as specification" and only need the typed-edge + eval-fixture layer added.
+- [ ] Notion PRD import: parse a Notion export and scaffold SDD character, object, and scene stubs from the PRD structure. User stories in Notion → scene preconditions + expected outcomes. This is the primary PM on-ramp.
 
 **World Anvil insight — scoped content overlay:**
 Pass 4 should support a `--perspective` flag that suppresses content tagged for other audiences. Example: running Pass 4 from the `player` perspective on a Curse of Strahd constellation suppresses all nodes tagged `dm-only`. This is the secrets/stakeholder-view pattern — structurally, it is a tag filter on the injected context.
@@ -1153,13 +1265,14 @@ The `status: draft` value on node headers should be extended to `status: stub` f
 
 ---
 
-### Phase 4 — Obsidian Plugin
-*First distribution channel. Proof of concept with real users.*
+### Phase 2 — Obsidian Plugin
+*First distribution channel. Proof of concept with real users. Moved ahead of the validation pipeline because the visualiser is the primary adoption barrier — reviewers must currently read raw markdown to understand the graph.*
 
-- [ ] Node template vault for Obsidian (one template per node type, including new condition and eval_result types)
+The plugin ships in three waves tied to downstream phase availability. Wave 1 has no external dependencies and ships at Phase 2.
+
+**Wave 1 — ships at Phase 2 (no dependencies):**
+- [ ] Node template vault for Obsidian (one template per node type, including condition and eval_result types)
 - [ ] Variable rendering plugin (resolves `{{paths}}` on file open)
-- [ ] Validation results surfaced as inline callouts
-- [ ] LLM authoring assistant accessible from within Obsidian editor
 - [ ] Graph view enhancement: connection type labelling, node type colouring, prominence weight
 - [ ] Tag-based filtering in graph view (domain filter, status filter)
 
@@ -1167,6 +1280,21 @@ The `status: draft` value on node headers should be extended to `status: stub` f
 Add an `overview` node type (or a designated `prominence: hub` flag on story nodes) that summarises an entire constellation for first-time readers. Hub nodes are navigation aids, not design documents — they are generated by the authoring assistant, not hand-authored.
 
 - [ ] Community plugin submission
+
+**Community launch (Phase 2 — parallel to plugin submission):**
+
+The Obsidian plugin is the distribution artifact. The community launch is what turns distribution into adoption. These must ship together.
+
+- [ ] Public reference constellation: publish the Three Little Pigs + Career Compass constellations as a public showcase. This stakes the typed-edge claim with working examples before any competitor does. The Three Pigs demonstrates domain-agnosticism; Career Compass demonstrates software product applicability.
+- [ ] "30 minutes to first scene" starter kit: a guided authoring path that produces a working 3-node constellation (one character, one location, one object, one scene) without requiring the author to read the full schema first. The starter kit is a template vault for Obsidian with pre-filled variable injection examples and inline guidance. Methodology overhead is the primary adoption barrier; this is the answer to it.
+- [ ] Category definition article: a public post establishing the typed-edge + world-rule + eval-fixture claim in the SDD category before adjacent competitors define the vocabulary. Title target: "Why Spec-Driven Development Needs a Graph." This is a timing-sensitive competitive move — publish before Phase 5 ships or the window may close.
+- [ ] SDD vs. BDD comparison guide: specific, honest comparison of StoryGraph scenes against Gherkin scenarios. Target audience: teams that tried Cucumber and found it brittle. This is the BDD-fatigue conversion asset.
+
+**Wave 2 — ships when Phase 3 (Validation Pipeline) is ready:**
+- [ ] Validation results surfaced as inline callouts (Pass 1–3 results per node, without leaving Obsidian)
+
+**Wave 3 — ships when Phase 4 (LLM Authoring Layer) is ready:**
+- [ ] LLM authoring assistant accessible from within Obsidian editor
 
 ---
 
@@ -1254,16 +1382,54 @@ Analysis of World Anvil's architecture identified the following opportunities fo
 | `prominence` / importance levels on scenes | 0.5 | ✅ Done |
 | WorldState (`condition.`) as first-class node type | 0.5 | ✅ Done |
 | `eval_result` node type (Session Report analogue) | 0.5 | ✅ Done |
-| `granularity` / `--depth` parameter for graph traversal | 2 | Planned |
-| Scoped content overlay (secrets / stakeholder views) | 3 | Planned |
-| `status: stub` for foreshadow targets | 3 | Planned |
-| Hub article / overview node pattern | 4 | Planned |
+| `granularity` / `--depth` parameter for graph traversal | 3 | Planned |
+| Scoped content overlay (secrets / stakeholder views) | 4 | Planned |
+| `status: stub` for foreshadow targets | 0.5 | Planned |
+| Hub article / overview node pattern | 2 | Planned |
 | Self-referential story nesting (`parent_story` field) | 5 | Planned |
-| Tag-based graph filtering | 4 | Planned |
+| Tag-based graph filtering | 2 | Planned |
 | INVEST/SPIDR quality gates (no WA equivalent) | 1 | Planned |
 | Success criteria specification (`story.success_criteria`, `outcome.telemetry`) | 1 | Planned |
-| Instrumentation registry (telemetry-to-outcome binding) | 2 | Planned |
+| Instrumentation registry (telemetry-to-outcome binding) | 3 | Planned |
 | Production telemetry integration (live metric confirmation) | 5 | Planned |
+
+---
+
+## Go-to-Market and Category Definition
+
+This section addresses the gaps the roadmap phases do not: how StoryGraph establishes market position, acquires its first users, and defines the SDD category before adjacent competitors do.
+
+### The Category Claim
+
+StoryGraph's core claim must be staked publicly and specifically before any competitor makes a similar claim with more distribution behind it:
+
+> *Story-Driven Development requires a typed directed graph. A flat document with narrative structure is not an SDD specification — it is a PRD with a story metaphor applied to it. The graph is not a feature; it is the architecture. Without typed edges, there is no precondition chain, no world-rule scope, no integrity check, and no coverage analysis. SDD without a graph is BDD without step definitions.*
+
+This claim appears nowhere publicly yet. It needs to exist — as a blog post, a GitHub README, or a documentation page — before Phase 5 ships.
+
+### Adoption Sequence
+
+**Developer-first, then PM.** Developers adopt tools that drop into existing workflows without requiring team consensus. The validation CLI + GitHub Actions integration (Phase 2) targets developers directly. A developer who installs the pre-commit hook and gets their first integrity-check report is a user before their PM has been asked to evaluate anything. PM adoption follows from developer advocacy, not the reverse. This is exactly how Cucumber, SpecFlow, and Spec-Kit grew.
+
+**BDD practitioners first, then Notion users.** BDD practitioners already understand "spec as executable fixture" — they just find Gherkin brittle and maintenance-heavy. They need the least education. Notion users understand "spec as living document" — they need to understand why machine-parseable is better than freeform. Sequence: BDD practitioners (Phase 2 Gherkin import) → Obsidian-native document teams (Phase 4 plugin) → Notion-native PM teams (Phase 3 Notion import + Phase 5 web app).
+
+### What Success Looks Like at Each Phase
+
+| Phase | Success signal |
+|---|---|
+| Phase 2 | Obsidian plugin approved and listed in the community plugin directory; reference constellations starred/forked by external users; category definition article published |
+| Phase 3 | Validation CLI installed in at least 2 external repositories; first GitHub Actions integration used by a non-author |
+| Phase 4 | NDD or BDD practitioners publishing SDD-converted constellations using the migration paths |
+| Phase 5 | At least one team using the standalone app for a live product specification; first enterprise POC constellation (legal contract or compliance domain) |
+| Phase 6 | At least one team running SDD-validated stories through the Jira connector; first external eval_result node published against a production constellation |
+
+### Deliberate Non-Decisions
+
+The following go-to-market questions are deliberately deferred until Phase 4 (when there are users to learn from):
+- Pricing model (open-core vs. SaaS vs. enterprise licence)
+- Primary target vertical (software product teams vs. legal vs. compliance vs. game design)
+- Community platform (GitHub Discussions vs. Discord vs. forum)
+- Whether to seek external funding
 
 ---
 
