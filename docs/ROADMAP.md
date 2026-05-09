@@ -954,7 +954,57 @@ This is the upstream answer to the PM handoff problem: decisions are captured in
 
 **Phase complete when:** INVEST and SPIDR checks are specified as Pass 3 extensions in `process/meta.sdd-schema.yaml` and demonstrated against both the Career Compass and Three Little Pigs constellations.
 
-**Success criteria specification (schema v1.2 additions):**
+**Chronological roadmap coherence (schema v1.2 addition — Phase 1 spec, Phase 3 implementation):**
+
+This is the capability that makes StoryGraph a roadmap tool, not just a spec tool. The graph encodes planned product growth across increments, and the integrity checker proves that growth remains internally coherent at every increment boundary — before anything ships.
+
+The core insight: precondition chains and world_changes already model what must be true before a scene can occur and what changes after it completes. That same mechanism, applied across milestones, proves whether a planned increment is reachable given only what has shipped before it. Defer a story from Q2 to Q3, and the checker tells you immediately whether anything in Q4 is now orphaned.
+
+No existing roadmap tool, story mapping tool, or SDD tool does this. Avion and Jira Product Discovery can sequence stories; they cannot prove the sequence is coherent.
+
+**Schema addition — `milestone` field:**
+
+An optional field on story and scene nodes declaring which product increment this node targets for completion. Milestone IDs are free-form strings — teams use whatever labelling scheme fits their planning cadence (`"v1.0"`, `"2026-Q3"`, `"increment-2"`, `"phase-foundation"`).
+
+```json
+{
+  "id": "story.job-search-journey",
+  "type": "story",
+  "milestone": "v1.0",
+  ...
+}
+```
+
+Nodes without a `milestone` field are considered evergreen — they have no planned delivery target and are not included in milestone-scoped coherence checks.
+
+**Pass 3 extension — `--as-of <milestone>` flag (Phase 3 implementation):**
+
+When a milestone is specified, Pass 3 simulates the world state as of that milestone: only nodes with `milestone <= <target>` are treated as shipped; nodes with later milestones are treated as stubs; nodes with no milestone are always included. The check then validates:
+
+1. **Forward coherence** — every scene and story in milestone N has all preconditions satisfiable by the world_changes of nodes in milestones 1 through N. A scene whose precondition requires a world_change that ships in milestone N+1 is unreachable at milestone N: blocking violation.
+
+2. **No orphaning** — deferring a node from milestone N to milestone N+1 does not leave any milestone N+1 or N+2 node with an unsatisfiable precondition. This is the "scope change coherence" check — it catches cascading deferrals before they cascade.
+
+3. **Increment boundary report** — for each milestone boundary in the constellation, a summary of: what world state is produced by milestone N, what new preconditions milestone N+1 introduces, and whether all of them are satisfied. This is the roadmap coherence report — a machine-generated proof that the planned trajectory holds.
+
+**Example output:**
+```
+Milestone coherence report — as of v1.0
+  ✓ story.account-creation → world_change satisfies story.job-search-journey entry conditions
+  ✓ scene.profile-completion → world_change satisfies scene.first-match-encounter preconditions
+  ✗ story.sparse-profile-journey (milestone: v1.1) — precondition requires scene.minimal-profile-submission
+    scene.minimal-profile-submission has no milestone — evergreen, always available ✓
+  → v1.0 is coherent. 12 nodes active, 4 stubs, 0 orphaned preconditions.
+
+  Milestone v1.1 delta:
+  + story.sparse-profile-journey introduces 2 new preconditions
+  ✓ both satisfiable by v1.0 world state
+  → v1.1 is coherent given v1.0 completion.
+```
+
+This makes the roadmap a first-class SDD artefact: not a slide deck or a Jira board, but a machine-validated sequence of world states, each proven reachable from the last.
+
+
 
 Every story declares *why it matters* in prose (`## How We Know It Worked`). That section must also become machine-readable. Two additions to the schema:
 
@@ -1131,6 +1181,13 @@ When the constellation changes, the diff is not "new node added" — it is "new 
 - Coverage regressions: objects or characters that had scene coverage before and do not after
 
 This is product model regression testing. A code change that breaks a user's path through the product is a regression whether or not any individual feature test fails.
+
+**Chronological roadmap coherence (Phase 3 implementation of Phase 1 spec):**
+- [ ] `--as-of <milestone>` flag: simulate world state at a given milestone; treat nodes with later milestones as stubs; treat nodes with no milestone as evergreen
+- [ ] Pass 3 forward coherence check: every scene/story in milestone N has all preconditions satisfiable by world_changes of milestones 1..N
+- [ ] Pass 3 orphaning check: flag any node whose precondition becomes unsatisfiable after a milestone deferral
+- [ ] Milestone boundary report: for each milestone boundary, produce a machine-readable summary of world state produced, new preconditions introduced, and whether all are satisfied
+- [ ] `milestone` field added to node schema (story and scene); Pass 3 warning for active stories with no `milestone` declared in a constellation that uses milestones elsewhere
 
 **World Anvil insight — granularity parameter:**
 Pass 2 reference resolution should support a `--depth` flag (1–3) controlling how many levels of connections are resolved and included in validation context. This matches the pattern identified in World Anvil's API design where progressive node expansion is more useful than always loading the full graph.
