@@ -592,7 +592,7 @@ StoryGraph needs one public, working distribution artifact before any of these a
 
 **Open before Phase 1:**
 - [ ] `oss-product-brief` POC constellation (small open source product brief)
-- [ ] Schema v1.1.1: add `status: stub` as a valid node status — foreshadow targets that are referenced in connections but have no authored content yet. Stubs pass Pass 2 with a warning (not a block); they fail with a block only if referenced as a `follows_from` or `scenes[]` entry in an `active` story. This is needed now: `story.account-creation` currently uses an empty scenes array as a workaround.
+- [x] Schema v1.1.1: add `status: stub` as a valid node status — foreshadow targets that are referenced in connections but have no authored content yet. Stubs pass Pass 2 with a warning (not a block); they fail with a block only if referenced as a `follows_from` or `scenes[]` entry in an `active` story. `story.account-creation` updated from `scenes: []` workaround to explicit stub scene references.
 
 ---
 
@@ -1260,8 +1260,8 @@ The Claude plugin is one distribution surface. StoryGraph specs are structurally
 **World Anvil insight — scoped content overlay:**
 Pass 4 should support a `--perspective` flag that suppresses content tagged for other audiences. Example: running Pass 4 from the `player` perspective on a Curse of Strahd constellation suppresses all nodes tagged `dm-only`. This is the secrets/stakeholder-view pattern — structurally, it is a tag filter on the injected context.
 
-**World Anvil insight — stub/draft distinction:**
-The `status: draft` value on node headers should be extended to `status: stub` for nodes that exist as foreshadow targets but have no authored content yet. Stubs can be referenced in connections without failing Pass 2; they fail with a warning rather than a block. When a stub is fleshed out, it transitions to `draft` then `active`.
+**World Anvil insight — stub/draft distinction:** ✅ Implemented in schema v1.1.1.
+`status: stub` is now a valid node status for foreshadow targets. Stubs pass Pass 2 with a warning and block only when referenced in `scenes[]` or `follows_from` of an `active` node. Lifecycle: `stub` → `draft` (authoring begins) → `active` (passes all four passes).
 
 ---
 
@@ -1384,7 +1384,7 @@ Analysis of World Anvil's architecture identified the following opportunities fo
 | `eval_result` node type (Session Report analogue) | 0.5 | ✅ Done |
 | `granularity` / `--depth` parameter for graph traversal | 3 | Planned |
 | Scoped content overlay (secrets / stakeholder views) | 4 | Planned |
-| `status: stub` for foreshadow targets | 0.5 | Planned |
+| `status: stub` for foreshadow targets | 0.5 | ✅ Done |
 | Hub article / overview node pattern | 2 | Planned |
 | Self-referential story nesting (`parent_story` field) | 5 | Planned |
 | Tag-based graph filtering | 2 | Planned |
