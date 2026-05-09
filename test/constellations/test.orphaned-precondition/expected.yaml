@@ -1,0 +1,16 @@
+id: test.orphaned-precondition
+description: "scene.scene-b requires outcome from scene.scene-a but scene.scene-a is not in the story chain — Pass 3 must block"
+schema_version: "1.1.1"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: fail
+
+failures:
+  - node_id: scene.scene-b
+    pass: 3
+    field: preconditions[0]
+    severity: block
+    reason: "precondition source 'scene.scene-a' is not reachable via story.test-story scene chain prior to scene.scene-b; scene.scene-a is not in story.test-story.scenes[]"
+
+warnings: []

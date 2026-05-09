@@ -1,0 +1,16 @@
+id: test.character-without-story
+description: "character.isolated appears in no story — Pass 3 must warn"
+schema_version: "1.1.1"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: character.isolated
+    pass: 3
+    field: connections.appears_in
+    severity: warn
+    reason: "character.isolated does not appear as 'character' in any story or as 'primary_character'/'secondary_characters' in any scene — no narrative coverage"

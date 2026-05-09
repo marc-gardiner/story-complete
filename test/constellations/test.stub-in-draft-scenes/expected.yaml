@@ -1,0 +1,21 @@
+id: test.stub-in-draft-scenes
+description: "Draft story's scenes[] contains a stub scene — Pass 2 must warn but not block"
+schema_version: "1.1.1"
+
+pass_1_result: warn
+pass_2_result: warn
+pass_3_result: skip
+
+failures: []
+
+warnings:
+  - node_id: scene.stub-scene
+    pass: 1
+    field: status
+    severity: warn
+    reason: "node scene.stub-scene has status: stub — content not yet authored"
+  - node_id: story.draft-story
+    pass: 2
+    field: scenes[0]
+    severity: warn
+    reason: "scene.stub-scene has status: stub; stub in scenes[] of a draft story is permitted with a warning"

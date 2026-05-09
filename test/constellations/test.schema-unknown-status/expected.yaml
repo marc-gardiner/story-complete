@@ -1,0 +1,16 @@
+id: test.schema-unknown-status
+description: "Scene node declares status: 'published' which is not a valid status value — Pass 1 must block"
+schema_version: "1.1.1"
+
+pass_1_result: fail
+pass_2_result: skip
+pass_3_result: skip
+
+failures:
+  - node_id: scene.unknown-status
+    pass: 1
+    field: status
+    severity: block
+    reason: "status value 'published' is not in the allowed set: [stub, draft, active, deprecated]"
+
+warnings: []
