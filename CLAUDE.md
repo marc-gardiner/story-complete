@@ -11,10 +11,18 @@ A Story-Driven Development (SDD) specification system. Specifications are markdo
 Two active constellations live in `app/`:
 - **Career Compass** — an AI-powered career guidance product (primary constellation; tags: `career-compass`)
 - **Three Pigs** — a POC/demo constellation using the Three Little Pigs narrative (tags: `three-little-pigs`)
+- **Plausible Analytics** — an open source product brief POC (tags: `oss-product-brief`)
 
 **Directory layout:**
 - `docs/` — README.md, SETUP.md, ROADMAP.md
 - `process/` — meta.\* schema files and reasoning module registry (the governance framework)
+  - `meta.sdd-schema.yaml` — node type definitions and required fields
+  - `meta.domain-vocabulary.yaml` — canonical term definitions (authoritative for all prose usage)
+  - `meta.story-taxonomy.yaml` — story and scene type registry; coverage rules
+  - `meta.sdd-connection-types.yaml` — edge type definitions
+  - `meta.variable-injection.yaml` — {{scope.field}} resolution rules
+  - `meta.reasoning-modules.yaml` — registered LLM reasoning modules (Pass 4)
+  - `meta.scalability-constraints.yaml` — known risks and experimental patterns
 - `app/characters/` — character nodes (who inhabits this world)
 - `app/locations/` — location nodes (where interactions occur)
 - `app/objects/` — object nodes (what characters interact with)
@@ -120,11 +128,11 @@ Additional scopes can be declared via `context_refs` in the header. Unresolved v
 
 ## Current Constellation Status
 
-**Phase:** 0.5 — Schema v1.1.1 and Three Little Pigs POC
-**Nodes (as of last update):** 28 app nodes — 5 characters, 7 locations, 4 objects, 9 scenes, 3 stories, 2 rules; plus 5 `process/meta` files
-**Schema version:** 1.1.1 (adds `status: stub` for foreshadow targets; stub lifecycle: stub → draft → active)
+**Phase:** 1 — User Story Taxonomy and Story Readiness Framework
+**Nodes (as of last update):** 39 app nodes — 6 characters, 10 locations, 5 objects, 13 scenes, 4 stories, 4 rules; plus 7 `process/meta` files
+**Schema version:** 1.1.1 (adds `status: stub`; stub lifecycle: stub → draft → active)
 **Open questions:** See `app/objects/object.job-matching.md` → Open Questions
-**Next milestone:** Phase 1 — User story taxonomy, INVEST/SPIDR gates, genre profiles
+**Next milestone:** Phase 1 complete — INVEST/SPIDR Pass 3 extensions demonstrated against both constellations
 
 ---
 
