@@ -1,0 +1,41 @@
+id: test.spidr-story-hard-block
+description: >
+  Scene's object has depends_on (I dimension), scene has 4 preconditions (D dimension),
+  and scene has 3 rules_in_effect (R dimension). Story with 3 SPIDR dimensions fires
+  spidr.story-3plus-dimensions (block, hard block) on the story. Scene has both
+  happy-path and adversarial types — invest.t-no-adversarial is suppressed.
+  Primary test: 3 structural SPIDR dimensions → hard block at story level.
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: fail
+failures:
+  - node_id: story.complex-story
+    pass: 3
+    field: scenes
+    severity: block
+    reason: >
+      story triggers 3 SPIDR dimensions (I, D, R) — hard split block; story must be
+      split by dimension before it can merge (SPIDR 3-dimension block)
+warnings:
+  - node_id: scene.complex-scene
+    pass: 3
+    field: object.connections.depends_on
+    severity: inform
+    reason: >
+      scene's object declares depends_on — I dimension triggered; object has an
+      interface dependency that may warrant splitting along the interface boundary
+      (SPIDR I dimension)
+  - node_id: scene.complex-scene
+    pass: 3
+    field: preconditions
+    severity: inform
+    reason: >
+      scene has 4 preconditions — D dimension triggered; scenes with more than 3
+      preconditions may be testing a data convergence scenario (SPIDR D dimension)
+  - node_id: scene.complex-scene
+    pass: 3
+    field: connections.rules_in_effect
+    severity: inform
+    reason: >
+      scene references 3 rules_in_effect — R dimension triggered; scenes with more than 2
+      active rules may be covering a rules/policy split scenario (SPIDR R dimension)

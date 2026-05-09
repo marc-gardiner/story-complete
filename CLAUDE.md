@@ -20,6 +20,7 @@ Two active constellations live in `app/`:
   - `meta.domain-vocabulary.yaml` — canonical term definitions (authoritative for all prose usage)
   - `meta.story-taxonomy.yaml` — story and scene type registry; coverage rules; INVEST gate reference
   - `meta.invest-gate.yaml` — INVEST quality gate spec; Pass 3 structural checks; Pass 4 module reference
+  - `meta.spidr-gate.yaml` — SPIDR decomposition gate spec; Pass 3 structural checks; Pass 4 module reference
   - `meta.sdd-connection-types.yaml` — edge type definitions
   - `meta.variable-injection.yaml` — {{scope.field}} resolution rules
   - `meta.reasoning-modules.yaml` — registered LLM reasoning modules (Pass 4)
@@ -130,10 +131,10 @@ Additional scopes can be declared via `context_refs` in the header. Unresolved v
 ## Current Constellation Status
 
 **Phase:** 1 — User Story Taxonomy and Story Readiness Framework
-**Nodes (as of last update):** 39 app nodes — 6 characters, 10 locations, 5 objects, 13 scenes, 4 stories, 4 rules; plus 8 `process/meta` files
+**Nodes (as of last update):** 39 app nodes — 6 characters, 10 locations, 5 objects, 13 scenes, 4 stories, 4 rules; plus 9 `process/meta` files
 **Schema version:** 1.2 (adds `scene.world_change`, `object.outcomes`, `milestone`, `scene_type`, `story_type`)
 **Open questions:** See `app/objects/object.job-matching.md` → Open Questions
-**Next milestone:** Phase 1 complete — INVEST/SPIDR Pass 3 extensions demonstrated against both constellations
+**Phase 1 status:** Complete — schema v1.2, world_change integrity, INVEST gate (Pass 3 + Pass 4 planned), SPIDR gate (Pass 3 + Pass 4 planned), 25-fixture deterministic test corpus
 
 ---
 
@@ -224,7 +225,7 @@ For each fixture in test/constellations/:
   Confirm the result matches expected.yaml exactly —
     same pass/fail per pass, same failures list, same warnings list.
   If any fixture produces a different result, the suite has failed.
-Do not open the PR until all 15 fixtures pass.
+Do not open the PR until all 25 fixtures pass.
 ```
 
 Until the validation CLI exists (Phase 2), this check is performed manually using the graph integrity check task below. After Phase 2, this gate is automated via the GitHub Actions workflow.
