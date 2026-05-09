@@ -17,7 +17,7 @@ The golden fixture is an exception — it points to the canonical app/ constella
 ```yaml
 id: test.fixture-name
 description: "One sentence describing what property this fixture tests"
-schema_version: "1.1.1"
+schema_version: "1.2"
 
 # pass_1_result: pass | fail | warn
 # pass_2_result: pass | fail | warn | skip
@@ -61,6 +61,8 @@ warnings:
 | `test.character-without-story` | 3 | Character node appearing in no story | Pass 3 warn |
 | `test.rule-without-scene` | 3 | Rule node not referenced by any scene | Pass 3 warn |
 | `test.unresolved-contradiction` | 3 | Open `contradicts` edge between two scenes | Pass 3 block |
+| `test.world-change-outcome-resolvable` | 3 | Typed precondition outcome found in source's `world_change` array | All pass |
+| `test.world-change-outcome-mismatch` | 3 | Typed precondition outcome not in source's `world_change` array | Pass 3 block |
 
 ## Fixture file conventions
 

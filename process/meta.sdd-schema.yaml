@@ -1,5 +1,5 @@
 id: meta.sdd-schema
-version: "1.1.1"
+version: "1.2"
 description: >
   Defines all node types in the Story-Driven Development specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,24 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.2": >
+    Added scene.world_change — structured array of {id, description} objects declaring
+    named outcomes produced by a scene. Enables deterministic typed-precondition
+    resolution: when a precondition declares { source, outcome }, the validator can
+    verify the named outcome against the source scene's world_change array without
+    prose analysis. Recommended for all scenes referenced in typed preconditions;
+    absence on a scene that is the source of a typed precondition is a Pass 3 warning.
+    Added scene.scene_type and story.story_type — taxonomy classification fields
+    referencing scene_types and story_types in meta.story-taxonomy.yaml. Optional;
+    absence is a Pass 3 warning (cov.unclassified-story rule). Types are additive
+    (a single string or a list of strings).
+    Formalised object.outcomes as an optional header field (object.onboarding already
+    demonstrates the pattern). All objects that produce named outcomes should declare
+    them here. outcome IDs use kebab-case. Variable injection tokens ({{self.outcomes.*}})
+    must use the declared key exactly as written in the JSON header.
+    Added milestone optional field to scene and story nodes. Nodes without milestone
+    are evergreen and excluded from milestone-scoped coherence checks (Phase 3 impl).
+    Added integrity rule typed_precondition_outcome_resolvable (Pass 3, block).
   "1.1.1": >
     Added status: stub as a valid node status for all node types.
     Stubs are referenced-but-not-yet-authored nodes. They pass Pass 2 with a warning.
@@ -202,6 +220,21 @@ node_types:
       owned_by:
         description: Team responsible for building this capability
     optional_header_fields:
+      outcomes:
+        description: >
+          Named outcomes this object can produce, referenced in typed preconditions
+          using { source: "object.id", outcome: "outcome-id" }. Each key is a
+          kebab-case outcome ID; the value is a human-readable description.
+          Recommended for all objects whose outcomes are referenced in story
+          entry_conditions or scene preconditions. The validator resolves
+          { source: "object.X", outcome: "Y" } by looking up outcomes["Y"] here.
+          Variable injection {{self.outcomes.key}} must use the exact key as
+          declared (hyphens require JSON dot-access or bracket notation in the
+          prose renderer — see meta.variable-injection.yaml for resolver rules).
+        type: map of outcome-id to description string
+        example:
+          profile-saved: "character has submitted a profile with sufficient data for matching"
+          profile-incomplete: "character has submitted a profile with insufficient data"
       depends_on:
         type: list
         description: Object IDs that must exist before this object can function
@@ -299,6 +332,43 @@ node_types:
           the story. Minor scenes are transitional.
         values: [minor, moderate, major]
         default: moderate
+      scene_type:
+        description: >
+          The narrative classification of this scene, referencing scene_types in
+          meta.story-taxonomy.yaml. Types are additive — a scene may declare multiple
+          types as a list when genuinely warranted. Absence is a Pass 3 warning
+          (cov.unclassified-story). Examples: happy-path, adversarial, resolution.
+        type: string or list of strings
+        example: "happy-path"
+      world_change:
+        description: >
+          Structured array declaring the named outcomes produced by this scene.
+          Each entry has an id (kebab-case, unique within the scene) and a description.
+          The id is the value referenced in typed preconditions: { source, outcome }.
+          This field enables deterministic outcome resolution in Pass 3 without
+          prose analysis. Recommended for all scenes that are the source of a
+          typed precondition. Absence on such a scene is a Pass 3 warning.
+        type: list of objects
+        item_shape:
+          id:
+            type: string
+            pattern: "kebab-case"
+            description: The outcome identifier — must match the outcome value in any typed precondition that references this scene
+          description:
+            type: string
+            description: Human-readable description of what this outcome means in world terms
+        example:
+          - id: script-installed
+            description: "tracking script tag is deployed on the target site"
+          - id: tracker-confirmed
+            description: "at least one pageview has been recorded, confirming the pipeline is active"
+      milestone:
+        description: >
+          The planned delivery milestone for this scene (e.g., "v1.0", "v1.1", "Phase-2").
+          Used by the --as-of <milestone> coherence check (Phase 3 implementation).
+          Nodes without milestone are evergreen — always treated as available.
+        type: string
+        example: "v1.0"
       tags:
         type: list
         description: Orthogonal taxonomy labels. See character.tags for usage.
@@ -413,6 +483,21 @@ node_types:
         example:
           - "character has run at least one job search"
           - "character has a match history"
+      story_type:
+        description: >
+          The narrative classification of this story, referencing story_types in
+          meta.story-taxonomy.yaml. Types are additive — a story may declare multiple
+          types as a list. Absence is a Pass 3 warning (cov.unclassified-story).
+          Examples: onboarding, core-journey, recovery.
+        type: string or list of strings
+        example: "core-journey"
+      milestone:
+        description: >
+          The planned delivery milestone for this story (e.g., "v1.0", "v1.1").
+          Used by the --as-of <milestone> coherence check (Phase 3 implementation).
+          Nodes without milestone are evergreen.
+        type: string
+        example: "v1.0"
       tags:
         type: list
         description: Orthogonal taxonomy labels. See character.tags for usage.
@@ -703,3 +788,24 @@ integrity_rules:
       Every ID in a scene's secondary_characters array must resolve to an
       existing character node file.
     severity: blocking
+
+  - rule: typed_precondition_outcome_resolvable
+    description: >
+      When a precondition declares { source, outcome } and the source node has
+      a world_change array (for scene sources) or an outcomes map (for object sources),
+      the named outcome must appear in that array or map as a declared id or key.
+      If the source node has no world_change / outcomes declared, this check is
+      skipped (resolution falls back to prose — non-deterministic). Absence of
+      world_change on a scene that is the source of one or more typed preconditions
+      is reported separately as a Pass 3 warning (see: world_change_recommended).
+    severity: blocking
+    pass: 3
+
+  - rule: world_change_recommended
+    description: >
+      Any scene that appears as the source in at least one typed precondition
+      { source: "scene.X", outcome: "Y" } across the constellation should declare
+      a world_change array. Absence means typed precondition resolution is
+      non-deterministic for this scene. This rule does not block merge; it warns.
+    severity: warning
+    pass: 3

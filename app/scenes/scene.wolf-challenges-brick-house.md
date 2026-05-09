@@ -11,7 +11,14 @@
   "object": "object.shelter",
   "prominence": "major",
   "pass_threshold": 1.0,
+  "scene_type": ["edge-case", "happy-path"],
   "tags": ["three-little-pigs", "poc", "fiction", "success-path"],
+  "world_change": [
+    {
+      "id": "brick-house-held",
+      "description": "location.brick-house has withstood the wolf's maximum breath-load; all three pigs are safe inside"
+    }
+  ],
   "preconditions": [
     { "condition": "location.brick-house.system_state.structural_status == 'intact'" },
     { "condition": "character.third-pig is inside location.brick-house" },
