@@ -542,15 +542,15 @@ The SDD category is forming now. Three well-resourced actors are approaching the
 
 | Threat | Response | Phase |
 |---|---|---|
-| Spec-Kit adds typed edges | CI/CD integration already shipped; StoryGraph has world rules + eval fixtures they don't | 2 |
-| Kiro adds graph layer | Obsidian plugin + Claude plugin already in users' hands | 4 |
-| Tessl announces graph spec format | Category definition article already public; typed-edge claim already staked | 4 |
+| Spec-Kit adds typed edges | CI/CD integration already shipped; StoryGraph has world rules + eval fixtures they don't | 3 |
+| Kiro adds graph layer | Obsidian plugin + Claude plugin already in users' hands | 2 |
+| Tessl announces graph spec format | Category definition article already public; typed-edge claim already staked | 2 |
 | Jira adds spec-graph semantics | Execution connector already published; StoryGraph positioned as upstream of Jira, not competitive | 6 |
-| NDD tooling matures | Offer NDD-to-SDD migration path; NDD practitioners already understand the value prop | 3 |
+| NDD tooling matures | Offer NDD-to-SDD migration path; NDD practitioners already understand the value prop | 4 |
 
 ### The Timing Constraint
 
-StoryGraph needs one public, working distribution artifact before any of these actors adds graph semantics to their product. That artifact is the **validation CLI** (Phase 2) + a **GitHub Actions integration** that makes the integrity checker drop into existing developer workflows in under five minutes. This is precisely how Spec-Kit reached 71k stars. The CLI is the competitive response to Spec-Kit; the Obsidian plugin is the competitive response to Kiro; the Claude plugin stakes the category claim.
+StoryGraph needs one public, working distribution artifact before any of these actors adds graph semantics to their product. That artifact is the **Obsidian plugin** (Phase 2) with graph view and node templates — the visualiser is both the adoption lever and the competitive signal. The **validation CLI + GitHub Actions** (Phase 3) is the follow-on that makes the integrity checker drop into developer workflows in under five minutes, responding to Spec-Kit. The Obsidian plugin is the competitive response to Kiro; the Claude plugin stakes the category claim.
 
 ---
 
@@ -1006,7 +1006,7 @@ events:
 
 ---
 
-### Phase 2 — Variable Injection and Validation Pipeline
+### Phase 3 — Variable Injection and Validation Pipeline
 *Make cross-file consistency deterministic. Make validation runnable.*
 
 The boundary between deterministic and non-deterministic validation is not a product decision — it is a data structure decision. Wherever a constraint is expressed as structured JSON in a node header, it can be checked without an LLM. Wherever it is expressed as prose, it cannot. The schema additions in Phase 1 (v1.2) are designed to push as much of the precondition satisfiability surface as possible into structured fields before the validator is built.
@@ -1135,7 +1135,7 @@ This is product model regression testing. A code change that breaks a user's pat
 **World Anvil insight — granularity parameter:**
 Pass 2 reference resolution should support a `--depth` flag (1–3) controlling how many levels of connections are resolved and included in validation context. This matches the pattern identified in World Anvil's API design where progressive node expansion is more useful than always loading the full graph.
 
-**CI/CD integration (Phase 2 extension — competitive priority):**
+**CI/CD integration (Phase 3 extension — competitive priority):**
 
 This is the distribution event for the validation CLI. Spec-Kit reached 71k stars because it dropped into existing developer workflows in five minutes. The CLI alone does not produce that effect; the CI integration does.
 
@@ -1145,14 +1145,14 @@ This is the distribution event for the validation CLI. Spec-Kit reached 71k star
 - [ ] `--depth` flag for Pass 2 reference resolution (1–3 levels of progressive node expansion, matching the World Anvil insight above)
 - [ ] `--format` flag: machine-readable JSON output for downstream tooling, in addition to human-readable report
 
-**Convert from Gherkin (Phase 2 extension):**
+**Convert from Gherkin (Phase 3 extension):**
 - [ ] Gherkin import utility: parse `.feature` files and scaffold SDD scene nodes from Given/When/Then structure. `Given` → `preconditions`, `When` → `## The Interaction`, `Then` → `## Expected Outcomes`. Output is draft scenes for author review, not auto-merged nodes. This is the primary BDD-fatigue on-ramp.
 
 **Phase complete when:** the validation pipeline can be run from the command line against both constellations, produces a pass/fail report with specific failure locations including instrumentation coverage warnings, and a GitHub Actions workflow file exists that can be dropped into any constellation repository.
 
 ---
 
-### Phase 3 — LLM Authoring Layer
+### Phase 4 — LLM Authoring Layer
 *The authoring assistant. Pass 4 validation. The product becomes interactive.*
 
 - [ ] Authoring prompts for each node type (character, location, scene, etc.)
@@ -1189,9 +1189,9 @@ Many relationships between stories are implicit — developers know that Story B
 This is a Pass 4 reasoning module: `module.edge-inference`. Input: two candidate nodes. Output: proposed connection type with rationale. Human confirms, rejects, or modifies.
 
 **Claude plugin:**
-A Claude plugin is a natural distribution surface for the authoring layer — all four reasoning module patterns above are conversational by nature. The plugin surfaces the authoring assistant, Pass 4 review, and failure classification directly in Claude.ai without requiring a standalone application. This is a parallel distribution path to the Obsidian plugin, not a replacement for it. Target: Phase 4 alongside Obsidian.
+A Claude plugin is a natural distribution surface for the authoring layer — all four reasoning module patterns above are conversational by nature. The plugin surfaces the authoring assistant, Pass 4 review, and failure classification directly in Claude.ai without requiring a standalone application. This is a parallel distribution path to the Obsidian plugin, not a replacement for it. Target: Phase 4 alongside the LLM authoring items in the Obsidian plugin (Wave 3 below).
 
-**Coding agent context format (Phase 3 extension):**
+**Coding agent context format (Phase 4 extension):**
 
 The Claude plugin is one distribution surface. StoryGraph specs are structurally superior context for *any* coding agent. A single export command should produce agent-ready context without requiring the agent to understand the SDD format natively.
 
@@ -1208,13 +1208,14 @@ The `status: draft` value on node headers should be extended to `status: stub` f
 
 ---
 
-### Phase 4 — Obsidian Plugin
-*First distribution channel. Proof of concept with real users.*
+### Phase 2 — Obsidian Plugin
+*First distribution channel. Proof of concept with real users. Moved ahead of the validation pipeline because the visualiser is the primary adoption barrier — reviewers must currently read raw markdown to understand the graph.*
 
-- [ ] Node template vault for Obsidian (one template per node type, including new condition and eval_result types)
+The plugin ships in three waves tied to downstream phase availability. Wave 1 has no external dependencies and ships at Phase 2.
+
+**Wave 1 — ships at Phase 2 (no dependencies):**
+- [ ] Node template vault for Obsidian (one template per node type, including condition and eval_result types)
 - [ ] Variable rendering plugin (resolves `{{paths}}` on file open)
-- [ ] Validation results surfaced as inline callouts
-- [ ] LLM authoring assistant accessible from within Obsidian editor
 - [ ] Graph view enhancement: connection type labelling, node type colouring, prominence weight
 - [ ] Tag-based filtering in graph view (domain filter, status filter)
 
@@ -1223,7 +1224,7 @@ Add an `overview` node type (or a designated `prominence: hub` flag on story nod
 
 - [ ] Community plugin submission
 
-**Community launch (Phase 4 — parallel to plugin submission):**
+**Community launch (Phase 2 — parallel to plugin submission):**
 
 The Obsidian plugin is the distribution artifact. The community launch is what turns distribution into adoption. These must ship together.
 
@@ -1231,6 +1232,12 @@ The Obsidian plugin is the distribution artifact. The community launch is what t
 - [ ] "30 minutes to first scene" starter kit: a guided authoring path that produces a working 3-node constellation (one character, one location, one object, one scene) without requiring the author to read the full schema first. The starter kit is a template vault for Obsidian with pre-filled variable injection examples and inline guidance. Methodology overhead is the primary adoption barrier; this is the answer to it.
 - [ ] Category definition article: a public post establishing the typed-edge + world-rule + eval-fixture claim in the SDD category before adjacent competitors define the vocabulary. Title target: "Why Spec-Driven Development Needs a Graph." This is a timing-sensitive competitive move — publish before Phase 5 ships or the window may close.
 - [ ] SDD vs. BDD comparison guide: specific, honest comparison of StoryGraph scenes against Gherkin scenarios. Target audience: teams that tried Cucumber and found it brittle. This is the BDD-fatigue conversion asset.
+
+**Wave 2 — ships when Phase 3 (Validation Pipeline) is ready:**
+- [ ] Validation results surfaced as inline callouts (Pass 1–3 results per node, without leaving Obsidian)
+
+**Wave 3 — ships when Phase 4 (LLM Authoring Layer) is ready:**
+- [ ] LLM authoring assistant accessible from within Obsidian editor
 
 ---
 
@@ -1318,15 +1325,15 @@ Analysis of World Anvil's architecture identified the following opportunities fo
 | `prominence` / importance levels on scenes | 0.5 | ✅ Done |
 | WorldState (`condition.`) as first-class node type | 0.5 | ✅ Done |
 | `eval_result` node type (Session Report analogue) | 0.5 | ✅ Done |
-| `granularity` / `--depth` parameter for graph traversal | 2 | Planned |
-| Scoped content overlay (secrets / stakeholder views) | 3 | Planned |
-| `status: stub` for foreshadow targets | 3 | Planned |
-| Hub article / overview node pattern | 4 | Planned |
+| `granularity` / `--depth` parameter for graph traversal | 3 | Planned |
+| Scoped content overlay (secrets / stakeholder views) | 4 | Planned |
+| `status: stub` for foreshadow targets | 0.5 | Planned |
+| Hub article / overview node pattern | 2 | Planned |
 | Self-referential story nesting (`parent_story` field) | 5 | Planned |
-| Tag-based graph filtering | 4 | Planned |
+| Tag-based graph filtering | 2 | Planned |
 | INVEST/SPIDR quality gates (no WA equivalent) | 1 | Planned |
 | Success criteria specification (`story.success_criteria`, `outcome.telemetry`) | 1 | Planned |
-| Instrumentation registry (telemetry-to-outcome binding) | 2 | Planned |
+| Instrumentation registry (telemetry-to-outcome binding) | 3 | Planned |
 | Production telemetry integration (live metric confirmation) | 5 | Planned |
 
 ---
@@ -1353,9 +1360,9 @@ This claim appears nowhere publicly yet. It needs to exist — as a blog post, a
 
 | Phase | Success signal |
 |---|---|
-| Phase 2 | Validation CLI installed in at least 2 external repositories; first GitHub Actions integration used by a non-author |
-| Phase 3 | NDD or BDD practitioners publishing SDD-converted constellations using the migration paths |
-| Phase 4 | Obsidian plugin approved and listed in the community plugin directory; reference constellations starred/forked by external users |
+| Phase 2 | Obsidian plugin approved and listed in the community plugin directory; reference constellations starred/forked by external users; category definition article published |
+| Phase 3 | Validation CLI installed in at least 2 external repositories; first GitHub Actions integration used by a non-author |
+| Phase 4 | NDD or BDD practitioners publishing SDD-converted constellations using the migration paths |
 | Phase 5 | At least one team using the standalone app for a live product specification; first enterprise POC constellation (legal contract or compliance domain) |
 | Phase 6 | At least one team running SDD-validated stories through the Jira connector; first external eval_result node published against a production constellation |
 
