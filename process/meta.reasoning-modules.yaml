@@ -114,6 +114,70 @@ registered_modules:
 
 planned_modules:
 
+  - id: module.invest-gate
+    description: >
+      On-demand INVEST quality gate for story nodes. Covers all six INVEST criteria
+      (I, N, V, E, S, T) with qualitative LLM reasoning. The N criterion has no
+      structural proxy and is exclusively assessed here. I, V, E, S, T each have
+      a Pass 3 structural check that runs automatically; this module adds qualitative
+      depth and covers edge cases the structural check cannot reach.
+      Triggered explicitly: "sdd assess --invest story.X" — not a pipeline gate.
+      See process/meta.invest-gate.yaml for the full criterion spec and Pass 3 rule
+      definitions.
+    model: claude-sonnet-4-6
+    prompt_version: "1.0"
+    prompt_template: |
+      You are assessing a user story against one INVEST criterion.
+      Respond ONLY with a JSON object — no prose outside the JSON.
+
+      Story: {{story_json}}
+      Scenes (headers only): {{scene_headers_json}}
+      Character: {{character_json}}
+
+      Criterion: {{criterion_label}} ({{criterion_letter}})
+      Assessment question: {{criterion_question}}
+
+      Consider these signals:
+      {{signals_list}}
+
+      Respond with exactly:
+      {
+        "criterion": "{{criterion_letter}}",
+        "result": "PASS" | "WARN" | "FAIL",
+        "finding": "One sentence. Name the specific structural or prose element that supports your verdict.",
+        "recommendation": "One sentence. Actionable if WARN or FAIL; omit (null) if PASS."
+      }
+    input_contract:
+      - story_json: object (story node JSON header — not full prose)
+      - scene_headers_json: array of objects (scene node JSON headers only — not prose)
+      - character_json: object (character node JSON header)
+      - criterion_letter: string (one of I, N, V, E, S, T)
+      - criterion_label: string (e.g., "Independent")
+      - criterion_question: string (from meta.invest-gate.yaml pass_4_check.question)
+      - signals_list: string (formatted list from meta.invest-gate.yaml pass_4_check.signals_to_consider)
+    output_contract:
+      - criterion: string (I | N | V | E | S | T)
+      - result: enum [PASS, WARN, FAIL]
+      - finding: string (max 1 sentence — names specific evidence)
+      - recommendation: string or null
+    eval_ref: eval.invest-gate-quality
+    fallback_behavior: >
+      If the module call fails or times out, result is WARN with finding
+      "Reasoning assessment unavailable — manual review required." The Pass 3
+      structural check results are still surfaced regardless of Pass 4 availability.
+    temperature: 0
+    max_tokens: 200
+    notes: >
+      Called once per criterion per story. A full six-criterion INVEST assessment
+      on one story = six module calls. Run selectively. Headers-only input (not full
+      prose) keeps token cost low while providing the structural signal the module
+      needs. Temperature 0 for reproducibility.
+    token_budget_note: >
+      scene_headers_json should contain only the JSON block of each scene, not the
+      prose sections. This keeps a typical story (3-5 scenes) under 2000 input tokens.
+    status: planned
+    target_phase: 1
+
   - id: module.skills-extraction
     description: >
       Extracts structured skills from unstructured resume text.

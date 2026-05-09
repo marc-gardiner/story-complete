@@ -1,0 +1,19 @@
+id: test.invest-t-no-adversarial
+description: >
+  Story with only a happy-path scene and no contrasts_with reference to an adversarial
+  scene. invest.t-no-adversarial warns: failure modes are unspecified. All other INVEST
+  structural checks pass: V (happy-path scene exists), I (no follows_from), E (scenes
+  non-empty, world_effects declared), S (1 scene).
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+failures: []
+warnings:
+  - node_id: story.untestable-story
+    pass: 3
+    field: scenes[*].scene_type
+    severity: warn
+    reason: >
+      story has no adversarial scene and no contrasts_with reference to one —
+      failure modes are unspecified; story cannot be confirmed testable
+      (INVEST T criterion)

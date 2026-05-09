@@ -16,9 +16,10 @@ Two active constellations live in `app/`:
 **Directory layout:**
 - `docs/` — README.md, SETUP.md, ROADMAP.md
 - `process/` — meta.\* schema files and reasoning module registry (the governance framework)
-  - `meta.sdd-schema.yaml` — node type definitions and required fields
+  - `meta.sdd-schema.yaml` — node type definitions and required fields (v1.2)
   - `meta.domain-vocabulary.yaml` — canonical term definitions (authoritative for all prose usage)
-  - `meta.story-taxonomy.yaml` — story and scene type registry; coverage rules
+  - `meta.story-taxonomy.yaml` — story and scene type registry; coverage rules; INVEST gate reference
+  - `meta.invest-gate.yaml` — INVEST quality gate spec; Pass 3 structural checks; Pass 4 module reference
   - `meta.sdd-connection-types.yaml` — edge type definitions
   - `meta.variable-injection.yaml` — {{scope.field}} resolution rules
   - `meta.reasoning-modules.yaml` — registered LLM reasoning modules (Pass 4)
@@ -129,8 +130,8 @@ Additional scopes can be declared via `context_refs` in the header. Unresolved v
 ## Current Constellation Status
 
 **Phase:** 1 — User Story Taxonomy and Story Readiness Framework
-**Nodes (as of last update):** 39 app nodes — 6 characters, 10 locations, 5 objects, 13 scenes, 4 stories, 4 rules; plus 7 `process/meta` files
-**Schema version:** 1.1.1 (adds `status: stub`; stub lifecycle: stub → draft → active)
+**Nodes (as of last update):** 39 app nodes — 6 characters, 10 locations, 5 objects, 13 scenes, 4 stories, 4 rules; plus 8 `process/meta` files
+**Schema version:** 1.2 (adds `scene.world_change`, `object.outcomes`, `milestone`, `scene_type`, `story_type`)
 **Open questions:** See `app/objects/object.job-matching.md` → Open Questions
 **Next milestone:** Phase 1 complete — INVEST/SPIDR Pass 3 extensions demonstrated against both constellations
 
