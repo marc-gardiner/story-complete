@@ -1,0 +1,21 @@
+id: test.stub-in-active-scenes
+description: "Active story's scenes[] contains a stub scene — Pass 2 must block"
+schema_version: "1.1.1"
+
+pass_1_result: warn
+pass_2_result: fail
+pass_3_result: skip
+
+failures:
+  - node_id: story.active-story
+    pass: 2
+    field: scenes[0]
+    severity: block
+    reason: "scene.stub-scene has status: stub; stub nodes may not appear in scenes[] of a story with status: active"
+
+warnings:
+  - node_id: scene.stub-scene
+    pass: 1
+    field: status
+    severity: warn
+    reason: "node scene.stub-scene has status: stub — content not yet authored"
