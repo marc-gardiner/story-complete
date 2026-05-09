@@ -1,0 +1,33 @@
+id: test.spidr-story-soft-block
+description: >
+  Scene triggers both D (4 preconditions > 3 threshold) and R (3 rules_in_effect > 2
+  threshold) dimensions. Story with 2 SPIDR dimensions fires spidr.story-2-dimensions
+  (warn, soft block) on the story. Scene has both happy-path and adversarial types —
+  invest.t-no-adversarial is suppressed. Primary test: 2 structural SPIDR dimensions
+  → soft block at story level.
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+failures: []
+warnings:
+  - node_id: scene.complex-scene
+    pass: 3
+    field: preconditions
+    severity: inform
+    reason: >
+      scene has 4 preconditions — D dimension triggered; scenes with more than 3
+      preconditions may be testing a data convergence scenario (SPIDR D dimension)
+  - node_id: scene.complex-scene
+    pass: 3
+    field: connections.rules_in_effect
+    severity: inform
+    reason: >
+      scene references 3 rules_in_effect — R dimension triggered; scenes with more than 2
+      active rules may be covering a rules/policy split scenario (SPIDR R dimension)
+  - node_id: story.complex-story
+    pass: 3
+    field: scenes
+    severity: warn
+    reason: >
+      story triggers 2 SPIDR dimensions (D, R) — soft split signal; consider splitting
+      this story by dimension before merge (SPIDR 2-dimension warn)

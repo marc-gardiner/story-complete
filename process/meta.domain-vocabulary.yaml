@@ -331,12 +331,27 @@ INVEST:
 
 SPIDR:
   definition: >
-    A story decomposition and scene sizing framework: Spike, Path, Interface,
-    Data, Rules. In SDD, SPIDR is applied to scene sizing — a scene that models
-    more than one SPIDR dimension at once is a candidate for decomposition.
-    Full specification is a Phase 1 deliverable.
-  usage: "SPIDR sizing", "this scene fails the S criterion"
-  status: placeholder — Phase 1 will expand this entry
+    A story decomposition framework: Split, Performance, Interfaces, Data, Rules.
+    In SDD, SPIDR is applied at the scene level — each dimension is triggered by
+    a structural characteristic — and aggregated at the story level to produce a
+    splitting signal. Full spec: process/meta.spidr-gate.yaml.
+  usage: "SPIDR hard block", "story triggers 2 SPIDR dimensions", "SPIDR P dimension"
+  dimensions:
+    S: >
+      Split — can a scene be extracted as a standalone story? No structural proxy; Pass 4 only.
+    P: >
+      Performance — scene references a rule with escalation_threshold. Pass 3 structural check.
+    I: >
+      Interfaces — scene's object has depends_on declared. Pass 3 structural check.
+    D: >
+      Data — scene has more than 3 preconditions. Pass 3 structural check.
+    R: >
+      Rules — scene references more than 2 rules_in_effect. Pass 3 structural check.
+  escalation: >
+    1 structural dimension triggered → inform (opportunity).
+    2 structural dimensions → warn (soft block; splits recommended).
+    3+ structural dimensions → block (hard block; splits required).
+  do_not_confuse_with: INVEST (a story quality rubric; INVEST S criterion is the trigger for running SPIDR)
 
 genre_profile:
   definition: >

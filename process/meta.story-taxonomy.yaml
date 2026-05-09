@@ -256,3 +256,28 @@ invest_gate:
   pass_4_module: module.invest-gate
   pass_4_criteria: [I, N, V, E, S, T]
   pass_4_trigger: explicit ("sdd assess --invest story.X") — not a pipeline gate
+
+---
+
+spidr_gate:
+  spec_ref: process/meta.spidr-gate.yaml
+  description: >
+    SPIDR sizing gate for story nodes. Runs after INVEST as a story-splitting signal.
+    Assesses five decomposition dimensions (Split, Performance, Interfaces, Data, Rules).
+    Four dimensions (P, I, D, R) have structural Pass 3 proxies. S is Pass 4 only.
+    Story-level aggregate triggers escalation: 1 dim=inform, 2=soft block, 3+=hard block.
+    See meta.spidr-gate.yaml for full dimension definitions and escalation logic.
+
+  pass_3_rules:
+    - spidr.p-quantitative-rule    # inform: scene references quantitative rule
+    - spidr.i-interface-dependency # inform: scene object has depends_on
+    - spidr.d-many-preconditions   # inform: scene has > 3 preconditions
+    - spidr.r-multi-rule           # inform: scene has > 2 rules_in_effect
+    - spidr.story-1-dimension      # inform: 1 of P,I,D,R triggered
+    - spidr.story-2-dimensions     # warn (soft block): 2 of P,I,D,R triggered
+    - spidr.story-3plus-dimensions # block (hard block): 3+ of P,I,D,R triggered
+
+  pass_4_module: module.spidr-gate
+  pass_4_dimensions: [S, P, I, D, R]
+  pass_4_trigger: explicit ("sdd assess --spidr story.X") — not a pipeline gate
+  pass_4_also_computes: acceptance criteria count (from prose), structured split candidates
