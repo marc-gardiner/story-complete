@@ -1,0 +1,18 @@
+id: test.invest-v-no-happy-path
+description: >
+  Story whose only scene has scene_type "adversarial" — no happy-path scene exists.
+  invest.v-no-happy-path warns: the moment of value delivery is unspecified.
+  All other INVEST structural checks pass: I (no follows_from), T (adversarial scene
+  exists), E (scenes non-empty, world_effects declared), S (1 scene).
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+failures: []
+warnings:
+  - node_id: story.no-happy-path-story
+    pass: 3
+    field: scenes[*].scene_type
+    severity: warn
+    reason: >
+      story has no happy-path scene — the moment of value delivery is unspecified
+      (INVEST V criterion); add a scene with scene_type: happy-path

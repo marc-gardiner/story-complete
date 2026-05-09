@@ -1,0 +1,344 @@
+id: meta.spidr-gate
+version: "1.0"
+description: >
+  SPIDR sizing gate specification for SDD story nodes. SPIDR (Split, Performance,
+  Interfaces, Data, Rules) is a story decomposition framework. In SDD, SPIDR is
+  applied at the scene level to identify which complexity dimensions a scene spans,
+  then aggregated at the story level to produce a story-splitting signal.
+
+  SPIDR checks complement the INVEST S criterion (Small, > 7 scenes → warn). Where
+  INVEST S asks "is this story too large?", SPIDR asks "along which dimensions should
+  it be split?". SPIDR answers the decomposition question; INVEST S triggers it.
+
+  Like INVEST, SPIDR is split across Pass 3 (deterministic) and Pass 4 (on-demand LLM).
+  Four dimensions (P, I, D, R) have structural proxies checkable from JSON headers.
+  The S dimension requires prose analysis and is Pass 4 only.
+status: active
+owned_by: meta
+review_trigger: any new story splitting pattern that cannot be classified by the current dimension set; any change to the escalation thresholds
+
+---
+
+dimensions:
+
+  S:
+    label: Split
+    definition: >
+      Can any scene in the story be extracted as a standalone story without losing
+      narrative coherence? A scene is a Split candidate when its world_change is
+      meaningful to the character independently of the scenes that follow it —
+      when the character is materially better off after that scene regardless of
+      whether the story continues.
+    why_it_matters: >
+      Stories that cannot be split are monolithic deliveries. The S dimension asks
+      whether the story has a natural increment boundary — a point where partial value
+      is delivered. If it does, the team can ship that partial story first and deliver
+      the rest in a subsequent iteration.
+
+    pass_3_check:
+      id: spidr.s-no-structural-proxy
+      note: >
+        There is no structural proxy for the S dimension. Whether a scene can be
+        extracted without losing coherence requires understanding the narrative intent
+        — which lives in the prose, not the JSON header. S is Pass 4 only.
+
+    pass_4_check:
+      module: module.spidr-gate
+      dimension: S
+      question: >
+        Is there a scene in this story after which the character has already received
+        meaningful value — such that the story could end there and a follow-on story
+        could pick up from that world_change? Name the scene and the split boundary.
+      signals_to_consider:
+        - world_change entries on mid-story scenes that satisfy the character's primary need
+        - scenes whose world_change is referenced as an entry_condition by another story
+        - scenes with scene_type "resolution" that are not the final scene in the story
+
+  P:
+    label: Performance
+    definition: >
+      Does any scene in the story invoke a rule with a quantitative threshold?
+      A scene that exercises a quantitative rule is in the P (Performance) dimension —
+      it has a testable bound that can be specified independently of the story's
+      functional logic. The performance contract and the functional contract are
+      different things and benefit from being specified and tested separately.
+    why_it_matters: >
+      Mixing performance requirements into functional scenes obscures both concerns.
+      A scene that simultaneously specifies what the system does AND how fast it does
+      it produces two independent failure modes that may confuse the eval result.
+      Performance isolation makes attribution clean.
+
+    pass_3_check:
+      id: spidr.p-quantitative-rule
+      description: >
+        A scene references in rules_in_effect a rule node that declares an
+        escalation_threshold. The presence of escalation_threshold is the structural
+        signal that the rule is quantitative — it has a measurable bound, not just
+        a categorical assertion. This triggers the P dimension for the scene and,
+        by extension, for any story containing this scene.
+      field: connections.rules_in_effect (cross-ref to rule.escalation_threshold)
+      condition: >
+        any rule in scene.connections.rules_in_effect has escalation_threshold declared
+      severity: inform
+      message: >
+        scene references quantitative rule {rule_id} (escalation_threshold declared) —
+        P dimension triggered; verify that performance and functional outcomes are
+        specified in separate expected outcomes or separate scenes (SPIDR P dimension)
+      pass: 3
+
+    pass_4_check:
+      module: module.spidr-gate
+      dimension: P
+      question: >
+        Does this story's performance requirement belong in a separate story, or is it
+        tightly coupled to the functional outcome? Could a separate story exist that
+        exercises the same scenes but tests only the performance bound?
+
+  I:
+    label: Interfaces
+    definition: >
+      Does any scene in the story interact with an object that declares a dependency
+      on another object? An object with depends_on is an interface — it is a
+      capability that sits on top of another capability. The I dimension is triggered
+      when the story spans the interface boundary: it exercises both the dependent
+      object and the object it depends on.
+    why_it_matters: >
+      Stories that span object dependencies are implicitly integration stories. They
+      test the contract between two capabilities simultaneously. If the dependency
+      fails, the story fails — for reasons unrelated to the object under test.
+      Splitting the I dimension produces one story per object layer, making failure
+      attribution unambiguous.
+
+    pass_3_check:
+      id: spidr.i-interface-dependency
+      description: >
+        The scene's primary object declares depends_on in its header. This is the
+        structural signal that the scene sits at an interface boundary — it interacts
+        with a capability that itself requires another capability to function. The I
+        dimension is triggered for the scene and its containing story.
+      field: object.depends_on (cross-ref to scene.object)
+      condition: "the object declared in scene.object has depends_on declared and non-empty"
+      severity: inform
+      message: >
+        scene interacts with {object_id} which declares depends_on {dependencies} —
+        I dimension triggered; verify that this story is intentionally testing the
+        interface contract, not just using the dependent capability incidentally
+        (SPIDR I dimension)
+      pass: 3
+
+    pass_4_check:
+      module: module.spidr-gate
+      dimension: I
+      question: >
+        Does this story test the integration between objects, or does it happen to
+        use a dependent object without specifically exercising the dependency contract?
+        If the dependency were stubbed out, would the story still be valuable?
+
+  D:
+    label: Data
+    definition: >
+      Does any scene have more than 3 preconditions? A scene with many preconditions
+      is accumulating world state — it depends on multiple distinct prior states
+      being true simultaneously. This is the Data dimension: the scene is not just
+      interacting with an object, it is managing the convergence of data states.
+    why_it_matters: >
+      Scenes with many preconditions are hard to reach in isolation. Every additional
+      precondition narrows the world state required to run the scene. A scene with
+      5 preconditions requires 5 distinct prior events to have occurred — this is
+      integration testing masquerading as a unit story. The D dimension asks: can
+      the scene be reached with fewer accumulated states?
+
+    pass_3_check:
+      id: spidr.d-many-preconditions
+      description: >
+        The scene declares more than 3 preconditions. This triggers the D dimension
+        for the scene and its containing story. The check uses the preconditions
+        array length, which is structural and requires no prose analysis.
+      field: preconditions
+      condition: "len(scene.preconditions) > 3"
+      severity: inform
+      message: >
+        scene has {count} preconditions — D dimension triggered; scenes with more
+        than 3 preconditions may be testing a data convergence scenario that could
+        be split into separate data-setup and interaction stories (SPIDR D dimension)
+      pass: 3
+
+    pass_4_check:
+      module: module.spidr-gate
+      dimension: D
+      question: >
+        Are all of this scene's preconditions required to test its core interaction,
+        or do some preconditions describe accumulated world state that could be the
+        subject of a separate data-setup story?
+
+  R:
+    label: Rules
+    definition: >
+      Does any scene reference more than 2 rules simultaneously in rules_in_effect?
+      A scene that exercises 3 or more rules at once is testing multiple independent
+      constraints in a single interaction. Each rule is a separate assertion about
+      the world — a failing rule in a multi-rule scene obscures which constraint
+      was violated.
+    why_it_matters: >
+      When a scene fails under multiple active rules, the failure report names a
+      scene, not a rule. The team must diagnose which rule was the proximate cause.
+      Rule isolation — one scene per rule under test — produces unambiguous failure
+      attribution and enables rule-specific pass_threshold tuning.
+
+    pass_3_check:
+      id: spidr.r-multi-rule
+      description: >
+        The scene references more than 2 rules in connections.rules_in_effect.
+        This triggers the R dimension for the scene and its containing story.
+      field: connections.rules_in_effect
+      condition: "len(scene.connections.rules_in_effect) > 2"
+      severity: inform
+      message: >
+        scene references {count} rules in rules_in_effect — R dimension triggered;
+        scenes exercising more than 2 rules simultaneously are candidates for
+        rule-isolated decomposition (SPIDR R dimension)
+      pass: 3
+
+    pass_4_check:
+      module: module.spidr-gate
+      dimension: R
+      question: >
+        Are all rules exercised in this scene essential to the same interaction, or
+        do some rules test constraints that could be specified in isolation? Name any
+        rule that could be moved to a dedicated adversarial scene without loss.
+
+---
+
+story_aggregation:
+  description: >
+    The SPIDR gate aggregates at the story level. For each story, the checker
+    counts how many of the four structural dimensions (P, I, D, R) are triggered
+    by any scene in the story's scenes[] chain. The S dimension is excluded from
+    the structural count — it is Pass 4 only. The aggregate count determines
+    the story-level signal.
+
+  dimension_count_rules:
+    - id: spidr.story-clean
+      condition: "0 structural dimensions triggered"
+      severity: none
+      note: >
+        Pass 4 may still identify the S dimension (split opportunity) even when
+        the structural count is 0.
+
+    - id: spidr.story-1-dimension
+      condition: "exactly 1 structural dimension triggered"
+      severity: inform
+      message: >
+        story triggers 1 SPIDR dimension ({dimension}) — splitting opportunity;
+        no action required but splitting may improve delivery granularity
+      pass: 3
+
+    - id: spidr.story-2-dimensions
+      condition: "exactly 2 structural dimensions triggered"
+      severity: warn
+      message: >
+        story triggers 2 SPIDR dimensions ({dimensions}) — soft block;
+        splitting recommended; run "sdd assess --spidr story.X" for decomposition
+        candidates (SPIDR soft block)
+      pass: 3
+
+    - id: spidr.story-3plus-dimensions
+      condition: "3 or more structural dimensions triggered"
+      severity: block
+      message: >
+        story triggers {count} SPIDR dimensions ({dimensions}) — hard block;
+        story must be split before merging; run "sdd assess --spidr story.X"
+        for structured split candidates (SPIDR hard block)
+      pass: 3
+
+  escalation_logic: >
+    Hard block: 3 or more dimensions triggered → forced split required.
+    Soft block: exactly 2 dimensions → split recommended; PM override with
+    written justification recorded in story.decision_log (schema v1.2).
+    Opportunity: exactly 1 dimension → informational; no block.
+    Clean: 0 dimensions → no SPIDR finding.
+
+  note_on_acceptance_criteria: >
+    The ROADMAP specifies a second signal: acceptance criteria count (total
+    expected outcomes across all scenes in the story). Values: 6-8=opportunity,
+    8-11=soft block, >11=hard block. This signal requires counting expected
+    outcomes in the "## Expected Outcomes" prose section of each scene, which
+    is not machine-parseable from the JSON header alone. This signal is reserved
+    for Pass 4 (module.spidr-gate) where it is computed from the full scene prose.
+
+  note_on_aacu: >
+    Architecture Adjusted Complexity Units (AACU) is the third ROADMAP signal.
+    It requires an architecture document that may not be present. When absent,
+    the gate degrades to two-signal mode: SPIDR dimensions + acceptance criteria
+    count. AACU computation is a Phase 3 deliverable.
+
+---
+
+pass_3_rules:
+  # Collected for the validator — same content as per-dimension pass_3_check blocks
+  - id: spidr.p-quantitative-rule
+    dimension: P
+    scope: scene
+    field: "connections.rules_in_effect (cross-ref rule.escalation_threshold)"
+    condition: "any rules_in_effect entry references a rule with escalation_threshold"
+    severity: inform
+    pass: 3
+
+  - id: spidr.i-interface-dependency
+    dimension: I
+    scope: scene
+    field: "object (cross-ref object.depends_on)"
+    condition: "scene.object has depends_on non-empty"
+    severity: inform
+    pass: 3
+
+  - id: spidr.d-many-preconditions
+    dimension: D
+    scope: scene
+    field: preconditions
+    condition: "len(preconditions) > 3"
+    severity: inform
+    pass: 3
+
+  - id: spidr.r-multi-rule
+    dimension: R
+    scope: scene
+    field: connections.rules_in_effect
+    condition: "len(rules_in_effect) > 2"
+    severity: inform
+    pass: 3
+
+  - id: spidr.story-1-dimension
+    dimension: aggregate
+    scope: story
+    condition: "exactly 1 of P,I,D,R triggered across story's scenes"
+    severity: inform
+    pass: 3
+
+  - id: spidr.story-2-dimensions
+    dimension: aggregate
+    scope: story
+    condition: "exactly 2 of P,I,D,R triggered across story's scenes"
+    severity: warn
+    pass: 3
+
+  - id: spidr.story-3plus-dimensions
+    dimension: aggregate
+    scope: story
+    condition: "3 or more of P,I,D,R triggered across story's scenes"
+    severity: block
+    pass: 3
+
+---
+
+pass_4_module: module.spidr-gate
+pass_4_trigger: explicit — run with "sdd assess --spidr story.X"; not a pipeline gate
+pass_4_covers: >
+  S dimension (no structural proxy), qualitative depth for P/I/D/R, acceptance
+  criteria count (from prose), and structured split candidate generation
+pass_4_token_note: >
+  The S dimension and acceptance criteria count require reading scene prose sections.
+  This module uses full scene content (not headers-only) and costs more per call than
+  module.invest-gate. Run selectively — before sprint planning or story review, not
+  on every push. A typical story (3-5 scenes) costs approximately 4000-8000 input
+  tokens for a full SPIDR assessment.

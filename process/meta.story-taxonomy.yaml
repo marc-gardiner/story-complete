@@ -1,5 +1,5 @@
 id: meta.story-taxonomy
-version: "1.0"
+version: "1.1"
 description: >
   Registry of story and scene types used in SDD constellations.
   Types enable automated coverage analysis, INVEST/SPIDR gate classification,
@@ -7,9 +7,21 @@ description: >
   type field is flagged by Pass 3 as unclassified (warning, not block).
   Types are additive — a scene may have multiple types when genuinely warranted
   (e.g., a scene that is both a discovery and a happy-path).
+
+changelog:
+  "1.1": >
+    INVEST gate formally specified. invest_gate fields on story_types are now
+    linked to concrete Pass 3 rules in process/meta.invest-gate.yaml. The SPIDR
+    gate remains a placeholder (Phase 1 Step 4 deliverable). Added invest_gate_ref
+    field pointing to the gate spec file for each story type with invest_gate: required
+    or recommended.
+  "1.0": >
+    Initial registry of story types (onboarding, core-journey, recovery, adversarial,
+    migration, accessibility) and scene types (happy-path, adversarial, edge-case,
+    discovery, decision, resolution) with coverage rules.
 status: active
 owned_by: meta
-review_trigger: any Phase 1 INVEST/SPIDR gate introduction, or when a new story pattern cannot be classified by the current type set
+review_trigger: any Phase 1 INVEST/SPIDR gate change, or when a new story pattern cannot be classified by the current type set
 
 ---
 
@@ -221,5 +233,51 @@ coverage_rules:
     severity: warn
     pass: 3
     note: >
-      type field is optional in schema v1.1.1; this coverage rule anticipates
-      the schema v1.2 addition of type as a recommended field.
+      scene_type / story_type fields added in schema v1.2; absence is warn, not block.
+
+---
+
+invest_gate:
+  spec_ref: process/meta.invest-gate.yaml
+  description: >
+    INVEST gate rules for story nodes. Pass 3 structural checks run automatically
+    in the validation pipeline. Pass 4 LLM checks are on-demand only.
+    See meta.invest-gate.yaml for the full criterion definitions, check conditions,
+    severity levels, and Pass 4 prompt specifications.
+
+  pass_3_rules:
+    - invest.i-dependent-story   # warn: follows_from non-empty
+    - invest.v-no-happy-path     # warn: no happy-path scene in story
+    - invest.e-no-scenes         # block: scenes[] is empty
+    - invest.e-no-world-effects  # warn: world_effects absent or empty
+    - invest.s-oversized         # warn: > 7 scenes
+    - invest.t-no-adversarial    # warn: no adversarial scene or contrasts_with reference
+
+  pass_4_module: module.invest-gate
+  pass_4_criteria: [I, N, V, E, S, T]
+  pass_4_trigger: explicit ("sdd assess --invest story.X") — not a pipeline gate
+
+---
+
+spidr_gate:
+  spec_ref: process/meta.spidr-gate.yaml
+  description: >
+    SPIDR sizing gate for story nodes. Runs after INVEST as a story-splitting signal.
+    Assesses five decomposition dimensions (Split, Performance, Interfaces, Data, Rules).
+    Four dimensions (P, I, D, R) have structural Pass 3 proxies. S is Pass 4 only.
+    Story-level aggregate triggers escalation: 1 dim=inform, 2=soft block, 3+=hard block.
+    See meta.spidr-gate.yaml for full dimension definitions and escalation logic.
+
+  pass_3_rules:
+    - spidr.p-quantitative-rule    # inform: scene references quantitative rule
+    - spidr.i-interface-dependency # inform: scene object has depends_on
+    - spidr.d-many-preconditions   # inform: scene has > 3 preconditions
+    - spidr.r-multi-rule           # inform: scene has > 2 rules_in_effect
+    - spidr.story-1-dimension      # inform: 1 of P,I,D,R triggered
+    - spidr.story-2-dimensions     # warn (soft block): 2 of P,I,D,R triggered
+    - spidr.story-3plus-dimensions # block (hard block): 3+ of P,I,D,R triggered
+
+  pass_4_module: module.spidr-gate
+  pass_4_dimensions: [S, P, I, D, R]
+  pass_4_trigger: explicit ("sdd assess --spidr story.X") — not a pipeline gate
+  pass_4_also_computes: acceptance criteria count (from prose), structured split candidates
