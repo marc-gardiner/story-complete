@@ -293,6 +293,12 @@ Standalone app        Layer 1/2/3 checks      UI design brief
 
 The product is not a linter. It is not a documentation tool. It is the authoring and validation layer that sits between a product idea and its implementation — and the export layer that makes the validated model consumable by every downstream discipline.
 
+**The governance assistant persona:**
+
+The spec graph is the infrastructure. The conversational interface that reviewers and authors interact with is the product surface. A named persona builds trust in ways that a tool name does not — Anyshift's testimonials reference "Annie" rather than "the versioned resource graph." The governance assistant that surfaces authoring prompts, Pass 4 review, and failure classification through the Claude plugin deserves a name before that plugin ships.
+
+The name should reference authoring or narrative, not governance or validation. Reviewers interact with a collaborator, not a compliance officer. Naming decision needed alongside the product name above; add to the deliverables table when decided.
+
 **Open source strategy:**
 
 Open source the schema and harness; sell the authoring experience and team collaboration.
@@ -395,6 +401,18 @@ This brief is the handoff artifact from the story graph to a design tool (Figma,
 Both modules are Phase 3 reasoning modules registered in `process/meta.reasoning-modules.yaml`. They run on demand (not as part of the automated validation pipeline — they are authoring outputs, not integrity checks). The output format is markdown, designed to be pasted into Figma, a Confluence page, or a GitHub issue.
 
 The Claude plugin is the natural delivery surface: "Generate architecture brief for career-compass constellation" runs `module.architecture-brief` conversationally and returns the brief in the Claude interface. No file system required.
+
+---
+
+### 5. Governance Definition of Done
+
+The spec graph externalizes PM and architect expertise that currently lives in individual heads. A senior PM or architect should not be required to narrate the dependency structure verbally for a new contributor to navigate it. The definition of done for the governance system's own fitness:
+
+> **A new contributor can follow any precondition chain, identify its satisfying world_change, and understand the character's state at each scene without asking a human.**
+
+This is testable. After any new constellation is published, select a scene a first-time reader might arrive at without prior context. Verify that all referenced nodes, character states, and precondition sources are resolvable within two connection hops using only the node files. If they are not, the spec has a gap — not the reviewer.
+
+Add this check to the graph integrity check session task in CLAUDE.md. It is not an automated pass — it is a human readability gate that runs on every new constellation before it is considered authoritative.
 
 ---
 
@@ -1140,6 +1158,7 @@ The goal over time: maximise the surface covered by Layers 1 and 2. Every Layer 
   - [ ] Every `object.` with ≥1 happy-path scene also has ≥1 adversarial scene (warning, not block)
 - [ ] INVEST compliance check (from Phase 1 spec)
 - [ ] SPIDR sizing signal computation (from Phase 1 spec)
+- [ ] Reverse spec traversal (spec root cause analysis): given a defect found in implementation or QA, traverse the spec graph in reverse from the affected scene to identify the failing node. Node failure modes: missing acceptance criterion (INVEST gap), eval threshold too low to catch the defect class, NFR assertion absent for the failure condition, adversarial case not authored, dependency undeclared (INVEST D failure). Output: `spec-gap` status flag on the failing node + a structured entry logged to `meta.scalability-constraints.yaml` with defect description, failing node ID, failure mode, and remediation action. Register as reasoning module `module.spec-root-cause` for prose-described defects (Pass 4); implement as deterministic graph traversal for structured defect reports (Pass 3). This is the check that makes the governance system self-improving: the graph learns from real failures, not just authoring discipline.
 - [ ] `decision_log` prompt: stories with scope-narrowing connections and empty `decision_log` surface as informational
 - [ ] Cross-story coherence (`continuous` constellations only):
   - [ ] For each pair of stories sharing a character or object, verify no story's entry conditions are permanently closed by a prior story's `world_change[].closes`
@@ -1364,6 +1383,17 @@ Implementation:
 - `derived_confidence` degrades multiplicatively: if Scene A has 0.70 confidence and Scene B follows_from Scene A with its own 0.90 pass_rate, Scene B's derived confidence is 0.63
 - The Phase 5 graph visualisation surfaces derived confidence as a heatmap overlay — scenes glow by health, and the decay path is visible
 - Stories whose `success_criteria` depend on low-confidence scenes are flagged in the story dashboard before a stakeholder review
+
+**Governance adoption metrics:**
+
+The primary trust signal for governance adoption is time compression — the ratio between time spent resolving a spec ambiguity before the harness existed versus after. The Career Compass equivalent of Anyshift's MTTR is: *"PRD defect caught in minutes via the harness vs. discovered in implementation weeks later."* Declare and baseline this metric at Phase 5.
+
+- [ ] Baseline measurement: record how long a sync alignment meeting currently takes to resolve a spec question — establish the pre-harness baseline before Phase 5 ships
+- [ ] Target ratio: spec gap detected in <5 minutes via harness vs. N days of implementation rework (N established at baseline)
+- [ ] Alignment meeting reduction: track clarifying questions per sprint before and after the spec graph is in active use; a reduction in synchronous alignment is the enterprise equivalent of reduced MTTR
+- [ ] `eval_result` timestamp extraction: run timestamps are already logged per evaluation; define the review-time metric and derive it from existing records rather than adding new instrumentation
+
+**Phase complete when:** real-time collaborative editing, graph visualisation, and production telemetry integration are running, governance adoption metrics are declared and baselined, and the standalone application is accessible to team users without requiring a local file system.
 
 **World Anvil insight — self-referential story nesting:**
 At scale (Curse of Strahd, enterprise), some stories contain sub-stories. Rather than requiring a separate `arc.` node for every nesting level, support a `parent_story` field on story nodes pointing to another story. This is simpler than the arc abstraction and composes naturally — a story can be both a child of another story and a parent of further sub-stories. Reserve `arc` for the top-level narrative container only.
