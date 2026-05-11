@@ -2,20 +2,20 @@
 """
 tools/visualize.py
 
-Deterministic constellation graph visualizer for Story-Driven Development.
+Deterministic constellation graph visualizer for Story Complete.
 
-Reads all app/**/*.md node files tagged with --tag, parses their JSON
+Reads all constellations/<name>/**/*.md node files, parses their JSON
 front-matter, builds a node/edge graph, computes a fixed chronological
 layout (scenes ordered left-to-right by narrative chain), and emits a
-self-contained HTML file.
+self-contained HTML file saved inside the constellation folder.
 
 No LLM calls.  No interpretation.  Same inputs → same output, always.
 
 Usage
 -----
     python tools/visualize.py
-    python tools/visualize.py --tag three-little-pigs
-    python tools/visualize.py --tag career-compass --output career.html
+    python tools/visualize.py --constellation three-little-pigs
+    python tools/visualize.py --constellation career-compass --output career.html
 """
 from __future__ import annotations
 
@@ -26,8 +26,8 @@ import sys
 from collections import defaultdict, deque
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-APP  = ROOT / "app"
+ROOT           = Path(__file__).resolve().parent.parent
+CONSTELLATIONS = ROOT / "constellations"
 
 # ── Layout constants ──────────────────────────────────────────────────────────
 # Y position (pixels) for each node type row.
@@ -245,20 +245,25 @@ def assign_positions(nodes: list[dict], links: list[dict]) -> list[dict]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Generate a constellation HTML visualization.")
-    ap.add_argument("--tag",    default="three-little-pigs",
-                    help="Tag to filter nodes by (default: three-little-pigs)")
+    ap.add_argument("--constellation", default="three-little-pigs",
+                    help="Constellation folder name (default: three-little-pigs)")
     ap.add_argument("--output", default=None,
-                    help="Output HTML path (default: <tag>-constellation.html in project root)")
+                    help="Output HTML path (default: constellations/<name>/<name>-constellation.html)")
     args = ap.parse_args()
 
-    out_path = Path(args.output) if args.output else ROOT / f"{args.tag}-constellation.html"
+    constellation_dir = CONSTELLATIONS / args.constellation
+    if not constellation_dir.is_dir():
+        print(f"Constellation directory not found: {constellation_dir}", file=sys.stderr)
+        sys.exit(1)
 
-    # Collect all tagged nodes
+    out_path = Path(args.output) if args.output else constellation_dir / f"{args.constellation}-constellation.html"
+
+    # Collect all nodes from all subdirectories of the constellation
     nodes: list[dict] = []
     node_ids: set[str] = set()
-    for md in sorted(APP.rglob("*.md")):
+    for md in sorted(constellation_dir.rglob("*.md")):
         meta, prose = parse_file(md)
-        if not meta or args.tag not in meta.get("tags", []):
+        if not meta:
             continue
         edges = build_edges(meta)
         nodes.append({
@@ -272,7 +277,7 @@ def main() -> None:
         node_ids.add(meta["id"])
 
     if not nodes:
-        print(f"No nodes found with tag '{args.tag}'.", file=sys.stderr)
+        print(f"No nodes found in constellation '{args.constellation}'.", file=sys.stderr)
         sys.exit(1)
 
     # Build directed edge list (deduplicated)
@@ -300,7 +305,7 @@ def main() -> None:
     canvas_w = max(n["x"] for n in nodes) + 320
     canvas_h = max(n["y"] for n in nodes) + 220
 
-    html = _render_html(nodes, links, args.tag, canvas_w, canvas_h)
+    html = _render_html(nodes, links, args.constellation, canvas_w, canvas_h)
     out_path.write_text(html, encoding="utf-8")
     print(f"Written: {out_path}  ({len(nodes)} nodes, {len(links)} edges)")
 
