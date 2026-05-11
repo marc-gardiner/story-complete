@@ -12,6 +12,8 @@ In SDD, every specification artifact is a markdown file. Characters, locations, 
 
 **The central premise:** if you cannot tell a coherent story about how your product works, the spec has a gap. Narrative incoherence is a higher-order defect detector than any structural rubric.
 
+The scene graph is a **Narrative State Machine**: each scene is a state transition, its `preconditions` are the guard conditions, and its `world_change` is the transition output. A story is a named path through that machine from `entry_conditions` to the resolution scene. An orphaned scene is a state the machine can reach but that no story path traverses — a gap the integrity checker surfaces automatically.
+
 ---
 
 ## Why Stories, Not Documents

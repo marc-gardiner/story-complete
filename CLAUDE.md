@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Project Is
 
-A Story-Driven Development (SDD) specification system. Specifications are markdown files organized as narrative nodes: characters, locations, objects, scenes, stories, arcs, and rules. The graph connecting them emerges from narrative relationships declared in each file's `connections` block.
+A Story-Driven Development (SDD) specification system. Specifications are markdown files organized as narrative nodes: characters, locations, objects, scenes, stories, arcs, and rules. The graph connecting them emerges from narrative relationships declared in each file's `connections` block. That graph is a **Narrative State Machine**: each scene is a state transition, `preconditions` are the guard conditions, and `world_change` is the transition output.
 
 Two active constellations live in `app/`:
 - **Career Compass** — an AI-powered career guidance product (primary constellation; tags: `career-compass`)
