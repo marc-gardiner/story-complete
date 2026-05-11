@@ -1324,6 +1324,20 @@ Pass 4 should support a `--perspective` flag that suppresses content tagged for 
 
 ---
 
+## Visualization Strategy: Obsidian + Juggl → Cytoscape.js
+
+The constellation graph is a deliverable, not a nice-to-have. A reviewer must be able to see the flow of scenes, spot contradictions, identify coverage gaps, and understand the causal structure without parsing markdown. But building a custom visualizer too early is the wrong move — at Phases 1–3, the graph is still small and the structure is still stabilizing. Premature over-engineering here blocks Phase 2 adoption.
+
+**Obsidian + Juggl (Phases 2–4):** Obsidian is already a natural home for the SDD files — the YAML frontmatter is natively readable, variable injection integrates cleanly with Obsidian's rendering, and the constellation maps directly to a vault structure. Juggl (built on Cytoscape.js) provides a working graph visualization without custom code. This gets you a functional constellation view this week. Your YAML frontmatter already has the link fields Juggl needs; Obsidian users get graph view with connection labels and type colouring as a side benefit of the plugin Wave 1.
+
+The key insight: **Juggl's vocabulary and styling transfer directly to Cytoscape.js.** What you learn building the Obsidian + Juggl visualization — deterministic layout rules, node prominence sizing, connection type rendering, contradiction highlighting — is not wasted. The styling and layout logic ported to a custom Cytoscape.js visualizer in Phase 5.
+
+**Cytoscape.js (Phase 5):** When the constellation reaches real size (50+ scenes, multi-character stories, cross-domain rules), Obsidian's force-directed layout becomes inadequate. You need deterministic swimlane rendering: `follows_from` chains left-to-right, parallel paths vertically aligned, with explicit layout constraints enforced by the Phase 5 graph layer. This is the moment to build a purpose-built visualizer in Cytoscape.js. By then, you have real graph complexity to design against, and your Obsidian prototype has proven the interaction model.
+
+The principle: **not over-engineering early, but designing the migration path clearly.** Obsidian proves the SDD category in Phases 2–4 while keeping Phase 2 unblocked. Cytoscape.js becomes the production visualization once the business value is proven and the graph structure has stabilized.
+
+---
+
 ### Phase 2 — Obsidian Plugin
 *First distribution channel. Proof of concept with real users. Moved ahead of the validation pipeline because the visualiser is the primary adoption barrier — reviewers must currently read raw markdown to understand the graph.*
 
