@@ -12,7 +12,7 @@ conversation that produced it.
 `meta.domain-vocabulary.yaml`, `meta.scalability-constraints.yaml`
 **Affected app nodes:** `app/rules/*.md`, `app/objects/object.onboarding.md`,
 `app/stories/*.md`
-**New test fixtures:** 5 (extends corpus from 25 to 30)
+**New test fixtures:** 6 (extends corpus from 25 to 31)
 
 ---
 
@@ -26,6 +26,21 @@ Before the plan: items that were explicitly not adopted.
 | `focalization_level` field on every node | Declined | Conceptual label, not machine-enforceable; the `exposes` field does the enforcement work |
 | `meta.solid-rubric.yaml` references | Declined | File does not exist; referencing a phantom schema creates dangling references |
 | n8n verification loop | Deferred to Phase 3 | Requires Phase 2 validator CLI and a deployment pipeline; logged in `meta.scalability-constraints.yaml` |
+
+---
+
+## Framework Responsibility Assignment
+
+Each framework governs one specific relationship in the spec graph.
+This partitioning is the organizing principle of the plan — every rule
+in Phases A and B maps to exactly one cell in this table.
+
+| Framework | Governs | Mechanism | Phase B rule(s) |
+|---|---|---|---|
+| **Propp** | Rule × Location — moving to a new location triggers the correct spine function or interdiction | `spine_function` on location nodes; scene-level transition check | B3, B3b |
+| **Greimas** | Integrity between Stories — a rule must not switch from Constraint to Feature across story boundaries without a recorded narrative reason | `actant_roles` on rule nodes; cross-reference with `contradicts` | B1, B2 |
+| **Dramatica** | Character × Object eligibility (deferred) + Signal × Reaction symmetry (active) | `outcome_type` on `world_change` entries; character attribute typing in Phase 2 | B4 |
+| **Genette** | Scene × Object knowledge boundary — a scene knows only what its object exposes | `exposes` on object nodes | B5 |
 
 ---
 
@@ -177,6 +192,60 @@ spine_note: >
 not `spine_function` directly. The sequence check reads `story_type` from
 the node header and looks up `spine_position` in the taxonomy. No node file
 needs to change as a result of A2.
+
+---
+
+### A2b — `spine_function` as optional field on location nodes
+
+**File:** `process/meta.sdd-schema.yaml`
+**Section:** `node_types.location.optional_header_fields`
+**Depends on:** A2 (spine vocabulary must be defined in taxonomy before referencing it)
+**Type:** Additive — optional field on location nodes; no existing location is broken by absence
+
+Propp's insight is not only about story-to-story sequencing — it is about
+**location transitions triggering narrative functions**. Moving from
+`location.job-results-page` to `location.match-explanation-panel` is a
+departure→acquisition transition. That transition should be governed by the
+same spine rules as story sequencing, but at the scene level. This field
+enables scene-level Proppian enforcement via B3b.
+
+Add to location node `optional_header_fields`:
+
+```yaml
+spine_function:
+  type: string
+  values: [mediation, departure, acquisition, return, exempt]
+  description: >
+    The Proppian spine position this location represents. Declares at which
+    narrative stage characters inhabit this location. Used by
+    propp.location-transition-violation (Pass 3 warn, Phase B3b) to verify
+    that scene-level location transitions respect spine order: a character
+    cannot move from an acquisition location to a departure location without
+    the scene being typed as adversarial or recovery.
+    When absent, this location is not subject to spine transition checks.
+    spine_function is opt-in on locations — declare it on locations that
+    are canonical to a specific narrative stage. Transitional or
+    genre-neutral locations (error pages, loading states) should use exempt.
+  spine_position_ref: >
+    Position values are inherited from the proppian_spine block in
+    meta.story-taxonomy.yaml: mediation=1, departure=2, acquisition=3,
+    return=4, exempt=null.
+```
+
+**Career Compass location mapping (for Phase C backfill guidance):**
+
+| Location | Spine Function | Rationale |
+|---|---|---|
+| location.profile-setup | mediation | character becomes aware of what the system needs from them |
+| location.job-results-page | departure | character engages the matching capability |
+| location.match-explanation-panel | acquisition | character receives the signal and its explanation |
+| location.saved-jobs | return | character integrates outcomes into an action plan |
+| location.no-results | return | character encounters a failure return — no acquisition occurred |
+| location.search-refinement | departure | character re-engages matching with adjusted parameters |
+
+**Impact on existing location nodes:** All existing location nodes lack
+`spine_function`. None are blocked by absence. Backfill in Phase C5
+(added below).
 
 ---
 
@@ -354,6 +423,16 @@ blocking the constellation before Phase C2 (story_type audit) is complete.
     Rules with no actant_roles declared are not checked. The rule is opt-in:
     once any actant_roles entry exists, all objects in the rule's applies_to
     are subject to role declaration.
+  contradicts_note: >
+    When an actant role reversal is detected across two stories — a rule that
+    is Helper in story A and Opponent in story B for the same object, or vice
+    versa — this is a candidate for a contradicts connection between the scenes
+    where the conflict is most acute. A role reversal that cannot be explained
+    by the rule's declared conditions represents an unrecorded design decision:
+    the constraint became a feature (or vice versa) somewhere in the story
+    graph without a documented reason. This is the structural issue that
+    contradicts connections exist to surface and require resolution before merge.
+    Reviewers should assess whether the role change warrants a contradicts edge.
 ```
 
 ---
@@ -430,6 +509,52 @@ blocking the constellation before Phase C2 (story_type audit) is complete.
 
 ---
 
+### B3b — `propp.location-transition-violation` (Pass 3, warn)
+
+**Depends on:** A2, A2b
+**File:** `process/meta.sdd-schema.yaml` `integrity_rules`
+
+This is the scene-level complement to B3. Where B3 checks story-to-story
+sequence via `follows_from`, B3b checks that individual scene transitions
+between locations respect the same spine order. A character at an acquisition
+location should not move backward to a departure location unless the scene
+is explicitly typed as adversarial or recovery — otherwise the narrative
+logic has regressed without explanation.
+
+```yaml
+- rule: propp.location-transition-violation
+  description: >
+    A scene whose location has spine_function declared transitions the
+    character to a new location (via the location's leads_to connections)
+    whose spine_function is earlier in the Proppian spine. Moving backward
+    through spine positions at the scene level is a narrative regression:
+    the character moves from acquisition back toward departure, or from
+    departure back to mediation, without an adversarial or recovery framing
+    to justify it. When intentional (an adversarial path, a failure return),
+    the scene must declare its scene_type accordingly.
+  condition: >
+    scene.location == location.X,
+    AND location.X.spine_function is declared and not exempt,
+    AND location.X.connections.leads_to contains location.Y,
+    AND location.Y.spine_function is declared and not exempt,
+    AND spine_position(location.Y) < spine_position(location.X),
+    AND scene.scene_type does not contain adversarial AND does not contain recovery
+  severity: warn
+  pass: 3
+  message: >
+    scene {scene_id} at location {X.id} (spine: {X.spine_position}) transitions
+    to location {Y.id} (spine: {Y.spine_position}), which is an earlier spine
+    position — Proppian location regression; if this is an adversarial or
+    recovery scenario, declare scene_type: adversarial or scene_type: recovery
+  exemptions:
+    - Locations with spine_function: exempt are not checked on either side
+    - Locations without spine_function declared are not checked
+    - Scenes with scene_type containing adversarial or recovery are exempt —
+      backward spine movement is expected and valid in failure and recovery scenarios
+```
+
+---
+
 ### B4 — `cov.signal-reaction-symmetry` (Pass 3, warn)
 
 **Depends on:** A3a, A3b
@@ -469,6 +594,12 @@ blocking the constellation before Phase C2 (story_type audit) is complete.
     scene.match-explanation-review is the required reaction — it produces
     outcome_type: explanation (why-this-match). This pair is the canonical
     Career Compass action-reaction pair and demonstrates the check passing.
+  dramatica_scope_note: >
+    B4 covers the action-reaction (signal-symmetry) half of Dramatica.
+    The second Dramatica half — Character/Object eligibility, ensuring a
+    character has the Ability and Motivation to exercise an object —
+    is deferred to Phase 2. See the deferred item
+    risk.dramatica-character-object-eligibility in the Deferred section.
 ```
 
 ---
@@ -611,9 +742,28 @@ Scenes known to require this annotation at plan authoring time:
 
 ---
 
+### C5 — Add `spine_function` to existing location nodes (career-compass)
+
+Annotate career-compass location nodes with `spine_function` per the mapping
+provided in A2b. This enables B3b to enforce scene-level transition order
+for the career-compass constellation.
+
+**Process at execution time:**
+1. Read each location file in `app/locations/` tagged `career-compass`
+2. Assign `spine_function` per the A2b mapping table; verify against the
+   location's prose (`## How You Arrive` and `## How You Leave` sections
+   describe the transition context and should confirm the spine position)
+3. For locations not in the A2b table, read the prose and determine whether
+   to assign a spine function or use `exempt`
+
+Three Pigs and Plausible Analytics locations may be annotated in a separate
+pass — they are not required for B3b to operate on career-compass scenes.
+
+---
+
 ## Phase D — Test Fixtures
 
-Five new fixtures extending the corpus from 25 to 30. Each follows the
+Six new fixtures extending the corpus from 25 to 31. Each follows the
 existing pattern: a minimal self-contained constellation directory with an
 `expected.yaml` declaring the exact pass/fail per validation pass.
 
@@ -755,13 +905,74 @@ warnings:
 
 ---
 
-## Deferred Item — n8n Verification Loop
+### D6 — `test.propp-location-transition-violation`
+
+**Tests:** B3b (`propp.location-transition-violation`)
+
+**Constellation contents:**
+- `location.acquisition-loc` with `spine_function: acquisition` (spine_position: 3)
+  and `connections.leads_to: [location.departure-loc]`
+- `location.departure-loc` with `spine_function: departure` (spine_position: 2)
+- `scene.test-scene` with `location: location.acquisition-loc`
+  and `scene_type: happy-path` (no adversarial or recovery exemption)
+- Minimal character, object, story to satisfy graph integrity rules
+
+The scene is at an acquisition location that transitions to a departure
+location (3 → 2). The scene is not typed adversarial or recovery:
+violation.
+
+**expected.yaml:**
+```yaml
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+warnings:
+  - node_id: scene.test-scene
+    pass: 3
+    rule: propp.location-transition-violation
+    severity: warn
+    reason: "scene.test-scene at location.acquisition-loc (spine: 3) transitions to location.departure-loc (spine: 2); declare scene_type: adversarial or recovery if this regression is intentional"
+```
+
+---
+
+## Deferred Items
+
+### Deferred Item 2 — n8n Verification Loop
 
 **Target file:** `process/meta.scalability-constraints.yaml`
 
 Add to `known_risks`:
 
 ```yaml
+- id: risk.dramatica-character-object-eligibility
+  description: >
+    Dramatica's Character/Object relationship requires that a character can
+    only exercise an object they have the Ability or Motivation to use. In
+    SDD terms: a scene's primary_character must satisfy at least one declared
+    character_gate on the scene's object, or the character's declared attributes
+    must be compatible with the object's entry_conditions. This check is
+    currently unenforced at the schema level — compatibility is verified only
+    through story-level entry_conditions prose, not as a deterministic
+    scene-level check. Implementing it requires character nodes to declare
+    typed attributes that can be matched against object preconditions — a
+    Phase 2 schema addition not in the current schema.
+    Until then, this half of Dramatica is covered only by Pass 4 reasoning:
+    "does this character plausibly have the ability and motivation to use
+    this object?" B4 (cov.signal-reaction-symmetry) covers the Dramatica
+    action-reaction half; this item covers the eligibility half.
+  category: planned-check
+  threshold: Phase 2 character attribute typing
+  mitigation: >
+    cov.signal-reaction-symmetry (B4) covers the Dramatica action-reaction
+    half. Pass 4 (module.invest-gate, criterion V) provides partial coverage
+    through the question "does this character's goal align with this
+    object's value?" Full deterministic enforcement deferred to Phase 2.
+  status: deferred
+  phase_target: Phase 2
+  plan_ref: docs/NARRATIVE-FRAMEWORK-PLAN.md
+  last_reviewed: 2026-05-11
+
 - id: risk.n8n-verification-loop
   description: >
     The four-framework verification loop (Proppian sequence, Greimas role check,
@@ -794,28 +1005,33 @@ Add to `known_risks`:
 |---|---|---|---|
 | A1 | meta.sdd-schema.yaml | — | no rules yet |
 | A2 | meta.story-taxonomy.yaml | — | no rules yet |
+| A2b | meta.sdd-schema.yaml | A2 | no rules yet |
 | A3a | meta.domain-vocabulary.yaml | — | no rules yet |
 | A3b | meta.sdd-schema.yaml | A3a | no rules yet |
 | A4 | meta.sdd-schema.yaml | — | no rules yet |
 | B1 | meta.sdd-schema.yaml | A1 | warn |
 | B2 | meta.sdd-schema.yaml | A1 | warn |
 | B3 | meta.story-taxonomy.yaml | A2 | **block** — merge last in Phase B |
+| B3b | meta.sdd-schema.yaml | A2, A2b | warn |
 | B4 | meta.story-taxonomy.yaml | A3a, A3b | warn |
 | B5 | meta.sdd-schema.yaml | A4 | warn |
 | C1 | app/rules/*.md | B1, B2 | clears B1/B2 warns |
 | C2 | app/stories/*.md | B3 | pre-check; clears B3 preconditions |
 | C3 | app/objects/object.onboarding.md | B5 | enables B5 enforcement |
 | C4 | app/scenes/*.md (world_change entries) | B4 | enables B4 deterministic mode |
-| D1–D5 | test/constellations/ | B1–B5 active | verifies new rules |
+| C5 | app/locations/*.md | B3b | enables B3b enforcement |
+| D1–D6 | test/constellations/ | B1–B5, B3b active | verifies new rules |
 | Deferred | meta.scalability-constraints.yaml | — | informational |
 
 **Within Phase A:** A1, A2, A3a, A4 are independent — merge in any order.
-A3b requires A3a first.
+A2b requires A2 first. A3b requires A3a first.
 
-**Within Phase B:** B1, B2, B4, B5 are warns — merge in any order after
-their A dependencies. B3 is the only block — merge it after C2 confirms
-no existing story violates the sequence rule.
+**Within Phase B:** B1, B2, B3b, B4, B5 are warns — merge in any order
+after their A dependencies. B3 is the only block — merge it after C2
+confirms no existing story violates the sequence rule. Merge B3b only
+after C5 is complete, so location spine annotations are in place before
+the transition check fires against live locations.
 
-**Phase C before Phase D verification:** Fixtures D1–D5 are self-contained
+**Phase C before Phase D verification:** Fixtures D1–D6 are self-contained
 minimal constellations. Author them any time. Verify expected.yaml output
 only after Phase B rules are active in the checker.
