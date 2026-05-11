@@ -12,7 +12,7 @@ conversation that produced it.
 `meta.domain-vocabulary.yaml`, `meta.scalability-constraints.yaml`
 **Affected app nodes:** `app/rules/*.md`, `app/objects/object.onboarding.md`,
 `app/stories/*.md`
-**New test fixtures:** 6 (extends corpus from 25 to 31)
+**New test fixtures:** 7 (extends corpus from 25 to 32)
 
 ---
 
@@ -37,10 +37,34 @@ in Phases A and B maps to exactly one cell in this table.
 
 | Framework | Governs | Mechanism | Phase B rule(s) |
 |---|---|---|---|
-| **Propp** | Rule × Location — moving to a new location triggers the correct spine function or interdiction | `spine_function` on location nodes; scene-level transition check | B3, B3b |
+| **Propp** | Rule × Location — moving to a new location triggers the correct spine function or interdiction | `spine_function` on location nodes; scene-level transition check | B3, B3b (narrative), B3c (product) |
 | **Greimas** | Integrity between Stories — a rule must not switch from Constraint to Feature across story boundaries without a recorded narrative reason | `actant_roles` on rule nodes; cross-reference with `contradicts` | B1, B2 |
 | **Dramatica** | Character × Object eligibility (deferred) + Signal × Reaction symmetry (active) | `outcome_type` on `world_change` entries; character attribute typing in Phase 2 | B4 |
 | **Genette** | Scene × Object knowledge boundary — a scene knows only what its object exposes | `exposes` on object nodes | B5 |
+
+### Genre Scoping
+
+Not all rules apply to all constellation genres. Propp's narrative spine is
+most natural for linear folk narratives; product navigation is non-linear by
+design. The plan applies rules as follows:
+
+| Rule | Applies to | Exempt |
+|---|---|---|
+| B1, B2 — Greimas actant roles | All genres | — |
+| B3 — Propp story sequence | All genres | — |
+| B3b — Propp location transition | `narrative` genre only | `product-story` constellations |
+| B3c — Acquisition outcome required | `product-story` genre only | `narrative` constellations |
+| B4 — Dramatica signal-reaction | `product-story` genre only | `narrative` constellations |
+| B5 — Genette exposes | All genres (opt-in) | — |
+
+**Genre tagging prerequisite:** B3b and B3c require a constellation-level
+genre declaration before they can be scoped correctly. This does not yet
+exist in the schema. Before B3b and B3c are merged, add a `constellation_genre`
+field to a new top-level constellation manifest file (or derive genre from
+the constellation's shared node tag set). Career Compass and Plausible
+Analytics are `product-story`; Three Pigs is `narrative`. This field is
+also the prerequisite for the full genre profile system described in the
+roadmap (Near-Term Goal 3).
 
 ---
 
@@ -551,6 +575,65 @@ logic has regressed without explanation.
     - Locations without spine_function declared are not checked
     - Scenes with scene_type containing adversarial or recovery are exempt —
       backward spine movement is expected and valid in failure and recovery scenarios
+  applies_to_genres: [narrative]
+  genre_note: >
+    Product constellations are exempt from this check. Product UX navigation
+    is inherently non-linear — a user moving from a match explanation panel
+    back to search results is using a back button, not regressing narratively.
+    Applying Proppian spine constraints to product navigation would generate
+    constant false positives. The product-appropriate equivalent is B3c.
+  genre_prerequisite: >
+    This rule requires a constellation_genre field or tag-derived genre
+    classification before it can be scoped correctly. Do not merge B3b
+    until genre tagging is in place. See Genre Scoping section above.
+```
+
+---
+
+### B3c — `propp.acquisition-outcome-required` (Pass 3, warn)
+
+**Depends on:** A2, A2b
+**File:** `process/meta.sdd-schema.yaml` `integrity_rules`
+**Applies to:** `product-story` constellations only
+
+This is the product-appropriate replacement for B3b's intent. Rather than
+constraining navigation direction (which is non-linear in products), it
+enforces that any scene at an acquisition-typed location — a location where
+the product is supposed to deliver value — must have at least one blocking
+expected outcome before the character moves on. This captures the Proppian
+principle (acquisition must actually deliver something) without modeling
+product navigation as a linear folk narrative.
+
+```yaml
+- rule: propp.acquisition-outcome-required
+  description: >
+    A scene at an acquisition-typed location that transitions the character
+    to another location must have at least one expected outcome with
+    severity: blocking. An acquisition scene with no blocking outcome is
+    specifying a location where value should be delivered but not asserting
+    that the value actually was delivered. The character moves on without the
+    spec confirming they received what the acquisition stage promises.
+  condition: >
+    scene.location == location.X,
+    AND location.X.spine_function == acquisition,
+    AND scene.connections.leads_to is non-empty (character transitions out),
+    AND scene has no expected_outcome entry with severity: blocking
+  severity: warn
+  pass: 3
+  message: >
+    scene {scene_id} is at an acquisition location ({location_id}) and
+    transitions the character out, but has no blocking expected outcome;
+    the spec does not assert that value was delivered at this acquisition
+    point — add at least one blocking expected outcome before the transition
+  applies_to_genres: [product-story]
+  genre_note: >
+    Narrative constellations are exempt. In folk narratives the acquisition
+    is structurally guaranteed by the Proppian function — the hero receives
+    the magical object. In product constellations, acquisition must be
+    explicitly asserted via blocking outcomes because delivery can fail.
+  genre_prerequisite: >
+    Requires constellation_genre field or tag-derived genre classification.
+    Do not merge B3c until genre tagging is in place.
 ```
 
 ---
@@ -763,7 +846,7 @@ pass — they are not required for B3b to operate on career-compass scenes.
 
 ## Phase D — Test Fixtures
 
-Six new fixtures extending the corpus from 25 to 31. Each follows the
+Seven new fixtures extending the corpus from 25 to 32. Each follows the
 existing pattern: a minimal self-contained constellation directory with an
 `expected.yaml` declaring the exact pass/fail per validation pass.
 
@@ -908,8 +991,10 @@ warnings:
 ### D6 — `test.propp-location-transition-violation`
 
 **Tests:** B3b (`propp.location-transition-violation`)
+**Genre:** narrative constellation only
 
 **Constellation contents:**
+- `constellation_genre: narrative` declared (or derived from tag set)
 - `location.acquisition-loc` with `spine_function: acquisition` (spine_position: 3)
   and `connections.leads_to: [location.departure-loc]`
 - `location.departure-loc` with `spine_function: departure` (spine_position: 2)
@@ -919,7 +1004,8 @@ warnings:
 
 The scene is at an acquisition location that transitions to a departure
 location (3 → 2). The scene is not typed adversarial or recovery:
-violation.
+violation. The constellation is tagged narrative so B3b fires; a product
+constellation with the same setup would be exempt.
 
 **expected.yaml:**
 ```yaml
@@ -932,6 +1018,38 @@ warnings:
     rule: propp.location-transition-violation
     severity: warn
     reason: "scene.test-scene at location.acquisition-loc (spine: 3) transitions to location.departure-loc (spine: 2); declare scene_type: adversarial or recovery if this regression is intentional"
+```
+
+---
+
+### D7 — `test.propp-acquisition-outcome-required`
+
+**Tests:** B3c (`propp.acquisition-outcome-required`)
+**Genre:** product-story constellation only
+
+**Constellation contents:**
+- `constellation_genre: product-story` declared (or derived from tag set)
+- `location.value-delivery` with `spine_function: acquisition`
+- `scene.test-scene` with `location: location.value-delivery`,
+  `connections.leads_to: [location.next-loc]`, and expected_outcomes
+  containing only `severity: warning` entries — no blocking outcome
+- `location.next-loc` (minimal stub)
+- Minimal character, object, story
+
+The character transitions out of an acquisition location without a blocking
+expected outcome asserting value was delivered.
+
+**expected.yaml:**
+```yaml
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+warnings:
+  - node_id: scene.test-scene
+    pass: 3
+    rule: propp.acquisition-outcome-required
+    severity: warn
+    reason: "scene.test-scene at acquisition location location.value-delivery transitions out but has no blocking expected outcome; add a blocking outcome asserting value delivery"
 ```
 
 ---
@@ -1012,25 +1130,26 @@ Add to `known_risks`:
 | B1 | meta.sdd-schema.yaml | A1 | warn |
 | B2 | meta.sdd-schema.yaml | A1 | warn |
 | B3 | meta.story-taxonomy.yaml | A2 | **block** — merge last in Phase B |
-| B3b | meta.sdd-schema.yaml | A2, A2b | warn |
+| B3b | meta.sdd-schema.yaml | A2, A2b, genre tagging | warn — narrative only |
+| B3c | meta.sdd-schema.yaml | A2, A2b, genre tagging | warn — product-story only |
 | B4 | meta.story-taxonomy.yaml | A3a, A3b | warn |
 | B5 | meta.sdd-schema.yaml | A4 | warn |
 | C1 | app/rules/*.md | B1, B2 | clears B1/B2 warns |
 | C2 | app/stories/*.md | B3 | pre-check; clears B3 preconditions |
 | C3 | app/objects/object.onboarding.md | B5 | enables B5 enforcement |
 | C4 | app/scenes/*.md (world_change entries) | B4 | enables B4 deterministic mode |
-| C5 | app/locations/*.md | B3b | enables B3b enforcement |
-| D1–D6 | test/constellations/ | B1–B5, B3b active | verifies new rules |
+| C5 | app/locations/*.md | B3b, B3c | enables B3b and B3c enforcement |
+| D1–D7 | test/constellations/ | B1–B5, B3b, B3c active | verifies new rules |
 | Deferred | meta.scalability-constraints.yaml | — | informational |
 
 **Within Phase A:** A1, A2, A3a, A4 are independent — merge in any order.
 A2b requires A2 first. A3b requires A3a first.
 
-**Within Phase B:** B1, B2, B3b, B4, B5 are warns — merge in any order
-after their A dependencies. B3 is the only block — merge it after C2
-confirms no existing story violates the sequence rule. Merge B3b only
-after C5 is complete, so location spine annotations are in place before
-the transition check fires against live locations.
+**Within Phase B:** B1, B2, B4, B5 are warns — merge in any order after
+their A dependencies. B3 is the only block — merge it after C2 confirms
+no existing story violates the sequence rule. Merge B3b and B3c only after
+both C5 (location spine annotations) and genre tagging are in place; these
+rules cannot scope correctly without a constellation_genre declaration.
 
 **Phase C before Phase D verification:** Fixtures D1–D6 are self-contained
 minimal constellations. Author them any time. Verify expected.yaml output
