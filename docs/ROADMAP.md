@@ -416,6 +416,76 @@ Add this check to the graph integrity check session task in CLAUDE.md. It is not
 
 ---
 
+### 6. Narrative Integrity Framework
+
+**What it is:** A set of schema extensions and Pass 3 integrity rules derived
+from four narrative theory frameworks — Greimas, Propp, Dramatica, and Genette
+— applied as deterministic structural checks on the spec graph. Each framework
+governs one specific relationship between node types.
+
+**Why it matters:** The existing validation pipeline (Passes 1–3) enforces
+structural correctness and INVEST/SPIDR quality. It does not enforce
+*semantic coherence* — whether the stories, rules, and locations form a
+coherent system. A constellation can be structurally valid and still contain
+NFRs that silently shift from constraints to features across stories, product
+signals with no explanation paired to them, or scene transitions that leave
+acquisition locations without asserting value was delivered. The narrative
+integrity framework catches these as deterministic structural violations,
+not as Pass 4 prose review findings.
+
+**The four checks and what they catch:**
+
+| Framework | Relationship governed | What it catches |
+|---|---|---|
+| **Greimas** | Rule across stories | An NFR that functions as Opponent in one story and Helper in another without a recorded design reason — the constraint silently became a feature |
+| **Propp** | Story sequence + Location transitions | Story journeys that invert narrative order; product scenes that exit an acquisition location without asserting value delivery |
+| **Dramatica** | Signal × Reaction pairs | A product scene that delivers a score, ranking, or recommendation with no explanation scene paired to it in the same story |
+| **Genette** | Scene × Object knowledge | A scene that references an outcome the object does not declare visible — the scene knows more than its declared dependency exposes |
+
+**Genre scoping:** These rules are not uniform across constellation genres.
+Propp's folk-narrative spine applies to narrative constellations (Three Pigs)
+as a strict sequencing constraint. For product constellations (Career Compass,
+Plausible Analytics), Propp's intent is expressed differently: acquisition
+locations must assert value delivery via blocking outcomes, not via navigation
+direction constraints. This genre-scoped application is the first instance of
+the full genre profile system (Near-Term Goal 3) becoming structurally operative
+in the validation pipeline. Introducing it here proves the scoping mechanism
+before it is applied to the larger genre profile set.
+
+**Schema additions (v1.3):**
+- `actant_roles` on rule nodes — declares Helper/Opponent/Sender role per object
+- `spine_function` on location nodes — declares Proppian narrative stage
+- `outcome_type` on `world_change` entries — classifies outcomes as signal, explanation, state-change, or verification
+- `exposes` on object nodes — declares which outcomes are visible to downstream scenes
+
+**New Pass 3 rules (7):**
+- `greimas.undeclared-actant-role` — warn
+- `greimas.opponent-without-mitigation` — warn
+- `propp.sequence-violation` — block (story-level spine order)
+- `propp.location-transition-violation` — warn (narrative constellations only)
+- `propp.acquisition-outcome-required` — warn (product constellations only)
+- `cov.signal-reaction-symmetry` — warn
+- `genette.focalization-violation` — warn
+
+**Test corpus:** 7 new fixtures extend the deterministic corpus from 25 to 32.
+
+**Deferred items:**
+- `dramatica.character-object-eligibility` — whether a character has the
+  Ability and Motivation to exercise an object — deferred to Phase 2 when
+  character attribute typing enables deterministic checking
+- n8n automation loop — triggering these checks on object/eval node changes
+  via webhook — deferred to Phase 3; all seven checks run correctly in the
+  pre-PR gate without it
+
+**Implementation plan:** `docs/NARRATIVE-FRAMEWORK-PLAN.md`
+
+**Prerequisite for B3b and B3c:** A `constellation_genre` field or
+tag-derived genre classification must be introduced before the genre-scoped
+Propp rules can be merged. This is the concrete first step toward the full
+genre profile system and should be treated as a Phase 1 schema addition.
+
+---
+
 ## Proof of Concept Domains
 
 Story Complete is domain-agnostic. Validating this claim requires constellations in multiple domains before distribution tooling is built. Short-term and medium-term POC targets:
