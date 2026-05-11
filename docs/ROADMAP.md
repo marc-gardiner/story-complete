@@ -1324,6 +1324,20 @@ Pass 4 should support a `--perspective` flag that suppresses content tagged for 
 
 ---
 
+## Visualization Strategy: Obsidian + Juggl → Cytoscape.js
+
+The constellation graph is a deliverable, not a nice-to-have. A reviewer must be able to see the flow of scenes, spot contradictions, identify coverage gaps, and understand the causal structure without parsing markdown. But building a custom visualizer too early is the wrong move — at Phases 1–3, the graph is still small and the structure is still stabilizing. Premature over-engineering here blocks Phase 2 adoption.
+
+**Obsidian + Juggl (Phases 2–4):** Obsidian is already a natural home for the SDD files — the YAML frontmatter is natively readable, variable injection integrates cleanly with Obsidian's rendering, and the constellation maps directly to a vault structure. Juggl (built on Cytoscape.js) provides a working graph visualization without custom code. This gets you a functional constellation view this week. Your YAML frontmatter already has the link fields Juggl needs; Obsidian users get graph view with connection labels and type colouring as a side benefit of the plugin Wave 1.
+
+The key insight: **Juggl's vocabulary and styling transfer directly to Cytoscape.js.** What you learn building the Obsidian + Juggl visualization — deterministic layout rules, node prominence sizing, connection type rendering, contradiction highlighting — is not wasted. The styling and layout logic ported to a custom Cytoscape.js visualizer in Phase 5.
+
+**Cytoscape.js (Phase 5):** When the constellation reaches real size (50+ scenes, multi-character stories, cross-domain rules), Obsidian's force-directed layout becomes inadequate. You need deterministic swimlane rendering: `follows_from` chains left-to-right, parallel paths vertically aligned, with explicit layout constraints enforced by the Phase 5 graph layer. This is the moment to build a purpose-built visualizer in Cytoscape.js. By then, you have real graph complexity to design against, and your Obsidian prototype has proven the interaction model.
+
+The principle: **not over-engineering early, but designing the migration path clearly.** Obsidian proves the SDD category in Phases 2–4 while keeping Phase 2 unblocked. Cytoscape.js becomes the production visualization once the business value is proven and the graph structure has stabilized.
+
+---
+
 ### Phase 2 — Obsidian Plugin
 *First distribution channel. Proof of concept with real users. Moved ahead of the validation pipeline because the visualiser is the primary adoption barrier — reviewers must currently read raw markdown to understand the graph.*
 
@@ -1357,25 +1371,57 @@ The Obsidian plugin is the distribution artifact. The community launch is what t
 
 ---
 
-### Phase 5 — Standalone Web Application
-*Team collaboration. The full product.*
+## Phase 5 Strategy Pivot: Community Plugin Over Standalone Web App
 
-- [ ] Real-time collaborative editing
-- [ ] Role-based access (author, reviewer, stakeholder, read-only)
-- [ ] Comment threads on nodes
-- [ ] Review and approval workflow with INVEST/SPIDR gate results surfaced inline
-- [ ] Graph visualisation: story flow, coverage heatmap, contradiction highlighting, prominence weighting
-- [ ] Scoped content overlay: `--perspective` tag filter for stakeholder-specific views (DM vs. player, PM vs. engineer)
-- [ ] Export to vault (markdown files, git-ready)
-- [ ] Import from vault
+The original Phase 5 plan was a standalone web application. Reconsideration suggests the wrong target.
 
-**Production telemetry integration:**
+**The constraint:** SDD files are markdown with YAML frontmatter—a format that lives best in file systems, not databases. The teams most likely to adopt constellation-driven development are those already working in Claude Code, Obsidian, or VS Code. These teams have a file-based workflow and collaborative git. Asking them to learn a new web UI and store their specs in a database is friction.
+
+**The opportunity:** Obsidian is the proven distribution channel for the SDD format. The plugin scaffolding is clean: it integrates the existing meta schemas via Claude Code, provides schema-guided authoring, and surfaces validation inline at save time. The plugin becomes the sustainable governance mechanism—without guided authoring and inline validation, YAML discipline erodes as the team grows.
+
+**The pivot:** Build Phase 5 as a **community plugin** rather than a standalone web application. The plugin adds:
+- **Schema-guided node authoring:** Node creation wizard using the meta schema; templates for character, scene, story, rule
+- **Inline SOLID validation:** Save-time Pass 1–3 checks with call-out errors on violations (circular follows_from, unresolved references, contradictions)
+- **Reference resolution checking:** Warn when a connection target does not exist or has drifted in naming
+- **Constellation panel:** A Cytoscape.js visualization panel embedded in Obsidian, replacing raw Juggl with deterministic swimlane rendering, confidence heatmaps, and contradiction highlighting
+
+The plugin is the sustainability mechanism. It is distributable—any team adopting constellation-driven development installs the vault and the plugin. It becomes the natural packaging of the methodology itself. Viable commercialization path if the approach proves out.
+
+**Sequence:**
+1. **Phases 1–4:** Use raw Obsidian + Juggl + Dataview to validate the workflow, author the Career Compass and Three Pigs constellations, and prove the SDD category
+2. **Phase 5 validation:** Identify the three most painful manual authoring steps (e.g., character creation boilerplate, scene precondition syntax, connection reference typos)
+3. **Phase 5 MVP:** Build those three automation + validation points as plugin v1—node creation wizard, save validator, constellation panel
+4. **Phase 5+:** Expand toward full CMS surface as the constellation grows
+
+**MVP estimate:** 3–4 weeks in TypeScript, scaffoldable from the existing meta schemas via Claude Code. The plugin is a guided authoring surface that emerges from the schema, not a parallel invention.
+
+---
+
+### Phase 5 — Community Plugin (Authoring & Visualization)
+*Guided authoring and in-vault visualization. The methodology becomes a package.*
+
+**Plugin v1 MVP — ships Phase 5:**
+- [ ] Node creation wizard: modal dialog with schema fields for each node type (character, location, object, scene, story, rule, condition)
+- [ ] Template scaffolding: generate markdown + YAML structure on node creation, with variable injection examples pre-populated
+- [ ] Save-time validator: Pass 1–3 checks run on file save; inline call-outs for violations (reference errors, circular chains, contradictions)
+- [ ] Reference resolver: warn when a connection target does not exist, renamed, or drifted in structure
+- [ ] Constellation panel: embedded Cytoscape.js visualization in Obsidian sidebar with deterministic swimlane layout
+- [ ] Prominence rendering: node size weighted by `prominence` field; scene health colored by derived_confidence
+- [ ] Contradiction highlighting: `contradicts` edges rendered distinctly; unresolved contradictions block export/merge
+
+**Wave 2 — when collaboration patterns stabilize (Phase 5+):**
+- [ ] Comment threads on nodes (leveraging Obsidian backlinks + metadata as annotation layer)
+- [ ] Review and approval workflow integrated with vault comments and INVEST/SPIDR gate results
+- [ ] Scoped content overlay: `--perspective` tag filter for stakeholder views (supports export to stakeholder-specific markdown)
+- [ ] Confidence propagation visualization: heatmap overlay showing derived confidence decay through `follows_from` chains
+
+**Wave 2+ — Production telemetry integration (when CI/CD and eval harness mature):**
 - [ ] Connect `eval_result` nodes to production telemetry: an `eval_result` can have `source: production` in addition to `source: eval-run`, populated from real event streams
-- [ ] Story success criteria dashboard: for each story with `success_criteria`, surface live metric values alongside the declared thresholds
+- [ ] Story success criteria dashboard: surface in constellation panel and Obsidian sidebar, showing live metric values alongside the declared thresholds
 - [ ] Telemetry drift alerting: when a registered event stops firing (object was changed, event was renamed), flag the affected scene outcomes as unverified
 - [ ] Instrumentation gap report: scenes that have shipped but have expected outcomes with no `telemetry` binding — the spec promises something the system cannot confirm is happening
 
-**Confidence propagation:**
+**Confidence propagation (Phase 5+ feature):**
 Each `eval_result` records a `pass_rate` for its scene. That signal should not stay local to the scene — it should propagate downstream through the `follows_from` graph. When a scene's pass_rate drops below its declared `pass_threshold`, every scene that depends on it (directly or transitively) has its confidence downgraded. The result is a product health topology: not a list of failing tests, but a map of where confidence is decaying through the system and how far that decay reaches.
 
 Implementation:
@@ -1393,10 +1439,42 @@ The primary trust signal for governance adoption is time compression — the rat
 - [ ] Alignment meeting reduction: track clarifying questions per sprint before and after the spec graph is in active use; a reduction in synchronous alignment is the enterprise equivalent of reduced MTTR
 - [ ] `eval_result` timestamp extraction: run timestamps are already logged per evaluation; define the review-time metric and derive it from existing records rather than adding new instrumentation
 
-**Phase complete when:** real-time collaborative editing, graph visualisation, and production telemetry integration are running, governance adoption metrics are declared and baselined, and the standalone application is accessible to team users without requiring a local file system.
+**Phase complete when:** the community plugin ships (node wizard, save validator, constellation panel), constellation-driven development is proven on Career Compass and at least one external team, governance adoption metrics are declared and baselined, and the plugin is listed in the Obsidian community plugin directory.
 
 **World Anvil insight — self-referential story nesting:**
 At scale (Curse of Strahd, enterprise), some stories contain sub-stories. Rather than requiring a separate `arc.` node for every nesting level, support a `parent_story` field on story nodes pointing to another story. This is simpler than the arc abstraction and composes naturally — a story can be both a child of another story and a parent of further sub-stories. Reserve `arc` for the top-level narrative container only.
+
+---
+
+## Monetization Strategy
+
+The constellation-driven development category is emerging. The Phase 5 plugin is the natural distribution mechanism—it packages the methodology and the tooling together. However, the monetization model is constrained by the cost structure and the target audience.
+
+### Why Revenue is Limited
+
+1. **The core is free:** The SDD format, schema files, and validation pipeline live in this open-source repository. The methodology itself cannot be monetized—it is the product category itself.
+
+2. **The plugin is a community project:** An Obsidian community plugin has limited monetization surface. App Store economics don't apply; the plugin is free in the Obsidian community directory.
+
+3. **LLM costs belong to the user:** Reasoning modules (Pass 4) invoke Claude. The cost of those invocations belongs to the user, not to Story Complete. Hosting or metering these calls would require a backend, which contradicts the local-first, file-based design principle.
+
+### The Model: Bring Your Own Key + Voluntary Support
+
+**Users provide their own Anthropic API key.** The plugin reads the key from Obsidian vault settings (encrypted, never uploaded). All Claude API calls are metered by Anthropic; users see the costs in their Anthropic billing dashboard. This removes the backend entirely and keeps the product lightweight.
+
+**Monetization happens via voluntary support:**
+- **"Buy Me a Coffee" donation link** — for teams that find the plugin valuable and want to fund continued maintenance. Position this as "fund the maintainer," not "pay for the product."
+- **Sponsorship in the Obsidian plugin directory** — if Obsidian expands sponsorship opportunities for popular plugins.
+- **Enterprise consulting** — help large organizations (legal, compliance, policy) design their first constellation and operationalize the governance model. This is high-touch, high-value work that a plugin cannot automate.
+
+**No SaaS, no hosted validation, no metering.** The plugin is self-contained. Teams own their data.
+
+### Why This Works
+
+- **Aligns with the philosophy:** Local-first, file-based, git-native. Users are already in Obsidian and Claude; adding a plugin keeps the workflow unified.
+- **Removes infrastructure risk:** No backend to maintain, scale, or secure. No billing system to implement.
+- **Addresses the real constraint:** Teams adopting SDD are governance-hungry and cost-conscious. Asking them to pay for a third-party backend contradicts the value prop (transparency, auditability, local control).
+- **Viable for consulting:** Constellation-driven development for regulated industries (healthcare, legal, finance) is specialized, high-stakes work. That is where revenue lives—not in SaaS tooling.
 
 ---
 
