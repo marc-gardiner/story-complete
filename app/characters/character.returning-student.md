@@ -28,7 +28,7 @@
 
 She is not starting over. She knows she is not starting over. But everything in the hiring market treats her like she is — the job descriptions assume continuous progression, the salary bands reflect years of role-specific experience she doesn't have, and the application tracking systems she's encountered have filtered her out before a human ever read her resume.
 
-She has a certificate, a portfolio of coursework projects, and {{self.context.work_experience}} of applied analytical thinking that nobody has given her language to describe in the new context. StoryGraph exists, for her, to provide that language and that signal.
+She has a certificate, a portfolio of coursework projects, and {{self.context.work_experience}} of applied analytical thinking that nobody has given her language to describe in the new context. Story Complete exists, for her, to provide that language and that signal.
 
 ## What She Wants
 
