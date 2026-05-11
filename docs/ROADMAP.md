@@ -647,8 +647,8 @@ Story Complete needs one public, working distribution artifact before any of the
 ### Phase 0 — Foundation `[complete]`
 *SDD system design and reference implementation for Career Compass.*
 
-- [x] SDD node type schema (`process/meta.sdd-schema.yaml`)
-- [x] Connection type taxonomy (`process/meta.sdd-connection-types.yaml`)
+- [x] SDD node type schema (`process/meta.schema.yaml`)
+- [x] Connection type taxonomy (`process/meta.connection-types.yaml`)
 - [x] Folder structure as ontology (`app/{characters,locations,objects,scenes,stories,rules}`)
 - [x] CLAUDE.md with SDD-native session tasks
 - [x] Legacy Story Complete nodes preserved in `app/legacy/` and `process/legacy/`
@@ -1080,7 +1080,7 @@ An optional array on story nodes capturing design decisions made during authorin
 
 This is the upstream answer to the PM handoff problem: decisions are captured in the spec file at the moment they are made, not reconstructed from conversation after the fact. The Pass 3 validator surfaces stories with an empty `decision_log` as informational — not a block, but a prompt to authors who have made scope choices without recording them.
 
-**Phase complete when:** INVEST and SPIDR checks are specified as Pass 3 extensions in `process/meta.sdd-schema.yaml` and demonstrated against both the Career Compass and Three Little Pigs constellations.
+**Phase complete when:** INVEST and SPIDR checks are specified as Pass 3 extensions in `process/meta.schema.yaml` and demonstrated against both the Career Compass and Three Little Pigs constellations.
 
 **Chronological roadmap coherence (schema v1.2 addition — Phase 1 spec, Phase 3 implementation):**
 

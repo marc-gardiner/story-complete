@@ -63,7 +63,7 @@ Every node is a markdown file with a JSON front-matter block followed by free-fo
 [Narrative prose begins here...]
 ````
 
-Always read `process/meta.sdd-schema.yaml` before authoring a new node type. Never infer the schema from an example file.
+Always read `process/meta.schema.yaml` before authoring a new node type. Never infer the schema from an example file.
 
 ---
 
@@ -72,7 +72,7 @@ Always read `process/meta.sdd-schema.yaml` before authoring a new node type. Nev
 ### Authoring a new character
 
 ```
-Read process/meta.sdd-schema.yaml (character section).
+Read process/meta.schema.yaml (character section).
 Help me write a character file for [user type].
 Ask about: prior experience, current frustration, specific fear, the moment
 they'd abandon this product, and who they are NOT (the anti-character).
@@ -81,7 +81,7 @@ they'd abandon this product, and who they are NOT (the anti-character).
 ### Authoring a new scene
 
 ```
-Read process/meta.sdd-schema.yaml (scene section).
+Read process/meta.schema.yaml (scene section).
 Read app/characters/character.[name].md.
 Read app/locations/location.[name].md.
 Read app/objects/object.[name].md.
@@ -96,7 +96,7 @@ Ask: what is the character's state entering this scene?
 ### Authoring a new story
 
 ```
-Read process/meta.sdd-schema.yaml (story section).
+Read process/meta.schema.yaml (story section).
 Read app/characters/character.[name].md.
 Read all scene files this story will reference.
 Help me write the story where [character] accomplishes [goal].

@@ -156,7 +156,7 @@ Every node is a markdown file. The JSON front-matter block comes first, in a fen
 [Narrative prose begins here...]
 ````
 
-The JSON block is machine-parseable. The prose is human-readable. Never infer a schema from an example — always read `process/meta.sdd-schema.yaml`.
+The JSON block is machine-parseable. The prose is human-readable. Never infer a schema from an example — always read `process/meta.schema.yaml`.
 
 ### Variable Injection
 
@@ -205,8 +205,8 @@ The folder structure is the ontology. Each subfolder corresponds to one node typ
   ROADMAP.md
 
 /process                             ← the governance framework (meta layer)
-  meta.sdd-schema.yaml               ← node type definitions and field schemas
-  meta.sdd-connection-types.yaml     ← narrative connection type taxonomy
+  meta.schema.yaml               ← node type definitions and field schemas
+  meta.connection-types.yaml     ← narrative connection type taxonomy
   meta.variable-injection.yaml       ← variable injection scope and resolver spec
   meta.reasoning-modules.yaml        ← bounded LLM call registry
   meta.scalability-constraints.yaml  ← honest risk tracking
@@ -359,7 +359,7 @@ See `process/meta.invest-gate.yaml` and `process/meta.spidr-gate.yaml` for the f
 
 ### Author a new character
 ```
-Read process/meta.sdd-schema.yaml (character section).
+Read process/meta.schema.yaml (character section).
 Help me write a character file for [user type].
 Ask about: prior experience, current frustration, specific fear, the moment
 they'd abandon this product, and who they are NOT.
@@ -367,7 +367,7 @@ they'd abandon this product, and who they are NOT.
 
 ### Author a new scene
 ```
-Read process/meta.sdd-schema.yaml (scene section).
+Read process/meta.schema.yaml (scene section).
 Read app/characters/character.[name].md.
 Read app/locations/location.[name].md.
 Read app/objects/object.[name].md.

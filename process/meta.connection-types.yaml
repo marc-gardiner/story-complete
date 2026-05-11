@@ -1,4 +1,4 @@
-id: meta.sdd-connection-types
+id: meta.connection-types
 version: "1.0"
 description: >
   Defines the narrative connection types used in the SDD graph.
