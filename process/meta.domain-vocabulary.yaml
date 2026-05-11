@@ -16,6 +16,28 @@ review_trigger: any new schema version, any new meta file, any Phase deliverable
 
 # Core structural terms
 
+narrative_state_machine:
+  definition: >
+    The structural interpretation of the SDD scene graph. Each scene is a state
+    transition: preconditions are the guard conditions (the world must satisfy
+    these for the transition to fire), world_change is the transition output
+    (the world enters a new state after the scene completes), and the
+    follows_from / leads_to edges are the transition topology. The "narrative"
+    qualifier distinguishes this from a software state machine: states are world
+    states — the combined condition of characters, locations, objects, and
+    accumulated history — not system or UI states. A story is a named path
+    through the Narrative State Machine from entry_conditions to the resolution
+    scene's world_change. An orphaned scene is a state the machine can reach
+    but that no story path traverses.
+  usage: >
+    "the constellation's Narrative State Machine",
+    "this scene is a transition in the Narrative State Machine",
+    "the Narrative State Machine has no path to this precondition"
+  do_not_confuse_with: >
+    finite state machine (a software or UX pattern; the Narrative State Machine
+    operates on world states, not system or UI states)
+  see_also: [world, world_change, precondition, follows_from, orphaned]
+
 constellation:
   definition: >
     The complete set of SDD nodes for a single product, narrative, or domain.
