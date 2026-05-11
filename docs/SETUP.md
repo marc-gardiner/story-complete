@@ -1,8 +1,8 @@
-# Setup Instructions — StoryGraph
+# Setup Instructions — Story Complete
 
 ## Overview
 
-This document covers how to initialise, validate, and maintain a StoryGraph constellation using Claude Code. A constellation is a set of narrative node files — characters, locations, objects, scenes, stories, rules — whose relationships form a validated story graph.
+This document covers how to initialise, validate, and maintain a Story Complete constellation using Claude Code. A constellation is a set of narrative node files — characters, locations, objects, scenes, stories, rules — whose relationships form a validated story graph.
 
 ---
 
