@@ -1,14 +1,14 @@
-# Story-Driven Development
+# Story Complete
 
-> A specification system where the graph emerges from the narrative.
+A specification system where a multi-purpose the graph emerges from the narrative.
 
 ---
 
 ## The Concept
 
-User stories have always been narrative: *"As a character, in a context, I want to do something so that an outcome occurs."* Story-Driven Development (SDD) takes that metaphor seriously throughout the entire specification system — not just at the requirements layer, but at the level of how nodes are authored, how they connect, and how quality is assessed.
+User stories have always been narrative: *"As a character, in a context, I want to do something so that an outcome occurs."* Story Complete takes that metaphor seriously throughout the entire specification system — not just at the requirements layer, but at the level of how nodes are authored, how they connect, and how quality is assessed.
 
-In SDD, every specification artifact is a markdown file. Characters, locations, objects, scenes, stories, and arcs are first-class nodes. The graph that connects them is not a schema imposed on top — it emerges from the narrative relationships already present in the stories themselves.
+In Story Complete, every specification artifact is a markdown file. Characters, locations, objects, scenes, stories, and arcs are first-class nodes. The graph that connects them is not a schema imposed on top — it emerges from the narrative relationships already present in the stories themselves.
 
 **The central premise:** if you cannot tell a coherent story about how your product works, the spec has a gap. Narrative incoherence is a higher-order defect detector than any structural rubric.
 
@@ -28,7 +28,7 @@ Traditional PRDs fail in predictable ways:
 | Nobody reads the spec | Documents optimized for writing, not for being read |
 | Missing context kills hand-offs | PRDs say *what*, rarely *where* or *who exactly* |
 
-SDD addresses each of these through structure, not process:
+Story Complete addresses each of these through structure, not process:
 
 - **Acceptance criteria** become *scenes* — narrative interactions with explicit outcomes. The scene *is* the fixture. No separate fixture files.
 - **Personas** become *characters* — rich narrative files that resolve design decisions because you know the person well enough to answer on their behalf.
@@ -91,7 +91,7 @@ Objects carry:
 
 ### The Narrative: `scene.`
 
-A scene is the atomic unit of SDD. One character, one location, one object, one outcome. The scene is written as narrative, but its structure is formally declared:
+A scene is the atomic unit of Story Complete. One character, one location, one object, one outcome. The scene is written as narrative, but its structure is formally declared:
 
 - **Setup** — the character's state entering the scene (replaces `input_fixture`)
 - **Interaction** — what happens
@@ -179,7 +179,7 @@ Unresolved variables block merge. Additional scopes can be declared via `context
 
 ## The Emergent Graph
 
-The graph in SDD is not defined by a schema of reference fields. It emerges from the narrative connections between nodes. Connections are declared in a `connections` block in each file and have types that carry meaning:
+The graph in Story Complete is not defined by a schema of reference fields. It emerges from the narrative connections between nodes. Connections are declared in a `connections` block in each file and have types that carry meaning:
 
 | Connection Type | Meaning | Example |
 |---|---|---|
@@ -255,7 +255,7 @@ The folder structure is the ontology. Each subfolder corresponds to one node typ
 
 Three constellations live in `constellations/`:
 - **Career Compass** — an AI-powered career guidance product (primary constellation; tags: `career-compass`)
-- **Three Pigs** — a POC/demo constellation using the Three Little Pigs narrative to validate the SDD model across a non-software domain (tags: `three-little-pigs`)
+- **Three Pigs** — a POC/demo constellation using the Three Little Pigs narrative to validate the Story Complete model across a non-software domain (tags: `three-little-pigs`)
 
 ---
 
@@ -296,7 +296,7 @@ World changes can open new paths (saving a result makes the saved-jobs location 
 
 ## Quality Gates
 
-SDD validates quality through gates that are native to narrative:
+Story Complete validates quality through gates that are native to narrative:
 
 ### 1. Narrative Coherence
 Can a first-time reader follow the story without outside context? A story that requires explanation to understand reveals a gap. Applied to each scene and story node. Assessed by human reviewer or LLM summary.
@@ -348,7 +348,7 @@ Cross-file structural rules that require reading multiple nodes:
   - Story-level SPIDR aggregation: 1 dimension = inform, 2 dimensions = warn (soft block), 3+ dimensions = block (hard block)
 
 ### Pass 4 — LLM Reasoning (on-demand)
-Triggered explicitly via `sdd assess --invest story.X` or `sdd assess --spidr story.X`. Never a pipeline requirement. Modules are registered in `nsm/meta.reasoning-modules.yaml`. Each module is bounded: fixed input schema, temperature 0, declared max token budget, versioned prompt.
+Triggered explicitly via `nsm assess --invest story.X` or `nsm assess --spidr story.X`. Never a pipeline requirement. Modules are registered in `nsm/meta.reasoning-modules.yaml`. Each module is bounded: fixed input schema, temperature 0, declared max token budget, versioned prompt.
 
 - `module.invest-gate` — assesses all 6 INVEST criteria including N (Negotiable); uses scene headers only for token efficiency
 - `module.spidr-gate` — assesses all 5 SPIDR dimensions including S (Split candidate); uses full scene prose
@@ -445,23 +445,3 @@ Variable injection resolution
 The boundary is enforced by `nsm/meta.reasoning-modules.yaml`. Every LLM call is registered there. The graph parser, integrity checker, and coverage tools are always deterministic.
 
 ---
-
-## Evolution from Story Complete
-
-SDD evolved from a YAML-based specification graph (Story Complete) by applying one key insight: **stories can be connected to each other**, and those connections are richer than any predefined schema of typed reference fields.
-
-The structural equivalences:
-
-| Story Complete | SDD | What Changed |
-|---|---|---|
-| `persona.` YAML | `character.` Markdown | Narrative depth; resolves design decisions |
-| `prd.` YAML | `object.` Markdown | Object-level single responsibility, not schema-enforced |
-| `nfr.` YAML | `rule.` Markdown | Same semantics; clearer metaphor |
-| `eval.` + fixture file | `scene.` Markdown | The scene *is* the fixture; no disconnected file |
-| `depends_on` field | `follows_from` connection | Causal narrative, not just ordering |
-| SOLID rubric | Narrative coherence gates | Tests real comprehension, not structural patterns |
-| *(absent)* | `location.` Markdown | New — the missing context dimension |
-| *(absent)* | `contradicts` connection | Explicit spec conflict detection |
-| *(absent)* | `condition.` Markdown | Named world states as first-class nodes |
-| *(absent)* | `eval_result.` Markdown | Immutable execution records linked to scenes |
-| *(absent)* | Variable injection (`{{scope.*}}`) | Live field resolution in prose at render time |
