@@ -131,7 +131,7 @@ Additional scopes can be declared via `context_refs` in the header. Unresolved v
 ## Current Constellation Status
 
 **Phase:** 1 — User Story Taxonomy and Story Readiness Framework
-**Nodes (as of last update):** 39 app nodes — 6 characters, 10 locations, 5 objects, 13 scenes, 4 stories, 4 rules; plus 9 `process/meta` files
+**Nodes:** see `app/` subdirectory counts; plus 9 `process/meta` files
 **Schema version:** 1.2 (adds `scene.world_change`, `object.outcomes`, `milestone`, `scene_type`, `story_type`)
 **Open questions:** See `app/objects/object.job-matching.md` → Open Questions
 **Phase 1 status:** Complete — schema v1.2, world_change integrity, INVEST gate (Pass 3 + Pass 4 planned), SPIDR gate (Pass 3 + Pass 4 planned), 25-fixture deterministic test corpus
