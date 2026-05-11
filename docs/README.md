@@ -444,13 +444,13 @@ The boundary is enforced by `process/meta.reasoning-modules.yaml`. Every LLM cal
 
 ---
 
-## Evolution from StoryGraph
+## Evolution from Story Complete
 
-SDD evolved from a YAML-based specification graph (StoryGraph) by applying one key insight: **stories can be connected to each other**, and those connections are richer than any predefined schema of typed reference fields.
+SDD evolved from a YAML-based specification graph (Story Complete) by applying one key insight: **stories can be connected to each other**, and those connections are richer than any predefined schema of typed reference fields.
 
 The structural equivalences:
 
-| StoryGraph | SDD | What Changed |
+| Story Complete | SDD | What Changed |
 |---|---|---|
 | `persona.` YAML | `character.` Markdown | Narrative depth; resolves design decisions |
 | `prd.` YAML | `object.` Markdown | Object-level single responsibility, not schema-enforced |

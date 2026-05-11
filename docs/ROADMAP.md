@@ -4,13 +4,13 @@
 
 A **collaborative narrative product modeller**. Teams design their products as a graph of stories — rich characters, locations, objects, scenes, stories, arcs, and world rules — with an LLM-powered authoring assistant and a multi-pass validation pipeline that enforces structural integrity, cross-file consistency, and narrative coherence.
 
-StoryGraph occupies design space that no existing tool fills: typed directed edges between narrative nodes, world rules as first-class physics, and scenes as self-contained eval fixtures. This is the primary differentiator identified by analysis of competing approaches (including World Anvil, which explicitly declined to build typed edges despite sustained user demand).
+Story Complete occupies design space that no existing tool fills: typed directed edges between narrative nodes, world rules as first-class physics, and scenes as self-contained eval fixtures. This is the primary differentiator identified by analysis of competing approaches (including World Anvil, which explicitly declined to build typed edges despite sustained user demand).
 
 ---
 
 ## Human Experience Principles
 
-These are declared counter-decisions to the failure modes of heavy AI-augmented process. They are as closed as the Foundational Decisions below. StoryGraph is optimised for the human experience of working with AI, not for the completeness of the process artefact set.
+These are declared counter-decisions to the failure modes of heavy AI-augmented process. They are as closed as the Foundational Decisions below. Story Complete is optimised for the human experience of working with AI, not for the completeness of the process artefact set.
 
 ### 1. The spec is the test. There is no second document.
 The scene is the fixture. Expected outcomes are the assertions. Adversarial cases are the edge-case suite. No separate Gherkin file, no separate test plan, no separate acceptance criteria document. Any process that requires a human to generate a second document from the first has already failed — it means the first document was not the real spec.
@@ -19,13 +19,13 @@ The scene is the fixture. Expected outcomes are the assertions. Adversarial case
 A gate that can be resolved by reading the artefacts is not a human gate — it is a validation pass. Human review is reserved for `contradicts` connections (unresolved design decisions) and explicit PM overrides of INVEST/SPIDR hard blocks. Everything else is automated. Gate fatigue is not a scaling problem; it is a design failure that emerges when validation is outsourced to humans.
 
 ### 3. The file is the context. There is no handoff document.
-A decision that must be communicated in a separate handoff doc was not captured in the spec. StoryGraph solves this upstream: the `decision_log` field on story nodes captures design reasoning at the moment it is made, in the file where it belongs. Downstream tools read the file. Context is never reconstructed from memory or from a separate document.
+A decision that must be communicated in a separate handoff doc was not captured in the spec. Story Complete solves this upstream: the `decision_log` field on story nodes captures design reasoning at the moment it is made, in the file where it belongs. Downstream tools read the file. Context is never reconstructed from memory or from a separate document.
 
 ### 4. The primary risk is building the wrong thing faster.
-AI does not change what rigorous design requires. It changes how fast poor design reaches production. StoryGraph's validation pipeline — precondition satisfiability, contradiction detection, coverage gaps, INVEST/SPIDR gates — exists to ensure that what AI accelerates is the right work, not just any work.
+AI does not change what rigorous design requires. It changes how fast poor design reaches production. Story Complete's validation pipeline — precondition satisfiability, contradiction detection, coverage gaps, INVEST/SPIDR gates — exists to ensure that what AI accelerates is the right work, not just any work.
 
 ### 5. The harness answers a question nobody else is answering.
-Current tooling conflates two questions: "does this feature work?" and "does the product make sense?" The first question is answered by tests. The second question — reachability, completeness, contradiction, transitivity — is answered by the story graph. A story that cannot be reached from any valid entry point isn't a missing test. It's an architectural incoherence. A decision branch with no coverage for its failure case isn't a test gap. It's a deferred design decision that someone forgot to make. StoryGraph makes these visible before a line of code is written.
+Current tooling conflates two questions: "does this feature work?" and "does the product make sense?" The first question is answered by tests. The second question — reachability, completeness, contradiction, transitivity — is answered by the story graph. A story that cannot be reached from any valid entry point isn't a missing test. It's an architectural incoherence. A decision branch with no coverage for its failure case isn't a test gap. It's a deferred design decision that someone forgot to make. Story Complete makes these visible before a line of code is written.
 
 ---
 
@@ -266,14 +266,14 @@ The GitHub repository is the reference implementation. The articles drive reader
 The system has three surfaces that need coherent names before going public:
 
 - **The methodology** — the intellectual framework. Already named: **Story Graph Integrity**. This is what the articles stake. It is the thing you own before the product exists.
-- **The harness** — the validation pipeline. Already named: **the Story Graph Harness** (or **StoryGraph Harness**). This is the technical artifact — the CLI, the passes, the genre profiles, the assertion runner.
+- **The harness** — the validation pipeline. Already named: **the Story Graph Harness** (or **Story Complete Harness**). This is the technical artifact — the CLI, the passes, the genre profiles, the assertion runner.
 - **The product** — the full authoring and validation experience: author a constellation, run the harness, export the outputs. This needs a name.
 
 **Candidate product names:**
 
 | Name | Rationale |
 |---|---|
-| **StoryGraph** | Already in use as the project name. Clean. The methodology and the product share the brand. Risk: too literal, sounds like a graphing tool. |
+| **Story Complete** | Already in use as the project name. Clean. The methodology and the product share the brand. Risk: too literal, sounds like a graphing tool. |
 | **Constella** | References constellation — the unit of the design system. Short, memorable, domain-agnostic. |
 | **Storyform** | Form as in structure — the form a story takes when it's been made structural and validated. Captures both narrative and rigor. |
 | **Groundwork** | The design ground truth before implementation. But loses the narrative framing. |
@@ -284,7 +284,7 @@ Decision needed: pick one. The name appears in articles, the GitHub repo URL, an
 
 ```
 [Author]         →     [Validate]       →     [Export]
-Claude plugin         StoryGraph Harness      Stakeholder summary
+Claude plugin         Story Complete Harness      Stakeholder summary
 Obsidian plugin       Genre-aware passes      Architecture brief
 Standalone app        Layer 1/2/3 checks      UI design brief
                       Constellation fixtures  Jira tickets
@@ -418,7 +418,7 @@ Add this check to the graph integrity check session task in CLAUDE.md. It is not
 
 ## Proof of Concept Domains
 
-StoryGraph is domain-agnostic. Validating this claim requires constellations in multiple domains before distribution tooling is built. Short-term and medium-term POC targets:
+Story Complete is domain-agnostic. Validating this claim requires constellations in multiple domains before distribution tooling is built. Short-term and medium-term POC targets:
 
 **Short-term POCs (current phase):**
 - `three-little-pigs` — Children's story. Validates: multi-character scenes, world rules as physics, three-variant `contrasts_with` cluster. ✅ Complete.
@@ -542,7 +542,7 @@ This is a Phase 4 / Phase 5 design constraint, not an implementation detail. It 
 
 ## Competitive Landscape and Timing
 
-The SDD category is forming now. Three well-resourced actors are approaching the same unclaimed position from adjacent angles. The window to establish StoryGraph as the canonical spec-graph format is measured in months, not years.
+The SDD category is forming now. Three well-resourced actors are approaching the same unclaimed position from adjacent angles. The window to establish Story Complete as the canonical spec-graph format is measured in months, not years.
 
 ### Actors to Watch
 
@@ -554,21 +554,21 @@ The SDD category is forming now. Three well-resourced actors are approaching the
 
 **Jira Product Discovery + Atlassian Teamwork Graph** — Atlassian has PM mindshare, Jira integration network, and Rovo AI. Generic typed links exist ("blocks," "relates to"); no spec-graph semantics. Watch for: any announcement of "narrative traceability" or "spec-level dependency types" in Product Discovery.
 
-**Narrative Driven Development (narrativedriven.org)** — Closest conceptual competitor targeting product teams. Hierarchy-based, not graph-based; no typed edges; Miro-dependent. Lower threat, higher conversion opportunity — NDD practitioners are the warmest possible StoryGraph audience.
+**Narrative Driven Development (narrativedriven.org)** — Closest conceptual competitor targeting product teams. Hierarchy-based, not graph-based; no typed edges; Miro-dependent. Lower threat, higher conversion opportunity — NDD practitioners are the warmest possible Story Complete audience.
 
 ### Response Strategy by Phase
 
 | Threat | Response | Phase |
 |---|---|---|
-| Spec-Kit adds typed edges | CI/CD integration already shipped; StoryGraph has world rules + eval fixtures they don't | 3 |
+| Spec-Kit adds typed edges | CI/CD integration already shipped; Story Complete has world rules + eval fixtures they don't | 3 |
 | Kiro adds graph layer | Obsidian plugin + Claude plugin already in users' hands | 2 |
 | Tessl announces graph spec format | Category definition article already public; typed-edge claim already staked | 2 |
-| Jira adds spec-graph semantics | Execution connector already published; StoryGraph positioned as upstream of Jira, not competitive | 6 |
+| Jira adds spec-graph semantics | Execution connector already published; Story Complete positioned as upstream of Jira, not competitive | 6 |
 | NDD tooling matures | Offer NDD-to-SDD migration path; NDD practitioners already understand the value prop | 4 |
 
 ### The Timing Constraint
 
-StoryGraph needs one public, working distribution artifact before any of these actors adds graph semantics to their product. That artifact is the **Obsidian plugin** (Phase 2) with graph view and node templates — the visualiser is both the adoption lever and the competitive signal. The **validation CLI + GitHub Actions** (Phase 3) is the follow-on that makes the integrity checker drop into developer workflows in under five minutes, responding to Spec-Kit. The Obsidian plugin is the competitive response to Kiro; the Claude plugin stakes the category claim.
+Story Complete needs one public, working distribution artifact before any of these actors adds graph semantics to their product. That artifact is the **Obsidian plugin** (Phase 2) with graph view and node templates — the visualiser is both the adoption lever and the competitive signal. The **validation CLI + GitHub Actions** (Phase 3) is the follow-on that makes the integrity checker drop into developer workflows in under five minutes, responding to Spec-Kit. The Obsidian plugin is the competitive response to Kiro; the Claude plugin stakes the category claim.
 
 ---
 
@@ -581,7 +581,7 @@ StoryGraph needs one public, working distribution artifact before any of these a
 - [x] Connection type taxonomy (`process/meta.sdd-connection-types.yaml`)
 - [x] Folder structure as ontology (`app/{characters,locations,objects,scenes,stories,rules}`)
 - [x] CLAUDE.md with SDD-native session tasks
-- [x] Legacy StoryGraph nodes preserved in `app/legacy/` and `process/legacy/`
+- [x] Legacy Story Complete nodes preserved in `app/legacy/` and `process/legacy/`
 - [x] JSON front matter format (all example nodes converted)
 - [x] Variable interpolation syntax and resolution specification (`process/meta.variable-injection.yaml`)
 - [x] Example constellation: Career Compass (character, location, object, 2 scenes, story, rule)
@@ -1014,7 +1014,7 @@ This is the upstream answer to the PM handoff problem: decisions are captured in
 
 **Chronological roadmap coherence (schema v1.2 addition — Phase 1 spec, Phase 3 implementation):**
 
-This is the capability that makes StoryGraph a roadmap tool, not just a spec tool. The graph encodes planned product growth across increments, and the integrity checker proves that growth remains internally coherent at every increment boundary — before anything ships.
+This is the capability that makes Story Complete a roadmap tool, not just a spec tool. The graph encodes planned product growth across increments, and the integrity checker proves that growth remains internally coherent at every increment boundary — before anything ships.
 
 The core insight: precondition chains and world_changes already model what must be true before a scene can occur and what changes after it completes. That same mechanism, applied across milestones, proves whether a planned increment is reachable given only what has shipped before it. Defer a story from Q2 to Q3, and the checker tells you immediately whether anything in Q4 is now orphaned.
 
@@ -1309,11 +1309,11 @@ A Claude plugin is a natural distribution surface for the authoring layer — al
 
 **Coding agent context format (Phase 4 extension):**
 
-The Claude plugin is one distribution surface. StoryGraph specs are structurally superior context for *any* coding agent. A single export command should produce agent-ready context without requiring the agent to understand the SDD format natively.
+The Claude plugin is one distribution surface. Story Complete specs are structurally superior context for *any* coding agent. A single export command should produce agent-ready context without requiring the agent to understand the SDD format natively.
 
 - [ ] `sdd-context export` command: produces a flattened, dereferenced `sdd-context.md` optimised for agent system-prompt injection. Contains: active scene summaries with preconditions and expected outcomes, world rules in effect, character constraints, object boundaries. Excludes: node metadata, version fields, connection graph internals.
-- [ ] Format variants: `--format cursor` (Cursor rules file), `--format copilot` (GitHub Copilot instructions), `--format generic` (plain markdown for any agent). Agents should not need to know the SDD schema to use StoryGraph specs as context.
-- [ ] NDD migration path: a guided authoring session pattern that converts an NDD narrative hierarchy into SDD scene nodes. NDD practitioners are the warmest possible StoryGraph audience — they already understand "narrative as specification" and only need the typed-edge + eval-fixture layer added.
+- [ ] Format variants: `--format cursor` (Cursor rules file), `--format copilot` (GitHub Copilot instructions), `--format generic` (plain markdown for any agent). Agents should not need to know the SDD schema to use Story Complete specs as context.
+- [ ] NDD migration path: a guided authoring session pattern that converts an NDD narrative hierarchy into SDD scene nodes. NDD practitioners are the warmest possible Story Complete audience — they already understand "narrative as specification" and only need the typed-edge + eval-fixture layer added.
 - [ ] Notion PRD import: parse a Notion export and scaffold SDD character, object, and scene stubs from the PRD structure. User stories in Notion → scene preconditions + expected outcomes. This is the primary PM on-ramp.
 
 **World Anvil insight — scoped content overlay:**
@@ -1347,7 +1347,7 @@ The Obsidian plugin is the distribution artifact. The community launch is what t
 - [ ] Public reference constellation: publish the Three Little Pigs + Career Compass constellations as a public showcase. This stakes the typed-edge claim with working examples before any competitor does. The Three Pigs demonstrates domain-agnosticism; Career Compass demonstrates software product applicability.
 - [ ] "30 minutes to first scene" starter kit: a guided authoring path that produces a working 3-node constellation (one character, one location, one object, one scene) without requiring the author to read the full schema first. The starter kit is a template vault for Obsidian with pre-filled variable injection examples and inline guidance. Methodology overhead is the primary adoption barrier; this is the answer to it.
 - [ ] Category definition article: a public post establishing the typed-edge + world-rule + eval-fixture claim in the SDD category before adjacent competitors define the vocabulary. Title target: "Why Spec-Driven Development Needs a Graph." This is a timing-sensitive competitive move — publish before Phase 5 ships or the window may close.
-- [ ] SDD vs. BDD comparison guide: specific, honest comparison of StoryGraph scenes against Gherkin scenarios. Target audience: teams that tried Cucumber and found it brittle. This is the BDD-fatigue conversion asset.
+- [ ] SDD vs. BDD comparison guide: specific, honest comparison of Story Complete scenes against Gherkin scenarios. Target audience: teams that tried Cucumber and found it brittle. This is the BDD-fatigue conversion asset.
 
 **Wave 2 — ships when Phase 3 (Validation Pipeline) is ready:**
 - [ ] Validation results surfaced as inline callouts (Pass 1–3 results per node, without leaving Obsidian)
@@ -1443,7 +1443,7 @@ This is not a near-term milestone. It requires a mature constellation, a running
 
 ## World Anvil Opportunity Map
 
-Analysis of World Anvil's architecture identified the following opportunities for StoryGraph. Items are mapped to the phase where they are addressed.
+Analysis of World Anvil's architecture identified the following opportunities for Story Complete. Items are mapped to the phase where they are addressed.
 
 | Opportunity | Phase | Status |
 |---|---|---|
@@ -1467,11 +1467,11 @@ Analysis of World Anvil's architecture identified the following opportunities fo
 
 ## Go-to-Market and Category Definition
 
-This section addresses the gaps the roadmap phases do not: how StoryGraph establishes market position, acquires its first users, and defines the SDD category before adjacent competitors do.
+This section addresses the gaps the roadmap phases do not: how Story Complete establishes market position, acquires its first users, and defines the SDD category before adjacent competitors do.
 
 ### The Category Claim
 
-StoryGraph's core claim must be staked publicly and specifically before any competitor makes a similar claim with more distribution behind it:
+Story Complete's core claim must be staked publicly and specifically before any competitor makes a similar claim with more distribution behind it:
 
 > *Story-Driven Development requires a typed directed graph. A flat document with narrative structure is not an SDD specification — it is a PRD with a story metaphor applied to it. The graph is not a feature; it is the architecture. Without typed edges, there is no precondition chain, no world-rule scope, no integrity check, and no coverage analysis. SDD without a graph is BDD without step definitions.*
 
@@ -1508,4 +1508,4 @@ The following go-to-market questions are deliberately deferred until Phase 4 (wh
 - **SDD does not manage implementation.** Task estimation, sprint planning, and velocity tracking belong in the execution layer.
 - **SDD does not replace design tools.** Wireframes, prototypes, and visual design live in Figma and equivalent tools. SDD is the narrative layer that informs design, not a design tool.
 - **SDD does not manage code.** The transformation from product model to code is out of scope. SDD produces the validated specification; engineering produces the implementation.
-- **SDD does not replace World Anvil.** World Anvil is a world-building tool for fiction writers. StoryGraph is a product modelling tool that is also domain-agnostic. The overlap is superficial; the use cases are different.
+- **SDD does not replace World Anvil.** World Anvil is a world-building tool for fiction writers. Story Complete is a product modelling tool that is also domain-agnostic. The overlap is superficial; the use cases are different.
