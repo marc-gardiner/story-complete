@@ -16,12 +16,12 @@ Two active constellations live in `app/`:
 **Directory layout:**
 - `docs/` — README.md, SETUP.md, ROADMAP.md
 - `process/` — meta.\* schema files and reasoning module registry (the governance framework)
-  - `meta.sdd-schema.yaml` — node type definitions and required fields (v1.2)
+  - `meta.schema.yaml` — node type definitions and required fields (v1.2)
   - `meta.domain-vocabulary.yaml` — canonical term definitions (authoritative for all prose usage)
   - `meta.story-taxonomy.yaml` — story and scene type registry; coverage rules; INVEST gate reference
   - `meta.invest-gate.yaml` — INVEST quality gate spec; Pass 3 structural checks; Pass 4 module reference
   - `meta.spidr-gate.yaml` — SPIDR decomposition gate spec; Pass 3 structural checks; Pass 4 module reference
-  - `meta.sdd-connection-types.yaml` — edge type definitions
+  - `meta.connection-types.yaml` — edge type definitions
   - `meta.variable-injection.yaml` — {{scope.field}} resolution rules
   - `meta.reasoning-modules.yaml` — registered LLM reasoning modules (Pass 4)
   - `meta.scalability-constraints.yaml` — known risks and experimental patterns
@@ -56,7 +56,7 @@ The contradiction must be resolved — one scene corrected, or a design decision
 
 ### 5. Meta files are the source of truth for schemas
 Never infer a schema from an example file.
-Always read `process/meta.sdd-schema.yaml` and `process/meta.sdd-connection-types.yaml` before authoring a new node.
+Always read `process/meta.schema.yaml` and `process/meta.connection-types.yaml` before authoring a new node.
 
 ### 6. World changes must be satisfiable
 Every scene `precondition` must be producible by the `world_change` of some earlier scene in a story containing this scene. Unsatisfiable preconditions are orphaned scenes.
@@ -87,7 +87,7 @@ Every node is a markdown file with a JSON front-matter block in a fenced code bl
 ...prose...
 ````
 
-The JSON block is machine-parseable. The prose is human-readable. Never infer a schema from an example — always read `process/meta.sdd-schema.yaml`.
+The JSON block is machine-parseable. The prose is human-readable. Never infer a schema from an example — always read `process/meta.schema.yaml`.
 
 ### Variable Injection
 
@@ -142,7 +142,7 @@ Additional scopes can be declared via `context_refs` in the header. Unresolved v
 
 ### Author a new character
 ```
-Read process/meta.sdd-schema.yaml (character section).
+Read process/meta.schema.yaml (character section).
 Help me write a character file for [user type].
 Ask about: prior experience, current frustration, specific fear, the moment
 they'd abandon this product, and who they are NOT (the anti-character).
@@ -150,7 +150,7 @@ they'd abandon this product, and who they are NOT (the anti-character).
 
 ### Author a new scene
 ```
-Read process/meta.sdd-schema.yaml (scene section).
+Read process/meta.schema.yaml (scene section).
 Read app/characters/character.[name].md.
 Read app/locations/location.[name].md.
 Read app/objects/object.[name].md.

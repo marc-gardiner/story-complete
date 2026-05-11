@@ -8,7 +8,7 @@ This plan is self-contained: a new session can execute it without access to the
 conversation that produced it.
 
 **Source analysis:** `docs/NARRATIVE-FRAMEWORK-PLAN.md` (this file)
-**Affected meta files:** `meta.sdd-schema.yaml`, `meta.story-taxonomy.yaml`,
+**Affected meta files:** `meta.schema.yaml`, `meta.story-taxonomy.yaml`,
 `meta.domain-vocabulary.yaml`, `meta.scalability-constraints.yaml`
 **Affected app nodes:** `app/rules/*.md`, `app/objects/object.onboarding.md`,
 `app/stories/*.md`
@@ -86,7 +86,7 @@ authored in parallel with Phase A and B; they are validated after B rules are ac
 
 ### A1 — `actant_roles` field on rule nodes
 
-**File:** `process/meta.sdd-schema.yaml`
+**File:** `process/meta.schema.yaml`
 **Section:** `node_types.rule.optional_header_fields`
 **Type:** Additive — optional field; no existing node is broken by absence
 
@@ -221,7 +221,7 @@ needs to change as a result of A2.
 
 ### A2b — `spine_function` as optional field on location nodes
 
-**File:** `process/meta.sdd-schema.yaml`
+**File:** `process/meta.schema.yaml`
 **Section:** `node_types.location.optional_header_fields`
 **Depends on:** A2 (spine vocabulary must be defined in taxonomy before referencing it)
 **Type:** Additive — optional field on location nodes; no existing location is broken by absence
@@ -347,7 +347,7 @@ reaction:
 
 ### A3b — `outcome_type` field on `world_change` item_shape
 
-**File:** `process/meta.sdd-schema.yaml`
+**File:** `process/meta.schema.yaml`
 **Section:** `node_types.scene.optional_header_fields.world_change.item_shape`
 **Depends on:** A3a (vocabulary must be defined before referencing it)
 **Type:** Additive — extends the item_shape with an optional field
@@ -375,7 +375,7 @@ Pass 4 advisory). Backfill in Phase C4 enables deterministic enforcement.
 
 ### A4 — `exposes` field on object nodes
 
-**File:** `process/meta.sdd-schema.yaml`
+**File:** `process/meta.schema.yaml`
 **Section:** `node_types.object.optional_header_fields`
 **Type:** Additive — optional, opt-in focalization enforcement
 
@@ -411,7 +411,7 @@ backlog item outside this plan's scope.
 ## Phase B — Integrity Rules
 
 All Phase B entries are added to the `integrity_rules` block in
-`process/meta.sdd-schema.yaml` (B1, B2, B5) or the `coverage_rules` block
+`process/meta.schema.yaml` (B1, B2, B5) or the `coverage_rules` block
 in `process/meta.story-taxonomy.yaml` (B3, B4).
 
 **Merge order within Phase B:** B1, B2, B4, B5 are warns — merge freely.
@@ -536,7 +536,7 @@ blocking the constellation before Phase C2 (story_type audit) is complete.
 ### B3b — `propp.location-transition-violation` (Pass 3, warn)
 
 **Depends on:** A2, A2b
-**File:** `process/meta.sdd-schema.yaml` `integrity_rules`
+**File:** `process/meta.schema.yaml` `integrity_rules`
 
 This is the scene-level complement to B3. Where B3 checks story-to-story
 sequence via `follows_from`, B3b checks that individual scene transitions
@@ -593,7 +593,7 @@ logic has regressed without explanation.
 ### B3c — `propp.acquisition-outcome-required` (Pass 3, warn)
 
 **Depends on:** A2, A2b
-**File:** `process/meta.sdd-schema.yaml` `integrity_rules`
+**File:** `process/meta.schema.yaml` `integrity_rules`
 **Applies to:** `product-story` constellations only
 
 This is the product-appropriate replacement for B3b's intent. Rather than
@@ -1121,19 +1121,19 @@ Add to `known_risks`:
 
 | Step | File | Depends on | Severity when active |
 |---|---|---|---|
-| A1 | meta.sdd-schema.yaml | — | no rules yet |
+| A1 | meta.schema.yaml | — | no rules yet |
 | A2 | meta.story-taxonomy.yaml | — | no rules yet |
-| A2b | meta.sdd-schema.yaml | A2 | no rules yet |
+| A2b | meta.schema.yaml | A2 | no rules yet |
 | A3a | meta.domain-vocabulary.yaml | — | no rules yet |
-| A3b | meta.sdd-schema.yaml | A3a | no rules yet |
-| A4 | meta.sdd-schema.yaml | — | no rules yet |
-| B1 | meta.sdd-schema.yaml | A1 | warn |
-| B2 | meta.sdd-schema.yaml | A1 | warn |
+| A3b | meta.schema.yaml | A3a | no rules yet |
+| A4 | meta.schema.yaml | — | no rules yet |
+| B1 | meta.schema.yaml | A1 | warn |
+| B2 | meta.schema.yaml | A1 | warn |
 | B3 | meta.story-taxonomy.yaml | A2 | **block** — merge last in Phase B |
-| B3b | meta.sdd-schema.yaml | A2, A2b, genre tagging | warn — narrative only |
-| B3c | meta.sdd-schema.yaml | A2, A2b, genre tagging | warn — product-story only |
+| B3b | meta.schema.yaml | A2, A2b, genre tagging | warn — narrative only |
+| B3c | meta.schema.yaml | A2, A2b, genre tagging | warn — product-story only |
 | B4 | meta.story-taxonomy.yaml | A3a, A3b | warn |
-| B5 | meta.sdd-schema.yaml | A4 | warn |
+| B5 | meta.schema.yaml | A4 | warn |
 | C1 | app/rules/*.md | B1, B2 | clears B1/B2 warns |
 | C2 | app/stories/*.md | B3 | pre-check; clears B3 preconditions |
 | C3 | app/objects/object.onboarding.md | B5 | enables B5 enforcement |
