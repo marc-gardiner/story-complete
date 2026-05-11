@@ -1,0 +1,821 @@
+# Narrative Framework Integration Plan
+
+## What This Is
+
+A phased implementation plan for introducing four narrative framework extracts
+(Greimas, Propp, Dramatica, Genette) as integrity rules and schema extensions.
+This plan is self-contained: a new session can execute it without access to the
+conversation that produced it.
+
+**Source analysis:** `docs/NARRATIVE-FRAMEWORK-PLAN.md` (this file)
+**Affected meta files:** `meta.sdd-schema.yaml`, `meta.story-taxonomy.yaml`,
+`meta.domain-vocabulary.yaml`, `meta.scalability-constraints.yaml`
+**Affected app nodes:** `app/rules/*.md`, `app/objects/object.onboarding.md`,
+`app/stories/*.md`
+**New test fixtures:** 5 (extends corpus from 25 to 30)
+
+---
+
+## What Was Declined and Why
+
+Before the plan: items that were explicitly not adopted.
+
+| Item | Decision | Reason |
+|---|---|---|
+| Taxonomy renaming (`prd.`, `nfr.`, `persona.`, `eval.`) | Declined | Erases the `location.`/`object.` distinction, which the graph depends on; `eval.` collides with `eval_result.` |
+| `focalization_level` field on every node | Declined | Conceptual label, not machine-enforceable; the `exposes` field does the enforcement work |
+| `meta.solid-rubric.yaml` references | Declined | File does not exist; referencing a phantom schema creates dangling references |
+| n8n verification loop | Deferred to Phase 3 | Requires Phase 2 validator CLI and a deployment pipeline; logged in `meta.scalability-constraints.yaml` |
+
+---
+
+## Phases
+
+- **Phase A** — Schema field additions (additive, non-breaking; no new rules fire)
+- **Phase B** — Integrity rules (depend on Phase A; rules begin firing)
+- **Phase C** — Backfill existing constellation nodes (bring live nodes into compliance)
+- **Phase D** — Test fixtures (one per new rule; corpus grows from 25 to 30)
+
+**Execution constraint:** Phase B steps must not be merged until their Phase A
+dependency is complete. Phase C must not begin until Phase B rules are active,
+so backfill can be verified against the live checker. Phase D fixtures may be
+authored in parallel with Phase A and B; they are validated after B rules are active.
+
+---
+
+## Phase A — Schema Field Additions
+
+### A1 — `actant_roles` field on rule nodes
+
+**File:** `process/meta.sdd-schema.yaml`
+**Section:** `node_types.rule.optional_header_fields`
+**Type:** Additive — optional field; no existing node is broken by absence
+
+Add the following entry to the rule node's `optional_header_fields` block:
+
+```yaml
+actant_roles:
+  type: list of objects
+  description: >
+    Declares the Greimas actant role this rule plays in each object context
+    it governs. A rule may function as a Helper (enables the character's goal),
+    an Opponent (constrains or blocks it), or a Sender (initiates the integrity
+    obligation — the rule sends the object on its quest to be valid). Roles
+    are context-dependent: the same rule may be Helper in one story and
+    Opponent in another. Undeclared roles are the primary source of NFR drift.
+  item_shape:
+    object_ref:
+      type: string
+      description: >
+        Object node ID this role declaration covers. Must appear in this
+        rule's applies_to array. The integrity checker blocks an actant_roles
+        entry whose object_ref is not in applies_to.
+    role:
+      values: [helper, opponent, sender]
+      description: >
+        helper — the rule guides the character toward the story goal.
+        opponent — the rule constrains or limits what the character can do.
+        sender — the rule initiates the integrity obligation; it is the
+          authority that defines what the object must do to be valid.
+        Note: receiver and subject are character roles, not rule roles.
+        A rule is never the entity pursuing or receiving value.
+    condition:
+      type: string
+      description: >
+        Natural-language description of when this role applies. Specific
+        enough that a reviewer can determine whether a new story activates
+        this role or a different one.
+        Example: "when profile data volume exceeds consent scope"
+  integrity_note: >
+    actant_roles entries are validated by greimas.undeclared-actant-role
+    (Pass 3 warn, Phase B1) and greimas.opponent-without-mitigation
+    (Pass 3 warn, Phase B2). Until Phase B is merged, this field is
+    schema-documented but not actively checked.
+```
+
+**Impact on existing nodes:**
+All four existing rule nodes require backfill in Phase C1:
+`rule.response-latency`, `rule.data-privacy`, `rule.no-personal-data`,
+`rule.structural-integrity`. No node is blocked by absence at Phase A.
+
+---
+
+### A2 — `spine_function` annotation on story_type entries
+
+**File:** `process/meta.story-taxonomy.yaml`
+**Section:** `story_types` entries; new top-level `proppian_spine` block
+**Type:** Additive annotation — no change to required fields on story nodes
+
+**Step 1:** Add a `proppian_spine` block at the top of the taxonomy file,
+after the header and before `story_types`:
+
+```yaml
+proppian_spine:
+  description: >
+    The Proppian narrative spine defines the canonical sequence of story
+    functions. In SDD, each story_type is anchored to one spine position.
+    The propp.sequence-violation integrity check uses these positions to
+    verify that follows_from chains respect narrative order: a story
+    declared to come first cannot sit at a later spine position than
+    the story that follows from it.
+  ordered_functions:
+    1: mediation      # character becomes aware of the lack; need is established
+    2: departure      # character engages the system to address the lack
+    3: acquisition    # character receives what was sought; value is delivered
+    4: return         # character integrates the outcome; recovery or consolidation
+  sequence_enforcement: >
+    If story A follows_from story B, then B precedes A in the journey.
+    B's spine_position must be <= A's spine_position.
+    Violation: B's spine_position > A's spine_position.
+    Adversarial stories (spine_function: exempt) are never checked.
+    Stories without story_type are not checked (cov.unclassified-story
+    fires first; sequence cannot be validated without a declared type).
+```
+
+**Step 2:** Add `spine_function` and `spine_position` to each `story_types` entry:
+
+```yaml
+# onboarding
+spine_function: mediation
+spine_position: 1
+
+# core-journey
+spine_function: [departure, acquisition]
+spine_position: [2, 3]
+spine_note: >
+  Stories that span departure and acquisition are positioned at their
+  earliest function (2) for sequence comparison purposes.
+
+# recovery
+spine_function: return
+spine_position: 4
+
+# adversarial
+spine_function: exempt
+spine_position: null
+spine_note: >
+  Adversarial events may occur at any spine position. Adversarial
+  stories are exempt from propp.sequence-violation checks.
+
+# migration
+spine_function: mediation
+spine_position: 1
+spine_note: >
+  Migration stories occur at the onboarding position — the character
+  is arriving, not yet engaged with the system's core value.
+
+# accessibility
+spine_function: mediation
+spine_position: 1
+spine_note: >
+  Accessibility stories re-tell the core journey from a different
+  access modality. They are positioned at mediation because they
+  establish the access contract before core value delivery begins.
+```
+
+**Impact on existing story nodes:** None. Story nodes declare `story_type`,
+not `spine_function` directly. The sequence check reads `story_type` from
+the node header and looks up `spine_position` in the taxonomy. No node file
+needs to change as a result of A2.
+
+---
+
+### A3a — Signal outcome vocabulary
+
+**File:** `process/meta.domain-vocabulary.yaml`
+**Section:** New section after existing terms; add a `# Signal and outcome type terms` header
+**Type:** Additive — new vocabulary entries
+
+```yaml
+# Signal and outcome type terms
+
+outcome_type:
+  definition: >
+    An optional classification tag on a world_change entry, declaring the
+    semantic category of what that outcome produces. Used by
+    cov.signal-reaction-symmetry (Pass 3 warn, Phase B4) to identify
+    scenes that deliver a signal to the character and verify that a
+    corresponding explanation exists in the same story.
+  values:
+    signal: >
+      A scored, ranked, or assessed output delivered directly to the character —
+      a relevance number, a ranked list, a recommendation, or a confidence
+      indicator. Signal outcomes require a paired reaction in the same story.
+      A signal without a reaction is a Dramatica symmetry violation.
+      Examples: match-returned, relevance-score-shown, recommendation-presented.
+    explanation: >
+      A scene or outcome that contextualizes a prior signal for the character.
+      An explanation is the systemic reaction required by a signal — it tells
+      the character not just WHAT the signal is but WHY it has the value it
+      does. An explanation without a prior signal in the same story is an
+      orphaned reaction.
+    state-change: >
+      A durable modification to world state — a record written, a profile saved,
+      a decision logged. State-change outcomes do not require a paired reaction;
+      they are preconditions for future scenes, not deliverables to the character.
+      Examples: profile-saved, account-created, result-saved.
+    verification: >
+      Confirmation that a prior state-change is correct and operative. Distinct
+      from explanation: verification confirms a system state; explanation
+      contextualizes a character-facing signal.
+      Examples: tracker-confirmed, email-verified.
+  do_not_confuse_with: >
+    world_change (the parent structure containing outcome entries).
+    outcome_type is an annotation on individual entries within world_change.
+
+signal:
+  definition: >
+    A scored, ranked, or assessed output the system delivers to a character.
+    Signals are the primary value output of matching and explanation objects.
+    A signal is always character-facing — something the character sees, reads,
+    or acts on. A signal is not an internal system state.
+  usage: >
+    "the match signal", "the relevance signal", "the career clarity signal"
+    Do not use "score" as a synonym in spec prose — score implies a raw number;
+    signal implies a normalised, meaningful output calibrated to the character's
+    context.
+  do_not_confuse_with: score (a raw number); result (the list, not the ranking)
+
+reaction:
+  definition: >
+    A scene or scene outcome that contextualizes, acknowledges, or explains a
+    prior signal in the same story. Reactions are required by the Dramatica
+    symmetry principle: every signal action must be balanced by a systemic
+    reaction. The reaction is what transforms the signal from data into meaning.
+  usage: >
+    "the explanation scene is the reaction to the match signal",
+    "the reaction completes the action-reaction pair"
+  do_not_confuse_with: >
+    response (a system response to user input — a UI or API concept, not
+    a narrative reaction)
+```
+
+---
+
+### A3b — `outcome_type` field on `world_change` item_shape
+
+**File:** `process/meta.sdd-schema.yaml`
+**Section:** `node_types.scene.optional_header_fields.world_change.item_shape`
+**Depends on:** A3a (vocabulary must be defined before referencing it)
+**Type:** Additive — extends the item_shape with an optional field
+
+In the `world_change` field definition, extend `item_shape` with:
+
+```yaml
+outcome_type:
+  type: string
+  values: [signal, explanation, state-change, verification]
+  description: >
+    Optional semantic classification of this outcome. Required for
+    cov.signal-reaction-symmetry to operate deterministically. When absent,
+    the symmetry check cannot run for this entry and a Pass 4 note is added
+    recommending manual review. See meta.domain-vocabulary.yaml for
+    outcome_type definitions.
+  required: false
+```
+
+**Impact on existing nodes:** All existing `world_change` entries lack
+`outcome_type`. The Phase B4 check skips entries without it (degrades to
+Pass 4 advisory). Backfill in Phase C4 enables deterministic enforcement.
+
+---
+
+### A4 — `exposes` field on object nodes
+
+**File:** `process/meta.sdd-schema.yaml`
+**Section:** `node_types.object.optional_header_fields`
+**Type:** Additive — optional, opt-in focalization enforcement
+
+Add to object node `optional_header_fields`:
+
+```yaml
+exposes:
+  type: list of outcome IDs
+  description: >
+    Declares which entries from this object's outcomes map are accessible
+    to downstream nodes — scenes that declare this object as their primary
+    object. This is the Genette internal focalization contract: a scene
+    knows only what its object exposes. Outcomes present in the outcomes
+    map but absent from exposes are implementation internals — valid to
+    produce but not valid to reference in scene preconditions,
+    expected_outcomes, or world_change entries.
+    When exposes is absent, the check is skipped: all outcomes are
+    assumed accessible. Exposes is opt-in; absence is not a violation.
+    Checked by genette.focalization-violation (Pass 3 warn, Phase B5).
+  example:
+    - profile-saved
+    - profile-incomplete
+```
+
+**Impact on existing nodes:** Only `object.onboarding` has an `outcomes` map
+and is the only immediate candidate for `exposes` backfill (Phase C3).
+`object.job-matching` and `object.match-explanation` do not yet have `outcomes`
+maps and cannot declare `exposes` until those maps are authored — a separate
+backlog item outside this plan's scope.
+
+---
+
+## Phase B — Integrity Rules
+
+All Phase B entries are added to the `integrity_rules` block in
+`process/meta.sdd-schema.yaml` (B1, B2, B5) or the `coverage_rules` block
+in `process/meta.story-taxonomy.yaml` (B3, B4).
+
+**Merge order within Phase B:** B1, B2, B4, B5 are warns — merge freely.
+B3 is the only block-severity rule; merge it last within Phase B to avoid
+blocking the constellation before Phase C2 (story_type audit) is complete.
+
+---
+
+### B1 — `greimas.undeclared-actant-role` (Pass 3, warn)
+
+**Depends on:** A1
+
+```yaml
+- rule: greimas.undeclared-actant-role
+  description: >
+    A scene's rules_in_effect references a rule that has actant_roles
+    declared, but no actant_roles entry covers the scene's primary object.
+    The rule's behavior in this context is undeclared — its role as Helper
+    or Opponent for this object is unknown. Undeclared roles are the primary
+    source of NFR drift: a rule silently changes function when applied to a
+    new object without a role declaration being made.
+  condition: >
+    scene.connections.rules_in_effect contains rule.X,
+    AND rule.X.actant_roles is non-empty,
+    AND no entry in rule.X.actant_roles has object_ref == scene.object
+  severity: warn
+  pass: 3
+  message: >
+    rule {rule_id} has actant_roles declared but no entry covers object
+    {object_id}; declare the role (helper, opponent, or sender) this rule
+    plays when governing this object in this scene's context
+  exemption: >
+    Rules with no actant_roles declared are not checked. The rule is opt-in:
+    once any actant_roles entry exists, all objects in the rule's applies_to
+    are subject to role declaration.
+```
+
+---
+
+### B2 — `greimas.opponent-without-mitigation` (Pass 3, warn)
+
+**Depends on:** A1
+
+```yaml
+- rule: greimas.opponent-without-mitigation
+  description: >
+    A rule node declares an Opponent actant role in at least one actant_roles
+    entry but has no mitigation field, or its mitigation is empty. An Opponent
+    rule with no mitigation is a Dramatica imbalance: the system has a
+    constraint with no relief valve. Every constraint that can block the
+    character's goal must declare how the system routes around it.
+  condition: >
+    rule.actant_roles contains any entry with role: opponent,
+    AND (rule.mitigation is absent OR rule.mitigation is empty string)
+  severity: warn
+  pass: 3
+  message: >
+    rule {rule_id} has role: opponent in actant_roles but no mitigation
+    declared; add a mitigation stating how the system handles constraint
+    activation (Dramatica: every Opponent requires a balancing relief valve)
+  note: >
+    The mitigation field already exists as an optional field on rule nodes
+    (schema v1.0). This check enforces it contextually — only when the rule
+    declares an Opponent role. Rules with only helper or sender roles are
+    not subject to this check.
+```
+
+---
+
+### B3 — `propp.sequence-violation` (Pass 3, block)
+
+**Depends on:** A2
+**File:** `process/meta.story-taxonomy.yaml` `coverage_rules`
+**Merge last within Phase B** — it is the only block-severity addition
+
+```yaml
+- id: propp.sequence-violation
+  rule: >
+    A story's follows_from chain must respect Proppian spine order.
+    If story A follows_from story B, then B precedes A in the journey.
+    B's spine_position must be less than or equal to A's spine_position.
+    A story declared to come first cannot sit at a later spine position
+    than the story that follows from it.
+  condition: >
+    story A has follows_from containing story B,
+    AND story_type(A) resolves to spine_position PA (using lowest position
+      when story_type is a list),
+    AND story_type(B) resolves to spine_position PB (using lowest position
+      when story_type is a list),
+    AND PB > PA
+  severity: block
+  pass: 3
+  message: >
+    story {A.id} (spine_position: {PA}, type: {A.story_type}) follows_from
+    story {B.id} (spine_position: {PB}, type: {B.story_type}); {B.id} is at
+    a later spine position than {A.id} but is declared to precede it —
+    Proppian sequence violation; review the follows_from declaration or
+    correct the story_type on one of the two stories
+  exemptions:
+    - Stories with story_type containing adversarial: exempt (spine_function: exempt)
+    - Stories without story_type: not checked; cov.unclassified-story fires first
+    - Stories with no follows_from: not checked; no sequence to validate
+  multi_type_note: >
+    When a story declares multiple story_types with different spine_positions
+    (e.g., [onboarding, core-journey] spanning positions 1 and 2), use the
+    lowest (earliest) spine_position for the comparison. A story spanning
+    two spine functions is positioned at the first of them.
+```
+
+---
+
+### B4 — `cov.signal-reaction-symmetry` (Pass 3, warn)
+
+**Depends on:** A3a, A3b
+**File:** `process/meta.story-taxonomy.yaml` `coverage_rules`
+
+```yaml
+- id: cov.signal-reaction-symmetry
+  rule: >
+    Any scene in a story whose world_change contains an entry with
+    outcome_type: signal must be accompanied in the same story by at least
+    one scene whose world_change contains an entry with outcome_type:
+    explanation, OR a scene with scene_type containing 'explanation'.
+    A signal without a reaction is a Dramatica symmetry violation: the system
+    has delivered an output to the character without providing the context
+    that makes it meaningful.
+  condition: >
+    story S contains scene A where A.world_change has any entry with
+    outcome_type: signal,
+    AND story S contains no scene B (B != A) where either:
+      B.world_change has any entry with outcome_type: explanation,
+      OR B.scene_type contains 'explanation'
+  severity: warn
+  pass: 3
+  message: >
+    story {story_id} contains scene {scene_id} producing signal outcome
+    {outcome_id} but has no explanation scene or explanation world_change
+    entry in the same story; add a scene that contextualizes this signal
+    for the character (Dramatica symmetry: every signal requires a reaction)
+  degradation_note: >
+    When world_change entries lack outcome_type, this check cannot run
+    deterministically for those entries. Affected entries are skipped;
+    a Pass 4 advisory is added recommending manual review. Add outcome_type
+    to world_change entries to enable deterministic enforcement.
+  canonical_example: >
+    In story.job-search-journey: scene.first-match-encounter produces a
+    world_change outcome of outcome_type: signal (match-returned).
+    scene.match-explanation-review is the required reaction — it produces
+    outcome_type: explanation (why-this-match). This pair is the canonical
+    Career Compass action-reaction pair and demonstrates the check passing.
+```
+
+---
+
+### B5 — `genette.focalization-violation` (Pass 3, warn)
+
+**Depends on:** A4
+
+```yaml
+- rule: genette.focalization-violation
+  description: >
+    A scene whose primary object has exposes declared references an outcome
+    from that object that is not in the exposes list. The scene is claiming
+    knowledge of an object-internal outcome — one the object produces but
+    does not declare visible to downstream nodes. This is a Genette internal
+    focalization violation: the scene knows more than its declared object
+    exposes to it.
+  condition: >
+    scene.object == object.X,
+    AND object.X.exposes is declared and non-empty,
+    AND scene references outcome Y from object.X in any of:
+      preconditions entry { source: "object.X", outcome: "Y" },
+      expected_outcomes referencing Y,
+      world_change entry referencing Y as a typed outcome
+    AND Y is not in object.X.exposes
+  severity: warn
+  pass: 3
+  message: >
+    scene {scene_id} references outcome {outcome_id} from object {object_id},
+    but {outcome_id} is not in {object_id}.exposes; either add {outcome_id}
+    to exposes (making it part of the object's public contract) or remove
+    the reference from this scene (it is an implementation internal the
+    scene should not know about)
+  exemption: >
+    Objects without exposes declared are not subject to this check.
+    The focalization contract is opt-in: once exposes is declared on an
+    object, all scenes using that object are subject to it.
+```
+
+---
+
+## Phase C — Backfill Existing Constellation Nodes
+
+Brings live career-compass nodes into compliance with Phase B rules.
+Three Pigs and Plausible Analytics nodes have no rule nodes requiring
+actant_roles and no story type audit issues expected; verify but do not
+prioritise over career-compass backfill.
+
+---
+
+### C1 — Add `actant_roles` to existing rule nodes
+
+**Read each rule file before editing.** The actant_roles below are derived
+from analysis of the current constellation; verify against the file state
+at time of execution.
+
+**`rule.response-latency`** (`applies_to: [object.job-matching]`):
+```yaml
+actant_roles:
+  - object_ref: object.job-matching
+    role: opponent
+    condition: when matching complexity or concurrent load exceeds the latency budget
+```
+`mitigation` already declared on this node — B2 will pass immediately.
+
+**`rule.data-privacy`** (`applies_to: [object.job-matching, object.match-explanation, object.onboarding]`):
+```yaml
+actant_roles:
+  - object_ref: object.job-matching
+    role: opponent
+    condition: when a feature attempts to use profile data beyond the character's consent scope
+  - object_ref: object.job-matching
+    role: helper
+    condition: when privacy constraints guide the character toward trusting the system's data boundary
+  - object_ref: object.match-explanation
+    role: opponent
+    condition: when explanation content risks exposing PII to external parties
+  - object_ref: object.onboarding
+    role: sender
+    condition: always — onboarding establishes the consent contract that all downstream objects must respect
+```
+`mitigation` already declared — B2 will pass immediately.
+
+**`rule.no-personal-data` and `rule.structural-integrity`:** Read these files
+at execution time to determine `applies_to` scope and appropriate roles before
+authoring actant_roles entries. Do not assume roles without reading the files.
+
+---
+
+### C2 — Story type audit (Proppian pre-check)
+
+Before B3 fires automatically, manually verify that all active and draft
+story nodes in `app/stories/` have correct `story_type` declared and that
+no existing `follows_from` chain inverts spine order.
+
+**Expected result for career-compass stories:**
+
+| Story | story_type | spine_position | follows_from | Valid? |
+|---|---|---|---|---|
+| story.account-creation | onboarding | 1 | (none) | ✓ |
+| story.job-search-journey | core-journey | 2 | story.account-creation | ✓ (1 → 2) |
+
+Any story without `story_type` will trigger `cov.unclassified-story`
+(already active). Resolve missing story_type declarations before merging B3,
+as sequence checking requires a declared type to operate.
+
+---
+
+### C3 — Add `exposes` to `object.onboarding`
+
+`object.onboarding` is the only existing object with an `outcomes` map and
+therefore the only object immediately eligible for `exposes` declaration.
+
+**Process at execution time:**
+1. Read `app/objects/object.onboarding.md` — note current `outcomes` map keys
+2. Read all scenes that reference `object.onboarding` as a precondition source
+3. Identify which outcome IDs those scenes reference via `{ source: "object.onboarding", outcome: "X" }`
+4. Declare those IDs in `exposes`; any outcome not referenced externally is an implementation internal
+
+`object.job-matching` and `object.match-explanation` cannot declare `exposes`
+until their `outcomes` maps are authored. This is out of scope for this plan.
+
+---
+
+### C4 — Add `outcome_type` to existing `world_change` entries (career-compass)
+
+Identify all career-compass scenes with `world_change` declared and annotate
+each entry with the appropriate `outcome_type`. This enables B4 to run
+deterministically rather than degrading to Pass 4 advisory.
+
+Reference the `outcome_type` vocabulary in `meta.domain-vocabulary.yaml`
+(added in A3a) to classify each entry. Do not guess — read the scene's
+narrative prose to confirm whether the outcome is a signal, explanation,
+state-change, or verification before annotating.
+
+Scenes known to require this annotation at plan authoring time:
+`scene.wolf-challenges-straw-house`, `scene.wolf-challenges-stick-house`,
+`scene.wolf-challenges-brick-house`, `scene.embed-tracking-script`,
+`scene.first-data-arrives`. Read the actual world_change content at execution.
+
+---
+
+## Phase D — Test Fixtures
+
+Five new fixtures extending the corpus from 25 to 30. Each follows the
+existing pattern: a minimal self-contained constellation directory with an
+`expected.yaml` declaring the exact pass/fail per validation pass.
+
+Fixtures may be authored during Phase A. They are validated after Phase B
+rules are active — a fixture authored before its rule exists will have an
+`expected.yaml` that cannot yet be verified against the live checker.
+
+---
+
+### D1 — `test.rule-undeclared-actant-role`
+
+**Tests:** B1 (`greimas.undeclared-actant-role`)
+
+**Constellation contents:**
+- `rule.X` with `actant_roles: [{object_ref: object.A, role: helper, condition: "..."}]`
+  and `applies_to: [object.A, object.B]`
+- `object.A`, `object.B` (minimal stub nodes)
+- `scene.test-scene` with `object: object.B` and `connections.rules_in_effect: [rule.X]`
+- `character.test-char`, `story.test-story` (to satisfy `every_character_has_story`)
+
+**expected.yaml:**
+```yaml
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+warnings:
+  - node_id: scene.test-scene
+    pass: 3
+    rule: greimas.undeclared-actant-role
+    severity: warn
+    reason: "rule.X has actant_roles but no entry covers object.B"
+```
+
+---
+
+### D2 — `test.rule-opponent-without-mitigation`
+
+**Tests:** B2 (`greimas.opponent-without-mitigation`)
+
+**Constellation contents:**
+- `rule.Y` with `actant_roles: [{object_ref: object.A, role: opponent, condition: "..."}]`
+  and NO `mitigation` field
+- `object.A`, one character, one story
+
+**expected.yaml:**
+```yaml
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+warnings:
+  - node_id: rule.Y
+    pass: 3
+    rule: greimas.opponent-without-mitigation
+    severity: warn
+    reason: "rule.Y has role: opponent in actant_roles but no mitigation declared"
+```
+
+---
+
+### D3 — `test.propp-sequence-violation`
+
+**Tests:** B3 (`propp.sequence-violation`)
+
+**Constellation contents:**
+- `story.onboarding-story` with `story_type: onboarding` (spine_position: 1)
+  and `follows_from: [story.recovery-story]`
+- `story.recovery-story` with `story_type: recovery` (spine_position: 4)
+
+An onboarding story (spine 1) follows_from a recovery story (spine 4).
+Recovery's position (4) exceeds onboarding's position (1): violation.
+
+**expected.yaml:**
+```yaml
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: fail
+failures:
+  - node_id: story.onboarding-story
+    pass: 3
+    rule: propp.sequence-violation
+    severity: block
+    reason: "story.onboarding-story (spine_position: 1) follows_from story.recovery-story (spine_position: 4); recovery is at a later spine position but declared to come first"
+```
+
+---
+
+### D4 — `test.signal-no-reaction`
+
+**Tests:** B4 (`cov.signal-reaction-symmetry`)
+
+**Constellation contents:**
+- `story.test-story` containing `scene.signal-scene` and `scene.state-scene`
+- `scene.signal-scene` has `world_change: [{id: match-returned, outcome_type: signal, description: "..."}]`
+- `scene.state-scene` has `world_change: [{id: profile-saved, outcome_type: state-change, description: "..."}]`
+- No scene with `outcome_type: explanation` or `scene_type: explanation`
+
+**expected.yaml:**
+```yaml
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+warnings:
+  - node_id: story.test-story
+    pass: 3
+    rule: cov.signal-reaction-symmetry
+    severity: warn
+    reason: "story.test-story contains scene.signal-scene producing signal outcome match-returned but has no explanation scene or explanation world_change entry"
+```
+
+---
+
+### D5 — `test.genette-focalization-violation`
+
+**Tests:** B5 (`genette.focalization-violation`)
+
+**Constellation contents:**
+- `object.test-object` with:
+  ```json
+  "outcomes": {"public-outcome": "visible result", "internal-outcome": "implementation detail"},
+  "exposes": ["public-outcome"]
+  ```
+- `scene.test-scene` with `object: object.test-object` and a precondition:
+  `{ source: "object.test-object", outcome: "internal-outcome" }`
+
+The scene references an outcome not in `exposes`.
+
+**expected.yaml:**
+```yaml
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+warnings:
+  - node_id: scene.test-scene
+    pass: 3
+    rule: genette.focalization-violation
+    severity: warn
+    reason: "scene.test-scene references outcome internal-outcome from object.test-object, but internal-outcome is not in object.test-object.exposes"
+```
+
+---
+
+## Deferred Item — n8n Verification Loop
+
+**Target file:** `process/meta.scalability-constraints.yaml`
+
+Add to `known_risks`:
+
+```yaml
+- id: risk.n8n-verification-loop
+  description: >
+    The four-framework verification loop (Proppian sequence, Greimas role check,
+    Dramatica symmetry, Genette focalization) has been specified as a potential
+    n8n automation: changes to object or eval nodes in Git trigger a webhook
+    that runs all four gate checks against affected scenes and stories, then
+    posts a report to Slack or GitHub with affected node IDs, gate number,
+    principle violated, and owner from the owned_by field.
+    This pattern requires a running validator CLI (Phase 2), a deployment
+    pipeline, and an n8n instance. None exist at Phase 1 completion.
+  category: planned-automation
+  threshold: Phase 2 CLI complete
+  mitigation: >
+    All four gate checks are implemented as Pass 3 deterministic rules in
+    Phase B of the narrative framework integration plan. The pre-PR gate
+    (manual corpus run) enforces them synchronously until the automation
+    loop is wired. Automation is a delivery optimization, not a correctness
+    requirement — the rules fire correctly without it.
+  status: deferred
+  phase_target: Phase 3
+  plan_ref: docs/NARRATIVE-FRAMEWORK-PLAN.md
+  last_reviewed: 2026-05-11
+```
+
+---
+
+## Sequencing Summary
+
+| Step | File | Depends on | Severity when active |
+|---|---|---|---|
+| A1 | meta.sdd-schema.yaml | — | no rules yet |
+| A2 | meta.story-taxonomy.yaml | — | no rules yet |
+| A3a | meta.domain-vocabulary.yaml | — | no rules yet |
+| A3b | meta.sdd-schema.yaml | A3a | no rules yet |
+| A4 | meta.sdd-schema.yaml | — | no rules yet |
+| B1 | meta.sdd-schema.yaml | A1 | warn |
+| B2 | meta.sdd-schema.yaml | A1 | warn |
+| B3 | meta.story-taxonomy.yaml | A2 | **block** — merge last in Phase B |
+| B4 | meta.story-taxonomy.yaml | A3a, A3b | warn |
+| B5 | meta.sdd-schema.yaml | A4 | warn |
+| C1 | app/rules/*.md | B1, B2 | clears B1/B2 warns |
+| C2 | app/stories/*.md | B3 | pre-check; clears B3 preconditions |
+| C3 | app/objects/object.onboarding.md | B5 | enables B5 enforcement |
+| C4 | app/scenes/*.md (world_change entries) | B4 | enables B4 deterministic mode |
+| D1–D5 | test/constellations/ | B1–B5 active | verifies new rules |
+| Deferred | meta.scalability-constraints.yaml | — | informational |
+
+**Within Phase A:** A1, A2, A3a, A4 are independent — merge in any order.
+A3b requires A3a first.
+
+**Within Phase B:** B1, B2, B4, B5 are warns — merge in any order after
+their A dependencies. B3 is the only block — merge it after C2 confirms
+no existing story violates the sequence rule.
+
+**Phase C before Phase D verification:** Fixtures D1–D5 are self-contained
+minimal constellations. Author them any time. Verify expected.yaml output
+only after Phase B rules are active in the checker.
