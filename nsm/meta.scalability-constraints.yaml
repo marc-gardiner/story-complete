@@ -126,7 +126,7 @@ known_risks:
       Distinguish specification depth from implementation depth. Specification
       describes what happens from the character's perspective and what changes
       in the world. Implementation describes how. Prose that describes
-      technical mechanisms belongs in process/meta files or not at all.
+      technical mechanisms belongs in nsm/meta files or not at all.
 
       Use the Three Little Pigs as the calibration reference: that
       constellation models a complete narrative arc (decision → test →

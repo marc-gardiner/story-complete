@@ -122,7 +122,7 @@ planned_modules:
       structural checks; this module adds qualitative depth, computes acceptance criteria
       count (from prose), and generates structured split candidates.
       Triggered explicitly: "sdd assess --spidr story.X" — not a pipeline gate.
-      See process/meta.spidr-gate.yaml for dimension definitions, Pass 3 rule IDs,
+      See nsm/meta.spidr-gate.yaml for dimension definitions, Pass 3 rule IDs,
       and the escalation logic (1 dim=inform, 2=soft block, 3+=hard block).
     model: claude-sonnet-4-6
     prompt_version: "1.0"
@@ -187,7 +187,7 @@ planned_modules:
       a Pass 3 structural check that runs automatically; this module adds qualitative
       depth and covers edge cases the structural check cannot reach.
       Triggered explicitly: "sdd assess --invest story.X" — not a pipeline gate.
-      See process/meta.invest-gate.yaml for the full criterion spec and Pass 3 rule
+      See nsm/meta.invest-gate.yaml for the full criterion spec and Pass 3 rule
       definitions.
     model: claude-sonnet-4-6
     prompt_version: "1.0"

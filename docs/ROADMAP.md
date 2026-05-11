@@ -253,7 +253,7 @@ The coherent position: a one-person product studio where the story graph methodo
 | Piece 3: Integrity Testing for Products | Claim-staking: name the methodology | LinkedIn + Substack |
 | Piece 4: Story Graph as AI Contract | Forward-staking: the destination | LinkedIn + Substack |
 | GitHub repository (public) | Permanent URL; readable schema; forkable | After Piece 2 publishes |
-| `process/meta.*.yaml` files as public schema | The framework is the schema, not a blog post | Alongside GitHub repo |
+| `nsm/meta.*.yaml` files as public schema | The framework is the schema, not a blog post | Alongside GitHub repo |
 
 The GitHub repository is the reference implementation. The articles drive readers to it. The schema files are the primary artifact — they are what gets cited, forked, and argued with. A blog post disappears. A schema with a version number and a commit history does not.
 
@@ -303,7 +303,7 @@ The name should reference authoring or narrative, not governance or validation. 
 
 Open source the schema and harness; sell the authoring experience and team collaboration.
 
-- `process/meta.*.yaml` files: public, versioned, forkable. The schema is the methodology. It gets cited.
+- `nsm/meta.*.yaml` files: public, versioned, forkable. The schema is the methodology. It gets cited.
 - Validation CLI: open source. The harness validates the open schema. Anyone can run it.
 - Authoring experience (Claude plugin, Obsidian plugin, standalone app): the product. Team features, role-based access, stakeholder views, constellation management.
 - Consulting wedge: "I will run Story Graph Integrity on your product spec and show you what's broken." This is the enterprise entry point for the buyer already defined.
@@ -398,7 +398,7 @@ This brief is the handoff artifact from the story graph to a design tool (Figma,
 
 **Implementation path:**
 
-Both modules are Phase 3 reasoning modules registered in `process/meta.reasoning-modules.yaml`. They run on demand (not as part of the automated validation pipeline — they are authoring outputs, not integrity checks). The output format is markdown, designed to be pasted into Figma, a Confluence page, or a GitHub issue.
+Both modules are Phase 3 reasoning modules registered in `nsm/meta.reasoning-modules.yaml`. They run on demand (not as part of the automated validation pipeline — they are authoring outputs, not integrity checks). The output format is markdown, designed to be pasted into Figma, a Confluence page, or a GitHub issue.
 
 The Claude plugin is the natural delivery surface: "Generate architecture brief for career-compass constellation" runs `module.architecture-brief` conversationally and returns the brief in the Claude interface. No file system required.
 
@@ -647,13 +647,13 @@ Story Complete needs one public, working distribution artifact before any of the
 ### Phase 0 — Foundation `[complete]`
 *SDD system design and reference implementation for Career Compass.*
 
-- [x] SDD node type schema (`process/meta.schema.yaml`)
-- [x] Connection type taxonomy (`process/meta.connection-types.yaml`)
+- [x] SDD node type schema (`nsm/meta.schema.yaml`)
+- [x] Connection type taxonomy (`nsm/meta.connection-types.yaml`)
 - [x] Folder structure as ontology (`app/{characters,locations,objects,scenes,stories,rules}`)
 - [x] CLAUDE.md with SDD-native session tasks
-- [x] Legacy Story Complete nodes preserved in `app/legacy/` and `process/legacy/`
+- [x] Legacy Story Complete nodes preserved in `app/legacy/` and `nsm/legacy/`
 - [x] JSON front matter format (all example nodes converted)
-- [x] Variable interpolation syntax and resolution specification (`process/meta.variable-injection.yaml`)
+- [x] Variable interpolation syntax and resolution specification (`nsm/meta.variable-injection.yaml`)
 - [x] Example constellation: Career Compass (character, location, object, 2 scenes, story, rule)
 
 ---
@@ -686,7 +686,7 @@ Story Complete needs one public, working distribution artifact before any of the
 
 The validation pipeline has no code yet — but the test fixtures can be authored now using the constellation format itself. Each fixture is a minimal constellation designed to exercise exactly one validation property. The Three Pigs constellation is the golden happy-path fixture. Adversarial fixtures exercise failure modes.
 
-Corpus lives at `test/constellations/`. Each fixture directory contains the minimal node files and an `expected.yaml` declaring expected pass/fail per validation pass plus exact failure location:
+Corpus lives at `nsm/test/`. Each fixture directory contains the minimal node files and an `expected.yaml` declaring expected pass/fail per validation pass plus exact failure location:
 
 ```yaml
 id: test.orphaned-precondition
@@ -727,7 +727,7 @@ Pass 4 (LLM reasoning) is explicitly excluded from this suite — it is non-dete
 ### Phase 1 — User Story Taxonomy and Story Readiness Framework
 *Formal classification of story and scene types. INVEST/SPIDR quality gates.*
 
-**Story taxonomy registry (`process/meta.story-taxonomy.yaml`):**
+**Story taxonomy registry (`nsm/meta.story-taxonomy.yaml`):**
 Classifies stories and scenes by type to enable automated coverage analysis.
 
 Story types:
@@ -960,15 +960,15 @@ For `continuous` constellations only. Declares that the entry conditions of a do
 
 The checker verifies that at least one world_change outcome in the upstream story satisfies at least one entry condition of the downstream story for the shared character. If no compatible path exists, the downstream story is unreachable from the upstream story — a story ordering error, not a reference error.
 
-**`constellation.genre` and `process/meta.genre-profiles.yaml` (schema v1.2 addition):**
+**`constellation.genre` and `nsm/meta.genre-profiles.yaml` (schema v1.2 addition):**
 
 The coherence model is one axis of validation behaviour. Genre is the full set. Different domains require different rule sets across every pass — not just whether world state propagates, but whether adversarial coverage is required, how contradictions are treated, how strict precondition satisfiability must be, and which scene types count as mandatory coverage.
 
 A product specification and a clinical care pathway both use continuous coherence. They need completely different validation rules. A product spec treats a `contradicts` connection as a blocking merge error. A legal contract surfaces it as a legal risk indicator — the contradiction may be intentional ambiguity that counsel needs to resolve, but it does not block. An episodic comedy suppresses adversarial scene requirements entirely — failure is the premise of the comedy, not a coverage gap.
 
-`constellation.genre` — a required string on every constellation node referencing a named profile in `process/meta.genre-profiles.yaml`.
+`constellation.genre` — a required string on every constellation node referencing a named profile in `nsm/meta.genre-profiles.yaml`.
 
-`process/meta.genre-profiles.yaml` — a registry of named genre profiles. Each profile declares override rules for each validation pass: which checks are `blocking`, `warning`, or `suppressed`. Checks not overridden inherit the default (`product-spec`) behaviour.
+`nsm/meta.genre-profiles.yaml` — a registry of named genre profiles. Each profile declares override rules for each validation pass: which checks are `blocking`, `warning`, or `suppressed`. Checks not overridden inherit the default (`product-spec`) behaviour.
 
 Initial genre profiles:
 
@@ -1080,7 +1080,7 @@ An optional array on story nodes capturing design decisions made during authorin
 
 This is the upstream answer to the PM handoff problem: decisions are captured in the spec file at the moment they are made, not reconstructed from conversation after the fact. The Pass 3 validator surfaces stories with an empty `decision_log` as informational — not a block, but a prompt to authors who have made scope choices without recording them.
 
-**Phase complete when:** INVEST and SPIDR checks are specified as Pass 3 extensions in `process/meta.schema.yaml` and demonstrated against both the Career Compass and Three Little Pigs constellations.
+**Phase complete when:** INVEST and SPIDR checks are specified as Pass 3 extensions in `nsm/meta.schema.yaml` and demonstrated against both the Career Compass and Three Little Pigs constellations.
 
 **Chronological roadmap coherence (schema v1.2 addition — Phase 1 spec, Phase 3 implementation):**
 
@@ -1169,7 +1169,7 @@ Every story declares *why it matters* in prose (`## How We Know It Worked`). Tha
 }
 ```
 
-`process/meta.instrumentation-registry.yaml` — registry of all telemetry events declared across the constellation. Maps event names to their producing system, firing conditions, and which scene outcomes they confirm. The Pass 3 validator checks that every `telemetry.event` reference resolves to a registered event.
+`nsm/meta.instrumentation-registry.yaml` — registry of all telemetry events declared across the constellation. Maps event names to their producing system, firing conditions, and which scene outcomes they confirm. The Pass 3 validator checks that every `telemetry.event` reference resolves to a registered event.
 
 Instrumentation registry entry format:
 ```yaml
@@ -1236,7 +1236,7 @@ The goal over time: maximise the surface covered by Layers 1 and 2. Every Layer 
   - [ ] Suppress all cross-story checks when genre profile declares `cross_story_coherence: suppressed`
 
 **Genre-aware pass execution:**
-- [ ] On validation start: load `constellation.genre`, resolve profile from `process/meta.genre-profiles.yaml`
+- [ ] On validation start: load `constellation.genre`, resolve profile from `nsm/meta.genre-profiles.yaml`
 - [ ] Apply profile check overrides before running any pass — `blocking` / `warning` / `suppressed` per check
 - [ ] `branching_outcomes_required: true` in genre profile activates a Pass 3 check: every scene with a rule threshold or multi-path precondition must declare ≥2 outcomes in `world_change[]` (a pass outcome and a fail/alternate outcome)
 - [ ] `scoped_overlay: true` activates tag-based content filtering per `--perspective` flag (see Phase 3)
@@ -1296,7 +1296,7 @@ The goal of Pass 3.5 is to make the prose precondition surface visible and bound
 Build in this order. Steps 1–4 are data structure changes with no LLM cost. Pass 3.5 is the bounded fallback for prose that has not yet been made structural. Pass 4 is the reasoning layer for what genuinely requires natural language. The proportion of checks requiring an LLM decreases as the constellation matures.
 
 **Instrumentation registry validation (Pass 3 extension):**
-- [ ] Author `process/meta.instrumentation-registry.yaml` — event registry for Career Compass constellation
+- [ ] Author `nsm/meta.instrumentation-registry.yaml` — event registry for Career Compass constellation
 - [ ] Pass 3 check: every `telemetry.event` referenced in scene expected_outcomes resolves to a registered event
 - [ ] Pass 3 check: every story `success_criteria` entry with `measurement: telemetry` references a registered event
 - [ ] Pass 3 warning: expected outcomes without a `telemetry` binding are flagged as unobservable — they can be validated in eval but cannot be confirmed in production
@@ -1349,7 +1349,7 @@ This is the distribution event for the validation CLI. Spec-Kit reached 71k star
   - [ ] INVEST/SPIDR natural language feedback for stories that fail the gate
 - [ ] Story review generator: produce stakeholder summaries from story + scene files
 - [ ] Contradiction resolution assistant: explain the design decision required to resolve a `contradicts` connection
-- [ ] Register all LLM calls in `process/meta.reasoning-modules.yaml`
+- [ ] Register all LLM calls in `nsm/meta.reasoning-modules.yaml`
 
 **Pass 4 audit logging:**
 
