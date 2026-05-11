@@ -1478,6 +1478,87 @@ The constellation-driven development category is emerging. The Phase 5 plugin is
 
 ---
 
+## The Graph as Multi-Purpose Contract
+
+The constellation is not a visualization tool or a documentation format. It is a machine-readable contract enforced at five distinct layers simultaneously. Each layer validates a different dimension of correctness.
+
+### 1. Specification Contract
+*What the product should do.*
+
+The scene defines the contract: given the `preconditions`, when the `interaction` occurs, the `expected_outcomes` must be satisfied at the `pass_threshold`. The graph guarantees:
+- **Precondition satisfiability:** Every scene's preconditions can be produced by some earlier scene's `world_change` (reachability is deterministic, not magical)
+- **No contradictions:** If two scenes make incompatible claims, the graph flags the contradiction as a merge blocker—design decisions are forced upstream
+- **Complete coverage:** Every object, character, and rule appears in at least one scene (no orphaned spec elements)
+
+**Consequence:** The spec is not a narrative document. It is an executable contract that teams agree to before implementation begins.
+
+### 2. Instrumentation Contract
+*What telemetry must be collected to verify the spec is being met.*
+
+Each `expected_outcome` can declare a `telemetry` binding: the exact metric, event, or signal that proves this outcome is occurring in production. The graph guarantees:
+- **No unmeasured outcomes:** Scenes with outcomes but no telemetry binding are flagged as instrumentation gaps (spec promises something the system cannot confirm)
+- **Deterministic telemetry:** The same scene always emits the same signal; drifted or renamed events are detected by the validation pipeline
+- **Outcome-to-metric traceability:** An auditor can read a scene and know exactly what production must emit to satisfy it
+
+**Consequence:** Instrumentation is not an afterthought. It is part of the spec, not separate from it. The contract is unverifiable until the telemetry is bound.
+
+### 3. Production Health Contract
+*How confidence decays when things go wrong.*
+
+Each `eval_result` records a `pass_rate` for its scene. Confidence propagates backward through the `follows_from` graph: when a scene's health drops, every scene that depends on it has its confidence automatically downgraded. The graph guarantees:
+- **Systemic visibility:** A failure in one scene is not a local defect—it is a signal that propagates upstream, showing how far the decay reaches
+- **Derived confidence topology:** A story whose success depends on a low-confidence scene is automatically flagged; stakeholder decisions can be made with full visibility
+- **Multiplicative degradation:** Confidence compounds through chains, not sums—a 70% healthy foundation supporting a 90% healthy scene yields 63% end-to-end confidence
+
+**Consequence:** Failures are visible at the system level, not hidden in isolated test results. The topology is the product health map.
+
+### 4. Narrative Coherence Contract
+*Character state and emotional arc consistency.*
+
+The story spine declares emotional beats at each scene. The graph guarantees (via Pass 4 reasoning):
+- **Character state transitions:** The character's internal state exiting one scene matches the emotional precondition entering the next (no jarring leaps)
+- **Arc coherence:** The prose of each scene supports the declared emotional beat; the story is not just a checklist
+- **Genre consistency:** `serialized-drama` stories must have complete emotional arcs; `product-spec` stories have optional arcs with warnings
+
+**Consequence:** A story can be structurally valid (all preconditions satisfied, all world changes produced) and emotionally incoherent. The graph validates both.
+
+### 5. AI Generation Contract
+*The constraint set and invariants for code generation.*
+
+(From the Long-term Vision section — when the constellation is authoritative, it becomes the specification for AI code generation.)
+
+The prompt is no longer a description. It is a graph invariant:
+> "Implement `scene.profile-completion` such that:
+> — all preconditions from the reachability chain are satisfiable
+> — all expected outcomes pass at the declared threshold
+> — all world_change mutations are applied before the next scene begins
+> — all telemetry events are emitted as declared"
+
+The graph guarantees:
+- **Spec-code alignment:** The implementation is validated against the spec, not the other way around
+- **Invariant preservation:** Code generation never introduces contradictions or breaks precondition chains
+- **Outcome completeness:** Every promised outcome has a corresponding assertion; no silent successes
+
+**Consequence:** Code is generated to match the spec. The spec is not reverse-engineered from code.
+
+### The Unified System
+
+These five contracts are not separate concerns. They are five lenses on the same graph structure:
+
+- **Spec contract** ensures the structure is sound (preconditions, no contradictions, coverage)
+- **Instrumentation contract** ensures the structure is measurable (every outcome is verifiable)
+- **Health contract** makes failures visible at the system level (confidence topology)
+- **Narrative contract** ensures the structure is coherent (character state, emotional arc)
+- **Generation contract** ensures code adheres to the structure (implementation soundness)
+
+A scene that passes the spec contract but fails the instrumentation contract is incomplete—the team promised something they cannot measure. A scene that passes both but fails the narrative contract is incoherent—the user experience does not match the mechanics. A scene that passes all four but generates code that breaks precondition chains in a downstream scene violates the generation contract—the implementation is unsound.
+
+**The graph is not a document. It is a multi-layer enforcement system.** Each layer protects a different kind of correctness. Together, they close the gap between what is promised, what is measured, what is felt, what is built, and how the system behaves under failure.
+
+This is why the harness answers a question nobody else is answering: not "does this feature work?" but "does the product make sense?" — at the specification layer, the instrumentation layer, the emotional layer, the implementation layer, and the system health layer, simultaneously.
+
+---
+
 ### Phase 6 — Execution Connectors
 *SDD-validated stories flow downstream into execution tooling.*
 
