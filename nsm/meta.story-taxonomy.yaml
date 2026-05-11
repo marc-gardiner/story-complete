@@ -11,7 +11,7 @@ description: >
 changelog:
   "1.1": >
     INVEST gate formally specified. invest_gate fields on story_types are now
-    linked to concrete Pass 3 rules in process/meta.invest-gate.yaml. The SPIDR
+    linked to concrete Pass 3 rules in nsm/meta.invest-gate.yaml. The SPIDR
     gate remains a placeholder (Phase 1 Step 4 deliverable). Added invest_gate_ref
     field pointing to the gate spec file for each story type with invest_gate: required
     or recommended.
@@ -343,7 +343,7 @@ cognitive_load_derivation:
 ---
 
 invest_gate:
-  spec_ref: process/meta.invest-gate.yaml
+  spec_ref: nsm/meta.invest-gate.yaml
   description: >
     INVEST gate rules for story nodes. Pass 3 structural checks run automatically
     in the validation pipeline. Pass 4 LLM checks are on-demand only.
@@ -365,7 +365,7 @@ invest_gate:
 ---
 
 spidr_gate:
-  spec_ref: process/meta.spidr-gate.yaml
+  spec_ref: nsm/meta.spidr-gate.yaml
   description: >
     SPIDR sizing gate for story nodes. Runs after INVEST as a story-splitting signal.
     Assesses five decomposition dimensions (Split, Performance, Interfaces, Data, Rules).
