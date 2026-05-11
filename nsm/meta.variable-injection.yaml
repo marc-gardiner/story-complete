@@ -46,7 +46,7 @@ scopes:
       Resolves to fields in that character's JSON header.
     resolution: >
       Read current file's "character" field → locate
-      app/characters/{value}.md → read its JSON header.
+      constellations/{constellation}/characters/{value}.md → read its JSON header.
     available_in: [scene, story]
     examples:
       - "{{character.name}}"
@@ -59,7 +59,7 @@ scopes:
       The location node declared in the current file's "location" field.
     resolution: >
       Read current file's "location" field → locate
-      app/locations/{value}.md → read its JSON header.
+      constellations/{constellation}/locations/{value}.md → read its JSON header.
     available_in: [scene]
     examples:
       - "{{location.name}}"
@@ -70,7 +70,7 @@ scopes:
       The object node declared in the current file's "object" field.
     resolution: >
       Read current file's "object" field → locate
-      app/objects/{value}.md → read its JSON header.
+      constellations/{constellation}/objects/{value}.md → read its JSON header.
     available_in: [scene]
     examples:
       - "{{object.id}}"
@@ -110,10 +110,10 @@ resolution_algorithm:
     3: >
       Resolve the scope to a source:
         - "self" → current file's JSON header
-        - "character" → load the file at app/characters/{header.character}.md,
+        - "character" → load the file at constellations/{constellation}/characters/{header.character}.md,
           parse its JSON header
-        - "location" → load app/locations/{header.location}.md
-        - "object" → load app/objects/{header.object}.md
+        - "location" → load constellations/{constellation}/locations/{header.location}.md
+        - "object" → load constellations/{constellation}/objects/{header.object}.md
         - "preconditions" → current file's JSON header preconditions array
         - "connections" → current file's JSON header connections block
     4: >

@@ -11,7 +11,7 @@ description: >
 changelog:
   "1.1": >
     INVEST gate formally specified. invest_gate fields on story_types are now
-    linked to concrete Pass 3 rules in process/meta.invest-gate.yaml. The SPIDR
+    linked to concrete Pass 3 rules in nsm/meta.invest-gate.yaml. The SPIDR
     gate remains a placeholder (Phase 1 Step 4 deliverable). Added invest_gate_ref
     field pointing to the gate spec file for each story type with invest_gate: required
     or recommended.
@@ -235,10 +235,115 @@ coverage_rules:
     note: >
       scene_type / story_type fields added in schema v1.2; absence is warn, not block.
 
+  - id: cov.pacing-overload
+    rule: >
+      No story may contain more than 2 consecutive scenes with cognitive_load = high.
+      Consecutive high-load scenes with no low or medium reset indicate sustained
+      overload — the character has no moment to consolidate before the next demand.
+    severity: warn
+    pass: 3
+    derived_from: cognitive_load_derivation
+
+  - id: cov.pacing-underload
+    rule: >
+      No story may contain more than 4 consecutive scenes with cognitive_load = low.
+      A plateau of low-load scenes with no rising challenge signals a disengaged arc —
+      the character is not being asked to grow or decide.
+    severity: warn
+    pass: 3
+    derived_from: cognitive_load_derivation
+
+  - id: cov.pacing-peak-placement
+    rule: >
+      The scene with the highest cognitive_load score in a story must fall between
+      55% and 67% of the story's scene sequence (golden ratio window). A peak before
+      50% exhausts the character before the arc resolves. A peak after 80% leaves
+      no recovery time.
+    severity: warn
+    pass: 3
+    derived_from: cognitive_load_derivation
+    note: >
+      Peak placement is computed on scene index within the story's scenes[] array.
+      For a 5-scene story the window is scenes 3–4 (index 2–3, 0-based).
+      Ties (two scenes with equal top score) use the later scene as the peak.
+
+---
+
+cognitive_load_derivation:
+  description: >
+    A deterministic score computed from existing scene header fields.
+    No new schema fields are required. The score is an analysis output,
+    not a stored value — it is recomputed on demand from the graph.
+    Used exclusively by pacing coverage rules (cov.pacing-*).
+
+  formula: >
+    score =
+      (len(preconditions) * 2)
+      + (len(connections.rules_in_effect) * 1.5)
+      + (len(connections.follows_from) * 1)
+      + scene_type_weight
+      + pass_threshold_bonus
+
+  field_weights:
+    preconditions:
+      weight: 2
+      rationale: >
+        Each precondition is a world state the character must carry into the scene.
+        Working memory load scales linearly with precondition count.
+    connections.rules_in_effect:
+      weight: 1.5
+      rationale: >
+        Each active rule constrains the interaction space. The SPIDR gate already
+        flags scenes with > 2 rules_in_effect (spidr.r-multi-rule); this weight
+        ensures that signal also affects pacing.
+    connections.follows_from:
+      weight: 1
+      rationale: >
+        Multiple predecessors mean the character may arrive in different states.
+        Each additional entry in follows_from increases arrival variance.
+
+  scene_type_weights:
+    adversarial: 3
+    decision: 2
+    edge-case: 2
+    discovery: 1
+    happy-path: 0
+    resolution: 0
+    note: >
+      Types are additive when a scene declares multiple types (schema v1.2 permits this).
+      Sum all applicable weights.
+
+  pass_threshold_bonus:
+    condition: pass_threshold > 0.85
+    value: 1
+    rationale: >
+      A pass_threshold above the happy-path default (0.85) signals that the scene
+      demands more precision from the character or system. The bonus is binary —
+      the threshold either crosses 0.85 or it does not.
+
+  buckets:
+    low:    "0 – 4"
+    medium: "5 – 9"
+    high:   "10+"
+
+  worked_example:
+    scene: scene.first-match-encounter
+    preconditions_count: 3        # score contribution: 6
+    rules_in_effect_count: 2      # score contribution: 3
+    follows_from_count: 1         # score contribution: 1
+    scene_type: happy-path        # score contribution: 0
+    pass_threshold: 0.85          # score contribution: 0 (not above 0.85)
+    total_score: 10
+    bucket: high
+    note: >
+      Three preconditions drive this scene to the high bucket despite being a
+      happy-path scene. The character must arrive with a saved profile, minimum
+      3 entries, and zero prior searches — a non-trivial entry requirement.
+
 ---
 
 invest_gate:
-  spec_ref: process/meta.invest-gate.yaml
+  spec_ref: nsm/meta.invest-gate.yaml
   description: >
     INVEST gate rules for story nodes. Pass 3 structural checks run automatically
     in the validation pipeline. Pass 4 LLM checks are on-demand only.
@@ -260,7 +365,7 @@ invest_gate:
 ---
 
 spidr_gate:
-  spec_ref: process/meta.spidr-gate.yaml
+  spec_ref: nsm/meta.spidr-gate.yaml
   description: >
     SPIDR sizing gate for story nodes. Runs after INVEST as a story-splitting signal.
     Assesses five decomposition dimensions (Split, Performance, Interfaces, Data, Rules).

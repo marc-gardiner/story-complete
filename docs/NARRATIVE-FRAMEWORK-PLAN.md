@@ -8,10 +8,10 @@ This plan is self-contained: a new session can execute it without access to the
 conversation that produced it.
 
 **Source analysis:** `docs/NARRATIVE-FRAMEWORK-PLAN.md` (this file)
-**Affected meta files:** `meta.sdd-schema.yaml`, `meta.story-taxonomy.yaml`,
+**Affected meta files:** `meta.schema.yaml`, `meta.story-taxonomy.yaml`,
 `meta.domain-vocabulary.yaml`, `meta.scalability-constraints.yaml`
-**Affected app nodes:** `app/rules/*.md`, `app/objects/object.onboarding.md`,
-`app/stories/*.md`
+**Affected app nodes:** `constellations/{name}/rules/*.md`, `constellations/career-compass/objects/object.onboarding.md`,
+`constellations/{name}/stories/*.md`
 **New test fixtures:** 7 (extends corpus from 25 to 32)
 
 ---
@@ -86,7 +86,7 @@ authored in parallel with Phase A and B; they are validated after B rules are ac
 
 ### A1 — `actant_roles` field on rule nodes
 
-**File:** `process/meta.sdd-schema.yaml`
+**File:** `nsm/meta.schema.yaml`
 **Section:** `node_types.rule.optional_header_fields`
 **Type:** Additive — optional field; no existing node is broken by absence
 
@@ -141,7 +141,7 @@ All four existing rule nodes require backfill in Phase C1:
 
 ### A2 — `spine_function` annotation on story_type entries
 
-**File:** `process/meta.story-taxonomy.yaml`
+**File:** `nsm/meta.story-taxonomy.yaml`
 **Section:** `story_types` entries; new top-level `proppian_spine` block
 **Type:** Additive annotation — no change to required fields on story nodes
 
@@ -221,7 +221,7 @@ needs to change as a result of A2.
 
 ### A2b — `spine_function` as optional field on location nodes
 
-**File:** `process/meta.sdd-schema.yaml`
+**File:** `nsm/meta.schema.yaml`
 **Section:** `node_types.location.optional_header_fields`
 **Depends on:** A2 (spine vocabulary must be defined in taxonomy before referencing it)
 **Type:** Additive — optional field on location nodes; no existing location is broken by absence
@@ -275,7 +275,7 @@ spine_function:
 
 ### A3a — Signal outcome vocabulary
 
-**File:** `process/meta.domain-vocabulary.yaml`
+**File:** `nsm/meta.domain-vocabulary.yaml`
 **Section:** New section after existing terms; add a `# Signal and outcome type terms` header
 **Type:** Additive — new vocabulary entries
 
@@ -347,7 +347,7 @@ reaction:
 
 ### A3b — `outcome_type` field on `world_change` item_shape
 
-**File:** `process/meta.sdd-schema.yaml`
+**File:** `nsm/meta.schema.yaml`
 **Section:** `node_types.scene.optional_header_fields.world_change.item_shape`
 **Depends on:** A3a (vocabulary must be defined before referencing it)
 **Type:** Additive — extends the item_shape with an optional field
@@ -375,7 +375,7 @@ Pass 4 advisory). Backfill in Phase C4 enables deterministic enforcement.
 
 ### A4 — `exposes` field on object nodes
 
-**File:** `process/meta.sdd-schema.yaml`
+**File:** `nsm/meta.schema.yaml`
 **Section:** `node_types.object.optional_header_fields`
 **Type:** Additive — optional, opt-in focalization enforcement
 
@@ -411,8 +411,8 @@ backlog item outside this plan's scope.
 ## Phase B — Integrity Rules
 
 All Phase B entries are added to the `integrity_rules` block in
-`process/meta.sdd-schema.yaml` (B1, B2, B5) or the `coverage_rules` block
-in `process/meta.story-taxonomy.yaml` (B3, B4).
+`nsm/meta.schema.yaml` (B1, B2, B5) or the `coverage_rules` block
+in `nsm/meta.story-taxonomy.yaml` (B3, B4).
 
 **Merge order within Phase B:** B1, B2, B4, B5 are warns — merge freely.
 B3 is the only block-severity rule; merge it last within Phase B to avoid
@@ -494,7 +494,7 @@ blocking the constellation before Phase C2 (story_type audit) is complete.
 ### B3 — `propp.sequence-violation` (Pass 3, block)
 
 **Depends on:** A2
-**File:** `process/meta.story-taxonomy.yaml` `coverage_rules`
+**File:** `nsm/meta.story-taxonomy.yaml` `coverage_rules`
 **Merge last within Phase B** — it is the only block-severity addition
 
 ```yaml
@@ -536,7 +536,7 @@ blocking the constellation before Phase C2 (story_type audit) is complete.
 ### B3b — `propp.location-transition-violation` (Pass 3, warn)
 
 **Depends on:** A2, A2b
-**File:** `process/meta.sdd-schema.yaml` `integrity_rules`
+**File:** `nsm/meta.schema.yaml` `integrity_rules`
 
 This is the scene-level complement to B3. Where B3 checks story-to-story
 sequence via `follows_from`, B3b checks that individual scene transitions
@@ -593,7 +593,7 @@ logic has regressed without explanation.
 ### B3c — `propp.acquisition-outcome-required` (Pass 3, warn)
 
 **Depends on:** A2, A2b
-**File:** `process/meta.sdd-schema.yaml` `integrity_rules`
+**File:** `nsm/meta.schema.yaml` `integrity_rules`
 **Applies to:** `product-story` constellations only
 
 This is the product-appropriate replacement for B3b's intent. Rather than
@@ -641,7 +641,7 @@ product navigation as a linear folk narrative.
 ### B4 — `cov.signal-reaction-symmetry` (Pass 3, warn)
 
 **Depends on:** A3a, A3b
-**File:** `process/meta.story-taxonomy.yaml` `coverage_rules`
+**File:** `nsm/meta.story-taxonomy.yaml` `coverage_rules`
 
 ```yaml
 - id: cov.signal-reaction-symmetry
@@ -775,7 +775,7 @@ authoring actant_roles entries. Do not assume roles without reading the files.
 ### C2 — Story type audit (Proppian pre-check)
 
 Before B3 fires automatically, manually verify that all active and draft
-story nodes in `app/stories/` have correct `story_type` declared and that
+story nodes in `constellations/{name}/stories/` have correct `story_type` declared and that
 no existing `follows_from` chain inverts spine order.
 
 **Expected result for career-compass stories:**
@@ -797,7 +797,7 @@ as sequence checking requires a declared type to operate.
 therefore the only object immediately eligible for `exposes` declaration.
 
 **Process at execution time:**
-1. Read `app/objects/object.onboarding.md` — note current `outcomes` map keys
+1. Read `constellations/career-compass/objects/object.onboarding.md` — note current `outcomes` map keys
 2. Read all scenes that reference `object.onboarding` as a precondition source
 3. Identify which outcome IDs those scenes reference via `{ source: "object.onboarding", outcome: "X" }`
 4. Declare those IDs in `exposes`; any outcome not referenced externally is an implementation internal
@@ -832,7 +832,7 @@ provided in A2b. This enables B3b to enforce scene-level transition order
 for the career-compass constellation.
 
 **Process at execution time:**
-1. Read each location file in `app/locations/` tagged `career-compass`
+1. Read each location file in `constellations/{name}/locations/` tagged `career-compass`
 2. Assign `spine_function` per the A2b mapping table; verify against the
    location's prose (`## How You Arrive` and `## How You Leave` sections
    describe the transition context and should confirm the spine position)
@@ -1058,7 +1058,7 @@ warnings:
 
 ### Deferred Item 2 — n8n Verification Loop
 
-**Target file:** `process/meta.scalability-constraints.yaml`
+**Target file:** `nsm/meta.scalability-constraints.yaml`
 
 Add to `known_risks`:
 
@@ -1121,25 +1121,25 @@ Add to `known_risks`:
 
 | Step | File | Depends on | Severity when active |
 |---|---|---|---|
-| A1 | meta.sdd-schema.yaml | — | no rules yet |
+| A1 | meta.schema.yaml | — | no rules yet |
 | A2 | meta.story-taxonomy.yaml | — | no rules yet |
-| A2b | meta.sdd-schema.yaml | A2 | no rules yet |
+| A2b | meta.schema.yaml | A2 | no rules yet |
 | A3a | meta.domain-vocabulary.yaml | — | no rules yet |
-| A3b | meta.sdd-schema.yaml | A3a | no rules yet |
-| A4 | meta.sdd-schema.yaml | — | no rules yet |
-| B1 | meta.sdd-schema.yaml | A1 | warn |
-| B2 | meta.sdd-schema.yaml | A1 | warn |
+| A3b | meta.schema.yaml | A3a | no rules yet |
+| A4 | meta.schema.yaml | — | no rules yet |
+| B1 | meta.schema.yaml | A1 | warn |
+| B2 | meta.schema.yaml | A1 | warn |
 | B3 | meta.story-taxonomy.yaml | A2 | **block** — merge last in Phase B |
-| B3b | meta.sdd-schema.yaml | A2, A2b, genre tagging | warn — narrative only |
-| B3c | meta.sdd-schema.yaml | A2, A2b, genre tagging | warn — product-story only |
+| B3b | meta.schema.yaml | A2, A2b, genre tagging | warn — narrative only |
+| B3c | meta.schema.yaml | A2, A2b, genre tagging | warn — product-story only |
 | B4 | meta.story-taxonomy.yaml | A3a, A3b | warn |
-| B5 | meta.sdd-schema.yaml | A4 | warn |
-| C1 | app/rules/*.md | B1, B2 | clears B1/B2 warns |
-| C2 | app/stories/*.md | B3 | pre-check; clears B3 preconditions |
-| C3 | app/objects/object.onboarding.md | B5 | enables B5 enforcement |
-| C4 | app/scenes/*.md (world_change entries) | B4 | enables B4 deterministic mode |
-| C5 | app/locations/*.md | B3b, B3c | enables B3b and B3c enforcement |
-| D1–D7 | test/constellations/ | B1–B5, B3b, B3c active | verifies new rules |
+| B5 | meta.schema.yaml | A4 | warn |
+| C1 | constellations/{name}/rules/*.md | B1, B2 | clears B1/B2 warns |
+| C2 | constellations/{name}/stories/*.md | B3 | pre-check; clears B3 preconditions |
+| C3 | constellations/career-compass/objects/object.onboarding.md | B5 | enables B5 enforcement |
+| C4 | constellations/{name}/scenes/*.md (world_change entries) | B4 | enables B4 deterministic mode |
+| C5 | constellations/{name}/locations/*.md | B3b, B3c | enables B3b and B3c enforcement |
+| D1–D7 | nsm/test/ | B1–B5, B3b, B3c active | verifies new rules |
 | Deferred | meta.scalability-constraints.yaml | — | informational |
 
 **Within Phase A:** A1, A2, A3a, A4 are independent — merge in any order.

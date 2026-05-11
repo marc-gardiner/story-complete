@@ -306,7 +306,7 @@ INVEST:
     Small, Testable. In SDD, INVEST checks are split across Pass 3 (deterministic
     structural checks, pipeline) and Pass 4 (LLM reasoning, on-demand). Each
     criterion has a defined structural proxy where one exists; the N criterion
-    has no structural proxy and is Pass 4 only. Full spec: process/meta.invest-gate.yaml.
+    has no structural proxy and is Pass 4 only. Full spec: nsm/meta.invest-gate.yaml.
   usage: "INVEST gate", "this story fails the I criterion", "run the INVEST assessment"
   criteria:
     I: >
@@ -334,7 +334,7 @@ SPIDR:
     A story decomposition framework: Split, Performance, Interfaces, Data, Rules.
     In SDD, SPIDR is applied at the scene level — each dimension is triggered by
     a structural characteristic — and aggregated at the story level to produce a
-    splitting signal. Full spec: process/meta.spidr-gate.yaml.
+    splitting signal. Full spec: nsm/meta.spidr-gate.yaml.
   usage: "SPIDR hard block", "story triggers 2 SPIDR dimensions", "SPIDR P dimension"
   dimensions:
     S: >
@@ -359,6 +359,6 @@ genre_profile:
     requirements that applies to a specific constellation type. Examples:
     product-spec (software product brief), serialized-drama (ongoing narrative),
     episodic-comedy (self-contained episodes). Genre profiles are declared in
-    process/meta.genre-profiles.yaml (Phase 1 deliverable).
+    nsm/meta.genre-profiles.yaml (Phase 1 deliverable).
   usage: "the product-spec genre profile", "this constellation uses genre: episodic-comedy"
   status: placeholder — Phase 1 will expand this entry

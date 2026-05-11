@@ -20,19 +20,19 @@ This document covers how to initialise, validate, and maintain a Story Complete 
 Create the directory structure:
 
 ```bash
-mkdir -p app/characters
-mkdir -p app/locations
-mkdir -p app/objects
-mkdir -p app/scenes
-mkdir -p app/stories
-mkdir -p app/rules
-mkdir -p app/conditions
-mkdir -p app/eval_results
+mkdir -p constellations/{name}/characters
+mkdir -p constellations/{name}/locations
+mkdir -p constellations/{name}/objects
+mkdir -p constellations/{name}/scenes
+mkdir -p constellations/{name}/stories
+mkdir -p constellations/{name}/rules
+mkdir -p constellations/{name}/conditions
+mkdir -p constellations/{name}/eval_results
 mkdir -p process
 mkdir -p docs
 ```
 
-Copy the `process/meta.*` schema files into `process/`. These are the governance layer — do not modify them without a PR.
+Copy the `nsm/meta.*` schema files into `nsm/`. These are the governance layer — do not modify them without a PR.
 
 ---
 
@@ -63,7 +63,7 @@ Every node is a markdown file with a JSON front-matter block followed by free-fo
 [Narrative prose begins here...]
 ````
 
-Always read `process/meta.sdd-schema.yaml` before authoring a new node type. Never infer the schema from an example file.
+Always read `nsm/meta.schema.yaml` before authoring a new node type. Never infer the schema from an example file.
 
 ---
 
@@ -72,7 +72,7 @@ Always read `process/meta.sdd-schema.yaml` before authoring a new node type. Nev
 ### Authoring a new character
 
 ```
-Read process/meta.sdd-schema.yaml (character section).
+Read nsm/meta.schema.yaml (character section).
 Help me write a character file for [user type].
 Ask about: prior experience, current frustration, specific fear, the moment
 they'd abandon this product, and who they are NOT (the anti-character).
@@ -81,10 +81,10 @@ they'd abandon this product, and who they are NOT (the anti-character).
 ### Authoring a new scene
 
 ```
-Read process/meta.sdd-schema.yaml (scene section).
-Read app/characters/character.[name].md.
-Read app/locations/location.[name].md.
-Read app/objects/object.[name].md.
+Read nsm/meta.schema.yaml (scene section).
+Read constellations/{name}/characters/character.[name].md.
+Read constellations/{name}/locations/location.[name].md.
+Read constellations/{name}/objects/object.[name].md.
 Help me write the scene where [character] [does something] at [location].
 Ask: what is the character's state entering this scene?
      what does success look like (expected outcomes)?
@@ -96,8 +96,8 @@ Ask: what is the character's state entering this scene?
 ### Authoring a new story
 
 ```
-Read process/meta.sdd-schema.yaml (story section).
-Read app/characters/character.[name].md.
+Read nsm/meta.schema.yaml (story section).
+Read constellations/{name}/characters/character.[name].md.
 Read all scene files this story will reference.
 Help me write the story where [character] accomplishes [goal].
 Ask: what is the entry condition for this story?
@@ -113,7 +113,7 @@ Ask: what is the entry condition for this story?
 Until the CLI validator is built (Phase 2), run integrity checks via Claude Code:
 
 ```
-Read all files in app/ and verify:
+Read all files in constellations/{name}/ and verify:
 1. All connection references resolve to existing node files
 2. Every scene precondition is satisfiable by a prior scene's world_change
 3. Every object has at least one scene
@@ -127,7 +127,7 @@ Report failures with node ID, connection field, and broken reference.
 ### Check scene coverage for an object
 
 ```
-Read app/objects/object.[name].md and all scenes in app/scenes/.
+Read constellations/{name}/objects/object.[name].md and all scenes in constellations/{name}/scenes/.
 For the object, list:
 - Scenes that exercise it
 - Scene types covered (full-profile, sparse-profile, adversarial, edge-case)
@@ -138,7 +138,7 @@ For the object, list:
 ### Review a story for a stakeholder
 
 ```
-Read app/stories/story.[name].md and all scenes it references.
+Read constellations/{name}/stories/story.[name].md and all scenes it references.
 Produce a stakeholder summary (no JSON syntax, no markdown headers):
 1. Who this story is about and what they are trying to accomplish
 2. What a successful outcome looks like in plain language
@@ -166,7 +166,7 @@ risk(meta): log contradiction-resolution latency concern
 
 ## Step 6 — Maintenance Triggers
 
-Update `process/meta.scalability-constraints.yaml` whenever:
+Update `nsm/meta.scalability-constraints.yaml` whenever:
 - A new experimental pattern is introduced
 - A known risk threshold is reached or validated
 - A mitigation is proven or disproven

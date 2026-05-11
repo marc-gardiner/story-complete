@@ -6,31 +6,33 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Project Is
 
-A Story-Driven Development (SDD) specification system. Specifications are markdown files organized as narrative nodes: characters, locations, objects, scenes, stories, arcs, and rules. The graph connecting them emerges from narrative relationships declared in each file's `connections` block.
+A Story-Driven Development (SDD) specification system. Specifications are markdown files organized as narrative nodes: characters, locations, objects, scenes, stories, arcs, and rules. The graph connecting them emerges from narrative relationships declared in each file's `connections` block. That graph is a **Narrative State Machine**: each scene is a state transition, `preconditions` are the guard conditions, and `world_change` is the transition output.
 
-Two active constellations live in `app/`:
+Three active constellations live in `constellations/`:
 - **Career Compass** — an AI-powered career guidance product (primary constellation; tags: `career-compass`)
 - **Three Pigs** — a POC/demo constellation using the Three Little Pigs narrative (tags: `three-little-pigs`)
 - **Plausible Analytics** — an open source product brief POC (tags: `oss-product-brief`)
 
 **Directory layout:**
 - `docs/` — README.md, SETUP.md, ROADMAP.md
-- `process/` — meta.\* schema files and reasoning module registry (the governance framework)
-  - `meta.sdd-schema.yaml` — node type definitions and required fields (v1.2)
+- `nsm/` — meta.\* schema files, reasoning module registry, and validation test fixtures (the governance framework)
+  - `meta.schema.yaml` — node type definitions and required fields (v1.2)
   - `meta.domain-vocabulary.yaml` — canonical term definitions (authoritative for all prose usage)
   - `meta.story-taxonomy.yaml` — story and scene type registry; coverage rules; INVEST gate reference
   - `meta.invest-gate.yaml` — INVEST quality gate spec; Pass 3 structural checks; Pass 4 module reference
   - `meta.spidr-gate.yaml` — SPIDR decomposition gate spec; Pass 3 structural checks; Pass 4 module reference
-  - `meta.sdd-connection-types.yaml` — edge type definitions
+  - `meta.connection-types.yaml` — edge type definitions
   - `meta.variable-injection.yaml` — {{scope.field}} resolution rules
   - `meta.reasoning-modules.yaml` — registered LLM reasoning modules (Pass 4)
   - `meta.scalability-constraints.yaml` — known risks and experimental patterns
-- `app/characters/` — character nodes (who inhabits this world)
-- `app/locations/` — location nodes (where interactions occur)
-- `app/objects/` — object nodes (what characters interact with)
-- `app/scenes/` — scene nodes (atomic interactions — the eval fixtures)
-- `app/stories/` — story nodes (user journeys)
-- `app/rules/` — rule nodes (world rules / NFRs)
+  - `test/` — deterministic regression fixtures for the NSM validator (25 fixtures)
+- `constellations/` — one subdirectory per constellation; each follows the same internal layout:
+  - `characters/` — character nodes (who inhabits this world)
+  - `locations/` — location nodes (where interactions occur)
+  - `objects/` — object nodes (what characters interact with)
+  - `scenes/` — scene nodes (atomic interactions — the eval fixtures)
+  - `stories/` — story nodes (user journeys)
+  - `rules/` — rule nodes (world rules / NFRs)
 The folder structure is the ontology. Each subfolder corresponds to one node type.
 
 ---
@@ -39,7 +41,7 @@ The folder structure is the ontology. Each subfolder corresponds to one node typ
 
 ### 1. Determinism boundary
 Never add a Claude API call outside of a registered reasoning module.
-Reasoning modules are registered in `process/meta.reasoning-modules.yaml`.
+Reasoning modules are registered in `nsm/meta.reasoning-modules.yaml`.
 The graph parser, integrity checker, and coverage tools are always deterministic.
 
 ### 2. Scenes are the fixtures
@@ -56,7 +58,7 @@ The contradiction must be resolved — one scene corrected, or a design decision
 
 ### 5. Meta files are the source of truth for schemas
 Never infer a schema from an example file.
-Always read `process/meta.sdd-schema.yaml` and `process/meta.sdd-connection-types.yaml` before authoring a new node.
+Always read `nsm/meta.schema.yaml` and `nsm/meta.connection-types.yaml` before authoring a new node.
 
 ### 6. World changes must be satisfiable
 Every scene `precondition` must be producible by the `world_change` of some earlier scene in a story containing this scene. Unsatisfiable preconditions are orphaned scenes.
@@ -87,7 +89,7 @@ Every node is a markdown file with a JSON front-matter block in a fenced code bl
 ...prose...
 ````
 
-The JSON block is machine-parseable. The prose is human-readable. Never infer a schema from an example — always read `process/meta.sdd-schema.yaml`.
+The JSON block is machine-parseable. The prose is human-readable. Never infer a schema from an example — always read `nsm/meta.schema.yaml`.
 
 ### Variable Injection
 
@@ -102,7 +104,7 @@ Prose sections may reference structured field values from connected nodes using 
 | `{{preconditions.N.*}}` | Nth entry in the `preconditions` array |
 | `{{connections.*}}` | The current node's `connections` block |
 
-Additional scopes can be declared via `context_refs` in the header. Unresolved variables block merge. See `process/meta.variable-injection.yaml` for full spec.
+Additional scopes can be declared via `context_refs` in the header. Unresolved variables block merge. See `nsm/meta.variable-injection.yaml` for full spec.
 
 ---
 
@@ -114,26 +116,26 @@ Additional scopes can be declared via `context_refs` in the header. Unresolved v
 
 | Prefix | Folder | Type |
 |---|---|---|
-| `character.` | `app/characters/` | Character |
-| `location.` | `app/locations/` | Location |
-| `object.` | `app/objects/` | Object (capability) |
-| `scene.` | `app/scenes/` | Scene (interaction + eval) |
-| `story.` | `app/stories/` | Story (user journey) |
-| `arc.` | `app/arcs/` | Arc (epic, optional) |
-| `rule.` | `app/rules/` | World rule (NFR) |
-| `condition.` | `app/conditions/` | Named world state (reusable predicate) |
-| `eval_result.` | `app/eval_results/` | Immutable evaluation run record |
-| `module.` | `process/` | Reasoning module |
-| `meta.` | `process/` | Meta / System |
+| `character.` | `constellations/{name}/characters/` | Character |
+| `location.` | `constellations/{name}/locations/` | Location |
+| `object.` | `constellations/{name}/objects/` | Object (capability) |
+| `scene.` | `constellations/{name}/scenes/` | Scene (interaction + eval) |
+| `story.` | `constellations/{name}/stories/` | Story (user journey) |
+| `arc.` | `constellations/{name}/arcs/` | Arc (epic, optional) |
+| `rule.` | `constellations/{name}/rules/` | World rule (NFR) |
+| `condition.` | `constellations/{name}/conditions/` | Named world state (reusable predicate) |
+| `eval_result.` | `constellations/{name}/eval_results/` | Immutable evaluation run record |
+| `module.` | `nsm/` | Reasoning module |
+| `meta.` | `nsm/` | Meta / System |
 
 ---
 
 ## Current Constellation Status
 
 **Phase:** 1 — User Story Taxonomy and Story Readiness Framework
-**Nodes:** see `app/` subdirectory counts; plus 9 `process/meta` files
+**Nodes:** see `constellations/` subdirectory counts; plus 9 `nsm/meta` files
 **Schema version:** 1.2 (adds `scene.world_change`, `object.outcomes`, `milestone`, `scene_type`, `story_type`)
-**Open questions:** See `app/objects/object.job-matching.md` → Open Questions
+**Open questions:** See `constellations/career-compass/objects/object.job-matching.md` → Open Questions
 **Phase 1 status:** Complete — schema v1.2, world_change integrity, INVEST gate (Pass 3 + Pass 4 planned), SPIDR gate (Pass 3 + Pass 4 planned), 25-fixture deterministic test corpus
 
 ---
@@ -142,7 +144,7 @@ Additional scopes can be declared via `context_refs` in the header. Unresolved v
 
 ### Author a new character
 ```
-Read process/meta.sdd-schema.yaml (character section).
+Read nsm/meta.schema.yaml (character section).
 Help me write a character file for [user type].
 Ask about: prior experience, current frustration, specific fear, the moment
 they'd abandon this product, and who they are NOT (the anti-character).
@@ -150,10 +152,10 @@ they'd abandon this product, and who they are NOT (the anti-character).
 
 ### Author a new scene
 ```
-Read process/meta.sdd-schema.yaml (scene section).
-Read app/characters/character.[name].md.
-Read app/locations/location.[name].md.
-Read app/objects/object.[name].md.
+Read nsm/meta.schema.yaml (scene section).
+Read constellations/{name}/characters/character.[name].md.
+Read constellations/{name}/locations/location.[name].md.
+Read constellations/{name}/objects/object.[name].md.
 Help me write the scene where [character] [does something] at [location].
 Ask: what is the character's state entering this scene?
      what does success look like (expected outcomes)?
@@ -164,7 +166,7 @@ Ask: what is the character's state entering this scene?
 
 ### Run graph integrity check
 ```
-Read all files in app/ and verify:
+Read all files in constellations/{name}/ and verify:
 1. All connection references resolve to existing node files
 2. Every scene precondition is satisfiable by a prior scene's world_change
 3. Every object has at least one scene
@@ -177,7 +179,7 @@ Report failures with node ID, connection field, and broken reference.
 
 ### Review a story for a stakeholder
 ```
-Read app/stories/story.[name].md and all scenes it references.
+Read constellations/{name}/stories/story.[name].md and all scenes it references.
 Produce a stakeholder summary (no YAML syntax, no markdown headers):
 1. Who this story is about and what they are trying to accomplish
 2. What a successful outcome looks like in plain language
@@ -187,7 +189,7 @@ Produce a stakeholder summary (no YAML syntax, no markdown headers):
 
 ### Check scene coverage for an object
 ```
-Read app/objects/object.[name].md and all scenes in app/scenes/.
+Read constellations/{name}/objects/object.[name].md and all scenes in constellations/{name}/scenes/.
 For the object, list:
 - Scenes that exercise it
 - Scene types covered (happy-path, adversarial, edge-case)
@@ -218,7 +220,7 @@ risk(meta): log contradiction-resolution latency concern
 Run the full test suite manually before calling `git push` for a PR branch:
 
 ```
-For each fixture in test/constellations/:
+For each fixture in nsm/test/:
   Read the fixture's expected.yaml.
   Read all node files in the fixture directory.
   Run Pass 1–3 checks against those files.
@@ -230,13 +232,13 @@ Do not open the PR until all 25 fixtures pass.
 
 Until the validation CLI exists (Phase 2), this check is performed manually using the graph integrity check task below. After Phase 2, this gate is automated via the GitHub Actions workflow.
 
-The golden fixture (`test.golden-three-pigs`) references the live `app/` constellation. Any change to app/ nodes tagged `three-little-pigs` must be verified against this fixture explicitly.
+The golden fixture (`test.golden-three-pigs`) references the live `constellations/three-pigs/` constellation. Any change to nodes in `constellations/three-pigs/` must be verified against this fixture explicitly.
 
 ---
 
 ## Maintenance Triggers
 
-Update `process/meta.scalability-constraints.yaml` whenever:
+Update `nsm/meta.scalability-constraints.yaml` whenever:
 - A new experimental pattern is introduced
 - A known risk threshold is reached or validated
 - A mitigation is proven or disproven
@@ -257,7 +259,7 @@ Run a full graph integrity check after:
 - Do not author a scene without reading the character, location, and object files it references
 - Do not create a separate fixture file — the scene is the fixture
 - Do not embed rule assertions inside object files
-- Do not reference concrete technology (API names, database schemas, frameworks) in any node except `process/meta.reasoning-modules.yaml`
+- Do not reference concrete technology (API names, database schemas, frameworks) in any node except `nsm/meta.reasoning-modules.yaml`
 - Do not resolve a `contradicts` connection by removing it without documenting the design decision
 - Do not set a scene's `pass_threshold` equal to the threshold of its contrasting adversarial scene
 - Do not update a reasoning module prompt without incrementing `prompt_version`
