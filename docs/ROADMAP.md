@@ -1446,6 +1446,38 @@ At scale (Curse of Strahd, enterprise), some stories contain sub-stories. Rather
 
 ---
 
+## Monetization Strategy
+
+The constellation-driven development category is emerging. The Phase 5 plugin is the natural distribution mechanism—it packages the methodology and the tooling together. However, the monetization model is constrained by the cost structure and the target audience.
+
+### Why Revenue is Limited
+
+1. **The core is free:** The SDD format, schema files, and validation pipeline live in this open-source repository. The methodology itself cannot be monetized—it is the product category itself.
+
+2. **The plugin is a community project:** An Obsidian community plugin has limited monetization surface. App Store economics don't apply; the plugin is free in the Obsidian community directory.
+
+3. **LLM costs belong to the user:** Reasoning modules (Pass 4) invoke Claude. The cost of those invocations belongs to the user, not to Story Complete. Hosting or metering these calls would require a backend, which contradicts the local-first, file-based design principle.
+
+### The Model: Bring Your Own Key + Voluntary Support
+
+**Users provide their own Anthropic API key.** The plugin reads the key from Obsidian vault settings (encrypted, never uploaded). All Claude API calls are metered by Anthropic; users see the costs in their Anthropic billing dashboard. This removes the backend entirely and keeps the product lightweight.
+
+**Monetization happens via voluntary support:**
+- **"Buy Me a Coffee" donation link** — for teams that find the plugin valuable and want to fund continued maintenance. Position this as "fund the maintainer," not "pay for the product."
+- **Sponsorship in the Obsidian plugin directory** — if Obsidian expands sponsorship opportunities for popular plugins.
+- **Enterprise consulting** — help large organizations (legal, compliance, policy) design their first constellation and operationalize the governance model. This is high-touch, high-value work that a plugin cannot automate.
+
+**No SaaS, no hosted validation, no metering.** The plugin is self-contained. Teams own their data.
+
+### Why This Works
+
+- **Aligns with the philosophy:** Local-first, file-based, git-native. Users are already in Obsidian and Claude; adding a plugin keeps the workflow unified.
+- **Removes infrastructure risk:** No backend to maintain, scale, or secure. No billing system to implement.
+- **Addresses the real constraint:** Teams adopting SDD are governance-hungry and cost-conscious. Asking them to pay for a third-party backend contradicts the value prop (transparency, auditability, local control).
+- **Viable for consulting:** Constellation-driven development for regulated industries (healthcare, legal, finance) is specialized, high-stakes work. That is where revenue lives—not in SaaS tooling.
+
+---
+
 ### Phase 6 — Execution Connectors
 *SDD-validated stories flow downstream into execution tooling.*
 
