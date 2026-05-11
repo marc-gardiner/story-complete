@@ -1,4 +1,4 @@
-id: meta.sdd-schema
+id: meta.schema
 version: "1.2"
 description: >
   Defines all node types in the Story-Driven Development specification system.
