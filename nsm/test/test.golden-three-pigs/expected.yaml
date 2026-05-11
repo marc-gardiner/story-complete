@@ -47,4 +47,4 @@ nodes:
 # Any change to the Three Pigs constellation or to the validator that causes this
 # fixture to fail must be treated as a regression until proven otherwise.
 # The Three Pigs is intentionally small and complete — it is the calibration reference
-# for the over-specification risk (see process/meta.scalability-constraints.yaml).
+# for the over-specification risk (see nsm/meta.scalability-constraints.yaml).

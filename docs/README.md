@@ -12,6 +12,8 @@ In SDD, every specification artifact is a markdown file. Characters, locations, 
 
 **The central premise:** if you cannot tell a coherent story about how your product works, the spec has a gap. Narrative incoherence is a higher-order defect detector than any structural rubric.
 
+The scene graph is a **Narrative State Machine**: each scene is a state transition, its `preconditions` are the guard conditions, and its `world_change` is the transition output. A story is a named path through that machine from `entry_conditions` to the resolution scene. An orphaned scene is a state the machine can reach but that no story path traverses — a gap the integrity checker surfaces automatically.
+
 ---
 
 ## Why Stories, Not Documents
@@ -156,7 +158,7 @@ Every node is a markdown file. The JSON front-matter block comes first, in a fen
 [Narrative prose begins here...]
 ````
 
-The JSON block is machine-parseable. The prose is human-readable. Never infer a schema from an example — always read `process/meta.sdd-schema.yaml`.
+The JSON block is machine-parseable. The prose is human-readable. Never infer a schema from an example — always read `nsm/meta.schema.yaml`.
 
 ### Variable Injection
 
@@ -171,7 +173,7 @@ Prose sections may reference structured field values from connected nodes using 
 | `{{preconditions.N.*}}` | Nth entry in the preconditions array |
 | `{{connections.*}}` | The current node's connections block |
 
-Unresolved variables block merge. Additional scopes can be declared via `context_refs` in the header. See `process/meta.variable-injection.yaml` for the full spec.
+Unresolved variables block merge. Additional scopes can be declared via `context_refs` in the header. See `nsm/meta.variable-injection.yaml` for the full spec.
 
 ---
 
@@ -205,8 +207,8 @@ The folder structure is the ontology. Each subfolder corresponds to one node typ
   ROADMAP.md
 
 /process                             ← the governance framework (meta layer)
-  meta.sdd-schema.yaml               ← node type definitions and field schemas
-  meta.sdd-connection-types.yaml     ← narrative connection type taxonomy
+  meta.schema.yaml               ← node type definitions and field schemas
+  meta.connection-types.yaml     ← narrative connection type taxonomy
   meta.variable-injection.yaml       ← variable injection scope and resolver spec
   meta.reasoning-modules.yaml        ← bounded LLM call registry
   meta.scalability-constraints.yaml  ← honest risk tracking
@@ -251,7 +253,7 @@ The folder structure is the ontology. Each subfolder corresponds to one node typ
   /eval_results                      ← immutable evaluation run records
 ```
 
-Two constellations currently live in `app/`:
+Three constellations live in `constellations/`:
 - **Career Compass** — an AI-powered career guidance product (primary constellation; tags: `career-compass`)
 - **Three Pigs** — a POC/demo constellation using the Three Little Pigs narrative to validate the SDD model across a non-software domain (tags: `three-little-pigs`)
 
@@ -346,12 +348,12 @@ Cross-file structural rules that require reading multiple nodes:
   - Story-level SPIDR aggregation: 1 dimension = inform, 2 dimensions = warn (soft block), 3+ dimensions = block (hard block)
 
 ### Pass 4 — LLM Reasoning (on-demand)
-Triggered explicitly via `sdd assess --invest story.X` or `sdd assess --spidr story.X`. Never a pipeline requirement. Modules are registered in `process/meta.reasoning-modules.yaml`. Each module is bounded: fixed input schema, temperature 0, declared max token budget, versioned prompt.
+Triggered explicitly via `sdd assess --invest story.X` or `sdd assess --spidr story.X`. Never a pipeline requirement. Modules are registered in `nsm/meta.reasoning-modules.yaml`. Each module is bounded: fixed input schema, temperature 0, declared max token budget, versioned prompt.
 
 - `module.invest-gate` — assesses all 6 INVEST criteria including N (Negotiable); uses scene headers only for token efficiency
 - `module.spidr-gate` — assesses all 5 SPIDR dimensions including S (Split candidate); uses full scene prose
 
-See `process/meta.invest-gate.yaml` and `process/meta.spidr-gate.yaml` for the full gate specifications.
+See `nsm/meta.invest-gate.yaml` and `nsm/meta.spidr-gate.yaml` for the full gate specifications.
 
 ---
 
@@ -359,7 +361,7 @@ See `process/meta.invest-gate.yaml` and `process/meta.spidr-gate.yaml` for the f
 
 ### Author a new character
 ```
-Read process/meta.sdd-schema.yaml (character section).
+Read nsm/meta.schema.yaml (character section).
 Help me write a character file for [user type].
 Ask about: prior experience, current frustration, specific fear, the moment
 they'd abandon this product, and who they are NOT.
@@ -367,10 +369,10 @@ they'd abandon this product, and who they are NOT.
 
 ### Author a new scene
 ```
-Read process/meta.sdd-schema.yaml (scene section).
-Read app/characters/character.[name].md.
-Read app/locations/location.[name].md.
-Read app/objects/object.[name].md.
+Read nsm/meta.schema.yaml (scene section).
+Read constellations/{name}/characters/character.[name].md.
+Read constellations/{name}/locations/location.[name].md.
+Read constellations/{name}/objects/object.[name].md.
 Help me write the scene where [character] [does something] at [location].
 Ask: what is the character's state entering this scene?
      what does success look like?
@@ -379,7 +381,7 @@ Ask: what is the character's state entering this scene?
 
 ### Run a graph integrity check
 ```
-Read all files in app/ and verify:
+Read all files in constellations/{name}/ and verify:
 1. All connections resolve to existing node files
 2. Every object has at least one scene
 3. Every character appears in at least one story
@@ -391,7 +393,7 @@ Report failures with node ID, connection field, and broken reference.
 
 ### Review a story for a stakeholder
 ```
-Read app/stories/story.[name].md and all scenes it references.
+Read constellations/{name}/stories/story.[name].md and all scenes it references.
 Produce a stakeholder summary:
 1. Who this story is about (character name and one sentence)
 2. What they are trying to accomplish
@@ -402,7 +404,7 @@ Produce a stakeholder summary:
 
 ### Find contradictions
 ```
-Read all scene files in app/scenes/.
+Read all scene files in constellations/{name}/scenes/.
 Identify any two scenes that describe the same character in the same location
 interacting with the same object but expecting different outcomes.
 Flag as potential contradictions for review.
@@ -440,7 +442,7 @@ Contradiction flagging
 Variable injection resolution
 ```
 
-The boundary is enforced by `process/meta.reasoning-modules.yaml`. Every LLM call is registered there. The graph parser, integrity checker, and coverage tools are always deterministic.
+The boundary is enforced by `nsm/meta.reasoning-modules.yaml`. Every LLM call is registered there. The graph parser, integrity checker, and coverage tools are always deterministic.
 
 ---
 

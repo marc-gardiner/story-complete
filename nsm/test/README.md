@@ -1,0 +1,105 @@
+# NSM Validator — Regression Test Corpus
+
+The Narrative State Machine (NSM) validator checks constellation files for structural correctness before they are merged. It works in four stages, called passes:
+
+- **Pass 1** — Does each file have the required fields and valid values? (Schema conformance)
+- **Pass 2** — Does every reference point to a file that actually exists? (Reference resolution)
+- **Pass 3** — Does the story graph make sense as a whole? (Semantic checks — orphaned scenes, unresolved contradictions, coverage gaps, pacing)
+- **Pass 4** — LLM-assisted reasoning checks (on-demand only; not covered by this corpus)
+
+Each subdirectory in this folder is a self-contained fixture that tests exactly one validator property across Pass 1, 2, or 3.
+
+---
+
+## Running a fixture
+
+```
+sdd validate nsm/test/test.broken-character-ref/
+```
+
+The validator reads every `.md` node file in the fixture directory, runs the declared passes, and compares the result against `expected.yaml`.
+
+The golden fixture is an exception — it points to a full live constellation via `constellation_path` rather than containing inline files.
+
+---
+
+## expected.yaml format
+
+```yaml
+id: test.fixture-name
+description: "One sentence describing what property this fixture tests"
+schema_version: "1.2"
+
+# pass_1_result: pass | fail | warn
+# pass_2_result: pass | fail | warn | skip
+# pass_3_result: pass | fail | warn | skip
+# skip = this pass is not meaningful for this fixture
+pass_1_result: pass
+pass_2_result: fail
+pass_3_result: skip
+
+failures:
+  - node_id: scene.test-scene
+    pass: 2
+    field: primary_character
+    severity: block
+    reason: "referenced node character.nonexistent does not exist"
+
+warnings:
+  - node_id: story.active-story
+    pass: 2
+    field: connections.foreshadows[0]
+    severity: warn
+    reason: "referenced node story.future-story has status: stub"
+```
+
+---
+
+## Fixture index
+
+| Fixture | Pass | Property tested | Expected result |
+|---|---|---|---|
+| `test.golden-three-pigs` | 1–3 | Full valid constellation — all checks should pass | All pass |
+| `test.schema-missing-required-field` | 1 | Scene missing its `location` field | Pass 1 block |
+| `test.schema-wrong-id-prefix` | 1 | Character file whose `id` starts with `scene.` instead of `character.` | Pass 1 block |
+| `test.schema-unknown-status` | 1 | Node whose `status` value is not in the allowed list | Pass 1 block |
+| `test.broken-character-ref` | 2 | Scene that names a character file which does not exist | Pass 2 block |
+| `test.broken-location-ref` | 2 | Scene that names a location file which does not exist | Pass 2 block |
+| `test.stub-in-foreshadows` | 2 | A stub node is referenced in `foreshadows` — allowed with a warning | Pass 2 warn only |
+| `test.stub-in-active-scenes` | 2 | A stub scene appears in the `scenes[]` list of an active story | Pass 2 block |
+| `test.stub-in-draft-scenes` | 2 | A stub scene appears in the `scenes[]` list of a draft story — allowed with a warning | Pass 2 warn only |
+| `test.circular-follows-from` | 3 | scene.a → scene.b → scene.a forms a loop — no story can traverse it | Pass 3 block |
+| `test.orphaned-precondition` | 3 | A scene requires a world state that no earlier scene in the chain produces | Pass 3 block |
+| `test.object-without-scene` | 3 | An object node exists but no scene exercises it | Pass 3 warn |
+| `test.character-without-story` | 3 | A character node exists but appears in no story | Pass 3 warn |
+| `test.rule-without-scene` | 3 | A rule node exists but no scene references it | Pass 3 warn |
+| `test.unresolved-contradiction` | 3 | Two scenes are connected by `contradicts` and neither has been corrected | Pass 3 block |
+| `test.world-change-outcome-resolvable` | 3 | A typed precondition names an outcome that the source scene's `world_change` declares — should pass cleanly | All pass |
+| `test.world-change-outcome-mismatch` | 3 | A typed precondition names an outcome that the source scene's `world_change` does not declare | Pass 3 block |
+| `test.invest-i-dependent` | 3 | Story has a non-empty `follows_from[]` — INVEST I criterion (Independent) | Pass 3 warn |
+| `test.invest-v-no-happy-path` | 3 | Story contains no happy-path scene — INVEST V criterion (Valuable) | Pass 3 warn |
+| `test.invest-e-no-scenes` | 3 | Active story has an empty `scenes[]` list — INVEST E criterion (Estimable) | Pass 3 block |
+| `test.invest-s-oversized` | 3 | Story has 8 scenes, exceeding the 7-scene limit — INVEST S criterion (Small) | Pass 3 warn |
+| `test.invest-t-no-adversarial` | 3 | Story has no adversarial scene and no `contrasts_with` reference — INVEST T criterion (Testable) | Pass 3 warn |
+| `test.spidr-d-many-preconditions` | 3 | One scene has 4 preconditions (threshold is 3) — SPIDR D dimension; single dimension = inform only | Pass 3 warn |
+| `test.spidr-story-soft-block` | 3 | Story triggers SPIDR D (4 preconditions) and R (3 rules_in_effect) — two dimensions means a soft block | Pass 3 warn |
+| `test.spidr-story-hard-block` | 3 | Story triggers SPIDR I (depends_on), D (4 preconditions), and R (3 rules_in_effect) — three dimensions means a hard block | Pass 3 fail |
+
+---
+
+## Fixture file conventions
+
+- Fixture node files use `"owned_by": "test-harness"` and `"tags": ["test-corpus"]`
+- Prose sections contain `"Test fixture — not evaluated for prose quality."` as placeholder content
+- Each fixture contains only the node files required to isolate the property under test — no extraneous nodes
+- Node files that serve as valid support context (character, location, object) are prefixed `support.` in the filename to distinguish them from the node being tested
+
+---
+
+## Adding a new fixture
+
+1. Create a subdirectory named `test.{property-being-tested}`
+2. Add the minimum node files needed to isolate the property
+3. Add `expected.yaml` declaring the expected result and all failures/warnings with exact field paths
+4. Run the validator against the new fixture and confirm the output matches `expected.yaml`
+5. Add the fixture to the index table above
