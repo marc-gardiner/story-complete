@@ -915,23 +915,17 @@ d3.selection.prototype.attrs = function(map) {
   return Object.entries(map).reduce((sel,[k,v]) => sel.attr(k,v), this);
 };
 
-const nodeSel = root.append('g').selectAll('g')
-  .data(NODES, d => d.id)
-  .join(enter => {
-    const grp = enter.append('g');
-    grp.each(function(d) { appendShape(d3.select(this), d); });
-    grp.append('text').attr('class','n-label')
-      .attr('x', 0)
-      .attr('y', d => (NODE_R[d.type]||20) + 16)
-      .text(d => d.label);
-    grp.append('text').attr('class','n-sub')
-      .attr('x', 0)
-      .attr('y', d => (NODE_R[d.type]||20) + 27)
-      .text(d => d.type);
-    return grp;
-  })
-  .attr('class', 'node-g')
-  .attr('transform', d => `translate(${d.x},${d.y})`);
+const nodeGrps = root.append('g').selectAll('g').data(NODES, d => d.id).enter().append('g');
+
+nodeGrps.each(function(d) {
+  const sel = d3.select(this);
+  sel.attr('class', 'node-g').attr('transform', `translate(${d.x},${d.y})`);
+  appendShape(sel, d);
+  sel.append('text').attr('class','n-label').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 16).text(d.label);
+  sel.append('text').attr('class','n-sub').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 27).text(d.type);
+});
+
+const nodeSel = root.select('g').selectAll('g.node-g');
 
 // ── Interaction ───────────────────────────────────────────────────────────
 let selected = null;
