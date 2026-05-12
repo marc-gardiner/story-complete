@@ -6,81 +6,89 @@
 <title>career-compass — Constellation Map</title>
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Georgia',serif;background:#0d1117;color:#e6edf3;
-       height:100vh;display:flex;flex-direction:column;overflow:hidden}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Georgia',serif;background:#0d1117;color:#e6edf3;
+     height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
-  header{padding:12px 24px;background:#161b22;border-bottom:1px solid #30363d;
-         display:flex;align-items:center;gap:14px;flex-shrink:0}
-  header h1{font-size:1.05rem;font-weight:600;letter-spacing:.04em;color:#f0f6fc}
-  .subtitle{font-size:.72rem;color:#8b949e;font-family:'Courier New',monospace}
-  .tag-chip{font-size:.62rem;padding:2px 9px;border-radius:10px;
-            font-family:'Courier New',monospace;font-weight:700;
-            background:#1f3a5c;color:#58a6ff;border:1px solid #1f6feb;margin-left:auto}
+header{padding:10px 20px;background:#161b22;border-bottom:1px solid #30363d;
+       display:flex;align-items:center;gap:12px;flex-shrink:0}
+header h1{font-size:1rem;font-weight:600;letter-spacing:.04em;color:#f0f6fc}
+.subtitle{font-size:.7rem;color:#8b949e;font-family:'Courier New',monospace}
+.tag-chip{font-size:.6rem;padding:2px 9px;border-radius:10px;
+          font-family:'Courier New',monospace;font-weight:700;
+          background:#1f3a5c;color:#58a6ff;border:1px solid #1f6feb;margin-left:auto}
 
-  .main{display:flex;flex:1;overflow:hidden}
+.main{display:flex;flex:1;overflow:hidden}
 
-  #graph{flex:1;position:relative;overflow:hidden}
-  svg{width:100%;height:100%}
+#graph{flex:1;position:relative;overflow:hidden}
+svg{width:100%;height:100%}
 
-  /* ── Sidebar ── */
-  #sidebar{width:310px;background:#161b22;border-left:1px solid #30363d;
-           overflow-y:auto;flex-shrink:0}
-  #sb-header{padding:14px 16px;border-bottom:1px solid #30363d;
-             background:#0d1117;position:sticky;top:0;z-index:1}
-  .type-badge{display:inline-block;font-size:.58rem;padding:2px 8px;
-              border-radius:10px;font-family:'Courier New',monospace;
-              font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
-  #sb-name{font-size:.98rem;font-weight:600;color:#f0f6fc}
-  #sb-id{font-size:.68rem;color:#8b949e;font-family:'Courier New',monospace;margin-top:3px}
-  #sb-body{padding:14px}
-  .ds{margin-bottom:14px}
-  .ds h3{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;
-         color:#8b949e;margin-bottom:6px;font-family:'Courier New',monospace}
-  .ds p{font-size:.8rem;line-height:1.6;color:#c9d1d9}
-  .attr-row{display:flex;justify-content:space-between;align-items:flex-start;
-            padding:4px 0;border-bottom:1px solid #21262d;font-size:.76rem;
-            gap:8px}
-  .attr-row .key{color:#8b949e;font-family:'Courier New',monospace;flex-shrink:0}
-  .attr-row .val{color:#79c0ff;font-weight:600;text-align:right;
-                 word-break:break-word;max-width:170px}
-  .pill{display:inline-block;margin:2px 3px;padding:2px 8px;border-radius:10px;
-        font-size:.66rem;font-family:'Courier New',monospace;cursor:pointer;
-        border:1px solid transparent;transition:opacity .15s,transform .15s}
-  .pill:hover{opacity:.8;transform:scale(1.05)}
-  .empty{padding:48px 24px;text-align:center;color:#484f58}
-  .empty .icon{font-size:2.2rem;margin-bottom:10px}
-  .empty p{font-size:.8rem;line-height:1.6}
+/* Sidebar */
+#sidebar{width:320px;background:#161b22;border-left:1px solid #30363d;
+         overflow-y:auto;flex-shrink:0;font-size:.8rem}
+#sb-header{padding:12px 14px;border-bottom:1px solid #30363d;
+           background:#0d1117;position:sticky;top:0;z-index:1}
+.type-badge{display:inline-block;font-size:.56rem;padding:2px 8px;
+            border-radius:10px;font-family:'Courier New',monospace;
+            font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+#sb-name{font-size:.95rem;font-weight:600;color:#f0f6fc}
+#sb-id{font-size:.65rem;color:#8b949e;font-family:'Courier New',monospace;margin-top:2px}
+#sb-body{padding:12px}
 
-  /* ── Legend ── */
-  #legend{position:absolute;bottom:18px;left:18px;
-          background:rgba(22,27,34,.93);border:1px solid #30363d;
-          border-radius:8px;padding:11px 15px;backdrop-filter:blur(4px)}
-  #legend h4{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;
-             color:#8b949e;margin-bottom:7px;font-family:'Courier New',monospace}
-  .li{display:flex;align-items:center;gap:8px;margin-bottom:4px;
-      font-size:.73rem;color:#c9d1d9}
-  .ld{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+.sec{margin-bottom:14px}
+.sec-title{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;
+           color:#8b949e;margin-bottom:6px;font-family:'Courier New',monospace;
+           padding-bottom:3px;border-bottom:1px solid #21262d}
+.sec p{font-size:.78rem;line-height:1.6;color:#c9d1d9}
+.attr-row{display:flex;justify-content:space-between;align-items:flex-start;
+          padding:3px 0;border-bottom:1px solid #21262d;gap:8px}
+.attr-row .key{color:#8b949e;font-family:'Courier New',monospace;font-size:.72rem;flex-shrink:0}
+.attr-row .val{color:#79c0ff;font-weight:600;text-align:right;
+               word-break:break-word;max-width:175px;font-size:.72rem}
+.pill{display:inline-block;margin:2px 3px;padding:2px 8px;border-radius:10px;
+      font-size:.63rem;font-family:'Courier New',monospace;cursor:pointer;
+      border:1px solid transparent;transition:opacity .15s,transform .15s}
+.pill:hover{opacity:.8;transform:scale(1.05)}
+.cond-row{background:#1c2128;border-radius:5px;padding:6px 8px;margin-bottom:5px}
+.cond-row .cond-id{font-size:.63rem;color:#79c0ff;font-family:'Courier New',monospace;margin-bottom:2px}
+.cond-row .cond-desc{font-size:.73rem;color:#c9d1d9;line-height:1.5}
+.pc-row{background:#1c2128;border-radius:5px;padding:5px 8px;margin-bottom:5px;font-size:.73rem;color:#c9d1d9}
+.pc-row .pc-src{font-size:.63rem;color:#e3b341;font-family:'Courier New',monospace;margin-bottom:1px}
 
-  /* ── Controls ── */
-  #ctrl{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;gap:4px}
-  .cb{width:30px;height:30px;background:#161b22;border:1px solid #30363d;
-      border-radius:6px;color:#c9d1d9;font-size:.95rem;cursor:pointer;
-      display:flex;align-items:center;justify-content:center;transition:background .15s}
-  .cb:hover{background:#21262d}
+.empty{padding:44px 20px;text-align:center;color:#484f58}
+.empty .icon{font-size:2rem;margin-bottom:8px}
+.empty p{font-size:.78rem;line-height:1.6}
 
-  /* ── SVG node/edge styles ── */
-  .edge{fill:none;transition:stroke-opacity .2s,stroke-width .2s}
-  .node-g{cursor:pointer}
-  .node-g .shape{transition:filter .2s,stroke-width .2s}
-  .node-g:hover .shape{filter:brightness(1.25)}
-  .node-g.sel .shape{stroke-width:3.5px!important}
-  .node-g.dim .shape{opacity:.18}
-  .node-g.dim text{opacity:.18}
-  .n-label{font-size:11px;fill:#e6edf3;font-family:'Georgia',serif;
-           pointer-events:none;text-anchor:middle}
-  .n-sub{font-size:9px;fill:#8b949e;font-family:'Courier New',monospace;
+/* Legend */
+#legend{position:absolute;bottom:16px;left:16px;
+        background:rgba(22,27,34,.95);border:1px solid #30363d;
+        border-radius:8px;padding:10px 14px;backdrop-filter:blur(4px)}
+#legend h4{font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;
+           color:#8b949e;margin-bottom:6px;font-family:'Courier New',monospace}
+#legend h4+h4{margin-top:8px}
+.li{display:flex;align-items:center;gap:7px;margin-bottom:3px;font-size:.7rem;color:#c9d1d9}
+.ld{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ld.hex{border-radius:2px}
+
+/* Controls */
+#ctrl{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:4px}
+.cb{width:28px;height:28px;background:#161b22;border:1px solid #30363d;
+    border-radius:6px;color:#c9d1d9;font-size:.9rem;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:background .15s}
+.cb:hover{background:#21262d}
+
+/* SVG */
+.edge{fill:none;transition:stroke-opacity .2s,stroke-width .2s}
+.node-g{cursor:pointer}
+.node-g .shape{transition:filter .2s,stroke-width .2s}
+.node-g:hover .shape{filter:brightness(1.3)}
+.node-g.sel .shape{stroke-width:3.5px!important}
+.node-g.dim .shape{opacity:.15}
+.node-g.dim text{opacity:.15}
+.n-label{font-size:11px;fill:#e6edf3;font-family:'Georgia',serif;
          pointer-events:none;text-anchor:middle}
+.n-sub{font-size:9px;fill:#8b949e;font-family:'Courier New',monospace;
+       pointer-events:none;text-anchor:middle}
 </style>
 </head>
 <body>
@@ -98,17 +106,17 @@
     <svg id="svg"></svg>
     <div id="legend">
       <h4>Node Types</h4>
-      <div class="li"><div class="ld" style="background:#f78166"></div>Story</div>
+      <div class="li"><div class="ld" style="background:#f78166"></div>Story / Arc</div>
       <div class="li"><div class="ld" style="background:#56d364"></div>Character</div>
+      <div class="li"><div class="ld" style="background:#a371f7"></div>Condition</div>
       <div class="li"><div class="ld" style="background:#e3b341"></div>Location</div>
       <div class="li"><div class="ld" style="background:#bc8cff"></div>Object</div>
-      <div class="li"><div class="ld" style="background:#ff7b72"></div>Rule</div>
-      <div class="li"><div class="ld" style="background:#a371f7"></div>Condition</div>
-      <h4 style="margin-top:10px">Scene Types</h4>
+      <div class="li"><div class="ld hex"></div>Rule</div>
+      <h4>Scene Types</h4>
       <div class="li"><div class="ld" style="background:#79c0ff"></div>Threshold</div>
       <div class="li"><div class="ld" style="background:#7ee787"></div>Standard</div>
       <div class="li"><div class="ld" style="background:#f0b149"></div>Interlude</div>
-      <div class="li"><div class="ld" style="background:#a371f7"></div>Resolution</div>
+      <div class="li"><div class="ld" style="background:#d2a8ff"></div>Resolution</div>
     </div>
     <div id="ctrl">
       <button class="cb" id="z-in"  title="Zoom in">+</button>
@@ -134,13 +142,13 @@
 </div>
 
 <script>
-// ── Data injected by visualize.py ─────────────────────────────────────────
+// ── Injected data ─────────────────────────────────────────────────────────
 const NODES = [
   {
     "id": "character.returning-student",
     "type": "character",
     "label": "Returning Student",
-    "description": "{{self.name}} is 41. She spent {{self.context.work_experience}} as a {{self.context.prior_field}}, put her career on pause for caregiving responsibilities, and spent the last two years completing a data analytics certificate through an online program. She came to analytics not as a passion but as a calculated bet: her attention to detail, her experience with systematic clinical workflows, and her comfort working with patient records would translate. She researched the field carefully before committing to it.",
+    "description": "is 41. She spent  as a , put her career on pause for caregiving responsibilities, and spent the last two years completing a data analytics certificate through an online program. She came to analytics not as a passion but as a calculated bet: her attention to detail, her experience with systematic c",
     "attrs": {
       "status": "active",
       "owned_by": "product-team",
@@ -154,20 +162,16 @@ const NODES = [
         "data_sparsity_risk": "profile may be sparse on recent experience relevant to target field"
       }
     },
-    "connections": {
-      "appears_in": [
-        "story.job-search-journey",
-        "story.sparse-profile-journey"
-      ]
-    },
-    "x": 1660,
+    "preconditions": [],
+    "world_change": [],
+    "x": 1640,
     "y": 270
   },
   {
     "id": "location.job-results-page",
     "type": "location",
     "label": "Job Results Page",
-    "description": "{{self.name}} is not a page. It is a system state.",
+    "description": "is not a page. It is a system state.",
     "attrs": {
       "name": "The Job Results Page",
       "status": "active",
@@ -179,68 +183,48 @@ const NODES = [
         "result_count_minimum": 1
       }
     },
-    "connections": {
-      "reached_from": [
-        "location.profile-setup"
-      ],
-      "characters_who_visit": [
-        "character.returning-student"
-      ],
-      "objects_present": [
-        "object.job-matching"
-      ],
-      "rules_in_effect": [
-        "rule.response-latency",
-        "rule.data-privacy"
-      ]
-    },
-    "x": 2290,
-    "y": 670
+    "preconditions": [],
+    "world_change": [],
+    "x": 2285,
+    "y": 790
   },
   {
     "id": "location.match-explanation-panel",
     "type": "location",
     "label": "Match Explanation Panel",
-    "description": "{{self.name}} is the state the system enters when a character has selected a specific match result and requested its explanation. The defining conditions: result_selected: {{self.system_state.result_selected}}, explanation_loaded: {{self.system_state.explanation_loaded}}, and profile_data_available: {{self.system_state.profile_data_available}}.",
+    "description": "is the state the system enters when a character has selected a specific match result and requested its explanation. The defining conditions: result_selected: , explanation_loaded: , and profile_data_available: .",
     "attrs": {
       "name": "The Match Explanation Panel",
       "status": "draft",
       "owned_by": "product-team",
+      "tags": [
+        "career-compass",
+        "v1"
+      ],
       "system_state": {
         "result_selected": true,
         "explanation_loaded": true,
         "profile_data_available": true
       }
     },
-    "connections": {
-      "reached_from": [
-        "location.job-results-page"
-      ],
-      "leads_to": [
-        "location.job-results-page"
-      ],
-      "characters_who_visit": [
-        "character.returning-student"
-      ],
-      "objects_present": [
-        "object.match-explanation"
-      ],
-      "rules_in_effect": [
-        "rule.data-privacy"
-      ]
-    },
+    "preconditions": [],
+    "world_change": [],
     "x": 2500,
-    "y": 670
+    "y": 790
   },
   {
     "id": "location.no-results",
     "type": "location",
     "label": "No Results",
-    "description": "{{self.name}} is the state the system enters when a search completes but returns zero matching results. The defining conditions: profile_complete: {{self.system_state.profile_complete}}, search_run: {{self.system_state.search_run}}, results_returned: {{self.system_state.results_returned}}.",
+    "description": "is the state the system enters when a search completes but returns zero matching results. The defining conditions: profile_complete: , search_run: , results_returned: .",
     "attrs": {
       "name": "The No-Results State",
       "status": "draft",
       "owned_by": "product-team",
+      "tags": [
+        "career-compass",
+        "v1"
+      ],
       "system_state": {
         "profile_complete": true,
         "search_run": true,
@@ -248,32 +232,23 @@ const NODES = [
         "result_count": 0
       }
     },
-    "connections": {
-      "reached_from": [
-        "location.job-results-page"
-      ],
-      "leads_to": [
-        "location.profile-setup",
-        "location.search-refinement"
-      ],
-      "characters_who_visit": [
-        "character.returning-student"
-      ],
-      "objects_present": [
-        "object.job-matching"
-      ]
-    },
-    "x": 1660,
-    "y": 670
+    "preconditions": [],
+    "world_change": [],
+    "x": 1640,
+    "y": 790
   },
   {
     "id": "location.profile-setup",
     "type": "location",
     "label": "Profile Setup",
-    "description": "The first meaningful interaction the character has with Career Compass after account creation. The system state here is defined by what is not yet true: profile_complete: {{self.system_state.profile_complete}}, profile_entries: {{self.system_state.profile_entries}}, prior_searches: {{self.system_state.prior_searches}}.",
+    "description": "The first meaningful interaction the character has with Career Compass after account creation. The system state here is defined by what is not yet true: profile_complete: , profile_entries: , prior_searches: .",
     "attrs": {
       "status": "active",
       "owned_by": "product-team",
+      "tags": [
+        "career-compass",
+        "v1"
+      ],
       "system_state": {
         "account_created": true,
         "profile_complete": false,
@@ -281,96 +256,62 @@ const NODES = [
         "prior_searches": 0
       }
     },
-    "connections": {
-      "reached_from": [
-        "story.account-creation"
-      ],
-      "leads_to": [
-        "location.job-results-page"
-      ],
-      "characters_who_visit": [
-        "character.returning-student"
-      ],
-      "objects_present": [
-        "object.onboarding"
-      ]
-    },
-    "x": 660,
-    "y": 670
+    "preconditions": [],
+    "world_change": [],
+    "x": 690,
+    "y": 790
   },
   {
     "id": "location.saved-jobs",
     "type": "location",
     "label": "Saved Jobs",
-    "description": "{{self.name}} is the state the system enters when a character has at least one saved result and chooses to review it. The defining conditions: saved_results_count >= {{self.system_state.saved_results_count_minimum}} and character_has_prior_search: {{self.system_state.character_has_prior_search}}.",
+    "description": "is the state the system enters when a character has at least one saved result and chooses to review it. The defining conditions: saved_results_count >=  and character_has_prior_search: .",
     "attrs": {
       "name": "The Saved Jobs List",
       "status": "draft",
       "owned_by": "product-team",
+      "tags": [
+        "career-compass",
+        "v1"
+      ],
       "system_state": {
         "saved_results_count_minimum": 1,
         "character_has_prior_search": true
       }
     },
-    "connections": {
-      "reached_from": [
-        "location.job-results-page"
-      ],
-      "leads_to": [
-        "location.job-results-page"
-      ],
-      "characters_who_visit": [
-        "character.returning-student"
-      ],
-      "objects_present": [
-        "object.job-matching"
-      ],
-      "rules_in_effect": [
-        "rule.data-privacy"
-      ]
-    },
-    "x": 1870,
-    "y": 670
+    "preconditions": [],
+    "world_change": [],
+    "x": 1855,
+    "y": 790
   },
   {
     "id": "location.search-refinement",
     "type": "location",
     "label": "Search Refinement",
-    "description": "{{self.name}} is the state the system enters when a character wants to adjust the parameters of an existing search without returning to onboarding. The defining conditions: prior_search_exists: {{self.system_state.prior_search_exists}} and results_visible: {{self.system_state.results_visible}}. The character has already seen results and wants to change what they are seeing — not by updating their profile, but by narrowing, broadening, or reorienting the search.",
+    "description": "is the state the system enters when a character wants to adjust the parameters of an existing search without returning to onboarding. The defining conditions: prior_search_exists:  and results_visible: . The character has already seen results and wants to change what they are seeing — not by updati",
     "attrs": {
       "name": "The Search Refinement Panel",
       "status": "draft",
       "owned_by": "product-team",
+      "tags": [
+        "career-compass",
+        "v1"
+      ],
       "system_state": {
         "prior_search_exists": true,
         "results_visible": true
       }
     },
-    "connections": {
-      "reached_from": [
-        "location.job-results-page"
-      ],
-      "leads_to": [
-        "location.job-results-page"
-      ],
-      "characters_who_visit": [
-        "character.returning-student"
-      ],
-      "objects_present": [
-        "object.job-matching"
-      ],
-      "rules_in_effect": [
-        "rule.response-latency"
-      ]
-    },
-    "x": 2080,
-    "y": 670
+    "preconditions": [],
+    "world_change": [],
+    "x": 2070,
+    "y": 790
   },
   {
     "id": "object.job-matching",
     "type": "object",
     "label": "Job Matching",
-    "description": "{{self.name}} takes a user profile and returns a ranked list of job opportunities, ordered by a normalised relevance signal. Every result carries a per-item signal. The ranking is the product — the list is not alphabetical, not reverse-chronological, not arbitrary. The highest-signal match is always first. The signal is normalised and comparative: meaningful relative to other results in the same list, not as an absolute number.",
+    "description": "takes a user profile and returns a ranked list of job opportunities, ordered by a normalised relevance signal. Every result carries a per-item signal. The ranking is the product — the list is not alphabetical, not reverse-chronological, not arbitrary. The highest-signal match is always first. The s",
     "attrs": {
       "name": "Job Matching",
       "status": "draft",
@@ -384,56 +325,44 @@ const NODES = [
         "What is the maximum acceptable staleness for job data?"
       ]
     },
-    "connections": {
-      "scenes": [
-        "scene.first-match-encounter",
-        "scene.sparse-profile-first-match"
-      ],
-      "rules": [
-        "rule.response-latency",
-        "rule.data-privacy"
-      ],
-      "depends_on": [
-        "object.onboarding"
-      ]
-    },
-    "x": 1740,
-    "y": 860
+    "preconditions": [],
+    "world_change": [],
+    "x": 1716,
+    "y": 790
   },
   {
     "id": "object.match-explanation",
     "type": "object",
     "label": "Match Explanation",
-    "description": "{{self.id}} takes a single matched job result — a result already ranked and returned by {{connections.depends_on.0}} — and produces a human-readable explanation of why it ranked where it did. The explanation is specific: it names the profile elements that drove the signal (prior experience, declared target field, specific skills), not generic claims about \"background relevance.\"",
+    "description": "takes a single matched job result — a result already ranked and returned by  — and produces a human-readable explanation of why it ranked where it did. The explanation is specific: it names the profile elements that drove the signal (prior experience, declared target field, specific skills), not ge",
     "attrs": {
       "status": "draft",
       "owned_by": "product-team",
-      "depends_on": [
-        "object.job-matching"
-      ]
-    },
-    "connections": {
-      "scenes": [
-        "scene.match-explanation-review"
-      ],
-      "rules": [
-        "rule.data-privacy"
+      "tags": [
+        "career-compass",
+        "v1"
       ],
       "depends_on": [
         "object.job-matching"
       ]
     },
-    "x": 2460,
-    "y": 860
+    "preconditions": [],
+    "world_change": [],
+    "x": 2400,
+    "y": 790
   },
   {
     "id": "object.onboarding",
     "type": "object",
     "label": "Onboarding",
-    "description": "Onboarding collects the character's professional history, education, declared skills, and target field. It produces one of three outcomes depending on the data submitted: {{self.outcomes.profile_saved}}, {{self.outcomes.profile_incomplete}}, or {{self.outcomes.profile_abandoned}}.",
+    "description": "Onboarding collects the character's professional history, education, declared skills, and target field. It produces one of three outcomes depending on the data submitted: , , or .",
     "attrs": {
       "status": "active",
       "owned_by": "product-team",
+      "tags": [
+        "career-compass",
+        "v1"
+      ],
       "outcomes": {
         "profile_saved": "character has submitted a profile with sufficient data for matching",
         "profile_incomplete": "character has submitted a profile with insufficient data for confident matching",
@@ -445,20 +374,16 @@ const NODES = [
         "complete_threshold": 5
       }
     },
-    "connections": {
-      "scenes": [
-        "scene.profile-completion",
-        "scene.sparse-profile-first-match"
-      ]
-    },
-    "x": 1100,
-    "y": 860
+    "preconditions": [],
+    "world_change": [],
+    "x": 1206,
+    "y": 790
   },
   {
     "id": "rule.data-privacy",
     "type": "rule",
     "label": "Data Privacy",
-    "description": "In this story-world, a character's profile belongs to the character. The system uses it internally — to rank matches, to explain rankings, to suggest improvements — but the data does not cross the platform boundary as a consequence of any of these operations. A character who gives the system her caregiving history has not given that information to the companies in her results list. She has given it to the system to act on her behalf.",
+    "description": "In this story-world, a character's profile belongs to the character. The system uses it internally — to rank matches, to explain rankings, to suggest improvements — but the data does not cross the platform boundary as a consequence of any of these operations. A character who gives the system her car",
     "attrs": {
       "status": "active",
       "owned_by": "platform-team",
@@ -477,15 +402,16 @@ const NODES = [
       },
       "mitigation": "All matching and explanation operations run against internal profile representations. External job data sources receive only anonymised query parameters (target field, skill keywords). Profile IDs never leave the platform."
     },
-    "connections": {},
-    "x": 2060,
-    "y": 860
+    "preconditions": [],
+    "world_change": [],
+    "x": 2020,
+    "y": 950
   },
   {
     "id": "rule.response-latency",
     "type": "rule",
     "label": "Response Latency",
-    "description": "In this story-world, the system responds to job matching requests within {{self.thresholds.p95_target_ms}}ms for 95% of users under a load of {{self.thresholds.load_concurrent_users}} concurrent users. This is not a product feature — it is a law of physics. Every scene that takes place at location.job-results-page is governed by this rule whether it references it explicitly or not.",
+    "description": "In this story-world, the system responds to job matching requests within ms for 95% of users under a load of  concurrent users. This is not a product feature — it is a law of physics. Every scene that takes place at location.job-results-page is governed by this rule whether it references it explicit",
     "attrs": {
       "status": "draft",
       "owned_by": "platform-team",
@@ -505,149 +431,98 @@ const NODES = [
       },
       "mitigation": "Cache results by profile hash. Return cached with staleness indicator while fresh matching runs async. Max staleness: 24h."
     },
-    "connections": {},
-    "x": 1460,
-    "y": 860
+    "preconditions": [],
+    "world_change": [],
+    "x": 1450,
+    "y": 950
   },
   {
     "id": "scene.first-match-encounter",
     "type": "scene",
     "label": "The First Match Encounter",
-    "description": "{{character.name}} has just completed her profile. She listed {{character.context.work_experience}} as a {{character.context.prior_field}}, her data analytics certificate, coursework in SQL and Python fundamentals, and declared interest in healthcare data and adjacent analytics roles. The profile is not sparse — she has satisfied {{preconditions.0.source}} outcome {{preconditions.0.outcome}} and meets the condition {{preconditions.1.condition}}.",
+    "description": "has just completed her profile. She listed  as a , her data analytics certificate, coursework in SQL and Python fundamentals, and declared interest in healthcare data and adjacent analytics roles. The profile is not sparse — she has satisfied  outcome  and meets the condition .",
     "attrs": {
       "status": "draft",
       "owned_by": "product-team",
       "scene_type": "resolution",
       "pass_threshold": 0.85,
-      "preconditions": [
-        {
-          "source": "object.onboarding",
-          "outcome": "profile-saved"
-        },
-        {
-          "condition": "character.profile_entries >= 3"
-        },
-        {
-          "condition": "character.search_count == 0"
-        }
-      ],
       "character_gate": null
     },
-    "connections": {
-      "primary_character": [
-        "character.returning-student"
-      ],
-      "set_in": [
-        "location.job-results-page"
-      ],
-      "exercises": [
-        "object.job-matching"
-      ],
-      "follows_from": [
-        "scene.profile-completion"
-      ],
-      "contrasts_with": [
-        "scene.sparse-profile-first-match"
-      ],
-      "rules_in_effect": [
-        "rule.response-latency",
-        "rule.data-privacy"
-      ],
-      "foreshadows": [
-        "scene.match-explanation-review",
-        "scene.saving-a-result"
-      ]
-    },
-    "x": 1660,
-    "y": 470
+    "preconditions": [
+      {
+        "source": "object.onboarding",
+        "outcome": "profile-saved"
+      },
+      {
+        "condition": "character.profile_entries >= 3"
+      },
+      {
+        "condition": "character.search_count == 0"
+      }
+    ],
+    "world_change": [],
+    "x": 1640,
+    "y": 460
   },
   {
     "id": "scene.match-explanation-review",
     "type": "scene",
     "label": "The Match Explanation Review",
-    "description": "{{character.name}} has seen the ranked results. She did not close the page. She opened one. This scene covers what happens inside that decision — whether the explanation she finds is enough to move her from \"this looks relevant\" to \"I understand why this is relevant and I trust the signal.\"",
+    "description": "has seen the ranked results. She did not close the page. She opened one. This scene covers what happens inside that decision — whether the explanation she finds is enough to move her from \"this looks relevant\" to \"I understand why this is relevant and I trust the signal.\"",
     "attrs": {
       "status": "draft",
       "owned_by": "product-team",
       "pass_threshold": 0.85,
       "prominence": "major",
-      "preconditions": [
-        {
-          "source": "scene.first-match-encounter",
-          "condition": "character has seen at least one match result"
-        },
-        {
-          "condition": "character.search_count >= 1"
-        },
-        {
-          "condition": "character has selected a result to open"
-        }
+      "tags": [
+        "career-compass",
+        "v1",
+        "happy-path"
       ]
     },
-    "connections": {
-      "primary_character": [
-        "character.returning-student"
-      ],
-      "set_in": [
-        "location.match-explanation-panel"
-      ],
-      "exercises": [
-        "object.match-explanation"
-      ],
-      "follows_from": [
-        "scene.first-match-encounter"
-      ],
-      "leads_to": [
-        "scene.saving-a-result"
-      ],
-      "rules_in_effect": [
-        "rule.data-privacy"
-      ]
-    },
-    "x": 2460,
-    "y": 470
+    "preconditions": [
+      {
+        "source": "scene.first-match-encounter",
+        "condition": "character has seen at least one match result"
+      },
+      {
+        "condition": "character.search_count >= 1"
+      },
+      {
+        "condition": "character has selected a result to open"
+      }
+    ],
+    "world_change": [],
+    "x": 2400,
+    "y": 460
   },
   {
     "id": "scene.minimal-profile-submission",
     "type": "scene",
     "label": "Minimal Profile Submission",
-    "description": "This is the adversarial counterpart to {{connections.contrasts_with.0}}. The same character. The same location. The same object. The same questions on screen. A different decision about how much to answer.",
+    "description": "This is the adversarial counterpart to . The same character. The same location. The same object. The same questions on screen. A different decision about how much to answer.",
     "attrs": {
       "status": "draft",
       "owned_by": "product-team",
       "pass_threshold": 0.8,
       "prominence": "moderate",
-      "preconditions": [
-        {
-          "condition": "character.account_created == true"
-        },
-        {
-          "condition": "character.profile_entries == 0"
-        }
+      "tags": [
+        "career-compass",
+        "v1",
+        "adversarial-path"
       ]
     },
-    "connections": {
-      "primary_character": [
-        "character.returning-student"
-      ],
-      "set_in": [
-        "location.profile-setup"
-      ],
-      "exercises": [
-        "object.onboarding"
-      ],
-      "follows_from": [
-        "story.account-creation"
-      ],
-      "leads_to": [
-        "scene.sparse-profile-first-match"
-      ],
-      "contrasts_with": [
-        "scene.profile-completion"
-      ]
-    },
-    "x": 460,
-    "y": 470
+    "preconditions": [
+      {
+        "condition": "character.account_created == true"
+      },
+      {
+        "condition": "character.profile_entries == 0"
+      }
+    ],
+    "world_change": [],
+    "x": 500,
+    "y": 460
   },
   {
     "id": "scene.profile-completion",
@@ -660,177 +535,127 @@ const NODES = [
       "scene_type": "threshold",
       "prominence": "major",
       "pass_threshold": 0.85,
-      "preconditions": [
-        {
-          "condition": "character.account_created == true"
-        },
-        {
-          "condition": "character.profile_entries == 0"
-        }
+      "tags": [
+        "career-compass",
+        "v1",
+        "happy-path"
       ]
     },
-    "connections": {
-      "primary_character": [
-        "character.returning-student"
-      ],
-      "set_in": [
-        "location.profile-setup"
-      ],
-      "exercises": [
-        "object.onboarding"
-      ],
-      "follows_from": [
-        "story.account-creation"
-      ],
-      "leads_to": [
-        "scene.first-match-encounter"
-      ],
-      "contrasts_with": [
-        "scene.sparse-profile-first-match"
-      ]
-    },
-    "x": 860,
-    "y": 470
+    "preconditions": [
+      {
+        "condition": "character.account_created == true"
+      },
+      {
+        "condition": "character.profile_entries == 0"
+      }
+    ],
+    "world_change": [],
+    "x": 880,
+    "y": 460
   },
   {
     "id": "scene.profile-improvement-prompt",
     "type": "scene",
     "label": "The Profile Improvement Prompt",
-    "description": "{{character.name}} has seen sparse results. The system told her, honestly, that the results would improve with more profile data. This scene covers what happens next: whether she decides to give the system more.",
+    "description": "has seen sparse results. The system told her, honestly, that the results would improve with more profile data. This scene covers what happens next: whether she decides to give the system more.",
     "attrs": {
       "status": "draft",
       "owned_by": "product-team",
       "pass_threshold": 0.8,
       "prominence": "moderate",
-      "preconditions": [
-        {
-          "source": "scene.sparse-profile-first-match",
-          "condition": "character has seen sparse results"
-        },
-        {
-          "condition": "character.profile_entries < 3"
-        },
-        {
-          "condition": "character.search_count >= 1"
-        }
+      "tags": [
+        "career-compass",
+        "v1",
+        "adversarial-path"
       ]
     },
-    "connections": {
-      "primary_character": [
-        "character.returning-student"
-      ],
-      "set_in": [
-        "location.job-results-page"
-      ],
-      "exercises": [
-        "object.onboarding"
-      ],
-      "follows_from": [
-        "scene.sparse-profile-first-match"
-      ]
-    },
-    "x": 2060,
-    "y": 470
+    "preconditions": [
+      {
+        "source": "scene.sparse-profile-first-match",
+        "condition": "character has seen sparse results"
+      },
+      {
+        "condition": "character.profile_entries < 3"
+      },
+      {
+        "condition": "character.search_count >= 1"
+      }
+    ],
+    "world_change": [],
+    "x": 2020,
+    "y": 460
   },
   {
     "id": "scene.saving-a-result",
     "type": "scene",
     "label": "Saving a Result",
-    "description": "This scene closes story.job-search-journey. {{character.name}} has read at least one result, evaluated its relevance signal, and decided one result is worth returning to. The save action is the moment the session converts from exploration to intent.",
+    "description": "This scene closes story.job-search-journey.  has read at least one result, evaluated its relevance signal, and decided one result is worth returning to. The save action is the moment the session converts from exploration to intent.",
     "attrs": {
       "status": "draft",
       "owned_by": "product-team",
       "pass_threshold": 0.85,
       "prominence": "minor",
-      "preconditions": [
-        {
-          "source": "scene.first-match-encounter",
-          "condition": "character has seen at least one match result"
-        },
-        {
-          "condition": "character.search_count >= 1"
-        },
-        {
-          "condition": "character.saved_results_count == 0"
-        }
+      "tags": [
+        "career-compass",
+        "v1",
+        "happy-path"
       ]
     },
-    "connections": {
-      "primary_character": [
-        "character.returning-student"
-      ],
-      "set_in": [
-        "location.job-results-page"
-      ],
-      "exercises": [
-        "object.job-matching"
-      ],
-      "follows_from": [
-        "scene.first-match-encounter"
-      ],
-      "rules_in_effect": [
-        "rule.data-privacy"
-      ]
-    },
-    "x": 2860,
-    "y": 470
+    "preconditions": [
+      {
+        "source": "scene.first-match-encounter",
+        "condition": "character has seen at least one match result"
+      },
+      {
+        "condition": "character.search_count >= 1"
+      },
+      {
+        "condition": "character.saved_results_count == 0"
+      }
+    ],
+    "world_change": [],
+    "x": 2780,
+    "y": 460
   },
   {
     "id": "scene.sparse-profile-first-match",
     "type": "scene",
     "label": "Sparse Profile — First Match",
-    "description": "This is the sparse-profile variant of {{connections.contrasts_with.0}}. The character is the same. The location is the same. The object is the same. The data available to the system is not.",
+    "description": "This is the sparse-profile variant of . The character is the same. The location is the same. The object is the same. The data available to the system is not.",
     "attrs": {
       "status": "draft",
       "owned_by": "product-team",
       "pass_threshold": 0.7,
-      "character_gate": "character.profile_completeness < 0.5",
-      "preconditions": [
-        {
-          "source": "object.onboarding",
-          "outcome": "profile-incomplete"
-        },
-        {
-          "condition": "character.profile_entries < 3"
-        },
-        {
-          "condition": "character.search_count == 0"
-        }
-      ]
+      "character_gate": "character.profile_completeness < 0.5"
     },
-    "connections": {
-      "primary_character": [
-        "character.returning-student"
-      ],
-      "set_in": [
-        "location.job-results-page"
-      ],
-      "exercises": [
-        "object.job-matching"
-      ],
-      "contrasts_with": [
-        "scene.first-match-encounter"
-      ],
-      "rules_in_effect": [
-        "rule.response-latency",
-        "rule.data-privacy"
-      ],
-      "foreshadows": [
-        "scene.minimal-profile-submission",
-        "scene.profile-improvement-prompt"
-      ]
-    },
+    "preconditions": [
+      {
+        "source": "object.onboarding",
+        "outcome": "profile-incomplete"
+      },
+      {
+        "condition": "character.profile_entries < 3"
+      },
+      {
+        "condition": "character.search_count == 0"
+      }
+    ],
+    "world_change": [],
     "x": 1260,
-    "y": 470
+    "y": 460
   },
   {
     "id": "story.account-creation",
     "type": "story",
     "label": "Account Creation",
-    "description": "{{character.name}} discovers Career Compass, evaluates whether to create an account, provides the minimum required information to register, verifies her identity, and arrives at location.profile-setup ready to begin onboarding. This story is the gateway to everything that follows.",
+    "description": "discovers Career Compass, evaluates whether to create an account, provides the minimum required information to register, verifies her identity, and arrives at location.profile-setup ready to begin onboarding. This story is the gateway to everything that follows.",
     "attrs": {
       "status": "stub",
       "owned_by": "product-team",
+      "tags": [
+        "career-compass",
+        "v1"
+      ],
       "entry_conditions": [
         {
           "condition": "character has no existing account"
@@ -843,28 +668,16 @@ const NODES = [
         "character is at location.profile-setup, ready to begin onboarding"
       ]
     },
-    "connections": {
-      "involves": [
-        "character.returning-student"
-      ],
-      "contains": [
-        "scene.account-discovery",
-        "scene.registration",
-        "scene.email-verification",
-        "scene.initial-landing"
-      ],
-      "leads_to": [
-        "story.job-search-journey"
-      ]
-    },
-    "x": 660,
+    "preconditions": [],
+    "world_change": [],
+    "x": 690,
     "y": 100
   },
   {
     "id": "story.job-search-journey",
     "type": "story",
     "label": "The Job Search Journey",
-    "description": "{{character.name}} creates her profile, works through onboarding, and runs her first job search. She arrives at the results page for the first time and sees a ranked list of matches with relevance signals. She opens the explanation for the top result and learns why the system ranked it first — not just that it matched, but what specifically in her background drove the match. She saves a result she wants to return to.",
+    "description": "creates her profile, works through onboarding, and runs her first job search. She arrives at the results page for the first time and sees a ranked list of matches with relevance signals. She opens the explanation for the top result and learns why the system ranked it first — not just that it matche",
     "attrs": {
       "status": "draft",
       "owned_by": "product-team",
@@ -885,32 +698,13 @@ const NODES = [
         "character trust level: conditional — established on story success, broken on story failure"
       ]
     },
-    "connections": {
-      "involves": [
-        "character.returning-student"
-      ],
-      "contains": [
-        "scene.profile-completion",
-        "scene.first-match-encounter"
-      ],
-      "contrasts_with": [
-        "story.sparse-profile-journey"
-      ],
-      "foreshadows": [
-        "story.account-creation",
-        "story.return-visit-job-search",
-        "story.applying-to-a-match",
-        "story.skills-gap-exploration",
-        "story.career-path-exploration",
-        "scene.match-explanation-review",
-        "scene.saving-a-result"
-      ]
-    },
-    "x": 1960,
+    "preconditions": [],
+    "world_change": [],
+    "x": 1925,
     "y": 100
   }
 ];
-const LINKS = [
+const EDGES = [
   {
     "source": "character.returning-student",
     "target": "story.job-search-journey",
@@ -1127,6 +921,11 @@ const LINKS = [
     "type": "exercises"
   },
   {
+    "source": "object.onboarding",
+    "target": "scene.first-match-encounter",
+    "type": "precondition_for"
+  },
+  {
     "source": "scene.profile-completion",
     "target": "scene.first-match-encounter",
     "type": "leads_to"
@@ -1170,6 +969,11 @@ const LINKS = [
     "source": "scene.match-explanation-review",
     "target": "object.match-explanation",
     "type": "exercises"
+  },
+  {
+    "source": "scene.first-match-encounter",
+    "target": "scene.match-explanation-review",
+    "type": "precondition_for"
   },
   {
     "source": "scene.first-match-encounter",
@@ -1259,6 +1063,11 @@ const LINKS = [
   {
     "source": "scene.sparse-profile-first-match",
     "target": "scene.profile-improvement-prompt",
+    "type": "precondition_for"
+  },
+  {
+    "source": "scene.sparse-profile-first-match",
+    "target": "scene.profile-improvement-prompt",
     "type": "leads_to"
   },
   {
@@ -1275,6 +1084,11 @@ const LINKS = [
     "source": "scene.saving-a-result",
     "target": "object.job-matching",
     "type": "exercises"
+  },
+  {
+    "source": "scene.first-match-encounter",
+    "target": "scene.saving-a-result",
+    "type": "precondition_for"
   },
   {
     "source": "scene.first-match-encounter",
@@ -1300,6 +1114,11 @@ const LINKS = [
     "source": "scene.sparse-profile-first-match",
     "target": "object.job-matching",
     "type": "exercises"
+  },
+  {
+    "source": "object.onboarding",
+    "target": "scene.sparse-profile-first-match",
+    "type": "precondition_for"
   },
   {
     "source": "scene.sparse-profile-first-match",
@@ -1367,148 +1186,139 @@ const LINKS = [
     "type": "foreshadows"
   }
 ];
-const CANVAS_W = 3180;
-const CANVAS_H = 1080;
+const CANVAS_W = 3140;
+const CANVAS_H = 1210;
 
 // ── Type metadata ─────────────────────────────────────────────────────────
 const TYPE = {
   story:     { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  arc:       { color:'#f78166', stroke:'#ff9580', shape:'star'    },
   character: { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
+  condition: { color:'#a371f7', stroke:'#c9b1ff', shape:'diamond' },
   location:  { color:'#e3b341', stroke:'#f0c96d', shape:'diamond' },
   object:    { color:'#bc8cff', stroke:'#d2a8ff', shape:'circle'  },
-  rule:      { color:'#ff7b72', stroke:'#ffa198', shape:'hex'     },
-  condition: { color:'#a371f7', stroke:'#d2a8ff', shape:'circle'  },
+  rule:      { color:'#8b949e', stroke:'#adbac7', shape:'hex'     },
 };
 
-// ── Scene type colors (structural role) ─────────────────────────────────────
-const SCENE_TYPE_COLOR = {
-  threshold:  { color:'#79c0ff', stroke:'#58a6ff' },  // Blue: entry
-  standard:   { color:'#7ee787', stroke:'#56d364' },  // Green: narrative beat
-  interlude:  { color:'#f0b149', stroke:'#d29922' },  // Gold: bridge
-  resolution: { color:'#a371f7', stroke:'#8957e5' },  // Purple: ending
+const SCENE_COLOR = {
+  threshold:  { color:'#79c0ff', stroke:'#58a6ff' },
+  standard:   { color:'#7ee787', stroke:'#56d364' },
+  interlude:  { color:'#f0b149', stroke:'#d29922' },
+  resolution: { color:'#d2a8ff', stroke:'#a371f7' },
+  _default:   { color:'#58a6ff', stroke:'#1f6feb' },
 };
 
 const EDGE_COLOR = {
   leads_to:         '#ffa657',
   contains:         '#f78166',
+  produces:         '#a371f7',
+  precondition_for: '#8b949e',
   primary_character:'#7ee787',
   involves:         '#56d364',
   set_in:           '#e3b341',
   exercises:        '#bc8cff',
-  rules_in_effect:  '#ff7b72',
+  rules_in_effect:  '#8b949e',
   applies_to:       '#ff7b72',
   contrasts_with:   '#6e7681',
+  foreshadows:      '#d29922',
   threatens:        '#f85149',
   requires:         '#8b949e',
 };
-const EDGE_WIDTH = { leads_to:2.5, contains:2, primary_character:1.8 };
-const EDGE_DASH  = { contrasts_with:'6 4', threatens:'4 3' };
-const SPINE      = new Set(['leads_to','contains']);
+const DEFAULT_EDGE_COLOR = '#484f58';
 
-// ── Node radii (approximate, used for port calculation) ──────────────────
-const NODE_R = { story:30, scene:23, character:20, location:20, object:20, rule:20, condition:20 };
+const EDGE_WIDTH  = { leads_to:2.5, contains:2, produces:2, primary_character:1.8 };
+const EDGE_DASH   = { contrasts_with:'6 4', precondition_for:'4 3', foreshadows:'5 3' };
+const SPINE       = new Set(['leads_to','contains','produces']);
 
-// ── Index ─────────────────────────────────────────────────────────────────
+const NODE_R = { story:28, arc:28, scene:22, character:18, condition:18, location:18, object:18, rule:18 };
+
 const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
 
 document.getElementById('stat-line').textContent =
-  `${NODES.length} nodes · ${LINKS.length} edges`;
+  `${NODES.length} nodes · ${EDGES.length} edges`;
 
-// ── SVG + zoom ───────────────────────────────────────────────────────────
+// ── SVG + zoom ────────────────────────────────────────────────────────────
 const svg  = d3.select('#svg');
 const root = svg.append('g');
-
-const zoom = d3.zoom().scaleExtent([0.15, 4])
+const zoom = d3.zoom().scaleExtent([0.12, 4])
   .on('zoom', e => root.attr('transform', e.transform));
 svg.call(zoom).on('dblclick.zoom', null);
 
 function fitView() {
-  const el = svg.node();
-  const vw = el.clientWidth, vh = el.clientHeight;
+  const vw = svg.node().clientWidth, vh = svg.node().clientHeight;
   const scale = Math.min(vw / CANVAS_W, vh / CANVAS_H) * 0.88;
-  const tx = (vw - CANVAS_W * scale) / 2;
-  const ty = (vh - CANVAS_H * scale) / 2;
-  svg.transition().duration(400)
+  const tx = (vw - CANVAS_W * scale) / 2, ty = (vh - CANVAS_H * scale) / 2;
+  svg.transition().duration(420)
     .call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
 }
 
 // ── Arrow markers ─────────────────────────────────────────────────────────
 const defs = svg.append('defs');
-Object.entries(EDGE_COLOR).forEach(([type, color]) => {
+const allEdgeTypes = [...new Set(Object.keys(EDGE_COLOR).concat(EDGES.map(e => e.type)))];
+allEdgeTypes.forEach(type => {
+  const color = EDGE_COLOR[type] || DEFAULT_EDGE_COLOR;
   defs.append('marker')
     .attr('id', 'arr-' + type)
     .attr('viewBox', '0 -5 10 10')
     .attr('refX', 1).attr('refY', 0)
     .attr('markerWidth', 6).attr('markerHeight', 6)
     .attr('orient', 'auto')
-    .append('path').attr('d', 'M0,-5L10,0L0,5')
-    .attr('fill', color);
+    .append('path').attr('d', 'M0,-5L10,0L0,5').attr('fill', color);
 });
 
-// ── Edge path calculation ─────────────────────────────────────────────────
-function port(node, other) {
-  const r = NODE_R[node.type] || 20;
-  const dx = other.x - node.x, dy = other.y - node.y;
-  const dist = Math.sqrt(dx*dx + dy*dy) || 1;
-  return { x: node.x + dx/dist * r, y: node.y + dy/dist * r };
-}
-
-function edgePath(lnk) {
-  const s = byId[lnk.source], t = byId[lnk.target];
+// ── Edge path ─────────────────────────────────────────────────────────────
+function edgePath(e) {
+  const s = byId[e.source], t = byId[e.target];
   if (!s || !t) return '';
   const ARROW_GAP = 8;
-  const sr = NODE_R[s.type] || 20, tr = (NODE_R[t.type] || 20) + ARROW_GAP;
+  const sr = NODE_R[s.type] || 18, tr = (NODE_R[t.type] || 18) + ARROW_GAP;
   const dx = t.x - s.x, dy = t.y - s.y;
   const dist = Math.sqrt(dx*dx + dy*dy) || 1;
-  // Source port — exit from node boundary toward target
   const spx = s.x + dx/dist * sr, spy = s.y + dy/dist * sr;
-  // Target port — stop just before node boundary (arrowhead gap)
   const tpx = t.x - dx/dist * tr, tpy = t.y - dy/dist * tr;
 
-  if (Math.abs(dy) < 35 && Math.abs(dx) > 60) {
-    // Same-row connection: arc above both nodes
-    const h = 65 + Math.abs(dx) * 0.08;
+  if (Math.abs(dy) < 30 && Math.abs(dx) > 50) {
+    const h = 60 + Math.abs(dx) * 0.07;
     return `M${spx},${spy} C${spx},${spy-h} ${tpx},${tpy-h} ${tpx},${tpy}`;
   }
-  // Cross-row: smooth S-curve
-  const cy = Math.abs(dy) * 0.45;
+  const cy = Math.abs(dy) * 0.42;
   const sign = dy > 0 ? 1 : -1;
   return `M${spx},${spy} C${spx},${spy+sign*cy} ${tpx},${tpy-sign*cy} ${tpx},${tpy}`;
 }
 
 // ── Draw edges ────────────────────────────────────────────────────────────
 const edgeSel = root.append('g').selectAll('path')
-  .data(LINKS).join('path')
+  .data(EDGES).join('path')
   .attr('class', 'edge')
   .attr('d', edgePath)
-  .attr('stroke',       l => EDGE_COLOR[l.type] || '#8b949e')
-  .attr('stroke-width', l => EDGE_WIDTH[l.type] || 1.2)
-  .attr('stroke-dasharray', l => EDGE_DASH[l.type] || null)
-  .attr('stroke-opacity', l => SPINE.has(l.type) ? 0.7 : 0.38)
-  .attr('marker-end',   l => `url(#arr-${l.type})`);
+  .attr('stroke',         e => EDGE_COLOR[e.type] || DEFAULT_EDGE_COLOR)
+  .attr('stroke-width',   e => EDGE_WIDTH[e.type] || 1.2)
+  .attr('stroke-dasharray', e => EDGE_DASH[e.type] || null)
+  .attr('stroke-opacity', e => SPINE.has(e.type) ? 0.7 : 0.35)
+  .attr('marker-end',     e => `url(#arr-${e.type})`);
 
-// ── Draw nodes ────────────────────────────────────────────────────────────
+// ── Shape builder ─────────────────────────────────────────────────────────
+d3.selection.prototype.attrs = function(map) {
+  return Object.entries(map).reduce((sel, [k, v]) => sel.attr(k, v), this);
+};
+
+function sceneColor(node) {
+  const st = node.attrs && node.attrs.scene_type;
+  return SCENE_COLOR[st] || SCENE_COLOR._default;
+}
+
 function appendShape(sel, node) {
-  let meta = TYPE[node.type] || TYPE.scene;
-  // Override scene colors with scene_type if available
-  if (node.type === 'scene' && node.attrs && node.attrs.scene_type && SCENE_TYPE_COLOR[node.attrs.scene_type]) {
-    const sceneTypeMeta = SCENE_TYPE_COLOR[node.attrs.scene_type];
-    meta = { ...meta, color: sceneTypeMeta.color, stroke: sceneTypeMeta.stroke };
-  }
-  const r = NODE_R[node.type] || 20;
-  const common = { fill: meta.color, stroke: meta.stroke, 'stroke-width': 2 };
+  const isScene = node.type === 'scene';
+  const meta    = isScene ? { ...TYPE.character, ...sceneColor(node), shape: 'circle' } : (TYPE[node.type] || TYPE.object);
+  const r       = NODE_R[node.type] || 18;
+  const common  = { fill: meta.color, stroke: meta.stroke, 'stroke-width': 2 };
 
   switch (meta.shape) {
     case 'circle':
       sel.append('circle').attrs({ r, ...common }).attr('class','shape');
       break;
-    case 'rect':
-      sel.append('rect').attrs({
-        x: -r, y: -(r*0.65), width: r*2, height: r*1.3, rx: 6, ...common
-      }).attr('class','shape');
-      break;
     case 'diamond': {
-      const s = r * 1.3;
+      const s = r * 1.25;
       sel.append('polygon')
         .attr('points', `0,${-s} ${s},0 0,${s} ${-s},0`)
         .attrs(common).attr('class','shape');
@@ -1516,16 +1326,16 @@ function appendShape(sel, node) {
     }
     case 'hex': {
       const pts = d3.range(6).map(i => {
-        const a = Math.PI/180 * (60*i - 30);
+        const a = Math.PI/180*(60*i-30);
         return `${r*Math.cos(a)},${r*Math.sin(a)}`;
       }).join(' ');
       sel.append('polygon').attr('points', pts).attrs(common).attr('class','shape');
       break;
     }
     case 'star': {
-      const outer = r, inner = r * 0.45, n = 5;
-      const pts = d3.range(n*2).map(i => {
-        const a = Math.PI/n * i - Math.PI/2;
+      const outer = r, inner = r * 0.42;
+      const pts = d3.range(10).map(i => {
+        const a = Math.PI/5*i - Math.PI/2;
         const rad = i%2===0 ? outer : inner;
         return `${rad*Math.cos(a)},${rad*Math.sin(a)}`;
       }).join(' ');
@@ -1535,85 +1345,97 @@ function appendShape(sel, node) {
   }
 }
 
-// D3 v7 needs .attrs via a small polyfill
-d3.selection.prototype.attrs = function(map) {
-  return Object.entries(map).reduce((sel,[k,v]) => sel.attr(k,v), this);
-};
+// ── Draw nodes ────────────────────────────────────────────────────────────
+const nodeGrps = root.append('g').selectAll('g')
+  .data(NODES, d => d.id)
+  .enter().append('g');
 
-const nodeGrps = root.append('g').selectAll('g').data(NODES, d => d.id);
-
-// Handle both ENTER and UPDATE explicitly
-nodeGrps.enter().append('g')
-  .merge(nodeGrps)
-  .attr('class', 'node-g')
-  .attr('transform', d => `translate(${d.x},${d.y})`)
-  .each(function(d) {
-    const g = d3.select(this);
-    // Remove any existing content
-    g.selectAll('*').remove();
-    // Add shape
-    appendShape(g, d);
-    // Add labels
-    g.append('text').attr('class','n-label').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 16).text(d.label);
-    g.append('text').attr('class','n-sub').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 27).text(d.type);
-  });
+nodeGrps.each(function(d) {
+  const sel = d3.select(this);
+  sel.attr('class','node-g').attr('transform', `translate(${d.x},${d.y})`);
+  appendShape(sel, d);
+  const labelR = NODE_R[d.type] || 18;
+  sel.append('text').attr('class','n-label')
+    .attr('y', labelR + 15).text(d.label);
+  sel.append('text').attr('class','n-sub')
+    .attr('y', labelR + 26).text(d.type);
+});
 
 const nodeSel = root.selectAll('g.node-g');
 
 // ── Interaction ───────────────────────────────────────────────────────────
 let selected = null;
 
-nodeSel.on('click', (e, d) => { e.stopPropagation(); select(d); });
+nodeSel.on('click', (e, d) => { e.stopPropagation(); selectNode(d); });
 svg.on('click', () => { selected = null; clearSel(); hideDetail(); });
 
-function select(d) {
+function selectNode(d) {
   selected = d;
-  // Highlight neighbours
   const neighbours = new Set([d.id]);
-  LINKS.forEach(l => {
-    if (l.source === d.id) neighbours.add(l.target);
-    if (l.target === d.id) neighbours.add(l.source);
+  EDGES.forEach(e => {
+    if (e.source === d.id) neighbours.add(e.target);
+    if (e.target === d.id) neighbours.add(e.source);
   });
   nodeSel
     .classed('sel', n => n.id === d.id)
     .classed('dim', n => !neighbours.has(n.id));
   edgeSel
-    .attr('stroke-opacity', l =>
-      l.source === d.id || l.target === d.id
-        ? (SPINE.has(l.type) ? 0.95 : 0.75)
+    .attr('stroke-opacity', e =>
+      e.source === d.id || e.target === d.id
+        ? (SPINE.has(e.type) ? 0.95 : 0.75)
         : 0.06)
-    .attr('stroke-width', l =>
-      l.source === d.id || l.target === d.id
-        ? (EDGE_WIDTH[l.type] || 1.2) * 1.6
-        : EDGE_WIDTH[l.type] || 1.2);
+    .attr('stroke-width', e =>
+      e.source === d.id || e.target === d.id
+        ? (EDGE_WIDTH[e.type] || 1.2) * 1.6
+        : EDGE_WIDTH[e.type] || 1.2);
   showDetail(d);
 }
 
 function clearSel() {
   nodeSel.classed('sel', false).classed('dim', false);
   edgeSel
-    .attr('stroke-opacity', l => SPINE.has(l.type) ? 0.7 : 0.38)
-    .attr('stroke-width',   l => EDGE_WIDTH[l.type] || 1.2);
+    .attr('stroke-opacity', e => SPINE.has(e.type) ? 0.7 : 0.35)
+    .attr('stroke-width',   e => EDGE_WIDTH[e.type] || 1.2);
 }
 
 // ── Sidebar ───────────────────────────────────────────────────────────────
 function hideDetail() {
-  document.getElementById('empty-state').style.display  = '';
-  document.getElementById('node-detail').style.display  = 'none';
+  document.getElementById('empty-state').style.display = '';
+  document.getElementById('node-detail').style.display = 'none';
+}
+
+function sec(title, inner) {
+  const div = document.createElement('div');
+  div.className = 'sec';
+  div.innerHTML = `<div class="sec-title">${title}</div>${inner}`;
+  return div;
+}
+
+function pillHTML(nodeId) {
+  const n = byId[nodeId];
+  const isScene = n && n.type === 'scene';
+  const c = n
+    ? (isScene ? sceneColor(n).color : (TYPE[n.type] || TYPE.object).color)
+    : '#8b949e';
+  const label = n ? n.label : nodeId;
+  return `<span class="pill" style="background:${c}22;color:${c};border-color:${c}55"
+    data-id="${nodeId}" title="${nodeId}">${label}</span>`;
 }
 
 function showDetail(node) {
   document.getElementById('empty-state').style.display = 'none';
   document.getElementById('node-detail').style.display = '';
 
-  const meta = TYPE[node.type] || TYPE.scene;
+  const isScene = node.type === 'scene';
+  const typeMeta = isScene ? { color: sceneColor(node).color } : (TYPE[node.type] || TYPE.object);
+  const c = typeMeta.color;
+
   const badge = document.getElementById('sb-badge');
   badge.textContent = node.type;
   Object.assign(badge.style, {
-    background:   meta.color + '22',
-    color:        meta.color,
-    borderColor:  meta.color + '66',
-    border:       '1px solid ' + meta.color + '66',
+    background:  c + '22',
+    color:       c,
+    border:      '1px solid ' + c + '66',
   });
   document.getElementById('sb-name').textContent = node.label;
   document.getElementById('sb-id').textContent   = node.id;
@@ -1623,59 +1445,85 @@ function showDetail(node) {
 
   // Description
   if (node.description) {
-    body.appendChild(section('Description',
-      `<p>${node.description}</p>`));
+    body.appendChild(sec('Description', `<p>${node.description}</p>`));
   }
 
-  // Attributes
-  const SKIP_ATTRS = new Set(['description']);
+  // Preconditions
+  if (node.preconditions && node.preconditions.length) {
+    const rows = node.preconditions.map(pc => {
+      if (pc.source) {
+        const src = byId[pc.source];
+        return `<div class="pc-row">
+          <div class="pc-src">${pc.source}</div>
+          <div>outcome: <strong>${pc.outcome || '—'}</strong></div>
+          ${src ? `<div style="margin-top:2px">${pillHTML(pc.source)}</div>` : ''}
+        </div>`;
+      }
+      if (pc.condition) {
+        return `<div class="pc-row"><div>${pc.condition}</div></div>`;
+      }
+      return `<div class="pc-row"><div>${JSON.stringify(pc)}</div></div>`;
+    }).join('');
+    body.appendChild(sec('Preconditions', rows));
+  }
+
+  // World change
+  if (node.world_change && node.world_change.length) {
+    const rows = node.world_change.map(wc =>
+      `<div class="cond-row">
+        <div class="cond-id">${wc.id || ''}</div>
+        <div class="cond-desc">${wc.description || ''}</div>
+      </div>`
+    ).join('');
+    body.appendChild(sec('World Change', rows));
+  }
+
+  // Scalar attributes
+  const SKIP_ATTRS = new Set(['description', 'precondition_format']);
   const attrs = Object.entries(node.attrs || {}).filter(([k]) => !SKIP_ATTRS.has(k));
   if (attrs.length) {
     const rows = attrs.map(([k, v]) => {
       const valStr = Array.isArray(v)
-        ? v.map(x => typeof x === 'object' ? (x.description || JSON.stringify(x)) : x).join('; ')
-        : typeof v === 'object' ? JSON.stringify(v) : String(v);
-      return `<div class="attr-row"><span class="key">${k}</span><span class="val">${valStr}</span></div>`;
+        ? v.map(x => typeof x === 'object' ? (x.description || JSON.stringify(x)) : String(x)).join('; ')
+        : typeof v === 'object'
+          ? JSON.stringify(v)
+          : String(v);
+      return `<div class="attr-row">
+        <span class="key">${k}</span>
+        <span class="val">${valStr}</span>
+      </div>`;
     }).join('');
-    body.appendChild(section('Attributes', rows));
+    body.appendChild(sec('Attributes', rows));
+  }
+
+  // Condition: precondition_format
+  if (node.attrs && node.attrs.precondition_format) {
+    body.appendChild(sec('Precondition Format',
+      `<p>${node.attrs.precondition_format}</p>`));
   }
 
   // Connections
-  const outgoing = LINKS.filter(l => l.source === node.id);
-  const incoming = LINKS.filter(l => l.target === node.id);
+  const outgoing = EDGES.filter(e => e.source === node.id);
+  const incoming = EDGES.filter(e => e.target === node.id);
   if (outgoing.length || incoming.length) {
     const grouped = {};
-    outgoing.forEach(l => (grouped[l.type] ??= []).push({ id: l.target }));
-    incoming.forEach(l => (grouped['← ' + l.type] ??= []).push({ id: l.source }));
-    const inner = Object.entries(grouped).map(([type, items]) => {
-      const pills = items.map(item => {
-        const n = byId[item.id];
-        const c = n ? (TYPE[n.type] || TYPE.scene).color : '#8b949e';
-        return `<span class="pill" style="background:${c}22;color:${c};border-color:${c}55"
-          data-id="${item.id}" title="${item.id}">${n ? n.label : item.id}</span>`;
-      }).join('');
+    outgoing.forEach(e => (grouped[e.type] ??= []).push(e.target));
+    incoming.forEach(e => (grouped['← ' + e.type] ??= []).push(e.source));
+    const inner = Object.entries(grouped).map(([type, ids]) => {
+      const pills = ids.map(pillHTML).join('');
       return `<div style="margin-bottom:8px">
-        <div style="font-size:.65rem;color:#8b949e;font-family:'Courier New',monospace;
-             margin-bottom:3px">${type}</div>
+        <div style="font-size:.6rem;color:#8b949e;font-family:'Courier New',monospace;margin-bottom:3px">${type}</div>
         <div>${pills}</div></div>`;
     }).join('');
-    body.appendChild(section('Connections', inner));
+    body.appendChild(sec('Connections', inner));
   }
 
-  // Wire pill clicks
   body.querySelectorAll('[data-id]').forEach(el => {
     el.addEventListener('click', () => {
       const n = byId[el.dataset.id];
-      if (n) select(n);
+      if (n) selectNode(n);
     });
   });
-}
-
-function section(title, inner) {
-  const div = document.createElement('div');
-  div.className = 'ds';
-  div.innerHTML = `<h3>${title}</h3>${inner}`;
-  return div;
 }
 
 // ── Controls ──────────────────────────────────────────────────────────────
@@ -1683,7 +1531,6 @@ document.getElementById('z-in').onclick  = () => svg.transition().call(zoom.scal
 document.getElementById('z-out').onclick = () => svg.transition().call(zoom.scaleBy, 0.72);
 document.getElementById('z-fit').onclick = fitView;
 
-// Initial fit
 fitView();
 </script>
 </body>
