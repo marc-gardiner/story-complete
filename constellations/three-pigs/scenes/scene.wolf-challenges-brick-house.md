@@ -6,31 +6,57 @@
   "status": "active",
   "owned_by": "story-team",
   "primary_character": "character.third-pig",
-  "secondary_characters": ["character.big-bad-wolf", "character.second-pig", "character.first-pig"],
   "location": "location.brick-house",
   "object": "object.shelter",
+  "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "scene_type": ["edge-case", "happy-path"],
-  "tags": ["three-little-pigs", "poc", "fiction", "success-path"],
+  "preconditions": [
+    {
+      "condition": "location.brick-house.system_state.structural_status == 'intact'"
+    },
+    {
+      "condition": "character.third-pig is inside location.brick-house"
+    },
+    {
+      "source": "scene.wolf-challenges-straw-house",
+      "outcome": "first-pig-escaped"
+    },
+    {
+      "source": "scene.wolf-challenges-stick-house",
+      "outcome": "both-pigs-escaped"
+    }
+  ],
   "world_change": [
     {
       "id": "brick-house-held",
       "description": "location.brick-house has withstood the wolf's maximum breath-load; all three pigs are safe inside"
     }
   ],
-  "preconditions": [
-    { "condition": "location.brick-house.system_state.structural_status == 'intact'" },
-    { "condition": "character.third-pig is inside location.brick-house" },
-    { "source": "scene.wolf-challenges-straw-house", "outcome": "first-pig-escaped" },
-    { "source": "scene.wolf-challenges-stick-house", "outcome": "both-pigs-escaped" }
+  "tags": [
+    "three-little-pigs",
+    "poc",
+    "fiction",
+    "success-path"
   ],
   "connections": {
-    "follows_from": ["scene.wolf-challenges-stick-house"],
+    "follows_from": [
+      "scene.wolf-challenges-stick-house"
+    ],
     "leads_to": [],
-    "contrasts_with": ["scene.wolf-challenges-straw-house", "scene.wolf-challenges-stick-house"],
-    "rules_in_effect": ["rule.structural-integrity"]
-  }
+    "contrasts_with": [
+      "scene.wolf-challenges-straw-house",
+      "scene.wolf-challenges-stick-house"
+    ],
+    "rules_in_effect": [
+      "rule.structural-integrity"
+    ]
+  },
+  "secondary_characters": [
+    "character.big-bad-wolf",
+    "character.second-pig",
+    "character.first-pig"
+  ]
 }
 ```
 

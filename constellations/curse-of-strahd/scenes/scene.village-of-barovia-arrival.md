@@ -5,13 +5,18 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
+  "primary_character": "character.adventuring-party",
   "location": "location.village-of-barovia",
   "object": "object.village-settlement",
-  "scene_type": "happy-path",
+  "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "arrival", "settlement"],
+  "preconditions": [
+    {
+      "source": "scene.entering-svalich-woods",
+      "outcome": "barovia-entered"
+    }
+  ],
   "world_change": [
     {
       "id": "village-reached",
@@ -22,13 +27,23 @@
       "description": "The party has seen that the people of Barovia live in constant fear and oppression"
     }
   ],
-  "preconditions": [
-    { "source": "scene.entering-svalich-woods", "outcome": "barovia-entered" }
+  "tags": [
+    "curse-of-strahd",
+    "arrival",
+    "settlement"
   ],
   "connections": {
-    "follows_from": ["scene.entering-svalich-woods"],
-    "leads_to": ["scene.meeting-ireena-and-ismark"],
-    "rules_in_effect": ["rule.eternal-curse", "rule.darkness-eternal", "rule.servants-of-strahd"]
+    "follows_from": [
+      "scene.entering-svalich-woods"
+    ],
+    "leads_to": [
+      "scene.meeting-ireena-and-ismark"
+    ],
+    "rules_in_effect": [
+      "rule.eternal-curse",
+      "rule.darkness-eternal",
+      "rule.servants-of-strahd"
+    ]
   }
 }
 ```

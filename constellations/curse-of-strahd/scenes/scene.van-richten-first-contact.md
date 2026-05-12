@@ -5,28 +5,41 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
-  "secondary_characters": ["character.rudolph-van-richten"],
+  "primary_character": "character.adventuring-party",
   "location": "location.barovia-realm",
   "object": "object.expert-hunter",
-  "scene_type": "adversarial",
+  "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "allies", "van-richten"],
+  "preconditions": [
+    {
+      "source": "scene.searching-for-van-richten",
+      "outcome": "van-richten-sought"
+    }
+  ],
   "world_change": [
     {
       "id": "van-richten-found",
       "description": "The party has located Rudolph van Richten and made initial contact with him"
     }
   ],
-  "preconditions": [
-    { "source": "scene.searching-for-van-richten", "outcome": "van-richten-sought" }
+  "tags": [
+    "curse-of-strahd",
+    "allies",
+    "van-richten"
   ],
   "connections": {
-    "follows_from": ["scene.searching-for-van-richten"],
-    "leads_to": ["scene.convincing-van-richten"],
+    "follows_from": [
+      "scene.searching-for-van-richten"
+    ],
+    "leads_to": [
+      "scene.convincing-van-richten"
+    ],
     "rules_in_effect": []
-  }
+  },
+  "secondary_characters": [
+    "character.rudolph-van-richten"
+  ]
 }
 ```
 

@@ -5,13 +5,26 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
+  "primary_character": "character.adventuring-party",
   "location": "location.barovia-realm",
   "object": "object.artifact-trinity",
-  "scene_type": "milestone",
+  "scene_type": "resolution",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "artifacts", "milestone"],
+  "preconditions": [
+    {
+      "source": "scene.locating-holy-symbol",
+      "outcome": "holy-symbol-acquired"
+    },
+    {
+      "source": "scene.retrieving-sunsword",
+      "outcome": "sunsword-acquired"
+    },
+    {
+      "source": "scene.retrieving-tome-of-strahd",
+      "outcome": "tome-acquired"
+    }
+  ],
   "world_change": [
     {
       "id": "all-artifacts-held",
@@ -22,14 +35,20 @@
       "description": "The party is now fully prepared to confront Strahd with all the means necessary for victory"
     }
   ],
-  "preconditions": [
-    { "source": "scene.locating-holy-symbol", "outcome": "holy-symbol-acquired" },
-    { "source": "scene.retrieving-sunsword", "outcome": "sunsword-acquired" },
-    { "source": "scene.retrieving-tome-of-strahd", "outcome": "tome-acquired" }
+  "tags": [
+    "curse-of-strahd",
+    "artifacts",
+    "milestone"
   ],
   "connections": {
-    "follows_from": ["scene.locating-holy-symbol", "scene.retrieving-sunsword", "scene.retrieving-tome-of-strahd"],
-    "leads_to": ["story.assault-on-castle-ravenloft"],
+    "follows_from": [
+      "scene.locating-holy-symbol",
+      "scene.retrieving-sunsword",
+      "scene.retrieving-tome-of-strahd"
+    ],
+    "leads_to": [
+      "story.assault-on-castle-ravenloft"
+    ],
     "rules_in_effect": []
   }
 }

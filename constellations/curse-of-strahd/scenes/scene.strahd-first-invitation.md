@@ -5,14 +5,18 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
-  "secondary_characters": ["character.strahd-von-zarovich"],
+  "primary_character": "character.adventuring-party",
   "location": "location.village-of-barovia",
   "object": "object.strahd-dominion",
-  "scene_type": "adversarial",
+  "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "arrival", "strahd-encounter"],
+  "preconditions": [
+    {
+      "source": "scene.meeting-ireena-and-ismark",
+      "outcome": "ireena-met"
+    }
+  ],
   "world_change": [
     {
       "id": "strahd-aware-of-party",
@@ -23,14 +27,26 @@
       "description": "Strahd has formally invited the party to Castle Ravenloft"
     }
   ],
-  "preconditions": [
-    { "source": "scene.meeting-ireena-and-ismark", "outcome": "ireena-met" }
+  "tags": [
+    "curse-of-strahd",
+    "arrival",
+    "strahd-encounter"
   ],
   "connections": {
-    "follows_from": ["scene.meeting-ireena-and-ismark"],
-    "leads_to": ["scene.departure-to-vallaki"],
-    "rules_in_effect": ["rule.strahd-dominion", "rule.servants-of-strahd"]
-  }
+    "follows_from": [
+      "scene.meeting-ireena-and-ismark"
+    ],
+    "leads_to": [
+      "scene.departure-to-vallaki"
+    ],
+    "rules_in_effect": [
+      "rule.strahd-dominion",
+      "rule.servants-of-strahd"
+    ]
+  },
+  "secondary_characters": [
+    "character.strahd-von-zarovich"
+  ]
 }
 ```
 

@@ -5,31 +5,54 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
-  "secondary_characters": ["character.madam-eva"],
+  "primary_character": "character.adventuring-party",
   "location": "location.barovia-realm",
   "object": "object.tarokka-deck",
-  "scene_type": "decision",
+  "scene_type": "resolution",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "tarokka", "decision"],
+  "preconditions": [
+    {
+      "source": "scene.tarokka-reading",
+      "outcome": "holy-symbol-location-known"
+    },
+    {
+      "source": "scene.tarokka-reading",
+      "outcome": "sunsword-location-known"
+    },
+    {
+      "source": "scene.tarokka-reading",
+      "outcome": "tome-location-known"
+    },
+    {
+      "source": "scene.tarokka-reading",
+      "outcome": "key-ally-identified"
+    }
+  ],
   "world_change": [
     {
       "id": "artifacts-path-established",
       "description": "The party has understood the Tarokka reading and established their path forward: find the artifacts and the ally, then confront Strahd"
     }
   ],
-  "preconditions": [
-    { "source": "scene.tarokka-reading", "outcome": "holy-symbol-location-known" },
-    { "source": "scene.tarokka-reading", "outcome": "sunsword-location-known" },
-    { "source": "scene.tarokka-reading", "outcome": "tome-location-known" },
-    { "source": "scene.tarokka-reading", "outcome": "key-ally-identified" }
+  "tags": [
+    "curse-of-strahd",
+    "tarokka",
+    "decision"
   ],
   "connections": {
-    "follows_from": ["scene.tarokka-reading"],
-    "leads_to": ["story.gather-the-allies", "story.collect-the-artifacts"],
+    "follows_from": [
+      "scene.tarokka-reading"
+    ],
+    "leads_to": [
+      "story.gather-the-allies",
+      "story.collect-the-artifacts"
+    ],
     "rules_in_effect": []
-  }
+  },
+  "secondary_characters": [
+    "character.madam-eva"
+  ]
 }
 ```
 

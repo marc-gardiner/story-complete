@@ -5,26 +5,39 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
+  "primary_character": "character.adventuring-party",
   "location": "location.barovia-realm",
   "object": "object.expert-hunter",
-  "scene_type": "investigation",
+  "scene_type": "threshold",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "allies", "van-richten"],
+  "preconditions": [
+    {
+      "source": "scene.interpreting-the-reading",
+      "outcome": "artifacts-path-established"
+    }
+  ],
   "world_change": [
     {
       "id": "van-richten-sought",
       "description": "The party has begun searching for Rudolph van Richten, the legendary vampire hunter"
     }
   ],
-  "preconditions": [
-    { "source": "scene.interpreting-the-reading", "outcome": "artifacts-path-established" }
+  "tags": [
+    "curse-of-strahd",
+    "allies",
+    "van-richten"
   ],
   "connections": {
-    "follows_from": ["scene.interpreting-the-reading"],
-    "leads_to": ["scene.van-richten-first-contact"],
-    "rules_in_effect": ["rule.servants-of-strahd"]
+    "follows_from": [
+      "scene.interpreting-the-reading"
+    ],
+    "leads_to": [
+      "scene.van-richten-first-contact"
+    ],
+    "rules_in_effect": [
+      "rule.servants-of-strahd"
+    ]
   }
 }
 ```
