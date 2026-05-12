@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "alliance", "allies"],
   "story_type": "alliance-building",
-  "character": "character.returning-student",
+  "character": "character.adventuring-party",
   "scenes": [
     "scene.searching-for-van-richten",
     "scene.van-richten-first-contact",

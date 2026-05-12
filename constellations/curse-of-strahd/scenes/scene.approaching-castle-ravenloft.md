@@ -5,28 +5,46 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
-  "secondary_characters": ["character.rudolph-van-richten", "character.ezmerelda-davenir"],
+  "primary_character": "character.adventuring-party",
   "location": "location.castle-ravenloft",
   "object": "object.barovia-roads",
-  "scene_type": "travel",
+  "scene_type": "threshold",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "climax", "assault"],
+  "preconditions": [
+    {
+      "source": "scene.artifacts-assembled",
+      "outcome": "all-artifacts-held"
+    }
+  ],
   "world_change": [
     {
       "id": "castle-approach-begun",
       "description": "The party has begun their journey to Castle Ravenloft"
     }
   ],
-  "preconditions": [
-    { "source": "scene.artifacts-assembled", "outcome": "all-artifacts-held" }
+  "tags": [
+    "curse-of-strahd",
+    "climax",
+    "assault"
   ],
   "connections": {
-    "follows_from": ["scene.artifacts-assembled"],
-    "leads_to": ["scene.entering-castle-ravenloft"],
-    "rules_in_effect": ["rule.eternal-curse", "rule.darkness-eternal", "rule.servants-of-strahd"]
-  }
+    "follows_from": [
+      "scene.artifacts-assembled"
+    ],
+    "leads_to": [
+      "scene.entering-castle-ravenloft"
+    ],
+    "rules_in_effect": [
+      "rule.eternal-curse",
+      "rule.darkness-eternal",
+      "rule.servants-of-strahd"
+    ]
+  },
+  "secondary_characters": [
+    "character.rudolph-van-richten",
+    "character.ezmerelda-davenir"
+  ]
 }
 ```
 

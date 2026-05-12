@@ -43,7 +43,7 @@ Ismark is not cynical or defeated (though he approaches that line). He is not a 
   "appears_in": ["story.arrival-in-barovia"],
   "shares_scenes_with": [
     "character.ireena-kolyana",
-    "character.returning-student"
+    "character.adventuring-party"
   ]
 }
 ```

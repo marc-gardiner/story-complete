@@ -5,7 +5,7 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
+  "primary_character": "character.adventuring-party",
   "secondary_characters": ["character.rudolph-van-richten"],
   "location": "location.barovia-realm",
   "object": "object.expert-hunter",

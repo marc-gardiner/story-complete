@@ -39,7 +39,7 @@ Inward (into Barovia): By accepting the forest and walking forward. Resistance w
 {
   "reached_from": [],
   "leads_to": ["location.barovia-realm", "location.village-of-barovia"],
-  "characters_who_visit": ["character.returning-student"],
+  "characters_who_visit": ["character.adventuring-party"],
   "rules_in_effect": ["rule.eternal-curse", "rule.darkness-eternal"]
 }
 ```

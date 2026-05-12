@@ -1,14 +1,23 @@
 id: meta.story-taxonomy
-version: "1.1"
+version: "1.2"
 description: >
   Registry of story and scene types used in SDD constellations.
-  Types enable automated coverage analysis, INVEST/SPIDR gate classification,
-  and stakeholder review prioritization. A story or scene without a declared
-  type field is flagged by Pass 3 as unclassified (warning, not block).
-  Types are additive — a scene may have multiple types when genuinely warranted
-  (e.g., a scene that is both a discovery and a happy-path).
+  Story types enable INVEST/SPIDR gate classification and stakeholder review
+  prioritization. Scene types (in schema v1.2+) are structural classifications
+  from interactive narrative frameworks — they define narrative role (entry point,
+  standard beat, bridge, ending), not semantic content. A story or scene without
+  a declared type field is flagged by Pass 3 as unclassified (warning, not block).
 
 changelog:
+  "1.2": >
+    Restructured scene_types to reflect interactive narrative frameworks.
+    Removed semantic types (happy-path, adversarial, edge-case, discovery, decision).
+    Introduced structural scene_types: threshold (entry), standard (beat), interlude (bridge),
+    resolution (ending). Each scene has exactly one structural type (mutually exclusive).
+    These types are now required in schema v1.2+; absence is Pass 3 warning.
+    Validation rules added to ensure every story has threshold and resolution scenes,
+    and interludes only appear at story boundaries. This change aligns SDD with
+    interactive narrative and game design frameworks for narrative classification.
   "1.1": >
     INVEST gate formally specified. invest_gate fields on story_types are now
     linked to concrete Pass 3 rules in nsm/meta.invest-gate.yaml. The SPIDR
@@ -116,107 +125,85 @@ story_types:
 
 scene_types:
 
-  happy-path:
+  threshold:
     description: >
-      Nominal success. The character arrives with valid preconditions, interacts
-      with the object as designed, achieves their goal, and the world changes as
-      expected. The system behaves correctly. This is not a best-case scenario —
-      it is the designed case.
-    pass_threshold_default: 0.85
-    coverage_requirement: required for every object
-    invest_signal: this scene type is the primary signal that a story satisfies the V (Valuable) criterion
+      Entry point. The scene that starts a story or major narrative arc.
+      Threshold scenes define the story's preconditions — the world must be
+      in a specific state for the threshold scene to be reachable. A threshold
+      scene has no required dependencies from earlier in the same story.
+      From interactive narrative frameworks.
+    framework: interactive narrative / game design
+    validation:
+      - Every story must contain at least one threshold scene
+      - Threshold scenes must have satisfiable preconditions (may reference world states from prior stories)
     examples:
-      - scene.first-match-encounter
-      - scene.reading-the-dashboard
+      - scene.village-of-barovia-arrival
+      - scene.job-search-beginning
 
-  adversarial:
+  standard:
     description: >
-      Expected failure mode. The character encounters an error, edge case,
-      system limit, or invalid input. The system's response — not the failure
-      itself — is what this scene specifies. A scene is adversarial when its
-      primary purpose is to model what happens when the system does not achieve
-      the character's goal.
-    pass_threshold_default: 0.70
-    coverage_requirement: required for every object (at least one adversarial scene)
-    invest_signal: adversarial scene coverage is the primary signal that a story satisfies the T (Testable) criterion
+      Narrative beat. A scene in the middle of a story — the body of the narrative.
+      Standard scenes advance the plot, introduce complications, or develop the
+      character's understanding. They are neither entry points nor exits, but the
+      substance of the journey itself.
+      From interactive narrative frameworks.
+    framework: interactive narrative / game design
     examples:
-      - scene.wolf-challenges-straw-house
-      - scene.unexplained-spike
+      - scene.meeting-ireena-and-ismark
+      - scene.reviewing-job-matches
 
-  edge-case:
+  interlude:
     description: >
-      Boundary condition. The character or the system is operating at the limit
-      of a rule, threshold, or constraint. Edge-case scenes are required wherever
-      a rule node declares a numeric threshold — the scene at the boundary is the
-      empirical validation of the rule.
-    pass_threshold_default: 0.70
-    coverage_requirement: recommended where rules have explicit thresholds
-    invest_signal: edge-case scenes with rule references directly satisfy rule coverage in Pass 3
+      Story bridge. A scene that transitions between two stories or major arcs.
+      Interludes have narrative content of their own (not empty transitions) and
+      mark the boundary between major narrative movements. They resolve one story's
+      threads before opening the next. An interlude is either the last scene of
+      one story or the first of another, never both, and never in the middle.
+      From interactive narrative frameworks.
+    framework: interactive narrative / game design
+    validation:
+      - Interlude scenes must not appear in the middle of a story's scenes[] array
+      - Interlude scenes may be the last scene of one story or first scene of another
     examples:
-      - scene.wolf-challenges-brick-house  # material_strength exactly at the threshold
-
-  discovery:
-    description: >
-      The character's first encounter with a specific object or capability within
-      a story. Discovery scenes model the learning curve: what the character must
-      understand to use the object, and whether the product communicates that
-      without requiring external instruction.
-    pass_threshold_default: 0.85
-    coverage_requirement: recommended per object (one discovery scene per character archetype)
-    examples:
-      - scene.embed-tracking-script
-      - scene.pigs-choose-materials
-
-  decision:
-    description: >
-      The character makes a consequential choice that produces different world
-      changes depending on the branch taken. Decision scenes are required when
-      a scene has multiple leads_to targets — each branch is a separate world
-      state, and the decision scene is the point of divergence.
-    pass_threshold_default: 0.85
-    coverage_requirement: required when a scene declares multiple leads_to targets
-    pass_3_checks:
-      - Decision scenes must declare at least two leads_to targets
-      - Each leads_to target must have a distinct expected world_change
-    examples:
-      - scene.profile-improvement-prompt
+      - scene.departure-to-vallaki
 
   resolution:
     description: >
-      Story arc completion. The terminal scene of a story — it has no leads_to
-      and it closes the narrative loop opened by the story's entry conditions.
-      The world_change of a resolution scene must satisfy the story's world_effects.
-      Every story must have exactly one resolution scene.
-    pass_threshold_default: 1.0
-    coverage_requirement: >
-      Required — every active story must have exactly one resolution scene
-      (a scene with no leads_to that is the final entry in the story's scenes[]).
-      A story without a resolution scene is a Pass 3 block.
-    pass_3_checks:
-      - Resolution scene must have empty leads_to
-      - Resolution scene must be the last entry in the story's scenes[] array
-      - Resolution scene's world_change must collectively satisfy the story's world_effects
+      Ending. A terminal scene of a story — it closes one narrative path opened
+      by the story's entry conditions and threshold scene. A resolution scene has
+      no outgoing leads_to (it is a terminal node). A story may have multiple
+      resolution scenes when branches produce different outcomes (victory/defeat,
+      success/failure, different endings). All resolution scenes' world_changes
+      must collectively represent valid conclusions to the story.
+      From interactive narrative frameworks.
+    framework: interactive narrative / game design
+    validation:
+      - Every story must contain at least one resolution scene
+      - All resolution scenes must have empty leads_to (no outgoing edges)
+      - All resolution scenes must be terminal nodes (reachable by preconditions)
+      - All resolution scenes' world_changes must represent valid story conclusions
     examples:
-      - scene.aftermath-in-the-brick-house
-      - scene.saving-a-result
+      - scene.strahd-defeated (victory)
+      - scene.party-consumed-by-darkness (defeat)
+      - scene.strahd-redeemed (compromise)
+      - scene.job-offer-accepted
 
 ---
 
 coverage_rules:
-  - id: cov.object-happy-path
-    rule: Every object must have at least one happy-path scene
+  - id: cov.story-threshold
+    rule: Every active story must have at least one threshold scene (entry point)
     severity: block
-    pass: 3
-
-  - id: cov.object-adversarial
-    rule: Every object must have at least one adversarial or edge-case scene
-    severity: warn
     pass: 3
 
   - id: cov.story-resolution
-    rule: Every active story must have exactly one resolution scene (final scene with no leads_to)
+    rule: Every active story must have at least one resolution scene (final scene with no leads_to)
     severity: block
     pass: 3
+    note: >
+      A story may have multiple resolution scenes when narrative branching produces
+      different endings (victory/defeat, success/failure, different outcomes). All
+      terminal nodes must be marked as resolution.
 
   - id: cov.core-journey-required
     rule: Every constellation must have at least one core-journey story per primary character archetype
@@ -228,12 +215,13 @@ coverage_rules:
     severity: warn
     pass: 3
 
-  - id: cov.unclassified-story
-    rule: Stories and scenes without a declared type are flagged as unclassified
+  - id: cov.unclassified-scene
+    rule: Scenes without a declared scene_type are flagged as unclassified
     severity: warn
     pass: 3
     note: >
-      scene_type / story_type fields added in schema v1.2; absence is warn, not block.
+      scene_type field added in schema v1.2 as a required field (single structural
+      value: threshold, standard, interlude, or resolution). Absence is warn, not block.
 
   - id: cov.pacing-overload
     rule: >

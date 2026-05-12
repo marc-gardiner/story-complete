@@ -5,13 +5,20 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
+  "primary_character": "character.adventuring-party",
   "location": "location.svalich-woods",
   "object": "object.curse-boundary",
-  "scene_type": "happy-path",
+  "scene_type": "threshold",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "arrival", "crossing-threshold"],
+  "preconditions": [
+    {
+      "condition": "The party has been traveling through normal mortal lands"
+    },
+    {
+      "condition": "The party approaches the Svalich Woods"
+    }
+  ],
   "world_change": [
     {
       "id": "barovia-entered",
@@ -22,14 +29,20 @@
       "description": "Any attempt to return through the woods results in the party circling back into Barovia"
     }
   ],
-  "preconditions": [
-    { "condition": "The party has been traveling through normal mortal lands" },
-    { "condition": "The party approaches the Svalich Woods" }
+  "tags": [
+    "curse-of-strahd",
+    "arrival",
+    "crossing-threshold"
   ],
   "connections": {
     "follows_from": [],
-    "leads_to": ["scene.village-of-barovia-arrival"],
-    "rules_in_effect": ["rule.eternal-curse", "rule.darkness-eternal"]
+    "leads_to": [
+      "scene.village-of-barovia-arrival"
+    ],
+    "rules_in_effect": [
+      "rule.eternal-curse",
+      "rule.darkness-eternal"
+    ]
   }
 }
 ```

@@ -5,25 +5,36 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
+  "primary_character": "character.adventuring-party",
   "location": "location.barovia-realm",
   "object": "object.holy-symbol-of-ravenloft",
-  "scene_type": "artifact-retrieval",
+  "scene_type": "threshold",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "artifacts", "holy-symbol"],
+  "preconditions": [
+    {
+      "source": "scene.tarokka-reading",
+      "outcome": "holy-symbol-location-known"
+    }
+  ],
   "world_change": [
     {
       "id": "holy-symbol-acquired",
       "description": "The party has located and obtained the holy symbol of Ravenloft"
     }
   ],
-  "preconditions": [
-    { "source": "scene.tarokka-reading", "outcome": "holy-symbol-location-known" }
+  "tags": [
+    "curse-of-strahd",
+    "artifacts",
+    "holy-symbol"
   ],
   "connections": {
-    "follows_from": ["scene.tarokka-reading"],
-    "leads_to": ["scene.artifacts-assembled"],
+    "follows_from": [
+      "scene.tarokka-reading"
+    ],
+    "leads_to": [
+      "scene.artifacts-assembled"
+    ],
     "rules_in_effect": []
   }
 }
