@@ -63,6 +63,9 @@ Always read `nsm/meta.schema.yaml` and `nsm/meta.connection-types.yaml` before a
 ### 6. World changes must be satisfiable
 Every scene `precondition` must be producible by the `world_change` of some earlier scene in a story containing this scene. Unsatisfiable preconditions are orphaned scenes.
 
+### 7. Graph flatness over permutative branching
+When authoring any story arc that could produce multiple branches, prefer world-state conditions (`condition.` nodes) that keep the graph flat over branching paths that create combinatorial explosion. The Tarokka card reading in Curse of Strahd is the canonical example: the obligation to gather artifacts is constant; only the world-state variable (location) differs. Model this as: one `story.tarokka-reading` that sets `condition.artifact-location-known`, then downstream stories that reference the condition as a typed precondition. This avoids N×M path proliferation while preserving NSM integrity.
+
 ---
 
 ## Node File Format

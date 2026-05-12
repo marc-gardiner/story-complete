@@ -46,7 +46,7 @@ The castle is designed to prevent departure. Corridors loop back on themselves, 
   "rules_in_effect": [
     "rule.eternal-curse",
     "rule.servants-of-strahd",
-    "rule.strahr-dominion"
+    "rule.strahd-dominion"
   ]
 }
 ```

@@ -1,0 +1,34 @@
+```json
+{
+  "id": "scene.navigating-the-castle",
+  "type": "scene",
+  "version": "1.0",
+  "status": "draft",
+  "owned_by": "curse-of-strahd",
+  "primary_character": "character.returning-student",
+  "location": "location.castle-ravenloft",
+  "object": "object.castle-domain",
+  "scene_type": "adversarial",
+  "prominence": "major",
+  "pass_threshold": 1.0,
+  "tags": ["curse-of-strahd", "climax", "assault"],
+  "world_change": [
+    {
+      "id": "strahd-engaged",
+      "description": "The party has penetrated deep into the castle and is closing on Strahd's presence"
+    }
+  ],
+  "preconditions": [
+    { "source": "scene.entering-castle-ravenloft", "outcome": "castle-entered" }
+  ],
+  "connections": {
+    "follows_from": ["scene.entering-castle-ravenloft"],
+    "leads_to": ["scene.confronting-strahd"],
+    "rules_in_effect": ["rule.strahd-dominion"]
+  }
+}
+```
+
+# Scene: Navigating the Castle
+
+The party moves through Castle Ravenloft's halls. Strahd manipulates the castle itself against them—corridors shift, doorways vanish, traps appear. Combat against powerful servants. The castle is a living obstacle shaped by Strahd's will. The party must overcome not just enemies but the very architecture of the domain. Knowledge from the Tome helps guide them. Van Richten's experience proves invaluable.
