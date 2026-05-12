@@ -77,6 +77,9 @@ def extract_label(meta: dict, prose: str) -> str:
     h = re.search(r"^#+\s+(.+)$", prose, re.MULTILINE)
     if h:
         label = h.group(1).strip()
+        # Skip labels with unresolved template syntax
+        if "{{" in label or "}}" in label:
+            return meta["id"].split(".")[-1].replace("-", " ").title()
         # Strip redundant type prefix (e.g. "Scene: The Wolf…" → "The Wolf…")
         label = re.sub(
             r"^(Scene|Character|Location|Object|Story|Rule|Arc):\s*",
@@ -631,17 +634,16 @@ d3.selection.prototype.attrs = function(map) {
   return Object.entries(map).reduce((sel,[k,v]) => sel.attr(k,v), this);
 };
 
-const nodeGrps = root.append('g').selectAll('g').data(NODES, d => d.id).enter().append('g');
-
-nodeGrps.each(function(d) {
-  const sel = d3.select(this);
-  sel.attr('class', 'node-g').attr('transform', `translate(${d.x},${d.y})`);
-  appendShape(sel, d);
-  sel.append('text').attr('class','n-label').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 16).text(d.label);
-  sel.append('text').attr('class','n-sub').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 27).text(d.type);
-});
-
-const nodeSel = root.select('g').selectAll('g.node-g');
+const nodeContainer = root.append('g');
+const nodeSel = nodeContainer.selectAll('g').data(NODES, d => d.id).join('g')
+  .attr('class', 'node-g')
+  .attr('transform', d => `translate(${d.x},${d.y})`)
+  .each(function(d) {
+    const sel = d3.select(this);
+    appendShape(sel, d);
+    sel.append('text').attr('class','n-label').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 16).text(d.label);
+    sel.append('text').attr('class','n-sub').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 27).text(d.type);
+  });
 
 // ── Interaction ───────────────────────────────────────────────────────────
 let selected = null;

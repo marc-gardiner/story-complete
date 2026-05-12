@@ -139,7 +139,7 @@ const NODES = [
   {
     "id": "character.returning-student",
     "type": "character",
-    "label": "{{self.name}}",
+    "label": "Returning Student",
     "description": "{{self.name}} is 41. She spent {{self.context.work_experience}} as a {{self.context.prior_field}}, put her career on pause for caregiving responsibilities, and spent the last two years completing a data analytics certificate through an online program. She came to analytics not as a passion but as a calculated bet: her attention to detail, her experience with systematic clinical workflows, and her comfort working with patient records would translate. She researched the field carefully before committing to it.",
     "attrs": {
       "status": "active",
@@ -166,7 +166,7 @@ const NODES = [
   {
     "id": "location.job-results-page",
     "type": "location",
-    "label": "{{self.name}}",
+    "label": "Job Results Page",
     "description": "{{self.name}} is not a page. It is a system state.",
     "attrs": {
       "name": "The Job Results Page",
@@ -200,7 +200,7 @@ const NODES = [
   {
     "id": "location.match-explanation-panel",
     "type": "location",
-    "label": "{{self.name}}",
+    "label": "Match Explanation Panel",
     "description": "{{self.name}} is the state the system enters when a character has selected a specific match result and requested its explanation. The defining conditions: result_selected: {{self.system_state.result_selected}}, explanation_loaded: {{self.system_state.explanation_loaded}}, and profile_data_available: {{self.system_state.profile_data_available}}.",
     "attrs": {
       "name": "The Match Explanation Panel",
@@ -235,7 +235,7 @@ const NODES = [
   {
     "id": "location.no-results",
     "type": "location",
-    "label": "{{self.name}}",
+    "label": "No Results",
     "description": "{{self.name}} is the state the system enters when a search completes but returns zero matching results. The defining conditions: profile_complete: {{self.system_state.profile_complete}}, search_run: {{self.system_state.search_run}}, results_returned: {{self.system_state.results_returned}}.",
     "attrs": {
       "name": "The No-Results State",
@@ -301,7 +301,7 @@ const NODES = [
   {
     "id": "location.saved-jobs",
     "type": "location",
-    "label": "{{self.name}}",
+    "label": "Saved Jobs",
     "description": "{{self.name}} is the state the system enters when a character has at least one saved result and chooses to review it. The defining conditions: saved_results_count >= {{self.system_state.saved_results_count_minimum}} and character_has_prior_search: {{self.system_state.character_has_prior_search}}.",
     "attrs": {
       "name": "The Saved Jobs List",
@@ -335,7 +335,7 @@ const NODES = [
   {
     "id": "location.search-refinement",
     "type": "location",
-    "label": "{{self.name}}",
+    "label": "Search Refinement",
     "description": "{{self.name}} is the state the system enters when a character wants to adjust the parameters of an existing search without returning to onboarding. The defining conditions: prior_search_exists: {{self.system_state.prior_search_exists}} and results_visible: {{self.system_state.results_visible}}. The character has already seen results and wants to change what they are seeing — not by updating their profile, but by narrowing, broadening, or reorienting the search.",
     "attrs": {
       "name": "The Search Refinement Panel",
@@ -369,7 +369,7 @@ const NODES = [
   {
     "id": "object.job-matching",
     "type": "object",
-    "label": "{{self.name}}",
+    "label": "Job Matching",
     "description": "{{self.name}} takes a user profile and returns a ranked list of job opportunities, ordered by a normalised relevance signal. Every result carries a per-item signal. The ranking is the product — the list is not alphabetical, not reverse-chronological, not arbitrary. The highest-signal match is always first. The signal is normalised and comparative: meaningful relative to other results in the same list, not as an absolute number.",
     "attrs": {
       "name": "Job Matching",
@@ -1540,17 +1540,16 @@ d3.selection.prototype.attrs = function(map) {
   return Object.entries(map).reduce((sel,[k,v]) => sel.attr(k,v), this);
 };
 
-const nodeGrps = root.append('g').selectAll('g').data(NODES, d => d.id).enter().append('g');
-
-nodeGrps.each(function(d) {
-  const sel = d3.select(this);
-  sel.attr('class', 'node-g').attr('transform', `translate(${d.x},${d.y})`);
-  appendShape(sel, d);
-  sel.append('text').attr('class','n-label').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 16).text(d.label);
-  sel.append('text').attr('class','n-sub').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 27).text(d.type);
-});
-
-const nodeSel = root.select('g').selectAll('g.node-g');
+const nodeContainer = root.append('g');
+const nodeSel = nodeContainer.selectAll('g').data(NODES, d => d.id).join('g')
+  .attr('class', 'node-g')
+  .attr('transform', d => `translate(${d.x},${d.y})`)
+  .each(function(d) {
+    const sel = d3.select(this);
+    appendShape(sel, d);
+    sel.append('text').attr('class','n-label').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 16).text(d.label);
+    sel.append('text').attr('class','n-sub').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 27).text(d.type);
+  });
 
 // ── Interaction ───────────────────────────────────────────────────────────
 let selected = null;

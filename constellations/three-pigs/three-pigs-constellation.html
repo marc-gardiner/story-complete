@@ -298,7 +298,7 @@ const NODES = [
   {
     "id": "location.building-grounds",
     "type": "location",
-    "label": "{{self.name}}",
+    "label": "Building Grounds",
     "description": "{{self.name}} is the state of the world before any shelters have been built. The three pigs are still together. They know they must build. They do not yet know the wolf is coming — or they suspect it without certainty. The defining conditions: shelters_built: {{self.system_state.shelters_built}}, wolf_arrived: {{self.system_state.wolf_arrived}}, pigs_together: {{self.system_state.pigs_together}}.",
     "attrs": {
       "name": "The Building Grounds",
@@ -1407,17 +1407,16 @@ d3.selection.prototype.attrs = function(map) {
   return Object.entries(map).reduce((sel,[k,v]) => sel.attr(k,v), this);
 };
 
-const nodeGrps = root.append('g').selectAll('g').data(NODES, d => d.id).enter().append('g');
-
-nodeGrps.each(function(d) {
-  const sel = d3.select(this);
-  sel.attr('class', 'node-g').attr('transform', `translate(${d.x},${d.y})`);
-  appendShape(sel, d);
-  sel.append('text').attr('class','n-label').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 16).text(d.label);
-  sel.append('text').attr('class','n-sub').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 27).text(d.type);
-});
-
-const nodeSel = root.select('g').selectAll('g.node-g');
+const nodeContainer = root.append('g');
+const nodeSel = nodeContainer.selectAll('g').data(NODES, d => d.id).join('g')
+  .attr('class', 'node-g')
+  .attr('transform', d => `translate(${d.x},${d.y})`)
+  .each(function(d) {
+    const sel = d3.select(this);
+    appendShape(sel, d);
+    sel.append('text').attr('class','n-label').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 16).text(d.label);
+    sel.append('text').attr('class','n-sub').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 27).text(d.type);
+  });
 
 // ── Interaction ───────────────────────────────────────────────────────────
 let selected = null;
