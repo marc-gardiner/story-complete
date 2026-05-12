@@ -866,8 +866,8 @@ const edgeSel = root.append('g').selectAll('path')
 function appendShape(sel, node) {
   let meta = TYPE[node.type] || TYPE.scene;
   // Override scene colors with scene_type if available
-  if (node.type === 'scene' && node.scene_type && SCENE_TYPE_COLOR[node.scene_type]) {
-    const sceneTypeMeta = SCENE_TYPE_COLOR[node.scene_type];
+  if (node.type === 'scene' && node.attrs && node.attrs.scene_type && SCENE_TYPE_COLOR[node.attrs.scene_type]) {
+    const sceneTypeMeta = SCENE_TYPE_COLOR[node.attrs.scene_type];
     meta = { ...meta, color: sceneTypeMeta.color, stroke: sceneTypeMeta.stroke };
   }
   const r = NODE_R[node.type] || 20;
@@ -916,16 +916,22 @@ d3.selection.prototype.attrs = function(map) {
 };
 
 const nodeSel = root.append('g').selectAll('g')
-  .data(NODES).join('g')
+  .data(NODES, d => d.id)
+  .join(enter => {
+    const grp = enter.append('g');
+    grp.each(function(d) { appendShape(d3.select(this), d); });
+    grp.append('text').attr('class','n-label')
+      .attr('x', 0)
+      .attr('y', d => (NODE_R[d.type]||20) + 16)
+      .text(d => d.label);
+    grp.append('text').attr('class','n-sub')
+      .attr('x', 0)
+      .attr('y', d => (NODE_R[d.type]||20) + 27)
+      .text(d => d.type);
+    return grp;
+  })
   .attr('class', 'node-g')
-  .attr('transform', d => `translate(${d.x},${d.y})`)
-  .call(g => g.each(function(d) { appendShape(d3.select(this), d); }));
-
-// Labels
-nodeSel.append('text').attr('class','n-label').attr('dy', d => (NODE_R[d.type]||20) + 16)
-  .text(d => d.label);
-nodeSel.append('text').attr('class','n-sub').attr('dy', d => (NODE_R[d.type]||20) + 27)
-  .text(d => d.type);
+  .attr('transform', d => `translate(${d.x},${d.y})`);
 
 // ── Interaction ───────────────────────────────────────────────────────────
 let selected = null;
