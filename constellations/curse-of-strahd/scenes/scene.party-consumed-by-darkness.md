@@ -5,14 +5,18 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
-  "secondary_characters": ["character.strahd-von-zarovich"],
+  "primary_character": "character.adventuring-party",
   "location": "location.castle-ravenloft",
   "object": "object.strahd-dominion",
-  "scene_type": "tragedy",
+  "scene_type": "resolution",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "climax", "tragedy"],
+  "preconditions": [
+    {
+      "source": "scene.confronting-strahd",
+      "outcome": "party-defeated"
+    }
+  ],
   "world_change": [
     {
       "id": "party-defeated",
@@ -23,14 +27,23 @@
       "description": "Strahd von Zarovich remains supreme in Barovia"
     }
   ],
-  "preconditions": [
-    { "source": "scene.confronting-strahd", "outcome": "party-defeated" }
+  "tags": [
+    "curse-of-strahd",
+    "climax",
+    "tragedy"
   ],
   "connections": {
-    "follows_from": ["scene.confronting-strahd"],
-    "contrasts_with": ["scene.strahd-defeated"],
+    "follows_from": [
+      "scene.confronting-strahd"
+    ],
+    "contrasts_with": [
+      "scene.strahd-defeated"
+    ],
     "rules_in_effect": []
-  }
+  },
+  "secondary_characters": [
+    "character.strahd-von-zarovich"
+  ]
 }
 ```
 

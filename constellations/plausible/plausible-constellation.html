@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>plausible — Constellation Map</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Georgia',serif;background:#0d1117;color:#e6edf3;
+       height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+  header{padding:12px 24px;background:#161b22;border-bottom:1px solid #30363d;
+         display:flex;align-items:center;gap:14px;flex-shrink:0}
+  header h1{font-size:1.05rem;font-weight:600;letter-spacing:.04em;color:#f0f6fc}
+  .subtitle{font-size:.72rem;color:#8b949e;font-family:'Courier New',monospace}
+  .tag-chip{font-size:.62rem;padding:2px 9px;border-radius:10px;
+            font-family:'Courier New',monospace;font-weight:700;
+            background:#1f3a5c;color:#58a6ff;border:1px solid #1f6feb;margin-left:auto}
+
+  .main{display:flex;flex:1;overflow:hidden}
+
+  #graph{flex:1;position:relative;overflow:hidden}
+  svg{width:100%;height:100%}
+
+  /* ── Sidebar ── */
+  #sidebar{width:310px;background:#161b22;border-left:1px solid #30363d;
+           overflow-y:auto;flex-shrink:0}
+  #sb-header{padding:14px 16px;border-bottom:1px solid #30363d;
+             background:#0d1117;position:sticky;top:0;z-index:1}
+  .type-badge{display:inline-block;font-size:.58rem;padding:2px 8px;
+              border-radius:10px;font-family:'Courier New',monospace;
+              font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+  #sb-name{font-size:.98rem;font-weight:600;color:#f0f6fc}
+  #sb-id{font-size:.68rem;color:#8b949e;font-family:'Courier New',monospace;margin-top:3px}
+  #sb-body{padding:14px}
+  .ds{margin-bottom:14px}
+  .ds h3{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;
+         color:#8b949e;margin-bottom:6px;font-family:'Courier New',monospace}
+  .ds p{font-size:.8rem;line-height:1.6;color:#c9d1d9}
+  .attr-row{display:flex;justify-content:space-between;align-items:flex-start;
+            padding:4px 0;border-bottom:1px solid #21262d;font-size:.76rem;
+            gap:8px}
+  .attr-row .key{color:#8b949e;font-family:'Courier New',monospace;flex-shrink:0}
+  .attr-row .val{color:#79c0ff;font-weight:600;text-align:right;
+                 word-break:break-word;max-width:170px}
+  .pill{display:inline-block;margin:2px 3px;padding:2px 8px;border-radius:10px;
+        font-size:.66rem;font-family:'Courier New',monospace;cursor:pointer;
+        border:1px solid transparent;transition:opacity .15s,transform .15s}
+  .pill:hover{opacity:.8;transform:scale(1.05)}
+  .empty{padding:48px 24px;text-align:center;color:#484f58}
+  .empty .icon{font-size:2.2rem;margin-bottom:10px}
+  .empty p{font-size:.8rem;line-height:1.6}
+
+  /* ── Legend ── */
+  #legend{position:absolute;bottom:18px;left:18px;
+          background:rgba(22,27,34,.93);border:1px solid #30363d;
+          border-radius:8px;padding:11px 15px;backdrop-filter:blur(4px)}
+  #legend h4{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;
+             color:#8b949e;margin-bottom:7px;font-family:'Courier New',monospace}
+  .li{display:flex;align-items:center;gap:8px;margin-bottom:4px;
+      font-size:.73rem;color:#c9d1d9}
+  .ld{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+
+  /* ── Controls ── */
+  #ctrl{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;gap:4px}
+  .cb{width:30px;height:30px;background:#161b22;border:1px solid #30363d;
+      border-radius:6px;color:#c9d1d9;font-size:.95rem;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;transition:background .15s}
+  .cb:hover{background:#21262d}
+
+  /* ── SVG node/edge styles ── */
+  .edge{fill:none;transition:stroke-opacity .2s,stroke-width .2s}
+  .node-g{cursor:pointer}
+  .node-g .shape{transition:filter .2s,stroke-width .2s}
+  .node-g:hover .shape{filter:brightness(1.25)}
+  .node-g.sel .shape{stroke-width:3.5px!important}
+  .node-g.dim .shape{opacity:.18}
+  .node-g.dim text{opacity:.18}
+  .n-label{font-size:11px;fill:#e6edf3;font-family:'Georgia',serif;
+           pointer-events:none;text-anchor:middle}
+  .n-sub{font-size:9px;fill:#8b949e;font-family:'Courier New',monospace;
+         pointer-events:none;text-anchor:middle}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>plausible — Constellation Map</h1>
+    <div class="subtitle" id="stat-line">loading…</div>
+  </div>
+  <div class="tag-chip">plausible</div>
+</header>
+
+<div class="main">
+  <div id="graph">
+    <svg id="svg"></svg>
+    <div id="legend">
+      <h4>Node Types</h4>
+      <div class="li"><div class="ld" style="background:#f78166"></div>Story</div>
+      <div class="li"><div class="ld" style="background:#56d364"></div>Character</div>
+      <div class="li"><div class="ld" style="background:#e3b341"></div>Location</div>
+      <div class="li"><div class="ld" style="background:#bc8cff"></div>Object</div>
+      <div class="li"><div class="ld" style="background:#ff7b72"></div>Rule</div>
+      <div class="li"><div class="ld" style="background:#a371f7"></div>Condition</div>
+      <h4 style="margin-top:10px">Scene Types</h4>
+      <div class="li"><div class="ld" style="background:#79c0ff"></div>Threshold</div>
+      <div class="li"><div class="ld" style="background:#7ee787"></div>Standard</div>
+      <div class="li"><div class="ld" style="background:#f0b149"></div>Interlude</div>
+      <div class="li"><div class="ld" style="background:#a371f7"></div>Resolution</div>
+    </div>
+    <div id="ctrl">
+      <button class="cb" id="z-in"  title="Zoom in">+</button>
+      <button class="cb" id="z-out" title="Zoom out">−</button>
+      <button class="cb" id="z-fit" title="Fit to view">⌂</button>
+    </div>
+  </div>
+
+  <div id="sidebar">
+    <div class="empty" id="empty-state">
+      <div class="icon">✦</div>
+      <p>Click any node to inspect its details and connections.</p>
+    </div>
+    <div id="node-detail" style="display:none">
+      <div id="sb-header">
+        <div id="sb-badge" class="type-badge"></div>
+        <div id="sb-name"></div>
+        <div id="sb-id"></div>
+      </div>
+      <div id="sb-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Data injected by visualize.py ─────────────────────────────────────────
+const NODES = [
+  {
+    "id": "character.indie-dev",
+    "type": "character",
+    "label": "The Indie Developer",
+    "description": "A developer who runs their own projects on the side — a blog, a small SaaS tool, a portfolio with a side project attached. They write code for a living and run a handful of small sites that matter to them personally. They are not running a business. They are not trying to maximise conversion. They want to know if anyone is reading what they write.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "product-team"
+    },
+    "connections": {
+      "appears_in": [
+        "story.first-week-with-plausible"
+      ]
+    },
+    "x": 1060,
+    "y": 270
+  },
+  {
+    "id": "location.embed-config",
+    "type": "location",
+    "label": "Embed Config",
+    "description": "The character's code editor, site template, or CMS theme editor — wherever the HTML <head> of the target site is modified. This is not a Plausible interface. It is the character's own environment, briefly, for the purpose of adding one line of script.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "product-team",
+      "system_state": {
+        "script_installed": false,
+        "target_site": "character's own site",
+        "access_level": "full — character controls this codebase"
+      }
+    },
+    "connections": {
+      "leads_to": [
+        "location.empty-dashboard"
+      ],
+      "characters_who_visit": [
+        "character.indie-dev"
+      ],
+      "objects_present": [
+        "object.analytics-tracker"
+      ]
+    },
+    "x": 460,
+    "y": 670
+  },
+  {
+    "id": "location.empty-dashboard",
+    "type": "location",
+    "label": "Empty Dashboard",
+    "description": "The Plausible dashboard in the state immediately after the script is installed but before any visits have been recorded. The script is live. The collection pipeline is running. Nothing has arrived yet.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "product-team",
+      "system_state": {
+        "script_installed": true,
+        "has_data": false,
+        "waiting_for": "first pageview"
+      }
+    },
+    "connections": {
+      "reached_from": [
+        "location.embed-config"
+      ],
+      "leads_to": [
+        "location.live-dashboard"
+      ],
+      "characters_who_visit": [
+        "character.indie-dev"
+      ],
+      "objects_present": [
+        "object.analytics-tracker"
+      ],
+      "rules_in_effect": [
+        "rule.no-personal-data"
+      ]
+    },
+    "x": 860,
+    "y": 670
+  },
+  {
+    "id": "location.live-dashboard",
+    "type": "location",
+    "label": "Live Dashboard",
+    "description": "The Plausible dashboard in its operational state — has_data: true, metrics populated, time series showing real traffic. This is the location where the analytics tool is being used rather than installed or waited for.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "product-team",
+      "system_state": {
+        "script_installed": true,
+        "has_data": true,
+        "minimum_data_age": "at least one recorded pageview"
+      }
+    },
+    "connections": {
+      "reached_from": [
+        "location.empty-dashboard"
+      ],
+      "characters_who_visit": [
+        "character.indie-dev"
+      ],
+      "objects_present": [
+        "object.analytics-tracker"
+      ],
+      "rules_in_effect": [
+        "rule.no-personal-data"
+      ]
+    },
+    "x": 1460,
+    "y": 670
+  },
+  {
+    "id": "object.analytics-tracker",
+    "type": "object",
+    "label": "Analytics Tracker",
+    "description": "Records anonymised, aggregated pageview data for a website and makes it available in a dashboard. For each page visit, it captures: the page URL, the referrer, the country (derived from IP, which is never stored), the device type, and the browser. It counts unique visitors using a daily hash that is not stored and cannot be reversed. It produces a time-series view of traffic, a referrer breakdown, a top-pages list, and a country map.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "product-team"
+    },
+    "connections": {
+      "scenes": [
+        "scene.embed-tracking-script",
+        "scene.first-data-arrives",
+        "scene.reading-the-dashboard",
+        "scene.unexplained-spike"
+      ],
+      "rules": [
+        "rule.no-personal-data"
+      ]
+    },
+    "x": 1060,
+    "y": 860
+  },
+  {
+    "id": "rule.no-personal-data",
+    "type": "rule",
+    "label": "No Personal Data",
+    "description": "The analytics tracker must not, at any point in the data collection pipeline, produce a record that identifies, or could be used to identify, an individual visitor. This applies to IP addresses, device fingerprints, cookie values, session identifiers, and any derived field that functions as a stable per-visitor identifier.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "product-team",
+      "category": "privacy",
+      "assertion": "No visitor personal data (IP address, device fingerprint, cookie value, or session identifier) is stored, logged, or transmitted by the analytics-tracker at any point in the collection pipeline. All data is aggregated at the point of collection. A query against any stored data must be unable to reconstruct the behaviour of any individual visitor.",
+      "applies_to": [
+        "object.analytics-tracker"
+      ],
+      "review_frequency": "on-architecture-change",
+      "escalation_threshold": "Any stored field that could, in combination with other stored fields, re-identify a visitor across sessions",
+      "mitigation": "IP addresses are hashed with a daily-rotating salt and the hash is discarded after the daily unique count is computed. No hash is stored. Cookie jar is never written. Fingerprinting APIs are not called."
+    },
+    "connections": {},
+    "x": 1060,
+    "y": 860
+  },
+  {
+    "id": "scene.embed-tracking-script",
+    "type": "scene",
+    "label": "Embed the Tracking Script",
+    "description": "The character adds one line to their site's <head>. Nothing more is required. This scene is short and its outcome is binary: the script is either present and deployed, or it is not. There is no configuration, no options to set, no decision to defer. The complexity of the tool is upstream (installation) and downstream (interpretation). The embed itself is not complex.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "product-team",
+      "scene_type": "threshold",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "condition": "character has a Plausible account or self-hosted instance"
+        },
+        {
+          "condition": "character has access to the target site's source"
+        },
+        {
+          "condition": "location.embed-config.system_state.script_installed == false"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "script-installed",
+          "description": "tracking script tag is deployed on the target site with correct data-domain; analytics pipeline is active"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.indie-dev"
+      ],
+      "set_in": [
+        "location.embed-config"
+      ],
+      "exercises": [
+        "object.analytics-tracker"
+      ],
+      "leads_to": [
+        "scene.first-data-arrives"
+      ],
+      "rules_in_effect": [
+        "rule.no-personal-data"
+      ]
+    },
+    "x": 460,
+    "y": 470
+  },
+  {
+    "id": "scene.first-data-arrives",
+    "type": "scene",
+    "label": "First Data Arrives",
+    "description": "The empty dashboard becomes a live one. This is the moment the tool becomes real — not because the number is large, but because there is a number at all. The character waited for this. The wait may have been minutes or it may have been a day, depending on how much traffic their site gets. The transition from zero to one is the scene's event.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "product-team",
+      "scene_type": "standard",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.embed-tracking-script",
+          "outcome": "script-installed"
+        },
+        {
+          "condition": "location.empty-dashboard.system_state.has_data == false"
+        },
+        {
+          "condition": "at least one visitor has loaded the tracked site"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "first-pageview-recorded",
+          "description": "at least one pageview appears in the analytics dashboard; the empty-dashboard state has resolved"
+        },
+        {
+          "id": "dashboard-live",
+          "description": "location.live-dashboard is now the character's analytics home; has_data transitions to true"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.indie-dev"
+      ],
+      "set_in": [
+        "location.empty-dashboard"
+      ],
+      "exercises": [
+        "object.analytics-tracker"
+      ],
+      "follows_from": [
+        "scene.embed-tracking-script"
+      ],
+      "leads_to": [
+        "scene.reading-the-dashboard"
+      ],
+      "rules_in_effect": [
+        "rule.no-personal-data"
+      ]
+    },
+    "x": 860,
+    "y": 470
+  },
+  {
+    "id": "scene.reading-the-dashboard",
+    "type": "scene",
+    "label": "Reading the Dashboard",
+    "description": "The character opens the dashboard and reads it. This is the core use of the product — not installation, not configuration, but the moment of understanding what the tool collected and what it means. The scene is the \"aha moment\": the character learns something useful about their site's audience that they did not know before.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "product-team",
+      "scene_type": "resolution",
+      "prominence": "major",
+      "pass_threshold": 0.85,
+      "preconditions": [
+        {
+          "source": "scene.first-data-arrives",
+          "outcome": "first-pageview-recorded"
+        },
+        {
+          "condition": "location.live-dashboard.system_state.has_data == true"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.indie-dev"
+      ],
+      "set_in": [
+        "location.live-dashboard"
+      ],
+      "exercises": [
+        "object.analytics-tracker"
+      ],
+      "follows_from": [
+        "scene.first-data-arrives"
+      ],
+      "contrasts_with": [
+        "scene.unexplained-spike"
+      ],
+      "rules_in_effect": [
+        "rule.no-personal-data"
+      ]
+    },
+    "x": 1260,
+    "y": 470
+  },
+  {
+    "id": "scene.unexplained-spike",
+    "type": "scene",
+    "label": "The Unexplained Spike",
+    "description": "The dashboard shows a traffic spike: three times the usual daily visitors, concentrated in a two-hour window yesterday. The referrer column shows \"Direct / None\" for most of it, and a referrer domain the character does not recognise for a smaller portion. The character wants to know what happened. The tool cannot tell them.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "product-team",
+      "pass_threshold": 0.85,
+      "prominence": "major",
+      "preconditions": [
+        {
+          "source": "scene.first-data-arrives",
+          "outcome": "first-pageview-recorded"
+        },
+        {
+          "condition": "location.live-dashboard.system_state.has_data == true"
+        },
+        {
+          "condition": "traffic volume for a recent period is significantly above the character's baseline"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.indie-dev"
+      ],
+      "set_in": [
+        "location.live-dashboard"
+      ],
+      "exercises": [
+        "object.analytics-tracker"
+      ],
+      "follows_from": [
+        "scene.first-data-arrives"
+      ],
+      "contrasts_with": [
+        "scene.reading-the-dashboard"
+      ],
+      "rules_in_effect": [
+        "rule.no-personal-data"
+      ]
+    },
+    "x": 1660,
+    "y": 470
+  },
+  {
+    "id": "story.first-week-with-plausible",
+    "type": "story",
+    "label": "First Week with Plausible",
+    "description": "A developer who runs their own site wants to understand whether anyone is reading what they publish — without compromising their visitors' privacy. They have tried other analytics tools before and abandoned each one: too complex, too invasive, or both.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "product-team",
+      "story_type": "onboarding",
+      "entry_conditions": [
+        {
+          "condition": "character has a Plausible account or self-hosted instance configured"
+        },
+        {
+          "condition": "character has write access to the target site's source"
+        }
+      ],
+      "world_effects": [
+        "object.analytics-tracker is active on the character's site",
+        "character.indie-dev has read their first week of traffic data",
+        "character.indie-dev has confirmed rule.no-personal-data is in effect",
+        "character.indie-dev has a working model of who reads their site and from where",
+        "the product has delivered its primary value claim: legible, privacy-respecting traffic insight"
+      ]
+    },
+    "connections": {
+      "involves": [
+        "character.indie-dev"
+      ],
+      "contains": [
+        "scene.embed-tracking-script",
+        "scene.first-data-arrives",
+        "scene.reading-the-dashboard"
+      ]
+    },
+    "x": 860,
+    "y": 100
+  }
+];
+const LINKS = [
+  {
+    "source": "character.indie-dev",
+    "target": "story.first-week-with-plausible",
+    "type": "appears_in"
+  },
+  {
+    "source": "location.embed-config",
+    "target": "location.empty-dashboard",
+    "type": "leads_to"
+  },
+  {
+    "source": "location.embed-config",
+    "target": "character.indie-dev",
+    "type": "characters_who_visit"
+  },
+  {
+    "source": "location.embed-config",
+    "target": "object.analytics-tracker",
+    "type": "objects_present"
+  },
+  {
+    "source": "location.empty-dashboard",
+    "target": "location.embed-config",
+    "type": "reached_from"
+  },
+  {
+    "source": "location.empty-dashboard",
+    "target": "location.live-dashboard",
+    "type": "leads_to"
+  },
+  {
+    "source": "location.empty-dashboard",
+    "target": "character.indie-dev",
+    "type": "characters_who_visit"
+  },
+  {
+    "source": "location.empty-dashboard",
+    "target": "object.analytics-tracker",
+    "type": "objects_present"
+  },
+  {
+    "source": "location.empty-dashboard",
+    "target": "rule.no-personal-data",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "location.live-dashboard",
+    "target": "location.empty-dashboard",
+    "type": "reached_from"
+  },
+  {
+    "source": "location.live-dashboard",
+    "target": "character.indie-dev",
+    "type": "characters_who_visit"
+  },
+  {
+    "source": "location.live-dashboard",
+    "target": "object.analytics-tracker",
+    "type": "objects_present"
+  },
+  {
+    "source": "location.live-dashboard",
+    "target": "rule.no-personal-data",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "object.analytics-tracker",
+    "target": "scene.embed-tracking-script",
+    "type": "scenes"
+  },
+  {
+    "source": "object.analytics-tracker",
+    "target": "scene.first-data-arrives",
+    "type": "scenes"
+  },
+  {
+    "source": "object.analytics-tracker",
+    "target": "scene.reading-the-dashboard",
+    "type": "scenes"
+  },
+  {
+    "source": "object.analytics-tracker",
+    "target": "scene.unexplained-spike",
+    "type": "scenes"
+  },
+  {
+    "source": "object.analytics-tracker",
+    "target": "rule.no-personal-data",
+    "type": "rules"
+  },
+  {
+    "source": "scene.embed-tracking-script",
+    "target": "character.indie-dev",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.embed-tracking-script",
+    "target": "location.embed-config",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.embed-tracking-script",
+    "target": "object.analytics-tracker",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.embed-tracking-script",
+    "target": "scene.first-data-arrives",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.embed-tracking-script",
+    "target": "rule.no-personal-data",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.first-data-arrives",
+    "target": "character.indie-dev",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.first-data-arrives",
+    "target": "location.empty-dashboard",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.first-data-arrives",
+    "target": "object.analytics-tracker",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.first-data-arrives",
+    "target": "scene.reading-the-dashboard",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.first-data-arrives",
+    "target": "rule.no-personal-data",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.reading-the-dashboard",
+    "target": "character.indie-dev",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.reading-the-dashboard",
+    "target": "location.live-dashboard",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.reading-the-dashboard",
+    "target": "object.analytics-tracker",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.reading-the-dashboard",
+    "target": "scene.unexplained-spike",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.reading-the-dashboard",
+    "target": "rule.no-personal-data",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.unexplained-spike",
+    "target": "character.indie-dev",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.unexplained-spike",
+    "target": "location.live-dashboard",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.unexplained-spike",
+    "target": "object.analytics-tracker",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.first-data-arrives",
+    "target": "scene.unexplained-spike",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.unexplained-spike",
+    "target": "scene.reading-the-dashboard",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.unexplained-spike",
+    "target": "rule.no-personal-data",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "story.first-week-with-plausible",
+    "target": "character.indie-dev",
+    "type": "involves"
+  },
+  {
+    "source": "story.first-week-with-plausible",
+    "target": "scene.embed-tracking-script",
+    "type": "contains"
+  },
+  {
+    "source": "story.first-week-with-plausible",
+    "target": "scene.first-data-arrives",
+    "type": "contains"
+  },
+  {
+    "source": "story.first-week-with-plausible",
+    "target": "scene.reading-the-dashboard",
+    "type": "contains"
+  }
+];
+const CANVAS_W = 1980;
+const CANVAS_H = 1080;
+
+// ── Type metadata ─────────────────────────────────────────────────────────
+const TYPE = {
+  story:     { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  character: { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
+  location:  { color:'#e3b341', stroke:'#f0c96d', shape:'diamond' },
+  object:    { color:'#bc8cff', stroke:'#d2a8ff', shape:'circle'  },
+  rule:      { color:'#ff7b72', stroke:'#ffa198', shape:'hex'     },
+  condition: { color:'#a371f7', stroke:'#d2a8ff', shape:'circle'  },
+};
+
+// ── Scene type colors (structural role) ─────────────────────────────────────
+const SCENE_TYPE_COLOR = {
+  threshold:  { color:'#79c0ff', stroke:'#58a6ff' },  // Blue: entry
+  standard:   { color:'#7ee787', stroke:'#56d364' },  // Green: narrative beat
+  interlude:  { color:'#f0b149', stroke:'#d29922' },  // Gold: bridge
+  resolution: { color:'#a371f7', stroke:'#8957e5' },  // Purple: ending
+};
+
+const EDGE_COLOR = {
+  leads_to:         '#ffa657',
+  contains:         '#f78166',
+  primary_character:'#7ee787',
+  involves:         '#56d364',
+  set_in:           '#e3b341',
+  exercises:        '#bc8cff',
+  rules_in_effect:  '#ff7b72',
+  applies_to:       '#ff7b72',
+  contrasts_with:   '#6e7681',
+  threatens:        '#f85149',
+  requires:         '#8b949e',
+};
+const EDGE_WIDTH = { leads_to:2.5, contains:2, primary_character:1.8 };
+const EDGE_DASH  = { contrasts_with:'6 4', threatens:'4 3' };
+const SPINE      = new Set(['leads_to','contains']);
+
+// ── Node radii (approximate, used for port calculation) ──────────────────
+const NODE_R = { story:30, scene:23, character:20, location:20, object:20, rule:20, condition:20 };
+
+// ── Index ─────────────────────────────────────────────────────────────────
+const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
+
+document.getElementById('stat-line').textContent =
+  `${NODES.length} nodes · ${LINKS.length} edges`;
+
+// ── SVG + zoom ───────────────────────────────────────────────────────────
+const svg  = d3.select('#svg');
+const root = svg.append('g');
+
+const zoom = d3.zoom().scaleExtent([0.15, 4])
+  .on('zoom', e => root.attr('transform', e.transform));
+svg.call(zoom).on('dblclick.zoom', null);
+
+function fitView() {
+  const el = svg.node();
+  const vw = el.clientWidth, vh = el.clientHeight;
+  const scale = Math.min(vw / CANVAS_W, vh / CANVAS_H) * 0.88;
+  const tx = (vw - CANVAS_W * scale) / 2;
+  const ty = (vh - CANVAS_H * scale) / 2;
+  svg.transition().duration(400)
+    .call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
+}
+
+// ── Arrow markers ─────────────────────────────────────────────────────────
+const defs = svg.append('defs');
+Object.entries(EDGE_COLOR).forEach(([type, color]) => {
+  defs.append('marker')
+    .attr('id', 'arr-' + type)
+    .attr('viewBox', '0 -5 10 10')
+    .attr('refX', 1).attr('refY', 0)
+    .attr('markerWidth', 6).attr('markerHeight', 6)
+    .attr('orient', 'auto')
+    .append('path').attr('d', 'M0,-5L10,0L0,5')
+    .attr('fill', color);
+});
+
+// ── Edge path calculation ─────────────────────────────────────────────────
+function port(node, other) {
+  const r = NODE_R[node.type] || 20;
+  const dx = other.x - node.x, dy = other.y - node.y;
+  const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+  return { x: node.x + dx/dist * r, y: node.y + dy/dist * r };
+}
+
+function edgePath(lnk) {
+  const s = byId[lnk.source], t = byId[lnk.target];
+  if (!s || !t) return '';
+  const ARROW_GAP = 8;
+  const sr = NODE_R[s.type] || 20, tr = (NODE_R[t.type] || 20) + ARROW_GAP;
+  const dx = t.x - s.x, dy = t.y - s.y;
+  const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+  // Source port — exit from node boundary toward target
+  const spx = s.x + dx/dist * sr, spy = s.y + dy/dist * sr;
+  // Target port — stop just before node boundary (arrowhead gap)
+  const tpx = t.x - dx/dist * tr, tpy = t.y - dy/dist * tr;
+
+  if (Math.abs(dy) < 35 && Math.abs(dx) > 60) {
+    // Same-row connection: arc above both nodes
+    const h = 65 + Math.abs(dx) * 0.08;
+    return `M${spx},${spy} C${spx},${spy-h} ${tpx},${tpy-h} ${tpx},${tpy}`;
+  }
+  // Cross-row: smooth S-curve
+  const cy = Math.abs(dy) * 0.45;
+  const sign = dy > 0 ? 1 : -1;
+  return `M${spx},${spy} C${spx},${spy+sign*cy} ${tpx},${tpy-sign*cy} ${tpx},${tpy}`;
+}
+
+// ── Draw edges ────────────────────────────────────────────────────────────
+const edgeSel = root.append('g').selectAll('path')
+  .data(LINKS).join('path')
+  .attr('class', 'edge')
+  .attr('d', edgePath)
+  .attr('stroke',       l => EDGE_COLOR[l.type] || '#8b949e')
+  .attr('stroke-width', l => EDGE_WIDTH[l.type] || 1.2)
+  .attr('stroke-dasharray', l => EDGE_DASH[l.type] || null)
+  .attr('stroke-opacity', l => SPINE.has(l.type) ? 0.7 : 0.38)
+  .attr('marker-end',   l => `url(#arr-${l.type})`);
+
+// ── Draw nodes ────────────────────────────────────────────────────────────
+function appendShape(sel, node) {
+  let meta = TYPE[node.type] || TYPE.scene;
+  // Override scene colors with scene_type if available
+  if (node.type === 'scene' && node.scene_type && SCENE_TYPE_COLOR[node.scene_type]) {
+    const sceneTypeMeta = SCENE_TYPE_COLOR[node.scene_type];
+    meta = { ...meta, color: sceneTypeMeta.color, stroke: sceneTypeMeta.stroke };
+  }
+  const r = NODE_R[node.type] || 20;
+  const common = { fill: meta.color, stroke: meta.stroke, 'stroke-width': 2 };
+
+  switch (meta.shape) {
+    case 'circle':
+      sel.append('circle').attrs({ r, ...common }).attr('class','shape');
+      break;
+    case 'rect':
+      sel.append('rect').attrs({
+        x: -r, y: -(r*0.65), width: r*2, height: r*1.3, rx: 6, ...common
+      }).attr('class','shape');
+      break;
+    case 'diamond': {
+      const s = r * 1.3;
+      sel.append('polygon')
+        .attr('points', `0,${-s} ${s},0 0,${s} ${-s},0`)
+        .attrs(common).attr('class','shape');
+      break;
+    }
+    case 'hex': {
+      const pts = d3.range(6).map(i => {
+        const a = Math.PI/180 * (60*i - 30);
+        return `${r*Math.cos(a)},${r*Math.sin(a)}`;
+      }).join(' ');
+      sel.append('polygon').attr('points', pts).attrs(common).attr('class','shape');
+      break;
+    }
+    case 'star': {
+      const outer = r, inner = r * 0.45, n = 5;
+      const pts = d3.range(n*2).map(i => {
+        const a = Math.PI/n * i - Math.PI/2;
+        const rad = i%2===0 ? outer : inner;
+        return `${rad*Math.cos(a)},${rad*Math.sin(a)}`;
+      }).join(' ');
+      sel.append('polygon').attr('points', pts).attrs(common).attr('class','shape');
+      break;
+    }
+  }
+}
+
+// D3 v7 needs .attrs via a small polyfill
+d3.selection.prototype.attrs = function(map) {
+  return Object.entries(map).reduce((sel,[k,v]) => sel.attr(k,v), this);
+};
+
+const nodeSel = root.append('g').selectAll('g')
+  .data(NODES).join('g')
+  .attr('class', 'node-g')
+  .attr('transform', d => `translate(${d.x},${d.y})`)
+  .call(g => g.each(function(d) { appendShape(d3.select(this), d); }));
+
+// Labels
+nodeSel.append('text').attr('class','n-label').attr('dy', d => (NODE_R[d.type]||20) + 16)
+  .text(d => d.label);
+nodeSel.append('text').attr('class','n-sub').attr('dy', d => (NODE_R[d.type]||20) + 27)
+  .text(d => d.type);
+
+// ── Interaction ───────────────────────────────────────────────────────────
+let selected = null;
+
+nodeSel.on('click', (e, d) => { e.stopPropagation(); select(d); });
+svg.on('click', () => { selected = null; clearSel(); hideDetail(); });
+
+function select(d) {
+  selected = d;
+  // Highlight neighbours
+  const neighbours = new Set([d.id]);
+  LINKS.forEach(l => {
+    if (l.source === d.id) neighbours.add(l.target);
+    if (l.target === d.id) neighbours.add(l.source);
+  });
+  nodeSel
+    .classed('sel', n => n.id === d.id)
+    .classed('dim', n => !neighbours.has(n.id));
+  edgeSel
+    .attr('stroke-opacity', l =>
+      l.source === d.id || l.target === d.id
+        ? (SPINE.has(l.type) ? 0.95 : 0.75)
+        : 0.06)
+    .attr('stroke-width', l =>
+      l.source === d.id || l.target === d.id
+        ? (EDGE_WIDTH[l.type] || 1.2) * 1.6
+        : EDGE_WIDTH[l.type] || 1.2);
+  showDetail(d);
+}
+
+function clearSel() {
+  nodeSel.classed('sel', false).classed('dim', false);
+  edgeSel
+    .attr('stroke-opacity', l => SPINE.has(l.type) ? 0.7 : 0.38)
+    .attr('stroke-width',   l => EDGE_WIDTH[l.type] || 1.2);
+}
+
+// ── Sidebar ───────────────────────────────────────────────────────────────
+function hideDetail() {
+  document.getElementById('empty-state').style.display  = '';
+  document.getElementById('node-detail').style.display  = 'none';
+}
+
+function showDetail(node) {
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('node-detail').style.display = '';
+
+  const meta = TYPE[node.type] || TYPE.scene;
+  const badge = document.getElementById('sb-badge');
+  badge.textContent = node.type;
+  Object.assign(badge.style, {
+    background:   meta.color + '22',
+    color:        meta.color,
+    borderColor:  meta.color + '66',
+    border:       '1px solid ' + meta.color + '66',
+  });
+  document.getElementById('sb-name').textContent = node.label;
+  document.getElementById('sb-id').textContent   = node.id;
+
+  const body = document.getElementById('sb-body');
+  body.innerHTML = '';
+
+  // Description
+  if (node.description) {
+    body.appendChild(section('Description',
+      `<p>${node.description}</p>`));
+  }
+
+  // Attributes
+  const SKIP_ATTRS = new Set(['description']);
+  const attrs = Object.entries(node.attrs || {}).filter(([k]) => !SKIP_ATTRS.has(k));
+  if (attrs.length) {
+    const rows = attrs.map(([k, v]) => {
+      const valStr = Array.isArray(v)
+        ? v.map(x => typeof x === 'object' ? (x.description || JSON.stringify(x)) : x).join('; ')
+        : typeof v === 'object' ? JSON.stringify(v) : String(v);
+      return `<div class="attr-row"><span class="key">${k}</span><span class="val">${valStr}</span></div>`;
+    }).join('');
+    body.appendChild(section('Attributes', rows));
+  }
+
+  // Connections
+  const outgoing = LINKS.filter(l => l.source === node.id);
+  const incoming = LINKS.filter(l => l.target === node.id);
+  if (outgoing.length || incoming.length) {
+    const grouped = {};
+    outgoing.forEach(l => (grouped[l.type] ??= []).push({ id: l.target }));
+    incoming.forEach(l => (grouped['← ' + l.type] ??= []).push({ id: l.source }));
+    const inner = Object.entries(grouped).map(([type, items]) => {
+      const pills = items.map(item => {
+        const n = byId[item.id];
+        const c = n ? (TYPE[n.type] || TYPE.scene).color : '#8b949e';
+        return `<span class="pill" style="background:${c}22;color:${c};border-color:${c}55"
+          data-id="${item.id}" title="${item.id}">${n ? n.label : item.id}</span>`;
+      }).join('');
+      return `<div style="margin-bottom:8px">
+        <div style="font-size:.65rem;color:#8b949e;font-family:'Courier New',monospace;
+             margin-bottom:3px">${type}</div>
+        <div>${pills}</div></div>`;
+    }).join('');
+    body.appendChild(section('Connections', inner));
+  }
+
+  // Wire pill clicks
+  body.querySelectorAll('[data-id]').forEach(el => {
+    el.addEventListener('click', () => {
+      const n = byId[el.dataset.id];
+      if (n) select(n);
+    });
+  });
+}
+
+function section(title, inner) {
+  const div = document.createElement('div');
+  div.className = 'ds';
+  div.innerHTML = `<h3>${title}</h3>${inner}`;
+  return div;
+}
+
+// ── Controls ──────────────────────────────────────────────────────────────
+document.getElementById('z-in').onclick  = () => svg.transition().call(zoom.scaleBy, 1.4);
+document.getElementById('z-out').onclick = () => svg.transition().call(zoom.scaleBy, 0.72);
+document.getElementById('z-fit').onclick = fitView;
+
+// Initial fit
+fitView();
+</script>
+</body>
+</html>

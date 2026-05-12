@@ -1,6 +1,6 @@
 ```json
 {
-  "id": "character.returning-student",
+  "id": "character.adventuring-party",
   "type": "character",
   "version": "1.0",
   "status": "active",
@@ -10,7 +10,7 @@
 }
 ```
 
-# Character: The Returning Student
+# Character: The Adventuring Party
 
 ## Who They Are
 

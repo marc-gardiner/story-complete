@@ -5,28 +5,41 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
-  "secondary_characters": ["character.rudolph-van-richten"],
+  "primary_character": "character.adventuring-party",
   "location": "location.barovia-realm",
   "object": "object.expert-hunter",
-  "scene_type": "alliance",
+  "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "allies", "van-richten"],
+  "preconditions": [
+    {
+      "source": "scene.van-richten-first-contact",
+      "outcome": "van-richten-found"
+    }
+  ],
   "world_change": [
     {
       "id": "van-richten-allied",
       "description": "Rudolph van Richten has agreed to join the party and lend his expertise and skill to their fight against Strahd"
     }
   ],
-  "preconditions": [
-    { "source": "scene.van-richten-first-contact", "outcome": "van-richten-found" }
+  "tags": [
+    "curse-of-strahd",
+    "allies",
+    "van-richten"
   ],
   "connections": {
-    "follows_from": ["scene.van-richten-first-contact"],
-    "leads_to": ["scene.ezmerelda-joins"],
+    "follows_from": [
+      "scene.van-richten-first-contact"
+    ],
+    "leads_to": [
+      "scene.ezmerelda-joins"
+    ],
     "rules_in_effect": []
-  }
+  },
+  "secondary_characters": [
+    "character.rudolph-van-richten"
+  ]
 }
 ```
 

@@ -5,7 +5,7 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
+  "primary_character": "character.adventuring-party",
   "location": "location.svalich-woods",
   "object": "object.curse-boundary",
   "scene_type": "adversarial",

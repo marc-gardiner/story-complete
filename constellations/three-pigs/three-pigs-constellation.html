@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>three-pigs — Constellation Map</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Georgia',serif;background:#0d1117;color:#e6edf3;
+       height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+  header{padding:12px 24px;background:#161b22;border-bottom:1px solid #30363d;
+         display:flex;align-items:center;gap:14px;flex-shrink:0}
+  header h1{font-size:1.05rem;font-weight:600;letter-spacing:.04em;color:#f0f6fc}
+  .subtitle{font-size:.72rem;color:#8b949e;font-family:'Courier New',monospace}
+  .tag-chip{font-size:.62rem;padding:2px 9px;border-radius:10px;
+            font-family:'Courier New',monospace;font-weight:700;
+            background:#1f3a5c;color:#58a6ff;border:1px solid #1f6feb;margin-left:auto}
+
+  .main{display:flex;flex:1;overflow:hidden}
+
+  #graph{flex:1;position:relative;overflow:hidden}
+  svg{width:100%;height:100%}
+
+  /* ── Sidebar ── */
+  #sidebar{width:310px;background:#161b22;border-left:1px solid #30363d;
+           overflow-y:auto;flex-shrink:0}
+  #sb-header{padding:14px 16px;border-bottom:1px solid #30363d;
+             background:#0d1117;position:sticky;top:0;z-index:1}
+  .type-badge{display:inline-block;font-size:.58rem;padding:2px 8px;
+              border-radius:10px;font-family:'Courier New',monospace;
+              font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+  #sb-name{font-size:.98rem;font-weight:600;color:#f0f6fc}
+  #sb-id{font-size:.68rem;color:#8b949e;font-family:'Courier New',monospace;margin-top:3px}
+  #sb-body{padding:14px}
+  .ds{margin-bottom:14px}
+  .ds h3{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;
+         color:#8b949e;margin-bottom:6px;font-family:'Courier New',monospace}
+  .ds p{font-size:.8rem;line-height:1.6;color:#c9d1d9}
+  .attr-row{display:flex;justify-content:space-between;align-items:flex-start;
+            padding:4px 0;border-bottom:1px solid #21262d;font-size:.76rem;
+            gap:8px}
+  .attr-row .key{color:#8b949e;font-family:'Courier New',monospace;flex-shrink:0}
+  .attr-row .val{color:#79c0ff;font-weight:600;text-align:right;
+                 word-break:break-word;max-width:170px}
+  .pill{display:inline-block;margin:2px 3px;padding:2px 8px;border-radius:10px;
+        font-size:.66rem;font-family:'Courier New',monospace;cursor:pointer;
+        border:1px solid transparent;transition:opacity .15s,transform .15s}
+  .pill:hover{opacity:.8;transform:scale(1.05)}
+  .empty{padding:48px 24px;text-align:center;color:#484f58}
+  .empty .icon{font-size:2.2rem;margin-bottom:10px}
+  .empty p{font-size:.8rem;line-height:1.6}
+
+  /* ── Legend ── */
+  #legend{position:absolute;bottom:18px;left:18px;
+          background:rgba(22,27,34,.93);border:1px solid #30363d;
+          border-radius:8px;padding:11px 15px;backdrop-filter:blur(4px)}
+  #legend h4{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;
+             color:#8b949e;margin-bottom:7px;font-family:'Courier New',monospace}
+  .li{display:flex;align-items:center;gap:8px;margin-bottom:4px;
+      font-size:.73rem;color:#c9d1d9}
+  .ld{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+
+  /* ── Controls ── */
+  #ctrl{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;gap:4px}
+  .cb{width:30px;height:30px;background:#161b22;border:1px solid #30363d;
+      border-radius:6px;color:#c9d1d9;font-size:.95rem;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;transition:background .15s}
+  .cb:hover{background:#21262d}
+
+  /* ── SVG node/edge styles ── */
+  .edge{fill:none;transition:stroke-opacity .2s,stroke-width .2s}
+  .node-g{cursor:pointer}
+  .node-g .shape{transition:filter .2s,stroke-width .2s}
+  .node-g:hover .shape{filter:brightness(1.25)}
+  .node-g.sel .shape{stroke-width:3.5px!important}
+  .node-g.dim .shape{opacity:.18}
+  .node-g.dim text{opacity:.18}
+  .n-label{font-size:11px;fill:#e6edf3;font-family:'Georgia',serif;
+           pointer-events:none;text-anchor:middle}
+  .n-sub{font-size:9px;fill:#8b949e;font-family:'Courier New',monospace;
+         pointer-events:none;text-anchor:middle}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>three-pigs — Constellation Map</h1>
+    <div class="subtitle" id="stat-line">loading…</div>
+  </div>
+  <div class="tag-chip">three-pigs</div>
+</header>
+
+<div class="main">
+  <div id="graph">
+    <svg id="svg"></svg>
+    <div id="legend">
+      <h4>Node Types</h4>
+      <div class="li"><div class="ld" style="background:#f78166"></div>Story</div>
+      <div class="li"><div class="ld" style="background:#56d364"></div>Character</div>
+      <div class="li"><div class="ld" style="background:#e3b341"></div>Location</div>
+      <div class="li"><div class="ld" style="background:#bc8cff"></div>Object</div>
+      <div class="li"><div class="ld" style="background:#ff7b72"></div>Rule</div>
+      <div class="li"><div class="ld" style="background:#a371f7"></div>Condition</div>
+      <h4 style="margin-top:10px">Scene Types</h4>
+      <div class="li"><div class="ld" style="background:#79c0ff"></div>Threshold</div>
+      <div class="li"><div class="ld" style="background:#7ee787"></div>Standard</div>
+      <div class="li"><div class="ld" style="background:#f0b149"></div>Interlude</div>
+      <div class="li"><div class="ld" style="background:#a371f7"></div>Resolution</div>
+    </div>
+    <div id="ctrl">
+      <button class="cb" id="z-in"  title="Zoom in">+</button>
+      <button class="cb" id="z-out" title="Zoom out">−</button>
+      <button class="cb" id="z-fit" title="Fit to view">⌂</button>
+    </div>
+  </div>
+
+  <div id="sidebar">
+    <div class="empty" id="empty-state">
+      <div class="icon">✦</div>
+      <p>Click any node to inspect its details and connections.</p>
+    </div>
+    <div id="node-detail" style="display:none">
+      <div id="sb-header">
+        <div id="sb-badge" class="type-badge"></div>
+        <div id="sb-name"></div>
+        <div id="sb-id"></div>
+      </div>
+      <div id="sb-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Data injected by visualize.py ─────────────────────────────────────────
+const NODES = [
+  {
+    "id": "character.big-bad-wolf",
+    "type": "character",
+    "label": "The Wolf",
+    "description": "{{self.name}} is hungry and persistent. {{self.name}} does not hate the pigs — {{self.name}} is simply a predator who has found prey behind increasingly resistant walls. {{self.name}} has a breath_load of {{self.context.breath_load}}, which is the single fact that determines everything else in these scenes.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "story-team",
+      "name": "the Wolf",
+      "context": {
+        "breath_load": 3,
+        "motivation": "hunger",
+        "persistence": "high — will not stop until a shelter stops them",
+        "learning_behaviour": "escalates method when approach fails; does not give up after first refusal",
+        "known_limitation": "cannot breach a shelter with material_strength >= breath_load"
+      }
+    },
+    "connections": {
+      "appears_in": [
+        "story.three-pigs-survival"
+      ],
+      "shares_scenes_with": [
+        "character.first-pig",
+        "character.second-pig",
+        "character.third-pig"
+      ]
+    },
+    "x": 1260,
+    "y": 270
+  },
+  {
+    "id": "character.first-pig",
+    "type": "character",
+    "label": "Pip — The First Pig",
+    "description": "{{self.name}} is the youngest of three pigs. {{self.name}} builds fast and celebrates early. When the other two are still gathering materials, {{self.name}} has already moved in and is decorating. {{self.name}} built with {{self.context.building_material}} because it was quick to gather and quick to assemble, and {{self.name}} sees no reason to plan for catastrophes that haven't happened yet.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "story-team",
+      "name": "Pip",
+      "context": {
+        "building_material": "straw",
+        "material_strength": 1,
+        "disposition": "optimistic, eager to be done",
+        "planning_horizon": "short — wants shelter fast, worries about future later",
+        "prior_wolf_experience": "none",
+        "relationship_to_siblings": "youngest of three, looks up to the others but rarely takes their advice"
+      }
+    },
+    "connections": {
+      "appears_in": [
+        "story.three-pigs-survival"
+      ],
+      "shares_scenes_with": [
+        "character.big-bad-wolf",
+        "character.second-pig",
+        "character.third-pig"
+      ]
+    },
+    "x": 1435,
+    "y": 270
+  },
+  {
+    "id": "character.second-pig",
+    "type": "character",
+    "label": "Reed — The Second Pig",
+    "description": "{{self.name}} is the middle pig: more careful than the first, less thorough than the third. {{self.name}} chose {{self.context.building_material}} because sticks offer more structural integrity than straw while still being reasonably fast to gather. {{self.name}} considered the risks, decided the upgrade from straw was sufficient, and stopped there.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "story-team",
+      "name": "Reed",
+      "context": {
+        "building_material": "sticks",
+        "material_strength": 2,
+        "disposition": "practical, moderately cautious",
+        "planning_horizon": "medium — hedges against known risks, discounts unknown ones",
+        "prior_wolf_experience": "none",
+        "relationship_to_siblings": "middle of three, observes both extremes and finds them each partially correct"
+      }
+    },
+    "connections": {
+      "appears_in": [
+        "story.three-pigs-survival"
+      ],
+      "shares_scenes_with": [
+        "character.big-bad-wolf",
+        "character.first-pig",
+        "character.third-pig"
+      ]
+    },
+    "x": 1610,
+    "y": 270
+  },
+  {
+    "id": "character.third-pig",
+    "type": "character",
+    "label": "Brix — The Third Pig",
+    "description": "{{self.name}} is the oldest pig and the one who finished last. While the other two were already inside their shelters, {{self.name}} was still laying bricks. {{self.name}} chose {{self.context.building_material}} because it has a material_strength of {{self.context.material_strength}} — more than enough to withstand any threat {{self.name}} could model, and most threats they couldn't.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "story-team",
+      "name": "Brix",
+      "context": {
+        "building_material": "brick",
+        "material_strength": 5,
+        "disposition": "deliberate, long-horizon planner",
+        "planning_horizon": "long — optimises for worst-case, accepts short-term cost",
+        "prior_wolf_experience": "none, but has thought hard about threats that haven't arrived",
+        "relationship_to_siblings": "oldest of three, protective, occasionally insufferable about being right"
+      }
+    },
+    "connections": {
+      "appears_in": [
+        "story.three-pigs-survival"
+      ],
+      "shares_scenes_with": [
+        "character.big-bad-wolf",
+        "character.first-pig",
+        "character.second-pig"
+      ]
+    },
+    "x": 1785,
+    "y": 270
+  },
+  {
+    "id": "location.brick-house",
+    "type": "location",
+    "label": "The Brick House",
+    "description": "The third house. It took the longest to build and it is the last location in the story. The walls are brick — mortared, level, built with no urgency and absolute care. The material_strength is {{self.system_state.material_strength}}.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "story-team",
+      "system_state": {
+        "occupant": "character.third-pig",
+        "material_strength": 5,
+        "structural_status": "intact",
+        "wolf_present": false,
+        "refugee_capacity": 2
+      }
+    },
+    "connections": {
+      "reached_from": [
+        "location.stick-house"
+      ],
+      "characters_who_visit": [
+        "character.third-pig",
+        "character.second-pig",
+        "character.first-pig",
+        "character.big-bad-wolf"
+      ],
+      "objects_present": [
+        "object.shelter"
+      ],
+      "rules_in_effect": [
+        "rule.structural-integrity"
+      ]
+    },
+    "x": 1860,
+    "y": 670
+  },
+  {
+    "id": "location.building-grounds",
+    "type": "location",
+    "label": "{{self.name}}",
+    "description": "{{self.name}} is the state of the world before any shelters have been built. The three pigs are still together. They know they must build. They do not yet know the wolf is coming — or they suspect it without certainty. The defining conditions: shelters_built: {{self.system_state.shelters_built}}, wolf_arrived: {{self.system_state.wolf_arrived}}, pigs_together: {{self.system_state.pigs_together}}.",
+    "attrs": {
+      "name": "The Building Grounds",
+      "status": "active",
+      "owned_by": "story-team",
+      "system_state": {
+        "shelters_built": 0,
+        "wolf_arrived": false,
+        "pigs_together": true
+      }
+    },
+    "connections": {
+      "leads_to": [
+        "location.straw-house",
+        "location.stick-house",
+        "location.brick-house"
+      ],
+      "characters_who_visit": [
+        "character.first-pig",
+        "character.second-pig",
+        "character.third-pig"
+      ],
+      "objects_present": [
+        "object.shelter"
+      ],
+      "rules_in_effect": [
+        "rule.structural-integrity"
+      ]
+    },
+    "x": 460,
+    "y": 670
+  },
+  {
+    "id": "location.stick-house",
+    "type": "location",
+    "label": "The Stick House",
+    "description": "The second house. It took longer to build and it shows. The walls are sticks — interlocked, braced at the corners, more deliberate than the first house. The material_strength is {{self.system_state.material_strength}}. Against a load of {{self.system_state.material_strength}} or less, the house holds. Against anything more, it doesn't.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "story-team",
+      "system_state": {
+        "occupant": "character.second-pig",
+        "material_strength": 2,
+        "structural_status": "intact",
+        "wolf_present": false,
+        "refugee_capacity": 1
+      }
+    },
+    "connections": {
+      "reached_from": [
+        "location.straw-house"
+      ],
+      "leads_to": [
+        "location.brick-house"
+      ],
+      "characters_who_visit": [
+        "character.second-pig",
+        "character.first-pig",
+        "character.big-bad-wolf"
+      ],
+      "objects_present": [
+        "object.shelter"
+      ],
+      "rules_in_effect": [
+        "rule.structural-integrity"
+      ]
+    },
+    "x": 1260,
+    "y": 670
+  },
+  {
+    "id": "location.straw-house",
+    "type": "location",
+    "label": "The Straw House",
+    "description": "The first house. It went up in an afternoon. The walls are straw — bundled, stacked, tied with twine — and they stand because nothing has pushed them yet. The material_strength is {{self.system_state.material_strength}}. Against a load of {{self.system_state.material_strength}} or less, the house holds. Against anything more, it doesn't.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "story-team",
+      "system_state": {
+        "occupant": "character.first-pig",
+        "material_strength": 1,
+        "structural_status": "intact",
+        "wolf_present": false
+      }
+    },
+    "connections": {
+      "leads_to": [
+        "location.stick-house"
+      ],
+      "characters_who_visit": [
+        "character.first-pig",
+        "character.big-bad-wolf"
+      ],
+      "objects_present": [
+        "object.shelter"
+      ],
+      "rules_in_effect": [
+        "rule.structural-integrity"
+      ]
+    },
+    "x": 860,
+    "y": 670
+  },
+  {
+    "id": "object.shelter",
+    "type": "object",
+    "label": "Shelter",
+    "description": "A shelter is a structure that separates inhabitants from external threats by maintaining physical integrity under load. The shelter's capability is singular: it either holds against a given force, or it does not. The material_strength of the shelter versus the breath_load of the threat is the only variable that matters.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "story-team",
+      "material_strength_scale": {
+        "straw": 1,
+        "sticks": 2,
+        "brick": 5
+      }
+    },
+    "connections": {
+      "scenes": [
+        "scene.wolf-challenges-straw-house",
+        "scene.wolf-challenges-stick-house",
+        "scene.wolf-challenges-brick-house"
+      ],
+      "rules": [
+        "rule.structural-integrity"
+      ]
+    },
+    "x": 1260,
+    "y": 860
+  },
+  {
+    "id": "rule.structural-integrity",
+    "type": "rule",
+    "label": "Structural Integrity",
+    "description": "In this story-world, the relationship between load and resistance is deterministic. A shelter with material_strength <= {{self.thresholds.wolf_breath_load}} will collapse under the wolf's breath. A shelter with material_strength > {{self.thresholds.wolf_breath_load}} will hold.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "story-team",
+      "category": "physics",
+      "assertion": "A shelter withstands an applied load if and only if shelter.material_strength > load.breath_load. If material_strength <= breath_load, structural_status transitions to collapsed.",
+      "applies_to": [
+        "object.shelter"
+      ],
+      "review_frequency": "on-world-change",
+      "thresholds": {
+        "wolf_breath_load": 3,
+        "straw_strength": 1,
+        "stick_strength": 2,
+        "brick_strength": 5,
+        "safe_margin": 2
+      }
+    },
+    "connections": {},
+    "x": 1260,
+    "y": 860
+  },
+  {
+    "id": "scene.aftermath-in-the-brick-house",
+    "type": "scene",
+    "label": "Aftermath in the Brick House",
+    "description": "The wolf has left. The house held. Three pigs are inside it. This is what happens next.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "story-team",
+      "scene_type": "resolution",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.wolf-challenges-brick-house",
+          "outcome": "brick-house-held"
+        },
+        {
+          "condition": "all three pigs are inside location.brick-house"
+        },
+        {
+          "condition": "the wolf has left"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.third-pig"
+      ],
+      "set_in": [
+        "location.brick-house"
+      ],
+      "exercises": [
+        "object.shelter"
+      ],
+      "involves": [
+        "character.first-pig",
+        "character.second-pig"
+      ],
+      "follows_from": [
+        "scene.wolf-challenges-brick-house"
+      ],
+      "rules_in_effect": [
+        "rule.structural-integrity"
+      ]
+    },
+    "x": 2060,
+    "y": 470
+  },
+  {
+    "id": "scene.pigs-choose-materials",
+    "type": "scene",
+    "label": "The Pigs Choose Their Materials",
+    "description": "The three pigs are together at location.building-grounds. No shelters exist. The wolf has not appeared. This is the only scene in the constellation where the outcome is not yet determined — where the physics of rule.structural-integrity are not yet in play because no object has been built to test against them.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "story-team",
+      "scene_type": "threshold",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "condition": "location.building-grounds.system_state.shelters_built == 0"
+        },
+        {
+          "condition": "location.building-grounds.system_state.wolf_arrived == false"
+        },
+        {
+          "condition": "all three pigs are present at location.building-grounds"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.third-pig"
+      ],
+      "set_in": [
+        "location.building-grounds"
+      ],
+      "exercises": [
+        "object.shelter"
+      ],
+      "involves": [
+        "character.first-pig",
+        "character.second-pig"
+      ],
+      "leads_to": [
+        "scene.wolf-challenges-straw-house"
+      ],
+      "rules_in_effect": [
+        "rule.structural-integrity"
+      ]
+    },
+    "x": 460,
+    "y": 470
+  },
+  {
+    "id": "scene.wolf-challenges-brick-house",
+    "type": "scene",
+    "label": "The Wolf Challenges the Brick House",
+    "description": "The final challenge. The full cast is present: {{primary_character.name}} as the primary character, plus {{secondary_characters.1.name}}, {{secondary_characters.2.name}}, and the wolf. Three pigs in one house, one wolf outside, one rule governing the outcome.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "story-team",
+      "scene_type": "standard",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "condition": "location.brick-house.system_state.structural_status == 'intact'"
+        },
+        {
+          "condition": "character.third-pig is inside location.brick-house"
+        },
+        {
+          "source": "scene.wolf-challenges-straw-house",
+          "outcome": "first-pig-escaped"
+        },
+        {
+          "source": "scene.wolf-challenges-stick-house",
+          "outcome": "both-pigs-escaped"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "brick-house-held",
+          "description": "location.brick-house has withstood the wolf's maximum breath-load; all three pigs are safe inside"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.third-pig"
+      ],
+      "set_in": [
+        "location.brick-house"
+      ],
+      "exercises": [
+        "object.shelter"
+      ],
+      "involves": [
+        "character.big-bad-wolf",
+        "character.second-pig",
+        "character.first-pig"
+      ],
+      "follows_from": [
+        "scene.wolf-challenges-stick-house"
+      ],
+      "contrasts_with": [
+        "scene.wolf-challenges-straw-house",
+        "scene.wolf-challenges-stick-house"
+      ],
+      "rules_in_effect": [
+        "rule.structural-integrity"
+      ]
+    },
+    "x": 1660,
+    "y": 470
+  },
+  {
+    "id": "scene.wolf-challenges-stick-house",
+    "type": "scene",
+    "label": "The Wolf Challenges the Stick House",
+    "description": "The second challenge. The primary character has changed — this scene is written from {{primary_character.name}}'s perspective, not the first pig's — but the structure is identical: same object ({{self.object}}), same rule ({{connections.rules_in_effect.0}}), different material_strength.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "story-team",
+      "scene_type": "standard",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "condition": "location.stick-house.system_state.structural_status == 'intact'"
+        },
+        {
+          "condition": "character.second-pig is inside location.stick-house"
+        },
+        {
+          "source": "scene.wolf-challenges-straw-house",
+          "outcome": "first-pig-escaped"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "both-pigs-escaped",
+          "description": "character.first-pig and character.second-pig have fled the collapsed stick house and reached location.brick-house"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.second-pig"
+      ],
+      "set_in": [
+        "location.stick-house"
+      ],
+      "exercises": [
+        "object.shelter"
+      ],
+      "involves": [
+        "character.big-bad-wolf",
+        "character.first-pig"
+      ],
+      "follows_from": [
+        "scene.wolf-challenges-straw-house"
+      ],
+      "leads_to": [
+        "scene.wolf-challenges-brick-house"
+      ],
+      "contrasts_with": [
+        "scene.wolf-challenges-straw-house",
+        "scene.wolf-challenges-brick-house"
+      ],
+      "rules_in_effect": [
+        "rule.structural-integrity"
+      ]
+    },
+    "x": 1260,
+    "y": 470
+  },
+  {
+    "id": "scene.wolf-challenges-straw-house",
+    "type": "scene",
+    "label": "The Wolf Challenges the Straw House",
+    "description": "This is the first of three structurally identical challenges. Same object ({{self.object}}), same threat, same rule ({{connections.rules_in_effect.0}}). The only variable is the shelter's material_strength.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "story-team",
+      "scene_type": "standard",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "condition": "location.straw-house.system_state.structural_status == 'intact'"
+        },
+        {
+          "condition": "character.first-pig is inside location.straw-house"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "first-pig-escaped",
+          "description": "character.first-pig has fled the collapsed straw house and reached safety at the next shelter"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.first-pig"
+      ],
+      "set_in": [
+        "location.straw-house"
+      ],
+      "exercises": [
+        "object.shelter"
+      ],
+      "involves": [
+        "character.big-bad-wolf"
+      ],
+      "leads_to": [
+        "scene.wolf-challenges-stick-house"
+      ],
+      "contrasts_with": [
+        "scene.wolf-challenges-stick-house",
+        "scene.wolf-challenges-brick-house"
+      ],
+      "rules_in_effect": [
+        "rule.structural-integrity"
+      ]
+    },
+    "x": 860,
+    "y": 470
+  },
+  {
+    "id": "story.three-pigs-survival",
+    "type": "story",
+    "label": "The Three Pigs — Survival",
+    "description": "Three pigs build three shelters with three different materials. A wolf arrives and tests each one in sequence. The first two shelters fail — not by surprise, and not by malice, but because their material_strength was below the wolf's breath_load. The third shelter holds. Everyone who was inside the first two shelters survives by reaching the third in time.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "story-team",
+      "entry_conditions": [
+        {
+          "condition": "all three pigs have built their shelters"
+        },
+        {
+          "condition": "the wolf exists and is hungry"
+        }
+      ],
+      "world_effects": [
+        "two shelters have been destroyed",
+        "all three pigs are alive in the brick house",
+        "the wolf's breath_load capability is now known: 3",
+        "rule.structural-integrity has been empirically validated across three variants",
+        "the effective minimum shelter requirement is material_strength > 3"
+      ]
+    },
+    "connections": {
+      "involves": [
+        "character.third-pig"
+      ],
+      "contains": [
+        "scene.pigs-choose-materials",
+        "scene.wolf-challenges-straw-house",
+        "scene.wolf-challenges-stick-house",
+        "scene.wolf-challenges-brick-house",
+        "scene.aftermath-in-the-brick-house"
+      ]
+    },
+    "x": 1260,
+    "y": 100
+  }
+];
+const LINKS = [
+  {
+    "source": "character.big-bad-wolf",
+    "target": "story.three-pigs-survival",
+    "type": "appears_in"
+  },
+  {
+    "source": "character.big-bad-wolf",
+    "target": "character.first-pig",
+    "type": "shares_scenes_with"
+  },
+  {
+    "source": "character.big-bad-wolf",
+    "target": "character.second-pig",
+    "type": "shares_scenes_with"
+  },
+  {
+    "source": "character.big-bad-wolf",
+    "target": "character.third-pig",
+    "type": "shares_scenes_with"
+  },
+  {
+    "source": "character.first-pig",
+    "target": "story.three-pigs-survival",
+    "type": "appears_in"
+  },
+  {
+    "source": "character.first-pig",
+    "target": "character.big-bad-wolf",
+    "type": "shares_scenes_with"
+  },
+  {
+    "source": "character.first-pig",
+    "target": "character.second-pig",
+    "type": "shares_scenes_with"
+  },
+  {
+    "source": "character.first-pig",
+    "target": "character.third-pig",
+    "type": "shares_scenes_with"
+  },
+  {
+    "source": "character.second-pig",
+    "target": "story.three-pigs-survival",
+    "type": "appears_in"
+  },
+  {
+    "source": "character.second-pig",
+    "target": "character.big-bad-wolf",
+    "type": "shares_scenes_with"
+  },
+  {
+    "source": "character.second-pig",
+    "target": "character.first-pig",
+    "type": "shares_scenes_with"
+  },
+  {
+    "source": "character.second-pig",
+    "target": "character.third-pig",
+    "type": "shares_scenes_with"
+  },
+  {
+    "source": "character.third-pig",
+    "target": "story.three-pigs-survival",
+    "type": "appears_in"
+  },
+  {
+    "source": "character.third-pig",
+    "target": "character.big-bad-wolf",
+    "type": "shares_scenes_with"
+  },
+  {
+    "source": "character.third-pig",
+    "target": "character.first-pig",
+    "type": "shares_scenes_with"
+  },
+  {
+    "source": "character.third-pig",
+    "target": "character.second-pig",
+    "type": "shares_scenes_with"
+  },
+  {
+    "source": "location.brick-house",
+    "target": "location.stick-house",
+    "type": "reached_from"
+  },
+  {
+    "source": "location.brick-house",
+    "target": "character.third-pig",
+    "type": "characters_who_visit"
+  },
+  {
+    "source": "location.brick-house",
+    "target": "character.second-pig",
+    "type": "characters_who_visit"
+  },
+  {
+    "source": "location.brick-house",
+    "target": "character.first-pig",
+    "type": "characters_who_visit"
+  },
+  {
+    "source": "location.brick-house",
+    "target": "character.big-bad-wolf",
+    "type": "characters_who_visit"
+  },
+  {
+    "source": "location.brick-house",
+    "target": "object.shelter",
+    "type": "objects_present"
+  },
+  {
+    "source": "location.brick-house",
+    "target": "rule.structural-integrity",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "location.building-grounds",
+    "target": "location.straw-house",
+    "type": "leads_to"
+  },
+  {
+    "source": "location.building-grounds",
+    "target": "location.stick-house",
+    "type": "leads_to"
+  },
+  {
+    "source": "location.building-grounds",
+    "target": "location.brick-house",
+    "type": "leads_to"
+  },
+  {
+    "source": "location.building-grounds",
+    "target": "character.first-pig",
+    "type": "characters_who_visit"
+  },
+  {
+    "source": "location.building-grounds",
+    "target": "character.second-pig",
+    "type": "characters_who_visit"
+  },
+  {
+    "source": "location.building-grounds",
+    "target": "character.third-pig",
+    "type": "characters_who_visit"
+  },
+  {
+    "source": "location.building-grounds",
+    "target": "object.shelter",
+    "type": "objects_present"
+  },
+  {
+    "source": "location.building-grounds",
+    "target": "rule.structural-integrity",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "location.stick-house",
+    "target": "location.straw-house",
+    "type": "reached_from"
+  },
+  {
+    "source": "location.stick-house",
+    "target": "location.brick-house",
+    "type": "leads_to"
+  },
+  {
+    "source": "location.stick-house",
+    "target": "character.second-pig",
+    "type": "characters_who_visit"
+  },
+  {
+    "source": "location.stick-house",
+    "target": "character.first-pig",
+    "type": "characters_who_visit"
+  },
+  {
+    "source": "location.stick-house",
+    "target": "character.big-bad-wolf",
+    "type": "characters_who_visit"
+  },
+  {
+    "source": "location.stick-house",
+    "target": "object.shelter",
+    "type": "objects_present"
+  },
+  {
+    "source": "location.stick-house",
+    "target": "rule.structural-integrity",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "location.straw-house",
+    "target": "location.stick-house",
+    "type": "leads_to"
+  },
+  {
+    "source": "location.straw-house",
+    "target": "character.first-pig",
+    "type": "characters_who_visit"
+  },
+  {
+    "source": "location.straw-house",
+    "target": "character.big-bad-wolf",
+    "type": "characters_who_visit"
+  },
+  {
+    "source": "location.straw-house",
+    "target": "object.shelter",
+    "type": "objects_present"
+  },
+  {
+    "source": "location.straw-house",
+    "target": "rule.structural-integrity",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "object.shelter",
+    "target": "scene.wolf-challenges-straw-house",
+    "type": "scenes"
+  },
+  {
+    "source": "object.shelter",
+    "target": "scene.wolf-challenges-stick-house",
+    "type": "scenes"
+  },
+  {
+    "source": "object.shelter",
+    "target": "scene.wolf-challenges-brick-house",
+    "type": "scenes"
+  },
+  {
+    "source": "object.shelter",
+    "target": "rule.structural-integrity",
+    "type": "rules"
+  },
+  {
+    "source": "scene.aftermath-in-the-brick-house",
+    "target": "character.third-pig",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.aftermath-in-the-brick-house",
+    "target": "location.brick-house",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.aftermath-in-the-brick-house",
+    "target": "object.shelter",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.aftermath-in-the-brick-house",
+    "target": "character.first-pig",
+    "type": "involves"
+  },
+  {
+    "source": "scene.aftermath-in-the-brick-house",
+    "target": "character.second-pig",
+    "type": "involves"
+  },
+  {
+    "source": "scene.wolf-challenges-brick-house",
+    "target": "scene.aftermath-in-the-brick-house",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.aftermath-in-the-brick-house",
+    "target": "rule.structural-integrity",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.pigs-choose-materials",
+    "target": "character.third-pig",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.pigs-choose-materials",
+    "target": "location.building-grounds",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.pigs-choose-materials",
+    "target": "object.shelter",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.pigs-choose-materials",
+    "target": "character.first-pig",
+    "type": "involves"
+  },
+  {
+    "source": "scene.pigs-choose-materials",
+    "target": "character.second-pig",
+    "type": "involves"
+  },
+  {
+    "source": "scene.pigs-choose-materials",
+    "target": "scene.wolf-challenges-straw-house",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.pigs-choose-materials",
+    "target": "rule.structural-integrity",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.wolf-challenges-brick-house",
+    "target": "character.third-pig",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.wolf-challenges-brick-house",
+    "target": "location.brick-house",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.wolf-challenges-brick-house",
+    "target": "object.shelter",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.wolf-challenges-brick-house",
+    "target": "character.big-bad-wolf",
+    "type": "involves"
+  },
+  {
+    "source": "scene.wolf-challenges-brick-house",
+    "target": "character.second-pig",
+    "type": "involves"
+  },
+  {
+    "source": "scene.wolf-challenges-brick-house",
+    "target": "character.first-pig",
+    "type": "involves"
+  },
+  {
+    "source": "scene.wolf-challenges-stick-house",
+    "target": "scene.wolf-challenges-brick-house",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.wolf-challenges-brick-house",
+    "target": "scene.wolf-challenges-straw-house",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.wolf-challenges-brick-house",
+    "target": "scene.wolf-challenges-stick-house",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.wolf-challenges-brick-house",
+    "target": "rule.structural-integrity",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.wolf-challenges-stick-house",
+    "target": "character.second-pig",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.wolf-challenges-stick-house",
+    "target": "location.stick-house",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.wolf-challenges-stick-house",
+    "target": "object.shelter",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.wolf-challenges-stick-house",
+    "target": "character.big-bad-wolf",
+    "type": "involves"
+  },
+  {
+    "source": "scene.wolf-challenges-stick-house",
+    "target": "character.first-pig",
+    "type": "involves"
+  },
+  {
+    "source": "scene.wolf-challenges-straw-house",
+    "target": "scene.wolf-challenges-stick-house",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.wolf-challenges-stick-house",
+    "target": "scene.wolf-challenges-straw-house",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.wolf-challenges-stick-house",
+    "target": "scene.wolf-challenges-brick-house",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.wolf-challenges-stick-house",
+    "target": "rule.structural-integrity",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.wolf-challenges-straw-house",
+    "target": "character.first-pig",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.wolf-challenges-straw-house",
+    "target": "location.straw-house",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.wolf-challenges-straw-house",
+    "target": "object.shelter",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.wolf-challenges-straw-house",
+    "target": "character.big-bad-wolf",
+    "type": "involves"
+  },
+  {
+    "source": "scene.wolf-challenges-straw-house",
+    "target": "scene.wolf-challenges-stick-house",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.wolf-challenges-straw-house",
+    "target": "scene.wolf-challenges-brick-house",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.wolf-challenges-straw-house",
+    "target": "rule.structural-integrity",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "story.three-pigs-survival",
+    "target": "character.third-pig",
+    "type": "involves"
+  },
+  {
+    "source": "story.three-pigs-survival",
+    "target": "scene.pigs-choose-materials",
+    "type": "contains"
+  },
+  {
+    "source": "story.three-pigs-survival",
+    "target": "scene.wolf-challenges-straw-house",
+    "type": "contains"
+  },
+  {
+    "source": "story.three-pigs-survival",
+    "target": "scene.wolf-challenges-stick-house",
+    "type": "contains"
+  },
+  {
+    "source": "story.three-pigs-survival",
+    "target": "scene.wolf-challenges-brick-house",
+    "type": "contains"
+  },
+  {
+    "source": "story.three-pigs-survival",
+    "target": "scene.aftermath-in-the-brick-house",
+    "type": "contains"
+  }
+];
+const CANVAS_W = 2380;
+const CANVAS_H = 1080;
+
+// ── Type metadata ─────────────────────────────────────────────────────────
+const TYPE = {
+  story:     { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  character: { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
+  location:  { color:'#e3b341', stroke:'#f0c96d', shape:'diamond' },
+  object:    { color:'#bc8cff', stroke:'#d2a8ff', shape:'circle'  },
+  rule:      { color:'#ff7b72', stroke:'#ffa198', shape:'hex'     },
+  condition: { color:'#a371f7', stroke:'#d2a8ff', shape:'circle'  },
+};
+
+// ── Scene type colors (structural role) ─────────────────────────────────────
+const SCENE_TYPE_COLOR = {
+  threshold:  { color:'#79c0ff', stroke:'#58a6ff' },  // Blue: entry
+  standard:   { color:'#7ee787', stroke:'#56d364' },  // Green: narrative beat
+  interlude:  { color:'#f0b149', stroke:'#d29922' },  // Gold: bridge
+  resolution: { color:'#a371f7', stroke:'#8957e5' },  // Purple: ending
+};
+
+const EDGE_COLOR = {
+  leads_to:         '#ffa657',
+  contains:         '#f78166',
+  primary_character:'#7ee787',
+  involves:         '#56d364',
+  set_in:           '#e3b341',
+  exercises:        '#bc8cff',
+  rules_in_effect:  '#ff7b72',
+  applies_to:       '#ff7b72',
+  contrasts_with:   '#6e7681',
+  threatens:        '#f85149',
+  requires:         '#8b949e',
+};
+const EDGE_WIDTH = { leads_to:2.5, contains:2, primary_character:1.8 };
+const EDGE_DASH  = { contrasts_with:'6 4', threatens:'4 3' };
+const SPINE      = new Set(['leads_to','contains']);
+
+// ── Node radii (approximate, used for port calculation) ──────────────────
+const NODE_R = { story:30, scene:23, character:20, location:20, object:20, rule:20, condition:20 };
+
+// ── Index ─────────────────────────────────────────────────────────────────
+const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
+
+document.getElementById('stat-line').textContent =
+  `${NODES.length} nodes · ${LINKS.length} edges`;
+
+// ── SVG + zoom ───────────────────────────────────────────────────────────
+const svg  = d3.select('#svg');
+const root = svg.append('g');
+
+const zoom = d3.zoom().scaleExtent([0.15, 4])
+  .on('zoom', e => root.attr('transform', e.transform));
+svg.call(zoom).on('dblclick.zoom', null);
+
+function fitView() {
+  const el = svg.node();
+  const vw = el.clientWidth, vh = el.clientHeight;
+  const scale = Math.min(vw / CANVAS_W, vh / CANVAS_H) * 0.88;
+  const tx = (vw - CANVAS_W * scale) / 2;
+  const ty = (vh - CANVAS_H * scale) / 2;
+  svg.transition().duration(400)
+    .call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
+}
+
+// ── Arrow markers ─────────────────────────────────────────────────────────
+const defs = svg.append('defs');
+Object.entries(EDGE_COLOR).forEach(([type, color]) => {
+  defs.append('marker')
+    .attr('id', 'arr-' + type)
+    .attr('viewBox', '0 -5 10 10')
+    .attr('refX', 1).attr('refY', 0)
+    .attr('markerWidth', 6).attr('markerHeight', 6)
+    .attr('orient', 'auto')
+    .append('path').attr('d', 'M0,-5L10,0L0,5')
+    .attr('fill', color);
+});
+
+// ── Edge path calculation ─────────────────────────────────────────────────
+function port(node, other) {
+  const r = NODE_R[node.type] || 20;
+  const dx = other.x - node.x, dy = other.y - node.y;
+  const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+  return { x: node.x + dx/dist * r, y: node.y + dy/dist * r };
+}
+
+function edgePath(lnk) {
+  const s = byId[lnk.source], t = byId[lnk.target];
+  if (!s || !t) return '';
+  const ARROW_GAP = 8;
+  const sr = NODE_R[s.type] || 20, tr = (NODE_R[t.type] || 20) + ARROW_GAP;
+  const dx = t.x - s.x, dy = t.y - s.y;
+  const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+  // Source port — exit from node boundary toward target
+  const spx = s.x + dx/dist * sr, spy = s.y + dy/dist * sr;
+  // Target port — stop just before node boundary (arrowhead gap)
+  const tpx = t.x - dx/dist * tr, tpy = t.y - dy/dist * tr;
+
+  if (Math.abs(dy) < 35 && Math.abs(dx) > 60) {
+    // Same-row connection: arc above both nodes
+    const h = 65 + Math.abs(dx) * 0.08;
+    return `M${spx},${spy} C${spx},${spy-h} ${tpx},${tpy-h} ${tpx},${tpy}`;
+  }
+  // Cross-row: smooth S-curve
+  const cy = Math.abs(dy) * 0.45;
+  const sign = dy > 0 ? 1 : -1;
+  return `M${spx},${spy} C${spx},${spy+sign*cy} ${tpx},${tpy-sign*cy} ${tpx},${tpy}`;
+}
+
+// ── Draw edges ────────────────────────────────────────────────────────────
+const edgeSel = root.append('g').selectAll('path')
+  .data(LINKS).join('path')
+  .attr('class', 'edge')
+  .attr('d', edgePath)
+  .attr('stroke',       l => EDGE_COLOR[l.type] || '#8b949e')
+  .attr('stroke-width', l => EDGE_WIDTH[l.type] || 1.2)
+  .attr('stroke-dasharray', l => EDGE_DASH[l.type] || null)
+  .attr('stroke-opacity', l => SPINE.has(l.type) ? 0.7 : 0.38)
+  .attr('marker-end',   l => `url(#arr-${l.type})`);
+
+// ── Draw nodes ────────────────────────────────────────────────────────────
+function appendShape(sel, node) {
+  let meta = TYPE[node.type] || TYPE.scene;
+  // Override scene colors with scene_type if available
+  if (node.type === 'scene' && node.scene_type && SCENE_TYPE_COLOR[node.scene_type]) {
+    const sceneTypeMeta = SCENE_TYPE_COLOR[node.scene_type];
+    meta = { ...meta, color: sceneTypeMeta.color, stroke: sceneTypeMeta.stroke };
+  }
+  const r = NODE_R[node.type] || 20;
+  const common = { fill: meta.color, stroke: meta.stroke, 'stroke-width': 2 };
+
+  switch (meta.shape) {
+    case 'circle':
+      sel.append('circle').attrs({ r, ...common }).attr('class','shape');
+      break;
+    case 'rect':
+      sel.append('rect').attrs({
+        x: -r, y: -(r*0.65), width: r*2, height: r*1.3, rx: 6, ...common
+      }).attr('class','shape');
+      break;
+    case 'diamond': {
+      const s = r * 1.3;
+      sel.append('polygon')
+        .attr('points', `0,${-s} ${s},0 0,${s} ${-s},0`)
+        .attrs(common).attr('class','shape');
+      break;
+    }
+    case 'hex': {
+      const pts = d3.range(6).map(i => {
+        const a = Math.PI/180 * (60*i - 30);
+        return `${r*Math.cos(a)},${r*Math.sin(a)}`;
+      }).join(' ');
+      sel.append('polygon').attr('points', pts).attrs(common).attr('class','shape');
+      break;
+    }
+    case 'star': {
+      const outer = r, inner = r * 0.45, n = 5;
+      const pts = d3.range(n*2).map(i => {
+        const a = Math.PI/n * i - Math.PI/2;
+        const rad = i%2===0 ? outer : inner;
+        return `${rad*Math.cos(a)},${rad*Math.sin(a)}`;
+      }).join(' ');
+      sel.append('polygon').attr('points', pts).attrs(common).attr('class','shape');
+      break;
+    }
+  }
+}
+
+// D3 v7 needs .attrs via a small polyfill
+d3.selection.prototype.attrs = function(map) {
+  return Object.entries(map).reduce((sel,[k,v]) => sel.attr(k,v), this);
+};
+
+const nodeSel = root.append('g').selectAll('g')
+  .data(NODES).join('g')
+  .attr('class', 'node-g')
+  .attr('transform', d => `translate(${d.x},${d.y})`)
+  .call(g => g.each(function(d) { appendShape(d3.select(this), d); }));
+
+// Labels
+nodeSel.append('text').attr('class','n-label').attr('dy', d => (NODE_R[d.type]||20) + 16)
+  .text(d => d.label);
+nodeSel.append('text').attr('class','n-sub').attr('dy', d => (NODE_R[d.type]||20) + 27)
+  .text(d => d.type);
+
+// ── Interaction ───────────────────────────────────────────────────────────
+let selected = null;
+
+nodeSel.on('click', (e, d) => { e.stopPropagation(); select(d); });
+svg.on('click', () => { selected = null; clearSel(); hideDetail(); });
+
+function select(d) {
+  selected = d;
+  // Highlight neighbours
+  const neighbours = new Set([d.id]);
+  LINKS.forEach(l => {
+    if (l.source === d.id) neighbours.add(l.target);
+    if (l.target === d.id) neighbours.add(l.source);
+  });
+  nodeSel
+    .classed('sel', n => n.id === d.id)
+    .classed('dim', n => !neighbours.has(n.id));
+  edgeSel
+    .attr('stroke-opacity', l =>
+      l.source === d.id || l.target === d.id
+        ? (SPINE.has(l.type) ? 0.95 : 0.75)
+        : 0.06)
+    .attr('stroke-width', l =>
+      l.source === d.id || l.target === d.id
+        ? (EDGE_WIDTH[l.type] || 1.2) * 1.6
+        : EDGE_WIDTH[l.type] || 1.2);
+  showDetail(d);
+}
+
+function clearSel() {
+  nodeSel.classed('sel', false).classed('dim', false);
+  edgeSel
+    .attr('stroke-opacity', l => SPINE.has(l.type) ? 0.7 : 0.38)
+    .attr('stroke-width',   l => EDGE_WIDTH[l.type] || 1.2);
+}
+
+// ── Sidebar ───────────────────────────────────────────────────────────────
+function hideDetail() {
+  document.getElementById('empty-state').style.display  = '';
+  document.getElementById('node-detail').style.display  = 'none';
+}
+
+function showDetail(node) {
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('node-detail').style.display = '';
+
+  const meta = TYPE[node.type] || TYPE.scene;
+  const badge = document.getElementById('sb-badge');
+  badge.textContent = node.type;
+  Object.assign(badge.style, {
+    background:   meta.color + '22',
+    color:        meta.color,
+    borderColor:  meta.color + '66',
+    border:       '1px solid ' + meta.color + '66',
+  });
+  document.getElementById('sb-name').textContent = node.label;
+  document.getElementById('sb-id').textContent   = node.id;
+
+  const body = document.getElementById('sb-body');
+  body.innerHTML = '';
+
+  // Description
+  if (node.description) {
+    body.appendChild(section('Description',
+      `<p>${node.description}</p>`));
+  }
+
+  // Attributes
+  const SKIP_ATTRS = new Set(['description']);
+  const attrs = Object.entries(node.attrs || {}).filter(([k]) => !SKIP_ATTRS.has(k));
+  if (attrs.length) {
+    const rows = attrs.map(([k, v]) => {
+      const valStr = Array.isArray(v)
+        ? v.map(x => typeof x === 'object' ? (x.description || JSON.stringify(x)) : x).join('; ')
+        : typeof v === 'object' ? JSON.stringify(v) : String(v);
+      return `<div class="attr-row"><span class="key">${k}</span><span class="val">${valStr}</span></div>`;
+    }).join('');
+    body.appendChild(section('Attributes', rows));
+  }
+
+  // Connections
+  const outgoing = LINKS.filter(l => l.source === node.id);
+  const incoming = LINKS.filter(l => l.target === node.id);
+  if (outgoing.length || incoming.length) {
+    const grouped = {};
+    outgoing.forEach(l => (grouped[l.type] ??= []).push({ id: l.target }));
+    incoming.forEach(l => (grouped['← ' + l.type] ??= []).push({ id: l.source }));
+    const inner = Object.entries(grouped).map(([type, items]) => {
+      const pills = items.map(item => {
+        const n = byId[item.id];
+        const c = n ? (TYPE[n.type] || TYPE.scene).color : '#8b949e';
+        return `<span class="pill" style="background:${c}22;color:${c};border-color:${c}55"
+          data-id="${item.id}" title="${item.id}">${n ? n.label : item.id}</span>`;
+      }).join('');
+      return `<div style="margin-bottom:8px">
+        <div style="font-size:.65rem;color:#8b949e;font-family:'Courier New',monospace;
+             margin-bottom:3px">${type}</div>
+        <div>${pills}</div></div>`;
+    }).join('');
+    body.appendChild(section('Connections', inner));
+  }
+
+  // Wire pill clicks
+  body.querySelectorAll('[data-id]').forEach(el => {
+    el.addEventListener('click', () => {
+      const n = byId[el.dataset.id];
+      if (n) select(n);
+    });
+  });
+}
+
+function section(title, inner) {
+  const div = document.createElement('div');
+  div.className = 'ds';
+  div.innerHTML = `<h3>${title}</h3>${inner}`;
+  return div;
+}
+
+// ── Controls ──────────────────────────────────────────────────────────────
+document.getElementById('z-in').onclick  = () => svg.transition().call(zoom.scaleBy, 1.4);
+document.getElementById('z-out').onclick = () => svg.transition().call(zoom.scaleBy, 0.72);
+document.getElementById('z-fit').onclick = fitView;
+
+// Initial fit
+fitView();
+</script>
+</body>
+</html>

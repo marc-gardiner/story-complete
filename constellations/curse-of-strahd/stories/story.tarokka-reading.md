@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "tarokka", "world-state-setter"],
   "story_type": "investigation",
-  "character": "character.returning-student",
+  "character": "character.adventuring-party",
   "scenes": [
     "scene.finding-madam-eva",
     "scene.tarokka-reading",

@@ -5,14 +5,18 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
-  "secondary_characters": ["character.ireena-kolyana", "character.ismark-kolyanovich"],
+  "primary_character": "character.adventuring-party",
   "location": "location.village-of-barovia",
   "object": "object.refuge-sought",
-  "scene_type": "happy-path",
+  "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "arrival", "alliance"],
+  "preconditions": [
+    {
+      "source": "scene.village-of-barovia-arrival",
+      "outcome": "village-reached"
+    }
+  ],
   "world_change": [
     {
       "id": "ireena-met",
@@ -27,14 +31,27 @@
       "description": "The party has implicitly (or explicitly) accepted the burden of protecting Ireena from Strahd"
     }
   ],
-  "preconditions": [
-    { "source": "scene.village-of-barovia-arrival", "outcome": "village-reached" }
+  "tags": [
+    "curse-of-strahd",
+    "arrival",
+    "alliance"
   ],
   "connections": {
-    "follows_from": ["scene.village-of-barovia-arrival"],
-    "leads_to": ["scene.strahd-first-invitation"],
-    "rules_in_effect": ["rule.eternal-curse", "rule.servants-of-strahd"]
-  }
+    "follows_from": [
+      "scene.village-of-barovia-arrival"
+    ],
+    "leads_to": [
+      "scene.strahd-first-invitation"
+    ],
+    "rules_in_effect": [
+      "rule.eternal-curse",
+      "rule.servants-of-strahd"
+    ]
+  },
+  "secondary_characters": [
+    "character.ireena-kolyana",
+    "character.ismark-kolyanovich"
+  ]
 }
 ```
 
