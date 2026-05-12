@@ -6,81 +6,89 @@
 <title>plausible — Constellation Map</title>
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Georgia',serif;background:#0d1117;color:#e6edf3;
-       height:100vh;display:flex;flex-direction:column;overflow:hidden}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Georgia',serif;background:#0d1117;color:#e6edf3;
+     height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
-  header{padding:12px 24px;background:#161b22;border-bottom:1px solid #30363d;
-         display:flex;align-items:center;gap:14px;flex-shrink:0}
-  header h1{font-size:1.05rem;font-weight:600;letter-spacing:.04em;color:#f0f6fc}
-  .subtitle{font-size:.72rem;color:#8b949e;font-family:'Courier New',monospace}
-  .tag-chip{font-size:.62rem;padding:2px 9px;border-radius:10px;
-            font-family:'Courier New',monospace;font-weight:700;
-            background:#1f3a5c;color:#58a6ff;border:1px solid #1f6feb;margin-left:auto}
+header{padding:10px 20px;background:#161b22;border-bottom:1px solid #30363d;
+       display:flex;align-items:center;gap:12px;flex-shrink:0}
+header h1{font-size:1rem;font-weight:600;letter-spacing:.04em;color:#f0f6fc}
+.subtitle{font-size:.7rem;color:#8b949e;font-family:'Courier New',monospace}
+.tag-chip{font-size:.6rem;padding:2px 9px;border-radius:10px;
+          font-family:'Courier New',monospace;font-weight:700;
+          background:#1f3a5c;color:#58a6ff;border:1px solid #1f6feb;margin-left:auto}
 
-  .main{display:flex;flex:1;overflow:hidden}
+.main{display:flex;flex:1;overflow:hidden}
 
-  #graph{flex:1;position:relative;overflow:hidden}
-  svg{width:100%;height:100%}
+#graph{flex:1;position:relative;overflow:hidden}
+svg{width:100%;height:100%}
 
-  /* ── Sidebar ── */
-  #sidebar{width:310px;background:#161b22;border-left:1px solid #30363d;
-           overflow-y:auto;flex-shrink:0}
-  #sb-header{padding:14px 16px;border-bottom:1px solid #30363d;
-             background:#0d1117;position:sticky;top:0;z-index:1}
-  .type-badge{display:inline-block;font-size:.58rem;padding:2px 8px;
-              border-radius:10px;font-family:'Courier New',monospace;
-              font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
-  #sb-name{font-size:.98rem;font-weight:600;color:#f0f6fc}
-  #sb-id{font-size:.68rem;color:#8b949e;font-family:'Courier New',monospace;margin-top:3px}
-  #sb-body{padding:14px}
-  .ds{margin-bottom:14px}
-  .ds h3{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;
-         color:#8b949e;margin-bottom:6px;font-family:'Courier New',monospace}
-  .ds p{font-size:.8rem;line-height:1.6;color:#c9d1d9}
-  .attr-row{display:flex;justify-content:space-between;align-items:flex-start;
-            padding:4px 0;border-bottom:1px solid #21262d;font-size:.76rem;
-            gap:8px}
-  .attr-row .key{color:#8b949e;font-family:'Courier New',monospace;flex-shrink:0}
-  .attr-row .val{color:#79c0ff;font-weight:600;text-align:right;
-                 word-break:break-word;max-width:170px}
-  .pill{display:inline-block;margin:2px 3px;padding:2px 8px;border-radius:10px;
-        font-size:.66rem;font-family:'Courier New',monospace;cursor:pointer;
-        border:1px solid transparent;transition:opacity .15s,transform .15s}
-  .pill:hover{opacity:.8;transform:scale(1.05)}
-  .empty{padding:48px 24px;text-align:center;color:#484f58}
-  .empty .icon{font-size:2.2rem;margin-bottom:10px}
-  .empty p{font-size:.8rem;line-height:1.6}
+/* Sidebar */
+#sidebar{width:320px;background:#161b22;border-left:1px solid #30363d;
+         overflow-y:auto;flex-shrink:0;font-size:.8rem}
+#sb-header{padding:12px 14px;border-bottom:1px solid #30363d;
+           background:#0d1117;position:sticky;top:0;z-index:1}
+.type-badge{display:inline-block;font-size:.56rem;padding:2px 8px;
+            border-radius:10px;font-family:'Courier New',monospace;
+            font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+#sb-name{font-size:.95rem;font-weight:600;color:#f0f6fc}
+#sb-id{font-size:.65rem;color:#8b949e;font-family:'Courier New',monospace;margin-top:2px}
+#sb-body{padding:12px}
 
-  /* ── Legend ── */
-  #legend{position:absolute;bottom:18px;left:18px;
-          background:rgba(22,27,34,.93);border:1px solid #30363d;
-          border-radius:8px;padding:11px 15px;backdrop-filter:blur(4px)}
-  #legend h4{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;
-             color:#8b949e;margin-bottom:7px;font-family:'Courier New',monospace}
-  .li{display:flex;align-items:center;gap:8px;margin-bottom:4px;
-      font-size:.73rem;color:#c9d1d9}
-  .ld{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+.sec{margin-bottom:14px}
+.sec-title{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;
+           color:#8b949e;margin-bottom:6px;font-family:'Courier New',monospace;
+           padding-bottom:3px;border-bottom:1px solid #21262d}
+.sec p{font-size:.78rem;line-height:1.6;color:#c9d1d9}
+.attr-row{display:flex;justify-content:space-between;align-items:flex-start;
+          padding:3px 0;border-bottom:1px solid #21262d;gap:8px}
+.attr-row .key{color:#8b949e;font-family:'Courier New',monospace;font-size:.72rem;flex-shrink:0}
+.attr-row .val{color:#79c0ff;font-weight:600;text-align:right;
+               word-break:break-word;max-width:175px;font-size:.72rem}
+.pill{display:inline-block;margin:2px 3px;padding:2px 8px;border-radius:10px;
+      font-size:.63rem;font-family:'Courier New',monospace;cursor:pointer;
+      border:1px solid transparent;transition:opacity .15s,transform .15s}
+.pill:hover{opacity:.8;transform:scale(1.05)}
+.cond-row{background:#1c2128;border-radius:5px;padding:6px 8px;margin-bottom:5px}
+.cond-row .cond-id{font-size:.63rem;color:#79c0ff;font-family:'Courier New',monospace;margin-bottom:2px}
+.cond-row .cond-desc{font-size:.73rem;color:#c9d1d9;line-height:1.5}
+.pc-row{background:#1c2128;border-radius:5px;padding:5px 8px;margin-bottom:5px;font-size:.73rem;color:#c9d1d9}
+.pc-row .pc-src{font-size:.63rem;color:#e3b341;font-family:'Courier New',monospace;margin-bottom:1px}
 
-  /* ── Controls ── */
-  #ctrl{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;gap:4px}
-  .cb{width:30px;height:30px;background:#161b22;border:1px solid #30363d;
-      border-radius:6px;color:#c9d1d9;font-size:.95rem;cursor:pointer;
-      display:flex;align-items:center;justify-content:center;transition:background .15s}
-  .cb:hover{background:#21262d}
+.empty{padding:44px 20px;text-align:center;color:#484f58}
+.empty .icon{font-size:2rem;margin-bottom:8px}
+.empty p{font-size:.78rem;line-height:1.6}
 
-  /* ── SVG node/edge styles ── */
-  .edge{fill:none;transition:stroke-opacity .2s,stroke-width .2s}
-  .node-g{cursor:pointer}
-  .node-g .shape{transition:filter .2s,stroke-width .2s}
-  .node-g:hover .shape{filter:brightness(1.25)}
-  .node-g.sel .shape{stroke-width:3.5px!important}
-  .node-g.dim .shape{opacity:.18}
-  .node-g.dim text{opacity:.18}
-  .n-label{font-size:11px;fill:#e6edf3;font-family:'Georgia',serif;
-           pointer-events:none;text-anchor:middle}
-  .n-sub{font-size:9px;fill:#8b949e;font-family:'Courier New',monospace;
+/* Legend */
+#legend{position:absolute;bottom:16px;left:16px;
+        background:rgba(22,27,34,.95);border:1px solid #30363d;
+        border-radius:8px;padding:10px 14px;backdrop-filter:blur(4px)}
+#legend h4{font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;
+           color:#8b949e;margin-bottom:6px;font-family:'Courier New',monospace}
+#legend h4+h4{margin-top:8px}
+.li{display:flex;align-items:center;gap:7px;margin-bottom:3px;font-size:.7rem;color:#c9d1d9}
+.ld{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ld.hex{border-radius:2px}
+
+/* Controls */
+#ctrl{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:4px}
+.cb{width:28px;height:28px;background:#161b22;border:1px solid #30363d;
+    border-radius:6px;color:#c9d1d9;font-size:.9rem;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:background .15s}
+.cb:hover{background:#21262d}
+
+/* SVG */
+.edge{fill:none;transition:stroke-opacity .2s,stroke-width .2s}
+.node-g{cursor:pointer}
+.node-g .shape{transition:filter .2s,stroke-width .2s}
+.node-g:hover .shape{filter:brightness(1.3)}
+.node-g.sel .shape{stroke-width:3.5px!important}
+.node-g.dim .shape{opacity:.15}
+.node-g.dim text{opacity:.15}
+.n-label{font-size:11px;fill:#e6edf3;font-family:'Georgia',serif;
          pointer-events:none;text-anchor:middle}
+.n-sub{font-size:9px;fill:#8b949e;font-family:'Courier New',monospace;
+       pointer-events:none;text-anchor:middle}
 </style>
 </head>
 <body>
@@ -98,17 +106,17 @@
     <svg id="svg"></svg>
     <div id="legend">
       <h4>Node Types</h4>
-      <div class="li"><div class="ld" style="background:#f78166"></div>Story</div>
+      <div class="li"><div class="ld" style="background:#f78166"></div>Story / Arc</div>
       <div class="li"><div class="ld" style="background:#56d364"></div>Character</div>
+      <div class="li"><div class="ld" style="background:#a371f7"></div>Condition</div>
       <div class="li"><div class="ld" style="background:#e3b341"></div>Location</div>
       <div class="li"><div class="ld" style="background:#bc8cff"></div>Object</div>
-      <div class="li"><div class="ld" style="background:#ff7b72"></div>Rule</div>
-      <div class="li"><div class="ld" style="background:#a371f7"></div>Condition</div>
-      <h4 style="margin-top:10px">Scene Types</h4>
+      <div class="li"><div class="ld hex"></div>Rule</div>
+      <h4>Scene Types</h4>
       <div class="li"><div class="ld" style="background:#79c0ff"></div>Threshold</div>
       <div class="li"><div class="ld" style="background:#7ee787"></div>Standard</div>
       <div class="li"><div class="ld" style="background:#f0b149"></div>Interlude</div>
-      <div class="li"><div class="ld" style="background:#a371f7"></div>Resolution</div>
+      <div class="li"><div class="ld" style="background:#d2a8ff"></div>Resolution</div>
     </div>
     <div id="ctrl">
       <button class="cb" id="z-in"  title="Zoom in">+</button>
@@ -134,23 +142,25 @@
 </div>
 
 <script>
-// ── Data injected by visualize.py ─────────────────────────────────────────
+// ── Injected data ─────────────────────────────────────────────────────────
 const NODES = [
   {
     "id": "character.indie-dev",
     "type": "character",
     "label": "The Indie Developer",
-    "description": "A developer who runs their own projects on the side — a blog, a small SaaS tool, a portfolio with a side project attached. They write code for a living and run a handful of small sites that matter to them personally. They are not running a business. They are not trying to maximise conversion. They want to know if anyone is reading what they write.",
+    "description": "A developer who runs their own projects on the side — a blog, a small SaaS tool, a portfolio with a side project attached. They write code for a living and run a handful of small sites that matter to them personally. They are not running a business. They are not trying to maximise conversion. They w",
     "attrs": {
       "status": "active",
-      "owned_by": "product-team"
-    },
-    "connections": {
-      "appears_in": [
-        "story.first-week-with-plausible"
+      "owned_by": "product-team",
+      "tags": [
+        "oss-product-brief",
+        "poc",
+        "product-spec"
       ]
     },
-    "x": 1060,
+    "preconditions": [],
+    "world_change": [],
+    "x": 1070,
     "y": 270
   },
   {
@@ -161,25 +171,21 @@ const NODES = [
     "attrs": {
       "status": "active",
       "owned_by": "product-team",
+      "tags": [
+        "oss-product-brief",
+        "poc",
+        "product-spec"
+      ],
       "system_state": {
         "script_installed": false,
         "target_site": "character's own site",
         "access_level": "full — character controls this codebase"
       }
     },
-    "connections": {
-      "leads_to": [
-        "location.empty-dashboard"
-      ],
-      "characters_who_visit": [
-        "character.indie-dev"
-      ],
-      "objects_present": [
-        "object.analytics-tracker"
-      ]
-    },
-    "x": 460,
-    "y": 670
+    "preconditions": [],
+    "world_change": [],
+    "x": 500,
+    "y": 790
   },
   {
     "id": "location.empty-dashboard",
@@ -189,31 +195,21 @@ const NODES = [
     "attrs": {
       "status": "active",
       "owned_by": "product-team",
+      "tags": [
+        "oss-product-brief",
+        "poc",
+        "product-spec"
+      ],
       "system_state": {
         "script_installed": true,
         "has_data": false,
         "waiting_for": "first pageview"
       }
     },
-    "connections": {
-      "reached_from": [
-        "location.embed-config"
-      ],
-      "leads_to": [
-        "location.live-dashboard"
-      ],
-      "characters_who_visit": [
-        "character.indie-dev"
-      ],
-      "objects_present": [
-        "object.analytics-tracker"
-      ],
-      "rules_in_effect": [
-        "rule.no-personal-data"
-      ]
-    },
-    "x": 860,
-    "y": 670
+    "preconditions": [],
+    "world_change": [],
+    "x": 880,
+    "y": 790
   },
   {
     "id": "location.live-dashboard",
@@ -223,57 +219,46 @@ const NODES = [
     "attrs": {
       "status": "active",
       "owned_by": "product-team",
+      "tags": [
+        "oss-product-brief",
+        "poc",
+        "product-spec"
+      ],
       "system_state": {
         "script_installed": true,
         "has_data": true,
         "minimum_data_age": "at least one recorded pageview"
       }
     },
-    "connections": {
-      "reached_from": [
-        "location.empty-dashboard"
-      ],
-      "characters_who_visit": [
-        "character.indie-dev"
-      ],
-      "objects_present": [
-        "object.analytics-tracker"
-      ],
-      "rules_in_effect": [
-        "rule.no-personal-data"
-      ]
-    },
-    "x": 1460,
-    "y": 670
+    "preconditions": [],
+    "world_change": [],
+    "x": 1450,
+    "y": 790
   },
   {
     "id": "object.analytics-tracker",
     "type": "object",
     "label": "Analytics Tracker",
-    "description": "Records anonymised, aggregated pageview data for a website and makes it available in a dashboard. For each page visit, it captures: the page URL, the referrer, the country (derived from IP, which is never stored), the device type, and the browser. It counts unique visitors using a daily hash that is not stored and cannot be reversed. It produces a time-series view of traffic, a referrer breakdown, a top-pages list, and a country map.",
+    "description": "Records anonymised, aggregated pageview data for a website and makes it available in a dashboard. For each page visit, it captures: the page URL, the referrer, the country (derived from IP, which is never stored), the device type, and the browser. It counts unique visitors using a daily hash that is",
     "attrs": {
       "status": "active",
-      "owned_by": "product-team"
-    },
-    "connections": {
-      "scenes": [
-        "scene.embed-tracking-script",
-        "scene.first-data-arrives",
-        "scene.reading-the-dashboard",
-        "scene.unexplained-spike"
-      ],
-      "rules": [
-        "rule.no-personal-data"
+      "owned_by": "product-team",
+      "tags": [
+        "oss-product-brief",
+        "poc",
+        "product-spec"
       ]
     },
-    "x": 1060,
-    "y": 860
+    "preconditions": [],
+    "world_change": [],
+    "x": 1070,
+    "y": 790
   },
   {
     "id": "rule.no-personal-data",
     "type": "rule",
     "label": "No Personal Data",
-    "description": "The analytics tracker must not, at any point in the data collection pipeline, produce a record that identifies, or could be used to identify, an individual visitor. This applies to IP addresses, device fingerprints, cookie values, session identifiers, and any derived field that functions as a stable per-visitor identifier.",
+    "description": "The analytics tracker must not, at any point in the data collection pipeline, produce a record that identifies, or could be used to identify, an individual visitor. This applies to IP addresses, device fingerprints, cookie values, session identifiers, and any derived field that functions as a stable",
     "attrs": {
       "status": "active",
       "owned_by": "product-team",
@@ -284,207 +269,158 @@ const NODES = [
       ],
       "review_frequency": "on-architecture-change",
       "escalation_threshold": "Any stored field that could, in combination with other stored fields, re-identify a visitor across sessions",
-      "mitigation": "IP addresses are hashed with a daily-rotating salt and the hash is discarded after the daily unique count is computed. No hash is stored. Cookie jar is never written. Fingerprinting APIs are not called."
+      "mitigation": "IP addresses are hashed with a daily-rotating salt and the hash is discarded after the daily unique count is computed. No hash is stored. Cookie jar is never written. Fingerprinting APIs are not called.",
+      "tags": [
+        "oss-product-brief",
+        "poc",
+        "product-spec"
+      ]
     },
-    "connections": {},
-    "x": 1060,
-    "y": 860
+    "preconditions": [],
+    "world_change": [],
+    "x": 1070,
+    "y": 950
   },
   {
     "id": "scene.embed-tracking-script",
     "type": "scene",
     "label": "Embed the Tracking Script",
-    "description": "The character adds one line to their site's <head>. Nothing more is required. This scene is short and its outcome is binary: the script is either present and deployed, or it is not. There is no configuration, no options to set, no decision to defer. The complexity of the tool is upstream (installation) and downstream (interpretation). The embed itself is not complex.",
+    "description": "The character adds one line to their site's <head>. Nothing more is required. This scene is short and its outcome is binary: the script is either present and deployed, or it is not. There is no configuration, no options to set, no decision to defer. The complexity of the tool is upstream (installati",
     "attrs": {
       "status": "active",
       "owned_by": "product-team",
       "scene_type": "threshold",
       "prominence": "major",
       "pass_threshold": 1.0,
-      "preconditions": [
-        {
-          "condition": "character has a Plausible account or self-hosted instance"
-        },
-        {
-          "condition": "character has access to the target site's source"
-        },
-        {
-          "condition": "location.embed-config.system_state.script_installed == false"
-        }
-      ],
-      "world_change": [
-        {
-          "id": "script-installed",
-          "description": "tracking script tag is deployed on the target site with correct data-domain; analytics pipeline is active"
-        }
+      "tags": [
+        "oss-product-brief",
+        "poc",
+        "product-spec"
       ]
     },
-    "connections": {
-      "primary_character": [
-        "character.indie-dev"
-      ],
-      "set_in": [
-        "location.embed-config"
-      ],
-      "exercises": [
-        "object.analytics-tracker"
-      ],
-      "leads_to": [
-        "scene.first-data-arrives"
-      ],
-      "rules_in_effect": [
-        "rule.no-personal-data"
-      ]
-    },
-    "x": 460,
-    "y": 470
+    "preconditions": [
+      {
+        "condition": "character has a Plausible account or self-hosted instance"
+      },
+      {
+        "condition": "character has access to the target site's source"
+      },
+      {
+        "condition": "location.embed-config.system_state.script_installed == false"
+      }
+    ],
+    "world_change": [
+      {
+        "id": "script-installed",
+        "description": "tracking script tag is deployed on the target site with correct data-domain; analytics pipeline is active"
+      }
+    ],
+    "x": 500,
+    "y": 460
   },
   {
     "id": "scene.first-data-arrives",
     "type": "scene",
     "label": "First Data Arrives",
-    "description": "The empty dashboard becomes a live one. This is the moment the tool becomes real — not because the number is large, but because there is a number at all. The character waited for this. The wait may have been minutes or it may have been a day, depending on how much traffic their site gets. The transition from zero to one is the scene's event.",
+    "description": "The empty dashboard becomes a live one. This is the moment the tool becomes real — not because the number is large, but because there is a number at all. The character waited for this. The wait may have been minutes or it may have been a day, depending on how much traffic their site gets. The transi",
     "attrs": {
       "status": "active",
       "owned_by": "product-team",
       "scene_type": "standard",
       "prominence": "major",
       "pass_threshold": 1.0,
-      "preconditions": [
-        {
-          "source": "scene.embed-tracking-script",
-          "outcome": "script-installed"
-        },
-        {
-          "condition": "location.empty-dashboard.system_state.has_data == false"
-        },
-        {
-          "condition": "at least one visitor has loaded the tracked site"
-        }
-      ],
-      "world_change": [
-        {
-          "id": "first-pageview-recorded",
-          "description": "at least one pageview appears in the analytics dashboard; the empty-dashboard state has resolved"
-        },
-        {
-          "id": "dashboard-live",
-          "description": "location.live-dashboard is now the character's analytics home; has_data transitions to true"
-        }
+      "tags": [
+        "oss-product-brief",
+        "poc",
+        "product-spec"
       ]
     },
-    "connections": {
-      "primary_character": [
-        "character.indie-dev"
-      ],
-      "set_in": [
-        "location.empty-dashboard"
-      ],
-      "exercises": [
-        "object.analytics-tracker"
-      ],
-      "follows_from": [
-        "scene.embed-tracking-script"
-      ],
-      "leads_to": [
-        "scene.reading-the-dashboard"
-      ],
-      "rules_in_effect": [
-        "rule.no-personal-data"
-      ]
-    },
-    "x": 860,
-    "y": 470
+    "preconditions": [
+      {
+        "source": "scene.embed-tracking-script",
+        "outcome": "script-installed"
+      },
+      {
+        "condition": "location.empty-dashboard.system_state.has_data == false"
+      },
+      {
+        "condition": "at least one visitor has loaded the tracked site"
+      }
+    ],
+    "world_change": [
+      {
+        "id": "first-pageview-recorded",
+        "description": "at least one pageview appears in the analytics dashboard; the empty-dashboard state has resolved"
+      },
+      {
+        "id": "dashboard-live",
+        "description": "location.live-dashboard is now the character's analytics home; has_data transitions to true"
+      }
+    ],
+    "x": 880,
+    "y": 460
   },
   {
     "id": "scene.reading-the-dashboard",
     "type": "scene",
     "label": "Reading the Dashboard",
-    "description": "The character opens the dashboard and reads it. This is the core use of the product — not installation, not configuration, but the moment of understanding what the tool collected and what it means. The scene is the \"aha moment\": the character learns something useful about their site's audience that they did not know before.",
+    "description": "The character opens the dashboard and reads it. This is the core use of the product — not installation, not configuration, but the moment of understanding what the tool collected and what it means. The scene is the \"aha moment\": the character learns something useful about their site's audience that",
     "attrs": {
       "status": "active",
       "owned_by": "product-team",
       "scene_type": "resolution",
       "prominence": "major",
       "pass_threshold": 0.85,
-      "preconditions": [
-        {
-          "source": "scene.first-data-arrives",
-          "outcome": "first-pageview-recorded"
-        },
-        {
-          "condition": "location.live-dashboard.system_state.has_data == true"
-        }
+      "tags": [
+        "oss-product-brief",
+        "poc",
+        "product-spec"
       ]
     },
-    "connections": {
-      "primary_character": [
-        "character.indie-dev"
-      ],
-      "set_in": [
-        "location.live-dashboard"
-      ],
-      "exercises": [
-        "object.analytics-tracker"
-      ],
-      "follows_from": [
-        "scene.first-data-arrives"
-      ],
-      "contrasts_with": [
-        "scene.unexplained-spike"
-      ],
-      "rules_in_effect": [
-        "rule.no-personal-data"
-      ]
-    },
+    "preconditions": [
+      {
+        "source": "scene.first-data-arrives",
+        "outcome": "first-pageview-recorded"
+      },
+      {
+        "condition": "location.live-dashboard.system_state.has_data == true"
+      }
+    ],
+    "world_change": [],
     "x": 1260,
-    "y": 470
+    "y": 460
   },
   {
     "id": "scene.unexplained-spike",
     "type": "scene",
     "label": "The Unexplained Spike",
-    "description": "The dashboard shows a traffic spike: three times the usual daily visitors, concentrated in a two-hour window yesterday. The referrer column shows \"Direct / None\" for most of it, and a referrer domain the character does not recognise for a smaller portion. The character wants to know what happened. The tool cannot tell them.",
+    "description": "The dashboard shows a traffic spike: three times the usual daily visitors, concentrated in a two-hour window yesterday. The referrer column shows \"Direct / None\" for most of it, and a referrer domain the character does not recognise for a smaller portion. The character wants to know what happened. T",
     "attrs": {
       "status": "active",
       "owned_by": "product-team",
       "pass_threshold": 0.85,
       "prominence": "major",
-      "preconditions": [
-        {
-          "source": "scene.first-data-arrives",
-          "outcome": "first-pageview-recorded"
-        },
-        {
-          "condition": "location.live-dashboard.system_state.has_data == true"
-        },
-        {
-          "condition": "traffic volume for a recent period is significantly above the character's baseline"
-        }
+      "tags": [
+        "oss-product-brief",
+        "poc",
+        "product-spec"
       ]
     },
-    "connections": {
-      "primary_character": [
-        "character.indie-dev"
-      ],
-      "set_in": [
-        "location.live-dashboard"
-      ],
-      "exercises": [
-        "object.analytics-tracker"
-      ],
-      "follows_from": [
-        "scene.first-data-arrives"
-      ],
-      "contrasts_with": [
-        "scene.reading-the-dashboard"
-      ],
-      "rules_in_effect": [
-        "rule.no-personal-data"
-      ]
-    },
-    "x": 1660,
-    "y": 470
+    "preconditions": [
+      {
+        "source": "scene.first-data-arrives",
+        "outcome": "first-pageview-recorded"
+      },
+      {
+        "condition": "location.live-dashboard.system_state.has_data == true"
+      },
+      {
+        "condition": "traffic volume for a recent period is significantly above the character's baseline"
+      }
+    ],
+    "world_change": [],
+    "x": 1640,
+    "y": 460
   },
   {
     "id": "story.first-week-with-plausible",
@@ -495,6 +431,11 @@ const NODES = [
       "status": "active",
       "owned_by": "product-team",
       "story_type": "onboarding",
+      "tags": [
+        "oss-product-brief",
+        "poc",
+        "product-spec"
+      ],
       "entry_conditions": [
         {
           "condition": "character has a Plausible account or self-hosted instance configured"
@@ -511,21 +452,13 @@ const NODES = [
         "the product has delivered its primary value claim: legible, privacy-respecting traffic insight"
       ]
     },
-    "connections": {
-      "involves": [
-        "character.indie-dev"
-      ],
-      "contains": [
-        "scene.embed-tracking-script",
-        "scene.first-data-arrives",
-        "scene.reading-the-dashboard"
-      ]
-    },
-    "x": 860,
+    "preconditions": [],
+    "world_change": [],
+    "x": 880,
     "y": 100
   }
 ];
-const LINKS = [
+const EDGES = [
   {
     "source": "character.indie-dev",
     "target": "story.first-week-with-plausible",
@@ -657,6 +590,11 @@ const LINKS = [
     "type": "exercises"
   },
   {
+    "source": "scene.embed-tracking-script",
+    "target": "scene.first-data-arrives",
+    "type": "precondition_for"
+  },
+  {
     "source": "scene.first-data-arrives",
     "target": "scene.reading-the-dashboard",
     "type": "leads_to"
@@ -682,6 +620,11 @@ const LINKS = [
     "type": "exercises"
   },
   {
+    "source": "scene.first-data-arrives",
+    "target": "scene.reading-the-dashboard",
+    "type": "precondition_for"
+  },
+  {
     "source": "scene.reading-the-dashboard",
     "target": "scene.unexplained-spike",
     "type": "contrasts_with"
@@ -705,6 +648,11 @@ const LINKS = [
     "source": "scene.unexplained-spike",
     "target": "object.analytics-tracker",
     "type": "exercises"
+  },
+  {
+    "source": "scene.first-data-arrives",
+    "target": "scene.unexplained-spike",
+    "type": "precondition_for"
   },
   {
     "source": "scene.first-data-arrives",
@@ -742,148 +690,139 @@ const LINKS = [
     "type": "contains"
   }
 ];
-const CANVAS_W = 1980;
-const CANVAS_H = 1080;
+const CANVAS_W = 2000;
+const CANVAS_H = 1210;
 
 // ── Type metadata ─────────────────────────────────────────────────────────
 const TYPE = {
   story:     { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  arc:       { color:'#f78166', stroke:'#ff9580', shape:'star'    },
   character: { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
+  condition: { color:'#a371f7', stroke:'#c9b1ff', shape:'diamond' },
   location:  { color:'#e3b341', stroke:'#f0c96d', shape:'diamond' },
   object:    { color:'#bc8cff', stroke:'#d2a8ff', shape:'circle'  },
-  rule:      { color:'#ff7b72', stroke:'#ffa198', shape:'hex'     },
-  condition: { color:'#a371f7', stroke:'#d2a8ff', shape:'circle'  },
+  rule:      { color:'#8b949e', stroke:'#adbac7', shape:'hex'     },
 };
 
-// ── Scene type colors (structural role) ─────────────────────────────────────
-const SCENE_TYPE_COLOR = {
-  threshold:  { color:'#79c0ff', stroke:'#58a6ff' },  // Blue: entry
-  standard:   { color:'#7ee787', stroke:'#56d364' },  // Green: narrative beat
-  interlude:  { color:'#f0b149', stroke:'#d29922' },  // Gold: bridge
-  resolution: { color:'#a371f7', stroke:'#8957e5' },  // Purple: ending
+const SCENE_COLOR = {
+  threshold:  { color:'#79c0ff', stroke:'#58a6ff' },
+  standard:   { color:'#7ee787', stroke:'#56d364' },
+  interlude:  { color:'#f0b149', stroke:'#d29922' },
+  resolution: { color:'#d2a8ff', stroke:'#a371f7' },
+  _default:   { color:'#58a6ff', stroke:'#1f6feb' },
 };
 
 const EDGE_COLOR = {
   leads_to:         '#ffa657',
   contains:         '#f78166',
+  produces:         '#a371f7',
+  precondition_for: '#8b949e',
   primary_character:'#7ee787',
   involves:         '#56d364',
   set_in:           '#e3b341',
   exercises:        '#bc8cff',
-  rules_in_effect:  '#ff7b72',
+  rules_in_effect:  '#8b949e',
   applies_to:       '#ff7b72',
   contrasts_with:   '#6e7681',
+  foreshadows:      '#d29922',
   threatens:        '#f85149',
   requires:         '#8b949e',
 };
-const EDGE_WIDTH = { leads_to:2.5, contains:2, primary_character:1.8 };
-const EDGE_DASH  = { contrasts_with:'6 4', threatens:'4 3' };
-const SPINE      = new Set(['leads_to','contains']);
+const DEFAULT_EDGE_COLOR = '#484f58';
 
-// ── Node radii (approximate, used for port calculation) ──────────────────
-const NODE_R = { story:30, scene:23, character:20, location:20, object:20, rule:20, condition:20 };
+const EDGE_WIDTH  = { leads_to:2.5, contains:2, produces:2, primary_character:1.8 };
+const EDGE_DASH   = { contrasts_with:'6 4', precondition_for:'4 3', foreshadows:'5 3' };
+const SPINE       = new Set(['leads_to','contains','produces']);
 
-// ── Index ─────────────────────────────────────────────────────────────────
+const NODE_R = { story:28, arc:28, scene:22, character:18, condition:18, location:18, object:18, rule:18 };
+
 const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
 
 document.getElementById('stat-line').textContent =
-  `${NODES.length} nodes · ${LINKS.length} edges`;
+  `${NODES.length} nodes · ${EDGES.length} edges`;
 
-// ── SVG + zoom ───────────────────────────────────────────────────────────
+// ── SVG + zoom ────────────────────────────────────────────────────────────
 const svg  = d3.select('#svg');
 const root = svg.append('g');
-
-const zoom = d3.zoom().scaleExtent([0.15, 4])
+const zoom = d3.zoom().scaleExtent([0.12, 4])
   .on('zoom', e => root.attr('transform', e.transform));
 svg.call(zoom).on('dblclick.zoom', null);
 
 function fitView() {
-  const el = svg.node();
-  const vw = el.clientWidth, vh = el.clientHeight;
+  const vw = svg.node().clientWidth, vh = svg.node().clientHeight;
   const scale = Math.min(vw / CANVAS_W, vh / CANVAS_H) * 0.88;
-  const tx = (vw - CANVAS_W * scale) / 2;
-  const ty = (vh - CANVAS_H * scale) / 2;
-  svg.transition().duration(400)
+  const tx = (vw - CANVAS_W * scale) / 2, ty = (vh - CANVAS_H * scale) / 2;
+  svg.transition().duration(420)
     .call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
 }
 
 // ── Arrow markers ─────────────────────────────────────────────────────────
 const defs = svg.append('defs');
-Object.entries(EDGE_COLOR).forEach(([type, color]) => {
+const allEdgeTypes = [...new Set(Object.keys(EDGE_COLOR).concat(EDGES.map(e => e.type)))];
+allEdgeTypes.forEach(type => {
+  const color = EDGE_COLOR[type] || DEFAULT_EDGE_COLOR;
   defs.append('marker')
     .attr('id', 'arr-' + type)
     .attr('viewBox', '0 -5 10 10')
     .attr('refX', 1).attr('refY', 0)
     .attr('markerWidth', 6).attr('markerHeight', 6)
     .attr('orient', 'auto')
-    .append('path').attr('d', 'M0,-5L10,0L0,5')
-    .attr('fill', color);
+    .append('path').attr('d', 'M0,-5L10,0L0,5').attr('fill', color);
 });
 
-// ── Edge path calculation ─────────────────────────────────────────────────
-function port(node, other) {
-  const r = NODE_R[node.type] || 20;
-  const dx = other.x - node.x, dy = other.y - node.y;
-  const dist = Math.sqrt(dx*dx + dy*dy) || 1;
-  return { x: node.x + dx/dist * r, y: node.y + dy/dist * r };
-}
-
-function edgePath(lnk) {
-  const s = byId[lnk.source], t = byId[lnk.target];
+// ── Edge path ─────────────────────────────────────────────────────────────
+function edgePath(e) {
+  const s = byId[e.source], t = byId[e.target];
   if (!s || !t) return '';
   const ARROW_GAP = 8;
-  const sr = NODE_R[s.type] || 20, tr = (NODE_R[t.type] || 20) + ARROW_GAP;
+  const sr = NODE_R[s.type] || 18, tr = (NODE_R[t.type] || 18) + ARROW_GAP;
   const dx = t.x - s.x, dy = t.y - s.y;
   const dist = Math.sqrt(dx*dx + dy*dy) || 1;
-  // Source port — exit from node boundary toward target
   const spx = s.x + dx/dist * sr, spy = s.y + dy/dist * sr;
-  // Target port — stop just before node boundary (arrowhead gap)
   const tpx = t.x - dx/dist * tr, tpy = t.y - dy/dist * tr;
 
-  if (Math.abs(dy) < 35 && Math.abs(dx) > 60) {
-    // Same-row connection: arc above both nodes
-    const h = 65 + Math.abs(dx) * 0.08;
+  if (Math.abs(dy) < 30 && Math.abs(dx) > 50) {
+    const h = 60 + Math.abs(dx) * 0.07;
     return `M${spx},${spy} C${spx},${spy-h} ${tpx},${tpy-h} ${tpx},${tpy}`;
   }
-  // Cross-row: smooth S-curve
-  const cy = Math.abs(dy) * 0.45;
+  const cy = Math.abs(dy) * 0.42;
   const sign = dy > 0 ? 1 : -1;
   return `M${spx},${spy} C${spx},${spy+sign*cy} ${tpx},${tpy-sign*cy} ${tpx},${tpy}`;
 }
 
 // ── Draw edges ────────────────────────────────────────────────────────────
 const edgeSel = root.append('g').selectAll('path')
-  .data(LINKS).join('path')
+  .data(EDGES).join('path')
   .attr('class', 'edge')
   .attr('d', edgePath)
-  .attr('stroke',       l => EDGE_COLOR[l.type] || '#8b949e')
-  .attr('stroke-width', l => EDGE_WIDTH[l.type] || 1.2)
-  .attr('stroke-dasharray', l => EDGE_DASH[l.type] || null)
-  .attr('stroke-opacity', l => SPINE.has(l.type) ? 0.7 : 0.38)
-  .attr('marker-end',   l => `url(#arr-${l.type})`);
+  .attr('stroke',         e => EDGE_COLOR[e.type] || DEFAULT_EDGE_COLOR)
+  .attr('stroke-width',   e => EDGE_WIDTH[e.type] || 1.2)
+  .attr('stroke-dasharray', e => EDGE_DASH[e.type] || null)
+  .attr('stroke-opacity', e => SPINE.has(e.type) ? 0.7 : 0.35)
+  .attr('marker-end',     e => `url(#arr-${e.type})`);
 
-// ── Draw nodes ────────────────────────────────────────────────────────────
+// ── Shape builder ─────────────────────────────────────────────────────────
+d3.selection.prototype.attrs = function(map) {
+  return Object.entries(map).reduce((sel, [k, v]) => sel.attr(k, v), this);
+};
+
+function sceneColor(node) {
+  const st = node.attrs && node.attrs.scene_type;
+  return SCENE_COLOR[st] || SCENE_COLOR._default;
+}
+
 function appendShape(sel, node) {
-  let meta = TYPE[node.type] || TYPE.scene;
-  // Override scene colors with scene_type if available
-  if (node.type === 'scene' && node.scene_type && SCENE_TYPE_COLOR[node.scene_type]) {
-    const sceneTypeMeta = SCENE_TYPE_COLOR[node.scene_type];
-    meta = { ...meta, color: sceneTypeMeta.color, stroke: sceneTypeMeta.stroke };
-  }
-  const r = NODE_R[node.type] || 20;
-  const common = { fill: meta.color, stroke: meta.stroke, 'stroke-width': 2 };
+  const isScene = node.type === 'scene';
+  const meta    = isScene ? { ...TYPE.character, ...sceneColor(node), shape: 'circle' } : (TYPE[node.type] || TYPE.object);
+  const r       = NODE_R[node.type] || 18;
+  const common  = { fill: meta.color, stroke: meta.stroke, 'stroke-width': 2 };
 
   switch (meta.shape) {
     case 'circle':
       sel.append('circle').attrs({ r, ...common }).attr('class','shape');
       break;
-    case 'rect':
-      sel.append('rect').attrs({
-        x: -r, y: -(r*0.65), width: r*2, height: r*1.3, rx: 6, ...common
-      }).attr('class','shape');
-      break;
     case 'diamond': {
-      const s = r * 1.3;
+      const s = r * 1.25;
       sel.append('polygon')
         .attr('points', `0,${-s} ${s},0 0,${s} ${-s},0`)
         .attrs(common).attr('class','shape');
@@ -891,16 +830,16 @@ function appendShape(sel, node) {
     }
     case 'hex': {
       const pts = d3.range(6).map(i => {
-        const a = Math.PI/180 * (60*i - 30);
+        const a = Math.PI/180*(60*i-30);
         return `${r*Math.cos(a)},${r*Math.sin(a)}`;
       }).join(' ');
       sel.append('polygon').attr('points', pts).attrs(common).attr('class','shape');
       break;
     }
     case 'star': {
-      const outer = r, inner = r * 0.45, n = 5;
-      const pts = d3.range(n*2).map(i => {
-        const a = Math.PI/n * i - Math.PI/2;
+      const outer = r, inner = r * 0.42;
+      const pts = d3.range(10).map(i => {
+        const a = Math.PI/5*i - Math.PI/2;
         const rad = i%2===0 ? outer : inner;
         return `${rad*Math.cos(a)},${rad*Math.sin(a)}`;
       }).join(' ');
@@ -910,77 +849,97 @@ function appendShape(sel, node) {
   }
 }
 
-// D3 v7 needs .attrs via a small polyfill
-d3.selection.prototype.attrs = function(map) {
-  return Object.entries(map).reduce((sel,[k,v]) => sel.attr(k,v), this);
-};
+// ── Draw nodes ────────────────────────────────────────────────────────────
+const nodeGrps = root.append('g').selectAll('g')
+  .data(NODES, d => d.id)
+  .enter().append('g');
 
-const nodeSel = root.append('g').selectAll('g')
-  .data(NODES).join('g')
-  .attr('class', 'node-g')
-  .attr('transform', d => `translate(${d.x},${d.y})`)
-  .call(g => g.each(function(d) { appendShape(d3.select(this), d); }));
+nodeGrps.each(function(d) {
+  const sel = d3.select(this);
+  sel.attr('class','node-g').attr('transform', `translate(${d.x},${d.y})`);
+  appendShape(sel, d);
+  const labelR = NODE_R[d.type] || 18;
+  sel.append('text').attr('class','n-label')
+    .attr('y', labelR + 15).text(d.label);
+  sel.append('text').attr('class','n-sub')
+    .attr('y', labelR + 26).text(d.type);
+});
 
-// Labels
-nodeSel.append('text').attr('class','n-label').attr('dy', d => (NODE_R[d.type]||20) + 16)
-  .text(d => d.label);
-nodeSel.append('text').attr('class','n-sub').attr('dy', d => (NODE_R[d.type]||20) + 27)
-  .text(d => d.type);
+const nodeSel = root.selectAll('g.node-g');
 
 // ── Interaction ───────────────────────────────────────────────────────────
 let selected = null;
 
-nodeSel.on('click', (e, d) => { e.stopPropagation(); select(d); });
+nodeSel.on('click', (e, d) => { e.stopPropagation(); selectNode(d); });
 svg.on('click', () => { selected = null; clearSel(); hideDetail(); });
 
-function select(d) {
+function selectNode(d) {
   selected = d;
-  // Highlight neighbours
   const neighbours = new Set([d.id]);
-  LINKS.forEach(l => {
-    if (l.source === d.id) neighbours.add(l.target);
-    if (l.target === d.id) neighbours.add(l.source);
+  EDGES.forEach(e => {
+    if (e.source === d.id) neighbours.add(e.target);
+    if (e.target === d.id) neighbours.add(e.source);
   });
   nodeSel
     .classed('sel', n => n.id === d.id)
     .classed('dim', n => !neighbours.has(n.id));
   edgeSel
-    .attr('stroke-opacity', l =>
-      l.source === d.id || l.target === d.id
-        ? (SPINE.has(l.type) ? 0.95 : 0.75)
+    .attr('stroke-opacity', e =>
+      e.source === d.id || e.target === d.id
+        ? (SPINE.has(e.type) ? 0.95 : 0.75)
         : 0.06)
-    .attr('stroke-width', l =>
-      l.source === d.id || l.target === d.id
-        ? (EDGE_WIDTH[l.type] || 1.2) * 1.6
-        : EDGE_WIDTH[l.type] || 1.2);
+    .attr('stroke-width', e =>
+      e.source === d.id || e.target === d.id
+        ? (EDGE_WIDTH[e.type] || 1.2) * 1.6
+        : EDGE_WIDTH[e.type] || 1.2);
   showDetail(d);
 }
 
 function clearSel() {
   nodeSel.classed('sel', false).classed('dim', false);
   edgeSel
-    .attr('stroke-opacity', l => SPINE.has(l.type) ? 0.7 : 0.38)
-    .attr('stroke-width',   l => EDGE_WIDTH[l.type] || 1.2);
+    .attr('stroke-opacity', e => SPINE.has(e.type) ? 0.7 : 0.35)
+    .attr('stroke-width',   e => EDGE_WIDTH[e.type] || 1.2);
 }
 
 // ── Sidebar ───────────────────────────────────────────────────────────────
 function hideDetail() {
-  document.getElementById('empty-state').style.display  = '';
-  document.getElementById('node-detail').style.display  = 'none';
+  document.getElementById('empty-state').style.display = '';
+  document.getElementById('node-detail').style.display = 'none';
+}
+
+function sec(title, inner) {
+  const div = document.createElement('div');
+  div.className = 'sec';
+  div.innerHTML = `<div class="sec-title">${title}</div>${inner}`;
+  return div;
+}
+
+function pillHTML(nodeId) {
+  const n = byId[nodeId];
+  const isScene = n && n.type === 'scene';
+  const c = n
+    ? (isScene ? sceneColor(n).color : (TYPE[n.type] || TYPE.object).color)
+    : '#8b949e';
+  const label = n ? n.label : nodeId;
+  return `<span class="pill" style="background:${c}22;color:${c};border-color:${c}55"
+    data-id="${nodeId}" title="${nodeId}">${label}</span>`;
 }
 
 function showDetail(node) {
   document.getElementById('empty-state').style.display = 'none';
   document.getElementById('node-detail').style.display = '';
 
-  const meta = TYPE[node.type] || TYPE.scene;
+  const isScene = node.type === 'scene';
+  const typeMeta = isScene ? { color: sceneColor(node).color } : (TYPE[node.type] || TYPE.object);
+  const c = typeMeta.color;
+
   const badge = document.getElementById('sb-badge');
   badge.textContent = node.type;
   Object.assign(badge.style, {
-    background:   meta.color + '22',
-    color:        meta.color,
-    borderColor:  meta.color + '66',
-    border:       '1px solid ' + meta.color + '66',
+    background:  c + '22',
+    color:       c,
+    border:      '1px solid ' + c + '66',
   });
   document.getElementById('sb-name').textContent = node.label;
   document.getElementById('sb-id').textContent   = node.id;
@@ -990,59 +949,85 @@ function showDetail(node) {
 
   // Description
   if (node.description) {
-    body.appendChild(section('Description',
-      `<p>${node.description}</p>`));
+    body.appendChild(sec('Description', `<p>${node.description}</p>`));
   }
 
-  // Attributes
-  const SKIP_ATTRS = new Set(['description']);
+  // Preconditions
+  if (node.preconditions && node.preconditions.length) {
+    const rows = node.preconditions.map(pc => {
+      if (pc.source) {
+        const src = byId[pc.source];
+        return `<div class="pc-row">
+          <div class="pc-src">${pc.source}</div>
+          <div>outcome: <strong>${pc.outcome || '—'}</strong></div>
+          ${src ? `<div style="margin-top:2px">${pillHTML(pc.source)}</div>` : ''}
+        </div>`;
+      }
+      if (pc.condition) {
+        return `<div class="pc-row"><div>${pc.condition}</div></div>`;
+      }
+      return `<div class="pc-row"><div>${JSON.stringify(pc)}</div></div>`;
+    }).join('');
+    body.appendChild(sec('Preconditions', rows));
+  }
+
+  // World change
+  if (node.world_change && node.world_change.length) {
+    const rows = node.world_change.map(wc =>
+      `<div class="cond-row">
+        <div class="cond-id">${wc.id || ''}</div>
+        <div class="cond-desc">${wc.description || ''}</div>
+      </div>`
+    ).join('');
+    body.appendChild(sec('World Change', rows));
+  }
+
+  // Scalar attributes
+  const SKIP_ATTRS = new Set(['description', 'precondition_format']);
   const attrs = Object.entries(node.attrs || {}).filter(([k]) => !SKIP_ATTRS.has(k));
   if (attrs.length) {
     const rows = attrs.map(([k, v]) => {
       const valStr = Array.isArray(v)
-        ? v.map(x => typeof x === 'object' ? (x.description || JSON.stringify(x)) : x).join('; ')
-        : typeof v === 'object' ? JSON.stringify(v) : String(v);
-      return `<div class="attr-row"><span class="key">${k}</span><span class="val">${valStr}</span></div>`;
+        ? v.map(x => typeof x === 'object' ? (x.description || JSON.stringify(x)) : String(x)).join('; ')
+        : typeof v === 'object'
+          ? JSON.stringify(v)
+          : String(v);
+      return `<div class="attr-row">
+        <span class="key">${k}</span>
+        <span class="val">${valStr}</span>
+      </div>`;
     }).join('');
-    body.appendChild(section('Attributes', rows));
+    body.appendChild(sec('Attributes', rows));
+  }
+
+  // Condition: precondition_format
+  if (node.attrs && node.attrs.precondition_format) {
+    body.appendChild(sec('Precondition Format',
+      `<p>${node.attrs.precondition_format}</p>`));
   }
 
   // Connections
-  const outgoing = LINKS.filter(l => l.source === node.id);
-  const incoming = LINKS.filter(l => l.target === node.id);
+  const outgoing = EDGES.filter(e => e.source === node.id);
+  const incoming = EDGES.filter(e => e.target === node.id);
   if (outgoing.length || incoming.length) {
     const grouped = {};
-    outgoing.forEach(l => (grouped[l.type] ??= []).push({ id: l.target }));
-    incoming.forEach(l => (grouped['← ' + l.type] ??= []).push({ id: l.source }));
-    const inner = Object.entries(grouped).map(([type, items]) => {
-      const pills = items.map(item => {
-        const n = byId[item.id];
-        const c = n ? (TYPE[n.type] || TYPE.scene).color : '#8b949e';
-        return `<span class="pill" style="background:${c}22;color:${c};border-color:${c}55"
-          data-id="${item.id}" title="${item.id}">${n ? n.label : item.id}</span>`;
-      }).join('');
+    outgoing.forEach(e => (grouped[e.type] ??= []).push(e.target));
+    incoming.forEach(e => (grouped['← ' + e.type] ??= []).push(e.source));
+    const inner = Object.entries(grouped).map(([type, ids]) => {
+      const pills = ids.map(pillHTML).join('');
       return `<div style="margin-bottom:8px">
-        <div style="font-size:.65rem;color:#8b949e;font-family:'Courier New',monospace;
-             margin-bottom:3px">${type}</div>
+        <div style="font-size:.6rem;color:#8b949e;font-family:'Courier New',monospace;margin-bottom:3px">${type}</div>
         <div>${pills}</div></div>`;
     }).join('');
-    body.appendChild(section('Connections', inner));
+    body.appendChild(sec('Connections', inner));
   }
 
-  // Wire pill clicks
   body.querySelectorAll('[data-id]').forEach(el => {
     el.addEventListener('click', () => {
       const n = byId[el.dataset.id];
-      if (n) select(n);
+      if (n) selectNode(n);
     });
   });
-}
-
-function section(title, inner) {
-  const div = document.createElement('div');
-  div.className = 'ds';
-  div.innerHTML = `<h3>${title}</h3>${inner}`;
-  return div;
 }
 
 // ── Controls ──────────────────────────────────────────────────────────────
@@ -1050,7 +1035,6 @@ document.getElementById('z-in').onclick  = () => svg.transition().call(zoom.scal
 document.getElementById('z-out').onclick = () => svg.transition().call(zoom.scaleBy, 0.72);
 document.getElementById('z-fit').onclick = fitView;
 
-// Initial fit
 fitView();
 </script>
 </body>
