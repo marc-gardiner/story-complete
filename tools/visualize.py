@@ -1,21 +1,16 @@
 #!/usr/bin/env python3
 """
-tools/visualize.py
+tools/visualize.py  —  Story Complete constellation visualizer (v2)
 
-Deterministic constellation graph visualizer for Story Complete.
+Reads all *.md nodes in a constellation, parses JSON front-matter,
+builds a directed graph with a deterministic chronological layout,
+and writes a self-contained interactive HTML file.
 
-Reads all constellations/<name>/**/*.md node files, parses their JSON
-front-matter, builds a node/edge graph, computes a fixed chronological
-layout (scenes ordered left-to-right by narrative chain), and emits a
-self-contained HTML file saved inside the constellation folder.
-
-No LLM calls.  No interpretation.  Same inputs → same output, always.
-
-Usage
------
+Usage:
     python tools/visualize.py
-    python tools/visualize.py --constellation three-little-pigs
-    python tools/visualize.py --constellation career-compass --output career.html
+    python tools/visualize.py --constellation curse-of-strahd
+    python tools/visualize.py --constellation career-compass --output out.html
+    python tools/visualize.py --list
 """
 from __future__ import annotations
 
@@ -30,37 +25,39 @@ ROOT           = Path(__file__).resolve().parent.parent
 CONSTELLATIONS = ROOT / "constellations"
 
 # ── Layout constants ──────────────────────────────────────────────────────────
-# Y position (pixels) for each node type row.
 LEVEL_Y: dict[str, int] = {
+    "arc":       100,
     "story":     100,
     "character": 270,
-    "scene":     470,   # the narrative spine
-    "location":  670,
-    "object":    860,
-    "rule":      860,
-    "condition": 750,
+    "scene":     460,
+    "condition": 630,
+    "location":  790,
+    "object":    790,
+    "rule":      950,
 }
-SCENE_FIRST = 460    # x of the leftmost scene
-SCENE_STEP  = 400    # horizontal gap between consecutive scenes
 
-# Minimum x-separation enforced between same-type nodes (prevents overlap).
+SCENE_FIRST = 500
+SCENE_STEP  = 380
+
 MIN_SEP: dict[str, int] = {
+    "arc":       260,
     "story":     240,
     "character": 175,
-    "location":  210,
-    "object":    230,
+    "scene":     360,
+    "condition": 200,
+    "location":  215,
+    "object":    245,
     "rule":      230,
-    "condition": 210,
 }
 
-# Edge types that form the narrative spine (drawn more prominently).
-SPINE_TYPES = {"leads_to", "contains"}
+# Narrative spine edge types (drawn with higher opacity and weight).
+SPINE_TYPES = {"leads_to", "contains", "produces"}
 
 
 # ── Parsing ───────────────────────────────────────────────────────────────────
 
 def parse_file(path: Path) -> tuple[dict | None, str]:
-    """Return (json_meta, prose_after_block) for a node markdown file."""
+    """Return (json_meta, prose) for a node markdown file, or (None, text) on failure."""
     text = path.read_text(encoding="utf-8")
     m = re.search(r"```json\s*\n([\s\S]*?)\n\s*```", text)
     if not m:
@@ -73,13 +70,14 @@ def parse_file(path: Path) -> tuple[dict | None, str]:
 
 
 def extract_label(meta: dict, prose: str) -> str:
-    """Derive a short display label from the first markdown heading or the id."""
+    """Derive a short display label from the first heading, or fall back to the id slug."""
     h = re.search(r"^#+\s+(.+)$", prose, re.MULTILINE)
     if h:
         label = h.group(1).strip()
-        # Strip redundant type prefix (e.g. "Scene: The Wolf…" → "The Wolf…")
+        if "{{" in label:
+            return meta["id"].split(".")[-1].replace("-", " ").title()
         label = re.sub(
-            r"^(Scene|Character|Location|Object|Story|Rule|Arc):\s*",
+            r"^(Scene|Character|Location|Object|Story|Rule|Arc|Condition):\s*",
             "", label, flags=re.IGNORECASE,
         )
         return label
@@ -87,86 +85,113 @@ def extract_label(meta: dict, prose: str) -> str:
 
 
 def extract_description(prose: str) -> str:
-    """Return the first plain-text paragraph from prose."""
+    """Return the first plain paragraph from prose (300 chars max)."""
     for para in prose.split("\n\n"):
         para = para.strip()
         if not para or para.startswith("#") or para.startswith("```"):
             continue
         para = re.sub(r"\*\*(.+?)\*\*", r"\1", para)
-        para = re.sub(r"\*(.+?)\*",     r"\1", para)
-        para = re.sub(r"`(.+?)`",        r"\1", para)
-        return para
+        para = re.sub(r"\*(.+?)\*", r"\1", para)
+        para = re.sub(r"`(.+?)`", r"\1", para)
+        para = re.sub(r"\{\{.+?\}\}", "", para)
+        return para[:300].strip()
     return ""
 
 
-def build_edges(meta: dict) -> dict[str, list[str]]:
+def build_edges(meta: dict, node_ids: set[str]) -> list[dict]:
     """
-    Collect all outgoing edges declared in a node's JSON block.
+    Return all directed edges from this node, filtered to known node_ids.
 
-    Handles both top-level shorthand fields (primary_character, location,
-    object, character, secondary_characters, scenes) and the explicit
-    connections block.
+    Sources:
+      - top-level shorthand fields (primary_character, location, object, character, scenes)
+      - secondary_characters list
+      - condition.produced_by  → produces edges
+      - scene.preconditions[].source  → precondition_for edges
+      - connections block  (follows_from reversed to leads_to; all others as-is)
     """
-    edges: dict[str, list[str]] = defaultdict(list)
+    nid = meta["id"]
+    raw: list[tuple[str, str, str]] = []
 
-    # Top-level shorthand refs
+    def add(src: str, tgt: str, typ: str) -> None:
+        if isinstance(src, str) and isinstance(tgt, str) and src and tgt:
+            raw.append((src, tgt, typ))
+
+    # Shorthand structural fields
     for field, etype in (
-        ("primary_character",   "primary_character"),
-        ("location",            "set_in"),
-        ("object",              "exercises"),
-        ("character",           "involves"),      # story-level protagonist
+        ("primary_character", "primary_character"),
+        ("location",          "set_in"),
+        ("object",            "exercises"),
+        ("character",         "involves"),   # story-level protagonist
     ):
         val = meta.get(field)
         if val and isinstance(val, str):
-            edges[etype].append(val)
+            add(nid, val, etype)
 
-    # secondary_characters → involves
     for sc in meta.get("secondary_characters", []):
         if isinstance(sc, str):
-            edges["involves"].append(sc)
+            add(nid, sc, "involves")
 
-    # scenes (story node) → contains
     for s in meta.get("scenes", []):
         if isinstance(s, str):
-            edges["contains"].append(s)
+            add(nid, s, "contains")
+
+    # Condition: the scenes that produce this condition
+    for src in meta.get("produced_by", []):
+        if isinstance(src, str):
+            add(src, nid, "produces")
+
+    # Scene: scene references in preconditions
+    for pc in meta.get("preconditions", []):
+        if isinstance(pc, dict) and pc.get("source"):
+            add(pc["source"], nid, "precondition_for")
 
     # Explicit connections block
     for k, v in meta.get("connections", {}).items():
         vals = v if isinstance(v, list) else [v]
         for val in vals:
-            if isinstance(val, str) and val:
-                edges[k].append(val)
+            if not isinstance(val, str) or not val:
+                continue
+            if k == "follows_from":
+                add(val, nid, "leads_to")
+            else:
+                add(nid, val, k)
 
-    return dict(edges)
+    # Filter to known nodes and deduplicate
+    seen: set[tuple] = set()
+    edges: list[dict] = []
+    for src, tgt, typ in raw:
+        if src not in node_ids or tgt not in node_ids:
+            continue
+        key = (src, tgt, typ)
+        if key not in seen:
+            seen.add(key)
+            edges.append({"source": src, "target": tgt, "type": typ})
+    return edges
 
 
 def build_attrs(meta: dict) -> dict:
-    """Return display attributes — everything except structural graph fields."""
+    """Scalar/list display attributes for the sidebar (structural graph fields excluded)."""
     SKIP = {
-        "id", "type", "version", "tags", "connections",
+        "id", "type", "version", "connections",
         "primary_character", "secondary_characters",
         "location", "object", "character", "scenes",
+        "produced_by", "preconditions", "world_change",
     }
     return {k: v for k, v in meta.items() if k not in SKIP}
 
 
 # ── Layout ────────────────────────────────────────────────────────────────────
 
-def topo_sort_scenes(scene_nodes: list[dict], links: list[dict]) -> list[str]:
-    """
-    Return scene ids in narrative order (left → right) using leads_to edges.
-    Falls back to alphabetical for scenes not connected by leads_to.
-    """
-    ids = {n["id"] for n in scene_nodes}
+def topo_sort_scenes(scene_ids: set[str], edges: list[dict]) -> list[str]:
+    """Kahn's algorithm over leads_to edges between scenes."""
     pred: dict[str, set[str]] = defaultdict(set)
     succ: dict[str, list[str]] = defaultdict(list)
-    for lnk in links:
-        if lnk["type"] == "leads_to" and lnk["source"] in ids and lnk["target"] in ids:
-            pred[lnk["target"]].add(lnk["source"])
-            succ[lnk["source"]].append(lnk["target"])
+    for e in edges:
+        if e["type"] == "leads_to" and e["source"] in scene_ids and e["target"] in scene_ids:
+            pred[e["target"]].add(e["source"])
+            succ[e["source"]].append(e["target"])
 
-    # Kahn's algorithm
-    roots = sorted(n["id"] for n in scene_nodes if not pred[n["id"]])
+    roots = sorted(sid for sid in scene_ids if not pred[sid])
     visited: set[str] = set()
     order: list[str] = []
     queue: deque[str] = deque(roots)
@@ -179,18 +204,14 @@ def topo_sort_scenes(scene_nodes: list[dict], links: list[dict]) -> list[str]:
         for s in succ[nid]:
             if all(p in visited for p in pred[s]):
                 queue.append(s)
-    # Append any unreachable scenes
-    for n in sorted(scene_nodes, key=lambda n: n["id"]):
-        if n["id"] not in visited:
-            order.append(n["id"])
+    for sid in sorted(scene_ids):
+        if sid not in visited:
+            order.append(sid)
     return order
 
 
 def spread_x(pairs: list[tuple], min_sep: int) -> list[tuple]:
-    """
-    Given [(node, desired_x), ...], push nodes right until no two are
-    closer than min_sep.  Input is sorted by desired_x.
-    """
+    """Push nodes right until no two are closer than min_sep."""
     result: list[tuple] = []
     for obj, x in sorted(pairs, key=lambda t: t[1]):
         if result:
@@ -199,219 +220,220 @@ def spread_x(pairs: list[tuple], min_sep: int) -> list[tuple]:
     return result
 
 
-def assign_positions(nodes: list[dict], links: list[dict]) -> list[dict]:
+def assign_positions(nodes: list[dict], edges: list[dict]) -> list[dict]:
     """Compute and attach x, y to every node dict (modifies in place)."""
     by_type: dict[str, list[dict]] = defaultdict(list)
     for n in nodes:
         by_type[n["type"]].append(n)
 
-    # 1. Scene spine — chronological left to right
-    scene_order = topo_sort_scenes(by_type["scene"], links)
+    # Scene spine — topological left-to-right
+    scene_ids = {n["id"] for n in by_type["scene"]}
+    scene_order = topo_sort_scenes(scene_ids, edges)
     scene_x: dict[str, float] = {
-        sid: SCENE_FIRST + i * SCENE_STEP
-        for i, sid in enumerate(scene_order)
+        sid: SCENE_FIRST + i * SCENE_STEP for i, sid in enumerate(scene_order)
     }
     for n in by_type["scene"]:
-        n["x"] = scene_x[n["id"]]
+        n["x"] = round(scene_x[n["id"]])
         n["y"] = LEVEL_Y["scene"]
 
-    # 2. All other types: preferred x = average x of connected scenes
     scene_xs = list(scene_x.values())
     center = (min(scene_xs) + max(scene_xs)) / 2 if scene_xs else SCENE_FIRST
 
     def avg_scene_x(node_id: str) -> float:
-        xs = [
-            scene_x[lnk["target"]]
-            for lnk in links
-            if lnk["source"] == node_id and lnk["target"] in scene_x
-        ] + [
-            scene_x[lnk["source"]]
-            for lnk in links
-            if lnk["target"] == node_id and lnk["source"] in scene_x
-        ]
+        xs = (
+            [scene_x[e["target"]] for e in edges if e["source"] == node_id and e["target"] in scene_x] +
+            [scene_x[e["source"]] for e in edges if e["target"] == node_id and e["source"] in scene_x]
+        )
         return sum(xs) / len(xs) if xs else center
 
-    for typ in ("story", "character", "location", "object", "rule", "condition"):
+    for typ in ("arc", "story", "character", "condition", "location", "object", "rule"):
         group = by_type[typ]
         if not group:
             continue
         pairs = [(n, avg_scene_x(n["id"])) for n in group]
         for n, x in spread_x(pairs, MIN_SEP.get(typ, 190)):
             n["x"] = round(x)
-            n["y"] = LEVEL_Y.get(typ, 900)  # Default to bottom for unknown types
+            n["y"] = LEVEL_Y.get(typ, 1050)
 
     return nodes
 
 
-# ── Entry point ───────────────────────────────────────────────────────────────
+# ── Main ──────────────────────────────────────────────────────────────────────
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Generate a constellation HTML visualization.")
-    ap.add_argument("--constellation", default="three-little-pigs",
-                    help="Constellation folder name (default: three-little-pigs)")
-    ap.add_argument("--output", default=None,
-                    help="Output HTML path (default: constellations/<name>/<name>-constellation.html)")
+    ap.add_argument("--constellation", "-c", default="three-pigs",
+                    help="Constellation folder name (default: three-pigs)")
+    ap.add_argument("--output", "-o", default=None,
+                    help="Output HTML path")
+    ap.add_argument("--list", "-l", action="store_true",
+                    help="List available constellations and exit")
     args = ap.parse_args()
 
-    constellation_dir = CONSTELLATIONS / args.constellation
-    if not constellation_dir.is_dir():
-        print(f"Constellation directory not found: {constellation_dir}", file=sys.stderr)
+    if args.list:
+        dirs = sorted(d.name for d in CONSTELLATIONS.iterdir() if d.is_dir())
+        for name in dirs:
+            print(name)
+        return
+
+    cdir = CONSTELLATIONS / args.constellation
+    if not cdir.is_dir():
+        print(f"Constellation not found: {cdir}", file=sys.stderr)
         sys.exit(1)
 
-    out_path = Path(args.output) if args.output else constellation_dir / f"{args.constellation}-constellation.html"
+    out_path = Path(args.output) if args.output else cdir / f"{args.constellation}-constellation.html"
 
-    # Collect all nodes from all subdirectories of the constellation
-    nodes: list[dict] = []
-    node_ids: set[str] = set()
-    for md in sorted(constellation_dir.rglob("*.md")):
+    # Pass 1 — collect metadata and prose; build node_ids set
+    raw: list[tuple[dict, str]] = []
+    for md in sorted(cdir.rglob("*.md")):
         meta, prose = parse_file(md)
-        if not meta:
-            continue
-        edges = build_edges(meta)
-        nodes.append({
-            "id":          meta["id"],
-            "type":        meta["type"],
-            "label":       extract_label(meta, prose),
-            "description": extract_description(prose),
-            "attrs":       build_attrs(meta),
-            "connections": edges,   # kept for sidebar rendering
-        })
-        node_ids.add(meta["id"])
+        if meta and "id" in meta and "type" in meta:
+            raw.append((meta, prose))
 
-    if not nodes:
-        print(f"No nodes found in constellation '{args.constellation}'.", file=sys.stderr)
+    if not raw:
+        print(f"No valid nodes in '{args.constellation}'.", file=sys.stderr)
         sys.exit(1)
 
-    # Build directed edge list (deduplicated)
-    links: list[dict] = []
+    node_ids = {meta["id"] for meta, _ in raw}
+
+    # Pass 2 — build node dicts and edge list
+    nodes: list[dict] = []
+    all_edges: list[dict] = []
+    for meta, prose in raw:
+        edges = build_edges(meta, node_ids)
+        all_edges.extend(edges)
+        nodes.append({
+            "id":           meta["id"],
+            "type":         meta["type"],
+            "label":        extract_label(meta, prose),
+            "description":  extract_description(prose),
+            "attrs":        build_attrs(meta),
+            "preconditions": meta.get("preconditions", []),
+            "world_change":  meta.get("world_change", []),
+        })
+
+    # Global edge deduplication
     seen: set[tuple] = set()
-    for node in nodes:
-        for etype, targets in node["connections"].items():
-            for tid in targets:
-                if tid not in node_ids:
-                    continue
-                # Normalise follows_from to leads_to (reverse direction)
-                if etype == "follows_from":
-                    key = (tid, node["id"], "leads_to")
-                    if key not in seen:
-                        seen.add(key)
-                        links.append({"source": tid, "target": node["id"], "type": "leads_to"})
-                else:
-                    key = (node["id"], tid, etype)
-                    if key not in seen:
-                        seen.add(key)
-                        links.append({"source": node["id"], "target": tid, "type": etype})
+    edges: list[dict] = []
+    for e in all_edges:
+        key = (e["source"], e["target"], e["type"])
+        if key not in seen:
+            seen.add(key)
+            edges.append(e)
 
-    nodes = assign_positions(nodes, links)
+    nodes = assign_positions(nodes, edges)
 
-    canvas_w = max(n["x"] for n in nodes) + 320
-    canvas_h = max(n["y"] for n in nodes) + 220
+    canvas_w = max(n["x"] for n in nodes) + 360
+    canvas_h = max(n["y"] for n in nodes) + 260
 
-    html = _render_html(nodes, links, args.constellation, canvas_w, canvas_h)
+    html = _render_html(nodes, edges, args.constellation, canvas_w, canvas_h)
     out_path.write_text(html, encoding="utf-8")
-    print(f"Written: {out_path}  ({len(nodes)} nodes, {len(links)} edges)")
+    print(f"Written: {out_path}  ({len(nodes)} nodes, {len(edges)} edges)")
 
 
 # ── HTML template ─────────────────────────────────────────────────────────────
 
-def _render_html(nodes: list, links: list, tag: str,
-                 canvas_w: int, canvas_h: int) -> str:
-    nodes_json  = json.dumps(nodes,  indent=2, ensure_ascii=False)
-    links_json  = json.dumps(links,  indent=2, ensure_ascii=False)
-
-    return """<!DOCTYPE html>
+_HTML_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>""" + tag + """ — Constellation Map</title>
+<title>__TAG__ — Constellation Map</title>
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Georgia',serif;background:#0d1117;color:#e6edf3;
-       height:100vh;display:flex;flex-direction:column;overflow:hidden}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Georgia',serif;background:#0d1117;color:#e6edf3;
+     height:100vh;display:flex;flex-direction:column;overflow:hidden}
 
-  header{padding:12px 24px;background:#161b22;border-bottom:1px solid #30363d;
-         display:flex;align-items:center;gap:14px;flex-shrink:0}
-  header h1{font-size:1.05rem;font-weight:600;letter-spacing:.04em;color:#f0f6fc}
-  .subtitle{font-size:.72rem;color:#8b949e;font-family:'Courier New',monospace}
-  .tag-chip{font-size:.62rem;padding:2px 9px;border-radius:10px;
-            font-family:'Courier New',monospace;font-weight:700;
-            background:#1f3a5c;color:#58a6ff;border:1px solid #1f6feb;margin-left:auto}
+header{padding:10px 20px;background:#161b22;border-bottom:1px solid #30363d;
+       display:flex;align-items:center;gap:12px;flex-shrink:0}
+header h1{font-size:1rem;font-weight:600;letter-spacing:.04em;color:#f0f6fc}
+.subtitle{font-size:.7rem;color:#8b949e;font-family:'Courier New',monospace}
+.tag-chip{font-size:.6rem;padding:2px 9px;border-radius:10px;
+          font-family:'Courier New',monospace;font-weight:700;
+          background:#1f3a5c;color:#58a6ff;border:1px solid #1f6feb;margin-left:auto}
 
-  .main{display:flex;flex:1;overflow:hidden}
+.main{display:flex;flex:1;overflow:hidden}
 
-  #graph{flex:1;position:relative;overflow:hidden}
-  svg{width:100%;height:100%}
+#graph{flex:1;position:relative;overflow:hidden}
+svg{width:100%;height:100%}
 
-  /* ── Sidebar ── */
-  #sidebar{width:310px;background:#161b22;border-left:1px solid #30363d;
-           overflow-y:auto;flex-shrink:0}
-  #sb-header{padding:14px 16px;border-bottom:1px solid #30363d;
-             background:#0d1117;position:sticky;top:0;z-index:1}
-  .type-badge{display:inline-block;font-size:.58rem;padding:2px 8px;
-              border-radius:10px;font-family:'Courier New',monospace;
-              font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
-  #sb-name{font-size:.98rem;font-weight:600;color:#f0f6fc}
-  #sb-id{font-size:.68rem;color:#8b949e;font-family:'Courier New',monospace;margin-top:3px}
-  #sb-body{padding:14px}
-  .ds{margin-bottom:14px}
-  .ds h3{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;
-         color:#8b949e;margin-bottom:6px;font-family:'Courier New',monospace}
-  .ds p{font-size:.8rem;line-height:1.6;color:#c9d1d9}
-  .attr-row{display:flex;justify-content:space-between;align-items:flex-start;
-            padding:4px 0;border-bottom:1px solid #21262d;font-size:.76rem;
-            gap:8px}
-  .attr-row .key{color:#8b949e;font-family:'Courier New',monospace;flex-shrink:0}
-  .attr-row .val{color:#79c0ff;font-weight:600;text-align:right;
-                 word-break:break-word;max-width:170px}
-  .pill{display:inline-block;margin:2px 3px;padding:2px 8px;border-radius:10px;
-        font-size:.66rem;font-family:'Courier New',monospace;cursor:pointer;
-        border:1px solid transparent;transition:opacity .15s,transform .15s}
-  .pill:hover{opacity:.8;transform:scale(1.05)}
-  .empty{padding:48px 24px;text-align:center;color:#484f58}
-  .empty .icon{font-size:2.2rem;margin-bottom:10px}
-  .empty p{font-size:.8rem;line-height:1.6}
+/* Sidebar */
+#sidebar{width:320px;background:#161b22;border-left:1px solid #30363d;
+         overflow-y:auto;flex-shrink:0;font-size:.8rem}
+#sb-header{padding:12px 14px;border-bottom:1px solid #30363d;
+           background:#0d1117;position:sticky;top:0;z-index:1}
+.type-badge{display:inline-block;font-size:.56rem;padding:2px 8px;
+            border-radius:10px;font-family:'Courier New',monospace;
+            font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+#sb-name{font-size:.95rem;font-weight:600;color:#f0f6fc}
+#sb-id{font-size:.65rem;color:#8b949e;font-family:'Courier New',monospace;margin-top:2px}
+#sb-body{padding:12px}
 
-  /* ── Legend ── */
-  #legend{position:absolute;bottom:18px;left:18px;
-          background:rgba(22,27,34,.93);border:1px solid #30363d;
-          border-radius:8px;padding:11px 15px;backdrop-filter:blur(4px)}
-  #legend h4{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;
-             color:#8b949e;margin-bottom:7px;font-family:'Courier New',monospace}
-  .li{display:flex;align-items:center;gap:8px;margin-bottom:4px;
-      font-size:.73rem;color:#c9d1d9}
-  .ld{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+.sec{margin-bottom:14px}
+.sec-title{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;
+           color:#8b949e;margin-bottom:6px;font-family:'Courier New',monospace;
+           padding-bottom:3px;border-bottom:1px solid #21262d}
+.sec p{font-size:.78rem;line-height:1.6;color:#c9d1d9}
+.attr-row{display:flex;justify-content:space-between;align-items:flex-start;
+          padding:3px 0;border-bottom:1px solid #21262d;gap:8px}
+.attr-row .key{color:#8b949e;font-family:'Courier New',monospace;font-size:.72rem;flex-shrink:0}
+.attr-row .val{color:#79c0ff;font-weight:600;text-align:right;
+               word-break:break-word;max-width:175px;font-size:.72rem}
+.pill{display:inline-block;margin:2px 3px;padding:2px 8px;border-radius:10px;
+      font-size:.63rem;font-family:'Courier New',monospace;cursor:pointer;
+      border:1px solid transparent;transition:opacity .15s,transform .15s}
+.pill:hover{opacity:.8;transform:scale(1.05)}
+.cond-row{background:#1c2128;border-radius:5px;padding:6px 8px;margin-bottom:5px}
+.cond-row .cond-id{font-size:.63rem;color:#79c0ff;font-family:'Courier New',monospace;margin-bottom:2px}
+.cond-row .cond-desc{font-size:.73rem;color:#c9d1d9;line-height:1.5}
+.pc-row{background:#1c2128;border-radius:5px;padding:5px 8px;margin-bottom:5px;font-size:.73rem;color:#c9d1d9}
+.pc-row .pc-src{font-size:.63rem;color:#e3b341;font-family:'Courier New',monospace;margin-bottom:1px}
 
-  /* ── Controls ── */
-  #ctrl{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;gap:4px}
-  .cb{width:30px;height:30px;background:#161b22;border:1px solid #30363d;
-      border-radius:6px;color:#c9d1d9;font-size:.95rem;cursor:pointer;
-      display:flex;align-items:center;justify-content:center;transition:background .15s}
-  .cb:hover{background:#21262d}
+.empty{padding:44px 20px;text-align:center;color:#484f58}
+.empty .icon{font-size:2rem;margin-bottom:8px}
+.empty p{font-size:.78rem;line-height:1.6}
 
-  /* ── SVG node/edge styles ── */
-  .edge{fill:none;transition:stroke-opacity .2s,stroke-width .2s}
-  .node-g{cursor:pointer}
-  .node-g .shape{transition:filter .2s,stroke-width .2s}
-  .node-g:hover .shape{filter:brightness(1.25)}
-  .node-g.sel .shape{stroke-width:3.5px!important}
-  .node-g.dim .shape{opacity:.18}
-  .node-g.dim text{opacity:.18}
-  .n-label{font-size:11px;fill:#e6edf3;font-family:'Georgia',serif;
-           pointer-events:none;text-anchor:middle}
-  .n-sub{font-size:9px;fill:#8b949e;font-family:'Courier New',monospace;
+/* Legend */
+#legend{position:absolute;bottom:16px;left:16px;
+        background:rgba(22,27,34,.95);border:1px solid #30363d;
+        border-radius:8px;padding:10px 14px;backdrop-filter:blur(4px)}
+#legend h4{font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;
+           color:#8b949e;margin-bottom:6px;font-family:'Courier New',monospace}
+#legend h4+h4{margin-top:8px}
+.li{display:flex;align-items:center;gap:7px;margin-bottom:3px;font-size:.7rem;color:#c9d1d9}
+.ld{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ld.hex{border-radius:2px}
+
+/* Controls */
+#ctrl{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:4px}
+.cb{width:28px;height:28px;background:#161b22;border:1px solid #30363d;
+    border-radius:6px;color:#c9d1d9;font-size:.9rem;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:background .15s}
+.cb:hover{background:#21262d}
+
+/* SVG */
+.edge{fill:none;transition:stroke-opacity .2s,stroke-width .2s}
+.node-g{cursor:pointer}
+.node-g .shape{transition:filter .2s,stroke-width .2s}
+.node-g:hover .shape{filter:brightness(1.3)}
+.node-g.sel .shape{stroke-width:3.5px!important}
+.node-g.dim .shape{opacity:.15}
+.node-g.dim text{opacity:.15}
+.n-label{font-size:11px;fill:#e6edf3;font-family:'Georgia',serif;
          pointer-events:none;text-anchor:middle}
+.n-sub{font-size:9px;fill:#8b949e;font-family:'Courier New',monospace;
+       pointer-events:none;text-anchor:middle}
 </style>
 </head>
 <body>
 
 <header>
   <div>
-    <h1>""" + tag + """ — Constellation Map</h1>
+    <h1>__TAG__ — Constellation Map</h1>
     <div class="subtitle" id="stat-line">loading…</div>
   </div>
-  <div class="tag-chip">""" + tag + """</div>
+  <div class="tag-chip">__TAG__</div>
 </header>
 
 <div class="main">
@@ -419,17 +441,17 @@ def _render_html(nodes: list, links: list, tag: str,
     <svg id="svg"></svg>
     <div id="legend">
       <h4>Node Types</h4>
-      <div class="li"><div class="ld" style="background:#f78166"></div>Story</div>
+      <div class="li"><div class="ld" style="background:#f78166"></div>Story / Arc</div>
       <div class="li"><div class="ld" style="background:#56d364"></div>Character</div>
+      <div class="li"><div class="ld" style="background:#a371f7"></div>Condition</div>
       <div class="li"><div class="ld" style="background:#e3b341"></div>Location</div>
       <div class="li"><div class="ld" style="background:#bc8cff"></div>Object</div>
-      <div class="li"><div class="ld" style="background:#ff7b72"></div>Rule</div>
-      <div class="li"><div class="ld" style="background:#a371f7"></div>Condition</div>
-      <h4 style="margin-top:10px">Scene Types</h4>
+      <div class="li"><div class="ld hex"></div>Rule</div>
+      <h4>Scene Types</h4>
       <div class="li"><div class="ld" style="background:#79c0ff"></div>Threshold</div>
       <div class="li"><div class="ld" style="background:#7ee787"></div>Standard</div>
       <div class="li"><div class="ld" style="background:#f0b149"></div>Interlude</div>
-      <div class="li"><div class="ld" style="background:#a371f7"></div>Resolution</div>
+      <div class="li"><div class="ld" style="background:#d2a8ff"></div>Resolution</div>
     </div>
     <div id="ctrl">
       <button class="cb" id="z-in"  title="Zoom in">+</button>
@@ -455,151 +477,142 @@ def _render_html(nodes: list, links: list, tag: str,
 </div>
 
 <script>
-// ── Data injected by visualize.py ─────────────────────────────────────────
-const NODES = """ + nodes_json + """;
-const LINKS = """ + links_json + """;
-const CANVAS_W = """ + str(canvas_w) + """;
-const CANVAS_H = """ + str(canvas_h) + """;
+// ── Injected data ─────────────────────────────────────────────────────────
+const NODES = __NODES_JSON__;
+const EDGES = __EDGES_JSON__;
+const CANVAS_W = __CANVAS_W__;
+const CANVAS_H = __CANVAS_H__;
 
 // ── Type metadata ─────────────────────────────────────────────────────────
 const TYPE = {
   story:     { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  arc:       { color:'#f78166', stroke:'#ff9580', shape:'star'    },
   character: { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
+  condition: { color:'#a371f7', stroke:'#c9b1ff', shape:'diamond' },
   location:  { color:'#e3b341', stroke:'#f0c96d', shape:'diamond' },
   object:    { color:'#bc8cff', stroke:'#d2a8ff', shape:'circle'  },
-  rule:      { color:'#ff7b72', stroke:'#ffa198', shape:'hex'     },
-  condition: { color:'#a371f7', stroke:'#d2a8ff', shape:'circle'  },
+  rule:      { color:'#8b949e', stroke:'#adbac7', shape:'hex'     },
 };
 
-// ── Scene type colors (structural role) ─────────────────────────────────────
-const SCENE_TYPE_COLOR = {
-  threshold:  { color:'#79c0ff', stroke:'#58a6ff' },  // Blue: entry
-  standard:   { color:'#7ee787', stroke:'#56d364' },  // Green: narrative beat
-  interlude:  { color:'#f0b149', stroke:'#d29922' },  // Gold: bridge
-  resolution: { color:'#a371f7', stroke:'#8957e5' },  // Purple: ending
+const SCENE_COLOR = {
+  threshold:  { color:'#79c0ff', stroke:'#58a6ff' },
+  standard:   { color:'#7ee787', stroke:'#56d364' },
+  interlude:  { color:'#f0b149', stroke:'#d29922' },
+  resolution: { color:'#d2a8ff', stroke:'#a371f7' },
+  _default:   { color:'#58a6ff', stroke:'#1f6feb' },
 };
 
 const EDGE_COLOR = {
   leads_to:         '#ffa657',
   contains:         '#f78166',
+  produces:         '#a371f7',
+  precondition_for: '#8b949e',
   primary_character:'#7ee787',
   involves:         '#56d364',
   set_in:           '#e3b341',
   exercises:        '#bc8cff',
-  rules_in_effect:  '#ff7b72',
+  rules_in_effect:  '#8b949e',
   applies_to:       '#ff7b72',
   contrasts_with:   '#6e7681',
+  foreshadows:      '#d29922',
   threatens:        '#f85149',
   requires:         '#8b949e',
 };
-const EDGE_WIDTH = { leads_to:2.5, contains:2, primary_character:1.8 };
-const EDGE_DASH  = { contrasts_with:'6 4', threatens:'4 3' };
-const SPINE      = new Set(['leads_to','contains']);
+const DEFAULT_EDGE_COLOR = '#484f58';
 
-// ── Node radii (approximate, used for port calculation) ──────────────────
-const NODE_R = { story:30, scene:23, character:20, location:20, object:20, rule:20, condition:20 };
+const EDGE_WIDTH  = { leads_to:2.5, contains:2, produces:2, primary_character:1.8 };
+const EDGE_DASH   = { contrasts_with:'6 4', precondition_for:'4 3', foreshadows:'5 3' };
+const SPINE       = new Set(['leads_to','contains','produces']);
 
-// ── Index ─────────────────────────────────────────────────────────────────
+const NODE_R = { story:28, arc:28, scene:22, character:18, condition:18, location:18, object:18, rule:18 };
+
 const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
 
 document.getElementById('stat-line').textContent =
-  `${NODES.length} nodes · ${LINKS.length} edges`;
+  `${NODES.length} nodes · ${EDGES.length} edges`;
 
-// ── SVG + zoom ───────────────────────────────────────────────────────────
+// ── SVG + zoom ────────────────────────────────────────────────────────────
 const svg  = d3.select('#svg');
 const root = svg.append('g');
-
-const zoom = d3.zoom().scaleExtent([0.15, 4])
+const zoom = d3.zoom().scaleExtent([0.12, 4])
   .on('zoom', e => root.attr('transform', e.transform));
 svg.call(zoom).on('dblclick.zoom', null);
 
 function fitView() {
-  const el = svg.node();
-  const vw = el.clientWidth, vh = el.clientHeight;
+  const vw = svg.node().clientWidth, vh = svg.node().clientHeight;
   const scale = Math.min(vw / CANVAS_W, vh / CANVAS_H) * 0.88;
-  const tx = (vw - CANVAS_W * scale) / 2;
-  const ty = (vh - CANVAS_H * scale) / 2;
-  svg.transition().duration(400)
+  const tx = (vw - CANVAS_W * scale) / 2, ty = (vh - CANVAS_H * scale) / 2;
+  svg.transition().duration(420)
     .call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
 }
 
 // ── Arrow markers ─────────────────────────────────────────────────────────
 const defs = svg.append('defs');
-Object.entries(EDGE_COLOR).forEach(([type, color]) => {
+const allEdgeTypes = [...new Set(Object.keys(EDGE_COLOR).concat(EDGES.map(e => e.type)))];
+allEdgeTypes.forEach(type => {
+  const color = EDGE_COLOR[type] || DEFAULT_EDGE_COLOR;
   defs.append('marker')
     .attr('id', 'arr-' + type)
     .attr('viewBox', '0 -5 10 10')
     .attr('refX', 1).attr('refY', 0)
     .attr('markerWidth', 6).attr('markerHeight', 6)
     .attr('orient', 'auto')
-    .append('path').attr('d', 'M0,-5L10,0L0,5')
-    .attr('fill', color);
+    .append('path').attr('d', 'M0,-5L10,0L0,5').attr('fill', color);
 });
 
-// ── Edge path calculation ─────────────────────────────────────────────────
-function port(node, other) {
-  const r = NODE_R[node.type] || 20;
-  const dx = other.x - node.x, dy = other.y - node.y;
-  const dist = Math.sqrt(dx*dx + dy*dy) || 1;
-  return { x: node.x + dx/dist * r, y: node.y + dy/dist * r };
-}
-
-function edgePath(lnk) {
-  const s = byId[lnk.source], t = byId[lnk.target];
+// ── Edge path ─────────────────────────────────────────────────────────────
+function edgePath(e) {
+  const s = byId[e.source], t = byId[e.target];
   if (!s || !t) return '';
   const ARROW_GAP = 8;
-  const sr = NODE_R[s.type] || 20, tr = (NODE_R[t.type] || 20) + ARROW_GAP;
+  const sr = NODE_R[s.type] || 18, tr = (NODE_R[t.type] || 18) + ARROW_GAP;
   const dx = t.x - s.x, dy = t.y - s.y;
   const dist = Math.sqrt(dx*dx + dy*dy) || 1;
-  // Source port — exit from node boundary toward target
   const spx = s.x + dx/dist * sr, spy = s.y + dy/dist * sr;
-  // Target port — stop just before node boundary (arrowhead gap)
   const tpx = t.x - dx/dist * tr, tpy = t.y - dy/dist * tr;
 
-  if (Math.abs(dy) < 35 && Math.abs(dx) > 60) {
-    // Same-row connection: arc above both nodes
-    const h = 65 + Math.abs(dx) * 0.08;
+  if (Math.abs(dy) < 30 && Math.abs(dx) > 50) {
+    const h = 60 + Math.abs(dx) * 0.07;
     return `M${spx},${spy} C${spx},${spy-h} ${tpx},${tpy-h} ${tpx},${tpy}`;
   }
-  // Cross-row: smooth S-curve
-  const cy = Math.abs(dy) * 0.45;
+  const cy = Math.abs(dy) * 0.42;
   const sign = dy > 0 ? 1 : -1;
   return `M${spx},${spy} C${spx},${spy+sign*cy} ${tpx},${tpy-sign*cy} ${tpx},${tpy}`;
 }
 
 // ── Draw edges ────────────────────────────────────────────────────────────
 const edgeSel = root.append('g').selectAll('path')
-  .data(LINKS).join('path')
+  .data(EDGES).join('path')
   .attr('class', 'edge')
   .attr('d', edgePath)
-  .attr('stroke',       l => EDGE_COLOR[l.type] || '#8b949e')
-  .attr('stroke-width', l => EDGE_WIDTH[l.type] || 1.2)
-  .attr('stroke-dasharray', l => EDGE_DASH[l.type] || null)
-  .attr('stroke-opacity', l => SPINE.has(l.type) ? 0.7 : 0.38)
-  .attr('marker-end',   l => `url(#arr-${l.type})`);
+  .attr('stroke',         e => EDGE_COLOR[e.type] || DEFAULT_EDGE_COLOR)
+  .attr('stroke-width',   e => EDGE_WIDTH[e.type] || 1.2)
+  .attr('stroke-dasharray', e => EDGE_DASH[e.type] || null)
+  .attr('stroke-opacity', e => SPINE.has(e.type) ? 0.7 : 0.35)
+  .attr('marker-end',     e => `url(#arr-${e.type})`);
 
-// ── Draw nodes ────────────────────────────────────────────────────────────
+// ── Shape builder ─────────────────────────────────────────────────────────
+d3.selection.prototype.attrs = function(map) {
+  return Object.entries(map).reduce((sel, [k, v]) => sel.attr(k, v), this);
+};
+
+function sceneColor(node) {
+  const st = node.attrs && node.attrs.scene_type;
+  return SCENE_COLOR[st] || SCENE_COLOR._default;
+}
+
 function appendShape(sel, node) {
-  let meta = TYPE[node.type] || TYPE.scene;
-  // Override scene colors with scene_type if available
-  if (node.type === 'scene' && node.scene_type && SCENE_TYPE_COLOR[node.scene_type]) {
-    const sceneTypeMeta = SCENE_TYPE_COLOR[node.scene_type];
-    meta = { ...meta, color: sceneTypeMeta.color, stroke: sceneTypeMeta.stroke };
-  }
-  const r = NODE_R[node.type] || 20;
-  const common = { fill: meta.color, stroke: meta.stroke, 'stroke-width': 2 };
+  const isScene = node.type === 'scene';
+  const meta    = isScene ? { ...TYPE.character, ...sceneColor(node), shape: 'circle' } : (TYPE[node.type] || TYPE.object);
+  const r       = NODE_R[node.type] || 18;
+  const common  = { fill: meta.color, stroke: meta.stroke, 'stroke-width': 2 };
 
   switch (meta.shape) {
     case 'circle':
       sel.append('circle').attrs({ r, ...common }).attr('class','shape');
       break;
-    case 'rect':
-      sel.append('rect').attrs({
-        x: -r, y: -(r*0.65), width: r*2, height: r*1.3, rx: 6, ...common
-      }).attr('class','shape');
-      break;
     case 'diamond': {
-      const s = r * 1.3;
+      const s = r * 1.25;
       sel.append('polygon')
         .attr('points', `0,${-s} ${s},0 0,${s} ${-s},0`)
         .attrs(common).attr('class','shape');
@@ -607,16 +620,16 @@ function appendShape(sel, node) {
     }
     case 'hex': {
       const pts = d3.range(6).map(i => {
-        const a = Math.PI/180 * (60*i - 30);
+        const a = Math.PI/180*(60*i-30);
         return `${r*Math.cos(a)},${r*Math.sin(a)}`;
       }).join(' ');
       sel.append('polygon').attr('points', pts).attrs(common).attr('class','shape');
       break;
     }
     case 'star': {
-      const outer = r, inner = r * 0.45, n = 5;
-      const pts = d3.range(n*2).map(i => {
-        const a = Math.PI/n * i - Math.PI/2;
+      const outer = r, inner = r * 0.42;
+      const pts = d3.range(10).map(i => {
+        const a = Math.PI/5*i - Math.PI/2;
         const rad = i%2===0 ? outer : inner;
         return `${rad*Math.cos(a)},${rad*Math.sin(a)}`;
       }).join(' ');
@@ -626,77 +639,97 @@ function appendShape(sel, node) {
   }
 }
 
-// D3 v7 needs .attrs via a small polyfill
-d3.selection.prototype.attrs = function(map) {
-  return Object.entries(map).reduce((sel,[k,v]) => sel.attr(k,v), this);
-};
+// ── Draw nodes ────────────────────────────────────────────────────────────
+const nodeGrps = root.append('g').selectAll('g')
+  .data(NODES, d => d.id)
+  .enter().append('g');
 
-const nodeSel = root.append('g').selectAll('g')
-  .data(NODES).join('g')
-  .attr('class', 'node-g')
-  .attr('transform', d => `translate(${d.x},${d.y})`)
-  .call(g => g.each(function(d) { appendShape(d3.select(this), d); }));
+nodeGrps.each(function(d) {
+  const sel = d3.select(this);
+  sel.attr('class','node-g').attr('transform', `translate(${d.x},${d.y})`);
+  appendShape(sel, d);
+  const labelR = NODE_R[d.type] || 18;
+  sel.append('text').attr('class','n-label')
+    .attr('y', labelR + 15).text(d.label);
+  sel.append('text').attr('class','n-sub')
+    .attr('y', labelR + 26).text(d.type);
+});
 
-// Labels
-nodeSel.append('text').attr('class','n-label').attr('dy', d => (NODE_R[d.type]||20) + 16)
-  .text(d => d.label);
-nodeSel.append('text').attr('class','n-sub').attr('dy', d => (NODE_R[d.type]||20) + 27)
-  .text(d => d.type);
+const nodeSel = root.selectAll('g.node-g');
 
 // ── Interaction ───────────────────────────────────────────────────────────
 let selected = null;
 
-nodeSel.on('click', (e, d) => { e.stopPropagation(); select(d); });
+nodeSel.on('click', (e, d) => { e.stopPropagation(); selectNode(d); });
 svg.on('click', () => { selected = null; clearSel(); hideDetail(); });
 
-function select(d) {
+function selectNode(d) {
   selected = d;
-  // Highlight neighbours
   const neighbours = new Set([d.id]);
-  LINKS.forEach(l => {
-    if (l.source === d.id) neighbours.add(l.target);
-    if (l.target === d.id) neighbours.add(l.source);
+  EDGES.forEach(e => {
+    if (e.source === d.id) neighbours.add(e.target);
+    if (e.target === d.id) neighbours.add(e.source);
   });
   nodeSel
     .classed('sel', n => n.id === d.id)
     .classed('dim', n => !neighbours.has(n.id));
   edgeSel
-    .attr('stroke-opacity', l =>
-      l.source === d.id || l.target === d.id
-        ? (SPINE.has(l.type) ? 0.95 : 0.75)
+    .attr('stroke-opacity', e =>
+      e.source === d.id || e.target === d.id
+        ? (SPINE.has(e.type) ? 0.95 : 0.75)
         : 0.06)
-    .attr('stroke-width', l =>
-      l.source === d.id || l.target === d.id
-        ? (EDGE_WIDTH[l.type] || 1.2) * 1.6
-        : EDGE_WIDTH[l.type] || 1.2);
+    .attr('stroke-width', e =>
+      e.source === d.id || e.target === d.id
+        ? (EDGE_WIDTH[e.type] || 1.2) * 1.6
+        : EDGE_WIDTH[e.type] || 1.2);
   showDetail(d);
 }
 
 function clearSel() {
   nodeSel.classed('sel', false).classed('dim', false);
   edgeSel
-    .attr('stroke-opacity', l => SPINE.has(l.type) ? 0.7 : 0.38)
-    .attr('stroke-width',   l => EDGE_WIDTH[l.type] || 1.2);
+    .attr('stroke-opacity', e => SPINE.has(e.type) ? 0.7 : 0.35)
+    .attr('stroke-width',   e => EDGE_WIDTH[e.type] || 1.2);
 }
 
 // ── Sidebar ───────────────────────────────────────────────────────────────
 function hideDetail() {
-  document.getElementById('empty-state').style.display  = '';
-  document.getElementById('node-detail').style.display  = 'none';
+  document.getElementById('empty-state').style.display = '';
+  document.getElementById('node-detail').style.display = 'none';
+}
+
+function sec(title, inner) {
+  const div = document.createElement('div');
+  div.className = 'sec';
+  div.innerHTML = `<div class="sec-title">${title}</div>${inner}`;
+  return div;
+}
+
+function pillHTML(nodeId) {
+  const n = byId[nodeId];
+  const isScene = n && n.type === 'scene';
+  const c = n
+    ? (isScene ? sceneColor(n).color : (TYPE[n.type] || TYPE.object).color)
+    : '#8b949e';
+  const label = n ? n.label : nodeId;
+  return `<span class="pill" style="background:${c}22;color:${c};border-color:${c}55"
+    data-id="${nodeId}" title="${nodeId}">${label}</span>`;
 }
 
 function showDetail(node) {
   document.getElementById('empty-state').style.display = 'none';
   document.getElementById('node-detail').style.display = '';
 
-  const meta = TYPE[node.type] || TYPE.scene;
+  const isScene = node.type === 'scene';
+  const typeMeta = isScene ? { color: sceneColor(node).color } : (TYPE[node.type] || TYPE.object);
+  const c = typeMeta.color;
+
   const badge = document.getElementById('sb-badge');
   badge.textContent = node.type;
   Object.assign(badge.style, {
-    background:   meta.color + '22',
-    color:        meta.color,
-    borderColor:  meta.color + '66',
-    border:       '1px solid ' + meta.color + '66',
+    background:  c + '22',
+    color:       c,
+    border:      '1px solid ' + c + '66',
   });
   document.getElementById('sb-name').textContent = node.label;
   document.getElementById('sb-id').textContent   = node.id;
@@ -706,59 +739,85 @@ function showDetail(node) {
 
   // Description
   if (node.description) {
-    body.appendChild(section('Description',
-      `<p>${node.description}</p>`));
+    body.appendChild(sec('Description', `<p>${node.description}</p>`));
   }
 
-  // Attributes
-  const SKIP_ATTRS = new Set(['description']);
+  // Preconditions
+  if (node.preconditions && node.preconditions.length) {
+    const rows = node.preconditions.map(pc => {
+      if (pc.source) {
+        const src = byId[pc.source];
+        return `<div class="pc-row">
+          <div class="pc-src">${pc.source}</div>
+          <div>outcome: <strong>${pc.outcome || '—'}</strong></div>
+          ${src ? `<div style="margin-top:2px">${pillHTML(pc.source)}</div>` : ''}
+        </div>`;
+      }
+      if (pc.condition) {
+        return `<div class="pc-row"><div>${pc.condition}</div></div>`;
+      }
+      return `<div class="pc-row"><div>${JSON.stringify(pc)}</div></div>`;
+    }).join('');
+    body.appendChild(sec('Preconditions', rows));
+  }
+
+  // World change
+  if (node.world_change && node.world_change.length) {
+    const rows = node.world_change.map(wc =>
+      `<div class="cond-row">
+        <div class="cond-id">${wc.id || ''}</div>
+        <div class="cond-desc">${wc.description || ''}</div>
+      </div>`
+    ).join('');
+    body.appendChild(sec('World Change', rows));
+  }
+
+  // Scalar attributes
+  const SKIP_ATTRS = new Set(['description', 'precondition_format']);
   const attrs = Object.entries(node.attrs || {}).filter(([k]) => !SKIP_ATTRS.has(k));
   if (attrs.length) {
     const rows = attrs.map(([k, v]) => {
       const valStr = Array.isArray(v)
-        ? v.map(x => typeof x === 'object' ? (x.description || JSON.stringify(x)) : x).join('; ')
-        : typeof v === 'object' ? JSON.stringify(v) : String(v);
-      return `<div class="attr-row"><span class="key">${k}</span><span class="val">${valStr}</span></div>`;
+        ? v.map(x => typeof x === 'object' ? (x.description || JSON.stringify(x)) : String(x)).join('; ')
+        : typeof v === 'object'
+          ? JSON.stringify(v)
+          : String(v);
+      return `<div class="attr-row">
+        <span class="key">${k}</span>
+        <span class="val">${valStr}</span>
+      </div>`;
     }).join('');
-    body.appendChild(section('Attributes', rows));
+    body.appendChild(sec('Attributes', rows));
+  }
+
+  // Condition: precondition_format
+  if (node.attrs && node.attrs.precondition_format) {
+    body.appendChild(sec('Precondition Format',
+      `<p>${node.attrs.precondition_format}</p>`));
   }
 
   // Connections
-  const outgoing = LINKS.filter(l => l.source === node.id);
-  const incoming = LINKS.filter(l => l.target === node.id);
+  const outgoing = EDGES.filter(e => e.source === node.id);
+  const incoming = EDGES.filter(e => e.target === node.id);
   if (outgoing.length || incoming.length) {
     const grouped = {};
-    outgoing.forEach(l => (grouped[l.type] ??= []).push({ id: l.target }));
-    incoming.forEach(l => (grouped['← ' + l.type] ??= []).push({ id: l.source }));
-    const inner = Object.entries(grouped).map(([type, items]) => {
-      const pills = items.map(item => {
-        const n = byId[item.id];
-        const c = n ? (TYPE[n.type] || TYPE.scene).color : '#8b949e';
-        return `<span class="pill" style="background:${c}22;color:${c};border-color:${c}55"
-          data-id="${item.id}" title="${item.id}">${n ? n.label : item.id}</span>`;
-      }).join('');
+    outgoing.forEach(e => (grouped[e.type] ??= []).push(e.target));
+    incoming.forEach(e => (grouped['← ' + e.type] ??= []).push(e.source));
+    const inner = Object.entries(grouped).map(([type, ids]) => {
+      const pills = ids.map(pillHTML).join('');
       return `<div style="margin-bottom:8px">
-        <div style="font-size:.65rem;color:#8b949e;font-family:'Courier New',monospace;
-             margin-bottom:3px">${type}</div>
+        <div style="font-size:.6rem;color:#8b949e;font-family:'Courier New',monospace;margin-bottom:3px">${type}</div>
         <div>${pills}</div></div>`;
     }).join('');
-    body.appendChild(section('Connections', inner));
+    body.appendChild(sec('Connections', inner));
   }
 
-  // Wire pill clicks
   body.querySelectorAll('[data-id]').forEach(el => {
     el.addEventListener('click', () => {
       const n = byId[el.dataset.id];
-      if (n) select(n);
+      if (n) selectNode(n);
     });
   });
-}
-
-function section(title, inner) {
-  const div = document.createElement('div');
-  div.className = 'ds';
-  div.innerHTML = `<h3>${title}</h3>${inner}`;
-  return div;
 }
 
 // ── Controls ──────────────────────────────────────────────────────────────
@@ -766,11 +825,21 @@ document.getElementById('z-in').onclick  = () => svg.transition().call(zoom.scal
 document.getElementById('z-out').onclick = () => svg.transition().call(zoom.scaleBy, 0.72);
 document.getElementById('z-fit').onclick = fitView;
 
-// Initial fit
 fitView();
 </script>
 </body>
 </html>"""
+
+
+def _render_html(nodes: list, edges: list, tag: str, canvas_w: int, canvas_h: int) -> str:
+    return (
+        _HTML_TEMPLATE
+        .replace("__TAG__", tag)
+        .replace("__NODES_JSON__", json.dumps(nodes, indent=2, ensure_ascii=False))
+        .replace("__EDGES_JSON__", json.dumps(edges, indent=2, ensure_ascii=False))
+        .replace("__CANVAS_W__", str(canvas_w))
+        .replace("__CANVAS_H__", str(canvas_h))
+    )
 
 
 if __name__ == "__main__":
