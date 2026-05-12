@@ -6,30 +6,54 @@
   "status": "active",
   "owned_by": "story-team",
   "primary_character": "character.second-pig",
-  "secondary_characters": ["character.big-bad-wolf", "character.first-pig"],
   "location": "location.stick-house",
   "object": "object.shelter",
+  "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "scene_type": "adversarial",
-  "tags": ["three-little-pigs", "poc", "fiction", "adversarial"],
+  "preconditions": [
+    {
+      "condition": "location.stick-house.system_state.structural_status == 'intact'"
+    },
+    {
+      "condition": "character.second-pig is inside location.stick-house"
+    },
+    {
+      "source": "scene.wolf-challenges-straw-house",
+      "outcome": "first-pig-escaped"
+    }
+  ],
   "world_change": [
     {
       "id": "both-pigs-escaped",
       "description": "character.first-pig and character.second-pig have fled the collapsed stick house and reached location.brick-house"
     }
   ],
-  "preconditions": [
-    { "condition": "location.stick-house.system_state.structural_status == 'intact'" },
-    { "condition": "character.second-pig is inside location.stick-house" },
-    { "source": "scene.wolf-challenges-straw-house", "outcome": "first-pig-escaped" }
+  "tags": [
+    "three-little-pigs",
+    "poc",
+    "fiction",
+    "adversarial"
   ],
   "connections": {
-    "follows_from": ["scene.wolf-challenges-straw-house"],
-    "leads_to": ["scene.wolf-challenges-brick-house"],
-    "contrasts_with": ["scene.wolf-challenges-straw-house", "scene.wolf-challenges-brick-house"],
-    "rules_in_effect": ["rule.structural-integrity"]
-  }
+    "follows_from": [
+      "scene.wolf-challenges-straw-house"
+    ],
+    "leads_to": [
+      "scene.wolf-challenges-brick-house"
+    ],
+    "contrasts_with": [
+      "scene.wolf-challenges-straw-house",
+      "scene.wolf-challenges-brick-house"
+    ],
+    "rules_in_effect": [
+      "rule.structural-integrity"
+    ]
+  },
+  "secondary_characters": [
+    "character.big-bad-wolf",
+    "character.first-pig"
+  ]
 }
 ```
 

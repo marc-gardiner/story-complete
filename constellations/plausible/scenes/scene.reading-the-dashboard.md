@@ -8,18 +8,34 @@
   "primary_character": "character.indie-dev",
   "location": "location.live-dashboard",
   "object": "object.analytics-tracker",
-  "pass_threshold": 0.85,
+  "scene_type": "resolution",
   "prominence": "major",
-  "tags": ["oss-product-brief", "poc", "product-spec"],
+  "pass_threshold": 0.85,
   "preconditions": [
-    { "source": "scene.first-data-arrives", "outcome": "first-pageview-recorded" },
-    { "condition": "location.live-dashboard.system_state.has_data == true" }
+    {
+      "source": "scene.first-data-arrives",
+      "outcome": "first-pageview-recorded"
+    },
+    {
+      "condition": "location.live-dashboard.system_state.has_data == true"
+    }
+  ],
+  "tags": [
+    "oss-product-brief",
+    "poc",
+    "product-spec"
   ],
   "connections": {
-    "follows_from": ["scene.first-data-arrives"],
+    "follows_from": [
+      "scene.first-data-arrives"
+    ],
     "leads_to": [],
-    "contrasts_with": ["scene.unexplained-spike"],
-    "rules_in_effect": ["rule.no-personal-data"]
+    "contrasts_with": [
+      "scene.unexplained-spike"
+    ],
+    "rules_in_effect": [
+      "rule.no-personal-data"
+    ]
   }
 }
 ```

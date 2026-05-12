@@ -5,14 +5,18 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
-  "secondary_characters": ["character.strahd-von-zarovich", "character.ireena-kolyana"],
+  "primary_character": "character.adventuring-party",
   "location": "location.castle-ravenloft",
   "object": "object.curse-boundary",
-  "scene_type": "redemption",
+  "scene_type": "resolution",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "climax", "redemption"],
+  "preconditions": [
+    {
+      "source": "scene.confronting-strahd",
+      "outcome": "strahd-redeemed"
+    }
+  ],
   "world_change": [
     {
       "id": "strahd-redeemed",
@@ -23,14 +27,25 @@
       "description": "The eternal darkness softens but does not wholly lift; Barovia is freed from Strahd's active dominion but remains cursed"
     }
   ],
-  "preconditions": [
-    { "source": "scene.confronting-strahd", "outcome": "strahd-redeemed" }
+  "tags": [
+    "curse-of-strahd",
+    "climax",
+    "redemption"
   ],
   "connections": {
-    "follows_from": ["scene.confronting-strahd"],
-    "contrasts_with": ["scene.strahd-defeated", "scene.party-consumed-by-darkness"],
+    "follows_from": [
+      "scene.confronting-strahd"
+    ],
+    "contrasts_with": [
+      "scene.strahd-defeated",
+      "scene.party-consumed-by-darkness"
+    ],
     "rules_in_effect": []
-  }
+  },
+  "secondary_characters": [
+    "character.strahd-von-zarovich",
+    "character.ireena-kolyana"
+  ]
 }
 ```
 

@@ -5,14 +5,18 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
-  "secondary_characters": ["character.strahd-von-zarovich", "character.ireena-kolyana"],
+  "primary_character": "character.adventuring-party",
   "location": "location.castle-ravenloft",
   "object": "object.sunsword",
-  "scene_type": "climax",
+  "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "climax", "final-battle"],
+  "preconditions": [
+    {
+      "source": "scene.navigating-the-castle",
+      "outcome": "strahd-engaged"
+    }
+  ],
   "world_change": [
     {
       "id": "strahd-defeated",
@@ -27,15 +31,33 @@
       "description": "Strahd has been touched by love or sacrifice and chosen redemption"
     }
   ],
-  "preconditions": [
-    { "source": "scene.navigating-the-castle", "outcome": "strahd-engaged" }
+  "tags": [
+    "curse-of-strahd",
+    "climax",
+    "final-battle"
   ],
   "connections": {
-    "follows_from": ["scene.navigating-the-castle"],
-    "leads_to": ["scene.strahd-defeated", "scene.party-consumed-by-darkness", "scene.strahd-redeemed"],
-    "contrasts_with": ["scene.strahd-defeated", "scene.party-consumed-by-darkness", "scene.strahd-redeemed"],
-    "rules_in_effect": ["rule.strahd-dominion"]
-  }
+    "follows_from": [
+      "scene.navigating-the-castle"
+    ],
+    "leads_to": [
+      "scene.strahd-defeated",
+      "scene.party-consumed-by-darkness",
+      "scene.strahd-redeemed"
+    ],
+    "contrasts_with": [
+      "scene.strahd-defeated",
+      "scene.party-consumed-by-darkness",
+      "scene.strahd-redeemed"
+    ],
+    "rules_in_effect": [
+      "rule.strahd-dominion"
+    ]
+  },
+  "secondary_characters": [
+    "character.strahd-von-zarovich",
+    "character.ireena-kolyana"
+  ]
 }
 ```
 

@@ -6,29 +6,47 @@
   "status": "active",
   "owned_by": "story-team",
   "primary_character": "character.first-pig",
-  "secondary_characters": ["character.big-bad-wolf"],
   "location": "location.straw-house",
   "object": "object.shelter",
+  "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "scene_type": "adversarial",
-  "tags": ["three-little-pigs", "poc", "fiction", "adversarial"],
+  "preconditions": [
+    {
+      "condition": "location.straw-house.system_state.structural_status == 'intact'"
+    },
+    {
+      "condition": "character.first-pig is inside location.straw-house"
+    }
+  ],
   "world_change": [
     {
       "id": "first-pig-escaped",
       "description": "character.first-pig has fled the collapsed straw house and reached safety at the next shelter"
     }
   ],
-  "preconditions": [
-    { "condition": "location.straw-house.system_state.structural_status == 'intact'" },
-    { "condition": "character.first-pig is inside location.straw-house" }
+  "tags": [
+    "three-little-pigs",
+    "poc",
+    "fiction",
+    "adversarial"
   ],
   "connections": {
     "follows_from": [],
-    "leads_to": ["scene.wolf-challenges-stick-house"],
-    "contrasts_with": ["scene.wolf-challenges-stick-house", "scene.wolf-challenges-brick-house"],
-    "rules_in_effect": ["rule.structural-integrity"]
-  }
+    "leads_to": [
+      "scene.wolf-challenges-stick-house"
+    ],
+    "contrasts_with": [
+      "scene.wolf-challenges-stick-house",
+      "scene.wolf-challenges-brick-house"
+    ],
+    "rules_in_effect": [
+      "rule.structural-integrity"
+    ]
+  },
+  "secondary_characters": [
+    "character.big-bad-wolf"
+  ]
 }
 ```
 

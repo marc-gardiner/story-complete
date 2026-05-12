@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "artifacts", "quest"],
   "story_type": "artifact-hunt",
-  "character": "character.returning-student",
+  "character": "character.adventuring-party",
   "scenes": [
     "scene.locating-holy-symbol",
     "scene.retrieving-sunsword",

@@ -8,10 +8,21 @@
   "primary_character": "character.indie-dev",
   "location": "location.empty-dashboard",
   "object": "object.analytics-tracker",
-  "pass_threshold": 1.0,
+  "scene_type": "standard",
   "prominence": "major",
-  "scene_type": "happy-path",
-  "tags": ["oss-product-brief", "poc", "product-spec"],
+  "pass_threshold": 1.0,
+  "preconditions": [
+    {
+      "source": "scene.embed-tracking-script",
+      "outcome": "script-installed"
+    },
+    {
+      "condition": "location.empty-dashboard.system_state.has_data == false"
+    },
+    {
+      "condition": "at least one visitor has loaded the tracked site"
+    }
+  ],
   "world_change": [
     {
       "id": "first-pageview-recorded",
@@ -22,16 +33,22 @@
       "description": "location.live-dashboard is now the character's analytics home; has_data transitions to true"
     }
   ],
-  "preconditions": [
-    { "source": "scene.embed-tracking-script", "outcome": "script-installed" },
-    { "condition": "location.empty-dashboard.system_state.has_data == false" },
-    { "condition": "at least one visitor has loaded the tracked site" }
+  "tags": [
+    "oss-product-brief",
+    "poc",
+    "product-spec"
   ],
   "connections": {
-    "follows_from": ["scene.embed-tracking-script"],
-    "leads_to": ["scene.reading-the-dashboard"],
+    "follows_from": [
+      "scene.embed-tracking-script"
+    ],
+    "leads_to": [
+      "scene.reading-the-dashboard"
+    ],
     "contrasts_with": [],
-    "rules_in_effect": ["rule.no-personal-data"]
+    "rules_in_effect": [
+      "rule.no-personal-data"
+    ]
   }
 }
 ```

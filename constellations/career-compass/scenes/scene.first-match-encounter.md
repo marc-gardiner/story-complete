@@ -8,18 +8,36 @@
   "primary_character": "character.returning-student",
   "location": "location.job-results-page",
   "object": "object.job-matching",
+  "scene_type": "resolution",
   "pass_threshold": 0.85,
-  "character_gate": null,
   "preconditions": [
-    { "source": "object.onboarding", "outcome": "profile-saved" },
-    { "condition": "character.profile_entries >= 3" },
-    { "condition": "character.search_count == 0" }
+    {
+      "source": "object.onboarding",
+      "outcome": "profile-saved"
+    },
+    {
+      "condition": "character.profile_entries >= 3"
+    },
+    {
+      "condition": "character.search_count == 0"
+    }
   ],
+  "character_gate": null,
   "connections": {
-    "follows_from": ["scene.profile-completion"],
-    "contrasts_with": ["scene.sparse-profile-first-match"],
-    "rules_in_effect": ["rule.response-latency", "rule.data-privacy"],
-    "foreshadows": ["scene.match-explanation-review", "scene.saving-a-result"]
+    "follows_from": [
+      "scene.profile-completion"
+    ],
+    "contrasts_with": [
+      "scene.sparse-profile-first-match"
+    ],
+    "rules_in_effect": [
+      "rule.response-latency",
+      "rule.data-privacy"
+    ],
+    "foreshadows": [
+      "scene.match-explanation-review",
+      "scene.saving-a-result"
+    ]
   }
 }
 ```
