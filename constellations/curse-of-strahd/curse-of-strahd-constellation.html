@@ -3707,23 +3707,25 @@ d3.selection.prototype.attrs = function(map) {
   return Object.entries(map).reduce((sel,[k,v]) => sel.attr(k,v), this);
 };
 
-const nodeContainer = root.append('g');
-const allNodeGroups = nodeContainer.selectAll('g').data(NODES, d => d.id);
-const nodeSel = allNodeGroups.enter().append('g').merge(allNodeGroups);
+const nodeGrps = root.append('g').selectAll('g').data(NODES, d => d.id);
 
-nodeSel
+// Handle both ENTER and UPDATE explicitly
+nodeGrps.enter().append('g')
+  .merge(nodeGrps)
   .attr('class', 'node-g')
-  .attr('transform', d => `translate(${d.x},${d.y})`);
+  .attr('transform', d => `translate(${d.x},${d.y})`)
+  .each(function(d) {
+    const g = d3.select(this);
+    // Remove any existing content
+    g.selectAll('*').remove();
+    // Add shape
+    appendShape(g, d);
+    // Add labels
+    g.append('text').attr('class','n-label').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 16).text(d.label);
+    g.append('text').attr('class','n-sub').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 27).text(d.type);
+  });
 
-nodeSel.each(function(d) {
-  const sel = d3.select(this);
-  // Only append shapes/text if not already present (for enter selection)
-  if (sel.select('circle, rect, polygon').empty() && sel.select('text').empty()) {
-    appendShape(sel, d);
-    sel.append('text').attr('class','n-label').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 16).text(d.label);
-    sel.append('text').attr('class','n-sub').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 27).text(d.type);
-  }
-});
+const nodeSel = root.selectAll('g.node-g');
 
 // ── Interaction ───────────────────────────────────────────────────────────
 let selected = null;
