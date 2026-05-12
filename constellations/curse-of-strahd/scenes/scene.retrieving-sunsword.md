@@ -1,0 +1,62 @@
+```json
+{
+  "id": "scene.retrieving-sunsword",
+  "type": "scene",
+  "version": "1.0",
+  "status": "draft",
+  "owned_by": "curse-of-strahd",
+  "primary_character": "character.returning-student",
+  "location": "location.barovia-realm",
+  "object": "object.sunsword",
+  "scene_type": "combat",
+  "prominence": "major",
+  "pass_threshold": 1.0,
+  "tags": ["curse-of-strahd", "artifacts", "sunsword"],
+  "world_change": [
+    {
+      "id": "sunsword-acquired",
+      "description": "The party has located and obtained the legendary Sunsword"
+    }
+  ],
+  "preconditions": [
+    { "source": "scene.tarokka-reading", "outcome": "sunsword-location-known" }
+  ],
+  "connections": {
+    "follows_from": ["scene.tarokka-reading"],
+    "leads_to": ["scene.artifacts-assembled"],
+    "rules_in_effect": []
+  }
+}
+```
+
+# Scene: Retrieving the Sunsword
+
+## Setup
+
+The party travels to the location of the Sunsword as revealed by the Tarokka. This location may be a dragon's hoard, a wizard's tower, a noble's vault, or another location guarded by powerful forces. The Sunsword is no ordinary blade—it is legendary, guarded, and actively resisted by those who serve darkness.
+
+## The Interaction
+
+The scene is likely to be a combat encounter or a series of challenges. The Sunsword is not easily taken. Strahd's servants may be guarding it, or it may be trapped by magic. The party must fight or outwit the defenders and claim the blade.
+
+When the Sunsword is drawn, it radiates light—brilliant, golden, and warm. In the darkness of Barovia, this light is almost blinding and undeniably powerful. Strahd, wherever he is, feels the Sunsword's awakening.
+
+## Expected Outcomes
+
+- **Severity: blocking** — The party has obtained the Sunsword
+- **Severity: blocking** — The party has drawn Strahd's direct attention through claiming his most-feared weapon
+- **Severity: warning** — The party understands that obtaining the artifacts is not hidden work—Strahd knows they are coming for him now
+
+## When It Goes Wrong
+
+If the party is defeated in obtaining the Sunsword, they will lose the blade or lose a party member. Strahd may take the Sunsword for himself as a trophy, requiring the party to recover it later.
+
+## World Change
+
+Two-thirds of the necessary artifacts have been obtained. The party has also announced themselves clearly to Strahd. Stealth is no longer possible. The final act is approaching.
+
+## Connections
+
+Follows from: `scene.interpreting-the-reading`
+
+Leads to: `scene.artifacts-assembled`

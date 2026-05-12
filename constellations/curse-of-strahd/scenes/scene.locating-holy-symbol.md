@@ -1,0 +1,66 @@
+```json
+{
+  "id": "scene.locating-holy-symbol",
+  "type": "scene",
+  "version": "1.0",
+  "status": "draft",
+  "owned_by": "curse-of-strahd",
+  "primary_character": "character.returning-student",
+  "location": "location.barovia-realm",
+  "object": "object.holy-symbol-of-ravenloft",
+  "scene_type": "artifact-retrieval",
+  "prominence": "major",
+  "pass_threshold": 1.0,
+  "tags": ["curse-of-strahd", "artifacts", "holy-symbol"],
+  "world_change": [
+    {
+      "id": "holy-symbol-acquired",
+      "description": "The party has located and obtained the holy symbol of Ravenloft"
+    }
+  ],
+  "preconditions": [
+    { "source": "scene.tarokka-reading", "outcome": "holy-symbol-location-known" }
+  ],
+  "connections": {
+    "follows_from": ["scene.tarokka-reading"],
+    "leads_to": ["scene.artifacts-assembled"],
+    "rules_in_effect": []
+  }
+}
+```
+
+# Scene: Locating the Holy Symbol
+
+## Setup
+
+The party travels to the location revealed by the Tarokka for the holy symbol. This location varies based on the reading—it may be the Abbey of Saint Markovia, a ruined chapel, a sacred tomb, or another holy place. The journey there tests the party's resolve. The location itself presents its own challenges: guardians (living or undead), puzzles, or trials that must be overcome.
+
+## The Interaction
+
+Upon arriving at the location, the party must overcome whatever stands between them and the symbol. This might be:
+- A trial of faith or moral choice
+- Combat against guardians
+- Solving a puzzle or riddle
+- Navigating a corrupted holy space
+- Dealing with spirits or the undead
+
+The symbol itself, when found, may be protected by magic or placed in a sacred location that demands respect.
+
+## Expected Outcomes
+
+- **Severity: blocking** — The party has obtained the holy symbol of Ravenloft
+- **Severity: warning** — The party has faced one of the three trials necessary for victory
+
+## When It Goes Wrong
+
+If the party desecrates the holy place or fails the trial, the symbol may refuse to be taken or it may be cursed when acquired. It still functions, but its use comes with a cost.
+
+## World Change
+
+One-third of the necessary artifacts has been obtained. The party is one step closer to being ready to face Strahd.
+
+## Connections
+
+Follows from: `scene.interpreting-the-reading`
+
+Leads to: `scene.artifacts-assembled` (once all artifacts are obtained)
