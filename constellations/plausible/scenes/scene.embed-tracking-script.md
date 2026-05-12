@@ -8,26 +8,40 @@
   "primary_character": "character.indie-dev",
   "location": "location.embed-config",
   "object": "object.analytics-tracker",
-  "pass_threshold": 1.0,
+  "scene_type": "threshold",
   "prominence": "major",
-  "scene_type": "discovery",
-  "tags": ["oss-product-brief", "poc", "product-spec"],
+  "pass_threshold": 1.0,
+  "preconditions": [
+    {
+      "condition": "character has a Plausible account or self-hosted instance"
+    },
+    {
+      "condition": "character has access to the target site's source"
+    },
+    {
+      "condition": "location.embed-config.system_state.script_installed == false"
+    }
+  ],
   "world_change": [
     {
       "id": "script-installed",
       "description": "tracking script tag is deployed on the target site with correct data-domain; analytics pipeline is active"
     }
   ],
-  "preconditions": [
-    { "condition": "character has a Plausible account or self-hosted instance" },
-    { "condition": "character has access to the target site's source" },
-    { "condition": "location.embed-config.system_state.script_installed == false" }
+  "tags": [
+    "oss-product-brief",
+    "poc",
+    "product-spec"
   ],
   "connections": {
     "follows_from": [],
-    "leads_to": ["scene.first-data-arrives"],
+    "leads_to": [
+      "scene.first-data-arrives"
+    ],
     "contrasts_with": [],
-    "rules_in_effect": ["rule.no-personal-data"]
+    "rules_in_effect": [
+      "rule.no-personal-data"
+    ]
   }
 }
 ```

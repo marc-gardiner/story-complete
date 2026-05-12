@@ -5,26 +5,39 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
+  "primary_character": "character.adventuring-party",
   "location": "location.castle-ravenloft",
   "object": "object.castle-domain",
-  "scene_type": "adversarial",
+  "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "climax", "assault"],
+  "preconditions": [
+    {
+      "source": "scene.entering-castle-ravenloft",
+      "outcome": "castle-entered"
+    }
+  ],
   "world_change": [
     {
       "id": "strahd-engaged",
       "description": "The party has penetrated deep into the castle and is closing on Strahd's presence"
     }
   ],
-  "preconditions": [
-    { "source": "scene.entering-castle-ravenloft", "outcome": "castle-entered" }
+  "tags": [
+    "curse-of-strahd",
+    "climax",
+    "assault"
   ],
   "connections": {
-    "follows_from": ["scene.entering-castle-ravenloft"],
-    "leads_to": ["scene.confronting-strahd"],
-    "rules_in_effect": ["rule.strahd-dominion"]
+    "follows_from": [
+      "scene.entering-castle-ravenloft"
+    ],
+    "leads_to": [
+      "scene.confronting-strahd"
+    ],
+    "rules_in_effect": [
+      "rule.strahd-dominion"
+    ]
   }
 }
 ```

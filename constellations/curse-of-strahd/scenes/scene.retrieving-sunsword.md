@@ -5,25 +5,36 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
+  "primary_character": "character.adventuring-party",
   "location": "location.barovia-realm",
   "object": "object.sunsword",
-  "scene_type": "combat",
+  "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "artifacts", "sunsword"],
+  "preconditions": [
+    {
+      "source": "scene.tarokka-reading",
+      "outcome": "sunsword-location-known"
+    }
+  ],
   "world_change": [
     {
       "id": "sunsword-acquired",
       "description": "The party has located and obtained the legendary Sunsword"
     }
   ],
-  "preconditions": [
-    { "source": "scene.tarokka-reading", "outcome": "sunsword-location-known" }
+  "tags": [
+    "curse-of-strahd",
+    "artifacts",
+    "sunsword"
   ],
   "connections": {
-    "follows_from": ["scene.tarokka-reading"],
-    "leads_to": ["scene.artifacts-assembled"],
+    "follows_from": [
+      "scene.tarokka-reading"
+    ],
+    "leads_to": [
+      "scene.artifacts-assembled"
+    ],
     "rules_in_effect": []
   }
 }

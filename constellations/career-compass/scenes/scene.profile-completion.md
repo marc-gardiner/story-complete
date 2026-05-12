@@ -8,17 +8,32 @@
   "primary_character": "character.returning-student",
   "location": "location.profile-setup",
   "object": "object.onboarding",
+  "scene_type": "threshold",
   "prominence": "major",
   "pass_threshold": 0.85,
-  "tags": ["career-compass", "v1", "happy-path"],
   "preconditions": [
-    { "condition": "character.account_created == true" },
-    { "condition": "character.profile_entries == 0" }
+    {
+      "condition": "character.account_created == true"
+    },
+    {
+      "condition": "character.profile_entries == 0"
+    }
+  ],
+  "tags": [
+    "career-compass",
+    "v1",
+    "happy-path"
   ],
   "connections": {
-    "follows_from": ["story.account-creation"],
-    "leads_to": ["scene.first-match-encounter"],
-    "contrasts_with": ["scene.sparse-profile-first-match"],
+    "follows_from": [
+      "story.account-creation"
+    ],
+    "leads_to": [
+      "scene.first-match-encounter"
+    ],
+    "contrasts_with": [
+      "scene.sparse-profile-first-match"
+    ],
     "rules_in_effect": []
   }
 }

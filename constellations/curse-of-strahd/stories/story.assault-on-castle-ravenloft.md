@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "climax", "final-battle"],
   "story_type": "climax",
-  "character": "character.returning-student",
+  "character": "character.adventuring-party",
   "scenes": [
     "scene.approaching-castle-ravenloft",
     "scene.entering-castle-ravenloft",

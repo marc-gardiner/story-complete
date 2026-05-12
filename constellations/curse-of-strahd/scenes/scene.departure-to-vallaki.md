@@ -5,14 +5,18 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
-  "secondary_characters": ["character.ireena-kolyana"],
+  "primary_character": "character.adventuring-party",
   "location": "location.village-of-barovia",
   "object": "object.barovia-roads",
-  "scene_type": "happy-path",
+  "scene_type": "interlude",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "arrival", "journey"],
+  "preconditions": [
+    {
+      "source": "scene.strahd-first-invitation",
+      "outcome": "strahd-aware-of-party"
+    }
+  ],
   "world_change": [
     {
       "id": "vallaki-journey-begun",
@@ -23,14 +27,27 @@
       "description": "The party has navigated their first moments in Barovia and chosen a direction forward"
     }
   ],
-  "preconditions": [
-    { "source": "scene.strahd-first-invitation", "outcome": "strahd-aware-of-party" }
+  "tags": [
+    "curse-of-strahd",
+    "arrival",
+    "journey"
   ],
   "connections": {
-    "follows_from": ["scene.strahd-first-invitation"],
-    "leads_to": ["story.tarokka-reading"],
-    "rules_in_effect": ["rule.eternal-curse", "rule.darkness-eternal", "rule.servants-of-strahd"]
-  }
+    "follows_from": [
+      "scene.strahd-first-invitation"
+    ],
+    "leads_to": [
+      "story.tarokka-reading"
+    ],
+    "rules_in_effect": [
+      "rule.eternal-curse",
+      "rule.darkness-eternal",
+      "rule.servants-of-strahd"
+    ]
+  },
+  "secondary_characters": [
+    "character.ireena-kolyana"
+  ]
 }
 ```
 

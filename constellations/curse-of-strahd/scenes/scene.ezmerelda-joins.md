@@ -5,28 +5,42 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
-  "secondary_characters": ["character.rudolph-van-richten", "character.ezmerelda-davenir"],
+  "primary_character": "character.adventuring-party",
   "location": "location.barovia-realm",
   "object": "object.expert-hunter",
-  "scene_type": "alliance",
+  "scene_type": "resolution",
   "prominence": "moderate",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "allies", "ezmerelda"],
+  "preconditions": [
+    {
+      "source": "scene.convincing-van-richten",
+      "outcome": "van-richten-allied"
+    }
+  ],
   "world_change": [
     {
       "id": "ezmerelda-allied",
       "description": "Ezmerelda d'Avenir, the Vistani monster hunter, has joined the party's cause"
     }
   ],
-  "preconditions": [
-    { "source": "scene.convincing-van-richten", "outcome": "van-richten-allied" }
+  "tags": [
+    "curse-of-strahd",
+    "allies",
+    "ezmerelda"
   ],
   "connections": {
-    "follows_from": ["scene.convincing-van-richten"],
-    "leads_to": ["story.assault-on-castle-ravenloft"],
+    "follows_from": [
+      "scene.convincing-van-richten"
+    ],
+    "leads_to": [
+      "story.assault-on-castle-ravenloft"
+    ],
     "rules_in_effect": []
-  }
+  },
+  "secondary_characters": [
+    "character.rudolph-van-richten",
+    "character.ezmerelda-davenir"
+  ]
 }
 ```
 

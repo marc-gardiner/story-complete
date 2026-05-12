@@ -6,23 +6,42 @@
   "status": "active",
   "owned_by": "story-team",
   "primary_character": "character.third-pig",
-  "secondary_characters": ["character.first-pig", "character.second-pig"],
   "location": "location.brick-house",
   "object": "object.shelter",
-  "pass_threshold": 1.0,
+  "scene_type": "resolution",
   "prominence": "major",
-  "tags": ["three-little-pigs", "poc", "fiction"],
+  "pass_threshold": 1.0,
   "preconditions": [
-    { "source": "scene.wolf-challenges-brick-house", "outcome": "brick-house-held" },
-    { "condition": "all three pigs are inside location.brick-house" },
-    { "condition": "the wolf has left" }
+    {
+      "source": "scene.wolf-challenges-brick-house",
+      "outcome": "brick-house-held"
+    },
+    {
+      "condition": "all three pigs are inside location.brick-house"
+    },
+    {
+      "condition": "the wolf has left"
+    }
+  ],
+  "tags": [
+    "three-little-pigs",
+    "poc",
+    "fiction"
   ],
   "connections": {
-    "follows_from": ["scene.wolf-challenges-brick-house"],
+    "follows_from": [
+      "scene.wolf-challenges-brick-house"
+    ],
     "leads_to": [],
     "contrasts_with": [],
-    "rules_in_effect": ["rule.structural-integrity"]
-  }
+    "rules_in_effect": [
+      "rule.structural-integrity"
+    ]
+  },
+  "secondary_characters": [
+    "character.first-pig",
+    "character.second-pig"
+  ]
 }
 ```
 

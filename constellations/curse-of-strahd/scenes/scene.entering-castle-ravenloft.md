@@ -5,28 +5,43 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
-  "secondary_characters": ["character.rudolph-van-richten"],
+  "primary_character": "character.adventuring-party",
   "location": "location.castle-ravenloft",
   "object": "object.castle-entrance",
-  "scene_type": "combat",
+  "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "climax", "assault"],
+  "preconditions": [
+    {
+      "source": "scene.approaching-castle-ravenloft",
+      "outcome": "castle-approach-begun"
+    }
+  ],
   "world_change": [
     {
       "id": "castle-entered",
       "description": "The party has breached the castle's outer defenses and entered Castle Ravenloft proper"
     }
   ],
-  "preconditions": [
-    { "source": "scene.approaching-castle-ravenloft", "outcome": "castle-approach-begun" }
+  "tags": [
+    "curse-of-strahd",
+    "climax",
+    "assault"
   ],
   "connections": {
-    "follows_from": ["scene.approaching-castle-ravenloft"],
-    "leads_to": ["scene.navigating-the-castle"],
-    "rules_in_effect": ["rule.strahd-dominion"]
-  }
+    "follows_from": [
+      "scene.approaching-castle-ravenloft"
+    ],
+    "leads_to": [
+      "scene.navigating-the-castle"
+    ],
+    "rules_in_effect": [
+      "rule.strahd-dominion"
+    ]
+  },
+  "secondary_characters": [
+    "character.rudolph-van-richten"
+  ]
 }
 ```
 

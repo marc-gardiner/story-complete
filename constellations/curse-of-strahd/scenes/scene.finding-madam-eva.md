@@ -5,14 +5,18 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
-  "secondary_characters": ["character.madam-eva"],
+  "primary_character": "character.adventuring-party",
   "location": "location.barovia-realm",
   "object": "object.tarokka-deck",
-  "scene_type": "investigation",
+  "scene_type": "threshold",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "tarokka", "madam-eva"],
+  "preconditions": [
+    {
+      "source": "scene.departure-to-vallaki",
+      "outcome": "vallaki-journey-begun"
+    }
+  ],
   "world_change": [
     {
       "id": "madam-eva-located",
@@ -23,14 +27,23 @@
       "description": "Madam Eva has offered to conduct a Tarokka reading for the party"
     }
   ],
-  "preconditions": [
-    { "source": "scene.departure-to-vallaki", "outcome": "vallaki-journey-begun" }
+  "tags": [
+    "curse-of-strahd",
+    "tarokka",
+    "madam-eva"
   ],
   "connections": {
-    "follows_from": ["scene.departure-to-vallaki"],
-    "leads_to": ["scene.tarokka-reading"],
+    "follows_from": [
+      "scene.departure-to-vallaki"
+    ],
+    "leads_to": [
+      "scene.tarokka-reading"
+    ],
     "rules_in_effect": []
-  }
+  },
+  "secondary_characters": [
+    "character.madam-eva"
+  ]
 }
 ```
 

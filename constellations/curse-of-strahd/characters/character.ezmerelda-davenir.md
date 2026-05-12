@@ -43,7 +43,7 @@ Ezmerelda is not reckless or foolish. She is not dismissive of danger. She is no
   "appears_in": ["story.gather-the-allies"],
   "shares_scenes_with": [
     "character.rudolph-van-richten",
-    "character.returning-student"
+    "character.adventuring-party"
   ]
 }
 ```
