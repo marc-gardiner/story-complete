@@ -635,15 +635,22 @@ d3.selection.prototype.attrs = function(map) {
 };
 
 const nodeContainer = root.append('g');
-const nodeSel = nodeContainer.selectAll('g').data(NODES, d => d.id).join('g')
+const allNodeGroups = nodeContainer.selectAll('g').data(NODES, d => d.id);
+const nodeSel = allNodeGroups.enter().append('g').merge(allNodeGroups);
+
+nodeSel
   .attr('class', 'node-g')
-  .attr('transform', d => `translate(${d.x},${d.y})`)
-  .each(function(d) {
-    const sel = d3.select(this);
+  .attr('transform', d => `translate(${d.x},${d.y})`);
+
+nodeSel.each(function(d) {
+  const sel = d3.select(this);
+  // Only append shapes/text if not already present (for enter selection)
+  if (sel.select('circle, rect, polygon').empty() && sel.select('text').empty()) {
     appendShape(sel, d);
     sel.append('text').attr('class','n-label').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 16).text(d.label);
     sel.append('text').attr('class','n-sub').attr('x', 0).attr('y', (NODE_R[d.type]||20) + 27).text(d.type);
-  });
+  }
+});
 
 // ── Interaction ───────────────────────────────────────────────────────────
 let selected = null;
