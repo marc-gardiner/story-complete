@@ -5,25 +5,36 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
+  "primary_character": "character.adventuring-party",
   "location": "location.barovia-realm",
   "object": "object.tome-of-strahd",
-  "scene_type": "investigation",
+  "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "artifacts", "tome"],
+  "preconditions": [
+    {
+      "source": "scene.tarokka-reading",
+      "outcome": "tome-location-known"
+    }
+  ],
   "world_change": [
     {
       "id": "tome-acquired",
       "description": "The party has located and obtained the Tome of Strahd and learned his true weaknesses"
     }
   ],
-  "preconditions": [
-    { "source": "scene.tarokka-reading", "outcome": "tome-location-known" }
+  "tags": [
+    "curse-of-strahd",
+    "artifacts",
+    "tome"
   ],
   "connections": {
-    "follows_from": ["scene.tarokka-reading"],
-    "leads_to": ["scene.artifacts-assembled"],
+    "follows_from": [
+      "scene.tarokka-reading"
+    ],
+    "leads_to": [
+      "scene.artifacts-assembled"
+    ],
     "rules_in_effect": []
   }
 }

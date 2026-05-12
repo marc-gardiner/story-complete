@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "arrival", "introduction"],
   "story_type": "introduction",
-  "character": "character.returning-student",
+  "character": "character.adventuring-party",
   "scenes": [
     "scene.entering-svalich-woods",
     "scene.village-of-barovia-arrival",

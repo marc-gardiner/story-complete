@@ -5,14 +5,18 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
-  "secondary_characters": ["character.strahd-von-zarovich", "character.ireena-kolyana"],
+  "primary_character": "character.adventuring-party",
   "location": "location.castle-ravenloft",
   "object": "object.sunsword",
-  "scene_type": "victory",
+  "scene_type": "resolution",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "climax", "victory"],
+  "preconditions": [
+    {
+      "source": "scene.confronting-strahd",
+      "outcome": "strahd-defeated"
+    }
+  ],
   "world_change": [
     {
       "id": "strahd-destroyed",
@@ -27,14 +31,24 @@
       "description": "Barovia and its people are released from Strahd's dominion and the eternal darkness"
     }
   ],
-  "preconditions": [
-    { "source": "scene.confronting-strahd", "outcome": "strahd-defeated" }
+  "tags": [
+    "curse-of-strahd",
+    "climax",
+    "victory"
   ],
   "connections": {
-    "follows_from": ["scene.confronting-strahd"],
-    "contrasts_with": ["scene.party-consumed-by-darkness"],
+    "follows_from": [
+      "scene.confronting-strahd"
+    ],
+    "contrasts_with": [
+      "scene.party-consumed-by-darkness"
+    ],
     "rules_in_effect": []
-  }
+  },
+  "secondary_characters": [
+    "character.strahd-von-zarovich",
+    "character.ireena-kolyana"
+  ]
 }
 ```
 

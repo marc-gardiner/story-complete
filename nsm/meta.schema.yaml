@@ -17,10 +17,13 @@ changelog:
     verify the named outcome against the source scene's world_change array without
     prose analysis. Recommended for all scenes referenced in typed preconditions;
     absence on a scene that is the source of a typed precondition is a Pass 3 warning.
-    Added scene.scene_type and story.story_type — taxonomy classification fields
-    referencing scene_types and story_types in meta.story-taxonomy.yaml. Optional;
-    absence is a Pass 3 warning (cov.unclassified-story rule). Types are additive
-    (a single string or a list of strings).
+    Added scene.scene_type — structural classification from interactive narrative
+    frameworks (threshold, standard, interlude, resolution). Defines narrative role:
+    threshold = entry point, standard = narrative beat, interlude = story bridge,
+    resolution = ending. Mutually exclusive (single value, not additive). Mandatory;
+    absence is a Pass 3 warning (cov.unclassified-scene). Added validation rules:
+    every story must have at least one threshold and one resolution scene;
+    interlude scenes only appear at story boundaries.
     Formalised object.outcomes as an optional header field (object.onboarding already
     demonstrates the pattern). All objects that produce named outcomes should declare
     them here. outcome IDs use kebab-case. Variable injection tokens ({{self.outcomes.*}})
@@ -334,12 +337,15 @@ node_types:
         default: moderate
       scene_type:
         description: >
-          The narrative classification of this scene, referencing scene_types in
-          meta.story-taxonomy.yaml. Types are additive — a scene may declare multiple
-          types as a list when genuinely warranted. Absence is a Pass 3 warning
-          (cov.unclassified-story). Examples: happy-path, adversarial, resolution.
-        type: string or list of strings
-        example: "happy-path"
+          The structural role of this scene in the narrative flow, from interactive
+          narrative and game design frameworks. Defines where the scene sits in its
+          story arc: entry point, standard beat, transition bridge, or resolution.
+          References scene_types in meta.story-taxonomy.yaml. Absence is a Pass 3
+          warning (cov.unclassified-scene). Mutually exclusive with other structural
+          types — a scene has one structural role. Valid values: threshold (entry point),
+          standard (narrative beat), interlude (bridge between stories), resolution (ending).
+        type: string
+        example: "threshold"
       world_change:
         description: >
           Structured array declaring the named outcomes produced by this scene.
@@ -807,5 +813,31 @@ integrity_rules:
       { source: "scene.X", outcome: "Y" } across the constellation should declare
       a world_change array. Absence means typed precondition resolution is
       non-deterministic for this scene. This rule does not block merge; it warns.
+    severity: warning
+    pass: 3
+
+  - rule: story_has_threshold_scene
+    description: >
+      Every story must contain at least one scene marked with scene_type: threshold.
+      The threshold scene is the entry point — the scene whose preconditions define
+      the story's gate. Without it, the story's preconditions are undefined.
+    severity: blocking
+    pass: 3
+
+  - rule: story_has_resolution_scene
+    description: >
+      Every story must contain at least one scene marked with scene_type: resolution.
+      The resolution scene(s) are the ending(s) — the scene(s) that conclude the narrative arc.
+      A story may have multiple resolution scenes when branches produce different outcomes
+      (e.g., victory, defeat, compromise). Without at least one, the story has no defined endpoint.
+    severity: blocking
+    pass: 3
+
+  - rule: interlude_only_at_boundaries
+    description: >
+      Scenes marked with scene_type: interlude must not appear in the middle of a
+      story's scenes[] array. An interlude is a bridge between stories: it is either
+      the last scene of one story or the first scene of another, not both, and never
+      in the middle of a single story.
     severity: warning
     pass: 3

@@ -1,0 +1,3849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>curse-of-strahd — Constellation Map</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Georgia',serif;background:#0d1117;color:#e6edf3;
+       height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+  header{padding:12px 24px;background:#161b22;border-bottom:1px solid #30363d;
+         display:flex;align-items:center;gap:14px;flex-shrink:0}
+  header h1{font-size:1.05rem;font-weight:600;letter-spacing:.04em;color:#f0f6fc}
+  .subtitle{font-size:.72rem;color:#8b949e;font-family:'Courier New',monospace}
+  .tag-chip{font-size:.62rem;padding:2px 9px;border-radius:10px;
+            font-family:'Courier New',monospace;font-weight:700;
+            background:#1f3a5c;color:#58a6ff;border:1px solid #1f6feb;margin-left:auto}
+
+  .main{display:flex;flex:1;overflow:hidden}
+
+  #graph{flex:1;position:relative;overflow:hidden}
+  svg{width:100%;height:100%}
+
+  /* ── Sidebar ── */
+  #sidebar{width:310px;background:#161b22;border-left:1px solid #30363d;
+           overflow-y:auto;flex-shrink:0}
+  #sb-header{padding:14px 16px;border-bottom:1px solid #30363d;
+             background:#0d1117;position:sticky;top:0;z-index:1}
+  .type-badge{display:inline-block;font-size:.58rem;padding:2px 8px;
+              border-radius:10px;font-family:'Courier New',monospace;
+              font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}
+  #sb-name{font-size:.98rem;font-weight:600;color:#f0f6fc}
+  #sb-id{font-size:.68rem;color:#8b949e;font-family:'Courier New',monospace;margin-top:3px}
+  #sb-body{padding:14px}
+  .ds{margin-bottom:14px}
+  .ds h3{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;
+         color:#8b949e;margin-bottom:6px;font-family:'Courier New',monospace}
+  .ds p{font-size:.8rem;line-height:1.6;color:#c9d1d9}
+  .attr-row{display:flex;justify-content:space-between;align-items:flex-start;
+            padding:4px 0;border-bottom:1px solid #21262d;font-size:.76rem;
+            gap:8px}
+  .attr-row .key{color:#8b949e;font-family:'Courier New',monospace;flex-shrink:0}
+  .attr-row .val{color:#79c0ff;font-weight:600;text-align:right;
+                 word-break:break-word;max-width:170px}
+  .pill{display:inline-block;margin:2px 3px;padding:2px 8px;border-radius:10px;
+        font-size:.66rem;font-family:'Courier New',monospace;cursor:pointer;
+        border:1px solid transparent;transition:opacity .15s,transform .15s}
+  .pill:hover{opacity:.8;transform:scale(1.05)}
+  .empty{padding:48px 24px;text-align:center;color:#484f58}
+  .empty .icon{font-size:2.2rem;margin-bottom:10px}
+  .empty p{font-size:.8rem;line-height:1.6}
+
+  /* ── Legend ── */
+  #legend{position:absolute;bottom:18px;left:18px;
+          background:rgba(22,27,34,.93);border:1px solid #30363d;
+          border-radius:8px;padding:11px 15px;backdrop-filter:blur(4px)}
+  #legend h4{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;
+             color:#8b949e;margin-bottom:7px;font-family:'Courier New',monospace}
+  .li{display:flex;align-items:center;gap:8px;margin-bottom:4px;
+      font-size:.73rem;color:#c9d1d9}
+  .ld{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+
+  /* ── Controls ── */
+  #ctrl{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;gap:4px}
+  .cb{width:30px;height:30px;background:#161b22;border:1px solid #30363d;
+      border-radius:6px;color:#c9d1d9;font-size:.95rem;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;transition:background .15s}
+  .cb:hover{background:#21262d}
+
+  /* ── SVG node/edge styles ── */
+  .edge{fill:none;transition:stroke-opacity .2s,stroke-width .2s}
+  .node-g{cursor:pointer}
+  .node-g .shape{transition:filter .2s,stroke-width .2s}
+  .node-g:hover .shape{filter:brightness(1.25)}
+  .node-g.sel .shape{stroke-width:3.5px!important}
+  .node-g.dim .shape{opacity:.18}
+  .node-g.dim text{opacity:.18}
+  .n-label{font-size:11px;fill:#e6edf3;font-family:'Georgia',serif;
+           pointer-events:none;text-anchor:middle}
+  .n-sub{font-size:9px;fill:#8b949e;font-family:'Courier New',monospace;
+         pointer-events:none;text-anchor:middle}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>curse-of-strahd — Constellation Map</h1>
+    <div class="subtitle" id="stat-line">loading…</div>
+  </div>
+  <div class="tag-chip">curse-of-strahd</div>
+</header>
+
+<div class="main">
+  <div id="graph">
+    <svg id="svg"></svg>
+    <div id="legend">
+      <h4>Node Types</h4>
+      <div class="li"><div class="ld" style="background:#f78166"></div>Story</div>
+      <div class="li"><div class="ld" style="background:#56d364"></div>Character</div>
+      <div class="li"><div class="ld" style="background:#e3b341"></div>Location</div>
+      <div class="li"><div class="ld" style="background:#bc8cff"></div>Object</div>
+      <div class="li"><div class="ld" style="background:#ff7b72"></div>Rule</div>
+      <div class="li"><div class="ld" style="background:#a371f7"></div>Condition</div>
+      <h4 style="margin-top:10px">Scene Types</h4>
+      <div class="li"><div class="ld" style="background:#79c0ff"></div>Threshold</div>
+      <div class="li"><div class="ld" style="background:#7ee787"></div>Standard</div>
+      <div class="li"><div class="ld" style="background:#f0b149"></div>Interlude</div>
+      <div class="li"><div class="ld" style="background:#a371f7"></div>Resolution</div>
+    </div>
+    <div id="ctrl">
+      <button class="cb" id="z-in"  title="Zoom in">+</button>
+      <button class="cb" id="z-out" title="Zoom out">−</button>
+      <button class="cb" id="z-fit" title="Fit to view">⌂</button>
+    </div>
+  </div>
+
+  <div id="sidebar">
+    <div class="empty" id="empty-state">
+      <div class="icon">✦</div>
+      <p>Click any node to inspect its details and connections.</p>
+    </div>
+    <div id="node-detail" style="display:none">
+      <div id="sb-header">
+        <div id="sb-badge" class="type-badge"></div>
+        <div id="sb-name"></div>
+        <div id="sb-id"></div>
+      </div>
+      <div id="sb-body"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Data injected by visualize.py ─────────────────────────────────────────
+const NODES = [
+  {
+    "id": "character.adventuring-party",
+    "type": "character",
+    "label": "The Adventuring Party",
+    "description": "A group of adventurers—whether seasoned warriors, scrappy novices, or mixed parties of scholars and fighters—who have been drawn into Barovia through circumstance, fate, or mysterious compulsion. They are collectively the \"returning student\": those who have come back to the cursed land (whether they've been there before or not) to face Strahd. They are capable, but not invincible. They are determined, but not infallible.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "aliases": [
+        "The Party",
+        "The Returning Student",
+        "The Adventurers"
+      ]
+    },
+    "connections": {},
+    "x": 5660,
+    "y": 270
+  },
+  {
+    "id": "character.ezmerelda-davenir",
+    "type": "character",
+    "label": "Ezmerelda d'Avenir",
+    "description": "A Vistani woman with the bearing of a warrior-scholar. She is younger than Van Richten but carries herself with equal competence and has seen more of the world than most. She is fierce, curious, and unafraid. She treats danger as an intellectual puzzle to be solved rather than a burden to be endured.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "aliases": [
+        "Ezmerelda",
+        "The Vistani Hunter"
+      ]
+    },
+    "connections": {},
+    "x": 7860,
+    "y": 270
+  },
+  {
+    "id": "character.ireena-kolyana",
+    "type": "character",
+    "label": "Ireena Kolyana",
+    "description": "A young woman of courage and quiet determination, protected by the people of Barovia but hunted by Strahd. She bears an uncanny resemblance to Tatyana, Strahd's lost love, which has made her the focus of centuries of obsession. She is neither helpless nor naive—she knows the danger she represents and has learned to move carefully through a land ruled by a monster who desires her.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "aliases": [
+        "Ireena",
+        "The Protected One"
+      ]
+    },
+    "connections": {},
+    "x": 6940,
+    "y": 270
+  },
+  {
+    "id": "character.ismark-kolyanovich",
+    "type": "character",
+    "label": "Ismark Kolyanovich",
+    "description": "A young man in his twenties, muscular and capable, bearing the weight of responsibility far beyond his years. He is Ireena's younger brother and the son of the previous Burgomaster of Barovia (now dead, likely at Strahd's hands). Ismark carries his father's sword and his father's burden: protecting those he loves in a land ruled by an immortal predator.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "aliases": [
+        "Ismark the Lesser",
+        "The Burgomaster's Son"
+      ]
+    },
+    "connections": {},
+    "x": 1660,
+    "y": 270
+  },
+  {
+    "id": "character.madam-eva",
+    "type": "character",
+    "label": "Madam Eva",
+    "description": "An ancient fortune teller and member of the Vistani people who travel through the lands of Barovia. Madam Eva possesses genuine magical insight—her tarokka card readings genuinely reveal truths and guide fate, though whether she shapes them or merely reads them is unclear. She appears ageless and patient, with eyes that suggest she has seen far more than should be possible in one lifetime.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "aliases": [
+        "The Seer",
+        "Madam Eva the Mystic"
+      ]
+    },
+    "connections": {},
+    "x": 3260,
+    "y": 270
+  },
+  {
+    "id": "character.rudolph-van-richten",
+    "type": "character",
+    "label": "Rudolph van Richten",
+    "description": "An elderly man of knowledge and hard-won experience, a hunter of monsters who has spent decades studying Strahd and the curse of Barovia. Van Richten lost everything to Strahd—his peace, his reputation, his loved ones—and has made it his life's work to understand and ultimately defeat the vampire. He is cautious, meticulous, and carries the weight of failures and losses accumulated over a very long life.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "aliases": [
+        "Dr. Van Richten",
+        "The Vampire Hunter"
+      ]
+    },
+    "connections": {},
+    "x": 7460,
+    "y": 270
+  },
+  {
+    "id": "character.strahd-von-zarovich",
+    "type": "character",
+    "label": "Strahd von Zarovich",
+    "description": "A vampire and wizard of immense power, centuries old, master of Castle Ravenloft and the land of Barovia itself. Strahd is elegant, cultured, and utterly convinced of his own superiority. He presents himself as a noble host when the adventurers arrive, but his civility masks a predator assessing new toys for his dark amusement.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "aliases": [
+        "Count Strahd",
+        "The Dark Lord",
+        "Master of Ravenloft"
+      ]
+    },
+    "connections": {},
+    "x": 8035,
+    "y": 270
+  },
+  {
+    "id": "condition.holy-symbol-location-known",
+    "type": "condition",
+    "label": "Condition: Holy Symbol Location Known",
+    "description": "The Tarokka reading has been conducted and the location of the holy symbol has been revealed. This condition becomes true after scene.tarokka-reading completes—the location is now a fixed fact in the world, known to the party.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "produced_by": [
+        "scene.tarokka-reading"
+      ],
+      "precondition_format": "The party has consulted the Tarokka reading and knows where the holy symbol of Ravenloft rests"
+    },
+    "connections": {},
+    "x": 5660,
+    "y": 750
+  },
+  {
+    "id": "condition.key-ally-identified",
+    "type": "condition",
+    "label": "Condition: Key Ally Identified",
+    "description": "The Tarokka reading has been conducted and the fated ally has been named. This condition becomes true after scene.tarokka-reading completes—the party now knows which NPC is destined to aid them in their struggle against Strahd.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "produced_by": [
+        "scene.tarokka-reading"
+      ],
+      "precondition_format": "The party has consulted the Tarokka reading and knows who the fated ally is"
+    },
+    "connections": {},
+    "x": 5870,
+    "y": 750
+  },
+  {
+    "id": "condition.sunsword-location-known",
+    "type": "condition",
+    "label": "Condition: Sunsword Location Known",
+    "description": "The Tarokka reading has been conducted and the location of the Sunsword has been revealed. This condition becomes true after scene.tarokka-reading completes—the location is now a fixed fact in the world, known to the party.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "produced_by": [
+        "scene.tarokka-reading"
+      ],
+      "precondition_format": "The party has consulted the Tarokka reading and knows where the Sunsword rests"
+    },
+    "connections": {},
+    "x": 6080,
+    "y": 750
+  },
+  {
+    "id": "condition.tome-location-known",
+    "type": "condition",
+    "label": "Condition: Tome Location Known",
+    "description": "The Tarokka reading has been conducted and the location of the Tome of Strahd has been revealed. This condition becomes true after scene.tarokka-reading completes—the location is now a fixed fact in the world, known to the party.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "produced_by": [
+        "scene.tarokka-reading"
+      ],
+      "precondition_format": "The party has consulted the Tarokka reading and knows where the Tome of Strahd rests"
+    },
+    "connections": {},
+    "x": 6290,
+    "y": 750
+  },
+  {
+    "id": "location.barovia-realm",
+    "type": "location",
+    "label": "Barovia — The Realm",
+    "description": "Barovia is a land cursed and locked away from the rest of the world by supernatural fog. It is a pocket dimension ruled absolutely by Strahd von Zarovich, a realm where the vampire's will shapes reality itself. The land is wild and dangerous, filled with forests, mountains, villages, and castles, but all of it exists under the shadow of Strahd's dominion. Those who try to leave by any direction find only fog that turns them around.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd"
+    },
+    "connections": {},
+    "x": 5291,
+    "y": 670
+  },
+  {
+    "id": "location.castle-ravenloft",
+    "type": "location",
+    "label": "Castle Ravenloft",
+    "description": "Strahd's fortress and seat of power, a massive Gothic castle that dominates the landscape from a high cliff overlooking Barovia. The castle is simultaneously beautiful and terrible—a masterwork of architecture that is also clearly a predator's lair. It is Strahd's home, his stronghold, and the physical manifestation of his will. The castle contains secrets, treasures, and horrors. It is designed to be approached but never conquered.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd"
+    },
+    "connections": {},
+    "x": 9410,
+    "y": 670
+  },
+  {
+    "id": "location.krezk",
+    "type": "location",
+    "label": "Krezk — The Mountain Sanctuary",
+    "description": "A village built in the high mountains, away from Vallaki and the Village of Barovia, where a community of monks in the nearby Abbey of Saint Markovia have built something approaching genuine sanctuary. Krezk is isolated, cold, and difficult to reach, which is partly why it has survived relatively untouched by Strahd. It is a place of faith and refuge, though even here Strahd's curse creeps in around the edges.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd"
+    },
+    "connections": {},
+    "x": 5660,
+    "y": 670
+  },
+  {
+    "id": "location.svalich-woods",
+    "type": "location",
+    "label": "Svalich Woods",
+    "description": "A vast, misty forest that exists at the boundary between the normal world and Barovia. It is the only road in or out of the cursed realm—but the road is one-way for the unprepared. The forest is not technically part of Barovia, but it is under the curse's influence. The mist never fully clears. The trees are ancient and twisted. Time moves strangely here.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd"
+    },
+    "connections": {},
+    "x": 660,
+    "y": 670
+  },
+  {
+    "id": "location.vallaki",
+    "type": "location",
+    "label": "Vallaki — The Fortified Town",
+    "description": "A walled town that represents civilization and relative safety within Barovia, though it is far from either. Vallaki is ruled by Burgomaster Kolyan Indirovich and defended by walls and a garrison, making it feel like a real town rather than a desperate refuge. The inhabitants here have built something approaching normal life, though it exists under the constant shadow of Strahd and the curse.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd"
+    },
+    "connections": {},
+    "x": 5870,
+    "y": 670
+  },
+  {
+    "id": "location.village-of-barovia",
+    "type": "location",
+    "label": "Village of Barovia — Sanctuary at the Edge",
+    "description": "A small village nestled at the edge of the Svalich Woods, where adventurers most often first arrive in Barovia. It is the closest settlement to where the mists part, and therefore serves as the threshold between the adventurers' old world and Strahd's domain. The village is poor, struggling, and oppressed by the curse, but the people here are hardened survivors who have learned to endure.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd"
+    },
+    "connections": {},
+    "x": 1860,
+    "y": 670
+  },
+  {
+    "id": "object.artifact-trinity",
+    "type": "object",
+    "label": "The Artifact Trinity",
+    "description": "The unified collection of three legendary artifacts: the holy symbol of Ravenloft, the Sunsword, and the Tome of Strahd. Together, they represent the complete means to confront and defeat Strahd von Zarovich.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "outcomes": {
+        "all-artifacts-held": "The party possesses all three artifacts: the holy symbol, the Sunsword, and the Tome of Strahd",
+        "party-ready-for-final-battle": "The party is fully prepared to confront Strahd with all necessary means"
+      }
+    },
+    "connections": {
+      "scenes": [
+        "scene.locating-holy-symbol",
+        "scene.retrieving-sunsword",
+        "scene.retrieving-tome-of-strahd",
+        "scene.artifacts-assembled"
+      ]
+    },
+    "x": 5460,
+    "y": 860
+  },
+  {
+    "id": "object.barovia-roads",
+    "type": "object",
+    "label": "Barovia Roads",
+    "description": "The dangerous paths and journeys through Barovia's cursed landscape.",
+    "attrs": {
+      "status": "stub",
+      "owned_by": "curse-of-strahd"
+    },
+    "connections": {},
+    "x": 5160,
+    "y": 860
+  },
+  {
+    "id": "object.castle-domain",
+    "type": "object",
+    "label": "Castle Domain",
+    "description": "Strahd's domain control within Castle Ravenloft itself.",
+    "attrs": {
+      "status": "stub",
+      "owned_by": "curse-of-strahd"
+    },
+    "connections": {},
+    "x": 9260,
+    "y": 860
+  },
+  {
+    "id": "object.castle-entrance",
+    "type": "object",
+    "label": "Castle Entrance",
+    "description": "The gates and outer defenses of Castle Ravenloft.",
+    "attrs": {
+      "status": "stub",
+      "owned_by": "curse-of-strahd"
+    },
+    "connections": {},
+    "x": 8860,
+    "y": 860
+  },
+  {
+    "id": "object.curse-boundary",
+    "type": "object",
+    "label": "The Curse Boundary",
+    "description": "The supernatural threshold between the normal world and Barovia—a barrier of mist and cursed magic that imprisons Strahd and all who enter his domain. It is both a prison and a punishment.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "outcomes": {
+        "barovia-entered": "The party has crossed the supernatural boundary and entered Barovia",
+        "escape-impossible": "Any attempt to leave Barovia results in the party being turned around and returned inside",
+        "curse-broken": "Strahd's curse has been broken and the boundary has been shattered"
+      }
+    },
+    "connections": {
+      "scenes": [
+        "scene.entering-svalich-woods",
+        "scene.strahd-redeemed"
+      ],
+      "rules": [
+        "rule.eternal-curse"
+      ]
+    },
+    "x": 4700,
+    "y": 860
+  },
+  {
+    "id": "object.expert-hunter",
+    "type": "object",
+    "label": "The Expert Hunter",
+    "description": "The combined knowledge, skill, and dedication of Rudolph van Richten and Ezmerelda d'Avenir—two of the most experienced monster hunters alive. This is not a single item but a capability: the ability to hunt and defeat a vampire lord who has ruled for centuries.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "outcomes": {
+        "van-richten-allied": "Rudolph van Richten has pledged his knowledge and skill to the party's cause",
+        "ezmerelda-allied": "Ezmerelda d'Avenir has joined the party as a fellow monster hunter"
+      }
+    },
+    "connections": {
+      "scenes": [
+        "scene.searching-for-van-richten",
+        "scene.van-richten-first-contact",
+        "scene.convincing-van-richten",
+        "scene.ezmerelda-joins"
+      ]
+    },
+    "x": 6460,
+    "y": 860
+  },
+  {
+    "id": "object.holy-symbol-of-ravenloft",
+    "type": "object",
+    "label": "The Holy Symbol of Ravenloft",
+    "description": "A sacred religious artifact—a holy symbol blessed by the church of Saint Markovia centuries ago. It is a symbol of faith, prayer, and divine intervention against corruption and undeath. In Barovia's darkness, it is one of the few objects that retains its sacred power.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "power_description": "A symbol of faith and devotion, capable of channeling divine power against undead. In the hands of a true believer, it can weaken Strahd and disrupt his magical defenses.",
+      "outcomes": {
+        "holy-symbol-acquired": "The party has obtained the holy symbol of Ravenloft"
+      }
+    },
+    "connections": {
+      "scenes": [
+        "scene.locating-holy-symbol"
+      ]
+    },
+    "x": 4930,
+    "y": 860
+  },
+  {
+    "id": "object.refuge-sought",
+    "type": "object",
+    "label": "Refuge Sought",
+    "description": "The search for safety and allies in Barovia.",
+    "attrs": {
+      "status": "stub",
+      "owned_by": "curse-of-strahd"
+    },
+    "connections": {},
+    "x": 1660,
+    "y": 860
+  },
+  {
+    "id": "object.strahd-dominion",
+    "type": "object",
+    "label": "Strahd's Dominion",
+    "description": "Strahd's absolute control over Barovia and particularly over Castle Ravenloft. It is his will imposed on reality—magic that reshapes the world to match his desires.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "outcomes": {
+        "strahd-aware-of-party": "Strahd has acknowledged the party's presence and claimed them as guests in his domain",
+        "castle-domain-active": "Inside Castle Ravenloft, Strahd's dominion over reality is absolute and unopposed"
+      }
+    },
+    "connections": {
+      "scenes": [
+        "scene.strahd-first-invitation",
+        "scene.navigating-the-castle",
+        "scene.confronting-strahd"
+      ],
+      "rules": [
+        "rule.strahd-dominion"
+      ]
+    },
+    "x": 6993,
+    "y": 860
+  },
+  {
+    "id": "object.sunsword",
+    "type": "object",
+    "label": "The Sunsword",
+    "description": "A legendary blade forged in ages past, said to contain the light and warmth of the sun itself. It is a longsword of exquisite craftsmanship, its blade radiating a golden glow. The sword is bound to no mortal—it seeks a worthy wielder each generation. It cannot be permanently broken or lost; if destroyed, it will return in the next age.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "power_description": "A legendary radiant longsword that glows with the light of day. It deals extra damage to undead and Strahd specifically. It is the weapon Strahd fears most.",
+      "outcomes": {
+        "sunsword-acquired": "The party has obtained the Sunsword"
+      }
+    },
+    "connections": {
+      "scenes": [
+        "scene.retrieving-sunsword"
+      ]
+    },
+    "x": 7560,
+    "y": 860
+  },
+  {
+    "id": "object.tarokka-deck",
+    "type": "object",
+    "label": "The Tarokka Deck",
+    "description": "An ancient Vistani fortune-telling deck used by Madam Eva to read fate and destiny. Not mere cards, but a genuine conduit for magical insight. The deck reveals truths about the world—truths that are not fixed until the cards speak them.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "outcomes": {
+        "holy-symbol-location-known": "The location where the holy symbol of Ravenloft may be found has been revealed",
+        "sunsword-location-known": "The location where the Sunsword rests has been revealed",
+        "tome-location-known": "The location where the Tome of Strahd is hidden has been revealed",
+        "key-ally-identified": "The Tarokka has named the fated ally who will aid the party"
+      }
+    },
+    "connections": {
+      "scenes": [
+        "scene.tarokka-reading"
+      ]
+    },
+    "x": 3260,
+    "y": 860
+  },
+  {
+    "id": "object.tome-of-strahd",
+    "type": "object",
+    "label": "The Tome of Strahd",
+    "description": "A thick leather-bound journal—Strahd's personal grimoire and diary. He has recorded his thoughts, his experiments, his history, his dark plans, and his innermost doubts across centuries of writing. The tome is a window into the mind of the dark lord himself.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "power_description": "Strahd's personal journal and grimoire. It contains his secrets, weaknesses, and the story of his damnation. Knowing his true name, his fears, and his history provides crucial tactical advantage.",
+      "outcomes": {
+        "tome-acquired": "The party has obtained the Tome of Strahd",
+        "strahd-weakness-revealed": "The party has learned Strahd's true weaknesses from the tome"
+      }
+    },
+    "connections": {
+      "scenes": [
+        "scene.retrieving-tome-of-strahd"
+      ]
+    },
+    "x": 5690,
+    "y": 860
+  },
+  {
+    "id": "object.village-settlement",
+    "type": "object",
+    "label": "Village Settlement",
+    "description": "The Village of Barovia as a place and a social structure.",
+    "attrs": {
+      "status": "stub",
+      "owned_by": "curse-of-strahd"
+    },
+    "connections": {},
+    "x": 1260,
+    "y": 860
+  },
+  {
+    "id": "rule.darkness-eternal",
+    "type": "rule",
+    "label": "Eternal Darkness — Light Itself Is Constrained",
+    "description": "The curse of Barovia darkens the sky. Storm clouds perpetually hang over the land. Even during \"daylight,\" the sun is blocked out and the world is dim—more like perpetual twilight than true day. Nights are absolutely black, with no starlight or moonlight reaching the ground. This is a fundamental constraint on the world's physics, not merely atmospheric flavor.",
+    "attrs": {
+      "status": "active",
+      "category": "physics",
+      "owned_by": "curse-of-strahd",
+      "assertion": "Darkness dominates Barovia. The sun is perpetually obscured by storm clouds or fog. Day/night cycles exist but the days are gray and dim, and the nights are absolute black. Illumination beyond what characters carry or create is extremely limited.",
+      "applies_to": [],
+      "review_frequency": "on-world-change"
+    },
+    "connections": {},
+    "x": 2623,
+    "y": 860
+  },
+  {
+    "id": "rule.eternal-curse",
+    "type": "rule",
+    "label": "The Eternal Curse — Barovia Cannot Be Left",
+    "description": "The curse that binds Strahd to Barovia is absolute and inescapable. This is both Strahd's prison and his kingdom. The fog that surrounds Barovia is a manifestation of this curse—anyone who attempts to leave, no matter the direction, will find the mists turning them around and depositing them back within the realm. The curse cannot be broken by running away; it can only be broken by confronting its source.",
+    "attrs": {
+      "status": "active",
+      "category": "physics",
+      "owned_by": "curse-of-strahd",
+      "assertion": "Strahd von Zarovich cannot leave Barovia. Anyone attempting to leave Barovia through any cardinal direction will find themselves back inside the realm within hours.",
+      "applies_to": [
+        "object.escape-attempt"
+      ],
+      "review_frequency": "on-world-change"
+    },
+    "connections": {},
+    "x": 2393,
+    "y": 860
+  },
+  {
+    "id": "rule.servants-of-strahd",
+    "type": "rule",
+    "label": "Servants of the Master — Strahd's Eyes Are Everywhere",
+    "description": "Strahd is not alone in Barovia. The vampire commands an army of undead servants (zombies, skeletons), creatures bound by dark pacts (wolves, dire beasts), and human thralls who serve him willingly or against their will. These servants provide Strahd with information, carry out his will, and serve as obstacles to any who would oppose him. Anywhere in Barovia, there is a chance that Strahd's agents are nearby, watching, or ready to attack.",
+    "attrs": {
+      "status": "active",
+      "category": "physics",
+      "owned_by": "curse-of-strahd",
+      "assertion": "Strahd commands undead servants, animated creatures, and thralls throughout Barovia. These servants act as extensions of his will and vigilance. Characters cannot expect to move through Barovia unobserved or uncontested.",
+      "applies_to": [],
+      "review_frequency": "on-world-change"
+    },
+    "connections": {},
+    "x": 3374,
+    "y": 860
+  },
+  {
+    "id": "rule.strahd-dominion",
+    "type": "rule",
+    "label": "The Master's Dominion — Inside Castle Ravenloft, Strahd Is Reality",
+    "description": "Castle Ravenloft is not merely a building—it is an extension of Strahd's will made manifest in stone. Within the castle, the vampire's control is absolute. Magic functions according to Strahd's desires, not the normal laws of the world. The castle's architecture changes according to his whims. Teleportation is unreliable or completely blocked. This is the one place where Strahd has absolute power.",
+    "attrs": {
+      "status": "active",
+      "category": "physics",
+      "owned_by": "curse-of-strahd",
+      "assertion": "Inside Castle Ravenloft, Strahd's will shapes reality itself. Teleportation is unreliable. Magic behaves unpredictably. The castle's layout shifts according to Strahd's desires. Characters cannot rely on normal mechanics inside the castle.",
+      "applies_to": [
+        "location.castle-ravenloft"
+      ],
+      "review_frequency": "on-world-change"
+    },
+    "connections": {},
+    "x": 7660,
+    "y": 860
+  },
+  {
+    "id": "scene.approaching-castle-ravenloft",
+    "type": "scene",
+    "label": "Approaching Castle Ravenloft",
+    "description": "Journey through Barovia toward the castle. Strahd's servants attempt to stop the party. The landscape grows darker, colder. Castle Ravenloft looms in the distance, perched on its cliff, radiating malevolent power. The party feels Strahd's presence intensify as they draw near.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "threshold",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.artifacts-assembled",
+          "outcome": "all-artifacts-held"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "castle-approach-begun",
+          "description": "The party has begun their journey to Castle Ravenloft"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.castle-ravenloft"
+      ],
+      "exercises": [
+        "object.barovia-roads"
+      ],
+      "involves": [
+        "character.rudolph-van-richten",
+        "character.ezmerelda-davenir"
+      ],
+      "follows_from": [
+        "scene.artifacts-assembled"
+      ],
+      "leads_to": [
+        "scene.entering-castle-ravenloft"
+      ],
+      "rules_in_effect": [
+        "rule.eternal-curse",
+        "rule.darkness-eternal",
+        "rule.servants-of-strahd"
+      ]
+    },
+    "x": 7660,
+    "y": 470
+  },
+  {
+    "id": "scene.artifact-lost-to-strahd",
+    "type": "scene",
+    "label": "Artifact Lost to Strahd",
+    "description": "The party is traveling with one of the artifacts they have recovered. Strahd's servants intercept them, or Strahd himself confronts them. Combat ensues. In the chaos of battle, Strahd claims the artifact and vanishes with it.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "adversarial",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "world_change": [
+        {
+          "id": "artifact-taken-by-strahd",
+          "description": "Strahd has intercepted the party and claimed one of the artifacts they were carrying"
+        },
+        {
+          "id": "strahd-wields-artifact",
+          "description": "Strahd now wields the stolen artifact himself, using it to further his own power"
+        }
+      ],
+      "preconditions": [
+        {
+          "source": "scene.interpreting-the-reading",
+          "outcome": "artifacts-path-established"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.barovia-realm"
+      ],
+      "exercises": [
+        "object.artifact-trinity"
+      ],
+      "involves": [
+        "character.strahd-von-zarovich"
+      ],
+      "follows_from": [
+        "scene.interpreting-the-reading"
+      ],
+      "leads_to": [
+        "scene.locating-holy-symbol",
+        "scene.retrieving-sunsword",
+        "scene.retrieving-tome-of-strahd"
+      ],
+      "contrasts_with": [
+        "scene.locating-holy-symbol",
+        "scene.retrieving-sunsword",
+        "scene.retrieving-tome-of-strahd"
+      ],
+      "rules_in_effect": [
+        "rule.servants-of-strahd"
+      ]
+    },
+    "x": 4060,
+    "y": 470
+  },
+  {
+    "id": "scene.artifacts-assembled",
+    "type": "scene",
+    "label": "Artifacts Assembled",
+    "description": "The party has gathered all three artifacts. Whether they meet in a safe location, at Van Richten's hideout, or elsewhere, they pause to assess their progress. They hold in their possession three legendary items—the holy symbol, the Sunsword radiating golden light, and the Tome containing Strahd's secrets. The weight of what they have accomplished settles upon them.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "resolution",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.locating-holy-symbol",
+          "outcome": "holy-symbol-acquired"
+        },
+        {
+          "source": "scene.retrieving-sunsword",
+          "outcome": "sunsword-acquired"
+        },
+        {
+          "source": "scene.retrieving-tome-of-strahd",
+          "outcome": "tome-acquired"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "all-artifacts-held",
+          "description": "The party now holds all three artifacts: the holy symbol, the Sunsword, and the Tome of Strahd"
+        },
+        {
+          "id": "party-ready-for-final-battle",
+          "description": "The party is now fully prepared to confront Strahd with all the means necessary for victory"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.barovia-realm"
+      ],
+      "exercises": [
+        "object.artifact-trinity"
+      ],
+      "follows_from": [
+        "scene.locating-holy-symbol",
+        "scene.retrieving-sunsword",
+        "scene.retrieving-tome-of-strahd"
+      ],
+      "leads_to": [
+        "story.assault-on-castle-ravenloft"
+      ]
+    },
+    "x": 6460,
+    "y": 470
+  },
+  {
+    "id": "scene.confronting-strahd",
+    "type": "scene",
+    "label": "Confronting Strahd",
+    "description": "Face-to-face with Strahd von Zarovich. The final battle. Strahd is powerful—vampire lord, wizard, master of his own domain. But the party holds three artifacts, has knowledge of his weaknesses, and brings allies. The battle is titanic. Magic clashes against divine power. The Sunsword burns with golden light. The holy symbol channels divine wrath. The Tome's revelations enable tactical advantage.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "standard",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.navigating-the-castle",
+          "outcome": "strahd-engaged"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "strahd-defeated",
+          "description": "Strahd von Zarovich has been defeated in direct combat and destroyed"
+        },
+        {
+          "id": "party-defeated",
+          "description": "The party has been overwhelmed and destroyed by Strahd von Zarovich"
+        },
+        {
+          "id": "strahd-redeemed",
+          "description": "Strahd has been touched by love or sacrifice and chosen redemption"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.castle-ravenloft"
+      ],
+      "exercises": [
+        "object.sunsword"
+      ],
+      "involves": [
+        "character.strahd-von-zarovich",
+        "character.ireena-kolyana"
+      ],
+      "follows_from": [
+        "scene.navigating-the-castle"
+      ],
+      "leads_to": [
+        "scene.strahd-defeated",
+        "scene.party-consumed-by-darkness",
+        "scene.strahd-redeemed"
+      ],
+      "contrasts_with": [
+        "scene.strahd-defeated",
+        "scene.party-consumed-by-darkness",
+        "scene.strahd-redeemed"
+      ],
+      "rules_in_effect": [
+        "rule.strahd-dominion"
+      ]
+    },
+    "x": 9660,
+    "y": 470
+  },
+  {
+    "id": "scene.convincing-van-richten",
+    "type": "scene",
+    "label": "Convincing Van Richten",
+    "description": "The party sits with Van Richten. They may show him the Tarokka reading, or they may appeal to his sense of justice and his desire to see Strahd defeated. They may promise him that this time will be different, that they have what it takes to succeed. Van Richten listens, his aged face unreadable. He has heard promises before. He has lost wars before.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "standard",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.van-richten-first-contact",
+          "outcome": "van-richten-found"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "van-richten-allied",
+          "description": "Rudolph van Richten has agreed to join the party and lend his expertise and skill to their fight against Strahd"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.barovia-realm"
+      ],
+      "exercises": [
+        "object.expert-hunter"
+      ],
+      "involves": [
+        "character.rudolph-van-richten"
+      ],
+      "follows_from": [
+        "scene.van-richten-first-contact"
+      ],
+      "leads_to": [
+        "scene.ezmerelda-joins"
+      ]
+    },
+    "x": 6860,
+    "y": 470
+  },
+  {
+    "id": "scene.departure-to-vallaki",
+    "type": "scene",
+    "label": "Departure to Vallaki",
+    "description": "The party has made a choice. Whether they accepted Strahd's invitation (with plans to prepare first) or refused it (with plans to resist him), the next step is the same: they must leave the Village of Barovia. Vallaki to the north is spoken of as a place of relative safety—walls, a burgomaster, the semblance of civilization. Ireena may accompany them (if they promised to help) or she may remain (if they failed to convince her to leave). The road north is said to be passable, though nothing in Barovia is truly safe.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "interlude",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.strahd-first-invitation",
+          "outcome": "strahd-aware-of-party"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "vallaki-journey-begun",
+          "description": "The party has departed the Village of Barovia, traveling northward toward Vallaki with Ireena"
+        },
+        {
+          "id": "arrival-in-barovia-story-resolved",
+          "description": "The party has navigated their first moments in Barovia and chosen a direction forward"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.village-of-barovia"
+      ],
+      "exercises": [
+        "object.barovia-roads"
+      ],
+      "involves": [
+        "character.ireena-kolyana"
+      ],
+      "follows_from": [
+        "scene.strahd-first-invitation"
+      ],
+      "leads_to": [
+        "story.tarokka-reading"
+      ],
+      "rules_in_effect": [
+        "rule.eternal-curse",
+        "rule.darkness-eternal",
+        "rule.servants-of-strahd"
+      ]
+    },
+    "x": 2460,
+    "y": 470
+  },
+  {
+    "id": "scene.entering-castle-ravenloft",
+    "type": "scene",
+    "label": "Entering Castle Ravenloft",
+    "description": "The party reaches the castle gates. They are open—Strahd invites them in. Combat against castle guardians, animated armor, or undead servants. The party penetrates the outer defenses and enters the castle proper. They feel Strahd's domain closing around them—magic becomes unpredictable, geometry shifts, the rules of reality bend to his will.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "standard",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.approaching-castle-ravenloft",
+          "outcome": "castle-approach-begun"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "castle-entered",
+          "description": "The party has breached the castle's outer defenses and entered Castle Ravenloft proper"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.castle-ravenloft"
+      ],
+      "exercises": [
+        "object.castle-entrance"
+      ],
+      "involves": [
+        "character.rudolph-van-richten"
+      ],
+      "follows_from": [
+        "scene.approaching-castle-ravenloft"
+      ],
+      "leads_to": [
+        "scene.navigating-the-castle"
+      ],
+      "rules_in_effect": [
+        "rule.strahd-dominion"
+      ]
+    },
+    "x": 8860,
+    "y": 470
+  },
+  {
+    "id": "scene.entering-svalich-woods",
+    "type": "scene",
+    "label": "Entering Svalich Woods",
+    "description": "The party has heard rumors of lands beyond the Svalich Woods—a region of shadow and mystery. Some claim it is simply wild forest. Others whisper that the woods are cursed, that travelers enter them and are never heard from again. The party may have come seeking adventure, fleeing enemies, or following a strange compulsion they cannot explain. As they approach the tree line, the air grows cold and still. The afternoon sun, which had been high above, seems to dim when they look toward the woods.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "threshold",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "condition": "The party has been traveling through normal mortal lands"
+        },
+        {
+          "condition": "The party approaches the Svalich Woods"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "barovia-entered",
+          "description": "The party has crossed the Svalich Woods threshold and entered the cursed realm of Barovia"
+        },
+        {
+          "id": "escape-impossible",
+          "description": "Any attempt to return through the woods results in the party circling back into Barovia"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.svalich-woods"
+      ],
+      "exercises": [
+        "object.curse-boundary"
+      ],
+      "leads_to": [
+        "scene.village-of-barovia-arrival"
+      ],
+      "rules_in_effect": [
+        "rule.eternal-curse",
+        "rule.darkness-eternal"
+      ]
+    },
+    "x": 460,
+    "y": 470
+  },
+  {
+    "id": "scene.ezmerelda-joins",
+    "type": "scene",
+    "label": "Ezmerelda Joins",
+    "description": "After Van Richten has agreed to join the party, he introduces them to Ezmerelda d'Avenir, his longtime ally and fellow monster hunter. She is a Vistani woman with her own reasons for hating Strahd and her own expertise in navigating Barovia's dangers. Where Van Richten is methodical and technical, Ezmerelda is intuitive and fearless.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "resolution",
+      "prominence": "moderate",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.convincing-van-richten",
+          "outcome": "van-richten-allied"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "ezmerelda-allied",
+          "description": "Ezmerelda d'Avenir, the Vistani monster hunter, has joined the party's cause"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.barovia-realm"
+      ],
+      "exercises": [
+        "object.expert-hunter"
+      ],
+      "involves": [
+        "character.rudolph-van-richten",
+        "character.ezmerelda-davenir"
+      ],
+      "follows_from": [
+        "scene.convincing-van-richten"
+      ],
+      "leads_to": [
+        "story.assault-on-castle-ravenloft"
+      ]
+    },
+    "x": 8060,
+    "y": 470
+  },
+  {
+    "id": "scene.finding-madam-eva",
+    "type": "scene",
+    "label": "Finding Madam Eva",
+    "description": "The party has heard whispers in Vallaki and elsewhere of a Vistani woman named Madam Eva who dwells in a tent at the crossroads or in the ruins of Berez. She is said to be a fortune teller, a seer, someone who can read the future. Some say she was old when Strahd himself was young. Others claim she is neither fully alive nor fully dead, suspended in some state between. The party must search for her—following rumors, asking questions, or simply wandering until they stumble upon her.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "threshold",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.departure-to-vallaki",
+          "outcome": "vallaki-journey-begun"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "madam-eva-located",
+          "description": "The party has found Madam Eva, the Vistani seer who holds the Tarokka deck"
+        },
+        {
+          "id": "tarokka-reading-offered",
+          "description": "Madam Eva has offered to conduct a Tarokka reading for the party"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.barovia-realm"
+      ],
+      "exercises": [
+        "object.tarokka-deck"
+      ],
+      "involves": [
+        "character.madam-eva"
+      ],
+      "follows_from": [
+        "scene.departure-to-vallaki"
+      ],
+      "leads_to": [
+        "scene.tarokka-reading"
+      ]
+    },
+    "x": 2860,
+    "y": 470
+  },
+  {
+    "id": "scene.interpreting-the-reading",
+    "type": "scene",
+    "label": "Interpreting the Reading",
+    "description": "The party emerges from Madam Eva's tent or steps back from her presence, carrying the weight of the reading. The immediate shock is beginning to wear off. Questions arise: How do they understand these locations? Are the artifacts actually where the cards say they are, or is this prophecy that could still change? What does it mean that the ally is named? And most fundamentally: What do they do now?",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "resolution",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.tarokka-reading",
+          "outcome": "holy-symbol-location-known"
+        },
+        {
+          "source": "scene.tarokka-reading",
+          "outcome": "sunsword-location-known"
+        },
+        {
+          "source": "scene.tarokka-reading",
+          "outcome": "tome-location-known"
+        },
+        {
+          "source": "scene.tarokka-reading",
+          "outcome": "key-ally-identified"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "artifacts-path-established",
+          "description": "The party has understood the Tarokka reading and established their path forward: find the artifacts and the ally, then confront Strahd"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.barovia-realm"
+      ],
+      "exercises": [
+        "object.tarokka-deck"
+      ],
+      "involves": [
+        "character.madam-eva"
+      ],
+      "follows_from": [
+        "scene.tarokka-reading"
+      ],
+      "leads_to": [
+        "story.gather-the-allies",
+        "story.collect-the-artifacts"
+      ]
+    },
+    "x": 3660,
+    "y": 470
+  },
+  {
+    "id": "scene.locating-holy-symbol",
+    "type": "scene",
+    "label": "Locating the Holy Symbol",
+    "description": "The party travels to the location revealed by the Tarokka for the holy symbol. This location varies based on the reading—it may be the Abbey of Saint Markovia, a ruined chapel, a sacred tomb, or another holy place. The journey there tests the party's resolve. The location itself presents its own challenges: guardians (living or undead), puzzles, or trials that must be overcome.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "threshold",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.tarokka-reading",
+          "outcome": "holy-symbol-location-known"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "holy-symbol-acquired",
+          "description": "The party has located and obtained the holy symbol of Ravenloft"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.barovia-realm"
+      ],
+      "exercises": [
+        "object.holy-symbol-of-ravenloft"
+      ],
+      "follows_from": [
+        "scene.tarokka-reading"
+      ],
+      "leads_to": [
+        "scene.artifacts-assembled"
+      ]
+    },
+    "x": 4860,
+    "y": 470
+  },
+  {
+    "id": "scene.meeting-ireena-and-ismark",
+    "type": "scene",
+    "label": "Meeting Ireena and Ismark",
+    "description": "At The Blood of the Vine tavern or elsewhere in the village, a young woman with striking features and a determined expression approaches the party cautiously. She introduces herself as Ireena Kolyana. With her is a younger man—her brother Ismark—who carries the exhaustion of someone who has been fighting a losing battle for a very long time. Ireena is direct: she has heard that the party are adventurers, people from outside Barovia. She needs help.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "standard",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.village-of-barovia-arrival",
+          "outcome": "village-reached"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "ireena-met",
+          "description": "The party has met Ireena Kolyana and knows of Strahd's obsession with her"
+        },
+        {
+          "id": "ismark-met",
+          "description": "The party has met Ismark Kolyanovich and learned of his desperate attempt to protect his sister"
+        },
+        {
+          "id": "party-sworn-to-protect-ireena",
+          "description": "The party has implicitly (or explicitly) accepted the burden of protecting Ireena from Strahd"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.village-of-barovia"
+      ],
+      "exercises": [
+        "object.refuge-sought"
+      ],
+      "involves": [
+        "character.ireena-kolyana",
+        "character.ismark-kolyanovich"
+      ],
+      "follows_from": [
+        "scene.village-of-barovia-arrival"
+      ],
+      "leads_to": [
+        "scene.strahd-first-invitation"
+      ],
+      "rules_in_effect": [
+        "rule.eternal-curse",
+        "rule.servants-of-strahd"
+      ]
+    },
+    "x": 1660,
+    "y": 470
+  },
+  {
+    "id": "scene.navigating-the-castle",
+    "type": "scene",
+    "label": "Navigating the Castle",
+    "description": "The party moves through Castle Ravenloft's halls. Strahd manipulates the castle itself against them—corridors shift, doorways vanish, traps appear. Combat against powerful servants. The castle is a living obstacle shaped by Strahd's will. The party must overcome not just enemies but the very architecture of the domain. Knowledge from the Tome helps guide them. Van Richten's experience proves invaluable.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "standard",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.entering-castle-ravenloft",
+          "outcome": "castle-entered"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "strahd-engaged",
+          "description": "The party has penetrated deep into the castle and is closing on Strahd's presence"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.castle-ravenloft"
+      ],
+      "exercises": [
+        "object.castle-domain"
+      ],
+      "follows_from": [
+        "scene.entering-castle-ravenloft"
+      ],
+      "leads_to": [
+        "scene.confronting-strahd"
+      ],
+      "rules_in_effect": [
+        "rule.strahd-dominion"
+      ]
+    },
+    "x": 9260,
+    "y": 470
+  },
+  {
+    "id": "scene.party-consumed-by-darkness",
+    "type": "scene",
+    "label": "Party Consumed by Darkness (Tragedy Ending)",
+    "description": "Despite their preparation, their artifacts, and their courage, the party fails. Strahd's power is too great. One by one, they fall. Van Richten falls. Ezmerelda falls. The Sunsword's light flickers and dies in the darkness. Strahd stands victorious. The curse deepens. Barovia becomes even darker, even colder. The party's bodies remain in the castle, joining the countless others who have tried and failed to overthrow the vampire lord. Barovia will remain cursed for another hundred years, waiting for heroes foolish or brave enough to try again.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "resolution",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.confronting-strahd",
+          "outcome": "party-defeated"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "party-defeated",
+          "description": "The party has been defeated and destroyed by Strahd"
+        },
+        {
+          "id": "strahd-triumphant",
+          "description": "Strahd von Zarovich remains supreme in Barovia"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.castle-ravenloft"
+      ],
+      "exercises": [
+        "object.strahd-dominion"
+      ],
+      "involves": [
+        "character.strahd-von-zarovich"
+      ],
+      "follows_from": [
+        "scene.confronting-strahd"
+      ],
+      "contrasts_with": [
+        "scene.strahd-defeated"
+      ]
+    },
+    "x": 10460,
+    "y": 470
+  },
+  {
+    "id": "scene.premature-castle-assault",
+    "type": "scene",
+    "label": "Premature Castle Assault",
+    "description": "The party reaches Castle Ravenloft before they have assembled all the artifacts. Confidence, impatience, or circumstance compels them to assault the castle. They breach the outer defenses and begin to penetrate deeper. Strahd, confident in his dominion, allows them to proceed—watching them struggle, testing them, before crushing them.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "adversarial",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "world_change": [
+        {
+          "id": "castle-assault-failed",
+          "description": "The party's assault on Castle Ravenloft has failed; they were not prepared and have been repelled"
+        },
+        {
+          "id": "party-scarred-by-defeat",
+          "description": "The party has been wounded and demoralized by confronting Strahd before they were ready"
+        }
+      ],
+      "preconditions": [
+        {
+          "source": "scene.approaching-castle-ravenloft",
+          "outcome": "castle-approach-begun"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.castle-ravenloft"
+      ],
+      "exercises": [
+        "object.strahd-dominion"
+      ],
+      "involves": [
+        "character.strahd-von-zarovich"
+      ],
+      "follows_from": [
+        "scene.approaching-castle-ravenloft"
+      ],
+      "leads_to": [
+        "scene.entering-castle-ravenloft"
+      ],
+      "contrasts_with": [
+        "scene.entering-castle-ravenloft"
+      ],
+      "rules_in_effect": [
+        "rule.strahd-dominion"
+      ]
+    },
+    "x": 8460,
+    "y": 470
+  },
+  {
+    "id": "scene.retrieving-sunsword",
+    "type": "scene",
+    "label": "Retrieving the Sunsword",
+    "description": "The party travels to the location of the Sunsword as revealed by the Tarokka. This location may be a dragon's hoard, a wizard's tower, a noble's vault, or another location guarded by powerful forces. The Sunsword is no ordinary blade—it is legendary, guarded, and actively resisted by those who serve darkness.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "standard",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.tarokka-reading",
+          "outcome": "sunsword-location-known"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "sunsword-acquired",
+          "description": "The party has located and obtained the legendary Sunsword"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.barovia-realm"
+      ],
+      "exercises": [
+        "object.sunsword"
+      ],
+      "follows_from": [
+        "scene.tarokka-reading"
+      ],
+      "leads_to": [
+        "scene.artifacts-assembled"
+      ]
+    },
+    "x": 5260,
+    "y": 470
+  },
+  {
+    "id": "scene.retrieving-tome-of-strahd",
+    "type": "scene",
+    "label": "Retrieving the Tome of Strahd",
+    "description": "The party travels to where the Tome of Strahd is hidden. This location is likely to be deeply guarded—perhaps within Castle Ravenloft itself, or in a hidden archive protected by Strahd's magic. The Tome is Strahd's most personal possession. It contains his journal, his secrets, his fears, and his true history. Strahd does not guard it lightly.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "standard",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.tarokka-reading",
+          "outcome": "tome-location-known"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "tome-acquired",
+          "description": "The party has located and obtained the Tome of Strahd and learned his true weaknesses"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.barovia-realm"
+      ],
+      "exercises": [
+        "object.tome-of-strahd"
+      ],
+      "follows_from": [
+        "scene.tarokka-reading"
+      ],
+      "leads_to": [
+        "scene.artifacts-assembled"
+      ]
+    },
+    "x": 5660,
+    "y": 470
+  },
+  {
+    "id": "scene.searching-for-van-richten",
+    "type": "scene",
+    "label": "Searching for Van Richten",
+    "description": "The party has learned (from the Tarokka, from NPCs, or from their own investigation) that they seek Rudolph van Richten, an elderly monster hunter with decades of experience fighting Strahd. He is somewhere in Barovia—possibly in Vallaki, possibly in the mountains, possibly hiding in a ruined building. The party must search for him. This is not a combat encounter but an investigation: following rumors, asking questions in taverns, exploring likely locations.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "threshold",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.interpreting-the-reading",
+          "outcome": "artifacts-path-established"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "van-richten-sought",
+          "description": "The party has begun searching for Rudolph van Richten, the legendary vampire hunter"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.barovia-realm"
+      ],
+      "exercises": [
+        "object.expert-hunter"
+      ],
+      "follows_from": [
+        "scene.interpreting-the-reading"
+      ],
+      "leads_to": [
+        "scene.van-richten-first-contact"
+      ],
+      "rules_in_effect": [
+        "rule.servants-of-strahd"
+      ]
+    },
+    "x": 4460,
+    "y": 470
+  },
+  {
+    "id": "scene.strahd-defeated",
+    "type": "scene",
+    "label": "Strahd Defeated (Victory Ending)",
+    "description": "Strahd falls. The Sunsword pierces his heart. His magic unravels. The ancient vampire, who ruled for centuries and believed himself immortal, is destroyed. The Tome's knowledge and the holy symbol's power were instrumental in his downfall. With his death, the curse binding Barovia shatters. The eternal darkness lifts. Sunlight breaks through the clouds for the first time in a hundred years. The mist clears. People weep. Barovia is free.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "resolution",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.confronting-strahd",
+          "outcome": "strahd-defeated"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "strahd-destroyed",
+          "description": "Strahd von Zarovich has been defeated and destroyed"
+        },
+        {
+          "id": "curse-broken",
+          "description": "The curse binding Barovia and Strahd has been shattered"
+        },
+        {
+          "id": "barovia-freed",
+          "description": "Barovia and its people are released from Strahd's dominion and the eternal darkness"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.castle-ravenloft"
+      ],
+      "exercises": [
+        "object.sunsword"
+      ],
+      "involves": [
+        "character.strahd-von-zarovich",
+        "character.ireena-kolyana"
+      ],
+      "follows_from": [
+        "scene.confronting-strahd"
+      ],
+      "contrasts_with": [
+        "scene.party-consumed-by-darkness"
+      ]
+    },
+    "x": 10060,
+    "y": 470
+  },
+  {
+    "id": "scene.strahd-first-invitation",
+    "type": "scene",
+    "label": "Strahd's First Invitation",
+    "description": "That night, a black carriage arrives at the village. Figures emerge from the mist—servants of Strahd, pale and silent. They search for the party. When they find them, they deliver a message written in an elegant script on blood-red parchment. The message is an invitation from Count Strahd von Zarovich. He welcomes the party to his domain. He has heard of their arrival. He would be honored if they would visit him at Castle Ravenloft, his home. The invitation is polite, courteous, and absolutely a threat.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "standard",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.meeting-ireena-and-ismark",
+          "outcome": "ireena-met"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "strahd-aware-of-party",
+          "description": "Strahd von Zarovich is now aware of the party's arrival and has claimed interest in them"
+        },
+        {
+          "id": "strahd-invitation-extended",
+          "description": "Strahd has formally invited the party to Castle Ravenloft"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.village-of-barovia"
+      ],
+      "exercises": [
+        "object.strahd-dominion"
+      ],
+      "involves": [
+        "character.strahd-von-zarovich"
+      ],
+      "follows_from": [
+        "scene.meeting-ireena-and-ismark"
+      ],
+      "leads_to": [
+        "scene.departure-to-vallaki"
+      ],
+      "rules_in_effect": [
+        "rule.strahd-dominion",
+        "rule.servants-of-strahd"
+      ]
+    },
+    "x": 2060,
+    "y": 470
+  },
+  {
+    "id": "scene.strahd-redeemed",
+    "type": "scene",
+    "label": "Strahd Redeemed (Redemption Ending)",
+    "description": "In the final moment, Ireena's love (or a character's sacrifice, or an unexpected act of mercy) touches something in Strahd that has been dead for centuries. For one moment, the vampire remembers Tatyana, remembers love, remembers what he was before the curse consumed him. Strahd chooses redemption. He releases his grip on Barovia. The curse transforms rather than breaks. The eternal darkness softens. The mist clears somewhat. Barovia remains a place of sorrow and shadow, but Strahd's active tyranny ends. He is no longer the Dark Lord—he becomes simply a fallen man seeking absolution he may never achieve. It is not a happy ending, but it is an ending that allows for hope.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "resolution",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.confronting-strahd",
+          "outcome": "strahd-redeemed"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "strahd-redeemed",
+          "description": "Strahd von Zarovich has been touched by love or sacrifice and the curse transforms rather than breaks"
+        },
+        {
+          "id": "curse-transformed",
+          "description": "The eternal darkness softens but does not wholly lift; Barovia is freed from Strahd's active dominion but remains cursed"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.castle-ravenloft"
+      ],
+      "exercises": [
+        "object.curse-boundary"
+      ],
+      "involves": [
+        "character.strahd-von-zarovich",
+        "character.ireena-kolyana"
+      ],
+      "follows_from": [
+        "scene.confronting-strahd"
+      ],
+      "contrasts_with": [
+        "scene.strahd-defeated",
+        "scene.party-consumed-by-darkness"
+      ]
+    },
+    "x": 10860,
+    "y": 470
+  },
+  {
+    "id": "scene.svalich-woods-exhausted",
+    "type": "scene",
+    "label": "Svalich Woods — The Party Exhausted",
+    "description": "The party enters the Svalich Woods and decides to fight the mist rather than accept it. They cast spells to dispel the fog, mark trees to track their path, rage against the strangeness. The woods resist, adjust, reconfigure. For every hour the party spends fighting the curse, they lose resources.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "adversarial",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "world_change": [
+        {
+          "id": "barovia-entered-exhausted",
+          "description": "The party has entered Barovia but is depleted of resources (food, water, spell slots, health)"
+        },
+        {
+          "id": "resources-depleted",
+          "description": "The party has burned significant resources fighting the woods and will need to rest before proceeding"
+        }
+      ],
+      "preconditions": []
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.svalich-woods"
+      ],
+      "exercises": [
+        "object.curse-boundary"
+      ],
+      "leads_to": [
+        "scene.village-of-barovia-arrival"
+      ],
+      "contrasts_with": [
+        "scene.entering-svalich-woods"
+      ],
+      "rules_in_effect": [
+        "rule.eternal-curse",
+        "rule.darkness-eternal"
+      ]
+    },
+    "x": 860,
+    "y": 470
+  },
+  {
+    "id": "scene.tarokka-reading",
+    "type": "scene",
+    "label": "The Tarokka Reading",
+    "description": "Madam Eva sits before the party. Between her hands is an ancient deck of cards—the Tarokka. The cards are worn but beautiful, depicting strange symbols and figures. She shuffles them with ritualistic precision. The air in the tent (or around the wagon) grows still. The outside world seems to fade away. Madam Eva speaks in a voice that sounds older than time: \"I shall read for you. The cards speak what is and what must be. Listen well.\"",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "standard",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.finding-madam-eva",
+          "outcome": "tarokka-reading-offered"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "holy-symbol-location-known",
+          "description": "The Tarokka reading has revealed the location where the holy symbol of Ravenloft rests"
+        },
+        {
+          "id": "sunsword-location-known",
+          "description": "The Tarokka reading has revealed the location where the legendary Sunsword is hidden"
+        },
+        {
+          "id": "tome-location-known",
+          "description": "The Tarokka reading has revealed the location where the Tome of Strahd is sealed away"
+        },
+        {
+          "id": "key-ally-identified",
+          "description": "The Tarokka reading has named the fated ally who will aid the party against Strahd"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.barovia-realm"
+      ],
+      "exercises": [
+        "object.tarokka-deck"
+      ],
+      "involves": [
+        "character.madam-eva"
+      ],
+      "follows_from": [
+        "scene.finding-madam-eva"
+      ],
+      "leads_to": [
+        "scene.interpreting-the-reading"
+      ]
+    },
+    "x": 3260,
+    "y": 470
+  },
+  {
+    "id": "scene.van-richten-first-contact",
+    "type": "scene",
+    "label": "Van Richten's First Contact",
+    "description": "The party has found Rudolph van Richten. He is old, scarred, and carries the weight of decades of fighting a war he could never fully win. His first reaction to being discovered is not joy but suspicion and fear. Who sent them? How did they find him? Are they Strahd's servants, or fools who have wandered into danger?",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "standard",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.searching-for-van-richten",
+          "outcome": "van-richten-sought"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "van-richten-found",
+          "description": "The party has located Rudolph van Richten and made initial contact with him"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.barovia-realm"
+      ],
+      "exercises": [
+        "object.expert-hunter"
+      ],
+      "involves": [
+        "character.rudolph-van-richten"
+      ],
+      "follows_from": [
+        "scene.searching-for-van-richten"
+      ],
+      "leads_to": [
+        "scene.convincing-van-richten"
+      ]
+    },
+    "x": 6060,
+    "y": 470
+  },
+  {
+    "id": "scene.van-richten-refuses",
+    "type": "scene",
+    "label": "Van Richten Refuses",
+    "description": "The party approaches Van Richten with their proposition. He listens, but something they say or do convinces him that they are not ready. Perhaps they seem too confident without having proven themselves. Perhaps they lack the artifacts. Perhaps they treated him disrespectfully. Whatever the reason, Van Richten decides he cannot trust them with his mission.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "adversarial",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "world_change": [
+        {
+          "id": "van-richten-refuses",
+          "description": "Van Richten has refused to join the party and will not aid them"
+        },
+        {
+          "id": "van-richten-neutral",
+          "description": "Van Richten remains neutral but will not provide assistance or support"
+        }
+      ],
+      "preconditions": [
+        {
+          "source": "scene.van-richten-first-contact",
+          "outcome": "van-richten-found"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.barovia-realm"
+      ],
+      "exercises": [
+        "object.expert-hunter"
+      ],
+      "involves": [
+        "character.rudolph-van-richten"
+      ],
+      "follows_from": [
+        "scene.van-richten-first-contact"
+      ],
+      "leads_to": [
+        "scene.ezmerelda-joins"
+      ],
+      "contrasts_with": [
+        "scene.convincing-van-richten"
+      ]
+    },
+    "x": 7260,
+    "y": 470
+  },
+  {
+    "id": "scene.village-of-barovia-arrival",
+    "type": "scene",
+    "label": "Village of Barovia Arrival",
+    "description": "The party emerges from the Svalich Woods—whether they understand how much time has passed is unclear. The fog parts, revealing a small village built of old stone and weathered wood. The buildings cluster tightly for protection. The streets are narrow. Everything smells of damp earth and decay. It is midday, yet the sky is gray and the sunlight (if it can be called that) is thin and sickly. A few villagers move hurriedly about their business, avoiding eye contact with the strangers. A church stands prominently. A tavern (The Blood of the Vine) beckons with the promise of warmth. The parish graveyard is alarmingly well-tended—too well-tended, given how poor the village appears.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "scene_type": "standard",
+      "prominence": "major",
+      "pass_threshold": 1.0,
+      "preconditions": [
+        {
+          "source": "scene.entering-svalich-woods",
+          "outcome": "barovia-entered"
+        }
+      ],
+      "world_change": [
+        {
+          "id": "village-reached",
+          "description": "The party has emerged from the Svalich Woods and arrived at the Village of Barovia"
+        },
+        {
+          "id": "fear-landscape-learned",
+          "description": "The party has seen that the people of Barovia live in constant fear and oppression"
+        }
+      ]
+    },
+    "connections": {
+      "primary_character": [
+        "character.adventuring-party"
+      ],
+      "set_in": [
+        "location.village-of-barovia"
+      ],
+      "exercises": [
+        "object.village-settlement"
+      ],
+      "follows_from": [
+        "scene.entering-svalich-woods"
+      ],
+      "leads_to": [
+        "scene.meeting-ireena-and-ismark"
+      ],
+      "rules_in_effect": [
+        "rule.eternal-curse",
+        "rule.darkness-eternal",
+        "rule.servants-of-strahd"
+      ]
+    },
+    "x": 1260,
+    "y": 470
+  },
+  {
+    "id": "story.arrival-in-barovia",
+    "type": "story",
+    "label": "Arrival in Barovia",
+    "description": "The party crosses the threshold into Barovia and meets the key NPCs who will shape their journey. This is the introduction to the world—dark, constrained, and ruled by Strahd's will. By the end of this story, the party knows three things: they cannot leave, they must confront Strahd, and they have at least one ally in Ireena.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "story_type": "introduction",
+      "entry_conditions": [
+        {
+          "condition": "The party has been drawn into Barovia through unknown means"
+        }
+      ],
+      "world_effects": [
+        "The party has entered the cursed realm of Barovia",
+        "The party knows they cannot leave without addressing Strahd",
+        "Ireena Kolyana is now a known ally to the party",
+        "Strahd von Zarovich is aware of the party's arrival and has claimed interest in them",
+        "The party has been directed toward Vallaki as a place of relative safety"
+      ]
+    },
+    "connections": {
+      "involves": [
+        "character.adventuring-party"
+      ],
+      "contains": [
+        "scene.entering-svalich-woods",
+        "scene.village-of-barovia-arrival",
+        "scene.meeting-ireena-and-ismark",
+        "scene.strahd-first-invitation",
+        "scene.departure-to-vallaki"
+      ],
+      "leads_to": [
+        "story.tarokka-reading"
+      ],
+      "foreshadows": [
+        "story.assault-on-castle-ravenloft"
+      ]
+    },
+    "x": 1580,
+    "y": 100
+  },
+  {
+    "id": "story.assault-on-castle-ravenloft",
+    "type": "story",
+    "label": "Assault on Castle Ravenloft",
+    "description": "The final confrontation. The party, armed with the artifacts and accompanied by their allies, ascends to Castle Ravenloft to face Strahd directly. This is the culmination of every choice made and every sacrifice given. The story's outcome is not predetermined—the party can triumph, fail, or find a path neither victory nor defeat.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "story_type": "climax",
+      "entry_conditions": [
+        {
+          "source": "scene.artifacts-assembled",
+          "outcome": "all-artifacts-held"
+        },
+        {
+          "condition": "The party is ready to face Strahd and end the curse"
+        }
+      ],
+      "world_effects": [
+        "strahd-destroyed: Strahd von Zarovich has been defeated and destroyed",
+        "curse-broken: The curse binding Barovia and Strahd is shattered",
+        "barovia-freed: Barovia and its people are released from Strahd's dominion"
+      ]
+    },
+    "connections": {
+      "involves": [
+        "character.adventuring-party"
+      ],
+      "contains": [
+        "scene.approaching-castle-ravenloft",
+        "scene.entering-castle-ravenloft",
+        "scene.navigating-the-castle",
+        "scene.confronting-strahd",
+        "scene.strahd-defeated",
+        "scene.party-consumed-by-darkness",
+        "scene.strahd-redeemed"
+      ],
+      "follows_from": [
+        "story.collect-the-artifacts",
+        "story.gather-the-allies"
+      ]
+    },
+    "x": 9038,
+    "y": 100
+  },
+  {
+    "id": "story.collect-the-artifacts",
+    "type": "story",
+    "label": "Collect the Artifacts",
+    "description": "The party travels Barovia to find and retrieve the three artifacts revealed by the Tarokka reading. Each artifact is powerfully guarded—by location, by magic, by Strahd's servants, or by the artifact's own nature. This story is a series of quests that test the party's resolve and ingenuity.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "story_type": "artifact-hunt",
+      "entry_conditions": [
+        {
+          "source": "scene.tarokka-reading",
+          "outcome": "holy-symbol-location-known"
+        },
+        {
+          "source": "scene.tarokka-reading",
+          "outcome": "sunsword-location-known"
+        },
+        {
+          "source": "scene.tarokka-reading",
+          "outcome": "tome-location-known"
+        }
+      ],
+      "world_effects": [
+        "holy-symbol-acquired: The party holds the holy symbol of Ravenloft",
+        "sunsword-acquired: The party holds the legendary Sunsword",
+        "tome-acquired: The party holds the Tome of Strahd and knows his weaknesses",
+        "all-artifacts-held: All three artifacts are now in the party's possession",
+        "The party is now prepared to confront Strahd with the means to defeat him"
+      ]
+    },
+    "connections": {
+      "involves": [
+        "character.adventuring-party"
+      ],
+      "contains": [
+        "scene.locating-holy-symbol",
+        "scene.retrieving-sunsword",
+        "scene.retrieving-tome-of-strahd",
+        "scene.artifacts-assembled"
+      ],
+      "follows_from": [
+        "story.tarokka-reading"
+      ],
+      "leads_to": [
+        "story.assault-on-castle-ravenloft"
+      ]
+    },
+    "x": 5180,
+    "y": 100
+  },
+  {
+    "id": "story.gather-the-allies",
+    "type": "story",
+    "label": "Gather the Allies",
+    "description": "The party seeks out the NPCs identified by the Tarokka reading, particularly the expert monster hunter who has dedicated his life to defeating Strahd. This story is about building a coalition and gaining the knowledge that only those who have studied Strahd can provide.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "story_type": "alliance-building",
+      "entry_conditions": [
+        {
+          "source": "scene.tarokka-reading",
+          "outcome": "key-ally-identified"
+        }
+      ],
+      "world_effects": [
+        "van-richten-allied: The expert monster hunter has joined the party",
+        "ezmerelda-allied: The Vistani hunter has joined the party (if applicable)",
+        "The party now has powerful allies who know Strahd's weaknesses and strategies"
+      ]
+    },
+    "connections": {
+      "involves": [
+        "character.adventuring-party"
+      ],
+      "contains": [
+        "scene.searching-for-van-richten",
+        "scene.van-richten-first-contact",
+        "scene.convincing-van-richten",
+        "scene.ezmerelda-joins"
+      ],
+      "follows_from": [
+        "story.tarokka-reading"
+      ],
+      "leads_to": [
+        "story.assault-on-castle-ravenloft"
+      ]
+    },
+    "x": 5820,
+    "y": 100
+  },
+  {
+    "id": "story.tarokka-reading",
+    "type": "story",
+    "label": "The Tarokka Reading",
+    "description": "The party seeks out Madam Eva, a Vistani fortune teller who has watched over Barovia for longer than anyone remembers. She reads the cards, and the cards reveal what must be done. This story is the pivot point of the campaign—it transforms the party from fugitives to seekers with a clear purpose.",
+    "attrs": {
+      "status": "draft",
+      "owned_by": "curse-of-strahd",
+      "story_type": "investigation",
+      "entry_conditions": [
+        {
+          "condition": "The party has been in Barovia long enough to learn that Strahd cannot be defeated by conventional means"
+        },
+        {
+          "condition": "The party has heard whispers of Madam Eva and the Tarokka deck"
+        }
+      ],
+      "world_effects": [
+        "holy-symbol-location-known: The location of the holy symbol of Ravenloft has been revealed",
+        "sunsword-location-known: The location of the Sunsword has been revealed",
+        "tome-location-known: The location of the Tome of Strahd has been revealed",
+        "key-ally-identified: The fated ally who will aid the party has been named",
+        "The party now has a clear path to victory—seek the artifacts and the ally, then confront Strahd"
+      ]
+    },
+    "connections": {
+      "involves": [
+        "character.adventuring-party"
+      ],
+      "contains": [
+        "scene.finding-madam-eva",
+        "scene.tarokka-reading",
+        "scene.interpreting-the-reading"
+      ],
+      "follows_from": [
+        "story.arrival-in-barovia"
+      ],
+      "leads_to": [
+        "story.gather-the-allies",
+        "story.collect-the-artifacts"
+      ]
+    },
+    "x": 3060,
+    "y": 100
+  }
+];
+const LINKS = [
+  {
+    "source": "object.artifact-trinity",
+    "target": "scene.locating-holy-symbol",
+    "type": "scenes"
+  },
+  {
+    "source": "object.artifact-trinity",
+    "target": "scene.retrieving-sunsword",
+    "type": "scenes"
+  },
+  {
+    "source": "object.artifact-trinity",
+    "target": "scene.retrieving-tome-of-strahd",
+    "type": "scenes"
+  },
+  {
+    "source": "object.artifact-trinity",
+    "target": "scene.artifacts-assembled",
+    "type": "scenes"
+  },
+  {
+    "source": "object.curse-boundary",
+    "target": "scene.entering-svalich-woods",
+    "type": "scenes"
+  },
+  {
+    "source": "object.curse-boundary",
+    "target": "scene.strahd-redeemed",
+    "type": "scenes"
+  },
+  {
+    "source": "object.curse-boundary",
+    "target": "rule.eternal-curse",
+    "type": "rules"
+  },
+  {
+    "source": "object.expert-hunter",
+    "target": "scene.searching-for-van-richten",
+    "type": "scenes"
+  },
+  {
+    "source": "object.expert-hunter",
+    "target": "scene.van-richten-first-contact",
+    "type": "scenes"
+  },
+  {
+    "source": "object.expert-hunter",
+    "target": "scene.convincing-van-richten",
+    "type": "scenes"
+  },
+  {
+    "source": "object.expert-hunter",
+    "target": "scene.ezmerelda-joins",
+    "type": "scenes"
+  },
+  {
+    "source": "object.holy-symbol-of-ravenloft",
+    "target": "scene.locating-holy-symbol",
+    "type": "scenes"
+  },
+  {
+    "source": "object.strahd-dominion",
+    "target": "scene.strahd-first-invitation",
+    "type": "scenes"
+  },
+  {
+    "source": "object.strahd-dominion",
+    "target": "scene.navigating-the-castle",
+    "type": "scenes"
+  },
+  {
+    "source": "object.strahd-dominion",
+    "target": "scene.confronting-strahd",
+    "type": "scenes"
+  },
+  {
+    "source": "object.strahd-dominion",
+    "target": "rule.strahd-dominion",
+    "type": "rules"
+  },
+  {
+    "source": "object.sunsword",
+    "target": "scene.retrieving-sunsword",
+    "type": "scenes"
+  },
+  {
+    "source": "object.tarokka-deck",
+    "target": "scene.tarokka-reading",
+    "type": "scenes"
+  },
+  {
+    "source": "object.tome-of-strahd",
+    "target": "scene.retrieving-tome-of-strahd",
+    "type": "scenes"
+  },
+  {
+    "source": "scene.approaching-castle-ravenloft",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.approaching-castle-ravenloft",
+    "target": "location.castle-ravenloft",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.approaching-castle-ravenloft",
+    "target": "object.barovia-roads",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.approaching-castle-ravenloft",
+    "target": "character.rudolph-van-richten",
+    "type": "involves"
+  },
+  {
+    "source": "scene.approaching-castle-ravenloft",
+    "target": "character.ezmerelda-davenir",
+    "type": "involves"
+  },
+  {
+    "source": "scene.artifacts-assembled",
+    "target": "scene.approaching-castle-ravenloft",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.approaching-castle-ravenloft",
+    "target": "scene.entering-castle-ravenloft",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.approaching-castle-ravenloft",
+    "target": "rule.eternal-curse",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.approaching-castle-ravenloft",
+    "target": "rule.darkness-eternal",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.approaching-castle-ravenloft",
+    "target": "rule.servants-of-strahd",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.artifact-lost-to-strahd",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.artifact-lost-to-strahd",
+    "target": "location.barovia-realm",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.artifact-lost-to-strahd",
+    "target": "object.artifact-trinity",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.artifact-lost-to-strahd",
+    "target": "character.strahd-von-zarovich",
+    "type": "involves"
+  },
+  {
+    "source": "scene.interpreting-the-reading",
+    "target": "scene.artifact-lost-to-strahd",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.artifact-lost-to-strahd",
+    "target": "scene.locating-holy-symbol",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.artifact-lost-to-strahd",
+    "target": "scene.retrieving-sunsword",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.artifact-lost-to-strahd",
+    "target": "scene.retrieving-tome-of-strahd",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.artifact-lost-to-strahd",
+    "target": "scene.locating-holy-symbol",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.artifact-lost-to-strahd",
+    "target": "scene.retrieving-sunsword",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.artifact-lost-to-strahd",
+    "target": "scene.retrieving-tome-of-strahd",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.artifact-lost-to-strahd",
+    "target": "rule.servants-of-strahd",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.artifacts-assembled",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.artifacts-assembled",
+    "target": "location.barovia-realm",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.artifacts-assembled",
+    "target": "object.artifact-trinity",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.locating-holy-symbol",
+    "target": "scene.artifacts-assembled",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.retrieving-sunsword",
+    "target": "scene.artifacts-assembled",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.retrieving-tome-of-strahd",
+    "target": "scene.artifacts-assembled",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.artifacts-assembled",
+    "target": "story.assault-on-castle-ravenloft",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.confronting-strahd",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.confronting-strahd",
+    "target": "location.castle-ravenloft",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.confronting-strahd",
+    "target": "object.sunsword",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.confronting-strahd",
+    "target": "character.strahd-von-zarovich",
+    "type": "involves"
+  },
+  {
+    "source": "scene.confronting-strahd",
+    "target": "character.ireena-kolyana",
+    "type": "involves"
+  },
+  {
+    "source": "scene.navigating-the-castle",
+    "target": "scene.confronting-strahd",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.confronting-strahd",
+    "target": "scene.strahd-defeated",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.confronting-strahd",
+    "target": "scene.party-consumed-by-darkness",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.confronting-strahd",
+    "target": "scene.strahd-redeemed",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.confronting-strahd",
+    "target": "scene.strahd-defeated",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.confronting-strahd",
+    "target": "scene.party-consumed-by-darkness",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.confronting-strahd",
+    "target": "scene.strahd-redeemed",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.confronting-strahd",
+    "target": "rule.strahd-dominion",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.convincing-van-richten",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.convincing-van-richten",
+    "target": "location.barovia-realm",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.convincing-van-richten",
+    "target": "object.expert-hunter",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.convincing-van-richten",
+    "target": "character.rudolph-van-richten",
+    "type": "involves"
+  },
+  {
+    "source": "scene.van-richten-first-contact",
+    "target": "scene.convincing-van-richten",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.convincing-van-richten",
+    "target": "scene.ezmerelda-joins",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.departure-to-vallaki",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.departure-to-vallaki",
+    "target": "location.village-of-barovia",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.departure-to-vallaki",
+    "target": "object.barovia-roads",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.departure-to-vallaki",
+    "target": "character.ireena-kolyana",
+    "type": "involves"
+  },
+  {
+    "source": "scene.strahd-first-invitation",
+    "target": "scene.departure-to-vallaki",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.departure-to-vallaki",
+    "target": "story.tarokka-reading",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.departure-to-vallaki",
+    "target": "rule.eternal-curse",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.departure-to-vallaki",
+    "target": "rule.darkness-eternal",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.departure-to-vallaki",
+    "target": "rule.servants-of-strahd",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.entering-castle-ravenloft",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.entering-castle-ravenloft",
+    "target": "location.castle-ravenloft",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.entering-castle-ravenloft",
+    "target": "object.castle-entrance",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.entering-castle-ravenloft",
+    "target": "character.rudolph-van-richten",
+    "type": "involves"
+  },
+  {
+    "source": "scene.entering-castle-ravenloft",
+    "target": "scene.navigating-the-castle",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.entering-castle-ravenloft",
+    "target": "rule.strahd-dominion",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.entering-svalich-woods",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.entering-svalich-woods",
+    "target": "location.svalich-woods",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.entering-svalich-woods",
+    "target": "object.curse-boundary",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.entering-svalich-woods",
+    "target": "scene.village-of-barovia-arrival",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.entering-svalich-woods",
+    "target": "rule.eternal-curse",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.entering-svalich-woods",
+    "target": "rule.darkness-eternal",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.ezmerelda-joins",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.ezmerelda-joins",
+    "target": "location.barovia-realm",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.ezmerelda-joins",
+    "target": "object.expert-hunter",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.ezmerelda-joins",
+    "target": "character.rudolph-van-richten",
+    "type": "involves"
+  },
+  {
+    "source": "scene.ezmerelda-joins",
+    "target": "character.ezmerelda-davenir",
+    "type": "involves"
+  },
+  {
+    "source": "scene.ezmerelda-joins",
+    "target": "story.assault-on-castle-ravenloft",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.finding-madam-eva",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.finding-madam-eva",
+    "target": "location.barovia-realm",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.finding-madam-eva",
+    "target": "object.tarokka-deck",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.finding-madam-eva",
+    "target": "character.madam-eva",
+    "type": "involves"
+  },
+  {
+    "source": "scene.departure-to-vallaki",
+    "target": "scene.finding-madam-eva",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.finding-madam-eva",
+    "target": "scene.tarokka-reading",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.interpreting-the-reading",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.interpreting-the-reading",
+    "target": "location.barovia-realm",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.interpreting-the-reading",
+    "target": "object.tarokka-deck",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.interpreting-the-reading",
+    "target": "character.madam-eva",
+    "type": "involves"
+  },
+  {
+    "source": "scene.tarokka-reading",
+    "target": "scene.interpreting-the-reading",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.interpreting-the-reading",
+    "target": "story.gather-the-allies",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.interpreting-the-reading",
+    "target": "story.collect-the-artifacts",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.locating-holy-symbol",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.locating-holy-symbol",
+    "target": "location.barovia-realm",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.locating-holy-symbol",
+    "target": "object.holy-symbol-of-ravenloft",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.tarokka-reading",
+    "target": "scene.locating-holy-symbol",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.meeting-ireena-and-ismark",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.meeting-ireena-and-ismark",
+    "target": "location.village-of-barovia",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.meeting-ireena-and-ismark",
+    "target": "object.refuge-sought",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.meeting-ireena-and-ismark",
+    "target": "character.ireena-kolyana",
+    "type": "involves"
+  },
+  {
+    "source": "scene.meeting-ireena-and-ismark",
+    "target": "character.ismark-kolyanovich",
+    "type": "involves"
+  },
+  {
+    "source": "scene.village-of-barovia-arrival",
+    "target": "scene.meeting-ireena-and-ismark",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.meeting-ireena-and-ismark",
+    "target": "scene.strahd-first-invitation",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.meeting-ireena-and-ismark",
+    "target": "rule.eternal-curse",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.meeting-ireena-and-ismark",
+    "target": "rule.servants-of-strahd",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.navigating-the-castle",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.navigating-the-castle",
+    "target": "location.castle-ravenloft",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.navigating-the-castle",
+    "target": "object.castle-domain",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.navigating-the-castle",
+    "target": "rule.strahd-dominion",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.party-consumed-by-darkness",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.party-consumed-by-darkness",
+    "target": "location.castle-ravenloft",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.party-consumed-by-darkness",
+    "target": "object.strahd-dominion",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.party-consumed-by-darkness",
+    "target": "character.strahd-von-zarovich",
+    "type": "involves"
+  },
+  {
+    "source": "scene.party-consumed-by-darkness",
+    "target": "scene.strahd-defeated",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.premature-castle-assault",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.premature-castle-assault",
+    "target": "location.castle-ravenloft",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.premature-castle-assault",
+    "target": "object.strahd-dominion",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.premature-castle-assault",
+    "target": "character.strahd-von-zarovich",
+    "type": "involves"
+  },
+  {
+    "source": "scene.approaching-castle-ravenloft",
+    "target": "scene.premature-castle-assault",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.premature-castle-assault",
+    "target": "scene.entering-castle-ravenloft",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.premature-castle-assault",
+    "target": "scene.entering-castle-ravenloft",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.premature-castle-assault",
+    "target": "rule.strahd-dominion",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.retrieving-sunsword",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.retrieving-sunsword",
+    "target": "location.barovia-realm",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.retrieving-sunsword",
+    "target": "object.sunsword",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.tarokka-reading",
+    "target": "scene.retrieving-sunsword",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.retrieving-tome-of-strahd",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.retrieving-tome-of-strahd",
+    "target": "location.barovia-realm",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.retrieving-tome-of-strahd",
+    "target": "object.tome-of-strahd",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.tarokka-reading",
+    "target": "scene.retrieving-tome-of-strahd",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.searching-for-van-richten",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.searching-for-van-richten",
+    "target": "location.barovia-realm",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.searching-for-van-richten",
+    "target": "object.expert-hunter",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.interpreting-the-reading",
+    "target": "scene.searching-for-van-richten",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.searching-for-van-richten",
+    "target": "scene.van-richten-first-contact",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.searching-for-van-richten",
+    "target": "rule.servants-of-strahd",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.strahd-defeated",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.strahd-defeated",
+    "target": "location.castle-ravenloft",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.strahd-defeated",
+    "target": "object.sunsword",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.strahd-defeated",
+    "target": "character.strahd-von-zarovich",
+    "type": "involves"
+  },
+  {
+    "source": "scene.strahd-defeated",
+    "target": "character.ireena-kolyana",
+    "type": "involves"
+  },
+  {
+    "source": "scene.strahd-defeated",
+    "target": "scene.party-consumed-by-darkness",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.strahd-first-invitation",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.strahd-first-invitation",
+    "target": "location.village-of-barovia",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.strahd-first-invitation",
+    "target": "object.strahd-dominion",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.strahd-first-invitation",
+    "target": "character.strahd-von-zarovich",
+    "type": "involves"
+  },
+  {
+    "source": "scene.strahd-first-invitation",
+    "target": "rule.strahd-dominion",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.strahd-first-invitation",
+    "target": "rule.servants-of-strahd",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.strahd-redeemed",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.strahd-redeemed",
+    "target": "location.castle-ravenloft",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.strahd-redeemed",
+    "target": "object.curse-boundary",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.strahd-redeemed",
+    "target": "character.strahd-von-zarovich",
+    "type": "involves"
+  },
+  {
+    "source": "scene.strahd-redeemed",
+    "target": "character.ireena-kolyana",
+    "type": "involves"
+  },
+  {
+    "source": "scene.strahd-redeemed",
+    "target": "scene.strahd-defeated",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.strahd-redeemed",
+    "target": "scene.party-consumed-by-darkness",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.svalich-woods-exhausted",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.svalich-woods-exhausted",
+    "target": "location.svalich-woods",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.svalich-woods-exhausted",
+    "target": "object.curse-boundary",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.svalich-woods-exhausted",
+    "target": "scene.village-of-barovia-arrival",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.svalich-woods-exhausted",
+    "target": "scene.entering-svalich-woods",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.svalich-woods-exhausted",
+    "target": "rule.eternal-curse",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.svalich-woods-exhausted",
+    "target": "rule.darkness-eternal",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.tarokka-reading",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.tarokka-reading",
+    "target": "location.barovia-realm",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.tarokka-reading",
+    "target": "object.tarokka-deck",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.tarokka-reading",
+    "target": "character.madam-eva",
+    "type": "involves"
+  },
+  {
+    "source": "scene.van-richten-first-contact",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.van-richten-first-contact",
+    "target": "location.barovia-realm",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.van-richten-first-contact",
+    "target": "object.expert-hunter",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.van-richten-first-contact",
+    "target": "character.rudolph-van-richten",
+    "type": "involves"
+  },
+  {
+    "source": "scene.van-richten-refuses",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.van-richten-refuses",
+    "target": "location.barovia-realm",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.van-richten-refuses",
+    "target": "object.expert-hunter",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.van-richten-refuses",
+    "target": "character.rudolph-van-richten",
+    "type": "involves"
+  },
+  {
+    "source": "scene.van-richten-first-contact",
+    "target": "scene.van-richten-refuses",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.van-richten-refuses",
+    "target": "scene.ezmerelda-joins",
+    "type": "leads_to"
+  },
+  {
+    "source": "scene.van-richten-refuses",
+    "target": "scene.convincing-van-richten",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "scene.village-of-barovia-arrival",
+    "target": "character.adventuring-party",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.village-of-barovia-arrival",
+    "target": "location.village-of-barovia",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.village-of-barovia-arrival",
+    "target": "object.village-settlement",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.village-of-barovia-arrival",
+    "target": "rule.eternal-curse",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.village-of-barovia-arrival",
+    "target": "rule.darkness-eternal",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.village-of-barovia-arrival",
+    "target": "rule.servants-of-strahd",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "story.arrival-in-barovia",
+    "target": "character.adventuring-party",
+    "type": "involves"
+  },
+  {
+    "source": "story.arrival-in-barovia",
+    "target": "scene.entering-svalich-woods",
+    "type": "contains"
+  },
+  {
+    "source": "story.arrival-in-barovia",
+    "target": "scene.village-of-barovia-arrival",
+    "type": "contains"
+  },
+  {
+    "source": "story.arrival-in-barovia",
+    "target": "scene.meeting-ireena-and-ismark",
+    "type": "contains"
+  },
+  {
+    "source": "story.arrival-in-barovia",
+    "target": "scene.strahd-first-invitation",
+    "type": "contains"
+  },
+  {
+    "source": "story.arrival-in-barovia",
+    "target": "scene.departure-to-vallaki",
+    "type": "contains"
+  },
+  {
+    "source": "story.arrival-in-barovia",
+    "target": "story.tarokka-reading",
+    "type": "leads_to"
+  },
+  {
+    "source": "story.arrival-in-barovia",
+    "target": "story.assault-on-castle-ravenloft",
+    "type": "foreshadows"
+  },
+  {
+    "source": "story.assault-on-castle-ravenloft",
+    "target": "character.adventuring-party",
+    "type": "involves"
+  },
+  {
+    "source": "story.assault-on-castle-ravenloft",
+    "target": "scene.approaching-castle-ravenloft",
+    "type": "contains"
+  },
+  {
+    "source": "story.assault-on-castle-ravenloft",
+    "target": "scene.entering-castle-ravenloft",
+    "type": "contains"
+  },
+  {
+    "source": "story.assault-on-castle-ravenloft",
+    "target": "scene.navigating-the-castle",
+    "type": "contains"
+  },
+  {
+    "source": "story.assault-on-castle-ravenloft",
+    "target": "scene.confronting-strahd",
+    "type": "contains"
+  },
+  {
+    "source": "story.assault-on-castle-ravenloft",
+    "target": "scene.strahd-defeated",
+    "type": "contains"
+  },
+  {
+    "source": "story.assault-on-castle-ravenloft",
+    "target": "scene.party-consumed-by-darkness",
+    "type": "contains"
+  },
+  {
+    "source": "story.assault-on-castle-ravenloft",
+    "target": "scene.strahd-redeemed",
+    "type": "contains"
+  },
+  {
+    "source": "story.collect-the-artifacts",
+    "target": "story.assault-on-castle-ravenloft",
+    "type": "leads_to"
+  },
+  {
+    "source": "story.gather-the-allies",
+    "target": "story.assault-on-castle-ravenloft",
+    "type": "leads_to"
+  },
+  {
+    "source": "story.collect-the-artifacts",
+    "target": "character.adventuring-party",
+    "type": "involves"
+  },
+  {
+    "source": "story.collect-the-artifacts",
+    "target": "scene.locating-holy-symbol",
+    "type": "contains"
+  },
+  {
+    "source": "story.collect-the-artifacts",
+    "target": "scene.retrieving-sunsword",
+    "type": "contains"
+  },
+  {
+    "source": "story.collect-the-artifacts",
+    "target": "scene.retrieving-tome-of-strahd",
+    "type": "contains"
+  },
+  {
+    "source": "story.collect-the-artifacts",
+    "target": "scene.artifacts-assembled",
+    "type": "contains"
+  },
+  {
+    "source": "story.tarokka-reading",
+    "target": "story.collect-the-artifacts",
+    "type": "leads_to"
+  },
+  {
+    "source": "story.gather-the-allies",
+    "target": "character.adventuring-party",
+    "type": "involves"
+  },
+  {
+    "source": "story.gather-the-allies",
+    "target": "scene.searching-for-van-richten",
+    "type": "contains"
+  },
+  {
+    "source": "story.gather-the-allies",
+    "target": "scene.van-richten-first-contact",
+    "type": "contains"
+  },
+  {
+    "source": "story.gather-the-allies",
+    "target": "scene.convincing-van-richten",
+    "type": "contains"
+  },
+  {
+    "source": "story.gather-the-allies",
+    "target": "scene.ezmerelda-joins",
+    "type": "contains"
+  },
+  {
+    "source": "story.tarokka-reading",
+    "target": "story.gather-the-allies",
+    "type": "leads_to"
+  },
+  {
+    "source": "story.tarokka-reading",
+    "target": "character.adventuring-party",
+    "type": "involves"
+  },
+  {
+    "source": "story.tarokka-reading",
+    "target": "scene.finding-madam-eva",
+    "type": "contains"
+  },
+  {
+    "source": "story.tarokka-reading",
+    "target": "scene.tarokka-reading",
+    "type": "contains"
+  },
+  {
+    "source": "story.tarokka-reading",
+    "target": "scene.interpreting-the-reading",
+    "type": "contains"
+  }
+];
+const CANVAS_W = 11180;
+const CANVAS_H = 1080;
+
+// ── Type metadata ─────────────────────────────────────────────────────────
+const TYPE = {
+  story:     { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  character: { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
+  location:  { color:'#e3b341', stroke:'#f0c96d', shape:'diamond' },
+  object:    { color:'#bc8cff', stroke:'#d2a8ff', shape:'circle'  },
+  rule:      { color:'#ff7b72', stroke:'#ffa198', shape:'hex'     },
+  condition: { color:'#a371f7', stroke:'#d2a8ff', shape:'circle'  },
+};
+
+// ── Scene type colors (structural role) ─────────────────────────────────────
+const SCENE_TYPE_COLOR = {
+  threshold:  { color:'#79c0ff', stroke:'#58a6ff' },  // Blue: entry
+  standard:   { color:'#7ee787', stroke:'#56d364' },  // Green: narrative beat
+  interlude:  { color:'#f0b149', stroke:'#d29922' },  // Gold: bridge
+  resolution: { color:'#a371f7', stroke:'#8957e5' },  // Purple: ending
+};
+
+const EDGE_COLOR = {
+  leads_to:         '#ffa657',
+  contains:         '#f78166',
+  primary_character:'#7ee787',
+  involves:         '#56d364',
+  set_in:           '#e3b341',
+  exercises:        '#bc8cff',
+  rules_in_effect:  '#ff7b72',
+  applies_to:       '#ff7b72',
+  contrasts_with:   '#6e7681',
+  threatens:        '#f85149',
+  requires:         '#8b949e',
+};
+const EDGE_WIDTH = { leads_to:2.5, contains:2, primary_character:1.8 };
+const EDGE_DASH  = { contrasts_with:'6 4', threatens:'4 3' };
+const SPINE      = new Set(['leads_to','contains']);
+
+// ── Node radii (approximate, used for port calculation) ──────────────────
+const NODE_R = { story:30, scene:23, character:20, location:20, object:20, rule:20, condition:20 };
+
+// ── Index ─────────────────────────────────────────────────────────────────
+const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
+
+document.getElementById('stat-line').textContent =
+  `${NODES.length} nodes · ${LINKS.length} edges`;
+
+// ── SVG + zoom ───────────────────────────────────────────────────────────
+const svg  = d3.select('#svg');
+const root = svg.append('g');
+
+const zoom = d3.zoom().scaleExtent([0.15, 4])
+  .on('zoom', e => root.attr('transform', e.transform));
+svg.call(zoom).on('dblclick.zoom', null);
+
+function fitView() {
+  const el = svg.node();
+  const vw = el.clientWidth, vh = el.clientHeight;
+  const scale = Math.min(vw / CANVAS_W, vh / CANVAS_H) * 0.88;
+  const tx = (vw - CANVAS_W * scale) / 2;
+  const ty = (vh - CANVAS_H * scale) / 2;
+  svg.transition().duration(400)
+    .call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
+}
+
+// ── Arrow markers ─────────────────────────────────────────────────────────
+const defs = svg.append('defs');
+Object.entries(EDGE_COLOR).forEach(([type, color]) => {
+  defs.append('marker')
+    .attr('id', 'arr-' + type)
+    .attr('viewBox', '0 -5 10 10')
+    .attr('refX', 1).attr('refY', 0)
+    .attr('markerWidth', 6).attr('markerHeight', 6)
+    .attr('orient', 'auto')
+    .append('path').attr('d', 'M0,-5L10,0L0,5')
+    .attr('fill', color);
+});
+
+// ── Edge path calculation ─────────────────────────────────────────────────
+function port(node, other) {
+  const r = NODE_R[node.type] || 20;
+  const dx = other.x - node.x, dy = other.y - node.y;
+  const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+  return { x: node.x + dx/dist * r, y: node.y + dy/dist * r };
+}
+
+function edgePath(lnk) {
+  const s = byId[lnk.source], t = byId[lnk.target];
+  if (!s || !t) return '';
+  const ARROW_GAP = 8;
+  const sr = NODE_R[s.type] || 20, tr = (NODE_R[t.type] || 20) + ARROW_GAP;
+  const dx = t.x - s.x, dy = t.y - s.y;
+  const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+  // Source port — exit from node boundary toward target
+  const spx = s.x + dx/dist * sr, spy = s.y + dy/dist * sr;
+  // Target port — stop just before node boundary (arrowhead gap)
+  const tpx = t.x - dx/dist * tr, tpy = t.y - dy/dist * tr;
+
+  if (Math.abs(dy) < 35 && Math.abs(dx) > 60) {
+    // Same-row connection: arc above both nodes
+    const h = 65 + Math.abs(dx) * 0.08;
+    return `M${spx},${spy} C${spx},${spy-h} ${tpx},${tpy-h} ${tpx},${tpy}`;
+  }
+  // Cross-row: smooth S-curve
+  const cy = Math.abs(dy) * 0.45;
+  const sign = dy > 0 ? 1 : -1;
+  return `M${spx},${spy} C${spx},${spy+sign*cy} ${tpx},${tpy-sign*cy} ${tpx},${tpy}`;
+}
+
+// ── Draw edges ────────────────────────────────────────────────────────────
+const edgeSel = root.append('g').selectAll('path')
+  .data(LINKS).join('path')
+  .attr('class', 'edge')
+  .attr('d', edgePath)
+  .attr('stroke',       l => EDGE_COLOR[l.type] || '#8b949e')
+  .attr('stroke-width', l => EDGE_WIDTH[l.type] || 1.2)
+  .attr('stroke-dasharray', l => EDGE_DASH[l.type] || null)
+  .attr('stroke-opacity', l => SPINE.has(l.type) ? 0.7 : 0.38)
+  .attr('marker-end',   l => `url(#arr-${l.type})`);
+
+// ── Draw nodes ────────────────────────────────────────────────────────────
+function appendShape(sel, node) {
+  let meta = TYPE[node.type] || TYPE.scene;
+  // Override scene colors with scene_type if available
+  if (node.type === 'scene' && node.scene_type && SCENE_TYPE_COLOR[node.scene_type]) {
+    const sceneTypeMeta = SCENE_TYPE_COLOR[node.scene_type];
+    meta = { ...meta, color: sceneTypeMeta.color, stroke: sceneTypeMeta.stroke };
+  }
+  const r = NODE_R[node.type] || 20;
+  const common = { fill: meta.color, stroke: meta.stroke, 'stroke-width': 2 };
+
+  switch (meta.shape) {
+    case 'circle':
+      sel.append('circle').attrs({ r, ...common }).attr('class','shape');
+      break;
+    case 'rect':
+      sel.append('rect').attrs({
+        x: -r, y: -(r*0.65), width: r*2, height: r*1.3, rx: 6, ...common
+      }).attr('class','shape');
+      break;
+    case 'diamond': {
+      const s = r * 1.3;
+      sel.append('polygon')
+        .attr('points', `0,${-s} ${s},0 0,${s} ${-s},0`)
+        .attrs(common).attr('class','shape');
+      break;
+    }
+    case 'hex': {
+      const pts = d3.range(6).map(i => {
+        const a = Math.PI/180 * (60*i - 30);
+        return `${r*Math.cos(a)},${r*Math.sin(a)}`;
+      }).join(' ');
+      sel.append('polygon').attr('points', pts).attrs(common).attr('class','shape');
+      break;
+    }
+    case 'star': {
+      const outer = r, inner = r * 0.45, n = 5;
+      const pts = d3.range(n*2).map(i => {
+        const a = Math.PI/n * i - Math.PI/2;
+        const rad = i%2===0 ? outer : inner;
+        return `${rad*Math.cos(a)},${rad*Math.sin(a)}`;
+      }).join(' ');
+      sel.append('polygon').attr('points', pts).attrs(common).attr('class','shape');
+      break;
+    }
+  }
+}
+
+// D3 v7 needs .attrs via a small polyfill
+d3.selection.prototype.attrs = function(map) {
+  return Object.entries(map).reduce((sel,[k,v]) => sel.attr(k,v), this);
+};
+
+const nodeSel = root.append('g').selectAll('g')
+  .data(NODES).join('g')
+  .attr('class', 'node-g')
+  .attr('transform', d => `translate(${d.x},${d.y})`)
+  .call(g => g.each(function(d) { appendShape(d3.select(this), d); }));
+
+// Labels
+nodeSel.append('text').attr('class','n-label').attr('dy', d => (NODE_R[d.type]||20) + 16)
+  .text(d => d.label);
+nodeSel.append('text').attr('class','n-sub').attr('dy', d => (NODE_R[d.type]||20) + 27)
+  .text(d => d.type);
+
+// ── Interaction ───────────────────────────────────────────────────────────
+let selected = null;
+
+nodeSel.on('click', (e, d) => { e.stopPropagation(); select(d); });
+svg.on('click', () => { selected = null; clearSel(); hideDetail(); });
+
+function select(d) {
+  selected = d;
+  // Highlight neighbours
+  const neighbours = new Set([d.id]);
+  LINKS.forEach(l => {
+    if (l.source === d.id) neighbours.add(l.target);
+    if (l.target === d.id) neighbours.add(l.source);
+  });
+  nodeSel
+    .classed('sel', n => n.id === d.id)
+    .classed('dim', n => !neighbours.has(n.id));
+  edgeSel
+    .attr('stroke-opacity', l =>
+      l.source === d.id || l.target === d.id
+        ? (SPINE.has(l.type) ? 0.95 : 0.75)
+        : 0.06)
+    .attr('stroke-width', l =>
+      l.source === d.id || l.target === d.id
+        ? (EDGE_WIDTH[l.type] || 1.2) * 1.6
+        : EDGE_WIDTH[l.type] || 1.2);
+  showDetail(d);
+}
+
+function clearSel() {
+  nodeSel.classed('sel', false).classed('dim', false);
+  edgeSel
+    .attr('stroke-opacity', l => SPINE.has(l.type) ? 0.7 : 0.38)
+    .attr('stroke-width',   l => EDGE_WIDTH[l.type] || 1.2);
+}
+
+// ── Sidebar ───────────────────────────────────────────────────────────────
+function hideDetail() {
+  document.getElementById('empty-state').style.display  = '';
+  document.getElementById('node-detail').style.display  = 'none';
+}
+
+function showDetail(node) {
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('node-detail').style.display = '';
+
+  const meta = TYPE[node.type] || TYPE.scene;
+  const badge = document.getElementById('sb-badge');
+  badge.textContent = node.type;
+  Object.assign(badge.style, {
+    background:   meta.color + '22',
+    color:        meta.color,
+    borderColor:  meta.color + '66',
+    border:       '1px solid ' + meta.color + '66',
+  });
+  document.getElementById('sb-name').textContent = node.label;
+  document.getElementById('sb-id').textContent   = node.id;
+
+  const body = document.getElementById('sb-body');
+  body.innerHTML = '';
+
+  // Description
+  if (node.description) {
+    body.appendChild(section('Description',
+      `<p>${node.description}</p>`));
+  }
+
+  // Attributes
+  const SKIP_ATTRS = new Set(['description']);
+  const attrs = Object.entries(node.attrs || {}).filter(([k]) => !SKIP_ATTRS.has(k));
+  if (attrs.length) {
+    const rows = attrs.map(([k, v]) => {
+      const valStr = Array.isArray(v)
+        ? v.map(x => typeof x === 'object' ? (x.description || JSON.stringify(x)) : x).join('; ')
+        : typeof v === 'object' ? JSON.stringify(v) : String(v);
+      return `<div class="attr-row"><span class="key">${k}</span><span class="val">${valStr}</span></div>`;
+    }).join('');
+    body.appendChild(section('Attributes', rows));
+  }
+
+  // Connections
+  const outgoing = LINKS.filter(l => l.source === node.id);
+  const incoming = LINKS.filter(l => l.target === node.id);
+  if (outgoing.length || incoming.length) {
+    const grouped = {};
+    outgoing.forEach(l => (grouped[l.type] ??= []).push({ id: l.target }));
+    incoming.forEach(l => (grouped['← ' + l.type] ??= []).push({ id: l.source }));
+    const inner = Object.entries(grouped).map(([type, items]) => {
+      const pills = items.map(item => {
+        const n = byId[item.id];
+        const c = n ? (TYPE[n.type] || TYPE.scene).color : '#8b949e';
+        return `<span class="pill" style="background:${c}22;color:${c};border-color:${c}55"
+          data-id="${item.id}" title="${item.id}">${n ? n.label : item.id}</span>`;
+      }).join('');
+      return `<div style="margin-bottom:8px">
+        <div style="font-size:.65rem;color:#8b949e;font-family:'Courier New',monospace;
+             margin-bottom:3px">${type}</div>
+        <div>${pills}</div></div>`;
+    }).join('');
+    body.appendChild(section('Connections', inner));
+  }
+
+  // Wire pill clicks
+  body.querySelectorAll('[data-id]').forEach(el => {
+    el.addEventListener('click', () => {
+      const n = byId[el.dataset.id];
+      if (n) select(n);
+    });
+  });
+}
+
+function section(title, inner) {
+  const div = document.createElement('div');
+  div.className = 'ds';
+  div.innerHTML = `<h3>${title}</h3>${inner}`;
+  return div;
+}
+
+// ── Controls ──────────────────────────────────────────────────────────────
+document.getElementById('z-in').onclick  = () => svg.transition().call(zoom.scaleBy, 1.4);
+document.getElementById('z-out').onclick = () => svg.transition().call(zoom.scaleBy, 0.72);
+document.getElementById('z-fit').onclick = fitView;
+
+// Initial fit
+fitView();
+</script>
+</body>
+</html>

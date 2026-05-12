@@ -38,6 +38,7 @@ LEVEL_Y: dict[str, int] = {
     "location":  670,
     "object":    860,
     "rule":      860,
+    "condition": 750,
 }
 SCENE_FIRST = 460    # x of the leftmost scene
 SCENE_STEP  = 400    # horizontal gap between consecutive scenes
@@ -49,6 +50,7 @@ MIN_SEP: dict[str, int] = {
     "location":  210,
     "object":    230,
     "rule":      230,
+    "condition": 210,
 }
 
 # Edge types that form the narrative spine (drawn more prominently).
@@ -85,7 +87,7 @@ def extract_label(meta: dict, prose: str) -> str:
 
 
 def extract_description(prose: str) -> str:
-    """Return the first plain-text paragraph from prose (≤ 380 chars)."""
+    """Return the first plain-text paragraph from prose."""
     for para in prose.split("\n\n"):
         para = para.strip()
         if not para or para.startswith("#") or para.startswith("```"):
@@ -93,7 +95,7 @@ def extract_description(prose: str) -> str:
         para = re.sub(r"\*\*(.+?)\*\*", r"\1", para)
         para = re.sub(r"\*(.+?)\*",     r"\1", para)
         para = re.sub(r"`(.+?)`",        r"\1", para)
-        return para[:380]
+        return para
     return ""
 
 
@@ -229,14 +231,14 @@ def assign_positions(nodes: list[dict], links: list[dict]) -> list[dict]:
         ]
         return sum(xs) / len(xs) if xs else center
 
-    for typ in ("story", "character", "location", "object", "rule"):
+    for typ in ("story", "character", "location", "object", "rule", "condition"):
         group = by_type[typ]
         if not group:
             continue
         pairs = [(n, avg_scene_x(n["id"])) for n in group]
         for n, x in spread_x(pairs, MIN_SEP.get(typ, 190)):
             n["x"] = round(x)
-            n["y"] = LEVEL_Y[typ]
+            n["y"] = LEVEL_Y.get(typ, 900)  # Default to bottom for unknown types
 
     return nodes
 
@@ -418,11 +420,16 @@ def _render_html(nodes: list, links: list, tag: str,
     <div id="legend">
       <h4>Node Types</h4>
       <div class="li"><div class="ld" style="background:#f78166"></div>Story</div>
-      <div class="li"><div class="ld" style="background:#79c0ff"></div>Scene</div>
       <div class="li"><div class="ld" style="background:#56d364"></div>Character</div>
       <div class="li"><div class="ld" style="background:#e3b341"></div>Location</div>
       <div class="li"><div class="ld" style="background:#bc8cff"></div>Object</div>
       <div class="li"><div class="ld" style="background:#ff7b72"></div>Rule</div>
+      <div class="li"><div class="ld" style="background:#a371f7"></div>Condition</div>
+      <h4 style="margin-top:10px">Scene Types</h4>
+      <div class="li"><div class="ld" style="background:#79c0ff"></div>Threshold</div>
+      <div class="li"><div class="ld" style="background:#7ee787"></div>Standard</div>
+      <div class="li"><div class="ld" style="background:#f0b149"></div>Interlude</div>
+      <div class="li"><div class="ld" style="background:#a371f7"></div>Resolution</div>
     </div>
     <div id="ctrl">
       <button class="cb" id="z-in"  title="Zoom in">+</button>
@@ -457,11 +464,19 @@ const CANVAS_H = """ + str(canvas_h) + """;
 // ── Type metadata ─────────────────────────────────────────────────────────
 const TYPE = {
   story:     { color:'#f78166', stroke:'#ff9580', shape:'star'    },
-  scene:     { color:'#79c0ff', stroke:'#a5d6ff', shape:'rect'    },
   character: { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
   location:  { color:'#e3b341', stroke:'#f0c96d', shape:'diamond' },
   object:    { color:'#bc8cff', stroke:'#d2a8ff', shape:'circle'  },
   rule:      { color:'#ff7b72', stroke:'#ffa198', shape:'hex'     },
+  condition: { color:'#a371f7', stroke:'#d2a8ff', shape:'circle'  },
+};
+
+// ── Scene type colors (structural role) ─────────────────────────────────────
+const SCENE_TYPE_COLOR = {
+  threshold:  { color:'#79c0ff', stroke:'#58a6ff' },  // Blue: entry
+  standard:   { color:'#7ee787', stroke:'#56d364' },  // Green: narrative beat
+  interlude:  { color:'#f0b149', stroke:'#d29922' },  // Gold: bridge
+  resolution: { color:'#a371f7', stroke:'#8957e5' },  // Purple: ending
 };
 
 const EDGE_COLOR = {
@@ -482,7 +497,7 @@ const EDGE_DASH  = { contrasts_with:'6 4', threatens:'4 3' };
 const SPINE      = new Set(['leads_to','contains']);
 
 // ── Node radii (approximate, used for port calculation) ──────────────────
-const NODE_R = { story:30, scene:23, character:20, location:20, object:20, rule:20 };
+const NODE_R = { story:30, scene:23, character:20, location:20, object:20, rule:20, condition:20 };
 
 // ── Index ─────────────────────────────────────────────────────────────────
 const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
@@ -565,7 +580,12 @@ const edgeSel = root.append('g').selectAll('path')
 
 // ── Draw nodes ────────────────────────────────────────────────────────────
 function appendShape(sel, node) {
-  const meta = TYPE[node.type] || TYPE.scene;
+  let meta = TYPE[node.type] || TYPE.scene;
+  // Override scene colors with scene_type if available
+  if (node.type === 'scene' && node.scene_type && SCENE_TYPE_COLOR[node.scene_type]) {
+    const sceneTypeMeta = SCENE_TYPE_COLOR[node.scene_type];
+    meta = { ...meta, color: sceneTypeMeta.color, stroke: sceneTypeMeta.stroke };
+  }
   const r = NODE_R[node.type] || 20;
   const common = { fill: meta.color, stroke: meta.stroke, 'stroke-width': 2 };
 

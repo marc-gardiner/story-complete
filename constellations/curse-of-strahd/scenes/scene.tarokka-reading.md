@@ -5,14 +5,18 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "curse-of-strahd",
-  "primary_character": "character.returning-student",
-  "secondary_characters": ["character.madam-eva"],
+  "primary_character": "character.adventuring-party",
   "location": "location.barovia-realm",
   "object": "object.tarokka-deck",
-  "scene_type": "revelation",
+  "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,
-  "tags": ["curse-of-strahd", "tarokka", "world-state-setter"],
+  "preconditions": [
+    {
+      "source": "scene.finding-madam-eva",
+      "outcome": "tarokka-reading-offered"
+    }
+  ],
   "world_change": [
     {
       "id": "holy-symbol-location-known",
@@ -31,14 +35,23 @@
       "description": "The Tarokka reading has named the fated ally who will aid the party against Strahd"
     }
   ],
-  "preconditions": [
-    { "source": "scene.finding-madam-eva", "outcome": "tarokka-reading-offered" }
+  "tags": [
+    "curse-of-strahd",
+    "tarokka",
+    "world-state-setter"
   ],
   "connections": {
-    "follows_from": ["scene.finding-madam-eva"],
-    "leads_to": ["scene.interpreting-the-reading"],
+    "follows_from": [
+      "scene.finding-madam-eva"
+    ],
+    "leads_to": [
+      "scene.interpreting-the-reading"
+    ],
     "rules_in_effect": []
-  }
+  },
+  "secondary_characters": [
+    "character.madam-eva"
+  ]
 }
 ```
 

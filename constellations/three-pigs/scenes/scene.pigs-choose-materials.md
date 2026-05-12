@@ -6,23 +6,41 @@
   "status": "active",
   "owned_by": "story-team",
   "primary_character": "character.third-pig",
-  "secondary_characters": ["character.first-pig", "character.second-pig"],
   "location": "location.building-grounds",
   "object": "object.shelter",
-  "pass_threshold": 1.0,
+  "scene_type": "threshold",
   "prominence": "major",
-  "tags": ["three-little-pigs", "poc", "fiction"],
+  "pass_threshold": 1.0,
   "preconditions": [
-    { "condition": "location.building-grounds.system_state.shelters_built == 0" },
-    { "condition": "location.building-grounds.system_state.wolf_arrived == false" },
-    { "condition": "all three pigs are present at location.building-grounds" }
+    {
+      "condition": "location.building-grounds.system_state.shelters_built == 0"
+    },
+    {
+      "condition": "location.building-grounds.system_state.wolf_arrived == false"
+    },
+    {
+      "condition": "all three pigs are present at location.building-grounds"
+    }
+  ],
+  "tags": [
+    "three-little-pigs",
+    "poc",
+    "fiction"
   ],
   "connections": {
     "follows_from": [],
-    "leads_to": ["scene.wolf-challenges-straw-house"],
+    "leads_to": [
+      "scene.wolf-challenges-straw-house"
+    ],
     "contrasts_with": [],
-    "rules_in_effect": ["rule.structural-integrity"]
-  }
+    "rules_in_effect": [
+      "rule.structural-integrity"
+    ]
+  },
+  "secondary_characters": [
+    "character.first-pig",
+    "character.second-pig"
+  ]
 }
 ```
 
