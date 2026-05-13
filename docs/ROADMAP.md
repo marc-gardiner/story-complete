@@ -1228,6 +1228,13 @@ The goal over time: maximise the surface covered by Layers 1 and 2. Every Layer 
   - [ ] Every `object.` with ≥1 happy-path scene also has ≥1 adversarial scene (warning, not block)
 - [ ] INVEST compliance check (from Phase 1 spec)
 - [ ] SPIDR sizing signal computation (from Phase 1 spec)
+- [ ] DEEP arc health checks (three deterministic checks on arc nodes; header-only, zero token cost):
+  - [ ] `deep.d-stub-at-top` — warn: arc stories at position ≤2 (earliest in the delivery sequence) with `status: stub`; the most-visible stories should be the most complete
+  - [ ] `deep.e-unestimateable-arc` — warn: every story in an arc lacks `world_effects`; the arc has no machine-readable definition of done
+  - [ ] `deep.p-no-ordering` — warn: arc node declares no `follows_from` ordering between its constituent stories; delivery sequence is unspecified
+- [ ] QUS `problem-oriented` vocabulary check — structural proxy for the QUS "Problem-oriented" criterion (scenes specify *what*, not *how*):
+  - [ ] Pass 3 structural: lint scene prose sections and object node names against `nsm/meta.domain-vocabulary.yaml`; flag implementation-specific terms (API names, database identifiers, framework names) not present in the domain vocabulary — severity: warn; rule ID: `qus.problem-oriented-vocabulary`. This is the deterministic enforcement of the rule already stated in CLAUDE.md ("Do not reference concrete technology in any node except `nsm/meta.reasoning-modules.yaml`")
+  - [ ] Pass 4 module: `module.qus-gate` criterion "problem-oriented" — qualitative check: "Does this scene specify an observable behaviour, or an implementation choice?" Registered as a planned module in `nsm/meta.reasoning-modules.yaml` before Phase 4 begins
 - [ ] Reverse spec traversal (spec root cause analysis): given a defect found in implementation or QA, traverse the spec graph in reverse from the affected scene to identify the failing node. Node failure modes: missing acceptance criterion (INVEST gap), eval threshold too low to catch the defect class, NFR assertion absent for the failure condition, adversarial case not authored, dependency undeclared (INVEST D failure). Output: `spec-gap` status flag on the failing node + a structured entry logged to `meta.scalability-constraints.yaml` with defect description, failing node ID, failure mode, and remediation action. Register as reasoning module `module.spec-root-cause` for prose-described defects (Pass 4); implement as deterministic graph traversal for structured defect reports (Pass 3). This is the check that makes the governance system self-improving: the graph learns from real failures, not just authoring discipline.
 - [ ] `decision_log` prompt: stories with scope-narrowing connections and empty `decision_log` surface as informational
 - [ ] Cross-story coherence (`continuous` constellations only):
@@ -1334,6 +1341,14 @@ This is the distribution event for the validation CLI. Spec-Kit reached 71k star
 **Convert from Gherkin (Phase 3 extension):**
 - [ ] Gherkin import utility: parse `.feature` files and scaffold SDD scene nodes from Given/When/Then structure. `Given` → `preconditions`, `When` → `## The Interaction`, `Then` → `## Expected Outcomes`. Output is draft scenes for author review, not auto-merged nodes. This is the primary BDD-fatigue on-ramp.
 
+**QUS conflict-free proactive contradiction detection (Phase 3 extension — schema v1.3 prerequisite):**
+
+The existing `contradicts` connection blocks merge when declared (reactive). The QUS conflict-free criterion calls for proactive detection: two scenes with overlapping `world_change` outputs that set the same world-state key to incompatible values are a latent contradiction even without an explicit `contradicts` edge. Currently `world_change` is prose — fully deterministic detection requires a structured sub-format for state mutations.
+
+- [ ] Schema v1.3: `world_change[].sets` — optional structured key-value field alongside the existing `outcome` string, declaring the specific world-state key and value this scene mutation produces
+- [ ] Pass 3 check `qus.conflict-free-candidate`: when two scenes in the same constellation declare `world_change[].sets` entries with the same key and conflicting values, emit a warn unless one scene already carries a `contradicts` edge to the other — surfaces latent contradictions before they are authored as explicit edges
+- [ ] This check complements (does not replace) the existing `contradicts` resolution enforcement; the goal is to catch conflicts upstream of the edge-authoring step
+
 **Phase complete when:** the validation pipeline can be run from the command line against both constellations, produces a pass/fail report with specific failure locations including instrumentation coverage warnings, and a GitHub Actions workflow file exists that can be dropped into any constellation repository.
 
 ---
@@ -1349,6 +1364,8 @@ This is the distribution event for the validation CLI. Spec-Kit reached 71k star
   - [ ] INVEST/SPIDR natural language feedback for stories that fail the gate
 - [ ] Story review generator: produce stakeholder summaries from story + scene files
 - [ ] Contradiction resolution assistant: explain the design decision required to resolve a `contradicts` connection
+- [ ] Register `module.bdd-generation` — converts a scene's `## Expected Outcomes` and `## When It Goes Wrong` sections into Given/When/Then Gherkin feature file text. Input: scene JSON header + full prose sections. Output: a `.feature` file block ready for direct use in a test runner or the Phase 6 Gherkin export connector. This is the first *output* module in the registry — it produces a consumable artifact, not an assessment. The scene structure already maps naturally: `preconditions` → `Given`, `## The Interaction` → `When`, each expected outcome → `Then`. Adversarial cases from `## When It Goes Wrong` → separate `Scenario Outline` variants. Registered as a planned module in `nsm/meta.reasoning-modules.yaml` before Phase 4 begins; complements (and is the inverse of) the Phase 3 "Convert from Gherkin" import utility.
+- [ ] Register `module.qus-gate` — assesses scene prose against the QUS (Quality User Story) "problem-oriented" criterion: does the scene specify *what* must happen (observable behaviour), or *how* it happens (implementation choice)? Called after the Pass 3 `qus.problem-oriented-vocabulary` structural check surfaces a warn. Input: scene JSON header + prose. Output: PASS/WARN/FAIL with a one-sentence finding naming the specific term or phrase that constitutes an implementation leak. Registered as a planned module in `nsm/meta.reasoning-modules.yaml`.
 - [ ] Register all LLM calls in `nsm/meta.reasoning-modules.yaml`
 
 **Pass 4 audit logging:**
@@ -1688,6 +1705,10 @@ Analysis of World Anvil's architecture identified the following opportunities fo
 | Self-referential story nesting (`parent_story` field) | 5 | Planned |
 | Tag-based graph filtering | 2 | Planned |
 | INVEST/SPIDR quality gates (no WA equivalent) | 1 | Planned |
+| DEEP arc health checks (`deep.d/e/p` Pass 3 rules on arc nodes) | 3 | Planned |
+| QUS problem-oriented vocabulary linter (`qus.problem-oriented-vocabulary`) | 3 | Planned |
+| QUS conflict-free proactive contradiction detection (`qus.conflict-free-candidate`) | 3 | Planned (schema v1.3 prerequisite) |
+| BDD scene-to-Gherkin output module (`module.bdd-generation`) | 4 | Planned |
 | Success criteria specification (`story.success_criteria`, `outcome.telemetry`) | 1 | Planned |
 | Instrumentation registry (telemetry-to-outcome binding) | 3 | Planned |
 | Production telemetry integration (live metric confirmation) | 5 | Planned |
