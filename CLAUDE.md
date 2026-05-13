@@ -135,11 +135,37 @@ Additional scopes can be declared via `context_refs` in the header. Unresolved v
 
 ## Current Constellation Status
 
-**Phase:** 1 — User Story Taxonomy and Story Readiness Framework
+**Phase:** 3 — Validation Pipeline (active)
+**Phases complete:** 0, 0.5, 1 (schema v1.2), visualizer (standalone D3 HTML per constellation)
 **Nodes:** see `constellations/` subdirectory counts; plus 9 `nsm/meta` files
 **Schema version:** 1.2 (adds `scene.world_change`, `object.outcomes`, `milestone`, `scene_type`, `story_type`)
 **Open questions:** See `constellations/career-compass/objects/object.job-matching.md` → Open Questions
-**Phase 1 status:** Complete — schema v1.2, world_change integrity, INVEST gate (Pass 3 + Pass 4 planned), SPIDR gate (Pass 3 + Pass 4 planned), 25-fixture deterministic test corpus
+
+### NSM Validator (`nsm/validate.py`)
+
+The validation CLI. Run against any constellation or the full test corpus.
+
+```bash
+# Run all passes against a single constellation
+python nsm/validate.py --constellation career-compass
+
+# Run all passes against all constellations
+python nsm/validate.py
+
+# Run the regression test corpus (nsm/test/ fixtures vs expected.yaml)
+python nsm/validate.py --test
+```
+
+**Pass structure:**
+- **Pass 1** — Schema conformance: required fields present, valid status values, id prefix matches type, pass_threshold in [0.0, 1.0], eval_result immutability
+- **Pass 2** — Reference resolution: all node IDs in connections blocks resolve to existing files, typed precondition outcomes resolve, condition satisfiability, eval_result scene links
+- **Pass 3** — Semantic graph: precondition satisfiability, reachability, circular follows_from, coverage gaps (object/character/rule), INVEST checks, SPIDR dimension signals, scene_type rules (threshold/resolution required per story)
+
+Pass 3 is skipped for any node with `status: stub`. If Pass 2 fails, Pass 3 is skipped entirely for the failing constellation.
+
+**Test corpus:** 25 fixtures in `nsm/test/`. Each fixture directory contains minimal node files and an `expected.yaml` declaring expected pass/fail per pass plus exact failure location. `--test` mode runs the validator against each fixture and diffs the output against `expected.yaml`. The golden fixture (`test.golden-three-pigs`) points at the live `constellations/three-pigs/` constellation via `constellation_path`.
+
+**No dependencies beyond Python stdlib** — the validator uses only `json`, `yaml` (PyYAML), `pathlib`, `re`, and `sys`.
 
 ---
 
@@ -209,9 +235,12 @@ feat(character): add character.career-changer
 feat(scene): add scene.match-explanation-review
 feat(story): add story.sparse-profile-journey
 feat(rule): add rule.data-privacy
+feat(validator): implement Pass 2 reference resolution
 fix(scene): update sparse-profile threshold rationale
+fix(validator): handle stub nodes in Pass 3 coverage check
 refactor(meta): clarify world-change integrity rule
 risk(meta): log contradiction-resolution latency concern
+test(fixture): add test.stub-in-draft-scenes fixture
 ```
 
 ---
@@ -233,7 +262,7 @@ For each fixture in nsm/test/:
 Do not open the PR until all 25 fixtures pass.
 ```
 
-Until the validation CLI exists (Phase 2), this check is performed manually using the graph integrity check task below. After Phase 2, this gate is automated via the GitHub Actions workflow.
+Run the validation CLI: `python nsm/validate.py --test`. All 25 fixtures must pass.
 
 The golden fixture (`test.golden-three-pigs`) references the live `constellations/three-pigs/` constellation. Any change to nodes in `constellations/three-pigs/` must be verified against this fixture explicitly.
 
