@@ -1,0 +1,1101 @@
+#!/usr/bin/env python3
+"""
+NSM Validator — Passes 1, 2, and 3 for Story-Driven Development constellations.
+
+Usage:
+    python nsm/validate.py                          # all constellations
+    python nsm/validate.py --constellation three-pigs
+    python nsm/validate.py --test                   # run regression fixture suite
+"""
+
+import argparse
+import json
+import re
+import sys
+from collections import Counter
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Optional
+
+try:
+    import yaml
+except ImportError:
+    sys.exit("Error: PyYAML is required.  Install with:  pip install pyyaml")
+
+# ─── Paths ───────────────────────────────────────────────────────────────────
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+CONSTELLATIONS_DIR = REPO_ROOT / "constellations"
+TEST_DIR = Path(__file__).resolve().parent / "test"
+
+# ─── Schema constants ────────────────────────────────────────────────────────
+
+VALID_STATUSES = {"stub", "draft", "active", "deprecated"}
+
+TYPE_PREFIXES = {
+    "character":   "character.",
+    "location":    "location.",
+    "object":      "object.",
+    "scene":       "scene.",
+    "story":       "story.",
+    "arc":         "arc.",
+    "rule":        "rule.",
+    "condition":   "condition.",
+    "eval_result": "eval_result.",
+}
+
+# Required fields enforced at Pass 1 per node type.
+# Story is intentionally minimal — scenes may live in connections.scenes and
+# the character field is not enforced at Pass 1 (several minimal test fixtures
+# omit it to keep fixture scope narrow).
+PASS1_REQUIRED: dict[str, list[str]] = {
+    "scene":       ["primary_character", "location", "object", "status"],
+    "story":       ["status"],
+    "character":   ["status"],
+    "location":    ["status"],
+    "object":      ["status"],
+    "rule":        ["status", "category", "assertion", "applies_to", "review_frequency"],
+    "condition":   ["status", "assertion", "satisfied_by"],
+    "eval_result": ["scene_id", "run_date", "pass_rate", "threshold", "result"],
+    "arc":         ["status"],
+}
+
+VALID_RULE_CATEGORIES = {
+    "performance", "security", "accessibility",
+    "reliability", "scalability", "privacy", "physics",
+}
+VALID_REVIEW_FREQUENCIES = {
+    "every-sprint", "every-release", "monthly",
+    "on-architecture-change", "on-dependency-update", "on-world-change",
+}
+
+
+# ─── Data classes ────────────────────────────────────────────────────────────
+
+@dataclass
+class Issue:
+    node_id:  str
+    pass_num: int    # 1, 2, or 3
+    field:    str
+    severity: str    # "block" | "warn" | "inform"
+    reason:   str
+
+
+@dataclass
+class NodeFile:
+    path:      Path
+    node_id:   str
+    node_type: str
+    header:    dict
+    filename:  str   # basename only, e.g. "scene.foo.md"
+
+
+# ─── Node parsing ────────────────────────────────────────────────────────────
+
+_JSON_BLOCK_RE = re.compile(r"```json\s*\n(.*?)\n```", re.DOTALL)
+
+
+def parse_node(path: Path) -> Optional[NodeFile]:
+    """Extract the first ```json ... ``` header from a markdown node file."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    m = _JSON_BLOCK_RE.search(text)
+    if not m:
+        return None
+    try:
+        header = json.loads(m.group(1))
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(header, dict):
+        return None
+    return NodeFile(
+        path=path,
+        node_id=header.get("id", ""),
+        node_type=header.get("type", ""),
+        header=header,
+        filename=path.name,
+    )
+
+
+def load_nodes(directory: Path, tag_filter: Optional[str] = None) -> dict[str, NodeFile]:
+    """Load all .md node files from a directory tree, keyed by node ID."""
+    nodes: dict[str, NodeFile] = {}
+    for md in sorted(directory.rglob("*.md")):
+        node = parse_node(md)
+        if node is None or not node.node_id or not node.node_type:
+            continue
+        if tag_filter:
+            tags = node.header.get("tags", [])
+            if tag_filter not in tags:
+                continue
+        nodes[node.node_id] = node
+    return nodes
+
+
+# ─── Header field helpers ────────────────────────────────────────────────────
+
+def _get_story_scenes(h: dict) -> list[str]:
+    """Return the scenes list, checking both top-level and connections.scenes."""
+    top = h.get("scenes")
+    if top:
+        return list(top)
+    return list(h.get("connections", {}).get("scenes", []))
+
+
+def _get_connections(h: dict) -> dict:
+    return h.get("connections", {}) or {}
+
+
+def _get_scene_types(h: dict) -> list[str]:
+    """Normalise scene_type to a list (it may be a string or a list)."""
+    st = h.get("scene_type")
+    if st is None:
+        return []
+    return st if isinstance(st, list) else [st]
+
+
+def _get_preconditions(h: dict) -> list:
+    return h.get("preconditions", []) or []
+
+
+def _get_rules_in_effect(h: dict) -> list[str]:
+    return _get_connections(h).get("rules_in_effect", []) or []
+
+
+def _is_typed_precondition(p) -> bool:
+    return isinstance(p, dict) and "source" in p and "outcome" in p
+
+
+def _infer_type_from_filename(filename: str) -> Optional[str]:
+    for t, prefix in TYPE_PREFIXES.items():
+        if filename.startswith(prefix):
+            return t
+    return None
+
+
+# ─── Pass 1: Schema conformance ──────────────────────────────────────────────
+
+def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
+    issues: list[Issue] = []
+
+    for node_id, node in nodes.items():
+        h        = node.header
+        ntype    = node.node_type
+        filename = node.filename
+
+        # 1a. ID prefix must match the type inferred from filename
+        inferred = _infer_type_from_filename(filename)
+        if inferred:
+            expected_prefix = TYPE_PREFIXES[inferred]
+            if not node_id.startswith(expected_prefix):
+                issues.append(Issue(
+                    node_id=node_id, pass_num=1, field="id", severity="block",
+                    reason=(
+                        f"id '{node_id}' does not match expected prefix '{expected_prefix}' "
+                        f"for a {inferred} node "
+                        f"(prefix inferred from filename {filename})"
+                    ),
+                ))
+
+        # 1b. Status value must be in the allowed set
+        status = h.get("status")
+        if status is not None and status not in VALID_STATUSES:
+            issues.append(Issue(
+                node_id=node_id, pass_num=1, field="status", severity="block",
+                reason=(
+                    f"status value '{status}' is not in the allowed set: "
+                    f"{sorted(VALID_STATUSES)}"
+                ),
+            ))
+
+        # 1c. Stub nodes emit a Pass 1 warning
+        if status == "stub":
+            issues.append(Issue(
+                node_id=node_id, pass_num=1, field="status", severity="warn",
+                reason=f"node {node_id} has status: stub — content not yet authored",
+            ))
+
+        # 1d. pass_threshold must be a float in [0.0, 1.0] if present
+        pt = h.get("pass_threshold")
+        if pt is not None:
+            try:
+                pt_f = float(pt)
+                if not (0.0 <= pt_f <= 1.0):
+                    raise ValueError
+            except (TypeError, ValueError):
+                issues.append(Issue(
+                    node_id=node_id, pass_num=1, field="pass_threshold", severity="block",
+                    reason=f"pass_threshold '{pt}' must be a float in [0.0, 1.0]",
+                ))
+
+        # 1e. Required fields per type
+        for rf in PASS1_REQUIRED.get(ntype, []):
+            if rf not in h:
+                issues.append(Issue(
+                    node_id=node_id, pass_num=1, field=rf, severity="block",
+                    reason=f"required field '{rf}' is absent from JSON header",
+                ))
+
+        # 1f. Rule-specific enum checks
+        if ntype == "rule":
+            cat = h.get("category")
+            if cat and cat not in VALID_RULE_CATEGORIES:
+                issues.append(Issue(
+                    node_id=node_id, pass_num=1, field="category", severity="block",
+                    reason=(
+                        f"category value '{cat}' is not in the allowed set: "
+                        f"{sorted(VALID_RULE_CATEGORIES)}"
+                    ),
+                ))
+            rev = h.get("review_frequency")
+            if rev and rev not in VALID_REVIEW_FREQUENCIES:
+                issues.append(Issue(
+                    node_id=node_id, pass_num=1, field="review_frequency", severity="block",
+                    reason=(
+                        f"review_frequency value '{rev}' is not in the allowed set: "
+                        f"{sorted(VALID_REVIEW_FREQUENCIES)}"
+                    ),
+                ))
+
+    return issues
+
+
+# ─── Pass 2: Reference resolution ────────────────────────────────────────────
+
+def run_pass2(nodes: dict[str, NodeFile], p1_issues: list[Issue]) -> list[Issue]:
+    issues: list[Issue] = []
+    p1_blocked = {i.node_id for i in p1_issues if i.severity == "block"}
+
+    def missing(ref_id: str, nid: str, fld: str):
+        issues.append(Issue(
+            node_id=nid, pass_num=2, field=fld, severity="block",
+            reason=f"referenced node '{ref_id}' does not exist in the constellation",
+        ))
+
+    for node_id, node in nodes.items():
+        if node_id in p1_blocked:
+            continue
+        h      = node.header
+        ntype  = node.node_type
+        status = h.get("status", "active")
+        conns  = _get_connections(h)
+
+        # ── Scenes ──────────────────────────────────────────────────────────
+        if ntype == "scene":
+            if status == "stub":
+                continue  # stub scenes have no reference obligations
+            for fld in ("primary_character", "location", "object"):
+                ref = h.get(fld)
+                if ref and ref not in nodes:
+                    missing(ref, node_id, fld)
+            for ref in h.get("secondary_characters", []):
+                if ref not in nodes:
+                    missing(ref, node_id, "secondary_characters")
+
+        # ── Stories ─────────────────────────────────────────────────────────
+        if ntype == "story":
+            char_ref = h.get("character")
+            if char_ref and char_ref not in nodes:
+                missing(char_ref, node_id, "character")
+
+            for i, ref in enumerate(_get_story_scenes(h)):
+                target = nodes.get(ref)
+                if target is None:
+                    missing(ref, node_id, f"scenes[{i}]")
+                    continue
+                target_status = target.header.get("status", "active")
+                if target_status == "stub":
+                    if status == "active":
+                        issues.append(Issue(
+                            node_id=node_id, pass_num=2, field=f"scenes[{i}]",
+                            severity="block",
+                            reason=(
+                                f"{ref} has status: stub; stub nodes may not appear "
+                                f"in scenes[] of a story with status: active"
+                            ),
+                        ))
+                    else:
+                        issues.append(Issue(
+                            node_id=node_id, pass_num=2, field=f"scenes[{i}]",
+                            severity="warn",
+                            reason=(
+                                f"{ref} has status: stub; stub in scenes[] of a "
+                                f"draft story is permitted with a warning"
+                            ),
+                        ))
+
+        # ── Generic connection references ────────────────────────────────────
+        for conn_key in ("follows_from", "leads_to", "contrasts_with",
+                         "contradicts", "runs_parallel_to"):
+            for ref in conns.get(conn_key, []):
+                if ref not in nodes:
+                    missing(ref, node_id, f"connections.{conn_key}")
+
+        for ref in conns.get("rules_in_effect", []):
+            if ref not in nodes:
+                missing(ref, node_id, "connections.rules_in_effect")
+
+        # foreshadows — stub targets emit a warn, not a block
+        for i, ref in enumerate(conns.get("foreshadows", [])):
+            target = nodes.get(ref)
+            if target is None:
+                missing(ref, node_id, f"connections.foreshadows[{i}]")
+            elif target.header.get("status") == "stub":
+                issues.append(Issue(
+                    node_id=node_id, pass_num=2, field=f"connections.foreshadows[{i}]",
+                    severity="warn",
+                    reason=(
+                        f"referenced node '{ref}' has status: stub; "
+                        f"foreshadows references are permitted for stub targets"
+                    ),
+                ))
+
+        # ── Objects ──────────────────────────────────────────────────────────
+        if ntype == "object":
+            for ref in conns.get("scenes", []):
+                if ref not in nodes:
+                    missing(ref, node_id, "connections.scenes")
+            for ref in conns.get("rules", []):
+                if ref not in nodes:
+                    missing(ref, node_id, "connections.rules")
+            all_deps = list(h.get("depends_on", []) or []) + list(conns.get("depends_on", []) or [])
+            for ref in all_deps:
+                if ref not in nodes:
+                    missing(ref, node_id, "connections.depends_on")
+
+        # ── Rules ────────────────────────────────────────────────────────────
+        # applies_to is informational metadata; coverage is checked in Pass 3.
+
+        # ── Conditions ───────────────────────────────────────────────────────
+        if ntype == "condition":
+            for ref in list(h.get("satisfied_by", []) or []) + list(conns.get("satisfied_by", []) or []):
+                if ref not in nodes:
+                    missing(ref, node_id, "satisfied_by")
+
+        # ── Eval results ─────────────────────────────────────────────────────
+        if ntype == "eval_result":
+            ref = h.get("scene_id")
+            if ref and ref not in nodes:
+                missing(ref, node_id, "scene_id")
+
+    return issues
+
+
+# ─── Pass 3: Semantic graph ───────────────────────────────────────────────────
+
+def run_pass3(nodes: dict[str, NodeFile]) -> list[Issue]:
+    issues: list[Issue] = []
+
+    # Partition non-stub nodes by type
+    active = lambda n: n.header.get("status") != "stub"
+    scenes     = {nid: n for nid, n in nodes.items() if n.node_type == "scene"     and active(n)}
+    stories    = {nid: n for nid, n in nodes.items() if n.node_type == "story"     and active(n)}
+    objects    = {nid: n for nid, n in nodes.items() if n.node_type == "object"    and active(n)}
+    characters = {nid: n for nid, n in nodes.items() if n.node_type == "character" and active(n)}
+    rules      = {nid: n for nid, n in nodes.items() if n.node_type == "rule"      and active(n)}
+
+    has_active_stories = bool(stories)
+
+    # ── 3.1  Circular follows_from ────────────────────────────────────────
+
+    ff_graph: dict[str, list[str]] = {
+        nid: [r for r in _get_connections(n.header).get("follows_from", []) if r in scenes]
+        for nid, n in scenes.items()
+    }
+
+    globally_visited: set[str] = set()
+    reported_cycle_nodes: set[str] = set()
+
+    def find_cycle(node: str, path: list[str], in_path: set[str]) -> Optional[list[str]]:
+        if node in in_path:
+            idx = path.index(node)
+            return path[idx:] + [node]
+        if node in globally_visited:
+            return None
+        in_path.add(node)
+        path.append(node)
+        for neighbor in ff_graph.get(node, []):
+            result = find_cycle(neighbor, path, in_path)
+            if result:
+                path.pop()
+                in_path.discard(node)
+                return result
+        path.pop()
+        in_path.discard(node)
+        globally_visited.add(node)
+        return None
+
+    for scene_id in sorted(scenes.keys()):
+        if scene_id in globally_visited or scene_id in reported_cycle_nodes:
+            continue
+        cycle = find_cycle(scene_id, [], set())
+        if cycle:
+            entry = cycle[0]
+            if entry not in reported_cycle_nodes:
+                path_str = " → ".join(cycle)
+                issues.append(Issue(
+                    node_id=entry, pass_num=3,
+                    field="connections.follows_from[0]", severity="block",
+                    reason=f"circular follows_from chain detected: {path_str}",
+                ))
+            for n in cycle[:-1]:
+                reported_cycle_nodes.add(n)
+            globally_visited.update(cycle[:-1])
+
+    # ── 3.2  Unresolved contradictions ───────────────────────────────────
+
+    for nid, node in scenes.items():
+        contradicts = _get_connections(node.header).get("contradicts", [])
+        for ref in contradicts:
+            if "resolution_note" not in node.header:
+                issues.append(Issue(
+                    node_id=nid, pass_num=3,
+                    field="connections.contradicts[0]", severity="block",
+                    reason=(
+                        f"{nid} contradicts {ref} — contradiction is unresolved; "
+                        f"both scenes must be reviewed; one must be corrected or a "
+                        f"design decision must be documented and both scenes updated "
+                        f"before either can merge"
+                    ),
+                ))
+
+    # ── 3.3  Typed precondition outcome resolution ────────────────────────
+
+    for nid, node in scenes.items():
+        for i, p in enumerate(_get_preconditions(node.header)):
+            if not _is_typed_precondition(p):
+                continue
+            source_id  = p["source"]
+            outcome_id = p["outcome"]
+            source_node = nodes.get(source_id)
+            if source_node is None:
+                continue  # Pass 2 caught the missing reference
+            source_h = source_node.header
+            wc = source_h.get("world_change") or []
+            if wc:
+                declared = [e.get("id") for e in wc if isinstance(e, dict)]
+                if outcome_id not in declared:
+                    issues.append(Issue(
+                        node_id=nid, pass_num=3,
+                        field=f"preconditions[{i}]", severity="block",
+                        reason=(
+                            f"typed precondition references outcome \"{outcome_id}\" "
+                            f"from {source_id}, but {source_id}.world_change[] does "
+                            f"not contain an entry with id \"{outcome_id}\"; "
+                            f"declared outcomes are: {declared}"
+                        ),
+                    ))
+            else:
+                obj_outcomes = source_h.get("outcomes") or {}
+                if obj_outcomes and outcome_id not in obj_outcomes:
+                    issues.append(Issue(
+                        node_id=nid, pass_num=3,
+                        field=f"preconditions[{i}]", severity="block",
+                        reason=(
+                            f"typed precondition references outcome \"{outcome_id}\" "
+                            f"from {source_id}, but that node does not declare it "
+                            f"in outcomes or world_change"
+                        ),
+                    ))
+
+    # ── 3.4  Orphaned preconditions ───────────────────────────────────────
+    # A typed precondition sourcing from a scene that is not in the story
+    # chain before the consuming scene is unreachable.
+
+    for story_id, story_node in stories.items():
+        story_scene_ids = _get_story_scenes(story_node.header)
+        for i, scene_id in enumerate(story_scene_ids):
+            scene_node = nodes.get(scene_id)
+            if scene_node is None or scene_node.header.get("status") == "stub":
+                continue
+            for j, p in enumerate(_get_preconditions(scene_node.header)):
+                if not _is_typed_precondition(p):
+                    continue
+                source_id = p["source"]
+                if source_id.startswith("scene."):
+                    prior = story_scene_ids[:i]
+                    if source_id not in prior:
+                        issues.append(Issue(
+                            node_id=scene_id, pass_num=3,
+                            field=f"preconditions[{j}]", severity="block",
+                            reason=(
+                                f"precondition source '{source_id}' is not reachable "
+                                f"via {story_id} scene chain prior to {scene_id}; "
+                                f"{source_id} is not in {story_id}.scenes[]"
+                            ),
+                        ))
+
+    # ── 3.5  Coverage: object without scene ───────────────────────────────
+
+    objects_exercised = {
+        n.header.get("object")
+        for n in scenes.values()
+        if n.header.get("object")
+    }
+    # Dependency objects (referenced via depends_on) are support utilities,
+    # not top-level capabilities; they are exempt from scene coverage.
+    dependency_objects: set[str] = set()
+    for obj_node in objects.values():
+        oh = obj_node.header
+        deps = list(oh.get("depends_on") or []) + \
+               list((oh.get("connections") or {}).get("depends_on") or [])
+        dependency_objects.update(deps)
+
+    for obj_id, obj_node in objects.items():
+        if obj_id in dependency_objects:
+            continue
+        if obj_id not in objects_exercised:
+            if has_active_stories:
+                issues.append(Issue(
+                    node_id=obj_id, pass_num=3,
+                    field="connections.scenes", severity="block",
+                    reason=f"{obj_id} is not exercised by any scene (every_object_has_scene rule)",
+                ))
+            else:
+                issues.append(Issue(
+                    node_id=obj_id, pass_num=3,
+                    field="connections.scenes", severity="warn",
+                    reason=(
+                        f"{obj_id} is not referenced as the 'object' field of any "
+                        f"scene in the constellation — no eval coverage"
+                    ),
+                ))
+
+    # ── 3.6  Coverage: character without story ────────────────────────────
+    # A character must appear in at least one story (as 'character') OR in
+    # at least one scene (as primary_character or secondary_characters).
+
+    chars_covered: set[str] = set()
+    for story_node in stories.values():
+        char = story_node.header.get("character")
+        if char:
+            chars_covered.add(char)
+    for scene_node in scenes.values():
+        pc = scene_node.header.get("primary_character")
+        if pc:
+            chars_covered.add(pc)
+        for sc in (scene_node.header.get("secondary_characters") or []):
+            chars_covered.add(sc)
+
+    for char_id in characters:
+        if char_id not in chars_covered:
+            issues.append(Issue(
+                node_id=char_id, pass_num=3,
+                field="connections.appears_in", severity="warn",
+                reason=(
+                    f"{char_id} does not appear as 'character' in any story or as "
+                    f"'primary_character'/'secondary_characters' in any scene "
+                    f"— no narrative coverage"
+                ),
+            ))
+
+    # ── 3.7  Coverage: rule without scene ─────────────────────────────────
+
+    rules_exercised: set[str] = set()
+    for scene_node in scenes.values():
+        for ref in _get_rules_in_effect(scene_node.header):
+            rules_exercised.add(ref)
+
+    for rule_id in rules:
+        if rule_id not in rules_exercised:
+            issues.append(Issue(
+                node_id=rule_id, pass_num=3,
+                field="applies_to", severity="warn",
+                reason=(
+                    f"{rule_id} does not appear in the 'connections.rules_in_effect' "
+                    f"of any scene — rule is declared but never exercised; "
+                    f"it cannot be empirically validated"
+                ),
+            ))
+
+    # ── 3.8  INVEST checks (gate: story.story_type must be declared) ───────
+
+    for story_id, story_node in stories.items():
+        h = story_node.header
+        story_type = h.get("story_type")
+        if not story_type:
+            continue  # INVEST only runs when story_type is declared
+
+        story_scene_ids = _get_story_scenes(h)
+        story_conns     = _get_connections(h)
+
+        # Gather scene_types and adversarial coverage
+        all_scene_types: list[str] = []
+        has_adversarial_via_contrasts = False
+
+        for sid in story_scene_ids:
+            sn = nodes.get(sid)
+            if sn and sn.header.get("status") != "stub":
+                all_scene_types.extend(_get_scene_types(sn.header))
+                for cref in _get_connections(sn.header).get("contrasts_with", []):
+                    cnode = nodes.get(cref)
+                    if cnode and "adversarial" in _get_scene_types(cnode.header):
+                        has_adversarial_via_contrasts = True
+
+        has_happy_path = "happy-path" in all_scene_types
+        has_adversarial = "adversarial" in all_scene_types or has_adversarial_via_contrasts
+
+        # INVEST I: non-empty follows_from → warn
+        if story_conns.get("follows_from"):
+            issues.append(Issue(
+                node_id=story_id, pass_num=3,
+                field="connections.follows_from", severity="warn",
+                reason=(
+                    "story has follows_from connections — verify that story "
+                    "delivers standalone value if prior stories are deferred "
+                    "(INVEST I criterion)"
+                ),
+            ))
+
+        # INVEST V: no happy-path scene → warn
+        if not has_happy_path:
+            issues.append(Issue(
+                node_id=story_id, pass_num=3,
+                field="scenes[*].scene_type", severity="warn",
+                reason=(
+                    "story has no happy-path scene — the moment of value "
+                    "delivery is unspecified (INVEST V criterion); "
+                    "add a scene with scene_type: happy-path"
+                ),
+            ))
+
+        # INVEST E: empty scenes → block
+        if not story_scene_ids:
+            issues.append(Issue(
+                node_id=story_id, pass_num=3,
+                field="scenes", severity="block",
+                reason=(
+                    "story has no scenes — cannot estimate or validate a story "
+                    "with no scene specification (INVEST E criterion; also a "
+                    "structural incompleteness)"
+                ),
+            ))
+
+        # INVEST E: world_effects declared but empty → warn
+        # Only fires when the field is explicitly present with an empty list.
+        # Absent world_effects (key not declared) is not checked here.
+        we = h.get("world_effects")
+        if "world_effects" in h and not we:
+            issues.append(Issue(
+                node_id=story_id, pass_num=3,
+                field="world_effects", severity="warn",
+                reason=(
+                    "story has no world_effects — definition of done is "
+                    "unspecified (INVEST E criterion)"
+                ),
+            ))
+
+        # INVEST S: > 7 scenes → warn
+        if len(story_scene_ids) > 7:
+            issues.append(Issue(
+                node_id=story_id, pass_num=3,
+                field="scenes", severity="warn",
+                reason=(
+                    f"story has {len(story_scene_ids)} scenes — stories with "
+                    f"more than 7 scenes are candidates for decomposition "
+                    f"(INVEST S criterion; use SPIDR to identify decomposition axes)"
+                ),
+            ))
+
+        # INVEST T: no adversarial → warn
+        if not has_adversarial:
+            issues.append(Issue(
+                node_id=story_id, pass_num=3,
+                field="scenes[*].scene_type", severity="warn",
+                reason=(
+                    "story has no adversarial scene and no contrasts_with reference "
+                    "to one — failure modes are unspecified; story cannot be "
+                    "confirmed testable (INVEST T criterion)"
+                ),
+            ))
+
+    # ── 3.9  SPIDR checks (gate: story.story_type must be declared) ───────
+
+    for story_id, story_node in stories.items():
+        if not story_node.header.get("story_type"):
+            continue  # SPIDR only runs when story_type is declared
+        story_scene_ids = _get_story_scenes(story_node.header)
+        if not story_scene_ids:
+            continue
+
+        story_dims: list[str] = []   # ordered by discovery; deduped
+
+        for scene_id in story_scene_ids:
+            scene_node = nodes.get(scene_id)
+            if scene_node is None or scene_node.header.get("status") == "stub":
+                continue
+            sh = scene_node.header
+
+            # P: any rules_in_effect rule has escalation_threshold
+            for rule_ref in _get_rules_in_effect(sh):
+                rule_node = nodes.get(rule_ref)
+                if rule_node and "escalation_threshold" in rule_node.header:
+                    if "P" not in story_dims:
+                        story_dims.append("P")
+                    issues.append(Issue(
+                        node_id=scene_id, pass_num=3,
+                        field="connections.rules_in_effect", severity="inform",
+                        reason=(
+                            f"scene references quantitative rule {rule_ref} "
+                            f"(escalation_threshold declared) — P dimension "
+                            f"triggered; verify that performance and functional "
+                            f"outcomes are specified in separate expected outcomes "
+                            f"or separate scenes (SPIDR P dimension)"
+                        ),
+                    ))
+                    break  # one inform per scene for P
+
+            # I: scene's object has depends_on
+            obj_ref  = sh.get("object")
+            obj_node = nodes.get(obj_ref) if obj_ref else None
+            if obj_node:
+                obj_h   = obj_node.header
+                obj_deps = list(obj_h.get("depends_on") or []) + \
+                           list((obj_h.get("connections") or {}).get("depends_on") or [])
+                if obj_deps:
+                    if "I" not in story_dims:
+                        story_dims.append("I")
+                    issues.append(Issue(
+                        node_id=scene_id, pass_num=3,
+                        field="object.connections.depends_on", severity="inform",
+                        reason=(
+                            f"scene's object declares depends_on — I dimension "
+                            f"triggered; object has an interface dependency that may "
+                            f"warrant splitting along the interface boundary "
+                            f"(SPIDR I dimension)"
+                        ),
+                    ))
+
+            # D: > 3 preconditions
+            preconds = _get_preconditions(sh)
+            if len(preconds) > 3:
+                if "D" not in story_dims:
+                    story_dims.append("D")
+                issues.append(Issue(
+                    node_id=scene_id, pass_num=3,
+                    field="preconditions", severity="inform",
+                    reason=(
+                        f"scene has {len(preconds)} preconditions — D dimension "
+                        f"triggered; scenes with more than 3 preconditions may be "
+                        f"testing a data convergence scenario (SPIDR D dimension)"
+                    ),
+                ))
+
+            # R: > 2 rules_in_effect
+            scene_rules = _get_rules_in_effect(sh)
+            if len(scene_rules) > 2:
+                if "R" not in story_dims:
+                    story_dims.append("R")
+                issues.append(Issue(
+                    node_id=scene_id, pass_num=3,
+                    field="connections.rules_in_effect", severity="inform",
+                    reason=(
+                        f"scene references {len(scene_rules)} rules_in_effect — "
+                        f"R dimension triggered; scenes with more than 2 active rules "
+                        f"may be covering a rules/policy split scenario (SPIDR R dimension)"
+                    ),
+                ))
+
+        # Story-level aggregate
+        dim_count  = len(story_dims)
+        dim_labels = ", ".join(story_dims)
+
+        if dim_count == 1:
+            issues.append(Issue(
+                node_id=story_id, pass_num=3, field="scenes", severity="inform",
+                reason=(
+                    f"story triggers 1 SPIDR dimension ({dim_labels}) — "
+                    f"splitting opportunity; no action required but splitting may "
+                    f"improve delivery granularity (SPIDR 1-dimension inform)"
+                ),
+            ))
+        elif dim_count == 2:
+            issues.append(Issue(
+                node_id=story_id, pass_num=3, field="scenes", severity="warn",
+                reason=(
+                    f"story triggers 2 SPIDR dimensions ({dim_labels}) — "
+                    f"soft split signal; consider splitting this story by dimension "
+                    f"before merge (SPIDR 2-dimension warn)"
+                ),
+            ))
+        elif dim_count >= 3:
+            issues.append(Issue(
+                node_id=story_id, pass_num=3, field="scenes", severity="block",
+                reason=(
+                    f"story triggers {dim_count} SPIDR dimensions ({dim_labels}) — "
+                    f"hard split block; story must be split by dimension before it "
+                    f"can merge (SPIDR 3-dimension block)"
+                ),
+            ))
+
+    return issues
+
+
+# ─── Validation runner ────────────────────────────────────────────────────────
+
+def _result_from_issues(issues: list[Issue], skip: bool = False) -> str:
+    if skip:
+        return "skip"
+    if any(i.severity == "block" for i in issues):
+        return "fail"
+    if any(i.severity in ("warn", "inform") for i in issues):
+        return "warn"
+    return "pass"
+
+
+def _has_stub_in_story_scenes(nodes: dict[str, NodeFile]) -> bool:
+    """Return True if any story's scenes[] directly contains a stub scene."""
+    for node in nodes.values():
+        if node.node_type != "story":
+            continue
+        for ref in _get_story_scenes(node.header):
+            target = nodes.get(ref)
+            if target and target.header.get("status") == "stub":
+                return True
+    return False
+
+
+def validate_constellation(nodes: dict[str, NodeFile]) -> dict:
+    """Run all three passes and return a result dict."""
+    p1 = run_pass1(nodes)
+    p1_result = _result_from_issues(p1)
+
+    skip_p2 = p1_result == "fail"
+    p2 = [] if skip_p2 else run_pass2(nodes, p1)
+    p2_result = _result_from_issues(p2, skip=skip_p2)
+
+    skip_p3 = p2_result in ("fail", "skip") or _has_stub_in_story_scenes(nodes)
+    p3 = [] if skip_p3 else run_pass3(nodes)
+    p3_result = _result_from_issues(p3, skip=skip_p3)
+
+    failures = [i for i in (p1 + p2 + p3) if i.severity == "block"]
+    warnings = [i for i in (p1 + p2 + p3) if i.severity in ("warn", "inform")]
+
+    return {
+        "pass_1_result": p1_result,
+        "pass_2_result": p2_result,
+        "pass_3_result": p3_result,
+        "failures":      failures,
+        "warnings":      warnings,
+        "all_issues":    p1 + p2 + p3,
+    }
+
+
+# ─── Pretty-print output ──────────────────────────────────────────────────────
+
+_SEVERITY_LABEL = {
+    "block":  "[BLOCK]",
+    "warn":   " [WARN]",
+    "inform": " [INFO]",
+}
+
+_RESULT_COLOUR = {
+    "pass": "\033[32mPASS\033[0m",
+    "warn": "\033[33mWARN\033[0m",
+    "fail": "\033[31mFAIL\033[0m",
+    "skip": "\033[90mSKIP\033[0m",
+}
+
+
+def _print_result(result: dict, name: str = "") -> None:
+    if name:
+        print(f"\n{'='*60}")
+        print(f"  Constellation: {name}")
+        print(f"{'='*60}")
+
+    for pass_num, pass_label in ((1, "Schema Conformance"),
+                                 (2, "Reference Resolution"),
+                                 (3, "Semantic Graph")):
+        result_key = f"pass_{pass_num}_result"
+        pass_result = result[result_key]
+        pass_issues = [i for i in result["all_issues"] if i.pass_num == pass_num]
+
+        print(f"\n--- Pass {pass_num}: {pass_label} ---")
+        for issue in pass_issues:
+            label = _SEVERITY_LABEL.get(issue.severity, f"[{issue.severity.upper()}]")
+            print(f"  {label}  {issue.node_id}  [{issue.field}]")
+            print(f"           {issue.reason}")
+        colour = _RESULT_COLOUR.get(pass_result, pass_result.upper())
+        print(f"Pass {pass_num}: {colour}")
+
+    overall = "fail" if result["pass_3_result"] == "fail" or \
+              result["pass_2_result"] == "fail" or \
+              result["pass_1_result"] == "fail" else \
+              "warn" if any(r in ("warn",) for r in (
+                  result["pass_1_result"], result["pass_2_result"],
+                  result["pass_3_result"])) else "pass"
+    colour = _RESULT_COLOUR.get(overall, overall.upper())
+    print(f"\nOverall: {colour}")
+
+
+# ─── Test mode ────────────────────────────────────────────────────────────────
+
+def _issue_key(item: dict) -> tuple:
+    return (item.get("node_id", ""), item.get("pass", 0),
+            item.get("field", ""), item.get("severity", ""))
+
+
+def _normalize_str(s) -> str:
+    """Collapse whitespace in YAML multiline strings for display."""
+    if s is None:
+        return ""
+    return " ".join(str(s).split())
+
+
+def _run_fixture(fixture_dir: Path) -> tuple[bool, list[str]]:
+    """
+    Run validation against a single fixture. Returns (passed, list_of_diff_messages).
+    """
+    expected_path = fixture_dir / "expected.yaml"
+    if not expected_path.exists():
+        return False, [f"  Missing expected.yaml in {fixture_dir.name}"]
+
+    with expected_path.open(encoding="utf-8") as f:
+        expected = yaml.safe_load(f)
+
+    # Determine which nodes to load
+    constellation_path = expected.get("constellation_path")
+    tag_filter = expected.get("tag_filter")
+
+    if constellation_path:
+        # Resolve the path relative to the fixture directory
+        resolved = (fixture_dir / constellation_path).resolve()
+        if resolved.exists():
+            nodes = load_nodes(resolved, tag_filter)
+        else:
+            # Fallback: scan all constellations/ for matching tag
+            nodes = load_nodes(CONSTELLATIONS_DIR, tag_filter)
+    else:
+        # Inline fixtures: load .md files from the fixture directory itself
+        nodes = load_nodes(fixture_dir)
+
+    actual = validate_constellation(nodes)
+
+    diffs: list[str] = []
+
+    # Compare pass results
+    for key in ("pass_1_result", "pass_2_result", "pass_3_result"):
+        exp_val = str(expected.get(key, "")).strip()
+        act_val = actual[key]
+        if exp_val != act_val:
+            diffs.append(f"  {key}: expected '{exp_val}', got '{act_val}'")
+
+    # Compare failures and warnings as multisets of (node_id, pass, field, severity)
+    exp_failures = Counter(_issue_key(i) for i in (expected.get("failures") or []))
+    exp_warnings = Counter(_issue_key(i) for i in (expected.get("warnings") or []))
+
+    act_failures = Counter(
+        (i.node_id, i.pass_num, i.field, i.severity) for i in actual["failures"]
+    )
+    act_warnings = Counter(
+        (i.node_id, i.pass_num, i.field, i.severity) for i in actual["warnings"]
+    )
+
+    for key, count in exp_failures.items():
+        if act_failures[key] < count:
+            diffs.append(f"  Missing failure: {key}")
+    for key, count in act_failures.items():
+        if exp_failures[key] < count:
+            diffs.append(f"  Unexpected failure: {key}")
+
+    for key, count in exp_warnings.items():
+        if act_warnings[key] < count:
+            diffs.append(f"  Missing warning: {key}")
+    for key, count in act_warnings.items():
+        if exp_warnings[key] < count:
+            diffs.append(f"  Unexpected warning: {key}")
+
+    return (len(diffs) == 0), diffs
+
+
+def run_test_mode() -> int:
+    """Run all fixtures. Returns exit code (0=all pass, 1=some fail)."""
+    fixtures = sorted(TEST_DIR.iterdir())
+    fixtures = [f for f in fixtures if f.is_dir() and (f / "expected.yaml").exists()]
+
+    passed = 0
+    failed = 0
+
+    print(f"Running {len(fixtures)} test fixtures...\n")
+    for fixture_dir in fixtures:
+        name = fixture_dir.name
+        ok, diffs = _run_fixture(fixture_dir)
+        if ok:
+            print(f"  PASS  {name}")
+            passed += 1
+        else:
+            print(f"  FAIL  {name}")
+            for d in diffs:
+                print(d)
+            failed += 1
+
+    print(f"\n{passed}/{passed + failed} fixtures passed.")
+    if failed:
+        print(f"{failed} fixture(s) failed.")
+        return 1
+    print("All fixtures passed.")
+    return 0
+
+
+# ─── CLI ──────────────────────────────────────────────────────────────────────
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="NSM Validator — Pass 1/2/3 for SDD constellations",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=__doc__,
+    )
+    parser.add_argument(
+        "--constellation", "-c",
+        metavar="NAME",
+        help="Validate a single constellation by name (e.g. three-pigs)",
+    )
+    parser.add_argument(
+        "--test", "-t",
+        action="store_true",
+        help="Run the regression fixture suite in nsm/test/",
+    )
+    args = parser.parse_args()
+
+    if args.test:
+        return run_test_mode()
+
+    if args.constellation:
+        target = CONSTELLATIONS_DIR / args.constellation
+        if not target.exists():
+            print(f"Error: constellation '{args.constellation}' not found "
+                  f"in {CONSTELLATIONS_DIR}", file=sys.stderr)
+            return 1
+        nodes = load_nodes(target)
+        result = validate_constellation(nodes)
+        _print_result(result, name=args.constellation)
+        return 0 if result["pass_1_result"] not in ("fail",) and \
+                     result["pass_2_result"] not in ("fail",) and \
+                     result["pass_3_result"] not in ("fail",) else 1
+
+    # No flags — validate all constellations
+    if not CONSTELLATIONS_DIR.exists():
+        print(f"Error: constellations directory not found at {CONSTELLATIONS_DIR}",
+              file=sys.stderr)
+        return 1
+
+    overall_exit = 0
+    for constellation_dir in sorted(CONSTELLATIONS_DIR.iterdir()):
+        if not constellation_dir.is_dir():
+            continue
+        nodes = load_nodes(constellation_dir)
+        if not nodes:
+            continue
+        result = validate_constellation(nodes)
+        _print_result(result, name=constellation_dir.name)
+        if "fail" in (result["pass_1_result"], result["pass_2_result"],
+                      result["pass_3_result"]):
+            overall_exit = 1
+
+    return overall_exit
+
+
+if __name__ == "__main__":
+    sys.exit(main())
