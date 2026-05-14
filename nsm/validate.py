@@ -14,7 +14,7 @@ import json
 import re
 import sys
 from collections import Counter
-from dataclasses import dataclass, field, replace as dc_replace
+from dataclasses import dataclass, replace as dc_replace
 from pathlib import Path
 from typing import Optional
 
@@ -169,6 +169,17 @@ def _get_preconditions(h: dict) -> list:
 
 def _get_rules_in_effect(h: dict) -> list[str]:
     return _get_connections(h).get("rules_in_effect", []) or []
+
+
+def _get_depends_on(h: dict) -> list[str]:
+    return list(h.get("depends_on") or []) + \
+           list((_get_connections(h)).get("depends_on") or [])
+
+
+def _get_outcome_ids(h: dict) -> tuple[list[str], dict]:
+    wc_ids = [e.get("id") for e in (h.get("world_change") or []) if isinstance(e, dict)]
+    obj_outcomes = h.get("outcomes") or {}
+    return wc_ids, obj_outcomes
 
 
 def _is_typed_precondition(p) -> bool:
@@ -385,7 +396,7 @@ def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
         # 1g. Constellation genre must be a known profile
         if ntype == "constellation":
             genre = h.get("genre")
-            if genre:
+            if genre is not None:
                 known = _load_genre_profiles()
                 if known and genre not in known:
                     issues.append(Issue(
@@ -497,8 +508,7 @@ def run_pass2(nodes: dict[str, NodeFile], p1_issues: list[Issue]) -> list[Issue]
             for ref in conns.get("rules", []):
                 if ref not in nodes:
                     missing(ref, node_id, "connections.rules")
-            all_deps = list(h.get("depends_on", []) or []) + list(conns.get("depends_on", []) or [])
-            for ref in all_deps:
+            for ref in _get_depends_on(h):
                 if ref not in nodes:
                     missing(ref, node_id, "connections.depends_on")
 
@@ -687,10 +697,7 @@ def run_pass3(
     # not top-level capabilities; they are exempt from scene coverage.
     dependency_objects: set[str] = set()
     for obj_node in objects.values():
-        oh = obj_node.header
-        deps = list(oh.get("depends_on") or []) + \
-               list((oh.get("connections") or {}).get("depends_on") or [])
-        dependency_objects.update(deps)
+        dependency_objects.update(_get_depends_on(obj_node.header))
 
     for obj_id, obj_node in objects.items():
         if obj_id in dependency_objects:
@@ -902,9 +909,7 @@ def run_pass3(
             obj_ref  = sh.get("object")
             obj_node = nodes.get(obj_ref) if obj_ref else None
             if obj_node:
-                obj_h   = obj_node.header
-                obj_deps = list(obj_h.get("depends_on") or []) + \
-                           list((obj_h.get("connections") or {}).get("depends_on") or [])
+                obj_deps = _get_depends_on(obj_node.header)
                 if obj_deps:
                     if "I" not in story_dims:
                         story_dims.append("I")
@@ -1123,11 +1128,7 @@ def run_pass_3l2(nodes: dict[str, NodeFile]) -> list[Issue]:
             outcome = assertion.get("outcome", "")
             subj_node = nodes.get(subj_id)
             if subj_node is not None:
-                wc_ids = [
-                    e.get("id") for e in (subj_node.header.get("world_change") or [])
-                    if isinstance(e, dict)
-                ]
-                obj_outcomes = subj_node.header.get("outcomes") or {}
+                wc_ids, obj_outcomes = _get_outcome_ids(subj_node.header)
                 if outcome not in wc_ids and outcome not in obj_outcomes:
                     issues.append(Issue(
                         node_id=subj_id, pass_num=32, field=field, severity="block",
@@ -1143,11 +1144,7 @@ def run_pass_3l2(nodes: dict[str, NodeFile]) -> list[Issue]:
             outcome = assertion.get("outcome", "")
             subj_node = nodes.get(subj_id)
             if subj_node is not None:
-                wc_ids = [
-                    e.get("id") for e in (subj_node.header.get("world_change") or [])
-                    if isinstance(e, dict)
-                ]
-                obj_outcomes = subj_node.header.get("outcomes") or {}
+                wc_ids, obj_outcomes = _get_outcome_ids(subj_node.header)
                 if outcome in wc_ids or outcome in obj_outcomes:
                     issues.append(Issue(
                         node_id=subj_id, pass_num=32, field=field, severity="block",
@@ -1326,8 +1323,9 @@ def _print_result(result: dict, name: str = "") -> None:
         print(f"Pass {label_str}: {colour}")
 
     all_results = [result.get(k, "pass") for _, _, k in passes]
-    overall = "fail" if "fail" in all_results else \
-              "warn" if "warn" in all_results else "pass"
+    non_skip = [r for r in all_results if r != "skip"]
+    overall = "fail" if "fail" in non_skip else \
+              "warn" if "warn" in non_skip else "pass"
     colour = _RESULT_COLOUR.get(overall, overall.upper())
     print(f"\nOverall: {colour}")
 
@@ -1337,13 +1335,6 @@ def _print_result(result: dict, name: str = "") -> None:
 def _issue_key(item: dict) -> tuple:
     return (item.get("node_id", ""), item.get("pass", 0),
             item.get("field", ""), item.get("severity", ""))
-
-
-def _normalize_str(s) -> str:
-    """Collapse whitespace in YAML multiline strings for display."""
-    if s is None:
-        return ""
-    return " ".join(str(s).split())
 
 
 def _run_fixture(fixture_dir: Path) -> tuple[bool, list[str]]:
