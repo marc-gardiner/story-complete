@@ -1,0 +1,10 @@
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+# scene prose contains "REST" — prohibited implementation-specific vocabulary
+warnings:
+  - node_id: scene.scene-a
+    pass: 3
+    field: prose
+    severity: warn
