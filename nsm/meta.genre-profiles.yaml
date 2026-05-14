@@ -1,0 +1,91 @@
+id: meta.genre-profiles
+version: "1.0"
+description: >
+  Registry of named genre profiles for SDD constellations.
+  Each profile declares check overrides and genre-level rules.
+  constellation.genre is a required field on every constellation node
+  and must reference a profile name defined here.
+  Unknown genre values are a blocking Pass 1 error.
+status: active
+owned_by: meta
+review_trigger: any new constellation genre proposed, or when a genre's check overrides are disputed
+
+---
+
+genre_profiles:
+
+  product-spec:
+    description: >
+      Software product specification. Strict continuous coherence.
+      Every story must demonstrate testable value delivery.
+      Adversarial coverage is expected but not required to block merge.
+      Contradictions are design errors and block.
+    coherence_model: continuous
+    genre_rules: []
+    check_overrides:
+      adversarial_scene_required: warning
+      contradicts_unresolved: blocking
+      precondition_satisfiability: blocking
+
+  serialized-drama:
+    description: >
+      Continuous narrative where character decisions have lasting consequences.
+      Stricter than product-spec on adversarial coverage — failure modes are
+      integral to dramatic tension and must be specified. Contradictions block.
+    coherence_model: continuous
+    genre_rules: []
+    check_overrides:
+      adversarial_scene_required: blocking
+      contradicts_unresolved: blocking
+      precondition_satisfiability: blocking
+
+  episodic-comedy:
+    description: >
+      Comedic works where world state resets between stories. Character
+      inconsistency across stories is a feature. Failure is the premise —
+      adversarial coverage requirements are suppressed. Contradictions are
+      a warning only (intentional contradiction may be the joke).
+    coherence_model: episodic
+    genre_rules: []
+    check_overrides:
+      adversarial_scene_required: suppressed
+      contradicts_unresolved: warning
+      precondition_satisfiability: warning
+
+  clinical-pathway:
+    description: >
+      Healthcare protocol. Every branch point requires explicit failure
+      handling. Contraindications are contradicts edges. No episodic
+      reset — patient history always accumulates. Highest strictness.
+    coherence_model: continuous
+    genre_rules: []
+    check_overrides:
+      adversarial_scene_required: blocking
+      contradicts_unresolved: blocking
+      precondition_satisfiability: blocking
+
+  legal-contract:
+    description: >
+      Contract or compliance document. Contradictions are legal risk
+      signals, not hard blockers — they may be intentional ambiguity
+      requiring counsel review. Adversarial coverage (breach scenarios)
+      is required.
+    coherence_model: continuous
+    genre_rules: []
+    check_overrides:
+      adversarial_scene_required: blocking
+      contradicts_unresolved: warning
+      precondition_satisfiability: blocking
+
+  game-campaign:
+    description: >
+      Tabletop or video game campaign. Branching outcomes replace adversarial
+      scenes — failure paths are first-class design, not gap coverage.
+      Adversarial scene requirement is suppressed; branching_outcomes_required
+      takes its place (Phase 3 implementation pending).
+    coherence_model: continuous
+    genre_rules: []
+    check_overrides:
+      adversarial_scene_required: suppressed
+      contradicts_unresolved: blocking
+      precondition_satisfiability: blocking

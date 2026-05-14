@@ -1232,8 +1232,8 @@ The goal over time: maximise the surface covered by Layers 1 and 2. Every Layer 
   - [ ] `deep.d-stub-at-top` — warn: arc stories at position ≤2 (earliest in the delivery sequence) with `status: stub`; the most-visible stories should be the most complete
   - [ ] `deep.e-unestimateable-arc` — warn: every story in an arc lacks `world_effects`; the arc has no machine-readable definition of done
   - [ ] `deep.p-no-ordering` — warn: arc node declares no `follows_from` ordering between its constituent stories; delivery sequence is unspecified
-- [ ] QUS `problem-oriented` vocabulary check — structural proxy for the QUS "Problem-oriented" criterion (scenes specify *what*, not *how*):
-  - [ ] Pass 3 structural: lint scene prose sections and object node names against `nsm/meta.domain-vocabulary.yaml`; flag implementation-specific terms (API names, database identifiers, framework names) not present in the domain vocabulary — severity: warn; rule ID: `qus.problem-oriented-vocabulary`. This is the deterministic enforcement of the rule already stated in CLAUDE.md ("Do not reference concrete technology in any node except `nsm/meta.reasoning-modules.yaml`")
+- [x] QUS `problem-oriented` vocabulary check — structural proxy for the QUS "Problem-oriented" criterion (scenes specify *what*, not *how*):
+  - [x] Pass 3 structural: lint scene prose sections and object node names against `nsm/meta.domain-vocabulary.yaml`; flag implementation-specific terms (API names, database identifiers, framework names) not present in the domain vocabulary — severity: warn; rule ID: `qus.problem-oriented-vocabulary`. This is the deterministic enforcement of the rule already stated in CLAUDE.md ("Do not reference concrete technology in any node except `nsm/meta.reasoning-modules.yaml`")
   - [ ] Pass 4 module: `module.qus-gate` criterion "problem-oriented" — qualitative check: "Does this scene specify an observable behaviour, or an implementation choice?" Registered as a planned module in `nsm/meta.reasoning-modules.yaml` before Phase 4 begins
 - [ ] Reverse spec traversal (spec root cause analysis): given a defect found in implementation or QA, traverse the spec graph in reverse from the affected scene to identify the failing node. Node failure modes: missing acceptance criterion (INVEST gap), eval threshold too low to catch the defect class, NFR assertion absent for the failure condition, adversarial case not authored, dependency undeclared (INVEST D failure). Output: `spec-gap` status flag on the failing node + a structured entry logged to `meta.scalability-constraints.yaml` with defect description, failing node ID, failure mode, and remediation action. Register as reasoning module `module.spec-root-cause` for prose-described defects (Pass 4); implement as deterministic graph traversal for structured defect reports (Pass 3). This is the check that makes the governance system self-improving: the graph learns from real failures, not just authoring discipline.
 - [ ] `decision_log` prompt: stories with scope-narrowing connections and empty `decision_log` surface as informational
@@ -1243,11 +1243,11 @@ The goal over time: maximise the surface covered by Layers 1 and 2. Every Layer 
   - [ ] Suppress all cross-story checks when genre profile declares `cross_story_coherence: suppressed`
 
 **Genre-aware pass execution:**
-- [ ] On validation start: load `constellation.genre`, resolve profile from `nsm/meta.genre-profiles.yaml`
-- [ ] Apply profile check overrides before running any pass — `blocking` / `warning` / `suppressed` per check
+- [x] On validation start: load `constellation.genre`, resolve profile from `nsm/meta.genre-profiles.yaml`
+- [x] Apply profile check overrides before running any pass — `blocking` / `warning` / `suppressed` per check
 - [ ] `branching_outcomes_required: true` in genre profile activates a Pass 3 check: every scene with a rule threshold or multi-path precondition must declare ≥2 outcomes in `world_change[]` (a pass outcome and a fail/alternate outcome)
 - [ ] `scoped_overlay: true` activates tag-based content filtering per `--perspective` flag (see Phase 3)
-- [ ] Unknown genre profile name is a blocking Pass 1 error — the validator does not fall back silently
+- [x] Unknown genre profile name is a blocking Pass 1 error — the validator does not fall back silently
 - [ ] `--genre-report` flag: emit a table of which checks are active/suppressed for this constellation's genre before running passes
 
 **Pass 3L2 — Constellation Fixture Assertions (fully deterministic)**
@@ -1264,7 +1264,7 @@ Assertion type implementations:
 
 - [x] Implement Pass 3L2: constellation fixture assertion runner
 - [x] Author `app/constellations/constellation.career-compass.md` — assertions for Career Compass domain invariants
-- [ ] Author `app/constellations/constellation.three-little-pigs.md` — assertions for Three Pigs structural progression and outcome asymmetry
+- [x] Author `app/constellations/constellation.three-little-pigs.md` — assertions for Three Pigs structural progression and outcome asymmetry
 - [ ] Validation CLI: `--layer2` flag to run Pass 3L2 only; `--constellation` flag to target a specific constellation
 - [ ] Add `app/constellations/` to Phase 0 directory structure in CLAUDE.md
 
@@ -1319,7 +1319,7 @@ When the constellation changes, the diff is not "new node added" — it is "new 
 This is product model regression testing. A code change that breaks a user's path through the product is a regression whether or not any individual feature test fails.
 
 **Chronological roadmap coherence (Phase 3 implementation of Phase 1 spec):**
-- [ ] `--as-of <milestone>` flag: simulate world state at a given milestone; treat nodes with later milestones as stubs; treat nodes with no milestone as evergreen
+- [x] `--as-of <milestone>` flag: simulate world state at a given milestone; treat nodes with later milestones as stubs; treat nodes with no milestone as evergreen
 - [ ] Pass 3 forward coherence check: every scene/story in milestone N has all preconditions satisfiable by world_changes of milestones 1..N
 - [ ] Pass 3 orphaning check: flag any node whose precondition becomes unsatisfiable after a milestone deferral
 - [ ] Milestone boundary report: for each milestone boundary, produce a machine-readable summary of world state produced, new preconditions introduced, and whether all are satisfied

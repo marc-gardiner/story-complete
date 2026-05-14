@@ -1,0 +1,16 @@
+as_of: v1.0
+pass_1_result: warn
+pass_2_result: pass
+pass_3_result: warn
+
+# as_of: v1.0 overrides object.widget (milestone: v1.1) to status: stub
+# — emits P1 stub warning; P3 object-without-scene is suppressed for stubs
+warnings:
+  - node_id: object.widget
+    pass: 1
+    field: status
+    severity: warn
+  - node_id: character.user
+    pass: 3
+    field: connections.appears_in
+    severity: warn
