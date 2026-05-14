@@ -726,6 +726,77 @@ node_types:
       - "## What Failed"
       - "## Interpretation"
 
+  constellation:
+    prefix: constellation.
+    file_extension: .md
+    description: >
+      A governance node declaring the domain invariants for one constellation.
+      Constellation nodes are not narrative artefacts — they are machine-executable
+      contracts: named assertions about relationships, coverage, and ordering that
+      the generic schema cannot enforce. One per constellation. The assertions[]
+      array is the source of truth for Pass 3L2 (Constellation Fixture Assertions).
+    required_header_fields:
+      id:
+        pattern: "constellation.{kebab-case-name}"
+        example: constellation.career-compass
+      version:
+        pattern: "{major}.{minor}"
+      status:
+        values: [stub, draft, active, deprecated]
+      owned_by:
+        description: Team responsible for maintaining the constellation invariants
+    optional_header_fields:
+      assertions:
+        type: list of assertion objects
+        description: >
+          Ordered list of named assertions. Pass 3L2 executes each assertion
+          against the live node files and reports failures by assertion ID.
+          All assertions are deterministic — no LLM required.
+        assertion_types:
+          all_reference:
+            description: >
+              For each subject node, verify that field (dot-path) contains target.
+              Fails if any subject's field array does not include the target value.
+            fields: [id, type, subjects, field, target]
+            example:
+              id: "assert.job-matching-latency-coverage"
+              type: "all_reference"
+              subjects: ["scene.first-match-encounter", "scene.saving-a-result"]
+              field: "connections.rules_in_effect"
+              target: "rule.response-latency"
+          field_unique:
+            description: >
+              For each subject node, load field (dot-path). Fail if any two subjects
+              share the same value — the field must be unique across the subject set.
+            fields: [id, type, subjects, field]
+          field_ordered:
+            description: >
+              For each subject node in declaration order, load field (dot-path) as a
+              numeric value. Fail if the sequence is not strictly ascending.
+            fields: [id, type, subjects, field]
+          outcome_exists:
+            description: >
+              For a single subject node, verify that the named outcome is declared
+              in world_change[].id (for scenes) or outcomes{} keys (for objects).
+              Fails if the outcome is absent.
+            fields: [id, type, subject, outcome]
+          outcome_absent:
+            description: >
+              Inverse of outcome_exists. Fails if the named outcome is present.
+            fields: [id, type, subject, outcome]
+          mutual_exclusion:
+            description: >
+              Scans all story nodes. Fails if any story's scenes[] contains all
+              nodes listed. Enforces that two scenes are never placed in the same story
+              (alternative paths, mutually exclusive entry points, etc.).
+            fields: [id, type, nodes]
+          complete_cluster:
+            description: >
+              For each subject node, load via (dot-path) as a list. Fail if any other
+              subject ID is absent from that list. Enforces that a set of nodes all
+              reference each other — a fully connected subgraph assertion.
+            fields: [id, type, subjects, via]
+
 ---
 
 integrity_rules:
