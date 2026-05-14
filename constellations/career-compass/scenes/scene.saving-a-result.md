@@ -19,7 +19,7 @@
   "connections": {
     "follows_from": ["scene.first-match-encounter"],
     "leads_to": [],
-    "rules_in_effect": ["rule.data-privacy"]
+    "rules_in_effect": ["rule.response-latency", "rule.data-privacy"]
   }
 }
 ```

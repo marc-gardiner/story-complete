@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-NSM Validator — Passes 1, 2, and 3 for Story-Driven Development constellations.
+NSM Validator — Passes 1, 2, 3, and 3L2 for Story-Driven Development constellations.
 
 Usage:
     python nsm/validate.py                          # all constellations
@@ -33,15 +33,16 @@ TEST_DIR = Path(__file__).resolve().parent / "test"
 VALID_STATUSES = {"stub", "draft", "active", "deprecated"}
 
 TYPE_PREFIXES = {
-    "character":   "character.",
-    "location":    "location.",
-    "object":      "object.",
-    "scene":       "scene.",
-    "story":       "story.",
-    "arc":         "arc.",
-    "rule":        "rule.",
-    "condition":   "condition.",
-    "eval_result": "eval_result.",
+    "character":     "character.",
+    "location":      "location.",
+    "object":        "object.",
+    "scene":         "scene.",
+    "story":         "story.",
+    "arc":           "arc.",
+    "rule":          "rule.",
+    "condition":     "condition.",
+    "eval_result":   "eval_result.",
+    "constellation": "constellation.",
 }
 
 # Required fields enforced at Pass 1 per node type.
@@ -49,15 +50,16 @@ TYPE_PREFIXES = {
 # the character field is not enforced at Pass 1 (several minimal test fixtures
 # omit it to keep fixture scope narrow).
 PASS1_REQUIRED: dict[str, list[str]] = {
-    "scene":       ["primary_character", "location", "object", "status"],
-    "story":       ["status"],
-    "character":   ["status"],
-    "location":    ["status"],
-    "object":      ["status"],
-    "rule":        ["status", "category", "assertion", "applies_to", "review_frequency"],
-    "condition":   ["status", "assertion", "satisfied_by"],
-    "eval_result": ["scene_id", "run_date", "pass_rate", "threshold", "result"],
-    "arc":         ["status"],
+    "scene":         ["primary_character", "location", "object", "status"],
+    "story":         ["status"],
+    "character":     ["status"],
+    "location":      ["status"],
+    "object":        ["status"],
+    "rule":          ["status", "category", "assertion", "applies_to", "review_frequency"],
+    "condition":     ["status", "assertion", "satisfied_by"],
+    "eval_result":   ["scene_id", "run_date", "pass_rate", "threshold", "result"],
+    "arc":           ["status"],
+    "constellation": ["status"],
 }
 
 VALID_RULE_CATEGORIES = {
@@ -833,6 +835,188 @@ def run_pass3(nodes: dict[str, NodeFile]) -> list[Issue]:
     return issues
 
 
+# ─── Pass 3L2: Constellation fixture assertions ───────────────────────────────
+
+def _traverse_field(header: dict, field_path: str):
+    """Walk a dot-separated path in header. Returns the value or None."""
+    current = header
+    for part in field_path.split("."):
+        if not isinstance(current, dict):
+            return None
+        current = current.get(part)
+        if current is None:
+            return None
+    return current
+
+
+def run_pass_3l2(nodes: dict[str, NodeFile]) -> list[Issue]:
+    """
+    Pass 3L2 — Constellation Fixture Assertions.
+    Loads the constellation. node for this constellation and executes each
+    assertion in assertions[] against the live node files.
+    """
+    issues: list[Issue] = []
+
+    constellation_nodes = [n for n in nodes.values() if n.node_type == "constellation"]
+    if not constellation_nodes:
+        return issues  # no constellation node — pass silently
+
+    const_node = constellation_nodes[0]
+    assertions = const_node.header.get("assertions") or []
+
+    stories = {nid: n for nid, n in nodes.items() if n.node_type == "story"}
+
+    for assertion in assertions:
+        if not isinstance(assertion, dict):
+            continue
+        atype = assertion.get("type", "")
+        aid   = assertion.get("id", "unknown")
+        field = f"assertion.{aid}"
+
+        # ── all_reference ────────────────────────────────────────────────────
+        if atype == "all_reference":
+            for subj_id in (assertion.get("subjects") or []):
+                subj_node = nodes.get(subj_id)
+                if subj_node is None:
+                    continue
+                value = _traverse_field(subj_node.header, assertion.get("field", ""))
+                target = assertion.get("target", "")
+                if not isinstance(value, list) or target not in value:
+                    issues.append(Issue(
+                        node_id=subj_id, pass_num=32, field=field, severity="block",
+                        reason=(
+                            f"[{aid}] {subj_id}.{assertion.get('field')} does not "
+                            f"contain required value '{target}'"
+                        ),
+                    ))
+
+        # ── field_unique ─────────────────────────────────────────────────────
+        elif atype == "field_unique":
+            seen: dict = {}
+            for subj_id in (assertion.get("subjects") or []):
+                subj_node = nodes.get(subj_id)
+                if subj_node is None:
+                    continue
+                val = _traverse_field(subj_node.header, assertion.get("field", ""))
+                key = repr(val)
+                if key in seen:
+                    issues.append(Issue(
+                        node_id=subj_id, pass_num=32, field=field, severity="block",
+                        reason=(
+                            f"[{aid}] field '{assertion.get('field')}' value "
+                            f"{repr(val)} is not unique — also found on {seen[key]}"
+                        ),
+                    ))
+                else:
+                    seen[key] = subj_id
+
+        # ── field_ordered ────────────────────────────────────────────────────
+        elif atype == "field_ordered":
+            prev_val: Optional[float] = None
+            prev_id: str = ""
+            for subj_id in (assertion.get("subjects") or []):
+                subj_node = nodes.get(subj_id)
+                if subj_node is None:
+                    continue
+                raw = _traverse_field(subj_node.header, assertion.get("field", ""))
+                try:
+                    val = float(raw)
+                except (TypeError, ValueError):
+                    continue
+                if prev_val is not None and val <= prev_val:
+                    issues.append(Issue(
+                        node_id=subj_id, pass_num=32, field=field, severity="block",
+                        reason=(
+                            f"[{aid}] field '{assertion.get('field')}' is not strictly "
+                            f"ascending: {prev_id}={prev_val} >= {subj_id}={val}"
+                        ),
+                    ))
+                prev_val = val
+                prev_id  = subj_id
+
+        # ── outcome_exists ───────────────────────────────────────────────────
+        elif atype == "outcome_exists":
+            subj_id = assertion.get("subject", "")
+            outcome = assertion.get("outcome", "")
+            subj_node = nodes.get(subj_id)
+            if subj_node is not None:
+                wc_ids = [
+                    e.get("id") for e in (subj_node.header.get("world_change") or [])
+                    if isinstance(e, dict)
+                ]
+                obj_outcomes = subj_node.header.get("outcomes") or {}
+                if outcome not in wc_ids and outcome not in obj_outcomes:
+                    issues.append(Issue(
+                        node_id=subj_id, pass_num=32, field=field, severity="block",
+                        reason=(
+                            f"[{aid}] {subj_id} does not declare outcome '{outcome}' "
+                            f"in world_change[] or outcomes{{}}"
+                        ),
+                    ))
+
+        # ── outcome_absent ───────────────────────────────────────────────────
+        elif atype == "outcome_absent":
+            subj_id = assertion.get("subject", "")
+            outcome = assertion.get("outcome", "")
+            subj_node = nodes.get(subj_id)
+            if subj_node is not None:
+                wc_ids = [
+                    e.get("id") for e in (subj_node.header.get("world_change") or [])
+                    if isinstance(e, dict)
+                ]
+                obj_outcomes = subj_node.header.get("outcomes") or {}
+                if outcome in wc_ids or outcome in obj_outcomes:
+                    issues.append(Issue(
+                        node_id=subj_id, pass_num=32, field=field, severity="block",
+                        reason=(
+                            f"[{aid}] {subj_id} declares outcome '{outcome}' "
+                            f"but this outcome must be absent"
+                        ),
+                    ))
+
+        # ── mutual_exclusion ─────────────────────────────────────────────────
+        elif atype == "mutual_exclusion":
+            node_set = set(assertion.get("nodes") or [])
+            if len(node_set) < 2:
+                continue
+            for story_id, story_node in stories.items():
+                story_scenes = set(_get_story_scenes(story_node.header))
+                if node_set.issubset(story_scenes):
+                    listed = list(assertion.get("nodes", []))
+                    issues.append(Issue(
+                        node_id=story_id, pass_num=32, field=field, severity="block",
+                        reason=(
+                            f"[{aid}] story contains all of {listed} — "
+                            f"these scenes are mutually exclusive and must not "
+                            f"appear together in a single story"
+                        ),
+                    ))
+
+        # ── complete_cluster ─────────────────────────────────────────────────
+        elif atype == "complete_cluster":
+            subjects = assertion.get("subjects") or []
+            subject_set = set(subjects)
+            via_field   = assertion.get("via", "")
+            for subj_id in subjects:
+                subj_node = nodes.get(subj_id)
+                if subj_node is None:
+                    continue
+                via_value = _traverse_field(subj_node.header, via_field) or []
+                if not isinstance(via_value, list):
+                    via_value = [via_value]
+                missing = subject_set - {subj_id} - set(via_value)
+                if missing:
+                    issues.append(Issue(
+                        node_id=subj_id, pass_num=32, field=field, severity="block",
+                        reason=(
+                            f"[{aid}] {subj_id}.{via_field} does not include all "
+                            f"cluster members; missing: {sorted(missing)}"
+                        ),
+                    ))
+
+    return issues
+
+
 # ─── Validation runner ────────────────────────────────────────────────────────
 
 def _result_from_issues(issues: list[Issue], skip: bool = False) -> str:
@@ -858,7 +1042,7 @@ def _has_stub_in_story_scenes(nodes: dict[str, NodeFile]) -> bool:
 
 
 def validate_constellation(nodes: dict[str, NodeFile]) -> dict:
-    """Run all three passes and return a result dict."""
+    """Run all passes and return a result dict."""
     p1 = run_pass1(nodes)
     p1_result = _result_from_issues(p1)
 
@@ -870,16 +1054,23 @@ def validate_constellation(nodes: dict[str, NodeFile]) -> dict:
     p3 = [] if skip_p3 else run_pass3(nodes)
     p3_result = _result_from_issues(p3, skip=skip_p3)
 
-    failures = [i for i in (p1 + p2 + p3) if i.severity == "block"]
-    warnings = [i for i in (p1 + p2 + p3) if i.severity in ("warn", "inform")]
+    # Pass 3L2 runs independently of Pass 3 — only needs Pass 2 to have passed
+    skip_p3l2 = p2_result in ("fail", "skip")
+    p3l2 = [] if skip_p3l2 else run_pass_3l2(nodes)
+    p3l2_result = _result_from_issues(p3l2, skip=skip_p3l2)
+
+    all_issues = p1 + p2 + p3 + p3l2
+    failures = [i for i in all_issues if i.severity == "block"]
+    warnings = [i for i in all_issues if i.severity in ("warn", "inform")]
 
     return {
-        "pass_1_result": p1_result,
-        "pass_2_result": p2_result,
-        "pass_3_result": p3_result,
-        "failures":      failures,
-        "warnings":      warnings,
-        "all_issues":    p1 + p2 + p3,
+        "pass_1_result":   p1_result,
+        "pass_2_result":   p2_result,
+        "pass_3_result":   p3_result,
+        "pass_3l2_result": p3l2_result,
+        "failures":        failures,
+        "warnings":        warnings,
+        "all_issues":      all_issues,
     }
 
 
@@ -905,27 +1096,28 @@ def _print_result(result: dict, name: str = "") -> None:
         print(f"  Constellation: {name}")
         print(f"{'='*60}")
 
-    for pass_num, pass_label in ((1, "Schema Conformance"),
-                                 (2, "Reference Resolution"),
-                                 (3, "Semantic Graph")):
-        result_key = f"pass_{pass_num}_result"
-        pass_result = result[result_key]
+    passes = [
+        (1,  "Schema Conformance",             "pass_1_result"),
+        (2,  "Reference Resolution",           "pass_2_result"),
+        (3,  "Semantic Graph",                 "pass_3_result"),
+        (32, "Constellation Fixture Assertions","pass_3l2_result"),
+    ]
+    for pass_num, pass_label, result_key in passes:
+        pass_result = result.get(result_key, "pass")
         pass_issues = [i for i in result["all_issues"] if i.pass_num == pass_num]
 
-        print(f"\n--- Pass {pass_num}: {pass_label} ---")
+        label_str = f"3L2" if pass_num == 32 else str(pass_num)
+        print(f"\n--- Pass {label_str}: {pass_label} ---")
         for issue in pass_issues:
             label = _SEVERITY_LABEL.get(issue.severity, f"[{issue.severity.upper()}]")
             print(f"  {label}  {issue.node_id}  [{issue.field}]")
             print(f"           {issue.reason}")
         colour = _RESULT_COLOUR.get(pass_result, pass_result.upper())
-        print(f"Pass {pass_num}: {colour}")
+        print(f"Pass {label_str}: {colour}")
 
-    overall = "fail" if result["pass_3_result"] == "fail" or \
-              result["pass_2_result"] == "fail" or \
-              result["pass_1_result"] == "fail" else \
-              "warn" if any(r in ("warn",) for r in (
-                  result["pass_1_result"], result["pass_2_result"],
-                  result["pass_3_result"])) else "pass"
+    all_results = [result.get(k, "pass") for _, _, k in passes]
+    overall = "fail" if "fail" in all_results else \
+              "warn" if "warn" in all_results else "pass"
     colour = _RESULT_COLOUR.get(overall, overall.upper())
     print(f"\nOverall: {colour}")
 
@@ -981,6 +1173,13 @@ def _run_fixture(fixture_dir: Path) -> tuple[bool, list[str]]:
         act_val = actual[key]
         if exp_val != act_val:
             diffs.append(f"  {key}: expected '{exp_val}', got '{act_val}'")
+
+    # Compare Pass 3L2 only when the fixture declares it
+    if "pass_3l2_result" in expected:
+        exp_val = str(expected["pass_3l2_result"]).strip()
+        act_val = actual.get("pass_3l2_result", "pass")
+        if exp_val != act_val:
+            diffs.append(f"  pass_3l2_result: expected '{exp_val}', got '{act_val}'")
 
     # Compare failures and warnings as multisets of (node_id, pass, field, severity)
     exp_failures = Counter(_issue_key(i) for i in (expected.get("failures") or []))
@@ -1043,7 +1242,7 @@ def run_test_mode() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="NSM Validator — Pass 1/2/3 for SDD constellations",
+        description="NSM Validator — Pass 1/2/3/3L2 for SDD constellations",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__,
     )
@@ -1071,9 +1270,10 @@ def main() -> int:
         nodes = load_nodes(target)
         result = validate_constellation(nodes)
         _print_result(result, name=args.constellation)
-        return 0 if result["pass_1_result"] not in ("fail",) and \
-                     result["pass_2_result"] not in ("fail",) and \
-                     result["pass_3_result"] not in ("fail",) else 1
+        return 0 if "fail" not in (
+            result["pass_1_result"], result["pass_2_result"],
+            result["pass_3_result"], result.get("pass_3l2_result", "pass"),
+        ) else 1
 
     # No flags — validate all constellations
     if not CONSTELLATIONS_DIR.exists():
@@ -1091,7 +1291,7 @@ def main() -> int:
         result = validate_constellation(nodes)
         _print_result(result, name=constellation_dir.name)
         if "fail" in (result["pass_1_result"], result["pass_2_result"],
-                      result["pass_3_result"]):
+                      result["pass_3_result"], result.get("pass_3l2_result", "pass")):
             overall_exit = 1
 
     return overall_exit
