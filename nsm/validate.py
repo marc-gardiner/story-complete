@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-NSM Validator — Passes 1, 2, 3, and 3L2 for Story-Driven Development constellations.
+NSM Validator — Passes 1, 2, 3, 3L2 for Story-Driven Development constellations.
 
 Usage:
     python nsm/validate.py                          # all constellations
     python nsm/validate.py --constellation three-pigs
+    python nsm/validate.py --constellation career-compass --as-of v1.1
     python nsm/validate.py --test                   # run regression fixture suite
 """
 
@@ -24,9 +25,10 @@ except ImportError:
 
 # ─── Paths ───────────────────────────────────────────────────────────────────
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT          = Path(__file__).resolve().parent.parent
 CONSTELLATIONS_DIR = REPO_ROOT / "constellations"
-TEST_DIR = Path(__file__).resolve().parent / "test"
+TEST_DIR           = Path(__file__).resolve().parent / "test"
+NSM_DIR            = Path(__file__).resolve().parent
 
 # ─── Schema constants ────────────────────────────────────────────────────────
 
@@ -59,7 +61,7 @@ PASS1_REQUIRED: dict[str, list[str]] = {
     "condition":     ["status", "assertion", "satisfied_by"],
     "eval_result":   ["scene_id", "run_date", "pass_rate", "threshold", "result"],
     "arc":           ["status"],
-    "constellation": ["status"],
+    "constellation": ["status", "genre"],
 }
 
 VALID_RULE_CATEGORIES = {
@@ -89,7 +91,8 @@ class NodeFile:
     node_id:   str
     node_type: str
     header:    dict
-    filename:  str   # basename only, e.g. "scene.foo.md"
+    filename:  str    # basename only, e.g. "scene.foo.md"
+    prose:     str = ""  # text after the closing ``` fence
 
 
 # ─── Node parsing ────────────────────────────────────────────────────────────
@@ -112,12 +115,14 @@ def parse_node(path: Path) -> Optional[NodeFile]:
         return None
     if not isinstance(header, dict):
         return None
+    prose = text[m.end():].strip()
     return NodeFile(
         path=path,
         node_id=header.get("id", ""),
         node_type=header.get("type", ""),
         header=header,
         filename=path.name,
+        prose=prose,
     )
 
 
@@ -175,6 +180,124 @@ def _infer_type_from_filename(filename: str) -> Optional[str]:
         if filename.startswith(prefix):
             return t
     return None
+
+
+# ─── Genre profile loading ───────────────────────────────────────────────────
+
+_genre_profiles_cache: Optional[dict] = None
+
+
+def _load_genre_profiles() -> dict:
+    global _genre_profiles_cache
+    if _genre_profiles_cache is not None:
+        return _genre_profiles_cache
+    path = NSM_DIR / "meta.genre-profiles.yaml"
+    if not path.exists():
+        _genre_profiles_cache = {}
+        return _genre_profiles_cache
+    text = path.read_text(encoding="utf-8")
+    merged: dict = {}
+    for chunk in re.split(r'^---\s*$', text, flags=re.MULTILINE):
+        try:
+            data = yaml.safe_load(chunk)
+        except yaml.YAMLError:
+            continue
+        if isinstance(data, dict):
+            merged.update(data)
+    _genre_profiles_cache = merged.get("genre_profiles", {})
+    return _genre_profiles_cache
+
+
+def _get_genre_profile(genre: str) -> dict:
+    """Return the profile dict for the given genre name, or empty dict."""
+    return _load_genre_profiles().get(genre, {})
+
+
+def _apply_genre_override(default_severity: str, override: Optional[str]) -> Optional[str]:
+    """Return effective severity after applying genre override. None = suppressed."""
+    if not override:
+        return default_severity
+    if override == "suppressed":
+        return None
+    if override == "warning":
+        return "warn"
+    if override == "blocking":
+        return "block"
+    return default_severity
+
+
+# ─── Prohibited terms loading ─────────────────────────────────────────────────
+
+_prohibited_terms_cache: Optional[set] = None
+
+
+def _load_prohibited_terms() -> set:
+    global _prohibited_terms_cache
+    if _prohibited_terms_cache is not None:
+        return _prohibited_terms_cache
+    path = NSM_DIR / "meta.domain-vocabulary.yaml"
+    if not path.exists():
+        _prohibited_terms_cache = set()
+        return _prohibited_terms_cache
+    # The file uses --- as section dividers; some chunks contain complex prose
+    # that is not valid YAML — scan each chunk independently.
+    text = path.read_text(encoding="utf-8")
+    terms: set = set()
+    for chunk in re.split(r'^---\s*$', text, flags=re.MULTILINE):
+        try:
+            data = yaml.safe_load(chunk)
+        except yaml.YAMLError:
+            continue
+        if not isinstance(data, dict):
+            continue
+        categories = (data.get("prohibited_terms") or {}).get("categories") or {}
+        for term_list in categories.values():
+            if isinstance(term_list, list):
+                for t in term_list:
+                    terms.add(str(t))
+    _prohibited_terms_cache = terms
+    return _prohibited_terms_cache
+
+
+# ─── Milestone helpers ────────────────────────────────────────────────────────
+
+def _milestone_parts(s: str) -> list:
+    """Split a milestone string into comparable parts."""
+    s = s.strip().lstrip("vV")
+    parts = []
+    for p in re.split(r"[.\-]", s):
+        try:
+            parts.append((0, int(p)))
+        except ValueError:
+            parts.append((1, p.lower()))
+    return parts
+
+
+def _milestone_le(a: str, b: str) -> bool:
+    """Return True if milestone a is less than or equal to milestone b."""
+    return _milestone_parts(a) <= _milestone_parts(b)
+
+
+def apply_milestone_filter(nodes: dict[str, NodeFile], as_of: str) -> dict[str, NodeFile]:
+    """Return nodes with future-milestone nodes' status overridden to stub."""
+    result: dict[str, NodeFile] = {}
+    for nid, node in nodes.items():
+        milestone = node.header.get("milestone")
+        if milestone and not _milestone_le(str(milestone), as_of):
+            new_header = {**node.header, "status": "stub"}
+            new_header.pop("world_change", None)
+            new_header.pop("outcomes", None)
+            result[nid] = NodeFile(
+                path=node.path,
+                node_id=node.node_id,
+                node_type=node.node_type,
+                header=new_header,
+                filename=node.filename,
+                prose=node.prose,
+            )
+        else:
+            result[nid] = node
+    return result
 
 
 # ─── Pass 1: Schema conformance ──────────────────────────────────────────────
@@ -260,6 +383,20 @@ def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
                         f"{sorted(VALID_REVIEW_FREQUENCIES)}"
                     ),
                 ))
+
+        # 1g. Constellation genre must be a known profile
+        if ntype == "constellation":
+            genre = h.get("genre")
+            if genre:
+                known = _load_genre_profiles()
+                if known and genre not in known:
+                    issues.append(Issue(
+                        node_id=node_id, pass_num=1, field="genre", severity="block",
+                        reason=(
+                            f"genre '{genre}' is not registered in meta.genre-profiles.yaml; "
+                            f"known genres: {sorted(known.keys())}"
+                        ),
+                    ))
 
     return issues
 
@@ -387,7 +524,11 @@ def run_pass2(nodes: dict[str, NodeFile], p1_issues: list[Issue]) -> list[Issue]
 
 # ─── Pass 3: Semantic graph ───────────────────────────────────────────────────
 
-def run_pass3(nodes: dict[str, NodeFile]) -> list[Issue]:
+def run_pass3(
+    nodes: dict[str, NodeFile],
+    genre_overrides: Optional[dict] = None,
+    genre_rule_ids: Optional[set] = None,
+) -> list[Issue]:
     issues: list[Issue] = []
 
     # Partition non-stub nodes by type
@@ -448,13 +589,16 @@ def run_pass3(nodes: dict[str, NodeFile]) -> list[Issue]:
 
     # ── 3.2  Unresolved contradictions ───────────────────────────────────
 
+    _override_contradicts = _apply_genre_override(
+        "block", (genre_overrides or {}).get("contradicts_unresolved")
+    )
     for nid, node in scenes.items():
         contradicts = _get_connections(node.header).get("contradicts", [])
         for ref in contradicts:
-            if "resolution_note" not in node.header:
+            if "resolution_note" not in node.header and _override_contradicts:
                 issues.append(Issue(
                     node_id=nid, pass_num=3,
-                    field="connections.contradicts[0]", severity="block",
+                    field="connections.contradicts[0]", severity=_override_contradicts,
                     reason=(
                         f"{nid} contradicts {ref} — contradiction is unresolved; "
                         f"both scenes must be reviewed; one must be corrected or a "
@@ -465,6 +609,9 @@ def run_pass3(nodes: dict[str, NodeFile]) -> list[Issue]:
 
     # ── 3.3  Typed precondition outcome resolution ────────────────────────
 
+    _override_precond = _apply_genre_override(
+        "block", (genre_overrides or {}).get("precondition_satisfiability")
+    )
     for nid, node in scenes.items():
         for i, p in enumerate(_get_preconditions(node.header)):
             if not _is_typed_precondition(p):
@@ -474,14 +621,16 @@ def run_pass3(nodes: dict[str, NodeFile]) -> list[Issue]:
             source_node = nodes.get(source_id)
             if source_node is None:
                 continue  # Pass 2 caught the missing reference
+            if source_node.header.get("status") == "stub":
+                continue  # stub sources cannot satisfy typed preconditions
             source_h = source_node.header
             wc = source_h.get("world_change") or []
             if wc:
                 declared = [e.get("id") for e in wc if isinstance(e, dict)]
-                if outcome_id not in declared:
+                if outcome_id not in declared and _override_precond:
                     issues.append(Issue(
                         node_id=nid, pass_num=3,
-                        field=f"preconditions[{i}]", severity="block",
+                        field=f"preconditions[{i}]", severity=_override_precond,
                         reason=(
                             f"typed precondition references outcome \"{outcome_id}\" "
                             f"from {source_id}, but {source_id}.world_change[] does "
@@ -491,10 +640,10 @@ def run_pass3(nodes: dict[str, NodeFile]) -> list[Issue]:
                     ))
             else:
                 obj_outcomes = source_h.get("outcomes") or {}
-                if obj_outcomes and outcome_id not in obj_outcomes:
+                if obj_outcomes and outcome_id not in obj_outcomes and _override_precond:
                     issues.append(Issue(
                         node_id=nid, pass_num=3,
-                        field=f"preconditions[{i}]", severity="block",
+                        field=f"preconditions[{i}]", severity=_override_precond,
                         reason=(
                             f"typed precondition references outcome \"{outcome_id}\" "
                             f"from {source_id}, but that node does not declare it "
@@ -518,10 +667,10 @@ def run_pass3(nodes: dict[str, NodeFile]) -> list[Issue]:
                 source_id = p["source"]
                 if source_id.startswith("scene."):
                     prior = story_scene_ids[:i]
-                    if source_id not in prior:
+                    if source_id not in prior and _override_precond:
                         issues.append(Issue(
                             node_id=scene_id, pass_num=3,
-                            field=f"preconditions[{j}]", severity="block",
+                            field=f"preconditions[{j}]", severity=_override_precond,
                             reason=(
                                 f"precondition source '{source_id}' is not reachable "
                                 f"via {story_id} scene chain prior to {scene_id}; "
@@ -594,13 +743,16 @@ def run_pass3(nodes: dict[str, NodeFile]) -> list[Issue]:
             ))
 
     # ── 3.7  Coverage: rule without scene ─────────────────────────────────
+    # Scope = constellation rules (in nodes) ∪ genre_rule_ids (shared genre rules).
+    # genre_rule_ids is empty for all current profiles; wired for future expansion.
 
     rules_exercised: set[str] = set()
     for scene_node in scenes.values():
         for ref in _get_rules_in_effect(scene_node.header):
             rules_exercised.add(ref)
 
-    for rule_id in rules:
+    scoped_rule_ids = set(rules.keys()) | (genre_rule_ids or set())
+    for rule_id in scoped_rule_ids:
         if rule_id not in rules_exercised:
             issues.append(Issue(
                 node_id=rule_id, pass_num=3,
@@ -701,11 +853,14 @@ def run_pass3(nodes: dict[str, NodeFile]) -> list[Issue]:
                 ),
             ))
 
-        # INVEST T: no adversarial → warn
-        if not has_adversarial:
+        # INVEST T: no adversarial → severity controlled by genre override
+        _override_adversarial = _apply_genre_override(
+            "warn", (genre_overrides or {}).get("adversarial_scene_required")
+        )
+        if not has_adversarial and _override_adversarial:
             issues.append(Issue(
                 node_id=story_id, pass_num=3,
-                field="scenes[*].scene_type", severity="warn",
+                field="scenes[*].scene_type", severity=_override_adversarial,
                 reason=(
                     "story has no adversarial scene and no contrasts_with reference "
                     "to one — failure modes are unspecified; story cannot be "
@@ -831,6 +986,44 @@ def run_pass3(nodes: dict[str, NodeFile]) -> list[Issue]:
                     f"can merge (SPIDR 3-dimension block)"
                 ),
             ))
+
+    # ── 3.10  QUS: prohibited implementation vocabulary ──────────────────
+    # Scans scene prose and object node IDs for implementation-specific terms.
+    # Source: meta.domain-vocabulary.yaml › prohibited_terms.categories
+
+    prohibited = _load_prohibited_terms()
+    if prohibited:
+        _qus_pattern = re.compile(
+            r'\b(' + '|'.join(re.escape(t) for t in sorted(prohibited)) + r')\b',
+            re.IGNORECASE,
+        )
+        for nid, node in scenes.items():
+            if node.prose:
+                m = _qus_pattern.search(node.prose)
+                if m:
+                    issues.append(Issue(
+                        node_id=nid, pass_num=3,
+                        field="prose", severity="warn",
+                        reason=(
+                            f"scene prose contains implementation-specific term "
+                            f"'{m.group()}' — specs should describe observable "
+                            f"behaviours, not implementation choices "
+                            f"(QUS problem-oriented-vocabulary)"
+                        ),
+                    ))
+        for obj_id in objects:
+            m = _qus_pattern.search(obj_id)
+            if m:
+                issues.append(Issue(
+                    node_id=obj_id, pass_num=3,
+                    field="id", severity="warn",
+                    reason=(
+                        f"object node ID contains implementation-specific term "
+                        f"'{m.group()}' — object IDs should describe capabilities, "
+                        f"not implementation choices "
+                        f"(QUS problem-oriented-vocabulary)"
+                    ),
+                ))
 
     return issues
 
@@ -1041,8 +1234,27 @@ def _has_stub_in_story_scenes(nodes: dict[str, NodeFile]) -> bool:
     return False
 
 
-def validate_constellation(nodes: dict[str, NodeFile]) -> dict:
+def validate_constellation(
+    nodes: dict[str, NodeFile],
+    as_of: Optional[str] = None,
+) -> dict:
     """Run all passes and return a result dict."""
+    if as_of:
+        nodes = apply_milestone_filter(nodes, as_of)
+
+    # Resolve genre profile from the constellation node
+    genre = ""
+    genre_overrides: dict = {}
+    genre_rule_ids: set = set()
+    for node in nodes.values():
+        if node.node_type == "constellation":
+            genre = node.header.get("genre", "")
+            if genre:
+                profile = _get_genre_profile(genre)
+                genre_overrides = profile.get("check_overrides") or {}
+                genre_rule_ids  = set(profile.get("genre_rules") or [])
+            break
+
     p1 = run_pass1(nodes)
     p1_result = _result_from_issues(p1)
 
@@ -1051,7 +1263,11 @@ def validate_constellation(nodes: dict[str, NodeFile]) -> dict:
     p2_result = _result_from_issues(p2, skip=skip_p2)
 
     skip_p3 = p2_result in ("fail", "skip") or _has_stub_in_story_scenes(nodes)
-    p3 = [] if skip_p3 else run_pass3(nodes)
+    p3 = [] if skip_p3 else run_pass3(
+        nodes,
+        genre_overrides=genre_overrides,
+        genre_rule_ids=genre_rule_ids,
+    )
     p3_result = _result_from_issues(p3, skip=skip_p3)
 
     # Pass 3L2 runs independently of Pass 3 — only needs Pass 2 to have passed
@@ -1068,6 +1284,7 @@ def validate_constellation(nodes: dict[str, NodeFile]) -> dict:
         "pass_2_result":   p2_result,
         "pass_3_result":   p3_result,
         "pass_3l2_result": p3l2_result,
+        "genre":           genre,
         "failures":        failures,
         "warnings":        warnings,
         "all_issues":      all_issues,
@@ -1094,6 +1311,9 @@ def _print_result(result: dict, name: str = "") -> None:
     if name:
         print(f"\n{'='*60}")
         print(f"  Constellation: {name}")
+        genre = result.get("genre")
+        if genre:
+            print(f"  Genre:         {genre}")
         print(f"{'='*60}")
 
     passes = [
@@ -1163,7 +1383,8 @@ def _run_fixture(fixture_dir: Path) -> tuple[bool, list[str]]:
         # Inline fixtures: load .md files from the fixture directory itself
         nodes = load_nodes(fixture_dir)
 
-    actual = validate_constellation(nodes)
+    as_of = expected.get("as_of")
+    actual = validate_constellation(nodes, as_of=as_of)
 
     diffs: list[str] = []
 
@@ -1256,10 +1477,17 @@ def main() -> int:
         action="store_true",
         help="Run the regression fixture suite in nsm/test/",
     )
+    parser.add_argument(
+        "--as-of",
+        metavar="MILESTONE",
+        help="Validate constellation state at a specific milestone (e.g. v1.0)",
+    )
     args = parser.parse_args()
 
     if args.test:
         return run_test_mode()
+
+    as_of = getattr(args, "as_of", None)
 
     if args.constellation:
         target = CONSTELLATIONS_DIR / args.constellation
@@ -1268,7 +1496,7 @@ def main() -> int:
                   f"in {CONSTELLATIONS_DIR}", file=sys.stderr)
             return 1
         nodes = load_nodes(target)
-        result = validate_constellation(nodes)
+        result = validate_constellation(nodes, as_of=as_of)
         _print_result(result, name=args.constellation)
         return 0 if "fail" not in (
             result["pass_1_result"], result["pass_2_result"],
@@ -1288,7 +1516,7 @@ def main() -> int:
         nodes = load_nodes(constellation_dir)
         if not nodes:
             continue
-        result = validate_constellation(nodes)
+        result = validate_constellation(nodes, as_of=as_of)
         _print_result(result, name=constellation_dir.name)
         if "fail" in (result["pass_1_result"], result["pass_2_result"],
                       result["pass_3_result"], result.get("pass_3l2_result", "pass")):
