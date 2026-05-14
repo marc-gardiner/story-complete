@@ -14,7 +14,7 @@ import json
 import re
 import sys
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace as dc_replace
 from pathlib import Path
 from typing import Optional
 
@@ -182,6 +182,26 @@ def _infer_type_from_filename(filename: str) -> Optional[str]:
     return None
 
 
+# ─── YAML loading helper ─────────────────────────────────────────────────────
+
+def _load_yaml_sections(path: Path) -> dict:
+    """Merge all YAML documents in a multi-section file (--- delimited).
+    Sections with invalid YAML (e.g. prose with unquoted special characters) are
+    silently skipped — the files use --- as a visual divider, not a strict
+    multi-document boundary."""
+    if not path.exists():
+        return {}
+    merged: dict = {}
+    for chunk in re.split(r'^---\s*$', path.read_text(encoding="utf-8"), flags=re.MULTILINE):
+        try:
+            data = yaml.safe_load(chunk)
+        except yaml.YAMLError:
+            continue
+        if isinstance(data, dict):
+            merged.update(data)
+    return merged
+
+
 # ─── Genre profile loading ───────────────────────────────────────────────────
 
 _genre_profiles_cache: Optional[dict] = None
@@ -189,22 +209,9 @@ _genre_profiles_cache: Optional[dict] = None
 
 def _load_genre_profiles() -> dict:
     global _genre_profiles_cache
-    if _genre_profiles_cache is not None:
-        return _genre_profiles_cache
-    path = NSM_DIR / "meta.genre-profiles.yaml"
-    if not path.exists():
-        _genre_profiles_cache = {}
-        return _genre_profiles_cache
-    text = path.read_text(encoding="utf-8")
-    merged: dict = {}
-    for chunk in re.split(r'^---\s*$', text, flags=re.MULTILINE):
-        try:
-            data = yaml.safe_load(chunk)
-        except yaml.YAMLError:
-            continue
-        if isinstance(data, dict):
-            merged.update(data)
-    _genre_profiles_cache = merged.get("genre_profiles", {})
+    if _genre_profiles_cache is None:
+        data = _load_yaml_sections(NSM_DIR / "meta.genre-profiles.yaml")
+        _genre_profiles_cache = data.get("genre_profiles", {})
     return _genre_profiles_cache
 
 
@@ -215,47 +222,33 @@ def _get_genre_profile(genre: str) -> dict:
 
 def _apply_genre_override(default_severity: str, override: Optional[str]) -> Optional[str]:
     """Return effective severity after applying genre override. None = suppressed."""
+    _MAP = {"suppressed": None, "warning": "warn", "blocking": "block"}
     if not override:
         return default_severity
-    if override == "suppressed":
-        return None
-    if override == "warning":
-        return "warn"
-    if override == "blocking":
-        return "block"
-    return default_severity
+    return _MAP.get(override, default_severity)
 
 
 # ─── Prohibited terms loading ─────────────────────────────────────────────────
 
 _prohibited_terms_cache: Optional[set] = None
+_qus_pattern_cache: Optional[re.Pattern] = None
 
 
 def _load_prohibited_terms() -> set:
-    global _prohibited_terms_cache
+    global _prohibited_terms_cache, _qus_pattern_cache
     if _prohibited_terms_cache is not None:
         return _prohibited_terms_cache
-    path = NSM_DIR / "meta.domain-vocabulary.yaml"
-    if not path.exists():
-        _prohibited_terms_cache = set()
-        return _prohibited_terms_cache
-    # The file uses --- as section dividers; some chunks contain complex prose
-    # that is not valid YAML — scan each chunk independently.
-    text = path.read_text(encoding="utf-8")
+    data = _load_yaml_sections(NSM_DIR / "meta.domain-vocabulary.yaml")
     terms: set = set()
-    for chunk in re.split(r'^---\s*$', text, flags=re.MULTILINE):
-        try:
-            data = yaml.safe_load(chunk)
-        except yaml.YAMLError:
-            continue
-        if not isinstance(data, dict):
-            continue
-        categories = (data.get("prohibited_terms") or {}).get("categories") or {}
-        for term_list in categories.values():
-            if isinstance(term_list, list):
-                for t in term_list:
-                    terms.add(str(t))
+    for term_list in ((data.get("prohibited_terms") or {}).get("categories") or {}).values():
+        if isinstance(term_list, list):
+            terms.update(str(t) for t in term_list)
     _prohibited_terms_cache = terms
+    if terms:
+        _qus_pattern_cache = re.compile(
+            r'\b(' + '|'.join(re.escape(t) for t in sorted(terms)) + r')\b',
+            re.IGNORECASE,
+        )
     return _prohibited_terms_cache
 
 
@@ -284,17 +277,10 @@ def apply_milestone_filter(nodes: dict[str, NodeFile], as_of: str) -> dict[str, 
     for nid, node in nodes.items():
         milestone = node.header.get("milestone")
         if milestone and not _milestone_le(str(milestone), as_of):
-            new_header = {**node.header, "status": "stub"}
-            new_header.pop("world_change", None)
-            new_header.pop("outcomes", None)
-            result[nid] = NodeFile(
-                path=node.path,
-                node_id=node.node_id,
-                node_type=node.node_type,
-                header=new_header,
-                filename=node.filename,
-                prose=node.prose,
-            )
+            new_header = {k: v for k, v in node.header.items()
+                          if k not in ("world_change", "outcomes")}
+            new_header["status"] = "stub"
+            result[nid] = dc_replace(node, header=new_header)
         else:
             result[nid] = node
     return result
@@ -541,6 +527,12 @@ def run_pass3(
 
     has_active_stories = bool(stories)
 
+    # Resolve all genre overrides up front so they are visible together
+    _go = genre_overrides or {}
+    _override_contradicts  = _apply_genre_override("block", _go.get("contradicts_unresolved"))
+    _override_precond      = _apply_genre_override("block", _go.get("precondition_satisfiability"))
+    _override_adversarial  = _apply_genre_override("warn",  _go.get("adversarial_scene_required"))
+
     # ── 3.1  Circular follows_from ────────────────────────────────────────
 
     ff_graph: dict[str, list[str]] = {
@@ -589,9 +581,6 @@ def run_pass3(
 
     # ── 3.2  Unresolved contradictions ───────────────────────────────────
 
-    _override_contradicts = _apply_genre_override(
-        "block", (genre_overrides or {}).get("contradicts_unresolved")
-    )
     for nid, node in scenes.items():
         contradicts = _get_connections(node.header).get("contradicts", [])
         for ref in contradicts:
@@ -609,9 +598,6 @@ def run_pass3(
 
     # ── 3.3  Typed precondition outcome resolution ────────────────────────
 
-    _override_precond = _apply_genre_override(
-        "block", (genre_overrides or {}).get("precondition_satisfiability")
-    )
     for nid, node in scenes.items():
         for i, p in enumerate(_get_preconditions(node.header)):
             if not _is_typed_precondition(p):
@@ -743,8 +729,7 @@ def run_pass3(
             ))
 
     # ── 3.7  Coverage: rule without scene ─────────────────────────────────
-    # Scope = constellation rules (in nodes) ∪ genre_rule_ids (shared genre rules).
-    # genre_rule_ids is empty for all current profiles; wired for future expansion.
+    # Constellation-local rules (in nodes) ∪ genre-level shared rules (genre_rule_ids).
 
     rules_exercised: set[str] = set()
     for scene_node in scenes.values():
@@ -854,9 +839,6 @@ def run_pass3(
             ))
 
         # INVEST T: no adversarial → severity controlled by genre override
-        _override_adversarial = _apply_genre_override(
-            "warn", (genre_overrides or {}).get("adversarial_scene_required")
-        )
         if not has_adversarial and _override_adversarial:
             issues.append(Issue(
                 node_id=story_id, pass_num=3,
@@ -991,15 +973,11 @@ def run_pass3(
     # Scans scene prose and object node IDs for implementation-specific terms.
     # Source: meta.domain-vocabulary.yaml › prohibited_terms.categories
 
-    prohibited = _load_prohibited_terms()
-    if prohibited:
-        _qus_pattern = re.compile(
-            r'\b(' + '|'.join(re.escape(t) for t in sorted(prohibited)) + r')\b',
-            re.IGNORECASE,
-        )
+    _load_prohibited_terms()  # ensure _qus_pattern_cache is populated
+    if _qus_pattern_cache:
         for nid, node in scenes.items():
             if node.prose:
-                m = _qus_pattern.search(node.prose)
+                m = _qus_pattern_cache.search(node.prose)
                 if m:
                     issues.append(Issue(
                         node_id=nid, pass_num=3,
@@ -1012,7 +990,7 @@ def run_pass3(
                         ),
                     ))
         for obj_id in objects:
-            m = _qus_pattern.search(obj_id)
+            m = _qus_pattern_cache.search(obj_id)
             if m:
                 issues.append(Issue(
                     node_id=obj_id, pass_num=3,
@@ -1487,8 +1465,6 @@ def main() -> int:
     if args.test:
         return run_test_mode()
 
-    as_of = getattr(args, "as_of", None)
-
     if args.constellation:
         target = CONSTELLATIONS_DIR / args.constellation
         if not target.exists():
@@ -1496,7 +1472,7 @@ def main() -> int:
                   f"in {CONSTELLATIONS_DIR}", file=sys.stderr)
             return 1
         nodes = load_nodes(target)
-        result = validate_constellation(nodes, as_of=as_of)
+        result = validate_constellation(nodes, as_of=args.as_of)
         _print_result(result, name=args.constellation)
         return 0 if "fail" not in (
             result["pass_1_result"], result["pass_2_result"],
@@ -1516,7 +1492,7 @@ def main() -> int:
         nodes = load_nodes(constellation_dir)
         if not nodes:
             continue
-        result = validate_constellation(nodes, as_of=as_of)
+        result = validate_constellation(nodes, as_of=args.as_of)
         _print_result(result, name=constellation_dir.name)
         if "fail" in (result["pass_1_result"], result["pass_2_result"],
                       result["pass_3_result"], result.get("pass_3l2_result", "pass")):
