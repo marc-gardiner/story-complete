@@ -184,21 +184,26 @@ def _infer_type_from_filename(filename: str) -> Optional[str]:
 
 # ─── YAML loading helper ─────────────────────────────────────────────────────
 
-def _load_yaml_sections(path: Path) -> dict:
-    """Merge all YAML documents in a multi-section file (--- delimited).
-    Sections with invalid YAML (e.g. prose with unquoted special characters) are
-    silently skipped — the files use --- as a visual divider, not a strict
-    multi-document boundary."""
+def _load_yaml_sections_iter(path: Path):
+    """Yield each valid dict parsed from a multi-section YAML file (--- delimited).
+    Non-dict sections and sections with invalid YAML are silently skipped."""
     if not path.exists():
-        return {}
-    merged: dict = {}
+        return
     for chunk in re.split(r'^---\s*$', path.read_text(encoding="utf-8"), flags=re.MULTILINE):
         try:
             data = yaml.safe_load(chunk)
         except yaml.YAMLError:
             continue
         if isinstance(data, dict):
-            merged.update(data)
+            yield data
+
+
+def _load_yaml_sections(path: Path) -> dict:
+    """Merge all YAML dict sections in a multi-section file (--- delimited).
+    Last writer wins for duplicate top-level keys."""
+    merged: dict = {}
+    for data in _load_yaml_sections_iter(path):
+        merged.update(data)
     return merged
 
 
@@ -220,12 +225,16 @@ def _get_genre_profile(genre: str) -> dict:
     return _load_genre_profiles().get(genre, {})
 
 
+_OVERRIDE_MAP: dict[str, Optional[str]] = {
+    "suppressed": None, "warning": "warn", "blocking": "block"
+}
+
+
 def _apply_genre_override(default_severity: str, override: Optional[str]) -> Optional[str]:
     """Return effective severity after applying genre override. None = suppressed."""
-    _MAP = {"suppressed": None, "warning": "warn", "blocking": "block"}
     if not override:
         return default_severity
-    return _MAP.get(override, default_severity)
+    return _OVERRIDE_MAP.get(override, default_severity)
 
 
 # ─── Prohibited terms loading ─────────────────────────────────────────────────
@@ -238,11 +247,14 @@ def _load_prohibited_terms() -> set:
     global _prohibited_terms_cache, _qus_pattern_cache
     if _prohibited_terms_cache is not None:
         return _prohibited_terms_cache
-    data = _load_yaml_sections(NSM_DIR / "meta.domain-vocabulary.yaml")
+    # Accumulate across all sections — prohibited_terms.categories may be spread
+    # across multiple --- sections; we want all terms, not just the last section's.
+    path = NSM_DIR / "meta.domain-vocabulary.yaml"
     terms: set = set()
-    for term_list in ((data.get("prohibited_terms") or {}).get("categories") or {}).values():
-        if isinstance(term_list, list):
-            terms.update(str(t) for t in term_list)
+    for chunk_data in _load_yaml_sections_iter(path):
+        for term_list in ((chunk_data.get("prohibited_terms") or {}).get("categories") or {}).values():
+            if isinstance(term_list, list):
+                terms.update(str(t) for t in term_list)
     _prohibited_terms_cache = terms
     if terms:
         _qus_pattern_cache = re.compile(
