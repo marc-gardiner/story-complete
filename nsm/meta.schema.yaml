@@ -745,6 +745,14 @@ node_types:
         values: [stub, draft, active, deprecated]
       owned_by:
         description: Team responsible for maintaining the constellation invariants
+      genre:
+        description: >
+          The genre profile that governs this constellation's validation behaviour.
+          Must reference a named profile in nsm/meta.genre-profiles.yaml.
+          Unknown genre values are a blocking Pass 1 error.
+          Determines check overrides (blocking/warning/suppressed) and which
+          genre-level rules are in scope for coverage checks.
+        example: "product-spec"
     optional_header_fields:
       assertions:
         type: list of assertion objects

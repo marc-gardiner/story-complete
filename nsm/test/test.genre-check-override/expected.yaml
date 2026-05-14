@@ -1,0 +1,10 @@
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+# episodic-comedy genre overrides contradicts_unresolved to "warning" (not "blocking")
+warnings:
+  - node_id: scene.scene-a
+    pass: 3
+    field: connections.contradicts[0]
+    severity: warn
