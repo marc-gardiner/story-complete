@@ -175,6 +175,31 @@ known_risks:
 
 ---
 
+  - id: risk.constellation-assertion-staleness
+    description: >
+      Pass 3L2 assertions declare explicit subject lists (e.g. every scene
+      exercising object.job-matching). As the constellation grows, new scenes
+      may be added that should be covered by an existing assertion but are not —
+      because the author did not update the assertion's subjects list.
+      The assertion passes silently while the invariant is violated.
+    category: reliability
+    threshold: >
+      Any new scene is merged that exercises an object covered by an
+      all_reference assertion without being added to that assertion's subjects.
+    signals:
+      - A new scene file references an object already covered by a 3L2 assertion
+        but the constellation node's assertion subjects list is not updated
+      - The number of assertions grows faster than the number of nodes — a sign
+        that assertions are duplicating structural checks already in Pass 3
+    mitigation: >
+      Authoring checklist: when adding a scene, check whether any existing
+      all_reference assertion covers the scene's object and add the new scene
+      to its subjects list. Future: a Pass 3L2 pre-check that warns when a
+      scene's object is referenced in an assertion but the scene itself is not
+      a subject (auto-discovery of missing subjects).
+    status: acknowledged
+    last_reviewed: 2026-05-14
+
 invalidated_risks: []
   # Risks that have been tested and proven not to be problems
   # at the constellation sizes reached so far.

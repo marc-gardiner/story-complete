@@ -1262,8 +1262,8 @@ Assertion type implementations:
 - `mutual_exclusion`: scan all story nodes; fail if any story's `scenes[]` contains both listed nodes
 - `complete_cluster`: for each subject, load `via` field; fail if any other subject is not present in the resulting array
 
-- [ ] Implement Pass 3L2: constellation fixture assertion runner
-- [ ] Author `app/constellations/constellation.career-compass.md` — assertions for Career Compass domain invariants
+- [x] Implement Pass 3L2: constellation fixture assertion runner
+- [x] Author `app/constellations/constellation.career-compass.md` — assertions for Career Compass domain invariants
 - [ ] Author `app/constellations/constellation.three-little-pigs.md` — assertions for Three Pigs structural progression and outcome asymmetry
 - [ ] Validation CLI: `--layer2` flag to run Pass 3L2 only; `--constellation` flag to target a specific constellation
 - [ ] Add `app/constellations/` to Phase 0 directory structure in CLAUDE.md
