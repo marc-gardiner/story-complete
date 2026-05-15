@@ -46,7 +46,7 @@
     "fear": "That Van Richten's suspicion will be a wall they cannot climb, and that the fated ally will turn them away"
   },
   "character_state_after": {
-    "emotional": "humbled",
+    "emotional": "moved",
     "shift": "Van Richten's wariness has shown the party that past failures have costs that still compound — they realize they must prove themselves rather than simply claim their fated role"
   }
 }

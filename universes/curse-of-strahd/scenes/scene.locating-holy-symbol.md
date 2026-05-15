@@ -13,7 +13,7 @@
   "pass_threshold": 1.0,
   "preconditions": [
     {
-      "source": "scene.tarokka-reading",
+      "source": "condition.holy-symbol-location-known",
       "outcome": "holy-symbol-location-known"
     }
   ],
@@ -38,7 +38,7 @@
     "rules_in_effect": []
   },
   "character_state": {
-    "emotional": "determined",
+    "emotional": "courageous",
     "expectation": "The party expects a guarded location and a fight — they have been told where to go and they are ready to take what must be taken",
     "fear": "That the sacred place will judge them unworthy, that holiness in this cursed land might have its own test they cannot pass"
   },

@@ -47,7 +47,7 @@
     "character.ireena-kolyana"
   ],
   "character_state": {
-    "emotional": "desperate",
+    "emotional": "overwhelmed",
     "expectation": "The party expects the battle to be decided by force — that Strahd can only be stopped, not reached",
     "fear": "That mercy or love is not a tactical option in a fight for survival"
   },

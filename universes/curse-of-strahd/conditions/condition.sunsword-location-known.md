@@ -6,8 +6,8 @@
   "status": "active",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "tarokka-outcome", "artifact-location"],
-  "produced_by": ["scene.tarokka-reading"],
-  "precondition_format": "The party has consulted the Tarokka reading and knows where the Sunsword rests"
+  "assertion": "The party has consulted the Tarokka reading and knows where the Sunsword rests",
+  "satisfied_by": ["scene.tarokka-reading"]
 }
 ```
 
