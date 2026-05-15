@@ -1,0 +1,21 @@
+```json
+{
+  "id": "universe.test-product",
+  "type": "universe",
+  "version": "1.0",
+  "status": "active",
+  "genre": "product-spec",
+  "owned_by": "test",
+  "assertions": [
+    {
+      "id": "assert.ordered-threshold",
+      "type": "field_ordered",
+      "description": "pass_threshold must be strictly ascending across scenes in delivery order.",
+      "subjects": ["scene.scene-a", "scene.scene-b"],
+      "field": "pass_threshold"
+    }
+  ]
+}
+```
+
+# Universe: Test Product (3L2 field_ordered fail)

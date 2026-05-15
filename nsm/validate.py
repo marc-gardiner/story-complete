@@ -638,10 +638,25 @@ def run_pass2(nodes: dict[str, NodeFile], p1_issues: list[Issue]) -> list[Issue]
 
 # ─── Pass 3: Semantic graph ───────────────────────────────────────────────────
 
+def _get_story_predecessors(all_stories: dict[str, "NodeFile"]) -> dict[str, set]:
+    """Build story-to-story predecessor map from leads_to and follows_from edges."""
+    predecessors: dict[str, set] = {nid: set() for nid in all_stories}
+    for story_id, story_node in all_stories.items():
+        conns = _get_connections(story_node.header)
+        for ref in conns.get("follows_from", []):
+            if ref in all_stories:
+                predecessors[story_id].add(ref)
+        for ref in conns.get("leads_to", []):
+            if ref in all_stories:
+                predecessors.setdefault(ref, set()).add(story_id)
+    return predecessors
+
+
 def run_pass3(
     nodes: dict[str, NodeFile],
     genre_overrides: Optional[dict] = None,
     genre_rule_ids: Optional[set] = None,
+    coherence_model: str = "",
 ) -> list[Issue]:
     issues: list[Issue] = []
 
@@ -1139,6 +1154,68 @@ def run_pass3(
                     ),
                 ))
 
+    # ── 3.11  Cross-story coherence (continuous universes only) ──────────────
+
+    if coherence_model == "continuous" and len(stories) >= 2:
+        all_active_scenes = {
+            nid: n for nid, n in nodes.items()
+            if n.node_type == "scene" and n.header.get("status") != "stub"
+        }
+
+        # 3.11a — Closed entry conditions
+        # Collect world_change[].closes entries from all scenes
+        closes_map: dict[str, str] = {}
+        for scene_id, scene_node in all_active_scenes.items():
+            for wc_entry in (scene_node.header.get("world_change") or []):
+                if isinstance(wc_entry, dict):
+                    closes_val = wc_entry.get("closes")
+                    if closes_val:
+                        closes_map[closes_val] = scene_id
+
+        if closes_map:
+            for story_id, story_node in stories.items():
+                for i, ec in enumerate(story_node.header.get("entry_conditions") or []):
+                    if not isinstance(ec, dict):
+                        continue
+                    condition_id = ec.get("condition_id")
+                    if condition_id and condition_id in closes_map:
+                        closing_scene = closes_map[condition_id]
+                        issues.append(Issue(
+                            node_id=story_id, pass_num=3,
+                            field=f"entry_conditions[{i}]", severity="block",
+                            reason=(
+                                f"entry condition requires '{condition_id}' but "
+                                f"{closing_scene} permanently closes it via "
+                                f"world_change[].closes — this story cannot begin "
+                                f"after {closing_scene} has executed "
+                                f"(cross-story.closed-entry)"
+                            ),
+                        ))
+
+        # 3.11b — Unreachable stories
+        # A story with sourced entry conditions but no predecessor in the story
+        # graph has no producer for its required world state.
+        predecessors = _get_story_predecessors(stories)
+        for story_id, story_node in stories.items():
+            entry_conditions = story_node.header.get("entry_conditions") or []
+            has_sourced = any(
+                isinstance(ec, dict) and "source" in ec
+                for ec in entry_conditions
+            )
+            if not has_sourced:
+                continue
+            if not predecessors.get(story_id):
+                issues.append(Issue(
+                    node_id=story_id, pass_num=3,
+                    field="entry_conditions", severity="warn",
+                    reason=(
+                        f"{story_id} has sourced entry conditions but no predecessor "
+                        f"story in the universe graph (no story leads_to or "
+                        f"follows_from this story) — no story produces the required "
+                        f"world state (cross-story.unreachable)"
+                    ),
+                ))
+
     return issues
 
 
@@ -1359,13 +1436,15 @@ def validate_universe(
     genre = ""
     genre_overrides: dict = {}
     genre_rule_ids: set = set()
+    coherence_model: str = ""
     for node in nodes.values():
         if node.node_type == "universe":
             genre = node.header.get("genre", "")
             if genre:
                 profile = _get_genre_profile(genre)
-                genre_overrides = profile.get("check_overrides") or {}
-                genre_rule_ids  = set(profile.get("genre_rules") or [])
+                genre_overrides  = profile.get("check_overrides") or {}
+                genre_rule_ids   = set(profile.get("genre_rules") or [])
+                coherence_model  = profile.get("coherence_model", "")
             break
 
     p1 = run_pass1(nodes)
@@ -1383,6 +1462,7 @@ def validate_universe(
         nodes,
         genre_overrides=genre_overrides,
         genre_rule_ids=genre_rule_ids,
+        coherence_model=coherence_model,
     )
     p3_result = _result_from_issues(p3, skip=skip_p3)
 
