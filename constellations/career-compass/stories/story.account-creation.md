@@ -27,7 +27,25 @@
     "leads_to": ["story.job-search-journey"],
     "contrasts_with": [],
     "foreshadows": []
-  }
+  },
+  "emotional_arc": [
+    {
+      "scene": "scene.account-discovery",
+      "beat": "She arrives carrying the accumulated disappointment of job searches that have not understood her; she is not optimistic, but she has not stopped looking — discovery is an act of stubborn hope rather than belief"
+    },
+    {
+      "scene": "scene.registration",
+      "beat": "She commits enough to give the system her email address — a small threshold, but a real one; she is measuring friction against the possibility of a different outcome"
+    },
+    {
+      "scene": "scene.email-verification",
+      "beat": "She waits; the pause between submitting and confirming is a moment where doubt can settle — whether the email arrives promptly or not, this is the system's first test of whether it respects her time"
+    },
+    {
+      "scene": "scene.initial-landing",
+      "beat": "She is handed off directly to the place where the product needs her to be — profile setup — rather than a generic home page; this handoff is either the first sign the system was designed for her or the first sign it was not"
+    }
+  ]
 }
 ```
 

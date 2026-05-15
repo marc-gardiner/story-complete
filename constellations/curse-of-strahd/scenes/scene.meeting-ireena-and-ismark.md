@@ -51,7 +51,16 @@
   "secondary_characters": [
     "character.ireena-kolyana",
     "character.ismark-kolyanovich"
-  ]
+  ],
+  "character_state": {
+    "emotional": "helpless",
+    "expectation": "The party expects to be observers in this village — strangers in a strange land, not yet responsible for anyone's fate",
+    "fear": "That responsibility for real people's suffering is about to be placed on their shoulders before they understand the rules of this world"
+  },
+  "character_state_after": {
+    "emotional": "compassionate",
+    "shift": "Ireena's situation has made the danger personal and human — the party now carries the weight of knowing there is a specific person who will be harmed if they fail"
+  }
 }
 ```
 

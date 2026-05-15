@@ -31,7 +31,16 @@
     "leads_to": [],
     "contrasts_with": [],
     "foreshadows": []
-  }
+  },
+  "emotional_arc": [
+    { "scene": "scene.approaching-castle-ravenloft", "beat": "The castle does not need to speak — its presence on the cliff communicates that everything the party has prepared for is about to be weighed against what Strahd has spent centuries becoming" },
+    { "scene": "scene.entering-castle-ravenloft", "beat": "The open gates reveal Strahd's confidence — the party has not broken into his home, they have been admitted, and the distinction strips away the agency they thought they carried" },
+    { "scene": "scene.navigating-the-castle", "beat": "The castle's malice is personal — shifting corridors and living architecture confirm that Strahd is not waiting for them, he is playing with them, and surviving the maze is the first test of whether they can outlast his contempt" },
+    { "scene": "scene.confronting-strahd", "beat": "Standing before Strahd, the party confronts the gap between everything they believe they have become and what defeating a centuries-old vampire lord actually requires — the outcome is uncertain and the uncertainty is the point" },
+    { "scene": "scene.strahd-defeated", "beat": "Victory feels like exhaling — the party does not celebrate but absorbs the silence of a curse lifting, understanding that the cost of this moment runs backward through every choice, every loss, every person they could not save" },
+    { "scene": "scene.party-consumed-by-darkness", "beat": "The tragedy ending does not feel like failure in the moment — it feels like running out of options one by one until the last one is gone, and what remains for Barovia is the knowledge that even the best they had was not enough" },
+    { "scene": "scene.strahd-redeemed", "beat": "The redemption ending leaves the party holding a sorrow without a name — they came to destroy a monster and instead witnessed something they cannot fully understand, the remnant of a man who remembered love too late to be saved by it" }
+  ]
 }
 ```
 

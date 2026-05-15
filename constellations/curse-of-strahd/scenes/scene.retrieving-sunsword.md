@@ -36,6 +36,15 @@
       "scene.artifacts-assembled"
     ],
     "rules_in_effect": []
+  },
+  "character_state": {
+    "emotional": "hopeful",
+    "expectation": "The party expects a powerful artifact in a guarded place — a worthy challenge with a worthy prize at the end",
+    "fear": "That the Sunsword's awakening will alert Strahd and bring consequences they are not yet ready to face"
+  },
+  "character_state_after": {
+    "emotional": "exposed",
+    "shift": "When the Sunsword ignites, the party feels both powerful and visible — they have declared themselves openly to Strahd, and the relief of holding the light does not erase the dread of what it has announced"
   }
 }
 ```

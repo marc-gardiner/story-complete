@@ -20,6 +20,15 @@
     "follows_from": ["scene.first-match-encounter"],
     "leads_to": ["scene.saving-a-result"],
     "rules_in_effect": ["rule.data-privacy"]
+  },
+  "character_state": {
+    "emotional": "curious",
+    "expectation": "She expects the explanation to be generic — plausible-sounding language that tells her nothing she could not have guessed from the job title",
+    "fear": "That the 'Strong match' signal was generated, not reasoned — that if she looks closely enough she will see the system is performing understanding rather than demonstrating it"
+  },
+  "character_state_after": {
+    "emotional": "fulfilled",
+    "shift": "The system named the same thing she would have named — patient record accuracy, not dental hygiene in general — and that alignment is the proof she needed; she now knows the signal can be trusted, not just used"
   }
 }
 ```

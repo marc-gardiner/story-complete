@@ -117,6 +117,14 @@ svg{width:100%;height:100%}
       <div class="li"><div class="ld" style="background:#7ee787"></div>Standard</div>
       <div class="li"><div class="ld" style="background:#f0b149"></div>Interlude</div>
       <div class="li"><div class="ld" style="background:#d2a8ff"></div>Resolution</div>
+      <h4>Emotion Ring (left→right)</h4>
+      <div class="li"><div class="ld" style="background:#ff6b6b"></div>Fear</div>
+      <div class="li"><div class="ld" style="background:#ff8c42"></div>Anger</div>
+      <div class="li"><div class="ld" style="background:#6bcb77"></div>Disgust</div>
+      <div class="li"><div class="ld" style="background:#4d9de0"></div>Sadness</div>
+      <div class="li"><div class="ld" style="background:#e1bc29"></div>Surprise</div>
+      <div class="li"><div class="ld" style="background:#f9c74f"></div>Joy</div>
+      <div class="li"><div class="ld" style="background:#f4a0d6"></div>Love</div>
     </div>
     <div id="ctrl">
       <button class="cb" id="z-in"  title="Zoom in">+</button>
@@ -164,8 +172,59 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 1640,
     "y": 270
+  },
+  {
+    "id": "constellation.career-compass",
+    "type": "constellation",
+    "label": "Constellation: Career Compass",
+    "description": "Career Compass is an AI-powered career guidance product. This constellation node declares the domain invariants that cannot be derived from generic schema checks alone.",
+    "attrs": {
+      "status": "active",
+      "genre": "product-spec",
+      "owned_by": "product-team",
+      "assertions": [
+        {
+          "id": "assert.job-matching-latency-coverage",
+          "type": "all_reference",
+          "description": "Every scene exercising object.job-matching must reference rule.response-latency — matching interactions carry a performance contract.",
+          "subjects": [
+            "scene.first-match-encounter",
+            "scene.saving-a-result",
+            "scene.sparse-profile-first-match"
+          ],
+          "field": "connections.rules_in_effect",
+          "target": "rule.response-latency"
+        },
+        {
+          "id": "assert.exclusive-match-entry-scenes",
+          "type": "mutual_exclusion",
+          "description": "No story may contain both scene.first-match-encounter and scene.sparse-profile-first-match — they are alternative entry points into job matching, determined by profile completeness. A story that includes both has confused two distinct user states.",
+          "nodes": [
+            "scene.first-match-encounter",
+            "scene.sparse-profile-first-match"
+          ]
+        },
+        {
+          "id": "assert.onboarding-declares-profile-saved",
+          "type": "outcome_exists",
+          "description": "object.onboarding must always declare the profile_saved outcome — downstream scenes and story entry conditions depend on it as the canonical gate for job matching.",
+          "subject": "object.onboarding",
+          "outcome": "profile_saved"
+        }
+      ]
+    },
+    "preconditions": [],
+    "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 1640,
+    "y": 100
   },
   {
     "id": "location.job-results-page",
@@ -185,6 +244,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 2285,
     "y": 790
   },
@@ -209,6 +271,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 2500,
     "y": 790
   },
@@ -234,6 +299,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 1640,
     "y": 790
   },
@@ -258,6 +326,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 690,
     "y": 790
   },
@@ -281,6 +352,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 1855,
     "y": 790
   },
@@ -304,6 +378,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 2070,
     "y": 790
   },
@@ -327,6 +404,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 1716,
     "y": 790
   },
@@ -348,6 +428,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 2400,
     "y": 790
   },
@@ -376,6 +459,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 1206,
     "y": 790
   },
@@ -404,7 +490,10 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
-    "x": 2020,
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 2123,
     "y": 950
   },
   {
@@ -433,7 +522,10 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
-    "x": 1450,
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 1893,
     "y": 950
   },
   {
@@ -461,6 +553,16 @@ const NODES = [
       }
     ],
     "world_change": [],
+    "character_state": {
+      "emotional": "worried",
+      "expectation": "She expects the results to either be irrelevant or to reflect only her dental hygiene history — she has been burned by systems that see her title and not her intent",
+      "fear": "That the system will rank her as a dental hygienist looking for dental jobs, that her declared career change will be invisible to it"
+    },
+    "character_state_after": {
+      "emotional": "trusting",
+      "shift": "The system named her specific experience, not just her industry — she saw evidence that it read her profile rather than categorised her; skepticism has not dissolved but it has cracked open"
+    },
+    "emotional_arc": [],
     "x": 1640,
     "y": 460
   },
@@ -493,6 +595,16 @@ const NODES = [
       }
     ],
     "world_change": [],
+    "character_state": {
+      "emotional": "curious",
+      "expectation": "She expects the explanation to be generic — plausible-sounding language that tells her nothing she could not have guessed from the job title",
+      "fear": "That the 'Strong match' signal was generated, not reasoned — that if she looks closely enough she will see the system is performing understanding rather than demonstrating it"
+    },
+    "character_state_after": {
+      "emotional": "fulfilled",
+      "shift": "The system named the same thing she would have named — patient record accuracy, not dental hygiene in general — and that alignment is the proof she needed; she now knows the signal can be trusted, not just used"
+    },
+    "emotional_arc": [],
     "x": 2400,
     "y": 460
   },
@@ -521,6 +633,16 @@ const NODES = [
       }
     ],
     "world_change": [],
+    "character_state": {
+      "emotional": "hesitant",
+      "expectation": "She expects the form to be a trap — a place where giving more data produces no better results and only increases her exposure to a system she does not yet trust",
+      "fear": "That investing thirty minutes in a detailed profile will produce the same irrelevant results she has gotten everywhere else — that the cost of honesty is effort spent for nothing"
+    },
+    "character_state_after": {
+      "emotional": "nervous",
+      "shift": "She submitted just enough to run a test — the profile form did not block her or shame her for the omissions, and now she is waiting to see whether the system earns more"
+    },
+    "emotional_arc": [],
     "x": 500,
     "y": 460
   },
@@ -550,6 +672,16 @@ const NODES = [
       }
     ],
     "world_change": [],
+    "character_state": {
+      "emotional": "anxious",
+      "expectation": "She expects the form to be like every other platform — indifferent to the complexity of her history, designed for someone whose career was linear",
+      "fear": "That entering the caregiving gap honestly will mark her as less viable, and that giving the system her full self is an exposure she cannot take back"
+    },
+    "character_state_after": {
+      "emotional": "hopeful",
+      "shift": "The system accepted her gap without friction and without judgment — she submitted her real history and nothing collapsed; for the first time in this job search, she has acted from authenticity rather than self-protection"
+    },
+    "emotional_arc": [],
     "x": 880,
     "y": 460
   },
@@ -582,6 +714,16 @@ const NODES = [
       }
     ],
     "world_change": [],
+    "character_state": {
+      "emotional": "confused",
+      "expectation": "She expects the prompt to be generic pressure — 'complete your profile' language that has not earned the ask and treats her as a form to be filled rather than a person making a judgment",
+      "fear": "That committing to the full profile is an irreversible investment in a product that may still fail to understand her — that once she gives it everything, she cannot take back what she learns about whether it was worth it"
+    },
+    "character_state_after": {
+      "emotional": "courageous",
+      "shift": "Whether she clicks or exits, she has made an informed decision rather than a reactive one — the system gave her specific reasons to reconsider and she has weighed them; the outcome is owned, not coerced"
+    },
+    "emotional_arc": [],
     "x": 2020,
     "y": 460
   },
@@ -614,6 +756,16 @@ const NODES = [
       }
     ],
     "world_change": [],
+    "character_state": {
+      "emotional": "confident",
+      "expectation": "She expects the save to work the way basic digital actions work — that clicking a control produces a result without ceremony or interrogation",
+      "fear": "That saving will trigger a paywall or a prompt to apply before she is ready — that committing to a shortlist will be treated by the system as a signal to escalate when she wants to stay in deliberation"
+    },
+    "character_state_after": {
+      "emotional": "relieved",
+      "shift": "The save was frictionless and silent — the result is hers now, without anyone asking why or what she intends to do with it; she has staked a claim on her own terms and the system respected that"
+    },
+    "emotional_arc": [],
     "x": 2780,
     "y": 460
   },
@@ -641,6 +793,16 @@ const NODES = [
       }
     ],
     "world_change": [],
+    "character_state": {
+      "emotional": "nervous",
+      "expectation": "She expects the system to either fail silently or return results that prove she was right to withhold — that sparse input produces noise, not signal",
+      "fear": "That the results will be so generic as to be useless, confirming her suspicion that no job platform can actually understand her situation"
+    },
+    "character_state_after": {
+      "emotional": "surprised",
+      "shift": "The system was honest about what it did not know — it told her the results were limited and named specifically what would improve them; she did not expect the system to admit its own uncertainty, and that admission has made her consider trusting it further"
+    },
+    "emotional_arc": [],
     "x": 1260,
     "y": 460
   },
@@ -670,6 +832,26 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [
+      {
+        "scene": "scene.account-discovery",
+        "beat": "She arrives carrying the accumulated disappointment of job searches that have not understood her; she is not optimistic, but she has not stopped looking — discovery is an act of stubborn hope rather than belief"
+      },
+      {
+        "scene": "scene.registration",
+        "beat": "She commits enough to give the system her email address — a small threshold, but a real one; she is measuring friction against the possibility of a different outcome"
+      },
+      {
+        "scene": "scene.email-verification",
+        "beat": "She waits; the pause between submitting and confirming is a moment where doubt can settle — whether the email arrives promptly or not, this is the system's first test of whether it respects her time"
+      },
+      {
+        "scene": "scene.initial-landing",
+        "beat": "She is handed off directly to the place where the product needs her to be — profile setup — rather than a generic home page; this handoff is either the first sign the system was designed for her or the first sign it was not"
+      }
+    ],
     "x": 690,
     "y": 100
   },
@@ -700,6 +882,18 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [
+      {
+        "scene": "scene.profile-completion",
+        "beat": "She decides to give the system her real history — the complicated history, the caregiving gap — not the safe version; this is an act of courage disguised as form-filling, and the system's neutral acceptance of her gap is the first moment this product earns anything from her"
+      },
+      {
+        "scene": "scene.first-match-encounter",
+        "beat": "She arrives braced for disappointment and finds instead that the system named what she brought — her clinical records experience, not just 'dental hygiene' — and that recognition is the crack in the skepticism she arrived with; she leaves not convinced, but no longer closed"
+      }
+    ],
     "x": 1925,
     "y": 100
   }
@@ -1097,6 +1291,11 @@ const EDGES = [
   },
   {
     "source": "scene.saving-a-result",
+    "target": "rule.response-latency",
+    "type": "rules_in_effect"
+  },
+  {
+    "source": "scene.saving-a-result",
     "target": "rule.data-privacy",
     "type": "rules_in_effect"
   },
@@ -1191,13 +1390,14 @@ const CANVAS_H = 1210;
 
 // ── Type metadata ─────────────────────────────────────────────────────────
 const TYPE = {
-  story:     { color:'#f78166', stroke:'#ff9580', shape:'star'    },
-  arc:       { color:'#f78166', stroke:'#ff9580', shape:'star'    },
-  character: { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
-  condition: { color:'#a371f7', stroke:'#c9b1ff', shape:'diamond' },
-  location:  { color:'#e3b341', stroke:'#f0c96d', shape:'diamond' },
-  object:    { color:'#bc8cff', stroke:'#d2a8ff', shape:'circle'  },
-  rule:      { color:'#8b949e', stroke:'#adbac7', shape:'hex'     },
+  constellation: { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  story:         { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  arc:           { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  character:     { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
+  condition:     { color:'#a371f7', stroke:'#c9b1ff', shape:'diamond' },
+  location:      { color:'#e3b341', stroke:'#f0c96d', shape:'diamond' },
+  object:        { color:'#bc8cff', stroke:'#d2a8ff', shape:'circle'  },
+  rule:          { color:'#8b949e', stroke:'#adbac7', shape:'hex'     },
 };
 
 const SCENE_COLOR = {
@@ -1207,6 +1407,68 @@ const SCENE_COLOR = {
   resolution: { color:'#d2a8ff', stroke:'#a371f7' },
   _default:   { color:'#58a6ff', stroke:'#1f6feb' },
 };
+
+// ── Emotion vocabulary ────────────────────────────────────────────────────
+const EMOTION_COLOR = {
+  fear:     '#ff6b6b',
+  anger:    '#ff8c42',
+  disgust:  '#6bcb77',
+  sadness:  '#4d9de0',
+  surprise: '#e1bc29',
+  joy:      '#f9c74f',
+  love:     '#f4a0d6',
+};
+
+const EMOTION_PRIMARY = {
+  // fear
+  fear:true, scared:'fear', anxious:'fear', insecure:'fear', weak:'fear', rejected:'fear', threatened:'fear',
+  helpless:'fear', frightened:'fear', overwhelmed:'fear', worried:'fear', inadequate:'fear', inferior:'fear',
+  worthless:'fear', insignificant:'fear', excluded:'fear', persecuted:'fear', nervous:'fear', exposed:'fear',
+  // anger
+  anger:true, let_down:'anger', humiliated:'anger', bitter:'anger', mad:'anger', aggressive:'anger',
+  frustrated:'anger', distant:'anger', critical:'anger', betrayed:'anger', resentful:'anger',
+  disrespected:'anger', ridiculed:'anger', indignant:'anger', violated:'anger', furious:'anger',
+  jealous:'anger', provoked:'anger', hostile:'anger', infuriated:'anger', annoyed:'anger',
+  withdrawn:'anger', numb:'anger', skeptical:'anger', dismissive:'anger',
+  // disgust
+  disgust:true, disapproving:'disgust', disappointed:'disgust', awful:'disgust', repelled:'disgust',
+  judgmental:'disgust', embarrassed:'disgust', appalled:'disgust', revolted:'disgust',
+  nauseated:'disgust', detestable:'disgust', horrified:'disgust', hesitant:'disgust',
+  // sadness
+  sadness:true, hurt:'sadness', depressed:'sadness', sorrow:'sadness', guilty:'sadness',
+  lonely:'sadness', bored:'sadness', anguished:'sadness', agony:'sadness', unhappy:'sadness',
+  grief:'sadness', powerless:'sadness', despair:'sadness', remorseful:'sadness', ashamed:'sadness',
+  isolated:'sadness', abandoned:'sadness', apathetic:'sadness', indifferent:'sadness',
+  // surprise
+  surprise:true, stunned:'surprise', confused:'surprise', amazed:'surprise', overcome:'surprise',
+  moved:'surprise', shocked:'surprise', dismayed:'surprise', disillusioned:'surprise',
+  perplexed:'surprise', astonished:'surprise', 'awe-struck':'surprise', speechless:'surprise',
+  astounded:'surprise', stimulated:'surprise', touched:'surprise',
+  // joy
+  joy:true, optimistic:'joy', trusting:'joy', peaceful:'joy', powerful:'joy', accepted:'joy',
+  proud:'joy', interested:'joy', content:'joy', playful:'joy', cheerful:'joy', hopeful:'joy',
+  inspired:'joy', open:'joy', thankful:'joy', loving:'joy', fulfilled:'joy', courageous:'joy',
+  creative:'joy', respected:'joy', valued:'joy', successful:'joy', confident:'joy', curious:'joy',
+  inquisitive:'joy', free:'joy', joyful:'joy', aroused:'joy', cheeky:'joy', excited:'joy',
+  enthusiastic:'joy', relieved:'joy', satisfied:'joy',
+  // love
+  love:true, affectionate:'love', longing:'love', desire:'love', tenderness:'love',
+  fondness:'love', romantic:'love', sentimental:'love', attracted:'love', passion:'love',
+  infatuation:'love', caring:'love', compassionate:'love',
+};
+
+function emotionPrimary(term) {
+  if (!term) return null;
+  const t = term.toLowerCase().replace(/\s+/g, '_');
+  const p = EMOTION_PRIMARY[t];
+  if (p === true) return t;
+  return p || null;
+}
+
+function emotionColor(term) {
+  const p = emotionPrimary(term);
+  return p ? EMOTION_COLOR[p] : '#8b949e';
+}
 
 const EDGE_COLOR = {
   leads_to:         '#ffa657',
@@ -1345,6 +1607,25 @@ function appendShape(sel, node) {
   }
 }
 
+// ── Emotion split ring (scene nodes with character_state) ─────────────────
+function appendEmotionRing(sel, node) {
+  if (node.type !== 'scene' || !node.character_state) return;
+  const r = (NODE_R['scene'] || 22) + 5;
+  const cIn  = emotionColor(node.character_state && node.character_state.emotional);
+  const cOut = emotionColor(node.character_state_after && node.character_state_after.emotional);
+  // Left semicircle = entering emotion; right = exiting
+  sel.append('path')
+    .attr('d', `M 0,${-r} A ${r},${r} 0 0,0 0,${r}`)
+    .attr('fill', 'none').attr('stroke', cIn)
+    .attr('stroke-width', 3).attr('stroke-opacity', 0.85)
+    .attr('pointer-events', 'none');
+  sel.append('path')
+    .attr('d', `M 0,${-r} A ${r},${r} 0 0,1 0,${r}`)
+    .attr('fill', 'none').attr('stroke', cOut)
+    .attr('stroke-width', 3).attr('stroke-opacity', 0.85)
+    .attr('pointer-events', 'none');
+}
+
 // ── Draw nodes ────────────────────────────────────────────────────────────
 const nodeGrps = root.append('g').selectAll('g')
   .data(NODES, d => d.id)
@@ -1354,6 +1635,7 @@ nodeGrps.each(function(d) {
   const sel = d3.select(this);
   sel.attr('class','node-g').attr('transform', `translate(${d.x},${d.y})`);
   appendShape(sel, d);
+  appendEmotionRing(sel, d);
   const labelR = NODE_R[d.type] || 18;
   sel.append('text').attr('class','n-label')
     .attr('y', labelR + 15).text(d.label);
@@ -1465,6 +1747,49 @@ function showDetail(node) {
       return `<div class="pc-row"><div>${JSON.stringify(pc)}</div></div>`;
     }).join('');
     body.appendChild(sec('Preconditions', rows));
+  }
+
+  // Emotional state (scenes)
+  if (node.character_state || node.character_state_after) {
+    const cs  = node.character_state       || {};
+    const csa = node.character_state_after || {};
+    const inColor  = emotionColor(cs.emotional);
+    const outColor = emotionColor(csa.emotional);
+    const chip = (label, color) =>
+      `<span style="display:inline-block;padding:2px 10px;border-radius:10px;
+        font-size:.68rem;font-family:'Courier New',monospace;font-weight:700;
+        background:${color}22;color:${color};border:1px solid ${color}66">${label}</span>`;
+    const transitionRow = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+      ${cs.emotional  ? chip(cs.emotional,  inColor)  : ''}
+      <span style="color:#8b949e;font-size:.8rem">→</span>
+      ${csa.emotional ? chip(csa.emotional, outColor) : ''}
+    </div>`;
+    const detailRows = [
+      cs.expectation  ? `<div class="pc-row"><div style="color:#8b949e;font-size:.63rem;font-family:'Courier New',monospace;margin-bottom:2px">expectation</div><div>${cs.expectation}</div></div>` : '',
+      cs.fear         ? `<div class="pc-row"><div style="color:#8b949e;font-size:.63rem;font-family:'Courier New',monospace;margin-bottom:2px">fear</div><div>${cs.fear}</div></div>` : '',
+      csa.shift       ? `<div class="pc-row"><div style="color:#8b949e;font-size:.63rem;font-family:'Courier New',monospace;margin-bottom:2px">shift</div><div>${csa.shift}</div></div>` : '',
+    ].join('');
+    body.appendChild(sec('Emotional State', transitionRow + detailRows));
+  }
+
+  // Emotional arc (stories)
+  if (node.emotional_arc && node.emotional_arc.length) {
+    const rows = node.emotional_arc.map(entry => {
+      const sceneNode = byId[entry.scene];
+      const cs  = sceneNode && sceneNode.character_state;
+      const csa = sceneNode && sceneNode.character_state_after;
+      const inColor  = cs  ? emotionColor(cs.emotional)  : '#8b949e';
+      const outColor = csa ? emotionColor(csa.emotional) : '#8b949e';
+      const dot = (c) => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};flex-shrink:0"></span>`;
+      return `<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #21262d">
+        <div style="display:flex;gap:3px;align-items:center;padding-top:2px;flex-shrink:0">${dot(inColor)}${dot(outColor)}</div>
+        <div>
+          <div style="font-size:.63rem;color:#79c0ff;font-family:'Courier New',monospace;margin-bottom:2px">${entry.scene}</div>
+          <div style="font-size:.73rem;color:#c9d1d9;line-height:1.5">${entry.beat}</div>
+        </div>
+      </div>`;
+    }).join('');
+    body.appendChild(sec('Emotional Arc', rows));
   }
 
   // World change

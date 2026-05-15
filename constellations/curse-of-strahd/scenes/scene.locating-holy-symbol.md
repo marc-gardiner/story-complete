@@ -36,6 +36,15 @@
       "scene.artifacts-assembled"
     ],
     "rules_in_effect": []
+  },
+  "character_state": {
+    "emotional": "determined",
+    "expectation": "The party expects a guarded location and a fight — they have been told where to go and they are ready to take what must be taken",
+    "fear": "That the sacred place will judge them unworthy, that holiness in this cursed land might have its own test they cannot pass"
+  },
+  "character_state_after": {
+    "emotional": "proud",
+    "shift": "Holding the holy symbol in a land where faith is a form of defiance gives the party something they have lacked — a tangible piece of resistance against Strahd's total dominion"
   }
 }
 ```

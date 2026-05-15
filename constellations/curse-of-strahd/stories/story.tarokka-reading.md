@@ -29,7 +29,12 @@
     "leads_to": ["story.gather-the-allies", "story.collect-the-artifacts"],
     "contrasts_with": [],
     "foreshadows": []
-  }
+  },
+  "emotional_arc": [
+    { "scene": "scene.finding-madam-eva", "beat": "The party realizes that their arrival in Barovia was expected — Madam Eva's recognition strips away any remaining illusion that this was a random disaster they might escape from" },
+    { "scene": "scene.tarokka-reading", "beat": "The cards hand the party a complete mission in a single sitting — the shock is not what they must do but how precisely it is already known, as though fate has been waiting for them specifically" },
+    { "scene": "scene.interpreting-the-reading", "beat": "The party chooses to accept the mission rather than collapse under it — the internal shift from being acted upon to acting is the real event of this scene, not the planning" }
+  ]
 }
 ```
 

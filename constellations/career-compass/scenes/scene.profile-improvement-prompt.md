@@ -20,6 +20,15 @@
     "follows_from": ["scene.sparse-profile-first-match"],
     "leads_to": [],
     "rules_in_effect": []
+  },
+  "character_state": {
+    "emotional": "confused",
+    "expectation": "She expects the prompt to be generic pressure — 'complete your profile' language that has not earned the ask and treats her as a form to be filled rather than a person making a judgment",
+    "fear": "That committing to the full profile is an irreversible investment in a product that may still fail to understand her — that once she gives it everything, she cannot take back what she learns about whether it was worth it"
+  },
+  "character_state_after": {
+    "emotional": "courageous",
+    "shift": "Whether she clicks or exits, she has made an informed decision rather than a reactive one — the system gave her specific reasons to reconsider and she has weighed them; the outcome is owned, not coerced"
   }
 }
 ```

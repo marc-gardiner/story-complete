@@ -31,6 +31,15 @@
     "leads_to": ["scene.entering-castle-ravenloft"],
     "contrasts_with": ["scene.entering-castle-ravenloft"],
     "rules_in_effect": ["rule.strahd-dominion"]
+  },
+  "character_state": {
+    "emotional": "aggressive",
+    "expectation": "The party believes their momentum and willingness to fight is enough — that courage can substitute for preparation",
+    "fear": "That hesitation is the only real enemy, that waiting any longer will cost more than going now"
+  },
+  "character_state_after": {
+    "emotional": "sorrow",
+    "shift": "Being repelled by the castle is not just a tactical setback — it is Strahd teaching them that he controls the terms of this confrontation, and that they have shown him exactly what they lack"
   }
 }
 ```

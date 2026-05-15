@@ -43,7 +43,16 @@
   },
   "secondary_characters": [
     "character.madam-eva"
-  ]
+  ],
+  "character_state": {
+    "emotional": "hopeful",
+    "expectation": "The party seeks guidance — they expect a fortune teller, mysterious but ultimately human, who might offer clues they can act on",
+    "fear": "That what they learn will be too vague to use, or will confirm that their situation is hopeless"
+  },
+  "character_state_after": {
+    "emotional": "moved",
+    "shift": "Madam Eva's recognition of them — her sense that she has been waiting — removes the party's last illusion that their arrival was accidental; they feel the weight of something larger having moved to put them here"
+  }
 }
 ```
 
