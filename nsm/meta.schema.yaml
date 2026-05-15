@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.2"
+version: "1.3"
 description: >
   Defines all node types in the Story-Driven Development specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,21 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.3": >
+    Added scene.character_state and scene.character_state_after — structured fields
+    capturing the character's internal emotional and motivational state entering and
+    leaving a scene. Both are optional on all node types regardless of genre profile
+    (genre-agnostic construct). The emotional field is validated against the controlled
+    vocabulary in nsm/meta.emotion-vocabulary.yaml; any value not found in that file
+    produces a Pass 3 warning. character_state_after is required when character_state
+    is declared — a scene that declares an entry state but no exit state is incomplete.
+    Added story.emotional_arc — an ordered array of beat declarations, one per scene
+    in the story, naming the emotional event at that beat. When declared, Pass 3 checks
+    that every scene referenced in emotional_arc has a character_state field
+    (rule: emotional_arc_scenes_have_character_state, severity: warn). Pass 4 uses
+    the arc + scene prose to assess emotional coherence (module.emotional-arc-review,
+    Phase 3). These fields are not gated to any genre profile — they are available to
+    all constellations.
   "1.2": >
     Added scene.world_change — structured array of {id, description} objects declaring
     named outcomes produced by a scene. Enables deterministic typed-precondition
@@ -375,6 +390,57 @@ node_types:
           Nodes without milestone are evergreen — always treated as available.
         type: string
         example: "v1.0"
+      character_state:
+        description: >
+          The character's internal emotional and motivational state entering this scene.
+          This is not the system state (that is preconditions) — it is the character's
+          subjective experience: what they are feeling, expecting, and afraid of as they
+          arrive. Captures the emotional input to this scene. When declared,
+          character_state_after must also be declared.
+          The emotional field must resolve to a term in nsm/meta.emotion-vocabulary.yaml
+          (any level: primary, secondary, or tertiary). Unresolvable terms produce a
+          Pass 3 warning.
+        type: object
+        fields:
+          emotional:
+            type: string
+            description: >
+              The character's dominant emotional state. Must match a term in
+              nsm/meta.emotion-vocabulary.yaml at any level of the hierarchy.
+            example: "anxious"
+          expectation:
+            type: string
+            description: What the character expects to happen in this scene
+            example: "the results may not reflect her actual skills"
+          fear:
+            type: string
+            description: What the character is afraid of in this scene (optional)
+            example: "the system will show her jobs she is obviously underqualified for"
+        example:
+          emotional: "anxious"
+          expectation: "results may not reflect her actual skills"
+          fear: "the system will show her jobs she is obviously underqualified for"
+      character_state_after:
+        description: >
+          The character's internal state leaving this scene on the happy path.
+          world_change captures what the world is different. This captures what the
+          character is different. Required when character_state is declared.
+          The emotional field follows the same vocabulary rules as character_state.emotional.
+        type: object
+        fields:
+          emotional:
+            type: string
+            description: >
+              The character's dominant emotional state after the scene resolves.
+              Must match a term in nsm/meta.emotion-vocabulary.yaml.
+            example: "cautiously hopeful"
+          shift:
+            type: string
+            description: What changed internally — the insight, relief, or resolution the character carries forward
+            example: "the relevance signal made the ranking legible; she understood why the top result ranked first"
+        example:
+          emotional: "content"
+          shift: "the relevance signal made the ranking legible; she understood why the top result ranked first"
       tags:
         type: list
         description: Orthogonal taxonomy labels. See character.tags for usage.
@@ -504,6 +570,41 @@ node_types:
           Nodes without milestone are evergreen.
         type: string
         example: "v1.0"
+      emotional_arc:
+        description: >
+          An ordered array of beat declarations — one per scene in the story —
+          naming the emotional event at that point in the narrative. The beats form
+          the spine of the character's internal journey through the story. A story
+          with no emotional_arc is a sequence of world state changes; a story with
+          one is a narrative.
+          Beats name the emotional event, not just the plot event. "The character
+          completes a task" is a plot beat. "The character discovers the system
+          understood her — trust becomes conditional" is an emotional beat.
+          When emotional_arc is declared, Pass 3 checks that every scene referenced
+          in the arc has a character_state field (severity: warn). Pass 4 checks
+          that the arc transitions are coherent using the adjacency rules in
+          nsm/meta.emotion-vocabulary.yaml (severity: warn).
+          Available to all constellations regardless of genre profile.
+        type: list of objects
+        item_shape:
+          scene:
+            type: scene node ID
+            description: The scene at which this beat occurs
+          beat:
+            type: string
+            description: >
+              The emotional event at this scene — what the character is experiencing
+              internally, not just what is happening in the world. Should be
+              something that could not be inferred from the scene title alone.
+        example:
+          - scene: "scene.profile-completion"
+            beat: "investment — she put effort in; the system now owes her something"
+          - scene: "scene.first-match-encounter"
+            beat: "reckoning — does what came back match what she put in?"
+          - scene: "scene.match-explanation-review"
+            beat: "recognition — she understands why, not just what; trust is conditional"
+          - scene: "scene.saving-a-result"
+            beat: "commitment — she saved something; she has a next step"
       tags:
         type: list
         description: Orthogonal taxonomy labels. See character.tags for usage.
@@ -918,5 +1019,35 @@ integrity_rules:
       story's scenes[] array. An interlude is a bridge between stories: it is either
       the last scene of one story or the first scene of another, not both, and never
       in the middle of a single story.
+    severity: warning
+    pass: 3
+
+  - rule: character_state_after_required_when_state_declared
+    description: >
+      A scene that declares character_state must also declare character_state_after.
+      Declaring an entry state without an exit state leaves the arc incomplete —
+      the scene establishes where the character is emotionally but never resolves it.
+    severity: warning
+    pass: 3
+
+  - rule: emotional_arc_scenes_have_character_state
+    description: >
+      When a story declares emotional_arc, every scene referenced in the arc's
+      scene field must have a character_state field declared in its header.
+      The emotional_arc beat names the internal event; character_state is the
+      structured ground truth that Pass 4 uses to validate the claim.
+      Scenes missing character_state while referenced in an emotional_arc produce
+      a warning — not a block — because the arc is additive and scenes may be
+      retrofitted incrementally.
+    severity: warning
+    pass: 3
+
+  - rule: emotional_vocabulary_term_valid
+    description: >
+      Any value in character_state.emotional or character_state_after.emotional
+      must resolve to a term at any level (primary, secondary, or tertiary) in
+      nsm/meta.emotion-vocabulary.yaml. Case-insensitive match. An unresolvable
+      term produces a Pass 3 warning with the closest valid suggestion where
+      determinable.
     severity: warning
     pass: 3

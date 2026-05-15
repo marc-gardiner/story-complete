@@ -25,6 +25,28 @@
     "rule.structural-integrity has been empirically validated across three variants",
     "the effective minimum shelter requirement is material_strength > 3"
   ],
+  "emotional_arc": [
+    {
+      "scene": "scene.pigs-choose-materials",
+      "beat": "investment — three different bets placed against an unknown threat; the third pig built beyond what could be proven necessary"
+    },
+    {
+      "scene": "scene.wolf-challenges-straw-house",
+      "beat": "reckoning — the first bet was placed and lost; what felt sufficient was not; the world now has a measured threat"
+    },
+    {
+      "scene": "scene.wolf-challenges-stick-house",
+      "beat": "confirmation — a harder bet, the same result; the moment of hope made the collapse worse"
+    },
+    {
+      "scene": "scene.wolf-challenges-brick-house",
+      "beat": "test — the house was built for this moment; the pigs inside do not know the math; they only know what happened at the first two houses"
+    },
+    {
+      "scene": "scene.aftermath-in-the-brick-house",
+      "beat": "resolution — the design held; the invitation was honoured; everyone is alive; that was always the only point"
+    }
+  ],
   "connections": {
     "follows_from": [],
     "leads_to": [],

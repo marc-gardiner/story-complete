@@ -40,7 +40,16 @@
   "secondary_characters": [
     "character.first-pig",
     "character.second-pig"
-  ]
+  ],
+  "character_state": {
+    "emotional": "optimistic",
+    "expectation": "the shelters will stand; the threat, if it comes, will be manageable",
+    "fear": "building beyond what is necessary and looking foolish for it"
+  },
+  "character_state_after": {
+    "emotional": "peaceful",
+    "shift": "the choice is made and cannot be unmade; the third pig built beyond what they could prove was necessary, and that feels right"
+  }
 }
 ```
 
