@@ -17,7 +17,7 @@
 
 The Tarokka reading has been conducted and the location of the holy symbol has been revealed. This condition becomes true after `scene.tarokka-reading` completes—the location is now a fixed fact in the world, known to the party.
 
-## How It's Produced
+## How It Is Reached
 
 Madam Eva reads the Tarokka deck. The cards speak, revealing where the holy symbol may be found. Once spoken, this knowledge becomes part of the world-state.
 
@@ -31,6 +31,10 @@ Any subsequent scene that requires knowledge of the holy symbol's location can b
 
 This ensures the party must have the Tarokka reading before they can credibly seek the artifact.
 
+## How It Is Broken
+
+This condition is never invalidated. Once the Tarokka reading reveals where the holy symbol rests, that knowledge is permanent — no scene can un-know it. No scene declares this condition in `violated_by`.
+
 ## Connections
 
-Produced by: `scene.tarokka-reading`
+Satisfied by: `scene.tarokka-reading`

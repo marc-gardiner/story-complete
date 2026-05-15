@@ -90,6 +90,7 @@ warnings:
 | `test.as-of-milestone` | 1, 3 | `--as-of` milestone validation overrides future-milestone nodes to stub | Pass 1 warn, Pass 3 warn |
 | `test.3l2-all-reference-fail` | 3L2 | Universe declares an `all_reference` assertion; a scene omits the required reference | Pass 3L2 block |
 | `test.3l2-mutual-exclusion-fail` | 3L2 | A story contains two scenes declared mutually exclusive at the universe level | Pass 3L2 block |
+| `test.unresolved-variable` | 2 | Scene prose references a `{{scope.field}}` token the source node does not declare — variable injection | Pass 2 warn (not block) |
 
 ---
 

@@ -201,56 +201,53 @@ Connections of type `contradicts` are the most valuable. A contradiction between
 The folder structure is the ontology. Each subfolder corresponds to one node type. An LLM or reviewer dropped into any folder immediately knows what kind of specification node they are reading.
 
 ```
-/docs
+docs/                                ← documentation
   README.md                          ← this file
   SETUP.md
   ROADMAP.md
 
-/process                             ← the governance framework (meta layer)
-  meta.schema.yaml               ← node type definitions and field schemas
-  meta.connection-types.yaml     ← narrative connection type taxonomy
+nsm/                                 ← the governance framework (meta layer)
+  meta.schema.yaml                   ← node type definitions and field schemas
+  meta.connection-types.yaml         ← narrative connection type taxonomy
   meta.variable-injection.yaml       ← variable injection scope and resolver spec
   meta.reasoning-modules.yaml        ← bounded LLM call registry
   meta.scalability-constraints.yaml  ← honest risk tracking
+  validate.py                        ← the deterministic validation CLI
+  test/                              ← regression fixture corpus
 
-/app                                 ← the product specification (story layer)
-  /characters                        ← who inhabits this world
-    character.returning-student.md   ← Career Compass: primary persona
-    character.big-bad-wolf.md        ← Three Pigs: antagonist
-    character.first-pig.md           ← Three Pigs: impulsive builder
-    character.second-pig.md          ← Three Pigs: pragmatic builder
-    character.third-pig.md           ← Three Pigs: methodical builder
+universes/                           ← one subdirectory per universe (story layer)
+  career-compass/                    ← AI career-guidance product (primary)
+    universe.career-compass.md       ← universe node: genre + fixture assertions
+    characters/                      ← who inhabits this world
+      character.returning-student.md
+    locations/                       ← where interactions occur
+      location.job-results-page.md
+      location.profile-setup.md
+    objects/                         ← what characters interact with
+      object.job-matching.md
+      object.onboarding.md
+    scenes/                          ← atomic interactions (the eval fixtures)
+      scene.first-match-encounter.md
+      scene.profile-completion.md
+      scene.sparse-profile-first-match.md
+    stories/                         ← user journeys (sequences of scenes)
+      story.job-search-journey.md
+    rules/                           ← world rules (cross-cutting constraints)
+      rule.response-latency.md
+    conditions/                      ← named world states (reusable predicates)
+    eval_results/                    ← immutable evaluation run records
 
-  /locations                         ← where interactions occur
-    location.job-results-page.md     ← Career Compass: post-search state
-    location.profile-setup.md        ← Career Compass: onboarding state
-    location.brick-house.md          ← Three Pigs: fortified structure
-    location.stick-house.md          ← Three Pigs: intermediate structure
-    location.straw-house.md          ← Three Pigs: fragile structure
+  curse-of-strahd/                   ← game-campaign universe (rule #7 example)
+    universe.curse-of-strahd.md
+    characters/  locations/  objects/  scenes/  stories/  rules/  conditions/
 
-  /objects                           ← what characters interact with
-    object.job-matching.md           ← Career Compass: matching capability
-    object.onboarding.md             ← Career Compass: profile collection
-    object.shelter.md                ← Three Pigs: structural defence capability
+  three-pigs/                        ← POC/demo universe (golden fixture)
+    universe.three-pigs.md
+    characters/  locations/  objects/  scenes/  stories/  rules/
 
-  /scenes                            ← atomic interactions (the eval fixtures)
-    scene.first-match-encounter.md
-    scene.profile-completion.md
-    scene.sparse-profile-first-match.md
-    scene.wolf-challenges-brick-house.md
-    scene.wolf-challenges-stick-house.md
-    scene.wolf-challenges-straw-house.md
-
-  /stories                           ← user journeys (sequences of scenes)
-    story.job-search-journey.md
-    story.three-pigs-survival.md
-
-  /rules                             ← world rules (cross-cutting constraints)
-    rule.response-latency.md         ← Career Compass: latency SLA
-    rule.structural-integrity.md     ← Three Pigs: structural physics
-
-  /conditions                        ← named world states (reusable predicates)
-  /eval_results                      ← immutable evaluation run records
+  plausible/                         ← product-spec universe (OSS brief POC)
+    universe.plausible.md
+    characters/  locations/  objects/  scenes/  stories/  rules/
 ```
 
 Three universes live in `universes/`:
@@ -320,7 +317,7 @@ Scenes with a `contradicts` connection trigger mandatory review before merge. Th
 
 ## Automated Validation Pipeline
 
-Story nodes and their connected scenes are validated across four passes. Passes 1–3 are fully deterministic. Pass 4 is LLM-powered and on-demand only — it is never a pipeline blocker.
+Story nodes and their connected scenes are validated across five passes: 1, 2, 3, 3L2, and 4. Passes 1 through 3L2 are fully deterministic and run in the standard pipeline. Pass 4 is LLM-powered and on-demand only — it is never a pipeline blocker.
 
 ### Pass 1 — Schema Integrity
 JSON front-matter is valid. Required fields are present. Node IDs match the declared `type` prefix. Status values are from the allowed set. Errors here block all downstream passes.
@@ -346,6 +343,14 @@ Cross-file structural rules that require reading multiple nodes:
   - `spidr.d-many-preconditions` — inform if scene has more than 3 preconditions
   - `spidr.r-multi-rule` — inform if scene has more than 2 `rules_in_effect`
   - Story-level SPIDR aggregation: 1 dimension = inform, 2 dimensions = warn (soft block), 3+ dimensions = block (hard block)
+
+### Pass 3L2 — Universe Fixture Assertions
+Deterministic, pipeline-run. Loads the `universe.*` node for the universe and
+evaluates each entry in its `assertions[]` against the live node files. Assertion
+types: `all_reference`, `field_unique`, `field_ordered`, `outcome_exists`,
+`outcome_absent`, `mutual_exclusion`. A failing assertion is a block. Universes
+with no `universe.*` node, or an empty `assertions[]`, pass this stage silently.
+Pass 3L2 runs whenever Pass 2 did not fail — it is independent of Pass 3.
 
 ### Pass 4 — LLM Reasoning (on-demand)
 Triggered explicitly via `nsm assess --invest story.X` or `nsm assess --spidr story.X`. Never a pipeline requirement. Modules are registered in `nsm/meta.reasoning-modules.yaml`. Each module is bounded: fixed input schema, temperature 0, declared max token budget, versioned prompt.

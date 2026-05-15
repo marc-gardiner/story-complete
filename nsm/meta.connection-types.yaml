@@ -191,6 +191,47 @@ connection_types:
       meaningful. The foreshadows connection makes that dependency visible
       before skills-gap-exploration is authored.
 
+  satisfied_by:
+    applies_to: [condition]
+    direction: this condition is made true by the referenced scene(s)
+    description: >
+      Declares which scenes' world_change produces the world-state this
+      condition asserts. The integrity checker uses satisfied_by to verify
+      a condition is reachable (Pass 2 resolves the references; a typed
+      precondition sourced from the condition is satisfiable if any
+      satisfied_by scene precedes the consumer). This is the edge that
+      lets condition nodes flatten cross-story precondition graphs — see
+      CLAUDE.md rule #7 (the Tarokka pattern).
+    example: >
+      condition.all-artifacts-held satisfied_by scene.artifacts-assembled.
+
+  violated_by:
+    applies_to: [condition]
+    direction: this condition is made false by the referenced scene(s)
+    description: >
+      Declares which scenes' world_change un-satisfies (invalidates) this
+      condition. Used to track state invalidation — e.g. a profile-reset
+      scene would violate condition.profile-complete. Optional; a condition
+      that is never invalidated declares no violated_by.
+
+  required_by:
+    applies_to: [condition]
+    direction: the referenced scene(s) require this condition as a precondition
+    description: >
+      The inverse view of a typed precondition: lists scenes that gate on
+      this condition. Informational — the authoritative gate is the
+      consuming scene's preconditions[] entry; required_by makes the
+      dependency visible from the condition's side.
+
+  rules_in_effect:
+    applies_to: [scene]
+    direction: the referenced rule(s) govern this scene
+    description: >
+      Declares which world rules (NFRs) are active during this scene.
+      Pass 2 resolves the references; Pass 3 uses rule coverage to detect
+      rules that no scene exercises. More than two rules_in_effect on one
+      scene triggers the SPIDR R dimension (a rules/policy split signal).
+
 ---
 
 connection_governance:
