@@ -1,0 +1,15 @@
+id: test.cross-story-unreachable
+description: "story.story-b has sourced entry conditions but no predecessor in the story graph — Pass 3 must warn (cross-story.unreachable)"
+schema_version: "1.3"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: story.story-b
+    pass: 3
+    field: entry_conditions
+    severity: warn
