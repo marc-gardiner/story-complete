@@ -31,6 +31,15 @@
     "leads_to": ["scene.locating-holy-symbol", "scene.retrieving-sunsword", "scene.retrieving-tome-of-strahd"],
     "contrasts_with": ["scene.locating-holy-symbol", "scene.retrieving-sunsword", "scene.retrieving-tome-of-strahd"],
     "rules_in_effect": ["rule.servants-of-strahd"]
+  },
+  "character_state": {
+    "emotional": "confident",
+    "expectation": "The party expects to be the hunter in this moment — they have direction, they know what they are seeking",
+    "fear": "That Strahd is always a step ahead, that their plan is already known and already countered"
+  },
+  "character_state_after": {
+    "emotional": "humiliated",
+    "shift": "Losing an artifact to Strahd does not simply set back the quest — it reveals that Strahd has been watching, toying, and waiting, and that the party's sense of control was always an illusion he permitted"
   }
 }
 ```

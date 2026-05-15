@@ -50,6 +50,15 @@
       "story.assault-on-castle-ravenloft"
     ],
     "rules_in_effect": []
+  },
+  "character_state": {
+    "emotional": "proud",
+    "expectation": "The party expects this moment to feel triumphant — the culmination of weeks of sacrifice finally held in their hands",
+    "fear": "That the weight of what must come next will crush the satisfaction — that holding the tools of victory does not guarantee it"
+  },
+  "character_state_after": {
+    "emotional": "courageous",
+    "shift": "The party has run out of reasons to delay — holding all three artifacts, they face the truth that they have become the people this moment requires, or they have not, and there is only one way to find out"
   }
 }
 ```

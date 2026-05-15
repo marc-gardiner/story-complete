@@ -21,6 +21,15 @@
     "leads_to": [],
     "contrasts_with": ["scene.reading-the-dashboard"],
     "rules_in_effect": ["rule.no-personal-data"]
+  },
+  "character_state": {
+    "emotional": "stunned",
+    "expectation": "the dashboard will show them what caused the spike — a referrer, a share, something traceable — so they can understand and reproduce the moment",
+    "fear": "the tool they chose will turn out to be insufficient at exactly the moment it matters most, leaving them with a confirmed anomaly and no explanation"
+  },
+  "character_state_after": {
+    "emotional": "peaceful",
+    "shift": "they sit with the unanswered question long enough to recognise it as the price of the trade they made consciously — the tool did not fail them; the data does not exist; they chose a tool that does not collect it, and that choice still feels correct even when it costs them an answer"
   }
 }
 ```

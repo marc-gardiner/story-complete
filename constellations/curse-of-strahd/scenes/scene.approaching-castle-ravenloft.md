@@ -44,7 +44,16 @@
   "secondary_characters": [
     "character.rudolph-van-richten",
     "character.ezmerelda-davenir"
-  ]
+  ],
+  "character_state": {
+    "emotional": "courageous",
+    "expectation": "The party expects the road to the castle to be the last test before the test that matters — difficult but navigable with what they now carry",
+    "fear": "That no preparation is ever truly enough, that the castle's looming presence is Strahd already winning before they arrive"
+  },
+  "character_state_after": {
+    "emotional": "frightened",
+    "shift": "The castle does not need to say anything — its presence alone communicates that Strahd has been waiting, that this is his arena, and that every step taken toward those gates is taken on his terms"
+  }
 }
 ```
 

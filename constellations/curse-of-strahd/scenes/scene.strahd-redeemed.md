@@ -45,7 +45,16 @@
   "secondary_characters": [
     "character.strahd-von-zarovich",
     "character.ireena-kolyana"
-  ]
+  ],
+  "character_state": {
+    "emotional": "desperate",
+    "expectation": "The party expects the battle to be decided by force — that Strahd can only be stopped, not reached",
+    "fear": "That mercy or love is not a tactical option in a fight for survival"
+  },
+  "character_state_after": {
+    "emotional": "moved",
+    "shift": "Witnessing Strahd's redemption does not feel like victory — it feels like grief that came too late, and a tenderness for what love costs when it arrives after centuries of darkness; the party carries a question they cannot answer: was it worth it"
+  }
 }
 ```
 

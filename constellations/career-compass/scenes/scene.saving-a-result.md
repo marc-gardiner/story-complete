@@ -20,6 +20,15 @@
     "follows_from": ["scene.first-match-encounter"],
     "leads_to": [],
     "rules_in_effect": ["rule.response-latency", "rule.data-privacy"]
+  },
+  "character_state": {
+    "emotional": "confident",
+    "expectation": "She expects the save to work the way basic digital actions work — that clicking a control produces a result without ceremony or interrogation",
+    "fear": "That saving will trigger a paywall or a prompt to apply before she is ready — that committing to a shortlist will be treated by the system as a signal to escalate when she wants to stay in deliberation"
+  },
+  "character_state_after": {
+    "emotional": "relieved",
+    "shift": "The save was frictionless and silent — the result is hers now, without anyone asking why or what she intends to do with it; she has staked a claim on her own terms and the system respected that"
   }
 }
 ```

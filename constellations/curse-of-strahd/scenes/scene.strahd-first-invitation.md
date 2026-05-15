@@ -46,7 +46,16 @@
   },
   "secondary_characters": [
     "character.strahd-von-zarovich"
-  ]
+  ],
+  "character_state": {
+    "emotional": "nervous",
+    "expectation": "The party expected to operate unnoticed for a while longer — to gather information before the danger noticed them",
+    "fear": "That they are already known, already claimed, and that the game they have been thrust into has rules they do not understand"
+  },
+  "character_state_after": {
+    "emotional": "threatened",
+    "shift": "The party understands for the first time that Strahd views them as pieces on his board — the invitation is not hospitality, it is ownership, and refusing it changes nothing"
+  }
 }
 ```
 
