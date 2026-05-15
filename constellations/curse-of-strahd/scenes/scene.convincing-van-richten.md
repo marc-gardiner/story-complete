@@ -39,7 +39,16 @@
   },
   "secondary_characters": [
     "character.rudolph-van-richten"
-  ]
+  ],
+  "character_state": {
+    "emotional": "anxious",
+    "expectation": "The party expects to need to argue their case — to perform competence under a skeptic's gaze",
+    "fear": "That no argument will be enough, that Van Richten's grief and failure are a wall no evidence can breach"
+  },
+  "character_state_after": {
+    "emotional": "relieved",
+    "shift": "Van Richten's agreement is not enthusiasm — it is a tired man choosing to try once more — and the party feels the gravity of what they have asked him to risk, not just what they have gained"
+  }
 }
 ```
 

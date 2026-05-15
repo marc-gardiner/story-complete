@@ -27,7 +27,13 @@
     "leads_to": ["story.assault-on-castle-ravenloft"],
     "contrasts_with": [],
     "foreshadows": []
-  }
+  },
+  "emotional_arc": [
+    { "scene": "scene.searching-for-van-richten", "beat": "The search tests whether the party's commitment is real — weeks of dead ends and closed doors force them to prove they want this enough to keep trying when they have no evidence it will work" },
+    { "scene": "scene.van-richten-first-contact", "beat": "Finding Van Richten reveals the cost of this war's history — he does not greet them as saviours but as more people who might get him killed, and the party must sit with that" },
+    { "scene": "scene.convincing-van-richten", "beat": "Van Richten's agreement is not relief — it is the party inheriting the weight of his past failures and his grief, and the responsibility of not wasting the last hope he has left" },
+    { "scene": "scene.ezmerelda-joins", "beat": "Ezmerelda's arrival introduces something the party has not felt since entering Barovia: genuine, unqualified belief that they can succeed — her fearlessness changes the emotional texture of the coalition" }
+  ]
 }
 ```
 

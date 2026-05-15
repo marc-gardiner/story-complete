@@ -48,7 +48,16 @@
   "secondary_characters": [
     "character.strahd-von-zarovich",
     "character.ireena-kolyana"
-  ]
+  ],
+  "character_state": {
+    "emotional": "desperate",
+    "expectation": "The party has committed everything to this moment — the expectation is survival, not triumph, as the battle reaches its climax",
+    "fear": "That Strahd will not fall, that even the Sunsword is not enough, that they will die here and the curse will deepen"
+  },
+  "character_state_after": {
+    "emotional": "peaceful",
+    "shift": "When the sunlight breaks through for the first time in a century, the party does not feel triumph — they feel the ache of everything it cost and the profound quiet of a world that has exhaled a breath it has been holding for generations"
+  }
 }
 ```
 

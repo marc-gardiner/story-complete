@@ -32,7 +32,17 @@
       "scene.match-explanation-review",
       "scene.saving-a-result"
     ]
-  }
+  },
+  "emotional_arc": [
+    {
+      "scene": "scene.profile-completion",
+      "beat": "She decides to give the system her real history — the complicated history, the caregiving gap — not the safe version; this is an act of courage disguised as form-filling, and the system's neutral acceptance of her gap is the first moment this product earns anything from her"
+    },
+    {
+      "scene": "scene.first-match-encounter",
+      "beat": "She arrives braced for disappointment and finds instead that the system named what she brought — her clinical records experience, not just 'dental hygiene' — and that recognition is the crack in the skepticism she arrived with; she leaves not convinced, but no longer closed"
+    }
+  ]
 }
 ```
 

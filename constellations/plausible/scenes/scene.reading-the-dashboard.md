@@ -36,6 +36,15 @@
     "rules_in_effect": [
       "rule.no-personal-data"
     ]
+  },
+  "character_state": {
+    "emotional": "curious",
+    "expectation": "the dashboard will answer the question 'what happened this week?' with at least one piece of information they did not already know",
+    "fear": "the data will be populated but uninterpretable — rows of numbers with no insight attached, confirming that analytics tools are always more complex than they look"
+  },
+  "character_state_after": {
+    "emotional": "confident",
+    "shift": "they close the dashboard with a concrete, non-obvious fact about their audience that they did not have before — the product delivered legible insight without training, and the character now owns a mental model of who reads their site"
   }
 }
 ```

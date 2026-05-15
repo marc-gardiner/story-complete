@@ -42,6 +42,15 @@
     "rules_in_effect": [
       "rule.no-personal-data"
     ]
+  },
+  "character_state": {
+    "emotional": "hopeful",
+    "expectation": "the script will work and the dashboard will confirm it within seconds of their first self-test visit",
+    "fear": "they have installed yet another tool that will sit unused after one confused session — that the simplicity promise will not survive contact with their actual site"
+  },
+  "character_state_after": {
+    "emotional": "trusting",
+    "shift": "the binary outcome resolves in their favour: the script fires, the pageview appears, no cookies land in the browser — the tool did exactly what it said it would, and that small confirmation is enough to move from evaluation to commitment"
   }
 }
 ```
