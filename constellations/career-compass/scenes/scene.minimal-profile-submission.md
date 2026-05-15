@@ -20,6 +20,15 @@
     "leads_to": ["scene.sparse-profile-first-match"],
     "contrasts_with": ["scene.profile-completion"],
     "rules_in_effect": []
+  },
+  "character_state": {
+    "emotional": "hesitant",
+    "expectation": "She expects the form to be a trap — a place where giving more data produces no better results and only increases her exposure to a system she does not yet trust",
+    "fear": "That investing thirty minutes in a detailed profile will produce the same irrelevant results she has gotten everywhere else — that the cost of honesty is effort spent for nothing"
+  },
+  "character_state_after": {
+    "emotional": "nervous",
+    "shift": "She submitted just enough to run a test — the profile form did not block her or shame her for the omissions, and now she is waiting to see whether the system earns more"
   }
 }
 ```

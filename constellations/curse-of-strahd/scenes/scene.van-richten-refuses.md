@@ -31,6 +31,15 @@
     "leads_to": ["scene.ezmerelda-joins"],
     "contrasts_with": ["scene.convincing-van-richten"],
     "rules_in_effect": []
+  },
+  "character_state": {
+    "emotional": "nervous",
+    "expectation": "The party expects their sincerity or preparation to be visible enough to break through Van Richten's hesitation",
+    "fear": "That they have already shown some flaw — overconfidence, lack of evidence, or disrespect — that has already closed the door"
+  },
+  "character_state_after": {
+    "emotional": "ashamed",
+    "shift": "The refusal confronts the party with the gap between who they believe themselves to be and who Van Richten sees — they must reckon with what they failed to demonstrate"
   }
 }
 ```

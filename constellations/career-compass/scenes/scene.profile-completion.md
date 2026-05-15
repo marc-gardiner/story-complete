@@ -35,6 +35,15 @@
       "scene.sparse-profile-first-match"
     ],
     "rules_in_effect": []
+  },
+  "character_state": {
+    "emotional": "anxious",
+    "expectation": "She expects the form to be like every other platform — indifferent to the complexity of her history, designed for someone whose career was linear",
+    "fear": "That entering the caregiving gap honestly will mark her as less viable, and that giving the system her full self is an exposure she cannot take back"
+  },
+  "character_state_after": {
+    "emotional": "hopeful",
+    "shift": "The system accepted her gap without friction and without judgment — she submitted her real history and nothing collapsed; for the first time in this job search, she has acted from authenticity rather than self-protection"
   }
 }
 ```

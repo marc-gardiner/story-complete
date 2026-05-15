@@ -51,7 +51,16 @@
   },
   "secondary_characters": [
     "character.madam-eva"
-  ]
+  ],
+  "character_state": {
+    "emotional": "nervous",
+    "expectation": "The party hopes the cards will give them something actionable — a map, a name, a plan",
+    "fear": "That what the cards reveal will demand more than they are capable of giving"
+  },
+  "character_state_after": {
+    "emotional": "stunned",
+    "shift": "The reading has handed them a mission that is both entirely clear and enormously daunting — they now know exactly what must be done and exactly how far they are from being able to do it"
+  }
 }
 ```
 

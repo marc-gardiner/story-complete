@@ -30,7 +30,14 @@
     "leads_to": ["story.tarokka-reading"],
     "contrasts_with": [],
     "foreshadows": ["story.assault-on-castle-ravenloft"]
-  }
+  },
+  "emotional_arc": [
+    { "scene": "scene.entering-svalich-woods", "beat": "The party discovers that the world they knew has an edge — and they have just stepped over it without being able to step back" },
+    { "scene": "scene.village-of-barovia-arrival", "beat": "The party sees for the first time what it looks like when an entire people has given up — and feels the discomfort of being the only ones who do not yet know they should" },
+    { "scene": "scene.meeting-ireena-and-ismark", "beat": "The party is given a face for the suffering — Ireena's situation transforms the abstract danger of Barovia into a specific, personal obligation" },
+    { "scene": "scene.strahd-first-invitation", "beat": "The party learns they were never anonymous here — Strahd has been watching since they arrived, and his invitation is a reminder that they are guests in his world, not intruders" },
+    { "scene": "scene.departure-to-vallaki", "beat": "The party stops trying to find a way out and starts moving toward the thing they must face — the passive state of being lost gives way to the active state of choosing a direction" }
+  ]
 }
 ```
 

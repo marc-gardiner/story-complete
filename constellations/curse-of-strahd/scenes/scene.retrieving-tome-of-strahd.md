@@ -36,6 +36,15 @@
       "scene.artifacts-assembled"
     ],
     "rules_in_effect": []
+  },
+  "character_state": {
+    "emotional": "anxious",
+    "expectation": "The party expects the Tome to be the most dangerous retrieval — Strahd's most personal possession, most heavily guarded",
+    "fear": "That reading Strahd's private history will reveal something that makes him harder to hate, or that the knowledge within will show them how unlikely their victory truly is"
+  },
+  "character_state_after": {
+    "emotional": "anguished",
+    "shift": "The Tome's contents are a wound — to know Strahd's history, his grief, and the nature of his corruption is to hold knowledge that complicates the simplicity of killing him, even as it equips them to do so"
   }
 }
 ```

@@ -47,7 +47,16 @@
   },
   "secondary_characters": [
     "character.ireena-kolyana"
-  ]
+  ],
+  "character_state": {
+    "emotional": "worried",
+    "expectation": "The party hopes that forward motion means progress — that moving away from the village moves them away from immediate danger",
+    "fear": "That the road will confirm there is no safe place in Barovia, only different kinds of danger"
+  },
+  "character_state_after": {
+    "emotional": "resolved",
+    "shift": "The party has accepted that they are not travelers passing through — they are participants in this world's suffering, and the only direction that makes sense is toward the thing that caused it"
+  }
 }
 ```
 
