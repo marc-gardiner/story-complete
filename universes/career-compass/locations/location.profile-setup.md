@@ -3,9 +3,11 @@
   "id": "location.profile-setup",
   "type": "location",
   "version": "1.0",
+  "name": "Profile Setup",
   "status": "active",
   "owned_by": "product-team",
   "tags": ["career-compass", "v1"],
+  "context_refs": { "onboarding": "object.onboarding" },
   "system_state": {
     "account_created": true,
     "profile_complete": false,
@@ -54,9 +56,9 @@ From `{{connections.reached_from.0}}`. The character has an account and has been
 
 One of three ways:
 
-**Completed profile** — `character.profile_entries >= {{object.onboarding.completeness_thresholds.complete_threshold}}`. The system records `object.onboarding outcome: profile-saved`. The character moves to `{{connections.leads_to.0}}`. Preconditions for `scene.first-match-encounter` are now satisfiable.
+**Completed profile** — `character.profile_entries >= {{onboarding.completeness_thresholds.complete_threshold}}`. The system records `object.onboarding outcome: profile-saved`. The character moves to `{{connections.leads_to.0}}`. Preconditions for `scene.first-match-encounter` are now satisfiable.
 
-**Sparse profile** — `character.profile_entries` is between `{{object.onboarding.completeness_thresholds.minimum_entries}}` and `{{object.onboarding.completeness_thresholds.sparse_threshold}}`. The system records `object.onboarding outcome: profile-incomplete`. The character moves to `{{connections.leads_to.0}}` via the sparse path, which routes to `scene.sparse-profile-first-match`.
+**Sparse profile** — `character.profile_entries` is between `{{onboarding.completeness_thresholds.minimum_entries}}` and `{{onboarding.completeness_thresholds.sparse_threshold}}`. The system records `object.onboarding outcome: profile-incomplete`. The character moves to `{{connections.leads_to.0}}` via the sparse path, which routes to `scene.sparse-profile-first-match`.
 
 **Abandonment** — the character exits without submitting. `object.onboarding outcome: profile-abandoned`. The character is not in any downstream story. The system has nothing to work with.
 

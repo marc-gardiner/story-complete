@@ -4,6 +4,7 @@
   "type": "scene",
   "version": "1.0",
   "status": "draft",
+  "scene_type": "threshold",
   "owned_by": "product-team",
   "primary_character": "character.returning-student",
   "location": "location.profile-setup",
@@ -47,7 +48,7 @@ Whatever the reason, she is doing the minimum. She does not want to enter the co
 
 She enters her declared target: data analytics. She adds one skill: Excel. She does not enter work history, education, or the certificate. She submits.
 
-`character.profile_entries < {{object.onboarding.completeness_thresholds.sparse_threshold}}`. The system receives a sparse profile.
+`character.profile_entries < {{object.completeness_thresholds.sparse_threshold}}`. The system receives a sparse profile.
 
 ## The Interaction
 
@@ -77,7 +78,7 @@ She does not know she is on a different path than the full-profile submission. S
 After this scene:
 
 - `object.onboarding outcome: profile-incomplete` is recorded — this is the precondition for `{{connections.leads_to.0}}`
-- `character.profile_entries < {{object.onboarding.completeness_thresholds.sparse_threshold}}` — below the threshold that would produce confident matching
+- `character.profile_entries < {{object.completeness_thresholds.sparse_threshold}}` — below the threshold that would produce confident matching
 - {{character.name}}'s declared target (data analytics) is recorded and must influence the sparse results, even though the profile is thin
 - {{character.name}} does not know she is on an adversarial path — from her perspective, she submitted a profile and is waiting for results
 

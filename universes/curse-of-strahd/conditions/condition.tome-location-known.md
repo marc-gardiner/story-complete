@@ -17,7 +17,7 @@
 
 The Tarokka reading has been conducted and the location of the Tome of Strahd has been revealed. This condition becomes true after `scene.tarokka-reading` completes—the location is now a fixed fact in the world, known to the party.
 
-## How It's Produced
+## How It Is Reached
 
 Madam Eva reads the Tarokka deck. The cards speak, revealing where Strahd's personal grimoire is hidden. Once the reading is complete, this knowledge becomes part of the world-state.
 
@@ -35,6 +35,10 @@ This ensures the party must have the Tarokka reading before they can credibly se
 
 Of the three artifacts, Strahd most desperately guards the Tome. Knowing its location is dangerous knowledge—it will draw his attention directly.
 
+## How It Is Broken
+
+This condition is never invalidated. Once the Tarokka reading reveals where the Tome of Strahd rests, that knowledge is permanent — no scene can un-know it. No scene declares this condition in `violated_by`.
+
 ## Connections
 
-Produced by: `scene.tarokka-reading`
+Satisfied by: `scene.tarokka-reading`
