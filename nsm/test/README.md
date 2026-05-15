@@ -1,6 +1,6 @@
 # NSM Validator — Regression Test Corpus
 
-The Narrative State Machine (NSM) validator checks constellation files for structural correctness before they are merged. It works in four stages, called passes:
+The Narrative State Machine (NSM) validator checks universe files for structural correctness before they are merged. It works in four stages, called passes:
 
 - **Pass 1** — Does each file have the required fields and valid values? (Schema conformance)
 - **Pass 2** — Does every reference point to a file that actually exists? (Reference resolution)
@@ -19,7 +19,7 @@ sdd validate nsm/test/test.broken-character-ref/
 
 The validator reads every `.md` node file in the fixture directory, runs the declared passes, and compares the result against `expected.yaml`.
 
-The golden fixture is an exception — it points to a full live constellation via `constellation_path` rather than containing inline files.
+The golden fixture is an exception — it points to a full live universe via `universe_path` rather than containing inline files.
 
 ---
 
@@ -59,7 +59,7 @@ warnings:
 
 | Fixture | Pass | Property tested | Expected result |
 |---|---|---|---|
-| `test.golden-three-pigs` | 1–3 | Full valid constellation — all checks should pass | All pass |
+| `test.golden-three-pigs` | 1–3 | Full valid universe — all checks should pass | All pass |
 | `test.schema-missing-required-field` | 1 | Scene missing its `location` field | Pass 1 block |
 | `test.schema-wrong-id-prefix` | 1 | Character file whose `id` starts with `scene.` instead of `character.` | Pass 1 block |
 | `test.schema-unknown-status` | 1 | Node whose `status` value is not in the allowed list | Pass 1 block |

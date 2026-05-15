@@ -1,5 +1,5 @@
 id: test.3l2-all-reference-fail
-description: "constellation.test-product declares all_reference assertion; scene.scene-b is missing rule.test-rule in rules_in_effect — Pass 3L2 must block"
+description: "universe.test-product declares all_reference assertion; scene.scene-b is missing rule.test-rule in rules_in_effect — Pass 3L2 must block"
 
 pass_1_result: pass
 pass_2_result: pass

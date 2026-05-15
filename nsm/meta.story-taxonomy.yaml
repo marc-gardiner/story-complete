@@ -1,7 +1,7 @@
 id: meta.story-taxonomy
 version: "1.2"
 description: >
-  Registry of story and scene types used in SDD constellations.
+  Registry of story and scene types used in Story Complete universes.
   Story types enable INVEST/SPIDR gate classification and stakeholder review
   prioritization. Scene types (in schema v1.2+) are structural classifications
   from interactive narrative frameworks — they define narrative role (entry point,
@@ -16,7 +16,7 @@ changelog:
     resolution (ending). Each scene has exactly one structural type (mutually exclusive).
     These types are now required in schema v1.2+; absence is Pass 3 warning.
     Validation rules added to ensure every story has threshold and resolution scenes,
-    and interludes only appear at story boundaries. This change aligns SDD with
+    and interludes only appear at story boundaries. This change aligns Story Complete with
     interactive narrative and game design frameworks for narrative classification.
   "1.1": >
     INVEST gate formally specified. invest_gate fields on story_types are now
@@ -56,7 +56,7 @@ story_types:
     description: >
       The primary value delivery path. The main reason this character archetype
       uses the product. This is the sequence of scenes that, if it fails, means
-      the product has failed. A constellation with no core-journey story is
+      the product has failed. A universe with no core-journey story is
       underspecified — it describes features but not the reason they exist.
     invest_gate: required
     spidr_gate: required
@@ -206,7 +206,7 @@ coverage_rules:
       terminal nodes must be marked as resolution.
 
   - id: cov.core-journey-required
-    rule: Every constellation must have at least one core-journey story per primary character archetype
+    rule: Every universe must have at least one core-journey story per primary character archetype
     severity: block
     pass: 3
 

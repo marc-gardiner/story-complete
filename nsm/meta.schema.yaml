@@ -1,7 +1,7 @@
 id: meta.schema
 version: "1.3"
 description: >
-  Defines all node types in the Story-Driven Development specification system.
+  Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
   Nodes are markdown files with a JSON front-matter block followed by free-form prose.
   The JSON header is machine-parseable and LLM-generated. The prose is read by humans.
@@ -24,7 +24,7 @@ changelog:
     (rule: emotional_arc_scenes_have_character_state, severity: warn). Pass 4 uses
     the arc + scene prose to assess emotional coherence (module.emotional-arc-review,
     Phase 3). These fields are not gated to any genre profile — they are available to
-    all constellations.
+    all universes.
   "1.2": >
     Added scene.world_change — structured array of {id, description} objects declaring
     named outcomes produced by a scene. Enables deterministic typed-precondition
@@ -62,7 +62,7 @@ changelog:
 
 header_format:
   description: >
-    Every SDD node begins with a JSON front-matter block enclosed in a ```json fenced
+    Every Story Complete node begins with a JSON front-matter block enclosed in a ```json fenced
     code block. Everything after the closing ``` fence is narrative prose, free-form
     markdown. The JSON block is parsed by the integrity checker. The prose is read by
     humans (and injected into LLM reasoning passes). Variable interpolation tokens
@@ -277,7 +277,7 @@ node_types:
     prefix: scene.
     file_extension: .md
     description: >
-      The atomic unit of SDD. One primary character, one location, one object,
+      The atomic unit of Story Complete. One primary character, one location, one object,
       one outcome. Secondary characters may be declared when ensemble interaction
       is central to the scene. The scene is the eval fixture — there are no separate
       fixture files. The setup section defines the input state. The expected outcomes
@@ -584,7 +584,7 @@ node_types:
           in the arc has a character_state field (severity: warn). Pass 4 checks
           that the arc transitions are coherent using the adjacency rules in
           nsm/meta.emotion-vocabulary.yaml (severity: warn).
-          Available to all constellations regardless of genre profile.
+          Available to all universes regardless of genre profile.
         type: list of objects
         item_shape:
           scene:
@@ -647,7 +647,7 @@ node_types:
     file_extension: .md
     description: >
       A sequence of stories forming a larger narrative. Optional — small
-      constellations do not need arcs. Use arcs when multiple user journeys
+      universes do not need arcs. Use arcs when multiple user journeys
       share a character development through-line, when phase boundaries need
       to be explicit, or when a set of stories only makes sense understood together.
     required_header_fields:
@@ -685,7 +685,7 @@ node_types:
         pattern: "{major}.{minor}"
       category:
         values: [performance, security, accessibility, reliability, scalability, privacy, physics]
-        note: physics category is for world-rule constraints in non-software constellations
+        note: physics category is for world-rule constraints in non-software universes
       assertion:
         description: >
           A single measurable statement. Must be falsifiable.
@@ -827,28 +827,28 @@ node_types:
       - "## What Failed"
       - "## Interpretation"
 
-  constellation:
-    prefix: constellation.
+  universe:
+    prefix: universe.
     file_extension: .md
     description: >
-      A governance node declaring the domain invariants for one constellation.
-      Constellation nodes are not narrative artefacts — they are machine-executable
+      A governance node declaring the domain invariants for one universe.
+      Universe nodes are not narrative artefacts — they are machine-executable
       contracts: named assertions about relationships, coverage, and ordering that
-      the generic schema cannot enforce. One per constellation. The assertions[]
-      array is the source of truth for Pass 3L2 (Constellation Fixture Assertions).
+      the generic schema cannot enforce. One per universe. The assertions[]
+      array is the source of truth for Pass 3L2 (Universe Fixture Assertions).
     required_header_fields:
       id:
-        pattern: "constellation.{kebab-case-name}"
-        example: constellation.career-compass
+        pattern: "universe.{kebab-case-name}"
+        example: universe.career-compass
       version:
         pattern: "{major}.{minor}"
       status:
         values: [stub, draft, active, deprecated]
       owned_by:
-        description: Team responsible for maintaining the constellation invariants
+        description: Team responsible for maintaining the universe invariants
       genre:
         description: >
-          The genre profile that governs this constellation's validation behaviour.
+          The genre profile that governs this universe's validation behaviour.
           Must reference a named profile in nsm/meta.genre-profiles.yaml.
           Unknown genre values are a blocking Pass 1 error.
           Determines check overrides (blocking/warning/suppressed) and which
@@ -990,7 +990,7 @@ integrity_rules:
   - rule: world_change_recommended
     description: >
       Any scene that appears as the source in at least one typed precondition
-      { source: "scene.X", outcome: "Y" } across the constellation should declare
+      { source: "scene.X", outcome: "Y" } across the universe should declare
       a world_change array. Absence means typed precondition resolution is
       non-deterministic for this scene. This rule does not block merge; it warns.
     severity: warning
