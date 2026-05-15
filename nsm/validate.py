@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-NSM Validator — Passes 1, 2, 3, 3L2 for Story-Driven Development constellations.
+NSM Validator — Passes 1, 2, 3, 3L2 for Story Complete universes.
 
 Usage:
-    python nsm/validate.py                          # all constellations
-    python nsm/validate.py --constellation three-pigs
-    python nsm/validate.py --constellation career-compass --as-of v1.1
+    python nsm/validate.py                          # all universes
+    python nsm/validate.py --universe three-pigs
+    python nsm/validate.py --universe career-compass --as-of v1.1
     python nsm/validate.py --test                   # run regression fixture suite
 """
 
@@ -26,7 +26,7 @@ except ImportError:
 # ─── Paths ───────────────────────────────────────────────────────────────────
 
 REPO_ROOT          = Path(__file__).resolve().parent.parent
-CONSTELLATIONS_DIR = REPO_ROOT / "constellations"
+CONSTELLATIONS_DIR = REPO_ROOT / "universes"
 TEST_DIR           = Path(__file__).resolve().parent / "test"
 NSM_DIR            = Path(__file__).resolve().parent
 
@@ -44,7 +44,7 @@ TYPE_PREFIXES = {
     "rule":          "rule.",
     "condition":     "condition.",
     "eval_result":   "eval_result.",
-    "constellation": "constellation.",
+    "universe": "universe.",
 }
 
 # Required fields enforced at Pass 1 per node type.
@@ -61,7 +61,7 @@ PASS1_REQUIRED: dict[str, list[str]] = {
     "condition":     ["status", "assertion", "satisfied_by"],
     "eval_result":   ["scene_id", "run_date", "pass_rate", "threshold", "result"],
     "arc":           ["status"],
-    "constellation": ["status", "genre"],
+    "universe": ["status", "genre"],
 }
 
 VALID_RULE_CATEGORIES = {
@@ -393,8 +393,8 @@ def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
                     ),
                 ))
 
-        # 1g. Constellation genre must be a known profile
-        if ntype == "constellation":
+        # 1g. Universe genre must be a known profile
+        if ntype == "universe":
             genre = h.get("genre")
             if genre is not None:
                 known = _load_genre_profiles()
@@ -419,7 +419,7 @@ def run_pass2(nodes: dict[str, NodeFile], p1_issues: list[Issue]) -> list[Issue]
     def missing(ref_id: str, nid: str, fld: str):
         issues.append(Issue(
             node_id=nid, pass_num=2, field=fld, severity="block",
-            reason=f"referenced node '{ref_id}' does not exist in the constellation",
+            reason=f"referenced node '{ref_id}' does not exist in the universe",
         ))
 
     for node_id, node in nodes.items():
@@ -715,7 +715,7 @@ def run_pass3(
                     field="connections.scenes", severity="warn",
                     reason=(
                         f"{obj_id} is not referenced as the 'object' field of any "
-                        f"scene in the constellation — no eval coverage"
+                        f"scene in the universe — no eval coverage"
                     ),
                 ))
 
@@ -748,7 +748,7 @@ def run_pass3(
             ))
 
     # ── 3.7  Coverage: rule without scene ─────────────────────────────────
-    # Constellation-local rules (in nodes) ∪ genre-level shared rules (genre_rule_ids).
+    # Universe-local rules (in nodes) ∪ genre-level shared rules (genre_rule_ids).
 
     rules_exercised: set[str] = set()
     for scene_node in scenes.values():
@@ -1023,7 +1023,7 @@ def run_pass3(
     return issues
 
 
-# ─── Pass 3L2: Constellation fixture assertions ───────────────────────────────
+# ─── Pass 3L2: Universe fixture assertions ───────────────────────────────
 
 def _traverse_field(header: dict, field_path: str):
     """Walk a dot-separated path in header. Returns the value or None."""
@@ -1039,17 +1039,17 @@ def _traverse_field(header: dict, field_path: str):
 
 def run_pass_3l2(nodes: dict[str, NodeFile]) -> list[Issue]:
     """
-    Pass 3L2 — Constellation Fixture Assertions.
-    Loads the constellation. node for this constellation and executes each
+    Pass 3L2 — Universe Fixture Assertions.
+    Loads the universe. node for this universe and executes each
     assertion in assertions[] against the live node files.
     """
     issues: list[Issue] = []
 
-    constellation_nodes = [n for n in nodes.values() if n.node_type == "constellation"]
-    if not constellation_nodes:
-        return issues  # no constellation node — pass silently
+    universe_nodes = [n for n in nodes.values() if n.node_type == "universe"]
+    if not universe_nodes:
+        return issues  # no universe node — pass silently
 
-    const_node = constellation_nodes[0]
+    const_node = universe_nodes[0]
     assertions = const_node.header.get("assertions") or []
 
     stories = {nid: n for nid, n in nodes.items() if n.node_type == "story"}
@@ -1221,7 +1221,7 @@ def _has_stub_in_story_scenes(nodes: dict[str, NodeFile]) -> bool:
     return False
 
 
-def validate_constellation(
+def validate_universe(
     nodes: dict[str, NodeFile],
     as_of: Optional[str] = None,
 ) -> dict:
@@ -1229,12 +1229,12 @@ def validate_constellation(
     if as_of:
         nodes = apply_milestone_filter(nodes, as_of)
 
-    # Resolve genre profile from the constellation node
+    # Resolve genre profile from the universe node
     genre = ""
     genre_overrides: dict = {}
     genre_rule_ids: set = set()
     for node in nodes.values():
-        if node.node_type == "constellation":
+        if node.node_type == "universe":
             genre = node.header.get("genre", "")
             if genre:
                 profile = _get_genre_profile(genre)
@@ -1297,7 +1297,7 @@ _RESULT_COLOUR = {
 def _print_result(result: dict, name: str = "") -> None:
     if name:
         print(f"\n{'='*60}")
-        print(f"  Constellation: {name}")
+        print(f"  Universe: {name}")
         genre = result.get("genre")
         if genre:
             print(f"  Genre:         {genre}")
@@ -1307,7 +1307,7 @@ def _print_result(result: dict, name: str = "") -> None:
         (1,  "Schema Conformance",             "pass_1_result"),
         (2,  "Reference Resolution",           "pass_2_result"),
         (3,  "Semantic Graph",                 "pass_3_result"),
-        (32, "Constellation Fixture Assertions","pass_3l2_result"),
+        (32, "Universe Fixture Assertions","pass_3l2_result"),
     ]
     for pass_num, pass_label, result_key in passes:
         pass_result = result.get(result_key, "pass")
@@ -1349,23 +1349,23 @@ def _run_fixture(fixture_dir: Path) -> tuple[bool, list[str]]:
         expected = yaml.safe_load(f)
 
     # Determine which nodes to load
-    constellation_path = expected.get("constellation_path")
+    universe_path = expected.get("universe_path")
     tag_filter = expected.get("tag_filter")
 
-    if constellation_path:
+    if universe_path:
         # Resolve the path relative to the fixture directory
-        resolved = (fixture_dir / constellation_path).resolve()
+        resolved = (fixture_dir / universe_path).resolve()
         if resolved.exists():
             nodes = load_nodes(resolved, tag_filter)
         else:
-            # Fallback: scan all constellations/ for matching tag
+            # Fallback: scan all universes/ for matching tag
             nodes = load_nodes(CONSTELLATIONS_DIR, tag_filter)
     else:
         # Inline fixtures: load .md files from the fixture directory itself
         nodes = load_nodes(fixture_dir)
 
     as_of = expected.get("as_of")
-    actual = validate_constellation(nodes, as_of=as_of)
+    actual = validate_universe(nodes, as_of=as_of)
 
     diffs: list[str] = []
 
@@ -1444,14 +1444,14 @@ def run_test_mode() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="NSM Validator — Pass 1/2/3/3L2 for SDD constellations",
+        description="NSM Validator — Pass 1/2/3/3L2 for Story Complete universes",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__,
     )
     parser.add_argument(
-        "--constellation", "-c",
+        "--universe", "-c",
         metavar="NAME",
-        help="Validate a single constellation by name (e.g. three-pigs)",
+        help="Validate a single universe by name (e.g. three-pigs)",
     )
     parser.add_argument(
         "--test", "-t",
@@ -1461,42 +1461,42 @@ def main() -> int:
     parser.add_argument(
         "--as-of",
         metavar="MILESTONE",
-        help="Validate constellation state at a specific milestone (e.g. v1.0)",
+        help="Validate universe state at a specific milestone (e.g. v1.0)",
     )
     args = parser.parse_args()
 
     if args.test:
         return run_test_mode()
 
-    if args.constellation:
-        target = CONSTELLATIONS_DIR / args.constellation
+    if args.universe:
+        target = CONSTELLATIONS_DIR / args.universe
         if not target.exists():
-            print(f"Error: constellation '{args.constellation}' not found "
+            print(f"Error: universe '{args.universe}' not found "
                   f"in {CONSTELLATIONS_DIR}", file=sys.stderr)
             return 1
         nodes = load_nodes(target)
-        result = validate_constellation(nodes, as_of=args.as_of)
-        _print_result(result, name=args.constellation)
+        result = validate_universe(nodes, as_of=args.as_of)
+        _print_result(result, name=args.universe)
         return 0 if "fail" not in (
             result["pass_1_result"], result["pass_2_result"],
             result["pass_3_result"], result.get("pass_3l2_result", "pass"),
         ) else 1
 
-    # No flags — validate all constellations
+    # No flags — validate all universes
     if not CONSTELLATIONS_DIR.exists():
-        print(f"Error: constellations directory not found at {CONSTELLATIONS_DIR}",
+        print(f"Error: universes directory not found at {CONSTELLATIONS_DIR}",
               file=sys.stderr)
         return 1
 
     overall_exit = 0
-    for constellation_dir in sorted(CONSTELLATIONS_DIR.iterdir()):
-        if not constellation_dir.is_dir():
+    for universe_dir in sorted(CONSTELLATIONS_DIR.iterdir()):
+        if not universe_dir.is_dir():
             continue
-        nodes = load_nodes(constellation_dir)
+        nodes = load_nodes(universe_dir)
         if not nodes:
             continue
-        result = validate_constellation(nodes, as_of=args.as_of)
-        _print_result(result, name=constellation_dir.name)
+        result = validate_universe(nodes, as_of=args.as_of)
+        _print_result(result, name=universe_dir.name)
         if "fail" in (result["pass_1_result"], result["pass_2_result"],
                       result["pass_3_result"], result.get("pass_3l2_result", "pass")):
             overall_exit = 1

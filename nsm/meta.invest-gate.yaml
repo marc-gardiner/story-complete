@@ -1,9 +1,9 @@
 id: meta.invest-gate
 version: "1.0"
 description: >
-  INVEST gate specification for SDD story nodes. INVEST (Independent, Negotiable,
+  INVEST gate specification for Story Complete story nodes. INVEST (Independent, Negotiable,
   Valuable, Estimable, Small, Testable) is a quality rubric for user stories.
-  In SDD, INVEST checks are split across two passes:
+  In Story Complete, INVEST checks are split across two passes:
   Pass 3 (deterministic structural checks) and Pass 4 (LLM reasoning, on-demand).
   The split is by what can be answered from the JSON header alone vs. what requires
   reading and reasoning over the story's prose and intent.
@@ -30,7 +30,7 @@ invest_criteria:
       either being dependent on the other.
     why_it_matters: >
       Stories that are not independent create sequencing constraints. One blocked
-      story blocks another. The constellation's delivery path becomes fragile —
+      story blocks another. The universe's delivery path becomes fragile —
       a single deferral cascades. Independence does not mean isolation; it means
       the story's value does not evaporate if adjacent stories slip.
 
@@ -58,7 +58,7 @@ invest_criteria:
       criterion: I
       question: >
         Does this story deliver meaningful value to the character if it ships
-        without any other story in this constellation? If the prior stories were
+        without any other story in this universe? If the prior stories were
         never delivered, would this story still be worth building?
       signals_to_consider:
         - entry_conditions that require world_effects only producible by another story
@@ -260,7 +260,7 @@ invest_criteria:
       A story with only a happy path is a wish, not a specification. It says "this
       should work" but does not say "this is what failure looks like." Without a
       failure mode, the team cannot test the boundary between success and failure.
-      The T criterion is what makes SDD scenes into eval fixtures rather than
+      The T criterion is what makes Story Complete scenes into eval fixtures rather than
       documentation.
 
     pass_3_check:
@@ -355,6 +355,6 @@ pass_4_module: module.invest-gate
 pass_4_trigger: explicit — run with "sdd assess --invest story.X"; not a pipeline gate
 pass_4_covers: [I, N, V, E, S, T] qualitative depth; N has no Pass 3 proxy at all
 pass_4_token_note: >
-  The module processes one story at a time. For a constellation with 10 stories,
+  The module processes one story at a time. For a universe with 10 stories,
   a full INVEST assessment costs approximately 10 module invocations. Run selectively
   (before story review, before sprint planning) rather than continuously.

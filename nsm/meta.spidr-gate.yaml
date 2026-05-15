@@ -1,8 +1,8 @@
 id: meta.spidr-gate
 version: "1.0"
 description: >
-  SPIDR sizing gate specification for SDD story nodes. SPIDR (Split, Performance,
-  Interfaces, Data, Rules) is a story decomposition framework. In SDD, SPIDR is
+  SPIDR sizing gate specification for Story Complete story nodes. SPIDR (Split, Performance,
+  Interfaces, Data, Rules) is a story decomposition framework. In Story Complete, SPIDR is
   applied at the scene level to identify which complexity dimensions a scene spans,
   then aggregated at the story level to produce a story-splitting signal.
 

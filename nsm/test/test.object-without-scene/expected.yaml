@@ -13,4 +13,4 @@ warnings:
     pass: 3
     field: connections.scenes
     severity: warn
-    reason: "object.isolated is not referenced as the 'object' field of any scene in the constellation — no eval coverage"
+    reason: "object.isolated is not referenced as the 'object' field of any scene in the universe — no eval coverage"
