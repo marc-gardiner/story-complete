@@ -53,7 +53,16 @@
   "secondary_characters": [
     "character.big-bad-wolf",
     "character.first-pig"
-  ]
+  ],
+  "character_state": {
+    "emotional": "scared",
+    "expectation": "the stick house will hold — it is more than straw; the upgrade has to count for something",
+    "fear": "the upgrade was not enough; the wolf will break through again and there will be nowhere left to run except the brick house"
+  },
+  "character_state_after": {
+    "emotional": "despair",
+    "shift": "the moment of hope — the walls resisting, just for a moment — made the collapse worse; knowing what was coming did not make it survivable"
+  }
 }
 ```
 

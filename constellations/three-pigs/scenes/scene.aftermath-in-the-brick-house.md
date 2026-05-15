@@ -41,7 +41,16 @@
   "secondary_characters": [
     "character.first-pig",
     "character.second-pig"
-  ]
+  ],
+  "character_state": {
+    "emotional": "peaceful",
+    "expectation": "the silence means the wolf is gone; what comes next is figuring out how three pigs share a house built for one",
+    "fear": "that the others will feel diminished by what happened; that gratitude will curdle into resentment"
+  },
+  "character_state_after": {
+    "emotional": "fulfilled",
+    "shift": "the invitation was extended at the building grounds and honoured here; the house did what it was built to do; that is enough — the third pig does not need it to mean more than that"
+  }
 }
 ```
 
