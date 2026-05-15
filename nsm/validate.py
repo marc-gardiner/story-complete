@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Marc Gardiner. All rights reserved.
+# Proprietary and confidential. See LICENSE in the project root.
 """
 NSM Validator — Passes 1, 2, 3, 3L2 for Story Complete universes.
 
