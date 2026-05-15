@@ -4,6 +4,7 @@
   "type": "scene",
   "version": "1.0",
   "status": "draft",
+  "scene_type": "standard",
   "owned_by": "product-team",
   "primary_character": "character.returning-student",
   "location": "location.job-results-page",
@@ -26,7 +27,7 @@
     "fear": "That the results will be so generic as to be useless, confirming her suspicion that no job platform can actually understand her situation"
   },
   "character_state_after": {
-    "emotional": "surprised",
+    "emotional": "stunned",
     "shift": "The system was honest about what it did not know — it told her the results were limited and named specifically what would improve them; she did not expect the system to admit its own uncertainty, and that admission has made her consider trusting it further"
   }
 }
@@ -75,7 +76,7 @@ The scene succeeds when {{character.name}} leaves with a clear understanding tha
 
 **The system returns high-confidence signals on sparse data.** "Strong match" on a profile satisfying `{{preconditions.1.condition}}` is false confidence. A character who sees high confidence on sparse input will make decisions based on a certainty the system does not have. This is the worst failure mode of this scene — more harmful than returning low-quality results with honest signals.
 
-**The improvement prompt is generic.** "Tell us more about yourself so we can help you!" is a failure to engage. {{character.name}} needs to know specifically what data would help: "Adding your work history from your {{self.context.work_experience}} in {{character.context.prior_field}} could significantly improve your match accuracy." Generic prompts feel like the system covering for a failure.
+**The improvement prompt is generic.** "Tell us more about yourself so we can help you!" is a failure to engage. {{character.name}} needs to know specifically what data would help: "Adding your work history from your {{character.context.work_experience}} in {{character.context.prior_field}} could significantly improve your match accuracy." Generic prompts feel like the system covering for a failure.
 
 **All results are in {{character.name}}'s prior field.** She declared "data analytics" and all results are in {{character.context.prior_field}} clinical roles. The system saw her prior-field declaration and ignored her target-field declaration. This is a matching failure — stated target must influence results even when profile data is sparse.
 

@@ -238,7 +238,7 @@ story_aggregation:
       severity: warn
       message: >
         story triggers 2 SPIDR dimensions ({dimensions}) — soft block;
-        splitting recommended; run "sdd assess --spidr story.X" for decomposition
+        splitting recommended; run "nsm assess --spidr story.X" for decomposition
         candidates (SPIDR soft block)
       pass: 3
 
@@ -247,7 +247,7 @@ story_aggregation:
       severity: block
       message: >
         story triggers {count} SPIDR dimensions ({dimensions}) — hard block;
-        story must be split before merging; run "sdd assess --spidr story.X"
+        story must be split before merging; run "nsm assess --spidr story.X"
         for structured split candidates (SPIDR hard block)
       pass: 3
 
@@ -332,7 +332,7 @@ pass_3_rules:
 ---
 
 pass_4_module: module.spidr-gate
-pass_4_trigger: explicit — run with "sdd assess --spidr story.X"; not a pipeline gate
+pass_4_trigger: explicit — run with "nsm assess --spidr story.X"; not a pipeline gate
 pass_4_covers: >
   S dimension (no structural proxy), qualitative depth for P/I/D/R, acceptance
   criteria count (from prose), and structured split candidate generation

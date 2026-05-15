@@ -54,7 +54,7 @@
     "fear": "That the road will confirm there is no safe place in Barovia, only different kinds of danger"
   },
   "character_state_after": {
-    "emotional": "resolved",
+    "emotional": "courageous",
     "shift": "The party has accepted that they are not travelers passing through — they are participants in this world's suffering, and the only direction that makes sense is toward the thing that caused it"
   }
 }

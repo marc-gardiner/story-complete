@@ -4,6 +4,7 @@
   "type": "scene",
   "version": "1.0",
   "status": "draft",
+  "scene_type": "standard",
   "owned_by": "product-team",
   "primary_character": "character.returning-student",
   "location": "location.job-results-page",

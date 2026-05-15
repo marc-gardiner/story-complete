@@ -13,7 +13,7 @@
   "pass_threshold": 1.0,
   "preconditions": [
     {
-      "source": "scene.departure-to-vallaki",
+      "source": "condition.vallaki-journey-begun",
       "outcome": "vallaki-journey-begun"
     }
   ],
