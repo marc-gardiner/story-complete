@@ -40,7 +40,16 @@
   "secondary_characters": [
     "character.rudolph-van-richten",
     "character.ezmerelda-davenir"
-  ]
+  ],
+  "character_state": {
+    "emotional": "trusting",
+    "expectation": "The party expects Ezmerelda to be a bonus — another asset following Van Richten's lead",
+    "fear": "That she will see through them where Van Richten's hope made him generous"
+  },
+  "character_state_after": {
+    "emotional": "optimistic",
+    "shift": "Ezmerelda's fearlessness is contagious — where Van Richten's decision was heavy with sacrifice, her joining feels like genuine belief that the party can win, and that belief is its own kind of armor"
+  }
 }
 ```
 

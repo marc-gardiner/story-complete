@@ -43,6 +43,15 @@
       "rule.eternal-curse",
       "rule.darkness-eternal"
     ]
+  },
+  "character_state": {
+    "emotional": "curious",
+    "expectation": "The party expects the woods to be an ordinary wild forest — strange perhaps, but passable and reversible",
+    "fear": "That something about this place is deeply wrong and they may have stepped into a trap"
+  },
+  "character_state_after": {
+    "emotional": "overwhelmed",
+    "shift": "The party carries the visceral understanding that they cannot go back — the world they knew is no longer accessible from here"
   }
 }
 ```

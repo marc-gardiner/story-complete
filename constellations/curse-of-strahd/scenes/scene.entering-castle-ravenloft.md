@@ -41,7 +41,16 @@
   },
   "secondary_characters": [
     "character.rudolph-van-richten"
-  ]
+  ],
+  "character_state": {
+    "emotional": "scared",
+    "expectation": "The party expects combat at the gate — to fight their way in, which is something they know how to do",
+    "fear": "That the open gates are not an oversight but an invitation, and that being let in is more dangerous than being kept out"
+  },
+  "character_state_after": {
+    "emotional": "overwhelmed",
+    "shift": "Inside the castle, reality bends to Strahd's will — the party has entered a place where their skills matter less than his permission, and they feel the geometry of control closing around them"
+  }
 }
 ```
 

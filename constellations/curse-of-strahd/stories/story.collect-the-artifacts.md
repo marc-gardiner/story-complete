@@ -31,7 +31,13 @@
     "leads_to": ["story.assault-on-castle-ravenloft"],
     "contrasts_with": [],
     "foreshadows": []
-  }
+  },
+  "emotional_arc": [
+    { "scene": "scene.locating-holy-symbol", "beat": "Recovering a sacred object in a land that has forgotten the divine is an act of defiance — the party feels, perhaps for the first time, that they are fighting back rather than surviving" },
+    { "scene": "scene.retrieving-sunsword", "beat": "The Sunsword's light is a declaration — the party feels both the power of what they hold and the exposure of having announced themselves to Strahd beyond any possibility of stealth or retreat" },
+    { "scene": "scene.retrieving-tome-of-strahd", "beat": "Reading Strahd's own history complicates the mission — the party gains the tactical knowledge they need while simultaneously losing the simple certainty of fighting a monster, not a man" },
+    { "scene": "scene.artifacts-assembled", "beat": "The moment of completion carries a quiet dread alongside the pride — the party has no more preparation left to do and no more reasons to wait, and the last comfortable delay has ended" }
+  ]
 }
 ```
 

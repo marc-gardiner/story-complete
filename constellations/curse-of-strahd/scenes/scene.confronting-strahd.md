@@ -57,7 +57,16 @@
   "secondary_characters": [
     "character.strahd-von-zarovich",
     "character.ireena-kolyana"
-  ]
+  ],
+  "character_state": {
+    "emotional": "courageous",
+    "expectation": "The party expects everything they have done to be enough — that preparation, sacrifice, and will are the variables that determine this outcome",
+    "fear": "That Strahd is simply too powerful, that centuries of existence and mastery over his domain cannot be overcome no matter what they carry"
+  },
+  "character_state_after": {
+    "emotional": "overcome",
+    "shift": "The battle does not resolve into clarity — every party member carries the knowledge that they stood in that moment and were tested against something older and stranger than they are, and the outcome has changed them regardless of which direction it fell"
+  }
 }
 ```
 

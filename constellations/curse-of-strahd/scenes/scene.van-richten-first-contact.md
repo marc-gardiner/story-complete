@@ -39,7 +39,16 @@
   },
   "secondary_characters": [
     "character.rudolph-van-richten"
-  ]
+  ],
+  "character_state": {
+    "emotional": "confident",
+    "expectation": "The party expects their arrival and the Tarokka's endorsement to be sufficient — that a legend will recognize other heroes",
+    "fear": "That Van Richten's suspicion will be a wall they cannot climb, and that the fated ally will turn them away"
+  },
+  "character_state_after": {
+    "emotional": "humbled",
+    "shift": "Van Richten's wariness has shown the party that past failures have costs that still compound — they realize they must prove themselves rather than simply claim their fated role"
+  }
 }
 ```
 

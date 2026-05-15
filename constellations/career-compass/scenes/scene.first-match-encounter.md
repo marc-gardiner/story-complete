@@ -23,6 +23,15 @@
     }
   ],
   "character_gate": null,
+  "character_state": {
+    "emotional": "worried",
+    "expectation": "She expects the results to either be irrelevant or to reflect only her dental hygiene history — she has been burned by systems that see her title and not her intent",
+    "fear": "That the system will rank her as a dental hygienist looking for dental jobs, that her declared career change will be invisible to it"
+  },
+  "character_state_after": {
+    "emotional": "trusting",
+    "shift": "The system named her specific experience, not just her industry — she saw evidence that it read her profile rather than categorised her; skepticism has not dissolved but it has cracked open"
+  },
   "connections": {
     "follows_from": [
       "scene.profile-completion"

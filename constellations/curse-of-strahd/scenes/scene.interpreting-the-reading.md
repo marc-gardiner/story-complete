@@ -52,7 +52,16 @@
   },
   "secondary_characters": [
     "character.madam-eva"
-  ]
+  ],
+  "character_state": {
+    "emotional": "confused",
+    "expectation": "The party expects to debate the reading and perhaps find a reason to question it — to retain some sense that their choices are their own",
+    "fear": "That accepting the reading means accepting they are not free agents but instruments of a fate already written"
+  },
+  "character_state_after": {
+    "emotional": "courageous",
+    "shift": "The party has stopped resisting the weight of the mission and chosen to carry it — the shift from refugee to quester is internal, not external, and this is the moment it happens"
+  }
 }
 ```
 
