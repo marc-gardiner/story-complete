@@ -6,9 +6,9 @@
 
 ## Overview
 
-The NSM Ingestion Methodology is a repeatable 3-phase process for converting narrative source material into a complete, graph-verified Narrative State Machine (NSM) constellation.
+The NSM Ingestion Methodology is a repeatable 3-phase process for converting narrative source material into a complete, graph-verified Narrative State Machine (NSM) universe.
 
-This methodology was developed through the Curse of Strahd constellation (2026) and is applicable to any narrative work: D&D campaigns, novels, games, film scripts, user journeys, product flows, or any story with:
+This methodology was developed through the Curse of Strahd universe (2026) and is applicable to any narrative work: D&D campaigns, novels, games, film scripts, user journeys, product flows, or any story with:
 - Multiple characters with agency
 - Distinct locations or scenes
 - Non-linear or choice-driven progression
@@ -16,13 +16,13 @@ This methodology was developed through the Curse of Strahd constellation (2026) 
 
 ## Core Philosophy
 
-An NSM constellation models narrative as a **state machine** where:
+An NSM universe models narrative as a **state machine** where:
 - **States** = scenes (atomic interactions, decision points, confrontations)
 - **Transitions** = follows_from/leads_to connections
 - **Guards** = preconditions (what must be true before a scene can occur)
 - **Outputs** = world_change (what facts become true after a scene)
 
-The goal is **graph integrity**: a constellation where every scene is reachable, every precondition is satisfiable, every contradiction is resolved, and every world change is traceable.
+The goal is **graph integrity**: a universe where every scene is reachable, every precondition is satisfiable, every contradiction is resolved, and every world change is traceable.
 
 ## Why Three Phases?
 
@@ -42,8 +42,8 @@ This separation matters because:
 ### Phase 1: Node Extraction (Skeleton)
 
 **Input:** Source material (book, game, script, specification document)  
-**Output:** Skeleton constellation with all node types present, minimal descriptions, no precondition chains  
-**Effort:** ~1–2 days for a 50-node constellation  
+**Output:** Skeleton universe with all node types present, minimal descriptions, no precondition chains  
+**Effort:** ~1–2 days for a 50-node universe  
 **Quality Gate:** Node count by type matches source scope; no broken references
 
 **Deliverables:**
@@ -63,7 +63,7 @@ This separation matters because:
 
 **Input:** Phase 1 skeleton  
 **Output:** Complete story arcs with anchor scenes, preconditions, world_change, and terminal endings  
-**Effort:** ~3–5 days for a 50-node constellation with 5 story arcs  
+**Effort:** ~3–5 days for a 50-node universe with 5 story arcs  
 **Quality Gate:** All preconditions source from prior scenes; world_change is traceable through the narrative
 
 **Deliverables:**
@@ -92,8 +92,8 @@ If your source material has **non-linear branching** (multiple paths, randomizat
 ### Phase 3: Graph Repair & Integrity Verification
 
 **Input:** Phase 2 complete story arcs  
-**Output:** Graph-verified constellation with no broken references, complete chains, adversarial coverage, and passing integrity checks  
-**Effort:** ~2–3 days for a 50-node constellation (mostly verification; fixes are small)  
+**Output:** Graph-verified universe with no broken references, complete chains, adversarial coverage, and passing integrity checks  
+**Effort:** ~2–3 days for a 50-node universe (mostly verification; fixes are small)  
 **Quality Gate:** All 7 integrity checks pass; 0 broken references; 0 circular chains
 
 **Deliverables:**
@@ -121,7 +121,7 @@ If your source material has **non-linear branching** (multiple paths, randomizat
 
 ## Example: Curse of Strahd
 
-The Curse of Strahd constellation (2026) followed this methodology and serves as a reference implementation:
+The Curse of Strahd universe (2026) followed this methodology and serves as a reference implementation:
 
 | Phase | Dates | Nodes Authored | Key Deliverables |
 |-------|-------|---|---|
@@ -229,7 +229,7 @@ Each template includes:
 
 ## Success Criteria
 
-A constellation is **ready for Phase 4 (tooling)** when:
+A universe is **ready for Phase 4 (tooling)** when:
 
 ✅ All 7 integrity checks pass  
 ✅ No broken node references  
@@ -247,11 +247,11 @@ A constellation is **ready for Phase 4 (tooling)** when:
 
 ## Next Steps
 
-1. **Use the templates** — Start Phase 1 on your constellation using `docs/PHASE-1-TEMPLATE.md`
+1. **Use the templates** — Start Phase 1 on your universe using `docs/PHASE-1-TEMPLATE.md`
 2. **Reference Curse of Strahd** — When in doubt, look at how Curse of Strahd handled a similar scenario
 3. **Run integrity checks manually** — Don't wait for Phase 3 to discover broken chains; check them as you go
-4. **Plan Phase 4 features** — Once a constellation is integrity-verified, build tooling to visualize/validate/execute it
+4. **Plan Phase 4 features** — Once a universe is integrity-verified, build tooling to visualize/validate/execute it
 
 ---
 
-**Questions?** See the individual phase templates or examine the Curse of Strahd constellation as a reference implementation.
+**Questions?** See the individual phase templates or examine the Curse of Strahd universe as a reference implementation.

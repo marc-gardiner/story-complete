@@ -11,6 +11,6 @@ failures:
     pass: 2
     field: primary_character
     severity: block
-    reason: "referenced node 'character.nonexistent' does not exist in the constellation"
+    reason: "referenced node 'character.nonexistent' does not exist in the universe"
 
 warnings: []

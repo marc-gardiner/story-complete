@@ -3,7 +3,7 @@
 **Duration:** 1–2 days  
 **Effort:** Low (extractive, not creative)  
 **Output:** All node types present, minimal descriptions, no precondition chains  
-**Reference:** `constellations/curse-of-strahd/` Phase 1 state
+**Reference:** `universes/curse-of-strahd/` Phase 1 state
 
 ---
 
@@ -12,7 +12,7 @@
 - [ ] Source material identified and accessible
 - [ ] Canonical source documented (book title, author, edition, key chapters)
 - [ ] NSM node types understood (character, location, object, scene, story, rule, condition)
-- [ ] Directory structure created: `constellations/{name}/characters/`, `.../locations/`, etc.
+- [ ] Directory structure created: `universes/{name}/characters/`, `.../locations/`, etc.
 - [ ] README template copied and canonical source filled in
 
 ---
@@ -31,8 +31,8 @@
   "type": "character",
   "version": "1.0",
   "status": "stub",
-  "owned_by": "{constellation-name}",
-  "tags": ["{constellation-tag}", "role-or-archetype"]
+  "owned_by": "{universe-name}",
+  "tags": ["{universe-tag}", "role-or-archetype"]
 }
 ```
 
@@ -68,8 +68,8 @@ character.rudolph-van-richten.md (mentor, monster hunter)
   "type": "location",
   "version": "1.0",
   "status": "stub",
-  "owned_by": "{constellation-name}",
-  "tags": ["{constellation-tag}", "region-or-type"]
+  "owned_by": "{universe-name}",
+  "tags": ["{universe-tag}", "region-or-type"]
 }
 ```
 
@@ -111,8 +111,8 @@ Objects include:
   "type": "object",
   "version": "1.0",
   "status": "stub",
-  "owned_by": "{constellation-name}",
-  "tags": ["{constellation-tag}", "artifact-or-capability"]
+  "owned_by": "{universe-name}",
+  "tags": ["{universe-tag}", "artifact-or-capability"]
 }
 ```
 
@@ -154,8 +154,8 @@ Rules include:
   "type": "rule",
   "version": "1.0",
   "status": "stub",
-  "owned_by": "{constellation-name}",
-  "tags": ["{constellation-tag}", "constraint-or-mechanic"]
+  "owned_by": "{universe-name}",
+  "tags": ["{universe-tag}", "constraint-or-mechanic"]
 }
 ```
 
@@ -191,11 +191,11 @@ rule.servants-of-strahd.md (mechanical: minions hunt the party)
   "type": "story",
   "version": "1.0",
   "status": "stub",
-  "owned_by": "{constellation-name}",
+  "owned_by": "{universe-name}",
   "story_type": "introduction|exploration|climax|resolution",
   "character": "character.{protagonist-id}",
   "scenes": [],
-  "tags": ["{constellation-tag}", "arc-theme"]
+  "tags": ["{universe-tag}", "arc-theme"]
 }
 ```
 
@@ -234,13 +234,13 @@ story.assault-on-castle-ravenloft.md (climax arc)
   "type": "scene",
   "version": "1.0",
   "status": "stub",
-  "owned_by": "{constellation-name}",
+  "owned_by": "{universe-name}",
   "primary_character": "character.{id}",
   "location": "location.{id}",
   "object": "object.{id}",
   "scene_type": "entry|climax|decision|combat|revelation",
   "prominence": "major",
-  "tags": ["{constellation-tag}", "phase-or-type"]
+  "tags": ["{universe-tag}", "phase-or-type"]
 }
 ```
 
@@ -269,12 +269,12 @@ scene.strahd-redeemed.md (alternate ending)
 
 ### Step 7: Create README
 
-**Create:** `constellations/{name}/README.md`
+**Create:** `universes/{name}/README.md`
 
 **Include:**
 
 ```markdown
-# {Constellation Name} — Narrative State Machine
+# {Universe Name} — Narrative State Machine
 
 ## Canonical Source
 [Book title, author, edition, key pages]
@@ -316,13 +316,13 @@ Phase 2: Author full story arcs and anchor scenes with precondition chains
 ✅ README with canonical source and design notes  
 ✅ All node IDs match file names (without prefix)  
 ✅ All referenced IDs exist (grep for broken refs)  
-✅ Commit message: `feat(constellation): initialize {name} with Phase 1 foundation`
+✅ Commit message: `feat(universe): initialize {name} with Phase 1 foundation`
 
 ---
 
 ## Example: Curse of Strahd Phase 1
 
-**Commit:** `feat(constellation): initialize curse-of-strahd with Phase 1 foundation`
+**Commit:** `feat(universe): initialize curse-of-strahd with Phase 1 foundation`
 
 **Node count:**
 - Characters: 4 (Strahd, Ireena, Van Richten, Madam Eva)
@@ -350,7 +350,7 @@ Phase 2: Author full story arcs and anchor scenes with precondition chains
 
 **5. Don't worry about preconditions yet.** Phase 1 is just existence. Phase 2 adds relationships.
 
-**6. Commit early.** Phase 1 is a good checkpoint. Commit with message: `feat(constellation): initialize {name} with Phase 1 foundation`
+**6. Commit early.** Phase 1 is a good checkpoint. Commit with message: `feat(universe): initialize {name} with Phase 1 foundation`
 
 ---
 

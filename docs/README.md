@@ -108,7 +108,7 @@ Stories declare their connections explicitly. These connections form the graph.
 
 ### The Epic: `arc.` (optional)
 
-An arc is a sequence of stories. Use arcs when multiple user journeys share a character development through-line or when phase boundaries need to be explicit. Arcs are optional — small constellations do not need them.
+An arc is a sequence of stories. Use arcs when multiple user journeys share a character development through-line or when phase boundaries need to be explicit. Arcs are optional — small universes do not need them.
 
 ### The Physics: `rule.`
 
@@ -253,9 +253,9 @@ The folder structure is the ontology. Each subfolder corresponds to one node typ
   /eval_results                      ← immutable evaluation run records
 ```
 
-Three constellations live in `constellations/`:
-- **Career Compass** — an AI-powered career guidance product (primary constellation; tags: `career-compass`)
-- **Three Pigs** — a POC/demo constellation using the Three Little Pigs narrative to validate the Story Complete model across a non-software domain (tags: `three-little-pigs`)
+Three universes live in `universes/`:
+- **Career Compass** — an AI-powered career guidance product (primary universe; tags: `career-compass`)
+- **Three Pigs** — a POC/demo universe using the Three Little Pigs narrative to validate the Story Complete model across a non-software domain (tags: `three-little-pigs`)
 
 ---
 
@@ -370,9 +370,9 @@ they'd abandon this product, and who they are NOT.
 ### Author a new scene
 ```
 Read nsm/meta.schema.yaml (scene section).
-Read constellations/{name}/characters/character.[name].md.
-Read constellations/{name}/locations/location.[name].md.
-Read constellations/{name}/objects/object.[name].md.
+Read universes/{name}/characters/character.[name].md.
+Read universes/{name}/locations/location.[name].md.
+Read universes/{name}/objects/object.[name].md.
 Help me write the scene where [character] [does something] at [location].
 Ask: what is the character's state entering this scene?
      what does success look like?
@@ -381,7 +381,7 @@ Ask: what is the character's state entering this scene?
 
 ### Run a graph integrity check
 ```
-Read all files in constellations/{name}/ and verify:
+Read all files in universes/{name}/ and verify:
 1. All connections resolve to existing node files
 2. Every object has at least one scene
 3. Every character appears in at least one story
@@ -393,7 +393,7 @@ Report failures with node ID, connection field, and broken reference.
 
 ### Review a story for a stakeholder
 ```
-Read constellations/{name}/stories/story.[name].md and all scenes it references.
+Read universes/{name}/stories/story.[name].md and all scenes it references.
 Produce a stakeholder summary:
 1. Who this story is about (character name and one sentence)
 2. What they are trying to accomplish
@@ -404,7 +404,7 @@ Produce a stakeholder summary:
 
 ### Find contradictions
 ```
-Read all scene files in constellations/{name}/scenes/.
+Read all scene files in universes/{name}/scenes/.
 Identify any two scenes that describe the same character in the same location
 interacting with the same object but expecting different outcomes.
 Flag as potential contradictions for review.

@@ -10,8 +10,8 @@ conversation that produced it.
 **Source analysis:** `docs/NARRATIVE-FRAMEWORK-PLAN.md` (this file)
 **Affected meta files:** `meta.schema.yaml`, `meta.story-taxonomy.yaml`,
 `meta.domain-vocabulary.yaml`, `meta.scalability-constraints.yaml`
-**Affected app nodes:** `constellations/{name}/rules/*.md`, `constellations/career-compass/objects/object.onboarding.md`,
-`constellations/{name}/stories/*.md`
+**Affected app nodes:** `universes/{name}/rules/*.md`, `universes/career-compass/objects/object.onboarding.md`,
+`universes/{name}/stories/*.md`
 **New test fixtures:** 7 (extends corpus from 25 to 32)
 
 ---
@@ -44,7 +44,7 @@ in Phases A and B maps to exactly one cell in this table.
 
 ### Genre Scoping
 
-Not all rules apply to all constellation genres. Propp's narrative spine is
+Not all rules apply to all universe genres. Propp's narrative spine is
 most natural for linear folk narratives; product navigation is non-linear by
 design. The plan applies rules as follows:
 
@@ -52,16 +52,16 @@ design. The plan applies rules as follows:
 |---|---|---|
 | B1, B2 — Greimas actant roles | All genres | — |
 | B3 — Propp story sequence | All genres | — |
-| B3b — Propp location transition | `narrative` genre only | `product-story` constellations |
-| B3c — Acquisition outcome required | `product-story` genre only | `narrative` constellations |
-| B4 — Dramatica signal-reaction | `product-story` genre only | `narrative` constellations |
+| B3b — Propp location transition | `narrative` genre only | `product-story` universes |
+| B3c — Acquisition outcome required | `product-story` genre only | `narrative` universes |
+| B4 — Dramatica signal-reaction | `product-story` genre only | `narrative` universes |
 | B5 — Genette exposes | All genres (opt-in) | — |
 
-**Genre tagging prerequisite:** B3b and B3c require a constellation-level
+**Genre tagging prerequisite:** B3b and B3c require a universe-level
 genre declaration before they can be scoped correctly. This does not yet
-exist in the schema. Before B3b and B3c are merged, add a `constellation_genre`
-field to a new top-level constellation manifest file (or derive genre from
-the constellation's shared node tag set). Career Compass and Plausible
+exist in the schema. Before B3b and B3c are merged, add a `universe_genre`
+field to a new top-level universe manifest file (or derive genre from
+the universe's shared node tag set). Career Compass and Plausible
 Analytics are `product-story`; Three Pigs is `narrative`. This field is
 also the prerequisite for the full genre profile system described in the
 roadmap (Near-Term Goal 3).
@@ -72,7 +72,7 @@ roadmap (Near-Term Goal 3).
 
 - **Phase A** — Schema field additions (additive, non-breaking; no new rules fire)
 - **Phase B** — Integrity rules (depend on Phase A; rules begin firing)
-- **Phase C** — Backfill existing constellation nodes (bring live nodes into compliance)
+- **Phase C** — Backfill existing universe nodes (bring live nodes into compliance)
 - **Phase D** — Test fixtures (one per new rule; corpus grows from 25 to 30)
 
 **Execution constraint:** Phase B steps must not be merged until their Phase A
@@ -152,7 +152,7 @@ after the header and before `story_types`:
 proppian_spine:
   description: >
     The Proppian narrative spine defines the canonical sequence of story
-    functions. In SDD, each story_type is anchored to one spine position.
+    functions. In Story Complete, each story_type is anchored to one spine position.
     The propp.sequence-violation integrity check uses these positions to
     verify that follows_from chains respect narrative order: a story
     declared to come first cannot sit at a later spine position than
@@ -416,7 +416,7 @@ in `nsm/meta.story-taxonomy.yaml` (B3, B4).
 
 **Merge order within Phase B:** B1, B2, B4, B5 are warns — merge freely.
 B3 is the only block-severity rule; merge it last within Phase B to avoid
-blocking the constellation before Phase C2 (story_type audit) is complete.
+blocking the universe before Phase C2 (story_type audit) is complete.
 
 ---
 
@@ -577,13 +577,13 @@ logic has regressed without explanation.
       backward spine movement is expected and valid in failure and recovery scenarios
   applies_to_genres: [narrative]
   genre_note: >
-    Product constellations are exempt from this check. Product UX navigation
+    Product universes are exempt from this check. Product UX navigation
     is inherently non-linear — a user moving from a match explanation panel
     back to search results is using a back button, not regressing narratively.
     Applying Proppian spine constraints to product navigation would generate
     constant false positives. The product-appropriate equivalent is B3c.
   genre_prerequisite: >
-    This rule requires a constellation_genre field or tag-derived genre
+    This rule requires a universe_genre field or tag-derived genre
     classification before it can be scoped correctly. Do not merge B3b
     until genre tagging is in place. See Genre Scoping section above.
 ```
@@ -594,7 +594,7 @@ logic has regressed without explanation.
 
 **Depends on:** A2, A2b
 **File:** `nsm/meta.schema.yaml` `integrity_rules`
-**Applies to:** `product-story` constellations only
+**Applies to:** `product-story` universes only
 
 This is the product-appropriate replacement for B3b's intent. Rather than
 constraining navigation direction (which is non-linear in products), it
@@ -627,12 +627,12 @@ product navigation as a linear folk narrative.
     point — add at least one blocking expected outcome before the transition
   applies_to_genres: [product-story]
   genre_note: >
-    Narrative constellations are exempt. In folk narratives the acquisition
+    Narrative universes are exempt. In folk narratives the acquisition
     is structurally guaranteed by the Proppian function — the hero receives
-    the magical object. In product constellations, acquisition must be
+    the magical object. In product universes, acquisition must be
     explicitly asserted via blocking outcomes because delivery can fail.
   genre_prerequisite: >
-    Requires constellation_genre field or tag-derived genre classification.
+    Requires universe_genre field or tag-derived genre classification.
     Do not merge B3c until genre tagging is in place.
 ```
 
@@ -724,7 +724,7 @@ product navigation as a linear folk narrative.
 
 ---
 
-## Phase C — Backfill Existing Constellation Nodes
+## Phase C — Backfill Existing Universe Nodes
 
 Brings live career-compass nodes into compliance with Phase B rules.
 Three Pigs and Plausible Analytics nodes have no rule nodes requiring
@@ -736,7 +736,7 @@ prioritise over career-compass backfill.
 ### C1 — Add `actant_roles` to existing rule nodes
 
 **Read each rule file before editing.** The actant_roles below are derived
-from analysis of the current constellation; verify against the file state
+from analysis of the current universe; verify against the file state
 at time of execution.
 
 **`rule.response-latency`** (`applies_to: [object.job-matching]`):
@@ -775,7 +775,7 @@ authoring actant_roles entries. Do not assume roles without reading the files.
 ### C2 — Story type audit (Proppian pre-check)
 
 Before B3 fires automatically, manually verify that all active and draft
-story nodes in `constellations/{name}/stories/` have correct `story_type` declared and that
+story nodes in `universes/{name}/stories/` have correct `story_type` declared and that
 no existing `follows_from` chain inverts spine order.
 
 **Expected result for career-compass stories:**
@@ -797,7 +797,7 @@ as sequence checking requires a declared type to operate.
 therefore the only object immediately eligible for `exposes` declaration.
 
 **Process at execution time:**
-1. Read `constellations/career-compass/objects/object.onboarding.md` — note current `outcomes` map keys
+1. Read `universes/career-compass/objects/object.onboarding.md` — note current `outcomes` map keys
 2. Read all scenes that reference `object.onboarding` as a precondition source
 3. Identify which outcome IDs those scenes reference via `{ source: "object.onboarding", outcome: "X" }`
 4. Declare those IDs in `exposes`; any outcome not referenced externally is an implementation internal
@@ -829,10 +829,10 @@ Scenes known to require this annotation at plan authoring time:
 
 Annotate career-compass location nodes with `spine_function` per the mapping
 provided in A2b. This enables B3b to enforce scene-level transition order
-for the career-compass constellation.
+for the career-compass universe.
 
 **Process at execution time:**
-1. Read each location file in `constellations/{name}/locations/` tagged `career-compass`
+1. Read each location file in `universes/{name}/locations/` tagged `career-compass`
 2. Assign `spine_function` per the A2b mapping table; verify against the
    location's prose (`## How You Arrive` and `## How You Leave` sections
    describe the transition context and should confirm the spine position)
@@ -847,7 +847,7 @@ pass — they are not required for B3b to operate on career-compass scenes.
 ## Phase D — Test Fixtures
 
 Seven new fixtures extending the corpus from 25 to 32. Each follows the
-existing pattern: a minimal self-contained constellation directory with an
+existing pattern: a minimal self-contained universe directory with an
 `expected.yaml` declaring the exact pass/fail per validation pass.
 
 Fixtures may be authored during Phase A. They are validated after Phase B
@@ -860,7 +860,7 @@ rules are active — a fixture authored before its rule exists will have an
 
 **Tests:** B1 (`greimas.undeclared-actant-role`)
 
-**Constellation contents:**
+**Universe contents:**
 - `rule.X` with `actant_roles: [{object_ref: object.A, role: helper, condition: "..."}]`
   and `applies_to: [object.A, object.B]`
 - `object.A`, `object.B` (minimal stub nodes)
@@ -886,7 +886,7 @@ warnings:
 
 **Tests:** B2 (`greimas.opponent-without-mitigation`)
 
-**Constellation contents:**
+**Universe contents:**
 - `rule.Y` with `actant_roles: [{object_ref: object.A, role: opponent, condition: "..."}]`
   and NO `mitigation` field
 - `object.A`, one character, one story
@@ -910,7 +910,7 @@ warnings:
 
 **Tests:** B3 (`propp.sequence-violation`)
 
-**Constellation contents:**
+**Universe contents:**
 - `story.onboarding-story` with `story_type: onboarding` (spine_position: 1)
   and `follows_from: [story.recovery-story]`
 - `story.recovery-story` with `story_type: recovery` (spine_position: 4)
@@ -937,7 +937,7 @@ failures:
 
 **Tests:** B4 (`cov.signal-reaction-symmetry`)
 
-**Constellation contents:**
+**Universe contents:**
 - `story.test-story` containing `scene.signal-scene` and `scene.state-scene`
 - `scene.signal-scene` has `world_change: [{id: match-returned, outcome_type: signal, description: "..."}]`
 - `scene.state-scene` has `world_change: [{id: profile-saved, outcome_type: state-change, description: "..."}]`
@@ -962,7 +962,7 @@ warnings:
 
 **Tests:** B5 (`genette.focalization-violation`)
 
-**Constellation contents:**
+**Universe contents:**
 - `object.test-object` with:
   ```json
   "outcomes": {"public-outcome": "visible result", "internal-outcome": "implementation detail"},
@@ -991,10 +991,10 @@ warnings:
 ### D6 — `test.propp-location-transition-violation`
 
 **Tests:** B3b (`propp.location-transition-violation`)
-**Genre:** narrative constellation only
+**Genre:** narrative universe only
 
-**Constellation contents:**
-- `constellation_genre: narrative` declared (or derived from tag set)
+**Universe contents:**
+- `universe_genre: narrative` declared (or derived from tag set)
 - `location.acquisition-loc` with `spine_function: acquisition` (spine_position: 3)
   and `connections.leads_to: [location.departure-loc]`
 - `location.departure-loc` with `spine_function: departure` (spine_position: 2)
@@ -1004,8 +1004,8 @@ warnings:
 
 The scene is at an acquisition location that transitions to a departure
 location (3 → 2). The scene is not typed adversarial or recovery:
-violation. The constellation is tagged narrative so B3b fires; a product
-constellation with the same setup would be exempt.
+violation. The universe is tagged narrative so B3b fires; a product
+universe with the same setup would be exempt.
 
 **expected.yaml:**
 ```yaml
@@ -1025,10 +1025,10 @@ warnings:
 ### D7 — `test.propp-acquisition-outcome-required`
 
 **Tests:** B3c (`propp.acquisition-outcome-required`)
-**Genre:** product-story constellation only
+**Genre:** product-story universe only
 
-**Constellation contents:**
-- `constellation_genre: product-story` declared (or derived from tag set)
+**Universe contents:**
+- `universe_genre: product-story` declared (or derived from tag set)
 - `location.value-delivery` with `spine_function: acquisition`
 - `scene.test-scene` with `location: location.value-delivery`,
   `connections.leads_to: [location.next-loc]`, and expected_outcomes
@@ -1067,7 +1067,7 @@ Add to `known_risks`:
   description: >
     Dramatica's Character/Object relationship requires that a character can
     only exercise an object they have the Ability or Motivation to use. In
-    SDD terms: a scene's primary_character must satisfy at least one declared
+    Story Complete terms: a scene's primary_character must satisfy at least one declared
     character_gate on the scene's object, or the character's declared attributes
     must be compatible with the object's entry_conditions. This check is
     currently unenforced at the schema level — compatibility is verified only
@@ -1134,11 +1134,11 @@ Add to `known_risks`:
 | B3c | meta.schema.yaml | A2, A2b, genre tagging | warn — product-story only |
 | B4 | meta.story-taxonomy.yaml | A3a, A3b | warn |
 | B5 | meta.schema.yaml | A4 | warn |
-| C1 | constellations/{name}/rules/*.md | B1, B2 | clears B1/B2 warns |
-| C2 | constellations/{name}/stories/*.md | B3 | pre-check; clears B3 preconditions |
-| C3 | constellations/career-compass/objects/object.onboarding.md | B5 | enables B5 enforcement |
-| C4 | constellations/{name}/scenes/*.md (world_change entries) | B4 | enables B4 deterministic mode |
-| C5 | constellations/{name}/locations/*.md | B3b, B3c | enables B3b and B3c enforcement |
+| C1 | universes/{name}/rules/*.md | B1, B2 | clears B1/B2 warns |
+| C2 | universes/{name}/stories/*.md | B3 | pre-check; clears B3 preconditions |
+| C3 | universes/career-compass/objects/object.onboarding.md | B5 | enables B5 enforcement |
+| C4 | universes/{name}/scenes/*.md (world_change entries) | B4 | enables B4 deterministic mode |
+| C5 | universes/{name}/locations/*.md | B3b, B3c | enables B3b and B3c enforcement |
 | D1–D7 | nsm/test/ | B1–B5, B3b, B3c active | verifies new rules |
 | Deferred | meta.scalability-constraints.yaml | — | informational |
 
@@ -1149,8 +1149,8 @@ A2b requires A2 first. A3b requires A3a first.
 their A dependencies. B3 is the only block — merge it after C2 confirms
 no existing story violates the sequence rule. Merge B3b and B3c only after
 both C5 (location spine annotations) and genre tagging are in place; these
-rules cannot scope correctly without a constellation_genre declaration.
+rules cannot scope correctly without a universe_genre declaration.
 
 **Phase C before Phase D verification:** Fixtures D1–D6 are self-contained
-minimal constellations. Author them any time. Verify expected.yaml output
+minimal universes. Author them any time. Verify expected.yaml output
 only after Phase B rules are active in the checker.

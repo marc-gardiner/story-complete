@@ -6,11 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Project Is
 
-A Story-Driven Development (SDD) specification system. Specifications are markdown files organized as narrative nodes: characters, locations, objects, scenes, stories, arcs, and rules. The graph connecting them emerges from narrative relationships declared in each file's `connections` block. That graph is a **Narrative State Machine**: each scene is a state transition, `preconditions` are the guard conditions, and `world_change` is the transition output.
+A Story Complete (Story Complete) specification system. Specifications are markdown files organized as narrative nodes: characters, locations, objects, scenes, stories, arcs, and rules. The graph connecting them emerges from narrative relationships declared in each file's `connections` block. That graph is a **Narrative State Machine**: each scene is a state transition, `preconditions` are the guard conditions, and `world_change` is the transition output.
 
-Three active constellations live in `constellations/`:
-- **Career Compass** — an AI-powered career guidance product (primary constellation; tags: `career-compass`)
-- **Three Pigs** — a POC/demo constellation using the Three Little Pigs narrative (tags: `three-little-pigs`)
+Three active universes live in `universes/`:
+- **Career Compass** — an AI-powered career guidance product (primary universe; tags: `career-compass`)
+- **Three Pigs** — a POC/demo universe using the Three Little Pigs narrative (tags: `three-little-pigs`)
 - **Plausible Analytics** — an open source product brief POC (tags: `oss-product-brief`)
 
 **Directory layout:**
@@ -26,7 +26,7 @@ Three active constellations live in `constellations/`:
   - `meta.reasoning-modules.yaml` — registered LLM reasoning modules (Pass 4)
   - `meta.scalability-constraints.yaml` — known risks and experimental patterns
   - `test/` — deterministic regression fixtures for the NSM validator (25 fixtures)
-- `constellations/` — one subdirectory per constellation; each follows the same internal layout:
+- `universes/` — one subdirectory per universe; each follows the same internal layout:
   - `characters/` — character nodes (who inhabits this world)
   - `locations/` — location nodes (where interactions occur)
   - `objects/` — object nodes (what characters interact with)
@@ -119,37 +119,37 @@ Additional scopes can be declared via `context_refs` in the header. Unresolved v
 
 | Prefix | Folder | Type |
 |---|---|---|
-| `character.` | `constellations/{name}/characters/` | Character |
-| `location.` | `constellations/{name}/locations/` | Location |
-| `object.` | `constellations/{name}/objects/` | Object (capability) |
-| `scene.` | `constellations/{name}/scenes/` | Scene (interaction + eval) |
-| `story.` | `constellations/{name}/stories/` | Story (user journey) |
-| `arc.` | `constellations/{name}/arcs/` | Arc (epic, optional) |
-| `rule.` | `constellations/{name}/rules/` | World rule (NFR) |
-| `condition.` | `constellations/{name}/conditions/` | Named world state (reusable predicate) |
-| `eval_result.` | `constellations/{name}/eval_results/` | Immutable evaluation run record |
+| `character.` | `universes/{name}/characters/` | Character |
+| `location.` | `universes/{name}/locations/` | Location |
+| `object.` | `universes/{name}/objects/` | Object (capability) |
+| `scene.` | `universes/{name}/scenes/` | Scene (interaction + eval) |
+| `story.` | `universes/{name}/stories/` | Story (user journey) |
+| `arc.` | `universes/{name}/arcs/` | Arc (epic, optional) |
+| `rule.` | `universes/{name}/rules/` | World rule (NFR) |
+| `condition.` | `universes/{name}/conditions/` | Named world state (reusable predicate) |
+| `eval_result.` | `universes/{name}/eval_results/` | Immutable evaluation run record |
 | `module.` | `nsm/` | Reasoning module |
 | `meta.` | `nsm/` | Meta / System |
 
 ---
 
-## Current Constellation Status
+## Current Universe Status
 
 **Phase:** 3 — Validation Pipeline (active)
-**Phases complete:** 0, 0.5, 1 (schema v1.2), visualizer (standalone D3 HTML per constellation)
-**Nodes:** see `constellations/` subdirectory counts; plus 9 `nsm/meta` files
+**Phases complete:** 0, 0.5, 1 (schema v1.2), visualizer (standalone D3 HTML per universe)
+**Nodes:** see `universes/` subdirectory counts; plus 9 `nsm/meta` files
 **Schema version:** 1.2 (adds `scene.world_change`, `object.outcomes`, `milestone`, `scene_type`, `story_type`)
-**Open questions:** See `constellations/career-compass/objects/object.job-matching.md` → Open Questions
+**Open questions:** See `universes/career-compass/objects/object.job-matching.md` → Open Questions
 
 ### NSM Validator (`nsm/validate.py`)
 
-The validation CLI. Run against any constellation or the full test corpus.
+The validation CLI. Run against any universe or the full test corpus.
 
 ```bash
-# Run all passes against a single constellation
-python nsm/validate.py --constellation career-compass
+# Run all passes against a single universe
+python nsm/validate.py --universe career-compass
 
-# Run all passes against all constellations
+# Run all passes against all universes
 python nsm/validate.py
 
 # Run the regression test corpus (nsm/test/ fixtures vs expected.yaml)
@@ -161,9 +161,9 @@ python nsm/validate.py --test
 - **Pass 2** — Reference resolution: all node IDs in connections blocks resolve to existing files, typed precondition outcomes resolve, condition satisfiability, eval_result scene links
 - **Pass 3** — Semantic graph: precondition satisfiability, reachability, circular follows_from, coverage gaps (object/character/rule), INVEST checks, SPIDR dimension signals, scene_type rules (threshold/resolution required per story)
 
-Pass 3 is skipped for any node with `status: stub`. If Pass 2 fails, Pass 3 is skipped entirely for the failing constellation.
+Pass 3 is skipped for any node with `status: stub`. If Pass 2 fails, Pass 3 is skipped entirely for the failing universe.
 
-**Test corpus:** 25 fixtures in `nsm/test/`. Each fixture directory contains minimal node files and an `expected.yaml` declaring expected pass/fail per pass plus exact failure location. `--test` mode runs the validator against each fixture and diffs the output against `expected.yaml`. The golden fixture (`test.golden-three-pigs`) points at the live `constellations/three-pigs/` constellation via `constellation_path`.
+**Test corpus:** 25 fixtures in `nsm/test/`. Each fixture directory contains minimal node files and an `expected.yaml` declaring expected pass/fail per pass plus exact failure location. `--test` mode runs the validator against each fixture and diffs the output against `expected.yaml`. The golden fixture (`test.golden-three-pigs`) points at the live `universes/three-pigs/` universe via `universe_path`.
 
 **No dependencies beyond Python stdlib** — the validator uses only `json`, `yaml` (PyYAML), `pathlib`, `re`, and `sys`.
 
@@ -182,9 +182,9 @@ they'd abandon this product, and who they are NOT (the anti-character).
 ### Author a new scene
 ```
 Read nsm/meta.schema.yaml (scene section).
-Read constellations/{name}/characters/character.[name].md.
-Read constellations/{name}/locations/location.[name].md.
-Read constellations/{name}/objects/object.[name].md.
+Read universes/{name}/characters/character.[name].md.
+Read universes/{name}/locations/location.[name].md.
+Read universes/{name}/objects/object.[name].md.
 Help me write the scene where [character] [does something] at [location].
 Ask: what is the character's state entering this scene?
      what does success look like (expected outcomes)?
@@ -195,7 +195,7 @@ Ask: what is the character's state entering this scene?
 
 ### Run graph integrity check
 ```
-Read all files in constellations/{name}/ and verify:
+Read all files in universes/{name}/ and verify:
 1. All connection references resolve to existing node files
 2. Every scene precondition is satisfiable by a prior scene's world_change
 3. Every object has at least one scene
@@ -208,7 +208,7 @@ Report failures with node ID, connection field, and broken reference.
 
 ### Review a story for a stakeholder
 ```
-Read constellations/{name}/stories/story.[name].md and all scenes it references.
+Read universes/{name}/stories/story.[name].md and all scenes it references.
 Produce a stakeholder summary (no YAML syntax, no markdown headers):
 1. Who this story is about and what they are trying to accomplish
 2. What a successful outcome looks like in plain language
@@ -218,7 +218,7 @@ Produce a stakeholder summary (no YAML syntax, no markdown headers):
 
 ### Check scene coverage for an object
 ```
-Read constellations/{name}/objects/object.[name].md and all scenes in constellations/{name}/scenes/.
+Read universes/{name}/objects/object.[name].md and all scenes in universes/{name}/scenes/.
 For the object, list:
 - Scenes that exercise it
 - Scene types covered (happy-path, adversarial, edge-case)
@@ -264,7 +264,7 @@ Do not open the PR until all 25 fixtures pass.
 
 Run the validation CLI: `python nsm/validate.py --test`. All 25 fixtures must pass.
 
-The golden fixture (`test.golden-three-pigs`) references the live `constellations/three-pigs/` constellation. Any change to nodes in `constellations/three-pigs/` must be verified against this fixture explicitly.
+The golden fixture (`test.golden-three-pigs`) references the live `universes/three-pigs/` universe. Any change to nodes in `universes/three-pigs/` must be verified against this fixture explicitly.
 
 ---
 
@@ -274,7 +274,7 @@ Update `nsm/meta.scalability-constraints.yaml` whenever:
 - A new experimental pattern is introduced
 - A known risk threshold is reached or validated
 - A mitigation is proven or disproven
-- The constellation exceeds 20 nodes (triggers scheduled review)
+- The universe exceeds 20 nodes (triggers scheduled review)
 
 Run a full graph integrity check after:
 - Any new scene, story, or object is merged

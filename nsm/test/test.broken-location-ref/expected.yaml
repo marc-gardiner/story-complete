@@ -11,6 +11,6 @@ failures:
     pass: 2
     field: location
     severity: block
-    reason: "referenced node 'location.nonexistent' does not exist in the constellation"
+    reason: "referenced node 'location.nonexistent' does not exist in the universe"
 
 warnings: []
