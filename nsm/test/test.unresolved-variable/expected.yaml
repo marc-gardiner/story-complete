@@ -1,0 +1,15 @@
+id: test.unresolved-variable
+description: "Scene prose references {{character.no_such_field}} which the character node does not declare - Pass 2 must warn (not block)"
+schema_version: "1.3"
+
+pass_1_result: pass
+pass_2_result: warn
+pass_3_result: pass
+
+failures: []
+
+warnings:
+  - node_id: scene.scene-a
+    pass: 2
+    field: prose
+    severity: warn

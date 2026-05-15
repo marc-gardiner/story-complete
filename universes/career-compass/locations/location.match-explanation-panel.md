@@ -7,6 +7,7 @@
   "status": "draft",
   "owned_by": "product-team",
   "tags": ["career-compass", "v1"],
+  "context_refs": { "persona": "character.returning-student" },
   "system_state": {
     "result_selected": true,
     "explanation_loaded": true,
@@ -38,7 +39,7 @@ The character arrives here because the relevance signal caught their attention a
 
 The emotional register is interrogation, not discovery. The character is not learning something new about themselves — they are asking the system to prove it saw them. "You said Strong match. Show me why."
 
-The explanation that earns this moment is specific. It names the character's `{{character.context.prior_field}}` background not as a category ("healthcare experience") but as a specific applied skill ("clinical patient record accuracy maps to data quality requirements in this role"). The character already knows they have healthcare experience. They need to know why the system thought it mattered for this job.
+The explanation that earns this moment is specific. It names the character's `{{persona.context.prior_field}}` background not as a category ("healthcare experience") but as a specific applied skill ("clinical patient record accuracy maps to data quality requirements in this role"). The character already knows they have healthcare experience. They need to know why the system thought it mattered for this job.
 
 An explanation that tells the character something they could have guessed from the job title has failed. An explanation that tells them something they could not have connected without the system's signal — and that turns out to be true — builds the kind of trust that brings them back.
 

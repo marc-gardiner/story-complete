@@ -193,6 +193,108 @@ def _infer_type_from_filename(filename: str) -> Optional[str]:
     return None
 
 
+# ─── Variable injection ──────────────────────────────────────────────────────
+
+_VAR_TOKEN_RE = re.compile(r"\{\{([a-zA-Z0-9_.]+)\}\}")
+
+
+def _resolve_var_path(src, rest: list[str], nodes: dict[str, "NodeFile"]):
+    """Traverse `rest` over `src`. If a segment lands on a string that is a
+    known node ID and more segments remain, dereference it to that node's
+    header and continue (the corpus chains IDs, e.g.
+    secondary_characters.0.name → character node → its name)."""
+    cur = src
+    for seg in rest:
+        if isinstance(cur, str) and cur in nodes:
+            cur = nodes[cur].header
+        if isinstance(cur, list):
+            if not re.fullmatch(r"\d+", seg):
+                return (False, None)
+            idx = int(seg)
+            if idx >= len(cur):
+                return (False, None)
+            cur = cur[idx]
+        elif isinstance(cur, dict):
+            if seg not in cur:
+                return (False, None)
+            cur = cur[seg]
+        else:
+            return (False, None)
+    return (True, cur)
+
+
+def _check_variable_injection(
+    node: "NodeFile", nodes: dict[str, "NodeFile"]
+) -> list[Issue]:
+    """Deterministic {{scope.field}} resolution per meta.variable-injection.yaml.
+
+    Emits a Pass 2 *warning* (not a block) for an unresolvable token. It is a
+    warning rather than a merge gate because single-segment tokens are a
+    legitimate authoring-placeholder convention and a hard block would be
+    impractical against the existing corpus — see meta.variable-injection.yaml
+    failure_behaviour.
+    """
+    issues: list[Issue] = []
+    h = node.header
+    crefs = h.get("context_refs", {}) or {}
+    for tok in _VAR_TOKEN_RE.findall(node.prose):
+        segs = tok.split(".")
+        # Single-segment tokens are scene-local narrative placeholders, not
+        # structured variables (the spec format is scope.field) — skip them.
+        if len(segs) < 2:
+            continue
+        if len(segs) > 5:
+            issues.append(Issue(
+                node_id=node.node_id, pass_num=2, field="prose", severity="warn",
+                reason=f"variable {{{{{tok}}}}} exceeds the 5-segment depth limit",
+            ))
+            continue
+        scope, rest = segs[0], segs[1:]
+        src = None
+        if scope == "self":
+            src = h
+        elif scope == "character":
+            ref = h.get("primary_character") or h.get("character")
+            src = nodes[ref].header if ref in nodes else None
+        elif scope == "primary_character":
+            ref = h.get("primary_character")
+            src = nodes[ref].header if ref in nodes else None
+        elif scope == "secondary_characters":
+            src, rest = h.get("secondary_characters", []), rest
+        elif scope in ("location", "object"):
+            ref = h.get(scope)
+            src = nodes[ref].header if ref in nodes else None
+        elif scope == "preconditions":
+            src = h.get("preconditions", [])
+        elif scope == "connections":
+            src = h.get("connections", {})
+        elif scope in crefs:
+            ref = crefs[scope]
+            src = nodes[ref].header if ref in nodes else None
+        elif scope in h:
+            src = {scope: h[scope]}
+            rest = [scope] + rest
+        if src is None:
+            issues.append(Issue(
+                node_id=node.node_id, pass_num=2, field="prose", severity="warn",
+                reason=(
+                    f"unresolved variable {{{{{tok}}}}}: scope '{scope}' is not "
+                    f"available in {node.node_type} {node.node_id}"
+                ),
+            ))
+            continue
+        ok, _ = _resolve_var_path(src, rest, nodes)
+        if not ok:
+            issues.append(Issue(
+                node_id=node.node_id, pass_num=2, field="prose", severity="warn",
+                reason=(
+                    f"unresolved variable {{{{{tok}}}}}: path does not resolve "
+                    f"against the {scope} source"
+                ),
+            ))
+    return issues
+
+
 # ─── YAML loading helper ─────────────────────────────────────────────────────
 
 def _load_yaml_sections_iter(path: Path):
@@ -527,6 +629,10 @@ def run_pass2(nodes: dict[str, NodeFile], p1_issues: list[Issue]) -> list[Issue]
             if ref and ref not in nodes:
                 missing(ref, node_id, "scene_id")
 
+        # ── Variable injection resolution ────────────────────────────────────
+        if status != "stub":
+            issues.extend(_check_variable_injection(node, nodes))
+
     return issues
 
 
@@ -541,8 +647,13 @@ def run_pass3(
 
     # Partition non-stub nodes by type
     active = lambda n: n.header.get("status") != "stub"
+    # Stories that still reference unauthored stub scenes are deferred from
+    # all per-story semantic checks (precondition reachability, INVEST/SPIDR,
+    # scene_type coverage) until their scene chain is authored.
+    _deferred_stories = _stub_tainted_story_ids(nodes)
     scenes     = {nid: n for nid, n in nodes.items() if n.node_type == "scene"     and active(n)}
-    stories    = {nid: n for nid, n in nodes.items() if n.node_type == "story"     and active(n)}
+    stories    = {nid: n for nid, n in nodes.items() if n.node_type == "story"
+                  and active(n) and nid not in _deferred_stories}
     objects    = {nid: n for nid, n in nodes.items() if n.node_type == "object"    and active(n)}
     characters = {nid: n for nid, n in nodes.items() if n.node_type == "character" and active(n)}
     rules      = {nid: n for nid, n in nodes.items() if n.node_type == "rule"      and active(n)}
@@ -632,10 +743,16 @@ def run_pass3(
             if source_node.header.get("status") == "stub":
                 continue  # stub sources cannot satisfy typed preconditions
             source_h = source_node.header
+            # Outcome IDs are canonically kebab-case (schema), but object
+            # outcomes keys are snake_case so they remain {{self.outcomes.*}}
+            # token-addressable (hyphens are not valid in a token). Bridge
+            # the two spellings when resolving.
+            _norm = lambda s: str(s).replace("-", "_")
             wc = source_h.get("world_change") or []
             if wc:
                 declared = [e.get("id") for e in wc if isinstance(e, dict)]
-                if outcome_id not in declared and _override_precond:
+                if _norm(outcome_id) not in {_norm(d) for d in declared} \
+                        and _override_precond:
                     issues.append(Issue(
                         node_id=nid, pass_num=3,
                         field=f"preconditions[{i}]", severity=_override_precond,
@@ -648,7 +765,9 @@ def run_pass3(
                     ))
             else:
                 obj_outcomes = source_h.get("outcomes") or {}
-                if obj_outcomes and outcome_id not in obj_outcomes and _override_precond:
+                if obj_outcomes \
+                        and _norm(outcome_id) not in {_norm(k) for k in obj_outcomes} \
+                        and _override_precond:
                     issues.append(Issue(
                         node_id=nid, pass_num=3,
                         field=f"preconditions[{i}]", severity=_override_precond,
@@ -1209,16 +1328,23 @@ def _result_from_issues(issues: list[Issue], skip: bool = False) -> str:
     return "pass"
 
 
-def _has_stub_in_story_scenes(nodes: dict[str, NodeFile]) -> bool:
-    """Return True if any story's scenes[] directly contains a stub scene."""
+def _stub_tainted_story_ids(nodes: dict[str, NodeFile]) -> set[str]:
+    """Story IDs whose scenes[] directly references a stub scene.
+
+    These stories are deferred from Pass 3 semantic checks (their scene
+    chain is not yet fully authored) — but the rest of the universe is
+    still validated. This is per-story deferral, not a universe-wide skip.
+    """
+    tainted: set[str] = set()
     for node in nodes.values():
         if node.node_type != "story":
             continue
         for ref in _get_story_scenes(node.header):
             target = nodes.get(ref)
             if target and target.header.get("status") == "stub":
-                return True
-    return False
+                tainted.add(node.node_id)
+                break
+    return tainted
 
 
 def validate_universe(
@@ -1249,7 +1375,10 @@ def validate_universe(
     p2 = [] if skip_p2 else run_pass2(nodes, p1)
     p2_result = _result_from_issues(p2, skip=skip_p2)
 
-    skip_p3 = p2_result in ("fail", "skip") or _has_stub_in_story_scenes(nodes)
+    # Pass 3 runs whenever Pass 2 did not fail. Stories whose scenes[] still
+    # reference unauthored stub scenes are deferred per-story inside run_pass3
+    # (not a universe-wide skip — clean stories are still validated).
+    skip_p3 = p2_result in ("fail", "skip")
     p3 = [] if skip_p3 else run_pass3(
         nodes,
         genre_overrides=genre_overrides,

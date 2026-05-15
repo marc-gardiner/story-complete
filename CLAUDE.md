@@ -8,8 +8,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A Story Complete (Story Complete) specification system. Specifications are markdown files organized as narrative nodes: characters, locations, objects, scenes, stories, arcs, and rules. The graph connecting them emerges from narrative relationships declared in each file's `connections` block. That graph is a **Narrative State Machine**: each scene is a state transition, `preconditions` are the guard conditions, and `world_change` is the transition output.
 
-Three active universes live in `universes/`:
+Four active universes live in `universes/`:
 - **Career Compass** — an AI-powered career guidance product (primary universe; tags: `career-compass`)
+- **Curse of Strahd** — a game-campaign universe; canonical example of rule #7 (the Tarokka condition pattern); largest universe (tags: `curse-of-strahd`)
 - **Three Pigs** — a POC/demo universe using the Three Little Pigs narrative (tags: `three-little-pigs`)
 - **Plausible Analytics** — an open source product brief POC (tags: `oss-product-brief`)
 
