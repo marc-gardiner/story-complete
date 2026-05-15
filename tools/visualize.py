@@ -26,28 +26,30 @@ CONSTELLATIONS = ROOT / "constellations"
 
 # ── Layout constants ──────────────────────────────────────────────────────────
 LEVEL_Y: dict[str, int] = {
-    "arc":       100,
-    "story":     100,
-    "character": 270,
-    "scene":     460,
-    "condition": 630,
-    "location":  790,
-    "object":    790,
-    "rule":      950,
+    "constellation": 100,
+    "arc":           100,
+    "story":         100,
+    "character":     270,
+    "scene":         460,
+    "condition":     630,
+    "location":      790,
+    "object":        790,
+    "rule":          950,
 }
 
 SCENE_FIRST = 500
 SCENE_STEP  = 380
 
 MIN_SEP: dict[str, int] = {
-    "arc":       260,
-    "story":     240,
-    "character": 175,
-    "scene":     360,
-    "condition": 200,
-    "location":  215,
-    "object":    245,
-    "rule":      230,
+    "constellation": 260,
+    "arc":           260,
+    "story":         240,
+    "character":     175,
+    "scene":         360,
+    "condition":     200,
+    "location":      215,
+    "object":        245,
+    "rule":          230,
 }
 
 # Narrative spine edge types (drawn with higher opacity and weight).
@@ -176,6 +178,7 @@ def build_attrs(meta: dict) -> dict:
         "primary_character", "secondary_characters",
         "location", "object", "character", "scenes",
         "produced_by", "preconditions", "world_change",
+        "character_state", "character_state_after", "emotional_arc",
     }
     return {k: v for k, v in meta.items() if k not in SKIP}
 
@@ -246,7 +249,7 @@ def assign_positions(nodes: list[dict], edges: list[dict]) -> list[dict]:
         )
         return sum(xs) / len(xs) if xs else center
 
-    for typ in ("arc", "story", "character", "condition", "location", "object", "rule"):
+    for typ in ("constellation", "arc", "story", "character", "condition", "location", "object", "rule"):
         group = by_type[typ]
         if not group:
             continue
@@ -303,13 +306,16 @@ def main() -> None:
         edges = build_edges(meta, node_ids)
         all_edges.extend(edges)
         nodes.append({
-            "id":           meta["id"],
-            "type":         meta["type"],
-            "label":        extract_label(meta, prose),
-            "description":  extract_description(prose),
-            "attrs":        build_attrs(meta),
-            "preconditions": meta.get("preconditions", []),
-            "world_change":  meta.get("world_change", []),
+            "id":                    meta["id"],
+            "type":                  meta["type"],
+            "label":                 extract_label(meta, prose),
+            "description":           extract_description(prose),
+            "attrs":                 build_attrs(meta),
+            "preconditions":         meta.get("preconditions", []),
+            "world_change":          meta.get("world_change", []),
+            "character_state":       meta.get("character_state"),
+            "character_state_after": meta.get("character_state_after"),
+            "emotional_arc":         meta.get("emotional_arc", []),
         })
 
     # Global edge deduplication
@@ -452,6 +458,14 @@ svg{width:100%;height:100%}
       <div class="li"><div class="ld" style="background:#7ee787"></div>Standard</div>
       <div class="li"><div class="ld" style="background:#f0b149"></div>Interlude</div>
       <div class="li"><div class="ld" style="background:#d2a8ff"></div>Resolution</div>
+      <h4>Emotion Ring (left→right)</h4>
+      <div class="li"><div class="ld" style="background:#ff6b6b"></div>Fear</div>
+      <div class="li"><div class="ld" style="background:#ff8c42"></div>Anger</div>
+      <div class="li"><div class="ld" style="background:#6bcb77"></div>Disgust</div>
+      <div class="li"><div class="ld" style="background:#4d9de0"></div>Sadness</div>
+      <div class="li"><div class="ld" style="background:#e1bc29"></div>Surprise</div>
+      <div class="li"><div class="ld" style="background:#f9c74f"></div>Joy</div>
+      <div class="li"><div class="ld" style="background:#f4a0d6"></div>Love</div>
     </div>
     <div id="ctrl">
       <button class="cb" id="z-in"  title="Zoom in">+</button>
@@ -485,13 +499,14 @@ const CANVAS_H = __CANVAS_H__;
 
 // ── Type metadata ─────────────────────────────────────────────────────────
 const TYPE = {
-  story:     { color:'#f78166', stroke:'#ff9580', shape:'star'    },
-  arc:       { color:'#f78166', stroke:'#ff9580', shape:'star'    },
-  character: { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
-  condition: { color:'#a371f7', stroke:'#c9b1ff', shape:'diamond' },
-  location:  { color:'#e3b341', stroke:'#f0c96d', shape:'diamond' },
-  object:    { color:'#bc8cff', stroke:'#d2a8ff', shape:'circle'  },
-  rule:      { color:'#8b949e', stroke:'#adbac7', shape:'hex'     },
+  constellation: { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  story:         { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  arc:           { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  character:     { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
+  condition:     { color:'#a371f7', stroke:'#c9b1ff', shape:'diamond' },
+  location:      { color:'#e3b341', stroke:'#f0c96d', shape:'diamond' },
+  object:        { color:'#bc8cff', stroke:'#d2a8ff', shape:'circle'  },
+  rule:          { color:'#8b949e', stroke:'#adbac7', shape:'hex'     },
 };
 
 const SCENE_COLOR = {
@@ -501,6 +516,68 @@ const SCENE_COLOR = {
   resolution: { color:'#d2a8ff', stroke:'#a371f7' },
   _default:   { color:'#58a6ff', stroke:'#1f6feb' },
 };
+
+// ── Emotion vocabulary ────────────────────────────────────────────────────
+const EMOTION_COLOR = {
+  fear:     '#ff6b6b',
+  anger:    '#ff8c42',
+  disgust:  '#6bcb77',
+  sadness:  '#4d9de0',
+  surprise: '#e1bc29',
+  joy:      '#f9c74f',
+  love:     '#f4a0d6',
+};
+
+const EMOTION_PRIMARY = {
+  // fear
+  fear:true, scared:'fear', anxious:'fear', insecure:'fear', weak:'fear', rejected:'fear', threatened:'fear',
+  helpless:'fear', frightened:'fear', overwhelmed:'fear', worried:'fear', inadequate:'fear', inferior:'fear',
+  worthless:'fear', insignificant:'fear', excluded:'fear', persecuted:'fear', nervous:'fear', exposed:'fear',
+  // anger
+  anger:true, let_down:'anger', humiliated:'anger', bitter:'anger', mad:'anger', aggressive:'anger',
+  frustrated:'anger', distant:'anger', critical:'anger', betrayed:'anger', resentful:'anger',
+  disrespected:'anger', ridiculed:'anger', indignant:'anger', violated:'anger', furious:'anger',
+  jealous:'anger', provoked:'anger', hostile:'anger', infuriated:'anger', annoyed:'anger',
+  withdrawn:'anger', numb:'anger', skeptical:'anger', dismissive:'anger',
+  // disgust
+  disgust:true, disapproving:'disgust', disappointed:'disgust', awful:'disgust', repelled:'disgust',
+  judgmental:'disgust', embarrassed:'disgust', appalled:'disgust', revolted:'disgust',
+  nauseated:'disgust', detestable:'disgust', horrified:'disgust', hesitant:'disgust',
+  // sadness
+  sadness:true, hurt:'sadness', depressed:'sadness', sorrow:'sadness', guilty:'sadness',
+  lonely:'sadness', bored:'sadness', anguished:'sadness', agony:'sadness', unhappy:'sadness',
+  grief:'sadness', powerless:'sadness', despair:'sadness', remorseful:'sadness', ashamed:'sadness',
+  isolated:'sadness', abandoned:'sadness', apathetic:'sadness', indifferent:'sadness',
+  // surprise
+  surprise:true, stunned:'surprise', confused:'surprise', amazed:'surprise', overcome:'surprise',
+  moved:'surprise', shocked:'surprise', dismayed:'surprise', disillusioned:'surprise',
+  perplexed:'surprise', astonished:'surprise', 'awe-struck':'surprise', speechless:'surprise',
+  astounded:'surprise', stimulated:'surprise', touched:'surprise',
+  // joy
+  joy:true, optimistic:'joy', trusting:'joy', peaceful:'joy', powerful:'joy', accepted:'joy',
+  proud:'joy', interested:'joy', content:'joy', playful:'joy', cheerful:'joy', hopeful:'joy',
+  inspired:'joy', open:'joy', thankful:'joy', loving:'joy', fulfilled:'joy', courageous:'joy',
+  creative:'joy', respected:'joy', valued:'joy', successful:'joy', confident:'joy', curious:'joy',
+  inquisitive:'joy', free:'joy', joyful:'joy', aroused:'joy', cheeky:'joy', excited:'joy',
+  enthusiastic:'joy', relieved:'joy', satisfied:'joy',
+  // love
+  love:true, affectionate:'love', longing:'love', desire:'love', tenderness:'love',
+  fondness:'love', romantic:'love', sentimental:'love', attracted:'love', passion:'love',
+  infatuation:'love', caring:'love', compassionate:'love',
+};
+
+function emotionPrimary(term) {
+  if (!term) return null;
+  const t = term.toLowerCase().replace(/\s+/g, '_');
+  const p = EMOTION_PRIMARY[t];
+  if (p === true) return t;
+  return p || null;
+}
+
+function emotionColor(term) {
+  const p = emotionPrimary(term);
+  return p ? EMOTION_COLOR[p] : '#8b949e';
+}
 
 const EDGE_COLOR = {
   leads_to:         '#ffa657',
@@ -639,6 +716,25 @@ function appendShape(sel, node) {
   }
 }
 
+// ── Emotion split ring (scene nodes with character_state) ─────────────────
+function appendEmotionRing(sel, node) {
+  if (node.type !== 'scene' || !node.character_state) return;
+  const r = (NODE_R['scene'] || 22) + 5;
+  const cIn  = emotionColor(node.character_state && node.character_state.emotional);
+  const cOut = emotionColor(node.character_state_after && node.character_state_after.emotional);
+  // Left semicircle = entering emotion; right = exiting
+  sel.append('path')
+    .attr('d', `M 0,${-r} A ${r},${r} 0 0,0 0,${r}`)
+    .attr('fill', 'none').attr('stroke', cIn)
+    .attr('stroke-width', 3).attr('stroke-opacity', 0.85)
+    .attr('pointer-events', 'none');
+  sel.append('path')
+    .attr('d', `M 0,${-r} A ${r},${r} 0 0,1 0,${r}`)
+    .attr('fill', 'none').attr('stroke', cOut)
+    .attr('stroke-width', 3).attr('stroke-opacity', 0.85)
+    .attr('pointer-events', 'none');
+}
+
 // ── Draw nodes ────────────────────────────────────────────────────────────
 const nodeGrps = root.append('g').selectAll('g')
   .data(NODES, d => d.id)
@@ -648,6 +744,7 @@ nodeGrps.each(function(d) {
   const sel = d3.select(this);
   sel.attr('class','node-g').attr('transform', `translate(${d.x},${d.y})`);
   appendShape(sel, d);
+  appendEmotionRing(sel, d);
   const labelR = NODE_R[d.type] || 18;
   sel.append('text').attr('class','n-label')
     .attr('y', labelR + 15).text(d.label);
@@ -759,6 +856,49 @@ function showDetail(node) {
       return `<div class="pc-row"><div>${JSON.stringify(pc)}</div></div>`;
     }).join('');
     body.appendChild(sec('Preconditions', rows));
+  }
+
+  // Emotional state (scenes)
+  if (node.character_state || node.character_state_after) {
+    const cs  = node.character_state       || {};
+    const csa = node.character_state_after || {};
+    const inColor  = emotionColor(cs.emotional);
+    const outColor = emotionColor(csa.emotional);
+    const chip = (label, color) =>
+      `<span style="display:inline-block;padding:2px 10px;border-radius:10px;
+        font-size:.68rem;font-family:'Courier New',monospace;font-weight:700;
+        background:${color}22;color:${color};border:1px solid ${color}66">${label}</span>`;
+    const transitionRow = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+      ${cs.emotional  ? chip(cs.emotional,  inColor)  : ''}
+      <span style="color:#8b949e;font-size:.8rem">→</span>
+      ${csa.emotional ? chip(csa.emotional, outColor) : ''}
+    </div>`;
+    const detailRows = [
+      cs.expectation  ? `<div class="pc-row"><div style="color:#8b949e;font-size:.63rem;font-family:'Courier New',monospace;margin-bottom:2px">expectation</div><div>${cs.expectation}</div></div>` : '',
+      cs.fear         ? `<div class="pc-row"><div style="color:#8b949e;font-size:.63rem;font-family:'Courier New',monospace;margin-bottom:2px">fear</div><div>${cs.fear}</div></div>` : '',
+      csa.shift       ? `<div class="pc-row"><div style="color:#8b949e;font-size:.63rem;font-family:'Courier New',monospace;margin-bottom:2px">shift</div><div>${csa.shift}</div></div>` : '',
+    ].join('');
+    body.appendChild(sec('Emotional State', transitionRow + detailRows));
+  }
+
+  // Emotional arc (stories)
+  if (node.emotional_arc && node.emotional_arc.length) {
+    const rows = node.emotional_arc.map(entry => {
+      const sceneNode = byId[entry.scene];
+      const cs  = sceneNode && sceneNode.character_state;
+      const csa = sceneNode && sceneNode.character_state_after;
+      const inColor  = cs  ? emotionColor(cs.emotional)  : '#8b949e';
+      const outColor = csa ? emotionColor(csa.emotional) : '#8b949e';
+      const dot = (c) => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};flex-shrink:0"></span>`;
+      return `<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #21262d">
+        <div style="display:flex;gap:3px;align-items:center;padding-top:2px;flex-shrink:0">${dot(inColor)}${dot(outColor)}</div>
+        <div>
+          <div style="font-size:.63rem;color:#79c0ff;font-family:'Courier New',monospace;margin-bottom:2px">${entry.scene}</div>
+          <div style="font-size:.73rem;color:#c9d1d9;line-height:1.5">${entry.beat}</div>
+        </div>
+      </div>`;
+    }).join('');
+    body.appendChild(sec('Emotional Arc', rows));
   }
 
   // World change

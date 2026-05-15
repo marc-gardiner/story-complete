@@ -46,7 +46,16 @@
   },
   "secondary_characters": [
     "character.big-bad-wolf"
-  ]
+  ],
+  "character_state": {
+    "emotional": "anxious",
+    "expectation": "the house will hold — it was sufficient when built",
+    "fear": "the threat is real and the straw will not be enough"
+  },
+  "character_state_after": {
+    "emotional": "overwhelmed",
+    "shift": "the bet was placed and lost; the world now has a measured threat and the first pig is running toward someone else's shelter"
+  }
 }
 ```
 
