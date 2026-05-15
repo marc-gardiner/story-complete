@@ -56,7 +56,16 @@
     "character.big-bad-wolf",
     "character.second-pig",
     "character.first-pig"
-  ]
+  ],
+  "character_state": {
+    "emotional": "frightened",
+    "expectation": "the house will hold — the design exceeds anything the wolf has demonstrated — but the wolf has not been wrong yet",
+    "fear": "if the brick house fails, there is nowhere left to run and no plan left to execute"
+  },
+  "character_state_after": {
+    "emotional": "relieved",
+    "shift": "the house held not because of luck but because the design exceeded the threat; the third pig did not know the wolf's exact load — they only built beyond what they could imagine; that turns out to have been enough"
+  }
 }
 ```
 

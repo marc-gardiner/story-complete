@@ -1,0 +1,193 @@
+id: meta.emotion-vocabulary
+version: "1.0"
+description: >
+  Controlled vocabulary for emotional states in character_state and
+  character_state_after fields. Based on the Junto Institute Emotion &
+  Feeling Wheel. Three levels of specificity: primary (inner ring),
+  secondary (middle ring), tertiary (outer ring). Any level is valid
+  as a value for character_state.emotional — more specific is preferred.
+  Pass 3 checks that emotional values resolve to a known term at any level.
+  Pass 4 uses this hierarchy to assess arc coherence: adjacent beats should
+  move along the wheel (nearby primaries or adjacent secondaries), not
+  teleport (e.g. terror → elated with no transitional beat).
+status: active
+owned_by: meta
+review_trigger: schema v1.3 adoption; any new genre profile that adds emotional arc requirements
+source: Junto Institute Emotion & Feeling Wheel
+
+---
+
+# Validation rules
+
+validation:
+  character_state_emotional:
+    rule: >
+      The value of character_state.emotional must appear in this file at
+      any level (primary, secondary, or tertiary). Case-insensitive match.
+      If the value is not found, Pass 3 emits a warning with the closest
+      valid term.
+    severity: warn
+  arc_coherence:
+    rule: >
+      Checked by Pass 4 (module.emotional-arc-review). Adjacent beats in
+      story.emotional_arc should represent plausible emotional transitions.
+      The wheel hierarchy provides the distance metric: same primary = low
+      distance; adjacent primaries = medium; opposite primaries = high.
+      A high-distance transition without an intermediate scene is a
+      Pass 4 warning, not a block.
+    severity: warn
+
+---
+
+# Primary emotions (inner ring)
+
+primaries:
+  - fear
+  - anger
+  - disgust
+  - sadness
+  - surprise
+  - joy
+  - love
+
+---
+
+# Full hierarchy
+
+emotions:
+
+  fear:
+    secondaries:
+      scared:
+        tertiaries: [helpless, frightened]
+      anxious:
+        tertiaries: [overwhelmed, worried]
+      insecure:
+        tertiaries: [inadequate, inferior]
+      weak:
+        tertiaries: [worthless, insignificant]
+      rejected:
+        tertiaries: [excluded, persecuted]
+      threatened:
+        tertiaries: [nervous, exposed]
+
+  anger:
+    secondaries:
+      let_down:
+        tertiaries: [betrayed, resentful]
+      humiliated:
+        tertiaries: [disrespected, ridiculed]
+      bitter:
+        tertiaries: [indignant, violated]
+      mad:
+        tertiaries: [furious, jealous]
+      aggressive:
+        tertiaries: [provoked, hostile]
+      frustrated:
+        tertiaries: [infuriated, annoyed]
+      distant:
+        tertiaries: [withdrawn, numb]
+      critical:
+        tertiaries: [skeptical, dismissive]
+
+  disgust:
+    secondaries:
+      disapproving:
+        tertiaries: [judgmental, embarrassed]
+      disappointed:
+        tertiaries: [appalled, revolted]
+      awful:
+        tertiaries: [nauseated, detestable]
+      repelled:
+        tertiaries: [horrified, hesitant]
+
+  sadness:
+    secondaries:
+      hurt:
+        tertiaries: [anguished, agony]
+      depressed:
+        tertiaries: [unhappy, grief]
+      sorrow:
+        tertiaries: [powerless, despair]
+      guilty:
+        tertiaries: [remorseful, ashamed]
+      lonely:
+        tertiaries: [isolated, abandoned]
+      bored:
+        tertiaries: [apathetic, indifferent]
+
+  surprise:
+    secondaries:
+      stunned:
+        tertiaries: [shocked, dismayed]
+      confused:
+        tertiaries: [disillusioned, perplexed]
+      amazed:
+        tertiaries: [astonished, awe-struck]
+      overcome:
+        tertiaries: [speechless, astounded]
+      moved:
+        tertiaries: [stimulated, touched]
+
+  joy:
+    secondaries:
+      optimistic:
+        tertiaries: [hopeful, inspired]
+      trusting:
+        tertiaries: [open, thankful]
+      peaceful:
+        tertiaries: [loving, fulfilled]
+      powerful:
+        tertiaries: [courageous, creative]
+      accepted:
+        tertiaries: [respected, valued]
+      proud:
+        tertiaries: [successful, confident]
+      interested:
+        tertiaries: [curious, inquisitive]
+      content:
+        tertiaries: [free, joyful]
+      playful:
+        tertiaries: [aroused, cheeky]
+      cheerful:
+        tertiaries: [excited, enthusiastic]
+
+  love:
+    secondaries:
+      affectionate:
+        tertiaries: [fondness, romantic]
+      longing:
+        tertiaries: [sentimental, attracted]
+      desire:
+        tertiaries: [passion, infatuation]
+      tenderness:
+        tertiaries: [caring, compassionate]
+      peaceful:
+        tertiaries: [relieved, satisfied]
+
+---
+
+# Arc transition reference
+
+# Useful guidance for Pass 4 arc coherence checking and for authors
+# choosing beats. Adjacent primaries share enough emotional register
+# to allow a single-scene transition. Opposite primaries require
+# at least one intermediate beat.
+
+adjacency:
+  fear:    [surprise, anger, sadness]
+  anger:   [fear, disgust, sadness]
+  disgust: [anger, sadness]
+  sadness: [disgust, anger, fear, surprise]
+  surprise: [fear, sadness, joy]
+  joy:     [surprise, love]
+  love:    [joy, surprise]
+
+opposites:
+  fear:    [joy, love]
+  anger:   [love, joy]
+  disgust: [joy]
+  sadness: [joy]
+  surprise: [disgust]
+  joy:     [fear, anger, sadness]
+  love:    [fear, anger]
