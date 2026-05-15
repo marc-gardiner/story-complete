@@ -9,7 +9,7 @@ description: >
   reading and reasoning over the story's prose and intent.
 
   Pass 3 checks run in the standard pipeline. Pass 4 is triggered explicitly
-  (sdd assess --invest story.X) — it is not a pipeline gate. This distinction
+  (nsm assess --invest story.X) — it is not a pipeline gate. This distinction
   is intentional: LLM reasoning costs tokens; structural checks are free.
   The user runs Pass 4 when they want depth, not on every push.
 status: active
@@ -352,7 +352,7 @@ pass_3_rules:
 ---
 
 pass_4_module: module.invest-gate
-pass_4_trigger: explicit — run with "sdd assess --invest story.X"; not a pipeline gate
+pass_4_trigger: explicit — run with "nsm assess --invest story.X"; not a pipeline gate
 pass_4_covers: [I, N, V, E, S, T] qualitative depth; N has no Pass 3 proxy at all
 pass_4_token_note: >
   The module processes one story at a time. For a universe with 10 stories,

@@ -26,7 +26,7 @@ except ImportError:
 # ─── Paths ───────────────────────────────────────────────────────────────────
 
 REPO_ROOT          = Path(__file__).resolve().parent.parent
-CONSTELLATIONS_DIR = REPO_ROOT / "universes"
+UNIVERSES_DIR = REPO_ROOT / "universes"
 TEST_DIR           = Path(__file__).resolve().parent / "test"
 NSM_DIR            = Path(__file__).resolve().parent
 
@@ -1359,7 +1359,7 @@ def _run_fixture(fixture_dir: Path) -> tuple[bool, list[str]]:
             nodes = load_nodes(resolved, tag_filter)
         else:
             # Fallback: scan all universes/ for matching tag
-            nodes = load_nodes(CONSTELLATIONS_DIR, tag_filter)
+            nodes = load_nodes(UNIVERSES_DIR, tag_filter)
     else:
         # Inline fixtures: load .md files from the fixture directory itself
         nodes = load_nodes(fixture_dir)
@@ -1469,10 +1469,10 @@ def main() -> int:
         return run_test_mode()
 
     if args.universe:
-        target = CONSTELLATIONS_DIR / args.universe
+        target = UNIVERSES_DIR / args.universe
         if not target.exists():
             print(f"Error: universe '{args.universe}' not found "
-                  f"in {CONSTELLATIONS_DIR}", file=sys.stderr)
+                  f"in {UNIVERSES_DIR}", file=sys.stderr)
             return 1
         nodes = load_nodes(target)
         result = validate_universe(nodes, as_of=args.as_of)
@@ -1483,13 +1483,13 @@ def main() -> int:
         ) else 1
 
     # No flags — validate all universes
-    if not CONSTELLATIONS_DIR.exists():
-        print(f"Error: universes directory not found at {CONSTELLATIONS_DIR}",
+    if not UNIVERSES_DIR.exists():
+        print(f"Error: universes directory not found at {UNIVERSES_DIR}",
               file=sys.stderr)
         return 1
 
     overall_exit = 0
-    for universe_dir in sorted(CONSTELLATIONS_DIR.iterdir()):
+    for universe_dir in sorted(UNIVERSES_DIR.iterdir()):
         if not universe_dir.is_dir():
             continue
         nodes = load_nodes(universe_dir)

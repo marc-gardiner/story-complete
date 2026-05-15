@@ -26,7 +26,7 @@
     "fear": "That the results will be so generic as to be useless, confirming her suspicion that no job platform can actually understand her situation"
   },
   "character_state_after": {
-    "emotional": "surprised",
+    "emotional": "stunned",
     "shift": "The system was honest about what it did not know — it told her the results were limited and named specifically what would improve them; she did not expect the system to admit its own uncertainty, and that admission has made her consider trusting it further"
   }
 }

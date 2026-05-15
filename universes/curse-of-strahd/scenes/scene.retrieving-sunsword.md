@@ -13,7 +13,7 @@
   "pass_threshold": 1.0,
   "preconditions": [
     {
-      "source": "scene.tarokka-reading",
+      "source": "condition.sunsword-location-known",
       "outcome": "sunsword-location-known"
     }
   ],

@@ -13,7 +13,7 @@
   "pass_threshold": 1.0,
   "preconditions": [
     {
-      "source": "scene.tarokka-reading",
+      "source": "condition.tome-location-known",
       "outcome": "tome-location-known"
     }
   ],
