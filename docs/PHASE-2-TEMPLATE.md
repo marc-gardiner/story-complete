@@ -4,7 +4,7 @@
 **Effort:** Medium (narrative judgment required)  
 **Input:** Phase 1 skeleton  
 **Output:** Complete story arcs with anchor scenes, preconditions, world_change, terminal endings  
-**Reference:** `constellations/curse-of-strahd/` Phase 2 state
+**Reference:** `universes/curse-of-strahd/` Phase 2 state
 
 ---
 
@@ -32,7 +32,7 @@
   "type": "story",
   "version": "1.0",
   "status": "draft",
-  "owned_by": "{constellation-name}",
+  "owned_by": "{universe-name}",
   "story_type": "introduction|alliance-building|investigation|artifact-hunt|climax|resolution",
   "character": "character.{protagonist-id}",
   "scenes": ["scene.id-1", "scene.id-2", "..."],
@@ -120,7 +120,7 @@ Leads to: story.assault-on-castle-ravenloft
   "type": "scene",
   "version": "1.0",
   "status": "draft",
-  "owned_by": "{constellation-name}",
+  "owned_by": "{universe-name}",
   "primary_character": "character.{id}",
   "secondary_characters": ["character.id-1", "character.id-2"],
   "location": "location.{id}",
@@ -128,7 +128,7 @@ Leads to: story.assault-on-castle-ravenloft
   "scene_type": "entry|combat|investigation|revelation|decision|climax|victory|tragedy|redemption|adversarial",
   "prominence": "major|moderate",
   "pass_threshold": 1.0,
-  "tags": ["{constellation-tag}", "arc-tag", "scene-type-tag"],
+  "tags": ["{universe-tag}", "arc-tag", "scene-type-tag"],
   "world_change": [
     {
       "id": "outcome-id-1",
@@ -221,8 +221,8 @@ Leads to: `scene.id`
   "type": "condition",
   "version": "1.0",
   "status": "active",
-  "owned_by": "{constellation-name}",
-  "tags": ["{constellation-tag}", "world-state"]
+  "owned_by": "{universe-name}",
+  "tags": ["{universe-tag}", "world-state"]
 }
 ```
 
@@ -357,7 +357,7 @@ scene.interpreting-the-reading (precondition: is part of the reading results)
 
 ### Step 6: Update README
 
-**Update:** `constellations/{name}/README.md`
+**Update:** `universes/{name}/README.md`
 
 **Change Phase from 1 to 2:**
 

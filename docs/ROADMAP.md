@@ -1,4 +1,4 @@
-# Story-Driven Development — Product Roadmap
+# Story Complete — Product Roadmap
 
 ## What We Are Building
 
@@ -33,7 +33,7 @@ Current tooling conflates two questions: "does this feature work?" and "does the
 
 The story spine is a structural pattern from dramatic writing: a sequence of beats that identifies the events and emotional experience of a character at each significant moment in the narrative. The beats are not a plot summary — they are an emotional map. "Once upon a time... Every day... Until one day... Because of that... Because of that... Until finally... And ever since then." Each beat names both what happens and what the character feels or decides as a result.
 
-This is directly relevant to SDD. The scene is the atomic unit of the story graph. But scenes as currently modelled capture what happens and what changes — not the emotional register of the character moving through them. A story can be structurally valid (all preconditions satisfied, all world changes produced, no contradictions) and emotionally incoherent: the character arrives at the results page in a state of anxiety, has a perfectly successful matching experience, and the story never acknowledges the transition from anxious to confident. The emotional arc is a design gap, not a missing test.
+This is directly relevant to Story Complete. The scene is the atomic unit of the story graph. But scenes as currently modelled capture what happens and what changes — not the emotional register of the character moving through them. A story can be structurally valid (all preconditions satisfied, all world changes produced, no contradictions) and emotionally incoherent: the character arrives at the results page in a state of anxiety, has a perfectly successful matching experience, and the story never acknowledges the transition from anxious to confident. The emotional arc is a design gap, not a missing test.
 
 The emotional arc across a story is the sequence of character states — internal, affective, not just systemic. The scene already captures external state change (`world_change`). The story spine captures internal state change: what the character is feeling at the start of each scene, and how that feeling shifts as a result of what happens.
 
@@ -90,11 +90,11 @@ Pass 4 emotional arc coherence check is a Phase 3 reasoning module: `module.emot
 
 These decisions are made and closed. They are not revisited without a documented reason.
 
-### 1. SDD is the design layer. Jira is the execution layer.
+### 1. Story Complete is the design layer. Jira is the execution layer.
 
-SDD produces a validated product model: characters, stories, scenes with verified precondition chains, adversarial coverage, and no unresolved contradictions. That model is the input to implementation planning. The transformation from product model to implementation plan — breaking stories into tasks, estimating, sequencing — is a distinct, highly technical step that happens downstream.
+Story Complete produces a validated product model: characters, stories, scenes with verified precondition chains, adversarial coverage, and no unresolved contradictions. That model is the input to implementation planning. The transformation from product model to implementation plan — breaking stories into tasks, estimating, sequencing — is a distinct, highly technical step that happens downstream.
 
-Jira integration is a future connector, not a core concern. When built, it is a sync layer: SDD-validated stories flow into Jira as well-formed tickets. Jira is never the authoring surface. SDD is upstream.
+Jira integration is a future connector, not a core concern. When built, it is a sync layer: Story Complete-validated stories flow into Jira as well-formed tickets. Jira is never the authoring surface. Story Complete is upstream.
 
 ### 2. The file is the unit of storage.
 
@@ -123,11 +123,11 @@ Passes 1–3 are deterministic and fast. Pass 4 is the only LLM call. It runs wi
 
 ### 5. Distribution strategy: Obsidian plugin + Claude plugin → standalone → execution connectors.
 
-**Obsidian plugin and Claude plugin first — in parallel.** The SDD file format is natively readable in Obsidian. The Obsidian plugin adds node templates, variable rendering, validation results, and graph view enhancements. The Claude plugin surfaces the authoring assistant and Pass 4 reasoning conversationally, directly in Claude.ai — no file system required. Both target the same Phase 4 milestone. They reach different users: Obsidian reaches document-native teams; Claude reaches anyone already working with AI.
+**Obsidian plugin and Claude plugin first — in parallel.** The Story Complete file format is natively readable in Obsidian. The Obsidian plugin adds node templates, variable rendering, validation results, and graph view enhancements. The Claude plugin surfaces the authoring assistant and Pass 4 reasoning conversationally, directly in Claude.ai — no file system required. Both target the same Phase 4 milestone. They reach different users: Obsidian reaches document-native teams; Claude reaches anyone already working with AI.
 
 **Standalone web application second.** Adds real-time team collaboration, role-based access, comment threads, review workflows, and the full authoring experience. Obsidian and Claude plugin users migrate here for team use.
 
-**Execution connectors third.** SDD-validated stories sync downstream into execution tooling (Jira, Gherkin export, delivery pipeline integration). These are adapters, not the product. The connector is always the last mile.
+**Execution connectors third.** Story Complete-validated stories sync downstream into execution tooling (Jira, Gherkin export, delivery pipeline integration). These are adapters, not the product. The connector is always the last mile.
 
 ---
 
@@ -238,7 +238,7 @@ What is true of this buyer:
 
 Why this is a genuine edge: this is not a hypothesized buyer. This is a person you have been. You have reported on product health without coherent tooling. You have managed PMs writing stories that nobody validated at the model level. You have been the person who discovered a product incoherence in production that was a design defect from the beginning. The buyer's pain is your prior experience. That is not a positioning statement — it is a genuine informational advantage.
 
-The coherent position: a one-person product studio where the story graph methodology is both the operating system and the first product. The methodology is how you work. The product is what you are building with it. Every article published, every constellation committed, every schema versioned is simultaneously a demonstration of the methodology and development of the product. The work is the proof.
+The coherent position: a one-person product studio where the story graph methodology is both the operating system and the first product. The methodology is how you work. The product is what you are building with it. Every article published, every universe committed, every schema versioned is simultaneously a demonstration of the methodology and development of the product. The work is the proof.
 
 ---
 
@@ -267,14 +267,14 @@ The system has three surfaces that need coherent names before going public:
 
 - **The methodology** — the intellectual framework. Already named: **Story Graph Integrity**. This is what the articles stake. It is the thing you own before the product exists.
 - **The harness** — the validation pipeline. Already named: **the Story Graph Harness** (or **Story Complete Harness**). This is the technical artifact — the CLI, the passes, the genre profiles, the assertion runner.
-- **The product** — the full authoring and validation experience: author a constellation, run the harness, export the outputs. This needs a name.
+- **The product** — the full authoring and validation experience: author a universe, run the harness, export the outputs. This needs a name.
 
 **Candidate product names:**
 
 | Name | Rationale |
 |---|---|
 | **Story Complete** | Already in use as the project name. Clean. The methodology and the product share the brand. Risk: too literal, sounds like a graphing tool. |
-| **Constella** | References constellation — the unit of the design system. Short, memorable, domain-agnostic. |
+| **Constella** | References universe — the unit of the design system. Short, memorable, domain-agnostic. |
 | **Storyform** | Form as in structure — the form a story takes when it's been made structural and validated. Captures both narrative and rigor. |
 | **Groundwork** | The design ground truth before implementation. But loses the narrative framing. |
 
@@ -287,7 +287,7 @@ Decision needed: pick one. The name appears in articles, the GitHub repo URL, an
 Claude plugin         Story Complete Harness      Stakeholder summary
 Obsidian plugin       Genre-aware passes      Architecture brief
 Standalone app        Layer 1/2/3 checks      UI design brief
-                      Constellation fixtures  Jira tickets
+                      Universe fixtures  Jira tickets
                                               Gherkin tests
 ```
 
@@ -305,7 +305,7 @@ Open source the schema and harness; sell the authoring experience and team colla
 
 - `nsm/meta.*.yaml` files: public, versioned, forkable. The schema is the methodology. It gets cited.
 - Validation CLI: open source. The harness validates the open schema. Anyone can run it.
-- Authoring experience (Claude plugin, Obsidian plugin, standalone app): the product. Team features, role-based access, stakeholder views, constellation management.
+- Authoring experience (Claude plugin, Obsidian plugin, standalone app): the product. Team features, role-based access, stakeholder views, universe management.
 - Consulting wedge: "I will run Story Graph Integrity on your product spec and show you what's broken." This is the enterprise entry point for the buyer already defined.
 
 ---
@@ -314,11 +314,11 @@ Open source the schema and harness; sell the authoring experience and team colla
 
 The `product-spec` genre profile is the flagship. Every other genre is a proof of domain-agnosticism. The product design genre is the one that gets the integration work, the documentation, and the examples.
 
-**The near-term integration vision:** a validated product-spec constellation becomes the input to three downstream disciplines simultaneously:
+**The near-term integration vision:** a validated product-spec universe becomes the input to three downstream disciplines simultaneously:
 
 **Architecture design:**
 
-The story graph already encodes bounded contexts (objects), event flows (follows_from chains), domain events (world_change outcomes), NFR contracts (rules), and service ownership (owned_by fields). A validated constellation can generate an architecture brief:
+The story graph already encodes bounded contexts (objects), event flows (follows_from chains), domain events (world_change outcomes), NFR contracts (rules), and service ownership (owned_by fields). A validated universe can generate an architecture brief:
 - Objects → service or bounded context candidates
 - Follows_from chains with world_change → event flow diagrams
 - Rules → NFR contract inputs (latency SLAs, privacy boundaries, structural integrity)
@@ -334,7 +334,7 @@ The story graph already encodes everything a UI designer needs:
 - Location atmosphere prose → visual design brief (what is the UX register of this context?)
 - Emotional arc beats → micro-copy brief (what does the copy at each transition need to do emotionally?)
 
-**The output artifacts** from a validated product-spec constellation:
+**The output artifacts** from a validated product-spec universe:
 
 | Artifact | Produced from | Consumer |
 |---|---|---|
@@ -353,15 +353,15 @@ Each of these is a Phase 6 connector. The product design genre is the one that e
 
 ### 3. Scale and Genre Testing Program
 
-Running the harness only against Three Pigs (small, fantasy) and Career Compass (medium, product-spec) is insufficient to validate the genre profile system, the coherence model, or the scale claims. We need constellations at multiple sizes and across multiple genre profiles before the methodology is publishable as a framework.
+Running the harness only against Three Pigs (small, fantasy) and Career Compass (medium, product-spec) is insufficient to validate the genre profile system, the coherence model, or the scale claims. We need universes at multiple sizes and across multiple genre profiles before the methodology is publishable as a framework.
 
-**Required test constellations:**
+**Required test universes:**
 
-| Constellation | Genre | Scale | What it validates |
+| Universe | Genre | Scale | What it validates |
 |---|---|---|---|
 | `three-little-pigs` | episodic-comedy (currently product-spec) | Small (6 scenes) | Cross-story suppression, outcome asymmetry ✅ exists |
 | `career-compass` | product-spec | Medium (8–12 scenes) | Full validation pipeline, emotional arc ✅ exists |
-| `oss-product-brief` | product-spec | Small (3–5 scenes) | Minimal viable product-spec constellation |
+| `oss-product-brief` | product-spec | Small (3–5 scenes) | Minimal viable product-spec universe |
 | `curse-of-strahd` | game-campaign | Large (30+ scenes, 3+ arcs) | Arc-level coherence, scoped overlay, scale ceiling |
 | `legal-nda` | legal-contract | Small (4–6 clauses as scenes) | Contradicts-as-warning, breach scene requirement |
 | `clinical-triage` | clinical-pathway | Medium (8–10 scenes) | branching_outcomes_required, contraindication as contradicts |
@@ -374,7 +374,7 @@ Running the harness only against Three Pigs (small, fantasy) and Career Compass 
 - **Medium** (6–15 stories, 20–50 scenes): harness runs in <30 seconds; arc grouping optional
 - **Large** (15+ stories, 50+ scenes): arc grouping required; harness runtime is a design constraint
 
-The Curse of Strahd constellation is the explicit large-scale stress test. It has branching arc structure, antagonist characters with their own arc, secrets (scoped overlay), and enough scenes to surface the O(n²) coherence checking concern documented in `meta.scalability-constraints.yaml`.
+The Curse of Strahd universe is the explicit large-scale stress test. It has branching arc structure, antagonist characters with their own arc, secrets (scoped overlay), and enough scenes to surface the O(n²) coherence checking concern documented in `meta.scalability-constraints.yaml`.
 
 **Testing priority:** `oss-product-brief` first (validates the minimal path; low cost), `legal-nda` second (validates the contradicts-as-warning genre rule in a real domain), `clinical-triage` third (validates branching_outcomes_required with real clinical logic).
 
@@ -382,11 +382,11 @@ The Curse of Strahd constellation is the explicit large-scale stress test. It ha
 
 ### 4. Architecture and UI Design Skill Integration
 
-This is the highest-leverage near-term integration. A validated product-spec constellation already contains the information that architecture and UI design decisions are made from. Making that information consumable by downstream skills closes the loop between product specification and implementation.
+This is the highest-leverage near-term integration. A validated product-spec universe already contains the information that architecture and UI design decisions are made from. Making that information consumable by downstream skills closes the loop between product specification and implementation.
 
 **Architecture skill integration (Phase 3 / Phase 6):**
 
-The architecture brief output is a reasoning module: `module.architecture-brief`. Input: the full validated constellation. Output: a structured brief containing service/bounded context candidates (from objects), event flow sketch (from follows_from + world_change chains), NFR contract list (from rules), and dependency graph (from connections.depends_on).
+The architecture brief output is a reasoning module: `module.architecture-brief`. Input: the full validated universe. Output: a structured brief containing service/bounded context candidates (from objects), event flow sketch (from follows_from + world_change chains), NFR contract list (from rules), and dependency graph (from connections.depends_on).
 
 This is not code generation. It is design input. The brief is reviewed by an engineering lead before any architectural decision is made. The module generates the brief; the human makes the decision.
 
@@ -400,7 +400,7 @@ This brief is the handoff artifact from the story graph to a design tool (Figma,
 
 Both modules are Phase 3 reasoning modules registered in `nsm/meta.reasoning-modules.yaml`. They run on demand (not as part of the automated validation pipeline — they are authoring outputs, not integrity checks). The output format is markdown, designed to be pasted into Figma, a Confluence page, or a GitHub issue.
 
-The Claude plugin is the natural delivery surface: "Generate architecture brief for career-compass constellation" runs `module.architecture-brief` conversationally and returns the brief in the Claude interface. No file system required.
+The Claude plugin is the natural delivery surface: "Generate architecture brief for career-compass universe" runs `module.architecture-brief` conversationally and returns the brief in the Claude interface. No file system required.
 
 ---
 
@@ -410,9 +410,9 @@ The spec graph externalizes PM and architect expertise that currently lives in i
 
 > **A new contributor can follow any precondition chain, identify its satisfying world_change, and understand the character's state at each scene without asking a human.**
 
-This is testable. After any new constellation is published, select a scene a first-time reader might arrive at without prior context. Verify that all referenced nodes, character states, and precondition sources are resolvable within two connection hops using only the node files. If they are not, the spec has a gap — not the reviewer.
+This is testable. After any new universe is published, select a scene a first-time reader might arrive at without prior context. Verify that all referenced nodes, character states, and precondition sources are resolvable within two connection hops using only the node files. If they are not, the spec has a gap — not the reviewer.
 
-Add this check to the graph integrity check session task in CLAUDE.md. It is not an automated pass — it is a human readability gate that runs on every new constellation before it is considered authoritative.
+Add this check to the graph integrity check session task in CLAUDE.md. It is not an automated pass — it is a human readability gate that runs on every new universe before it is considered authoritative.
 
 ---
 
@@ -426,7 +426,7 @@ governs one specific relationship between node types.
 **Why it matters:** The existing validation pipeline (Passes 1–3) enforces
 structural correctness and INVEST/SPIDR quality. It does not enforce
 *semantic coherence* — whether the stories, rules, and locations form a
-coherent system. A constellation can be structurally valid and still contain
+coherent system. A universe can be structurally valid and still contain
 NFRs that silently shift from constraints to features across stories, product
 signals with no explanation paired to them, or scene transitions that leave
 acquisition locations without asserting value was delivered. The narrative
@@ -442,9 +442,9 @@ not as Pass 4 prose review findings.
 | **Dramatica** | Signal × Reaction pairs | A product scene that delivers a score, ranking, or recommendation with no explanation scene paired to it in the same story |
 | **Genette** | Scene × Object knowledge | A scene that references an outcome the object does not declare visible — the scene knows more than its declared dependency exposes |
 
-**Genre scoping:** These rules are not uniform across constellation genres.
-Propp's folk-narrative spine applies to narrative constellations (Three Pigs)
-as a strict sequencing constraint. For product constellations (Career Compass,
+**Genre scoping:** These rules are not uniform across universe genres.
+Propp's folk-narrative spine applies to narrative universes (Three Pigs)
+as a strict sequencing constraint. For product universes (Career Compass,
 Plausible Analytics), Propp's intent is expressed differently: acquisition
 locations must assert value delivery via blocking outcomes, not via navigation
 direction constraints. This genre-scoped application is the first instance of
@@ -462,8 +462,8 @@ before it is applied to the larger genre profile set.
 - `greimas.undeclared-actant-role` — warn
 - `greimas.opponent-without-mitigation` — warn
 - `propp.sequence-violation` — block (story-level spine order)
-- `propp.location-transition-violation` — warn (narrative constellations only)
-- `propp.acquisition-outcome-required` — warn (product constellations only)
+- `propp.location-transition-violation` — warn (narrative universes only)
+- `propp.acquisition-outcome-required` — warn (product universes only)
 - `cov.signal-reaction-symmetry` — warn
 - `genette.focalization-violation` — warn
 
@@ -479,7 +479,7 @@ before it is applied to the larger genre profile set.
 
 **Implementation plan:** `docs/NARRATIVE-FRAMEWORK-PLAN.md`
 
-**Prerequisite for B3b and B3c:** A `constellation_genre` field or
+**Prerequisite for B3b and B3c:** A `universe_genre` field or
 tag-derived genre classification must be introduced before the genre-scoped
 Propp rules can be merged. This is the concrete first step toward the full
 genre profile system and should be treated as a Phase 1 schema addition.
@@ -488,14 +488,14 @@ genre profile system and should be treated as a Phase 1 schema addition.
 
 ## Proof of Concept Domains
 
-Story Complete is domain-agnostic. Validating this claim requires constellations in multiple domains before distribution tooling is built. Short-term and medium-term POC targets:
+Story Complete is domain-agnostic. Validating this claim requires universes in multiple domains before distribution tooling is built. Short-term and medium-term POC targets:
 
 **Short-term POCs (current phase):**
 - `three-little-pigs` — Children's story. Validates: multi-character scenes, world rules as physics, three-variant `contrasts_with` cluster. ✅ Complete.
-- `oss-product-brief` — Small open source product brief. Validates: the SDD stack in a software product context without enterprise complexity.
+- `oss-product-brief` — Small open source product brief. Validates: the Story Complete stack in a software product context without enterprise complexity.
 
 **Medium-term POCs:**
-- `curse-of-strahd` — D&D campaign. Validates: large-scale constellation, antagonist characters, branching arc structure, secrets/scoped content overlay (players vs. DM view).
+- `curse-of-strahd` — D&D campaign. Validates: large-scale universe, antagonist characters, branching arc structure, secrets/scoped content overlay (players vs. DM view).
 - `enterprise-content-model` — Enterprise product modelling. Validates: team-scale collaboration, stakeholder-specific views, Jira connector requirements.
 
 **Long-term POCs (domain expansion):**
@@ -508,7 +508,7 @@ Story Complete is domain-agnostic. Validating this claim requires constellations
 
 ## What Else Could the Story Graph Model?
 
-The SDD node structure — actors in contexts, interacting with capabilities, under rules, producing world changes — is not a software concept. It is a universal modeling primitive. Any system that can be described as *who does what, where, under what constraints, with what consequences* is a candidate for a story graph.
+The Story Complete node structure — actors in contexts, interacting with capabilities, under rules, producing world changes — is not a software concept. It is a universal modeling primitive. Any system that can be described as *who does what, where, under what constraints, with what consequences* is a candidate for a story graph.
 
 The question is not whether the schema fits. The question is whether making the graph explicit and validated produces value that the current way of working does not. In every domain below, the answer appears to be yes: ambiguity is expensive, contradictions are costly, and the existing artefacts (contracts, codes, zoning maps, design documents) are not connected to each other in a way that makes gaps visible.
 
@@ -598,11 +598,11 @@ Policy contradictions — two stories making incompatible eligibility claims —
 
 A deterministic graph layout is one where the same structure always produces the same visual output. This is not a cosmetic preference — it is a communication guarantee.
 
-In all four domains above (and in software product design), the visualized graph is itself a deliverable. A legal team reviewing a contract constellation, a city council reviewing a development proposal, a compliance officer reviewing control coverage — all of them need a graph they can read consistently across sessions, share with colleagues, and annotate without the layout shifting under them.
+In all four domains above (and in software product design), the visualized graph is itself a deliverable. A legal team reviewing a contract universe, a city council reviewing a development proposal, a compliance officer reviewing control coverage — all of them need a graph they can read consistently across sessions, share with colleagues, and annotate without the layout shifting under them.
 
-The design principle: **the graph renders from the structure, not from force-directed physics.** Causal chains (`follows_from`) flow left to right. Parallel paths (`runs_parallel_to`) are vertically aligned. Contradictions (`contradicts`) are rendered in a distinct visual register. Node prominence weights visual size. The same constellation viewed on two different machines produces the same layout.
+The design principle: **the graph renders from the structure, not from force-directed physics.** Causal chains (`follows_from`) flow left to right. Parallel paths (`runs_parallel_to`) are vertically aligned. Contradictions (`contradicts`) are rendered in a distinct visual register. Node prominence weights visual size. The same universe viewed on two different machines produces the same layout.
 
-**Chronological layout** is the primary axis for story and scene graphs. The horizontal axis is time — earlier scenes on the left, later scenes on the right, determined by `follows_from` depth from the root. The vertical axis is populated by character or domain grouping. This gives every constellation a natural swimlane layout: the reader scans left to right to follow the causal chain, and top to bottom to compare parallel journeys happening at the same narrative moment. A user who has never seen the constellation before can orient immediately — the layout teaches the structure without a legend.
+**Chronological layout** is the primary axis for story and scene graphs. The horizontal axis is time — earlier scenes on the left, later scenes on the right, determined by `follows_from` depth from the root. The vertical axis is populated by character or domain grouping. This gives every universe a natural swimlane layout: the reader scans left to right to follow the causal chain, and top to bottom to compare parallel journeys happening at the same narrative moment. A user who has never seen the universe before can orient immediately — the layout teaches the structure without a legend.
 
 This is not achievable with force-directed layouts. It is the reason deterministic rendering is a first-class requirement and not a cosmetic choice.
 
@@ -612,7 +612,7 @@ This is a Phase 4 / Phase 5 design constraint, not an implementation detail. It 
 
 ## Competitive Landscape and Timing
 
-The SDD category is forming now. Three well-resourced actors are approaching the same unclaimed position from adjacent angles. The window to establish Story Complete as the canonical spec-graph format is measured in months, not years.
+The Story Complete category is forming now. Three well-resourced actors are approaching the same unclaimed position from adjacent angles. The window to establish Story Complete as the canonical spec-graph format is measured in months, not years.
 
 ### Actors to Watch
 
@@ -620,7 +620,7 @@ The SDD category is forming now. Three well-resourced actors are approaching the
 
 **Kiro (AWS)** — Spec-driven IDE with "spec correctness testing" (property-based tests from spec prose). Three flat markdown files today; no graph. AWS IDE distribution is formidable. The pricing controversy (early 2026) is a near-term weakness, not a long-term constraint. Watch for: graph layer, narrative vocabulary additions, or a PM-audience pivot.
 
-**Tessl (Series A)** — Most ambitious vision in the category: "humans write specs, AI writes all code." Specs are documents today; no graph. Best-funded pure-play SDD actor. Watch for: Series B announcement, which typically precedes a major product expansion.
+**Tessl (Series A)** — Most ambitious vision in the category: "humans write specs, AI writes all code." Specs are documents today; no graph. Best-funded pure-play Story Complete actor. Watch for: Series B announcement, which typically precedes a major product expansion.
 
 **Jira Product Discovery + Atlassian Teamwork Graph** — Atlassian has PM mindshare, Jira integration network, and Rovo AI. Generic typed links exist ("blocks," "relates to"); no spec-graph semantics. Watch for: any announcement of "narrative traceability" or "spec-level dependency types" in Product Discovery.
 
@@ -634,7 +634,7 @@ The SDD category is forming now. Three well-resourced actors are approaching the
 | Kiro adds graph layer | Obsidian plugin + Claude plugin already in users' hands | 2 |
 | Tessl announces graph spec format | Category definition article already public; typed-edge claim already staked | 2 |
 | Jira adds spec-graph semantics | Execution connector already published; Story Complete positioned as upstream of Jira, not competitive | 6 |
-| NDD tooling matures | Offer NDD-to-SDD migration path; NDD practitioners already understand the value prop | 4 |
+| NDD tooling matures | Offer NDD-to-Story Complete migration path; NDD practitioners already understand the value prop | 4 |
 
 ### The Timing Constraint
 
@@ -645,16 +645,16 @@ Story Complete needs one public, working distribution artifact before any of the
 ## Roadmap Phases
 
 ### Phase 0 — Foundation `[complete]`
-*SDD system design and reference implementation for Career Compass.*
+*Story Complete system design and reference implementation for Career Compass.*
 
-- [x] SDD node type schema (`nsm/meta.schema.yaml`)
+- [x] Story Complete node type schema (`nsm/meta.schema.yaml`)
 - [x] Connection type taxonomy (`nsm/meta.connection-types.yaml`)
 - [x] Folder structure as ontology (`app/{characters,locations,objects,scenes,stories,rules}`)
-- [x] CLAUDE.md with SDD-native session tasks
+- [x] CLAUDE.md with Story Complete-native session tasks
 - [x] Legacy Story Complete nodes preserved in `app/legacy/` and `nsm/legacy/`
 - [x] JSON front matter format (all example nodes converted)
 - [x] Variable interpolation syntax and resolution specification (`nsm/meta.variable-injection.yaml`)
-- [x] Example constellation: Career Compass (character, location, object, 2 scenes, story, rule)
+- [x] Example universe: Career Compass (character, location, object, 2 scenes, story, rule)
 
 ---
 
@@ -679,12 +679,12 @@ Story Complete needs one public, working distribution artifact before any of the
 - [x] 1 story: three-pigs-survival
 
 **Open before Phase 1:**
-- [ ] `oss-product-brief` POC constellation (small open source product brief)
+- [ ] `oss-product-brief` POC universe (small open source product brief)
 - [x] Schema v1.1.1: add `status: stub` as a valid node status — foreshadow targets that are referenced in connections but have no authored content yet. Stubs pass Pass 2 with a warning (not a block); they fail with a block only if referenced as a `follows_from` or `scenes[]` entry in an `active` story. `story.account-creation` updated from `scenes: []` workaround to explicit stub scene references.
 
 **Deterministic regression test corpus (format specced in Phase 0.5; fixtures authored in Phase 2):**
 
-The validation pipeline has no code yet — but the test fixtures can be authored now using the constellation format itself. Each fixture is a minimal constellation designed to exercise exactly one validation property. The Three Pigs constellation is the golden happy-path fixture. Adversarial fixtures exercise failure modes.
+The validation pipeline has no code yet — but the test fixtures can be authored now using the universe format itself. Each fixture is a minimal universe designed to exercise exactly one validation property. The Three Pigs universe is the golden happy-path fixture. Adversarial fixtures exercise failure modes.
 
 Corpus lives at `nsm/test/`. Each fixture directory contains the minimal node files and an `expected.yaml` declaring expected pass/fail per validation pass plus exact failure location:
 
@@ -704,7 +704,7 @@ failures:
 
 | Fixture | Property tested | Expected result |
 |---|---|---|
-| `test.golden-three-pigs` | Full valid constellation | All passes pass |
+| `test.golden-three-pigs` | Full valid universe | All passes pass |
 | `test.broken-character-ref` | Pass 2: broken character reference | Pass 2 block |
 | `test.broken-location-ref` | Pass 2: broken location reference | Pass 2 block |
 | `test.stub-in-foreshadows` | Pass 2: stub in foreshadows | Pass 2 warn only |
@@ -798,7 +798,7 @@ Two additions whose primary purpose is to push precondition satisfiability check
 
 With this field present, the integrity checker can verify that a downstream scene's `{ "source": "scene.profile-completion", "outcome": "profile-saved" }` precondition is satisfiable by doing a direct field lookup — no prose analysis required. The `closes` array declares which precondition conditions are no longer satisfiable after this scene completes, enabling both forward satisfiability and backward reachability analysis.
 
-`object.outcomes` standardisation — object nodes already declare an `outcomes` map for some constellations (onboarding has `profile-saved`, `profile-incomplete`, `profile-abandoned`). This becomes a required field on all object nodes in v1.2. With it, every first-scene precondition of the form `{ "source": "object.onboarding", "outcome": "profile-saved" }` is checkable by direct JSON field lookup. This covers the majority of story entry conditions without any prose analysis.
+`object.outcomes` standardisation — object nodes already declare an `outcomes` map for some universes (onboarding has `profile-saved`, `profile-incomplete`, `profile-abandoned`). This becomes a required field on all object nodes in v1.2. With it, every first-scene precondition of the form `{ "source": "object.onboarding", "outcome": "profile-saved" }` is checkable by direct JSON field lookup. This covers the majority of story entry conditions without any prose analysis.
 
 The sequencing:
 1. `object.outcomes` standardised first (covers first-scene preconditions — the most common case)
@@ -807,11 +807,11 @@ The sequencing:
 
 All three together give the Pass 3 satisfiability checker a fully deterministic path for any precondition written in the structured `{ "source": "...", "outcome": "..." }` form. Prose-only preconditions are the bounded remaining case — handled by Pass 3.5 (see Phase 2).
 
-**`constellation.` node type (schema v1.2 addition):**
+**`universe.` node type (schema v1.2 addition):**
 
-A new node type that serves as the assertion set for a named constellation. A constellation node declares which nodes belong to the constellation and what must be true about the relationships between them — claims that the generic graph checker cannot derive from the schema alone because they encode domain knowledge specific to this story.
+A new node type that serves as the assertion set for a named universe. A universe node declares which nodes belong to the universe and what must be true about the relationships between them — claims that the generic graph checker cannot derive from the schema alone because they encode domain knowledge specific to this story.
 
-Constellation nodes live in `app/constellations/`. Naming: `constellation.{name}.md`. One per constellation.
+Universe nodes live in `app/universes/`. Naming: `universe.{name}.md`. One per universe.
 
 The JSON header contains an `assertions[]` array. Each assertion has an `id` (the claim name — used in failure reports), a `description` (human-readable statement of what is being checked), a `severity` (`blocking` or `warning`), a `type` (the assertion class), and a `claim` block whose fields depend on the type.
 
@@ -918,19 +918,19 @@ Six assertion types cover the full surface of Layer 2 checks:
 
 The `id` on each assertion is the unit of the failure report. A failing run names the assertion ID, the nodes involved, the field checked, and the actual value found. `"three-pigs.brick-house-holds FAILED: scene.wolf-challenges-brick-house.world_change[] does not contain outcome brick-house-held"` is actionable. `"world_change validation error"` is not.
 
-Constellation nodes also carry a required `## What This Constellation Asserts` prose section documenting the domain logic behind each assertion — not just what the checker tests, but why the claim must be true for the story to make sense. This is the record of design intent that cannot be recovered from the assertion JSON alone.
+Universe nodes also carry a required `## What This Universe Asserts` prose section documenting the domain logic behind each assertion — not just what the checker tests, but why the claim must be true for the story to make sense. This is the record of design intent that cannot be recovered from the assertion JSON alone.
 
-**`constellation.coherence_model` — cross-story coherence declaration:**
+**`universe.coherence_model` — cross-story coherence declaration:**
 
-A required field on every constellation node declaring how world_change propagates across story boundaries. Three values:
+A required field on every universe node declaring how world_change propagates across story boundaries. Three values:
 
-- `continuous` — world_change propagates across stories. Story B's entry conditions may be satisfied or closed by Story A's world_change. This is the default for product constellations, serialised narratives, and any domain where history accumulates (clinical care pathways, legal contracts, compliance audits). Cross-story world state checking is active.
+- `continuous` — world_change propagates across stories. Story B's entry conditions may be satisfied or closed by Story A's world_change. This is the default for product universes, serialised narratives, and any domain where history accumulates (clinical care pathways, legal contracts, compliance audits). Cross-story world state checking is active.
 
 - `episodic` — world_change resets at story boundaries. Each story's entry conditions are evaluated independently of every other story's world_change. Characters may appear in states that would be impossible in a continuous model. This is the correct model for comedic works where the reset is a genre convention: the Stooges never accumulate injuries, Basil Fawlty is always in the same financial difficulty, Looney Tunes physics reset per scene. It is also correct for tutorial sequences, game levels, and product onboarding variants where each story is deliberately self-contained. Cross-story world state checking is suppressed.
 
-- `anthology` — stories share a setting or world rules but not characters or world state. Each story could stand alone in a different constellation. No cross-story checking of any kind. Correct for Black Mirror-style episodic works and multi-persona product constellations where personas never intersect.
+- `anthology` — stories share a setting or world rules but not characters or world state. Each story could stand alone in a different universe. No cross-story checking of any kind. Correct for Black Mirror-style episodic works and multi-persona product universes where personas never intersect.
 
-The episodic model is not an absence of coherence — it is a coherence model choice. An episodic constellation with internally incoherent stories is still invalid; Layer 1 and Layer 2 checks still run within each story. What is suppressed is the cross-story world state propagation check only.
+The episodic model is not an absence of coherence — it is a coherence model choice. An episodic universe with internally incoherent stories is still invalid; Layer 1 and Layer 2 checks still run within each story. What is suppressed is the cross-story world state propagation check only.
 
 **Practical story count by coherence model:**
 
@@ -940,11 +940,11 @@ The episodic model is not an absence of coherence — it is a coherence model ch
 | `episodic` | No practical limit | No practical limit | Each story is self-contained |
 | `anthology` | No practical limit | No practical limit | Stories are independent |
 
-For continuous constellations, complexity grows with the number of stories that share characters and objects — not with total story count. A constellation with 20 stories across 4 independent character arcs has the same coherence complexity as four 5-story constellations. Arc grouping is the mechanism for managing this: stories within an arc share coherence checking; arcs share only world rules and locations.
+For continuous universes, complexity grows with the number of stories that share characters and objects — not with total story count. A universe with 20 stories across 4 independent character arcs has the same coherence complexity as four 5-story universes. Arc grouping is the mechanism for managing this: stories within an arc share coherence checking; arcs share only world rules and locations.
 
 **New assertion type — `story_state_compatible`:**
 
-For `continuous` constellations only. Declares that the entry conditions of a downstream story are compatible with the world_change of an upstream story sharing the same character and objects:
+For `continuous` universes only. Declares that the entry conditions of a downstream story are compatible with the world_change of an upstream story sharing the same character and objects:
 
 ```json
 {
@@ -960,13 +960,13 @@ For `continuous` constellations only. Declares that the entry conditions of a do
 
 The checker verifies that at least one world_change outcome in the upstream story satisfies at least one entry condition of the downstream story for the shared character. If no compatible path exists, the downstream story is unreachable from the upstream story — a story ordering error, not a reference error.
 
-**`constellation.genre` and `nsm/meta.genre-profiles.yaml` (schema v1.2 addition):**
+**`universe.genre` and `nsm/meta.genre-profiles.yaml` (schema v1.2 addition):**
 
 The coherence model is one axis of validation behaviour. Genre is the full set. Different domains require different rule sets across every pass — not just whether world state propagates, but whether adversarial coverage is required, how contradictions are treated, how strict precondition satisfiability must be, and which scene types count as mandatory coverage.
 
 A product specification and a clinical care pathway both use continuous coherence. They need completely different validation rules. A product spec treats a `contradicts` connection as a blocking merge error. A legal contract surfaces it as a legal risk indicator — the contradiction may be intentional ambiguity that counsel needs to resolve, but it does not block. An episodic comedy suppresses adversarial scene requirements entirely — failure is the premise of the comedy, not a coverage gap.
 
-`constellation.genre` — a required string on every constellation node referencing a named profile in `nsm/meta.genre-profiles.yaml`.
+`universe.genre` — a required string on every universe node referencing a named profile in `nsm/meta.genre-profiles.yaml`.
 
 `nsm/meta.genre-profiles.yaml` — a registry of named genre profiles. Each profile declares override rules for each validation pass: which checks are `blocking`, `warning`, or `suppressed`. Checks not overridden inherit the default (`product-spec`) behaviour.
 
@@ -1060,9 +1060,9 @@ genre_profiles:
       scoped_overlay: true
 ```
 
-The genre profile is the single source of truth for what validation means in a given domain. When the validator loads a constellation, it reads `constellation.genre`, loads the corresponding profile, and applies its check overrides before running any pass. A new domain that doesn't fit an existing profile authors a new entry in `meta.genre-profiles.yaml` — the validator requires no code change.
+The genre profile is the single source of truth for what validation means in a given domain. When the validator loads a universe, it reads `universe.genre`, loads the corresponding profile, and applies its check overrides before running any pass. A new domain that doesn't fit an existing profile authors a new entry in `meta.genre-profiles.yaml` — the validator requires no code change.
 
-The `coherence_model` field on the constellation node is superseded by the genre profile's `coherence_model` declaration. If both are present and conflict, the genre profile wins and the validator emits a warning. In v1.3, `coherence_model` on the constellation node will be deprecated in favour of genre profile inheritance.
+The `coherence_model` field on the universe node is superseded by the genre profile's `coherence_model` declaration. If both are present and conflict, the genre profile wins and the validator emits a warning. In v1.3, `coherence_model` on the universe node will be deprecated in favour of genre profile inheritance.
 
 **`story.decision_log` (schema v1.2 addition):**
 
@@ -1080,7 +1080,7 @@ An optional array on story nodes capturing design decisions made during authorin
 
 This is the upstream answer to the PM handoff problem: decisions are captured in the spec file at the moment they are made, not reconstructed from conversation after the fact. The Pass 3 validator surfaces stories with an empty `decision_log` as informational — not a block, but a prompt to authors who have made scope choices without recording them.
 
-**Phase complete when:** INVEST and SPIDR checks are specified as Pass 3 extensions in `nsm/meta.schema.yaml` and demonstrated against both the Career Compass and Three Little Pigs constellations.
+**Phase complete when:** INVEST and SPIDR checks are specified as Pass 3 extensions in `nsm/meta.schema.yaml` and demonstrated against both the Career Compass and Three Little Pigs universes.
 
 **Chronological roadmap coherence (schema v1.2 addition — Phase 1 spec, Phase 3 implementation):**
 
@@ -1088,7 +1088,7 @@ This is the capability that makes Story Complete a roadmap tool, not just a spec
 
 The core insight: precondition chains and world_changes already model what must be true before a scene can occur and what changes after it completes. That same mechanism, applied across milestones, proves whether a planned increment is reachable given only what has shipped before it. Defer a story from Q2 to Q3, and the checker tells you immediately whether anything in Q4 is now orphaned.
 
-No existing roadmap tool, story mapping tool, or SDD tool does this. Avion and Jira Product Discovery can sequence stories; they cannot prove the sequence is coherent.
+No existing roadmap tool, story mapping tool, or Story Complete tool does this. Avion and Jira Product Discovery can sequence stories; they cannot prove the sequence is coherent.
 
 **Schema addition — `milestone` field:**
 
@@ -1113,7 +1113,7 @@ When a milestone is specified, Pass 3 simulates the world state as of that miles
 
 2. **No orphaning** — deferring a node from milestone N to milestone N+1 does not leave any milestone N+1 or N+2 node with an unsatisfiable precondition. This is the "scope change coherence" check — it catches cascading deferrals before they cascade.
 
-3. **Increment boundary report** — for each milestone boundary in the constellation, a summary of: what world state is produced by milestone N, what new preconditions milestone N+1 introduces, and whether all of them are satisfied. This is the roadmap coherence report — a machine-generated proof that the planned trajectory holds.
+3. **Increment boundary report** — for each milestone boundary in the universe, a summary of: what world state is produced by milestone N, what new preconditions milestone N+1 introduces, and whether all of them are satisfied. This is the roadmap coherence report — a machine-generated proof that the planned trajectory holds.
 
 **Example output:**
 ```
@@ -1130,7 +1130,7 @@ Milestone coherence report — as of v1.0
   → v1.1 is coherent given v1.0 completion.
 ```
 
-This makes the roadmap a first-class SDD artefact: not a slide deck or a Jira board, but a machine-validated sequence of world states, each proven reachable from the last.
+This makes the roadmap a first-class Story Complete artefact: not a slide deck or a Jira board, but a machine-validated sequence of world states, each proven reachable from the last.
 
 
 
@@ -1169,7 +1169,7 @@ Every story declares *why it matters* in prose (`## How We Know It Worked`). Tha
 }
 ```
 
-`nsm/meta.instrumentation-registry.yaml` — registry of all telemetry events declared across the constellation. Maps event names to their producing system, firing conditions, and which scene outcomes they confirm. The Pass 3 validator checks that every `telemetry.event` reference resolves to a registered event.
+`nsm/meta.instrumentation-registry.yaml` — registry of all telemetry events declared across the universe. Maps event names to their producing system, firing conditions, and which scene outcomes they confirm. The Pass 3 validator checks that every `telemetry.event` reference resolves to a registered event.
 
 Instrumentation registry entry format:
 ```yaml
@@ -1195,8 +1195,8 @@ Three distinct layers of checks, each with different authoring cost and differen
 
 | Layer | Scope | Determinism | Failure signal |
 |---|---|---|---|
-| **Layer 1 — Graph structural** | Constellation-agnostic. Schema conformance, reference resolution, coverage, cycles, variable injection. Write once, run against any constellation. | Full | "node X, field Y, broken reference Z" |
-| **Layer 2 — Constellation fixture** | Constellation-specific. Named assertions declaring what must be true about *these* relationships — domain invariants the generic checker cannot derive. Lives in `constellation.` node. | Full | "assertion ID FAILED: subject, field, actual value found" |
+| **Layer 1 — Graph structural** | Universe-agnostic. Schema conformance, reference resolution, coverage, cycles, variable injection. Write once, run against any universe. | Full | "node X, field Y, broken reference Z" |
+| **Layer 2 — Universe fixture** | Universe-specific. Named assertions declaring what must be true about *these* relationships — domain invariants the generic checker cannot derive. Lives in `universe.` node. | Full | "assertion ID FAILED: subject, field, actual value found" |
 | **Layer 3 — Domain logic** | Story-level correctness. Narrative coherence, character consistency across scenes, outcome asymmetry that depends on understanding what the story means. Requires LLM reasoning or explicit structural encoding (world_change[], outcome_exists assertions). | Auditable (Pass 4) or Full (if encoded in Layer 2 assertions) | Pass 4 reasoning output with logged context |
 
 Layer 1 catches authoring errors. Layer 2 catches design errors — claims that are structurally valid but narratively wrong. Layer 3 catches coherence gaps — things that are both structurally valid and individually correct but don't hold together as a story.
@@ -1237,22 +1237,22 @@ The goal over time: maximise the surface covered by Layers 1 and 2. Every Layer 
   - [ ] Pass 4 module: `module.qus-gate` criterion "problem-oriented" — qualitative check: "Does this scene specify an observable behaviour, or an implementation choice?" Registered as a planned module in `nsm/meta.reasoning-modules.yaml` before Phase 4 begins
 - [ ] Reverse spec traversal (spec root cause analysis): given a defect found in implementation or QA, traverse the spec graph in reverse from the affected scene to identify the failing node. Node failure modes: missing acceptance criterion (INVEST gap), eval threshold too low to catch the defect class, NFR assertion absent for the failure condition, adversarial case not authored, dependency undeclared (INVEST D failure). Output: `spec-gap` status flag on the failing node + a structured entry logged to `meta.scalability-constraints.yaml` with defect description, failing node ID, failure mode, and remediation action. Register as reasoning module `module.spec-root-cause` for prose-described defects (Pass 4); implement as deterministic graph traversal for structured defect reports (Pass 3). This is the check that makes the governance system self-improving: the graph learns from real failures, not just authoring discipline.
 - [ ] `decision_log` prompt: stories with scope-narrowing connections and empty `decision_log` surface as informational
-- [ ] Cross-story coherence (`continuous` constellations only):
+- [ ] Cross-story coherence (`continuous` universes only):
   - [ ] For each pair of stories sharing a character or object, verify no story's entry conditions are permanently closed by a prior story's `world_change[].closes`
-  - [ ] Flag stories whose entry conditions require world state that no other story in the constellation produces (unreachable story — distinct from orphaned scene)
+  - [ ] Flag stories whose entry conditions require world state that no other story in the universe produces (unreachable story — distinct from orphaned scene)
   - [ ] Suppress all cross-story checks when genre profile declares `cross_story_coherence: suppressed`
 
 **Genre-aware pass execution:**
-- [x] On validation start: load `constellation.genre`, resolve profile from `nsm/meta.genre-profiles.yaml`
+- [x] On validation start: load `universe.genre`, resolve profile from `nsm/meta.genre-profiles.yaml`
 - [x] Apply profile check overrides before running any pass — `blocking` / `warning` / `suppressed` per check
 - [ ] `branching_outcomes_required: true` in genre profile activates a Pass 3 check: every scene with a rule threshold or multi-path precondition must declare ≥2 outcomes in `world_change[]` (a pass outcome and a fail/alternate outcome)
 - [ ] `scoped_overlay: true` activates tag-based content filtering per `--perspective` flag (see Phase 3)
 - [x] Unknown genre profile name is a blocking Pass 1 error — the validator does not fall back silently
-- [ ] `--genre-report` flag: emit a table of which checks are active/suppressed for this constellation's genre before running passes
+- [ ] `--genre-report` flag: emit a table of which checks are active/suppressed for this universe's genre before running passes
 
-**Pass 3L2 — Constellation Fixture Assertions (fully deterministic)**
+**Pass 3L2 — Universe Fixture Assertions (fully deterministic)**
 
-Runs after Pass 3. Loads the `constellation.` node for the constellation being validated. Executes each assertion in `assertions[]` against the live node files. Reports failures by assertion ID with the nodes, fields, and actual values involved.
+Runs after Pass 3. Loads the `universe.` node for the universe being validated. Executes each assertion in `assertions[]` against the live node files. Reports failures by assertion ID with the nodes, fields, and actual values involved.
 
 Assertion type implementations:
 - `all_reference`: for each subject, load its JSON header, traverse `field` path, check `target` is present in the resulting array
@@ -1262,13 +1262,13 @@ Assertion type implementations:
 - `mutual_exclusion`: scan all story nodes; fail if any story's `scenes[]` contains both listed nodes
 - `complete_cluster`: for each subject, load `via` field; fail if any other subject is not present in the resulting array
 
-- [x] Implement Pass 3L2: constellation fixture assertion runner
-- [x] Author `app/constellations/constellation.career-compass.md` — assertions for Career Compass domain invariants
-- [x] Author `app/constellations/constellation.three-little-pigs.md` — assertions for Three Pigs structural progression and outcome asymmetry
-- [ ] Validation CLI: `--layer2` flag to run Pass 3L2 only; `--constellation` flag to target a specific constellation
-- [ ] Add `app/constellations/` to Phase 0 directory structure in CLAUDE.md
+- [x] Implement Pass 3L2: universe fixture assertion runner
+- [x] Author `app/universes/universe.career-compass.md` — assertions for Career Compass domain invariants
+- [x] Author `app/universes/universe.three-little-pigs.md` — assertions for Three Pigs structural progression and outcome asymmetry
+- [ ] Validation CLI: `--layer2` flag to run Pass 3L2 only; `--universe` flag to target a specific universe
+- [ ] Add `app/universes/` to Phase 0 directory structure in CLAUDE.md
 
-Fixture authoring sequence: write the assertion, run the checker against the current constellation, confirm it passes. If it fails, either the assertion is wrong or the constellation has a gap — both are valid findings. A Layer 2 assertion that passes on authoring and then fails on a future commit is a regression: a design invariant was violated by a later change.
+Fixture authoring sequence: write the assertion, run the checker against the current universe, confirm it passes. If it fails, either the assertion is wrong or the universe has a gap — both are valid findings. A Layer 2 assertion that passes on authoring and then fails on a future commit is a regression: a design invariant was violated by a later change.
 
 **Pass 3.5 — Constrained LLM for Prose Preconditions (semi-deterministic)**
 
@@ -1294,23 +1294,23 @@ The goal of Pass 3.5 is to make the prose precondition surface visible and bound
 | `object.outcomes` standardised (Phase 1 v1.2) | First-scene preconditions checkable | 1 | Full |
 | `scene.world_change` array added (Phase 1 v1.2) | Mid-journey scene-to-scene chains checkable | 1 | Full |
 | `condition.` nodes for shared states (v1.1, done) | Complex multi-scene state flows checkable | 1 | Full |
-| `constellation.genre` declared + genre profile authored | All check severities resolved from profile; no per-check manual overrides | 1 | Full |
-| `constellation.` fixture node authored per constellation | Domain invariants named and executable | 2 | Full |
+| `universe.genre` declared + genre profile authored | All check severities resolved from profile; no per-check manual overrides | 1 | Full |
+| `universe.` fixture node authored per universe | Domain invariants named and executable | 2 | Full |
 | `story_state_compatible` assertions authored | Cross-story entry condition compatibility checkable | 2 | Full |
 | Constrained LLM for prose preconditions (Pass 3.5) | Remaining open-string conditions auditable | 1 | Semi |
 | Pass 4 with logged context (Phase 3) | Narrative coherence auditable across runs | 3 | Auditable |
 
-Build in this order. Steps 1–4 are data structure changes with no LLM cost. Pass 3.5 is the bounded fallback for prose that has not yet been made structural. Pass 4 is the reasoning layer for what genuinely requires natural language. The proportion of checks requiring an LLM decreases as the constellation matures.
+Build in this order. Steps 1–4 are data structure changes with no LLM cost. Pass 3.5 is the bounded fallback for prose that has not yet been made structural. Pass 4 is the reasoning layer for what genuinely requires natural language. The proportion of checks requiring an LLM decreases as the universe matures.
 
 **Instrumentation registry validation (Pass 3 extension):**
-- [ ] Author `nsm/meta.instrumentation-registry.yaml` — event registry for Career Compass constellation
+- [ ] Author `nsm/meta.instrumentation-registry.yaml` — event registry for Career Compass universe
 - [ ] Pass 3 check: every `telemetry.event` referenced in scene expected_outcomes resolves to a registered event
 - [ ] Pass 3 check: every story `success_criteria` entry with `measurement: telemetry` references a registered event
 - [ ] Pass 3 warning: expected outcomes without a `telemetry` binding are flagged as unobservable — they can be validated in eval but cannot be confirmed in production
 - [ ] Pass 3 report: coverage summary — what proportion of blocking outcomes have telemetry bindings
 
 **Graph delta analysis:**
-When the constellation changes, the diff is not "new node added" — it is "new edges, modified world state, removed paths." The validation CLI should support a `--diff` mode that compares the current constellation against a prior commit and reports:
+When the universe changes, the diff is not "new node added" — it is "new edges, modified world state, removed paths." The validation CLI should support a `--diff` mode that compares the current universe against a prior commit and reports:
 - Reachability regressions: stories that were reachable before the change and are not after
 - New contradictions introduced: `contradicts` edges that did not exist in the prior state
 - Downstream confidence impact: scenes whose precondition chains now pass through a modified scene
@@ -1323,7 +1323,7 @@ This is product model regression testing. A code change that breaks a user's pat
 - [ ] Pass 3 forward coherence check: every scene/story in milestone N has all preconditions satisfiable by world_changes of milestones 1..N
 - [ ] Pass 3 orphaning check: flag any node whose precondition becomes unsatisfiable after a milestone deferral
 - [ ] Milestone boundary report: for each milestone boundary, produce a machine-readable summary of world state produced, new preconditions introduced, and whether all are satisfied
-- [ ] `milestone` field added to node schema (story and scene); Pass 3 warning for active stories with no `milestone` declared in a constellation that uses milestones elsewhere
+- [ ] `milestone` field added to node schema (story and scene); Pass 3 warning for active stories with no `milestone` declared in a universe that uses milestones elsewhere
 
 **World Anvil insight — granularity parameter:**
 Pass 2 reference resolution should support a `--depth` flag (1–3) controlling how many levels of connections are resolved and included in validation context. This matches the pattern identified in World Anvil's API design where progressive node expansion is more useful than always loading the full graph.
@@ -1334,22 +1334,22 @@ This is the distribution event for the validation CLI. Spec-Kit reached 71k star
 
 - [ ] GitHub Actions workflow: run all validation passes on PR; fail PR on any Pass 2/3 blocking violation; post structured validation report as PR comment with node ID, field, and failure reason
 - [ ] Pre-commit hook (husky / git hooks): run Pass 1–2 locally before commit; block commit on blocking violations; warn on warnings
-- [ ] GitLab CI template: equivalent workflow for GitLab-hosted constellations
+- [ ] GitLab CI template: equivalent workflow for GitLab-hosted universes
 - [ ] `--depth` flag for Pass 2 reference resolution (1–3 levels of progressive node expansion, matching the World Anvil insight above)
 - [ ] `--format` flag: machine-readable JSON output for downstream tooling, in addition to human-readable report
 
 **Convert from Gherkin (Phase 3 extension):**
-- [ ] Gherkin import utility: parse `.feature` files and scaffold SDD scene nodes from Given/When/Then structure. `Given` → `preconditions`, `When` → `## The Interaction`, `Then` → `## Expected Outcomes`. Output is draft scenes for author review, not auto-merged nodes. This is the primary BDD-fatigue on-ramp.
+- [ ] Gherkin import utility: parse `.feature` files and scaffold Story Complete scene nodes from Given/When/Then structure. `Given` → `preconditions`, `When` → `## The Interaction`, `Then` → `## Expected Outcomes`. Output is draft scenes for author review, not auto-merged nodes. This is the primary BDD-fatigue on-ramp.
 
 **QUS conflict-free proactive contradiction detection (Phase 3 extension — schema v1.3 prerequisite):**
 
 The existing `contradicts` connection blocks merge when declared (reactive). The QUS conflict-free criterion calls for proactive detection: two scenes with overlapping `world_change` outputs that set the same world-state key to incompatible values are a latent contradiction even without an explicit `contradicts` edge. Currently `world_change` is prose — fully deterministic detection requires a structured sub-format for state mutations.
 
 - [ ] Schema v1.3: `world_change[].sets` — optional structured key-value field alongside the existing `outcome` string, declaring the specific world-state key and value this scene mutation produces
-- [ ] Pass 3 check `qus.conflict-free-candidate`: when two scenes in the same constellation declare `world_change[].sets` entries with the same key and conflicting values, emit a warn unless one scene already carries a `contradicts` edge to the other — surfaces latent contradictions before they are authored as explicit edges
+- [ ] Pass 3 check `qus.conflict-free-candidate`: when two scenes in the same universe declare `world_change[].sets` entries with the same key and conflicting values, emit a warn unless one scene already carries a `contradicts` edge to the other — surfaces latent contradictions before they are authored as explicit edges
 - [ ] This check complements (does not replace) the existing `contradicts` resolution enforcement; the goal is to catch conflicts upstream of the edge-authoring step
 
-**Phase complete when:** the validation pipeline can be run from the command line against both constellations, produces a pass/fail report with specific failure locations including instrumentation coverage warnings, and a GitHub Actions workflow file exists that can be dropped into any constellation repository.
+**Phase complete when:** the validation pipeline can be run from the command line against both universes, produces a pass/fail report with specific failure locations including instrumentation coverage warnings, and a GitHub Actions workflow file exists that can be dropped into any universe repository.
 
 ---
 
@@ -1370,7 +1370,7 @@ The existing `contradicts` connection blocks merge when declared (reactive). The
 
 **Pass 4 audit logging:**
 
-Pass 4 is non-deterministic by nature — the same constellation run twice can produce different reasoning output. This is not a flaw; it reflects genuine ambiguity in narrative prose. But non-determinism without auditability is noise. The mitigation is logging, not determinism.
+Pass 4 is non-deterministic by nature — the same universe run twice can produce different reasoning output. This is not a flaw; it reflects genuine ambiguity in narrative prose. But non-determinism without auditability is noise. The mitigation is logging, not determinism.
 
 Every Pass 4 call logs three things: the prompt template used (by module ID and `prompt_version`), the structured context injected (resolved variable values, character attributes, world rules in effect — the deterministic inputs), and the raw output. Logs are stored as `eval_result` nodes with `source: pass4-reasoning`.
 
@@ -1387,7 +1387,7 @@ Four interaction patterns, proven in analogous authoring workflows, should be re
 - **Authoring plan** — before a single node is written, take a user goal and propose the scene sequence, character set, and precondition chain. The plan is the input to authoring; the graph is the output of authoring. Planning before writing prevents orphaned scenes and unsatisfiable preconditions.
 
 **AI-inferred edge proposals:**
-Many relationships between stories are implicit — developers know that Story B preconditions Story A, but they never write it down. An LLM that understands the constellation can propose connections based on shared characters, shared objects, overlapping world state, and shared prose entities. Each proposed edge is surfaced for human confirmation or rejection. The graph starts partially inferred, earns trust as proposals are validated, and becomes authoritative over time. This closes the bootstrapping problem: the first 20% of edges are the hardest to author; inferred proposals reduce that friction without replacing human judgment.
+Many relationships between stories are implicit — developers know that Story B preconditions Story A, but they never write it down. An LLM that understands the universe can propose connections based on shared characters, shared objects, overlapping world state, and shared prose entities. Each proposed edge is surfaced for human confirmation or rejection. The graph starts partially inferred, earns trust as proposals are validated, and becomes authoritative over time. This closes the bootstrapping problem: the first 20% of edges are the hardest to author; inferred proposals reduce that friction without replacing human judgment.
 
 This is a Pass 4 reasoning module: `module.edge-inference`. Input: two candidate nodes. Output: proposed connection type with rationale. Human confirms, rejects, or modifies.
 
@@ -1396,15 +1396,15 @@ A Claude plugin is a natural distribution surface for the authoring layer — al
 
 **Coding agent context format (Phase 4 extension):**
 
-The Claude plugin is one distribution surface. Story Complete specs are structurally superior context for *any* coding agent. A single export command should produce agent-ready context without requiring the agent to understand the SDD format natively.
+The Claude plugin is one distribution surface. Story Complete specs are structurally superior context for *any* coding agent. A single export command should produce agent-ready context without requiring the agent to understand the Story Complete format natively.
 
 - [ ] `sdd-context export` command: produces a flattened, dereferenced `sdd-context.md` optimised for agent system-prompt injection. Contains: active scene summaries with preconditions and expected outcomes, world rules in effect, character constraints, object boundaries. Excludes: node metadata, version fields, connection graph internals.
-- [ ] Format variants: `--format cursor` (Cursor rules file), `--format copilot` (GitHub Copilot instructions), `--format generic` (plain markdown for any agent). Agents should not need to know the SDD schema to use Story Complete specs as context.
-- [ ] NDD migration path: a guided authoring session pattern that converts an NDD narrative hierarchy into SDD scene nodes. NDD practitioners are the warmest possible Story Complete audience — they already understand "narrative as specification" and only need the typed-edge + eval-fixture layer added.
-- [ ] Notion PRD import: parse a Notion export and scaffold SDD character, object, and scene stubs from the PRD structure. User stories in Notion → scene preconditions + expected outcomes. This is the primary PM on-ramp.
+- [ ] Format variants: `--format cursor` (Cursor rules file), `--format copilot` (GitHub Copilot instructions), `--format generic` (plain markdown for any agent). Agents should not need to know the Story Complete schema to use Story Complete specs as context.
+- [ ] NDD migration path: a guided authoring session pattern that converts an NDD narrative hierarchy into Story Complete scene nodes. NDD practitioners are the warmest possible Story Complete audience — they already understand "narrative as specification" and only need the typed-edge + eval-fixture layer added.
+- [ ] Notion PRD import: parse a Notion export and scaffold Story Complete character, object, and scene stubs from the PRD structure. User stories in Notion → scene preconditions + expected outcomes. This is the primary PM on-ramp.
 
 **World Anvil insight — scoped content overlay:**
-Pass 4 should support a `--perspective` flag that suppresses content tagged for other audiences. Example: running Pass 4 from the `player` perspective on a Curse of Strahd constellation suppresses all nodes tagged `dm-only`. This is the secrets/stakeholder-view pattern — structurally, it is a tag filter on the injected context.
+Pass 4 should support a `--perspective` flag that suppresses content tagged for other audiences. Example: running Pass 4 from the `player` perspective on a Curse of Strahd universe suppresses all nodes tagged `dm-only`. This is the secrets/stakeholder-view pattern — structurally, it is a tag filter on the injected context.
 
 **World Anvil insight — stub/draft distinction:** ✅ Implemented in schema v1.1.1.
 `status: stub` is now a valid node status for foreshadow targets. Stubs pass Pass 2 with a warning and block only when referenced in `scenes[]` or `follows_from` of an `active` node. Lifecycle: `stub` → `draft` (authoring begins) → `active` (passes all four passes).
@@ -1413,15 +1413,15 @@ Pass 4 should support a `--perspective` flag that suppresses content tagged for 
 
 ## Visualization Strategy: Obsidian + Juggl → Cytoscape.js
 
-The constellation graph is a deliverable, not a nice-to-have. A reviewer must be able to see the flow of scenes, spot contradictions, identify coverage gaps, and understand the causal structure without parsing markdown. But building a custom visualizer too early is the wrong move — at Phases 1–3, the graph is still small and the structure is still stabilizing. Premature over-engineering here blocks Phase 2 adoption.
+The universe graph is a deliverable, not a nice-to-have. A reviewer must be able to see the flow of scenes, spot contradictions, identify coverage gaps, and understand the causal structure without parsing markdown. But building a custom visualizer too early is the wrong move — at Phases 1–3, the graph is still small and the structure is still stabilizing. Premature over-engineering here blocks Phase 2 adoption.
 
-**Obsidian + Juggl (Phases 2–4):** Obsidian is already a natural home for the SDD files — the YAML frontmatter is natively readable, variable injection integrates cleanly with Obsidian's rendering, and the constellation maps directly to a vault structure. Juggl (built on Cytoscape.js) provides a working graph visualization without custom code. This gets you a functional constellation view this week. Your YAML frontmatter already has the link fields Juggl needs; Obsidian users get graph view with connection labels and type colouring as a side benefit of the plugin Wave 1.
+**Obsidian + Juggl (Phases 2–4):** Obsidian is already a natural home for the Story Complete files — the YAML frontmatter is natively readable, variable injection integrates cleanly with Obsidian's rendering, and the universe maps directly to a vault structure. Juggl (built on Cytoscape.js) provides a working graph visualization without custom code. This gets you a functional universe view this week. Your YAML frontmatter already has the link fields Juggl needs; Obsidian users get graph view with connection labels and type colouring as a side benefit of the plugin Wave 1.
 
 The key insight: **Juggl's vocabulary and styling transfer directly to Cytoscape.js.** What you learn building the Obsidian + Juggl visualization — deterministic layout rules, node prominence sizing, connection type rendering, contradiction highlighting — is not wasted. The styling and layout logic ported to a custom Cytoscape.js visualizer in Phase 5.
 
-**Cytoscape.js (Phase 5):** When the constellation reaches real size (50+ scenes, multi-character stories, cross-domain rules), Obsidian's force-directed layout becomes inadequate. You need deterministic swimlane rendering: `follows_from` chains left-to-right, parallel paths vertically aligned, with explicit layout constraints enforced by the Phase 5 graph layer. This is the moment to build a purpose-built visualizer in Cytoscape.js. By then, you have real graph complexity to design against, and your Obsidian prototype has proven the interaction model.
+**Cytoscape.js (Phase 5):** When the universe reaches real size (50+ scenes, multi-character stories, cross-domain rules), Obsidian's force-directed layout becomes inadequate. You need deterministic swimlane rendering: `follows_from` chains left-to-right, parallel paths vertically aligned, with explicit layout constraints enforced by the Phase 5 graph layer. This is the moment to build a purpose-built visualizer in Cytoscape.js. By then, you have real graph complexity to design against, and your Obsidian prototype has proven the interaction model.
 
-The principle: **not over-engineering early, but designing the migration path clearly.** Obsidian proves the SDD category in Phases 2–4 while keeping Phase 2 unblocked. Cytoscape.js becomes the production visualization once the business value is proven and the graph structure has stabilized.
+The principle: **not over-engineering early, but designing the migration path clearly.** Obsidian proves the Story Complete category in Phases 2–4 while keeping Phase 2 unblocked. Cytoscape.js becomes the production visualization once the business value is proven and the graph structure has stabilized.
 
 ---
 
@@ -1437,7 +1437,7 @@ The plugin ships in three waves tied to downstream phase availability. Wave 1 ha
 - [ ] Tag-based filtering in graph view (domain filter, status filter)
 
 **World Anvil insight — hub article pattern:**
-Add an `overview` node type (or a designated `prominence: hub` flag on story nodes) that summarises an entire constellation for first-time readers. Hub nodes are navigation aids, not design documents — they are generated by the authoring assistant, not hand-authored.
+Add an `overview` node type (or a designated `prominence: hub` flag on story nodes) that summarises an entire universe for first-time readers. Hub nodes are navigation aids, not design documents — they are generated by the authoring assistant, not hand-authored.
 
 - [ ] Community plugin submission
 
@@ -1445,10 +1445,10 @@ Add an `overview` node type (or a designated `prominence: hub` flag on story nod
 
 The Obsidian plugin is the distribution artifact. The community launch is what turns distribution into adoption. These must ship together.
 
-- [ ] Public reference constellation: publish the Three Little Pigs + Career Compass constellations as a public showcase. This stakes the typed-edge claim with working examples before any competitor does. The Three Pigs demonstrates domain-agnosticism; Career Compass demonstrates software product applicability.
-- [ ] "30 minutes to first scene" starter kit: a guided authoring path that produces a working 3-node constellation (one character, one location, one object, one scene) without requiring the author to read the full schema first. The starter kit is a template vault for Obsidian with pre-filled variable injection examples and inline guidance. Methodology overhead is the primary adoption barrier; this is the answer to it.
-- [ ] Category definition article: a public post establishing the typed-edge + world-rule + eval-fixture claim in the SDD category before adjacent competitors define the vocabulary. Title target: "Why Spec-Driven Development Needs a Graph." This is a timing-sensitive competitive move — publish before Phase 5 ships or the window may close.
-- [ ] SDD vs. BDD comparison guide: specific, honest comparison of Story Complete scenes against Gherkin scenarios. Target audience: teams that tried Cucumber and found it brittle. This is the BDD-fatigue conversion asset.
+- [ ] Public reference universe: publish the Three Little Pigs + Career Compass universes as a public showcase. This stakes the typed-edge claim with working examples before any competitor does. The Three Pigs demonstrates domain-agnosticism; Career Compass demonstrates software product applicability.
+- [ ] "30 minutes to first scene" starter kit: a guided authoring path that produces a working 3-node universe (one character, one location, one object, one scene) without requiring the author to read the full schema first. The starter kit is a template vault for Obsidian with pre-filled variable injection examples and inline guidance. Methodology overhead is the primary adoption barrier; this is the answer to it.
+- [ ] Category definition article: a public post establishing the typed-edge + world-rule + eval-fixture claim in the Story Complete category before adjacent competitors define the vocabulary. Title target: "Why Spec-Driven Development Needs a Graph." This is a timing-sensitive competitive move — publish before Phase 5 ships or the window may close.
+- [ ] Story Complete vs. BDD comparison guide: specific, honest comparison of Story Complete scenes against Gherkin scenarios. Target audience: teams that tried Cucumber and found it brittle. This is the BDD-fatigue conversion asset.
 
 **Wave 2 — ships when Phase 3 (Validation Pipeline) is ready:**
 - [ ] Validation results surfaced as inline callouts (Pass 1–3 results per node, without leaving Obsidian)
@@ -1462,23 +1462,23 @@ The Obsidian plugin is the distribution artifact. The community launch is what t
 
 The original Phase 5 plan was a standalone web application. Reconsideration suggests the wrong target.
 
-**The constraint:** SDD files are markdown with YAML frontmatter—a format that lives best in file systems, not databases. The teams most likely to adopt constellation-driven development are those already working in Claude Code, Obsidian, or VS Code. These teams have a file-based workflow and collaborative git. Asking them to learn a new web UI and store their specs in a database is friction.
+**The constraint:** Story Complete files are markdown with YAML frontmatter—a format that lives best in file systems, not databases. The teams most likely to adopt universe-driven development are those already working in Claude Code, Obsidian, or VS Code. These teams have a file-based workflow and collaborative git. Asking them to learn a new web UI and store their specs in a database is friction.
 
-**The opportunity:** Obsidian is the proven distribution channel for the SDD format. The plugin scaffolding is clean: it integrates the existing meta schemas via Claude Code, provides schema-guided authoring, and surfaces validation inline at save time. The plugin becomes the sustainable governance mechanism—without guided authoring and inline validation, YAML discipline erodes as the team grows.
+**The opportunity:** Obsidian is the proven distribution channel for the Story Complete format. The plugin scaffolding is clean: it integrates the existing meta schemas via Claude Code, provides schema-guided authoring, and surfaces validation inline at save time. The plugin becomes the sustainable governance mechanism—without guided authoring and inline validation, YAML discipline erodes as the team grows.
 
 **The pivot:** Build Phase 5 as a **community plugin** rather than a standalone web application. The plugin adds:
 - **Schema-guided node authoring:** Node creation wizard using the meta schema; templates for character, scene, story, rule
 - **Inline SOLID validation:** Save-time Pass 1–3 checks with call-out errors on violations (circular follows_from, unresolved references, contradictions)
 - **Reference resolution checking:** Warn when a connection target does not exist or has drifted in naming
-- **Constellation panel:** A Cytoscape.js visualization panel embedded in Obsidian, replacing raw Juggl with deterministic swimlane rendering, confidence heatmaps, and contradiction highlighting
+- **Universe panel:** A Cytoscape.js visualization panel embedded in Obsidian, replacing raw Juggl with deterministic swimlane rendering, confidence heatmaps, and contradiction highlighting
 
-The plugin is the sustainability mechanism. It is distributable—any team adopting constellation-driven development installs the vault and the plugin. It becomes the natural packaging of the methodology itself. Viable commercialization path if the approach proves out.
+The plugin is the sustainability mechanism. It is distributable—any team adopting universe-driven development installs the vault and the plugin. It becomes the natural packaging of the methodology itself. Viable commercialization path if the approach proves out.
 
 **Sequence:**
-1. **Phases 1–4:** Use raw Obsidian + Juggl + Dataview to validate the workflow, author the Career Compass and Three Pigs constellations, and prove the SDD category
+1. **Phases 1–4:** Use raw Obsidian + Juggl + Dataview to validate the workflow, author the Career Compass and Three Pigs universes, and prove the Story Complete category
 2. **Phase 5 validation:** Identify the three most painful manual authoring steps (e.g., character creation boilerplate, scene precondition syntax, connection reference typos)
-3. **Phase 5 MVP:** Build those three automation + validation points as plugin v1—node creation wizard, save validator, constellation panel
-4. **Phase 5+:** Expand toward full CMS surface as the constellation grows
+3. **Phase 5 MVP:** Build those three automation + validation points as plugin v1—node creation wizard, save validator, universe panel
+4. **Phase 5+:** Expand toward full CMS surface as the universe grows
 
 **MVP estimate:** 3–4 weeks in TypeScript, scaffoldable from the existing meta schemas via Claude Code. The plugin is a guided authoring surface that emerges from the schema, not a parallel invention.
 
@@ -1492,7 +1492,7 @@ The plugin is the sustainability mechanism. It is distributable—any team adopt
 - [ ] Template scaffolding: generate markdown + YAML structure on node creation, with variable injection examples pre-populated
 - [ ] Save-time validator: Pass 1–3 checks run on file save; inline call-outs for violations (reference errors, circular chains, contradictions)
 - [ ] Reference resolver: warn when a connection target does not exist, renamed, or drifted in structure
-- [ ] Constellation panel: embedded Cytoscape.js visualization in Obsidian sidebar with deterministic swimlane layout
+- [ ] Universe panel: embedded Cytoscape.js visualization in Obsidian sidebar with deterministic swimlane layout
 - [ ] Prominence rendering: node size weighted by `prominence` field; scene health colored by derived_confidence
 - [ ] Contradiction highlighting: `contradicts` edges rendered distinctly; unresolved contradictions block export/merge
 
@@ -1504,7 +1504,7 @@ The plugin is the sustainability mechanism. It is distributable—any team adopt
 
 **Wave 2+ — Production telemetry integration (when CI/CD and eval harness mature):**
 - [ ] Connect `eval_result` nodes to production telemetry: an `eval_result` can have `source: production` in addition to `source: eval-run`, populated from real event streams
-- [ ] Story success criteria dashboard: surface in constellation panel and Obsidian sidebar, showing live metric values alongside the declared thresholds
+- [ ] Story success criteria dashboard: surface in universe panel and Obsidian sidebar, showing live metric values alongside the declared thresholds
 - [ ] Telemetry drift alerting: when a registered event stops firing (object was changed, event was renamed), flag the affected scene outcomes as unverified
 - [ ] Instrumentation gap report: scenes that have shipped but have expected outcomes with no `telemetry` binding — the spec promises something the system cannot confirm is happening
 
@@ -1526,7 +1526,7 @@ The primary trust signal for governance adoption is time compression — the rat
 - [ ] Alignment meeting reduction: track clarifying questions per sprint before and after the spec graph is in active use; a reduction in synchronous alignment is the enterprise equivalent of reduced MTTR
 - [ ] `eval_result` timestamp extraction: run timestamps are already logged per evaluation; define the review-time metric and derive it from existing records rather than adding new instrumentation
 
-**Phase complete when:** the community plugin ships (node wizard, save validator, constellation panel), constellation-driven development is proven on Career Compass and at least one external team, governance adoption metrics are declared and baselined, and the plugin is listed in the Obsidian community plugin directory.
+**Phase complete when:** the community plugin ships (node wizard, save validator, universe panel), universe-driven development is proven on Career Compass and at least one external team, governance adoption metrics are declared and baselined, and the plugin is listed in the Obsidian community plugin directory.
 
 **World Anvil insight — self-referential story nesting:**
 At scale (Curse of Strahd, enterprise), some stories contain sub-stories. Rather than requiring a separate `arc.` node for every nesting level, support a `parent_story` field on story nodes pointing to another story. This is simpler than the arc abstraction and composes naturally — a story can be both a child of another story and a parent of further sub-stories. Reserve `arc` for the top-level narrative container only.
@@ -1535,11 +1535,11 @@ At scale (Curse of Strahd, enterprise), some stories contain sub-stories. Rather
 
 ## Monetization Strategy
 
-The constellation-driven development category is emerging. The Phase 5 plugin is the natural distribution mechanism—it packages the methodology and the tooling together. However, the monetization model is constrained by the cost structure and the target audience.
+The universe-driven development category is emerging. The Phase 5 plugin is the natural distribution mechanism—it packages the methodology and the tooling together. However, the monetization model is constrained by the cost structure and the target audience.
 
 ### Why Revenue is Limited
 
-1. **The core is free:** The SDD format, schema files, and validation pipeline live in this open-source repository. The methodology itself cannot be monetized—it is the product category itself.
+1. **The core is free:** The Story Complete format, schema files, and validation pipeline live in this open-source repository. The methodology itself cannot be monetized—it is the product category itself.
 
 2. **The plugin is a community project:** An Obsidian community plugin has limited monetization surface. App Store economics don't apply; the plugin is free in the Obsidian community directory.
 
@@ -1552,7 +1552,7 @@ The constellation-driven development category is emerging. The Phase 5 plugin is
 **Monetization happens via voluntary support:**
 - **"Buy Me a Coffee" donation link** — for teams that find the plugin valuable and want to fund continued maintenance. Position this as "fund the maintainer," not "pay for the product."
 - **Sponsorship in the Obsidian plugin directory** — if Obsidian expands sponsorship opportunities for popular plugins.
-- **Enterprise consulting** — help large organizations (legal, compliance, policy) design their first constellation and operationalize the governance model. This is high-touch, high-value work that a plugin cannot automate.
+- **Enterprise consulting** — help large organizations (legal, compliance, policy) design their first universe and operationalize the governance model. This is high-touch, high-value work that a plugin cannot automate.
 
 **No SaaS, no hosted validation, no metering.** The plugin is self-contained. Teams own their data.
 
@@ -1560,14 +1560,14 @@ The constellation-driven development category is emerging. The Phase 5 plugin is
 
 - **Aligns with the philosophy:** Local-first, file-based, git-native. Users are already in Obsidian and Claude; adding a plugin keeps the workflow unified.
 - **Removes infrastructure risk:** No backend to maintain, scale, or secure. No billing system to implement.
-- **Addresses the real constraint:** Teams adopting SDD are governance-hungry and cost-conscious. Asking them to pay for a third-party backend contradicts the value prop (transparency, auditability, local control).
-- **Viable for consulting:** Constellation-driven development for regulated industries (healthcare, legal, finance) is specialized, high-stakes work. That is where revenue lives—not in SaaS tooling.
+- **Addresses the real constraint:** Teams adopting Story Complete are governance-hungry and cost-conscious. Asking them to pay for a third-party backend contradicts the value prop (transparency, auditability, local control).
+- **Viable for consulting:** Universe-driven development for regulated industries (healthcare, legal, finance) is specialized, high-stakes work. That is where revenue lives—not in SaaS tooling.
 
 ---
 
 ## The Graph as Multi-Purpose Contract
 
-The constellation is not a visualization tool or a documentation format. It is a machine-readable contract enforced at five distinct layers simultaneously. Each layer validates a different dimension of correctness.
+The universe is not a visualization tool or a documentation format. It is a machine-readable contract enforced at five distinct layers simultaneously. Each layer validates a different dimension of correctness.
 
 ### 1. Specification Contract
 *What the product should do.*
@@ -1612,7 +1612,7 @@ The story spine declares emotional beats at each scene. The graph guarantees (vi
 ### 5. AI Generation Contract
 *The constraint set and invariants for code generation.*
 
-(From the Long-term Vision section — when the constellation is authoritative, it becomes the specification for AI code generation.)
+(From the Long-term Vision section — when the universe is authoritative, it becomes the specification for AI code generation.)
 
 The prompt is no longer a description. It is a graph invariant:
 > "Implement `scene.profile-completion` such that:
@@ -1647,7 +1647,7 @@ This is why the harness answers a question nobody else is answering: not "does t
 ---
 
 ### Phase 6 — Execution Connectors
-*SDD-validated stories flow downstream into execution tooling.*
+*Story Complete-validated stories flow downstream into execution tooling.*
 
 **Jira:**
 - [ ] Story → Epic mapping
@@ -1673,7 +1673,7 @@ This is the closing of the loop the entire roadmap builds toward.
 
 Today, AI code generation is prompted with descriptions: "build a profile completion feature." The result is code that may or may not match what the product needs, validated after the fact by tests that may or may not cover the right cases. The spec, the code, and the tests are three separate artefacts with no enforced relationship between them.
 
-The story graph changes this. When the constellation is authoritative — validated, contradiction-free, with complete precondition chains and adversarial coverage — it becomes the specification language for AI development. The prompt is no longer a description. It is a graph invariant:
+The story graph changes this. When the universe is authoritative — validated, contradiction-free, with complete precondition chains and adversarial coverage — it becomes the specification language for AI development. The prompt is no longer a description. It is a graph invariant:
 
 > "Implement `scene.profile-completion` such that:
 > — all preconditions are satisfiable from `scene.onboarding-complete`'s world_change
@@ -1683,7 +1683,7 @@ The story graph changes this. When the constellation is authoritative — valida
 
 The AI code generation agent does not decide what success looks like. The graph already decided. The harness runs after generation and produces an `eval_result`. If the result fails, the agent revises. If it passes, the scene is closed. The loop from story to code to validation back to story is complete — and every step is traceable to a node in the graph.
 
-This is not a near-term milestone. It requires a mature constellation, a running validation pipeline, and a code generation agent that can consume structured graph context. But it is the destination the architecture is designed for. Every decision in the roadmap above — the file format, the JSON front matter, the determinism boundary, the multi-pass validation — exists to make this possible.
+This is not a near-term milestone. It requires a mature universe, a running validation pipeline, and a code generation agent that can consume structured graph context. But it is the destination the architecture is designed for. Every decision in the roadmap above — the file format, the JSON front matter, the determinism boundary, the multi-pass validation — exists to make this possible.
 
 ---
 
@@ -1717,13 +1717,13 @@ Analysis of World Anvil's architecture identified the following opportunities fo
 
 ## Go-to-Market and Category Definition
 
-This section addresses the gaps the roadmap phases do not: how Story Complete establishes market position, acquires its first users, and defines the SDD category before adjacent competitors do.
+This section addresses the gaps the roadmap phases do not: how Story Complete establishes market position, acquires its first users, and defines the Story Complete category before adjacent competitors do.
 
 ### The Category Claim
 
 Story Complete's core claim must be staked publicly and specifically before any competitor makes a similar claim with more distribution behind it:
 
-> *Story-Driven Development requires a typed directed graph. A flat document with narrative structure is not an SDD specification — it is a PRD with a story metaphor applied to it. The graph is not a feature; it is the architecture. Without typed edges, there is no precondition chain, no world-rule scope, no integrity check, and no coverage analysis. SDD without a graph is BDD without step definitions.*
+> *Story Complete requires a typed directed graph. A flat document with narrative structure is not an Story Complete specification — it is a PRD with a story metaphor applied to it. The graph is not a feature; it is the architecture. Without typed edges, there is no precondition chain, no world-rule scope, no integrity check, and no coverage analysis. Story Complete without a graph is BDD without step definitions.*
 
 This claim appears nowhere publicly yet. It needs to exist — as a blog post, a GitHub README, or a documentation page — before Phase 5 ships.
 
@@ -1737,11 +1737,11 @@ This claim appears nowhere publicly yet. It needs to exist — as a blog post, a
 
 | Phase | Success signal |
 |---|---|
-| Phase 2 | Obsidian plugin approved and listed in the community plugin directory; reference constellations starred/forked by external users; category definition article published |
+| Phase 2 | Obsidian plugin approved and listed in the community plugin directory; reference universes starred/forked by external users; category definition article published |
 | Phase 3 | Validation CLI installed in at least 2 external repositories; first GitHub Actions integration used by a non-author |
-| Phase 4 | NDD or BDD practitioners publishing SDD-converted constellations using the migration paths |
-| Phase 5 | At least one team using the standalone app for a live product specification; first enterprise POC constellation (legal contract or compliance domain) |
-| Phase 6 | At least one team running SDD-validated stories through the Jira connector; first external eval_result node published against a production constellation |
+| Phase 4 | NDD or BDD practitioners publishing Story Complete-converted universes using the migration paths |
+| Phase 5 | At least one team using the standalone app for a live product specification; first enterprise POC universe (legal contract or compliance domain) |
+| Phase 6 | At least one team running Story Complete-validated stories through the Jira connector; first external eval_result node published against a production universe |
 
 ### Deliberate Non-Decisions
 
@@ -1755,7 +1755,7 @@ The following go-to-market questions are deliberately deferred until Phase 4 (wh
 
 ## What Is Deliberately Out of Scope
 
-- **SDD does not manage implementation.** Task estimation, sprint planning, and velocity tracking belong in the execution layer.
-- **SDD does not replace design tools.** Wireframes, prototypes, and visual design live in Figma and equivalent tools. SDD is the narrative layer that informs design, not a design tool.
-- **SDD does not manage code.** The transformation from product model to code is out of scope. SDD produces the validated specification; engineering produces the implementation.
-- **SDD does not replace World Anvil.** World Anvil is a world-building tool for fiction writers. Story Complete is a product modelling tool that is also domain-agnostic. The overlap is superficial; the use cases are different.
+- **Story Complete does not manage implementation.** Task estimation, sprint planning, and velocity tracking belong in the execution layer.
+- **Story Complete does not replace design tools.** Wireframes, prototypes, and visual design live in Figma and equivalent tools. Story Complete is the narrative layer that informs design, not a design tool.
+- **Story Complete does not manage code.** The transformation from product model to code is out of scope. Story Complete produces the validated specification; engineering produces the implementation.
+- **Story Complete does not replace World Anvil.** World Anvil is a world-building tool for fiction writers. Story Complete is a product modelling tool that is also domain-agnostic. The overlap is superficial; the use cases are different.

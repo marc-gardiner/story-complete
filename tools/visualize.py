@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """
-tools/visualize.py  —  Story Complete constellation visualizer (v2)
+tools/visualize.py  —  Story Complete universe visualizer (v2)
 
-Reads all *.md nodes in a constellation, parses JSON front-matter,
+Reads all *.md nodes in a universe, parses JSON front-matter,
 builds a directed graph with a deterministic chronological layout,
 and writes a self-contained interactive HTML file.
 
 Usage:
     python tools/visualize.py
-    python tools/visualize.py --constellation curse-of-strahd
-    python tools/visualize.py --constellation career-compass --output out.html
+    python tools/visualize.py --universe curse-of-strahd
+    python tools/visualize.py --universe career-compass --output out.html
     python tools/visualize.py --list
 """
 from __future__ import annotations
@@ -22,11 +22,11 @@ from collections import defaultdict, deque
 from pathlib import Path
 
 ROOT           = Path(__file__).resolve().parent.parent
-CONSTELLATIONS = ROOT / "constellations"
+CONSTELLATIONS = ROOT / "universes"
 
 # ── Layout constants ──────────────────────────────────────────────────────────
 LEVEL_Y: dict[str, int] = {
-    "constellation": 100,
+    "universe": 100,
     "arc":           100,
     "story":         100,
     "character":     270,
@@ -41,7 +41,7 @@ SCENE_FIRST = 500
 SCENE_STEP  = 380
 
 MIN_SEP: dict[str, int] = {
-    "constellation": 260,
+    "universe": 260,
     "arc":           260,
     "story":         240,
     "character":     175,
@@ -249,7 +249,7 @@ def assign_positions(nodes: list[dict], edges: list[dict]) -> list[dict]:
         )
         return sum(xs) / len(xs) if xs else center
 
-    for typ in ("constellation", "arc", "story", "character", "condition", "location", "object", "rule"):
+    for typ in ("universe", "arc", "story", "character", "condition", "location", "object", "rule"):
         group = by_type[typ]
         if not group:
             continue
@@ -264,13 +264,13 @@ def assign_positions(nodes: list[dict], edges: list[dict]) -> list[dict]:
 # ── Main ──────────────────────────────────────────────────────────────────────
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Generate a constellation HTML visualization.")
-    ap.add_argument("--constellation", "-c", default="three-pigs",
-                    help="Constellation folder name (default: three-pigs)")
+    ap = argparse.ArgumentParser(description="Generate a universe HTML visualization.")
+    ap.add_argument("--universe", "-c", default="three-pigs",
+                    help="Universe folder name (default: three-pigs)")
     ap.add_argument("--output", "-o", default=None,
                     help="Output HTML path")
     ap.add_argument("--list", "-l", action="store_true",
-                    help="List available constellations and exit")
+                    help="List available universes and exit")
     args = ap.parse_args()
 
     if args.list:
@@ -279,12 +279,12 @@ def main() -> None:
             print(name)
         return
 
-    cdir = CONSTELLATIONS / args.constellation
+    cdir = CONSTELLATIONS / args.universe
     if not cdir.is_dir():
-        print(f"Constellation not found: {cdir}", file=sys.stderr)
+        print(f"Universe not found: {cdir}", file=sys.stderr)
         sys.exit(1)
 
-    out_path = Path(args.output) if args.output else cdir / f"{args.constellation}-constellation.html"
+    out_path = Path(args.output) if args.output else cdir / f"{args.universe}-universe.html"
 
     # Pass 1 — collect metadata and prose; build node_ids set
     raw: list[tuple[dict, str]] = []
@@ -294,7 +294,7 @@ def main() -> None:
             raw.append((meta, prose))
 
     if not raw:
-        print(f"No valid nodes in '{args.constellation}'.", file=sys.stderr)
+        print(f"No valid nodes in '{args.universe}'.", file=sys.stderr)
         sys.exit(1)
 
     node_ids = {meta["id"] for meta, _ in raw}
@@ -332,7 +332,7 @@ def main() -> None:
     canvas_w = max(n["x"] for n in nodes) + 360
     canvas_h = max(n["y"] for n in nodes) + 260
 
-    html = _render_html(nodes, edges, args.constellation, canvas_w, canvas_h)
+    html = _render_html(nodes, edges, args.universe, canvas_w, canvas_h)
     out_path.write_text(html, encoding="utf-8")
     print(f"Written: {out_path}  ({len(nodes)} nodes, {len(edges)} edges)")
 
@@ -344,7 +344,7 @@ _HTML_TEMPLATE = r"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>__TAG__ — Constellation Map</title>
+<title>__TAG__ — Universe Map</title>
 <script src="https://d3js.org/d3.v7.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -436,7 +436,7 @@ svg{width:100%;height:100%}
 
 <header>
   <div>
-    <h1>__TAG__ — Constellation Map</h1>
+    <h1>__TAG__ — Universe Map</h1>
     <div class="subtitle" id="stat-line">loading…</div>
   </div>
   <div class="tag-chip">__TAG__</div>
@@ -499,7 +499,7 @@ const CANVAS_H = __CANVAS_H__;
 
 // ── Type metadata ─────────────────────────────────────────────────────────
 const TYPE = {
-  constellation: { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  universe: { color:'#f78166', stroke:'#ff9580', shape:'star'    },
   story:         { color:'#f78166', stroke:'#ff9580', shape:'star'    },
   arc:           { color:'#f78166', stroke:'#ff9580', shape:'star'    },
   character:     { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
