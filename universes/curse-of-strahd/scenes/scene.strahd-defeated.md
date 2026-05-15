@@ -50,7 +50,7 @@
     "character.ireena-kolyana"
   ],
   "character_state": {
-    "emotional": "desperate",
+    "emotional": "overwhelmed",
     "expectation": "The party has committed everything to this moment — the expectation is survival, not triumph, as the battle reaches its climax",
     "fear": "That Strahd will not fall, that even the Sunsword is not enough, that they will die here and the curse will deepen"
   },

@@ -6,8 +6,8 @@
   "status": "active",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "tarokka-outcome", "ally"],
-  "produced_by": ["scene.tarokka-reading"],
-  "precondition_format": "The party has consulted the Tarokka reading and knows who the fated ally is"
+  "assertion": "The party has consulted the Tarokka reading and knows who the fated ally is",
+  "satisfied_by": ["scene.tarokka-reading"]
 }
 ```
 

@@ -13,8 +13,8 @@
   "pass_threshold": 1.0,
   "preconditions": [
     {
-      "source": "scene.interpreting-the-reading",
-      "outcome": "artifacts-path-established"
+      "source": "condition.key-ally-identified",
+      "outcome": "key-ally-identified"
     }
   ],
   "world_change": [
@@ -45,7 +45,7 @@
     "fear": "That the man they find will be a shadow of the legend, or that he will refuse them and they will face Strahd alone"
   },
   "character_state_after": {
-    "emotional": "determined",
+    "emotional": "confident",
     "shift": "The search itself — the false leads, the evasive villagers, the weeks of uncertainty — has tested the party's commitment; finding Van Richten's trail means they have earned the right to knock on his door"
   }
 }

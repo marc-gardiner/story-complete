@@ -1,23 +1,24 @@
 # NSM Validator — Regression Test Corpus
 
-The Narrative State Machine (NSM) validator checks universe files for structural correctness before they are merged. It works in four stages, called passes:
+The Narrative State Machine (NSM) validator checks universe files for structural correctness before they are merged. It works in these passes:
 
 - **Pass 1** — Does each file have the required fields and valid values? (Schema conformance)
 - **Pass 2** — Does every reference point to a file that actually exists? (Reference resolution)
 - **Pass 3** — Does the story graph make sense as a whole? (Semantic checks — orphaned scenes, unresolved contradictions, coverage gaps, pacing)
+- **Pass 3L2** — Do universe-level fixture assertions hold? (Universe `all_reference` and mutual-exclusion declarations)
 - **Pass 4** — LLM-assisted reasoning checks (on-demand only; not covered by this corpus)
 
-Each subdirectory in this folder is a self-contained fixture that tests exactly one validator property across Pass 1, 2, or 3.
+Passes 1–3L2 are deterministic and run in the standard pipeline. Each subdirectory in this folder is a self-contained fixture that tests exactly one validator property across Pass 1, 2, 3, or 3L2.
 
 ---
 
 ## Running a fixture
 
 ```
-sdd validate nsm/test/test.broken-character-ref/
+python nsm/validate.py --test
 ```
 
-The validator reads every `.md` node file in the fixture directory, runs the declared passes, and compares the result against `expected.yaml`.
+This runs the full regression corpus: the validator reads every `.md` node file in each fixture directory, runs the declared passes, and compares the result against that fixture's `expected.yaml`. The suite passes only if every fixture matches its `expected.yaml` exactly.
 
 The golden fixture is an exception — it points to a full live universe via `universe_path` rather than containing inline files.
 
@@ -28,7 +29,7 @@ The golden fixture is an exception — it points to a full live universe via `un
 ```yaml
 id: test.fixture-name
 description: "One sentence describing what property this fixture tests"
-schema_version: "1.2"
+schema_version: "1.3"
 
 # pass_1_result: pass | fail | warn
 # pass_2_result: pass | fail | warn | skip
@@ -84,6 +85,11 @@ warnings:
 | `test.spidr-d-many-preconditions` | 3 | One scene has 4 preconditions (threshold is 3) — SPIDR D dimension; single dimension = inform only | Pass 3 warn |
 | `test.spidr-story-soft-block` | 3 | Story triggers SPIDR D (4 preconditions) and R (3 rules_in_effect) — two dimensions means a soft block | Pass 3 warn |
 | `test.spidr-story-hard-block` | 3 | Story triggers SPIDR I (depends_on), D (4 preconditions), and R (3 rules_in_effect) — three dimensions means a hard block | Pass 3 fail |
+| `test.qus-vocabulary-warn` | 3 | Scene prose contains a prohibited implementation-specific term — QUS problem-oriented-vocabulary | Pass 3 warn |
+| `test.genre-check-override` | 3 | A genre override downgrades `contradicts_unresolved` from block to warning | Pass 3 warn |
+| `test.as-of-milestone` | 1, 3 | `--as-of` milestone validation overrides future-milestone nodes to stub | Pass 1 warn, Pass 3 warn |
+| `test.3l2-all-reference-fail` | 3L2 | Universe declares an `all_reference` assertion; a scene omits the required reference | Pass 3L2 block |
+| `test.3l2-mutual-exclusion-fail` | 3L2 | A story contains two scenes declared mutually exclusive at the universe level | Pass 3L2 block |
 
 ---
 

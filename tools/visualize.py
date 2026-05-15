@@ -22,7 +22,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 
 ROOT           = Path(__file__).resolve().parent.parent
-CONSTELLATIONS = ROOT / "universes"
+UNIVERSES = ROOT / "universes"
 
 # ── Layout constants ──────────────────────────────────────────────────────────
 LEVEL_Y: dict[str, int] = {
@@ -274,12 +274,12 @@ def main() -> None:
     args = ap.parse_args()
 
     if args.list:
-        dirs = sorted(d.name for d in CONSTELLATIONS.iterdir() if d.is_dir())
+        dirs = sorted(d.name for d in UNIVERSES.iterdir() if d.is_dir())
         for name in dirs:
             print(name)
         return
 
-    cdir = CONSTELLATIONS / args.universe
+    cdir = UNIVERSES / args.universe
     if not cdir.is_dir():
         print(f"Universe not found: {cdir}", file=sys.stderr)
         sys.exit(1)
@@ -559,11 +559,11 @@ const EMOTION_PRIMARY = {
   inspired:'joy', open:'joy', thankful:'joy', loving:'joy', fulfilled:'joy', courageous:'joy',
   creative:'joy', respected:'joy', valued:'joy', successful:'joy', confident:'joy', curious:'joy',
   inquisitive:'joy', free:'joy', joyful:'joy', aroused:'joy', cheeky:'joy', excited:'joy',
-  enthusiastic:'joy', relieved:'joy', satisfied:'joy',
+  enthusiastic:'joy',
   // love
-  love:true, affectionate:'love', longing:'love', desire:'love', tenderness:'love',
+  love:true, affectionate:'love', longing:'love', desire:'love', tenderness:'love', sensitive:'love',
   fondness:'love', romantic:'love', sentimental:'love', attracted:'love', passion:'love',
-  infatuation:'love', caring:'love', compassionate:'love',
+  infatuation:'love', caring:'love', compassionate:'love', relieved:'love', satisfied:'love',
 };
 
 function emotionPrimary(term) {

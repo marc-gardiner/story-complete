@@ -121,7 +121,7 @@ planned_modules:
       structural proxy and is exclusively assessed here. P, I, D, R each have Pass 3
       structural checks; this module adds qualitative depth, computes acceptance criteria
       count (from prose), and generates structured split candidates.
-      Triggered explicitly: "sdd assess --spidr story.X" — not a pipeline gate.
+      Triggered explicitly: "nsm assess --spidr story.X" — not a pipeline gate.
       See nsm/meta.spidr-gate.yaml for dimension definitions, Pass 3 rule IDs,
       and the escalation logic (1 dim=inform, 2=soft block, 3+=hard block).
     model: claude-sonnet-4-6
@@ -186,7 +186,7 @@ planned_modules:
       structural proxy and is exclusively assessed here. I, V, E, S, T each have
       a Pass 3 structural check that runs automatically; this module adds qualitative
       depth and covers edge cases the structural check cannot reach.
-      Triggered explicitly: "sdd assess --invest story.X" — not a pipeline gate.
+      Triggered explicitly: "nsm assess --invest story.X" — not a pipeline gate.
       See nsm/meta.invest-gate.yaml for the full criterion spec and Pass 3 rule
       definitions.
     model: claude-sonnet-4-6
