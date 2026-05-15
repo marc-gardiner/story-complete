@@ -2,7 +2,7 @@ id: meta.reasoning-modules
 version: 1.0
 description: >
   Registry of all bounded LLM reasoning calls in the Career Compass
-  specification constellation. Reasoning modules are non-deterministic
+  specification universe. Reasoning modules are non-deterministic
   by nature. Every module must declare its input/output contract,
   a versioned prompt, an eval covering its output quality, and a
   deterministic fallback behavior for failure cases.

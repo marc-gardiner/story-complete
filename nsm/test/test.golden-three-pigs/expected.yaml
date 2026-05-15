@@ -1,14 +1,14 @@
 id: test.golden-three-pigs
 description: >
-  The Three Pigs constellation is the canonical happy-path fixture — a complete,
-  fully-authored constellation that all three deterministic passes must pass cleanly.
-  If this fixture fails, either the constellation has regressed or the validator has
+  The Three Pigs universe is the canonical happy-path fixture — a complete,
+  fully-authored universe that all three deterministic passes must pass cleanly.
+  If this fixture fails, either the universe has regressed or the validator has
   introduced a false positive. Both are blocking.
 schema_version: "1.1.1"
 
-# This fixture validates the canonical app/ constellation filtered to the three-pigs tag.
-# It does not contain inline node files — the constellation lives in app/.
-constellation_path: "../../../app"
+# This fixture validates the canonical app/ universe filtered to the three-pigs tag.
+# It does not contain inline node files — the universe lives in app/.
+universe_path: "../../../app"
 tag_filter: "three-little-pigs"
 
 pass_1_result: pass
@@ -44,7 +44,7 @@ nodes:
     - story.three-pigs-survival
 
 # Regression contract:
-# Any change to the Three Pigs constellation or to the validator that causes this
+# Any change to the Three Pigs universe or to the validator that causes this
 # fixture to fail must be treated as a regression until proven otherwise.
 # The Three Pigs is intentionally small and complete — it is the calibration reference
 # for the over-specification risk (see nsm/meta.scalability-constraints.yaml).
