@@ -77,9 +77,9 @@ world_change:
     scene completes successfully. World changes are what make subsequent scenes
     possible: if scene B requires "character has saved a job" as a precondition,
     scene A must declare "character now has a saved job" as a world_change.
-    World changes are currently specified in the prose World Change section.
-    Schema v1.2 will add a machine-readable world_change JSON field to enable
-    deterministic precondition satisfiability checking.
+    World changes are specified both in the prose World Change section and in
+    the machine-readable world_change JSON field (added in schema v1.2), which
+    enables deterministic precondition satisfiability checking.
   usage: "this scene's world_change", "the world_change produces outcome X"
   do_not_confuse_with: world_effect (a story-level concept; the cumulative world_change across all scenes in a story)
 
@@ -116,8 +116,8 @@ outcome:
     A named result of a specific scene, referenced in typed preconditions using
     the { source: "scene.X", outcome: "name" } format. Outcomes make precondition
     satisfiability checking deterministic: the checker can verify that scene.X
-    declares outcome "name" without parsing prose. Schema v1.2 will add a
-    machine-readable outcomes field to scene nodes.
+    declares outcome "name" without parsing prose. The machine-readable outcomes
+    and world_change fields were added to scene nodes in schema v1.2.
   usage: >
     { "source": "scene.wolf-challenges-straw-house", "outcome": "first-pig-escaped" }
   do_not_confuse_with: expected_outcome (an assertion in the Expected Outcomes section, not a typed reference)

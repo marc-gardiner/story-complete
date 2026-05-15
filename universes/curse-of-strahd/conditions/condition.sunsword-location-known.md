@@ -6,8 +6,8 @@
   "status": "active",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "tarokka-outcome", "artifact-location"],
-  "produced_by": ["scene.tarokka-reading"],
-  "precondition_format": "The party has consulted the Tarokka reading and knows where the Sunsword rests"
+  "assertion": "The party has consulted the Tarokka reading and knows where the Sunsword rests",
+  "satisfied_by": ["scene.tarokka-reading"]
 }
 ```
 
@@ -17,7 +17,7 @@
 
 The Tarokka reading has been conducted and the location of the Sunsword has been revealed. This condition becomes true after `scene.tarokka-reading` completes—the location is now a fixed fact in the world, known to the party.
 
-## How It's Produced
+## How It Is Reached
 
 Madam Eva reads the Tarokka deck. The cards speak, revealing where the legendary Sunsword may be found. Once the reading is complete, this knowledge becomes part of the world-state.
 
@@ -31,6 +31,10 @@ Any subsequent scene requiring knowledge of the Sunsword's location can be gated
 
 This ensures the party must have the Tarokka reading before they can credibly seek the Sunsword.
 
+## How It Is Broken
+
+This condition is never invalidated. Once the Tarokka reading reveals where the Sunsword rests, that knowledge is permanent — no scene can un-know it. No scene declares this condition in `violated_by`.
+
 ## Connections
 
-Produced by: `scene.tarokka-reading`
+Satisfied by: `scene.tarokka-reading`

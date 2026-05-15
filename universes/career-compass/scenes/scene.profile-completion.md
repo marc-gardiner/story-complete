@@ -72,12 +72,12 @@ She enters the certificate. The system asks when she completed it. She enters th
 
 The gap. The system asks about the period between her last job and the certificate program. The system does not call it a gap — it asks about the period in neutral terms. {{primary_character.name}} writes a single sentence: "primary caregiver for family member." The system accepts it without comment.
 
-She submits. The profile has `profile_entries >= {{object.onboarding.completeness_thresholds.complete_threshold}}`. The system records `object.onboarding outcome: profile-saved` and routes her to `location.job-results-page`.
+She submits. The profile has `profile_entries >= {{object.completeness_thresholds.complete_threshold}}`. The system records `object.onboarding outcome: profile-saved` and routes her to `location.job-results-page`.
 
 ## Expected Outcomes
 
 - **`object.onboarding outcome: profile-saved` is recorded** — this is the primary postcondition; without it, `scene.first-match-encounter` is unreachable. `severity: blocking`
-- **`character.profile_entries >= {{object.onboarding.completeness_thresholds.complete_threshold}}`** — the threshold that distinguishes this scene from the sparse path. `severity: blocking`
+- **`character.profile_entries >= {{object.completeness_thresholds.complete_threshold}}`** — the threshold that distinguishes this scene from the sparse path. `severity: blocking`
 - **The system accepted the caregiving gap without friction** — a field that asks "what were you doing during this period?" must not penalise an honest answer. Any system behaviour that makes {{primary_character.name}} feel she should hide the gap is a failure of this scene. `severity: blocking`
 - **{{primary_character.name}} understands what happens next** — she submitted her profile; she should see a clear signal that the system is now doing something with it. Submitting to a black box is not a resolved interaction. `severity: blocking`
 - **The form communicated why the requested data matters** — not in a modal or tooltip, but in the framing of the questions themselves; {{primary_character.name}} should leave knowing roughly how her inputs map to her results. `severity: warning`
@@ -89,7 +89,7 @@ She submits. The profile has `profile_entries >= {{object.onboarding.completenes
 
 **The form is too long.** {{primary_character.name}} has `{{primary_character.context.job_search_urgency}}` urgency. A profile form that takes more than ten minutes to complete produces abandonment, not completion. Every field beyond the minimum required for confident matching must justify itself against this constraint.
 
-**The form is too short and the results are bad.** The inverse failure: onboarding asks for so little that `profile_entries` never reaches `{{object.onboarding.completeness_thresholds.complete_threshold}}`, and every user routes to the sparse path. An object that always produces `profile-incomplete` is not functioning as designed.
+**The form is too short and the results are bad.** The inverse failure: onboarding asks for so little that `profile_entries` never reaches `{{object.completeness_thresholds.complete_threshold}}`, and every user routes to the sparse path. An object that always produces `profile-incomplete` is not functioning as designed.
 
 **The system produces no signal after submission.** {{primary_character.name}} clicks submit and nothing perceptibly changes. She does not know whether the system received her profile, is processing it, or encountered an error. A blank transition is an abandonment point even after a completed profile.
 
@@ -100,7 +100,7 @@ She submits. The profile has `profile_entries >= {{object.onboarding.completenes
 After this scene:
 
 - `object.onboarding outcome: profile-saved` — the primary postcondition; satisfies `scene.first-match-encounter`'s precondition
-- `character.profile_entries >= {{object.onboarding.completeness_thresholds.complete_threshold}}`
+- `character.profile_entries >= {{object.completeness_thresholds.complete_threshold}}`
 - `character.search_count == 0` — unchanged; this is the first scene, no search has been run
 - {{primary_character.name}}'s target field declaration (`data analytics`) is recorded and available to `object.job-matching`
 - {{primary_character.name}}'s caregiving gap is recorded and must not re-surface as a negative signal in any downstream scene

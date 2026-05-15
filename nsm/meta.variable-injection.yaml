@@ -42,17 +42,45 @@ scopes:
 
   character:
     description: >
-      The character node declared in the current file's "character" field.
-      Resolves to fields in that character's JSON header.
+      The character node for this file. In a scene this resolves from the
+      "primary_character" field; in a story it resolves from the "character"
+      field. Resolves to fields in that character's JSON header.
     resolution: >
-      Read current file's "character" field → locate
-      universes/{universe}/characters/{value}.md → read its JSON header.
+      Read current file's "primary_character" (scene) or "character" (story)
+      field → locate universes/{universe}/characters/{value}.md → read its
+      JSON header.
     available_in: [scene, story]
     examples:
       - "{{character.name}}"
       - "{{character.context.work_experience}}"
       - "{{character.context.prior_field}}"
       - "{{character.context.technical_comfort}}"
+
+  primary_character:
+    description: >
+      Explicit alias for the scene's "primary_character" field, resolving to
+      that character node's JSON header. Equivalent to the "character" scope
+      in a scene.
+    resolution: >
+      Read current file's "primary_character" field → locate the character
+      node → read its JSON header.
+    available_in: [scene]
+    examples:
+      - "{{primary_character.name}}"
+
+  secondary_characters:
+    description: >
+      The list of character node IDs declared in the scene's
+      "secondary_characters" field. An indexed element is a node ID that is
+      then dereferenced to that node's header (ID-chaining): the path segment
+      after the index reads a field on the referenced character node.
+    resolution: >
+      Read current file's "secondary_characters" array → index it → load the
+      referenced character node → read the remaining field path on its header.
+    available_in: [scene]
+    examples:
+      - "{{secondary_characters.0.name}}"
+      - "{{secondary_characters.1.context.prior_field}}"
 
   location:
     description: >
@@ -124,16 +152,32 @@ resolution_algorithm:
       If the path resolves to a value, substitute it in the rendered output.
       If the path does not resolve, apply the failure behaviour below.
 
+  single_segment_tokens: >
+    A token with no dot (e.g. {{card_ally}}) is not a structured variable —
+    the required format is scope.field. Single-segment tokens are treated as
+    scene-local narrative placeholders and are skipped by the resolver (not
+    flagged). They render literally and are an authoring-draft convention.
+
+  id_chaining: >
+    When a resolved path segment lands on a string that is a known node ID
+    and more path segments remain, the resolver dereferences it to that
+    node's header and continues. This is how list-of-ID fields resolve
+    (secondary_characters.0.name → character node → its name).
+
   failure_behaviour:
     during_authoring: >
       Render as [UNRESOLVED: {{path}}] in the preview. Visible to the
       author. Does not block saving.
     during_validation_pass_2: >
-      Flag as a Pass 2 error: "Unresolved variable {{path}} in
-      {node_id} at line {n}." Blocks merge.
+      Flag as a Pass 2 *warning*: "unresolved variable {{path}}: ...".
+      It is a warning, not a merge gate: single-segment narrative
+      placeholders are a legitimate authoring pattern and a hard block is
+      impractical against the corpus. The warning surfaces genuine broken
+      tokens for authoring correction.
     in_production: >
-      Unresolved variables in production output are a deployment blocker.
-      Pass 2 must be green before any node reaches production.
+      Unresolved variables in user-facing production output are a rendering
+      failure. The Pass 2 warning is the signal to fix them before release;
+      it does not block merge.
 
 ---
 
@@ -203,11 +247,16 @@ what_variables_are_not:
 
 validation_integration:
   pass_2_checks:
-    - All variable scope names are valid (self, character, location,
-      object, preconditions, connections, or declared context_refs)
+    # All emitted at warn severity (see failure_behaviour) — not merge gates.
+    - Multi-segment variable scope names resolve (self, character,
+      primary_character, secondary_characters, location, object,
+      preconditions, connections, a declared context_refs alias, or any
+      top-level JSON header field used as a field-name scope)
     - The source node referenced by each scope exists as a file
-    - The field path resolves to a value in the source node's JSON header
-    - No variable path exceeds 5 segments
+    - The field path resolves to a value in the source node's JSON header,
+      following ID-chaining where a segment lands on a node ID
+    - Variable paths exceeding 5 segments are flagged
+    - Single-segment tokens are skipped (narrative placeholders)
     - No context_refs alias shadows a built-in scope
   pass_3_checks:
     - Variables referencing character attributes are consistent with

@@ -22,7 +22,7 @@ from collections import defaultdict, deque
 from pathlib import Path
 
 ROOT           = Path(__file__).resolve().parent.parent
-CONSTELLATIONS = ROOT / "universes"
+UNIVERSES = ROOT / "universes"
 
 # ── Layout constants ──────────────────────────────────────────────────────────
 LEVEL_Y: dict[str, int] = {
@@ -213,13 +213,21 @@ def topo_sort_scenes(scene_ids: set[str], edges: list[dict]) -> list[str]:
     return order
 
 
-def spread_x(pairs: list[tuple], min_sep: int) -> list[tuple]:
-    """Push nodes right until no two are closer than min_sep."""
+def spread_x(triples: list[tuple]) -> list[tuple]:
+    """Push nodes right until no two adjacent nodes are closer than the
+    larger of their two min-separations.
+
+    `triples` is a list of (obj, x, min_sep). Nodes of different types may
+    share the same Y band, so collision avoidance must run across the whole
+    band, not per-type — otherwise an object and a location attached to the
+    same scene land on the same point and overlap.
+    """
     result: list[tuple] = []
-    for obj, x in sorted(pairs, key=lambda t: t[1]):
+    for obj, x, sep in sorted(triples, key=lambda t: t[1]):
         if result:
-            x = max(x, result[-1][1] + min_sep)
-        result.append((obj, x))
+            prev_x, prev_sep = result[-1][1], result[-1][2]
+            x = max(x, prev_x + max(sep, prev_sep))
+        result.append((obj, x, sep))
     return result
 
 
@@ -249,14 +257,23 @@ def assign_positions(nodes: list[dict], edges: list[dict]) -> list[dict]:
         )
         return sum(xs) / len(xs) if xs else center
 
+    # Group every non-scene type into its Y band, then de-collide each band
+    # as a single set so types sharing a row (e.g. location + object at the
+    # same LEVEL_Y) cannot overlap.
+    bands: dict[int, list[tuple]] = defaultdict(list)
     for typ in ("universe", "arc", "story", "character", "condition", "location", "object", "rule"):
         group = by_type[typ]
         if not group:
             continue
-        pairs = [(n, avg_scene_x(n["id"])) for n in group]
-        for n, x in spread_x(pairs, MIN_SEP.get(typ, 190)):
+        y = LEVEL_Y.get(typ, 1050)
+        sep = MIN_SEP.get(typ, 190)
+        for n in group:
+            bands[y].append((n, avg_scene_x(n["id"]), sep))
+
+    for y, triples in bands.items():
+        for n, x, _ in spread_x(triples):
             n["x"] = round(x)
-            n["y"] = LEVEL_Y.get(typ, 1050)
+            n["y"] = y
 
     return nodes
 
@@ -274,12 +291,12 @@ def main() -> None:
     args = ap.parse_args()
 
     if args.list:
-        dirs = sorted(d.name for d in CONSTELLATIONS.iterdir() if d.is_dir())
+        dirs = sorted(d.name for d in UNIVERSES.iterdir() if d.is_dir())
         for name in dirs:
             print(name)
         return
 
-    cdir = CONSTELLATIONS / args.universe
+    cdir = UNIVERSES / args.universe
     if not cdir.is_dir():
         print(f"Universe not found: {cdir}", file=sys.stderr)
         sys.exit(1)
@@ -559,11 +576,11 @@ const EMOTION_PRIMARY = {
   inspired:'joy', open:'joy', thankful:'joy', loving:'joy', fulfilled:'joy', courageous:'joy',
   creative:'joy', respected:'joy', valued:'joy', successful:'joy', confident:'joy', curious:'joy',
   inquisitive:'joy', free:'joy', joyful:'joy', aroused:'joy', cheeky:'joy', excited:'joy',
-  enthusiastic:'joy', relieved:'joy', satisfied:'joy',
+  enthusiastic:'joy',
   // love
-  love:true, affectionate:'love', longing:'love', desire:'love', tenderness:'love',
+  love:true, affectionate:'love', longing:'love', desire:'love', tenderness:'love', sensitive:'love',
   fondness:'love', romantic:'love', sentimental:'love', attracted:'love', passion:'love',
-  infatuation:'love', caring:'love', compassionate:'love',
+  infatuation:'love', caring:'love', compassionate:'love', relieved:'love', satisfied:'love',
 };
 
 function emotionPrimary(term) {

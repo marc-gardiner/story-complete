@@ -13,7 +13,7 @@
   "pass_threshold": 1.0,
   "preconditions": [
     {
-      "source": "scene.artifacts-assembled",
+      "source": "condition.all-artifacts-held",
       "outcome": "all-artifacts-held"
     }
   ],

@@ -348,7 +348,7 @@ invest_gate:
 
   pass_4_module: module.invest-gate
   pass_4_criteria: [I, N, V, E, S, T]
-  pass_4_trigger: explicit ("sdd assess --invest story.X") — not a pipeline gate
+  pass_4_trigger: explicit ("nsm assess --invest story.X") — not a pipeline gate
 
 ---
 
@@ -372,5 +372,5 @@ spidr_gate:
 
   pass_4_module: module.spidr-gate
   pass_4_dimensions: [S, P, I, D, R]
-  pass_4_trigger: explicit ("sdd assess --spidr story.X") — not a pipeline gate
+  pass_4_trigger: explicit ("nsm assess --spidr story.X") — not a pipeline gate
   pass_4_also_computes: acceptance criteria count (from prose), structured split candidates
