@@ -1,7 +1,7 @@
 id: meta.connection-types
 version: "1.0"
 description: >
-  Defines the narrative connection types used in the SDD graph.
+  Defines the narrative connection types used in the Story Complete graph.
   Connections are declared in the connections block of each node file.
   The type of connection carries semantic meaning — it is not metadata,
   it is part of the specification. Two nodes connected by follows_from

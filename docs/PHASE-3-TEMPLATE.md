@@ -3,8 +3,8 @@
 **Duration:** 2–3 days  
 **Effort:** Mechanical (verification, fixing, testing)  
 **Input:** Phase 2 complete story arcs  
-**Output:** Graph-verified constellation with all 7 integrity checks passing  
-**Reference:** `constellations/curse-of-strahd/` Phase 3 completion
+**Output:** Graph-verified universe with all 7 integrity checks passing  
+**Reference:** `universes/curse-of-strahd/` Phase 3 completion
 
 ---
 
@@ -19,7 +19,7 @@
 
 ## The 7 Integrity Checks
 
-Phase 3 verifies constellation integrity through 7 systematic checks. **All must pass before moving to Phase 4.**
+Phase 3 verifies universe integrity through 7 systematic checks. **All must pass before moving to Phase 4.**
 
 ### Check 1: Connection References Resolve
 
@@ -35,10 +35,10 @@ Phase 3 verifies constellation integrity through 7 systematic checks. **All must
 
 **Example (Bash):**
 ```bash
-grep -r "character\." constellations/curse-of-strahd/scenes/ | \
+grep -r "character\." universes/curse-of-strahd/scenes/ | \
   grep -oP 'character\.[a-z0-9\-]+' | sort -u > /tmp/referenced.txt
 
-ls constellations/curse-of-strahd/characters/ | \
+ls universes/curse-of-strahd/characters/ | \
   sed 's/character\.//' | sed 's/\.md//' | sort -u > /tmp/existing.txt
 
 comm -23 /tmp/referenced.txt /tmp/existing.txt  # Show missing
@@ -109,15 +109,15 @@ Check: does scene.navigating-the-castle come before scene.confronting-strahd?
 
 **How to verify:**
 
-1. **List all objects:** `ls constellations/{name}/objects/*.md`
+1. **List all objects:** `ls universes/{name}/objects/*.md`
 2. **For each object, grep for references:** `grep -r "object.{name}" scenes/`
 3. **Report unused objects:** Any object with 0 references
 
 **Example:**
 ```bash
-for obj in constellations/curse-of-strahd/objects/object.*.md; do
+for obj in universes/curse-of-strahd/objects/object.*.md; do
   objname=$(basename "$obj" | sed 's/object\.//' | sed 's/\.md//')
-  count=$(grep -r "object.$objname" constellations/curse-of-strahd/scenes/ | wc -l)
+  count=$(grep -r "object.$objname" universes/curse-of-strahd/scenes/ | wc -l)
   if [ $count -eq 0 ]; then
     echo "UNUSED: object.$objname"
   fi
@@ -126,7 +126,7 @@ done
 
 **Checklist:**
 - [ ] All objects have at least one scene reference
-- [ ] No unused objects in the constellation
+- [ ] No unused objects in the universe
 - [ ] If an object has no scene, either:
   - Add a scene that references it, or
   - Delete the object, or
@@ -222,7 +222,7 @@ scene.C (follows_from: [scene.A])  ← CYCLE! A → B → C → A
 
 **How to verify:**
 
-1. **Search for all contradicts connections:** `grep -r "contradicts" constellations/{name}/`
+1. **Search for all contradicts connections:** `grep -r "contradicts" universes/{name}/`
 2. **For each contradiction, verify it's resolved:**
    - Is one of the contradicting scenes fixed/removed? OR
    - Is a design decision documented in both scenes explaining why both exist?
@@ -255,10 +255,10 @@ scene.C (follows_from: [scene.A])  ← CYCLE! A → B → C → A
 
 ```bash
 # Search for stray trailing quotes
-grep -r "1.0\"," constellations/curse-of-strahd/scenes/
+grep -r "1.0\"," universes/curse-of-strahd/scenes/
 
 # Fix each occurrence and test JSON validity
-python3 -m json.tool constellations/curse-of-strahd/scenes/scene.*.md
+python3 -m json.tool universes/curse-of-strahd/scenes/scene.*.md
 ```
 
 **Checklist:**
@@ -315,7 +315,7 @@ Solution: Add to scene.locating-holy-symbol's world_change:
   "type": "object",
   "version": "1.0",
   "status": "stub",
-  "owned_by": "{constellation}",
+  "owned_by": "{universe}",
   "tags": ["{tag}"]
 }
 ```
@@ -368,7 +368,7 @@ Solution: Add to scene.locating-holy-symbol's world_change:
 
 **From Phase 2, any character/location/object/rule node marked `status: stub`:**
 
-1. **Identify all stubs:** `grep -r "\"status\": \"stub\"" constellations/{name}/`
+1. **Identify all stubs:** `grep -r "\"status\": \"stub\"" universes/{name}/`
 2. **For each stub, expand to full node:**
 
 **Character full definition:**
@@ -437,7 +437,7 @@ Solution: Add to scene.locating-holy-symbol's world_change:
 6. **Check 6:** Build follows_from graph, check for cycles
 7. **Check 7:** Search for contradicts, verify all resolved
 
-**Document results:** Create a file `constellations/{name}/PHASE-3-VERIFICATION.md` with:
+**Document results:** Create a file `universes/{name}/PHASE-3-VERIFICATION.md` with:
 - Date of verification
 - Results of all 7 checks
 - Any issues found and fixed
@@ -456,7 +456,7 @@ Solution: Add to scene.locating-holy-symbol's world_change:
 
 ### Step 7: Update README
 
-**Update:** `constellations/{name}/README.md`
+**Update:** `universes/{name}/README.md`
 
 ```markdown
 **Phase:** 3 — Graph Repair & Verification (Complete)
@@ -488,13 +488,13 @@ All 7 integrity checks pass:
 ✅ All stub nodes completed to full definitions  
 ✅ All 7 integrity checks passing  
 ✅ README updated with Phase 3 completion status  
-✅ Commit message: `feat(constellation): complete Phase 3 graph repair and coverage for {name}`
+✅ Commit message: `feat(universe): complete Phase 3 graph repair and coverage for {name}`
 
 ---
 
 ## Example: Curse of Strahd Phase 3
 
-**Commit:** `feat(constellation): complete Phase 3 graph repair and coverage for curse-of-strahd`
+**Commit:** `feat(universe): complete Phase 3 graph repair and coverage for curse-of-strahd`
 
 **Changes made:**
 - Fixed 16 JSON syntax errors
@@ -539,4 +539,4 @@ All 7 integrity checks pass:
 
 **Ready?** Use this template as a checklist. Expect 2–3 days of systematic verification and mechanical fixes. All 7 checks must pass before committing.
 
-**When Phase 3 is complete, the constellation is ready for Phase 4 (Tooling).**
+**When Phase 3 is complete, the universe is ready for Phase 4 (Tooling).**

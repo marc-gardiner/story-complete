@@ -4,12 +4,12 @@ description: >
   Honest tracking of experimental ideas, unvalidated bets, and known
   scaling risks in the Career Compass governance system.
   This file is updated whenever a risk is validated, invalidated,
-  or a threshold is reached. It is reviewed when the constellation
+  or a threshold is reached. It is reviewed when the universe
   exceeds 20 nodes. Unknown risks are not failure — undisclosed
   risks are.
 status: active
 owned_by: meta
-review_trigger: constellation exceeds 20 nodes, or any risk reaches threshold
+review_trigger: universe exceeds 20 nodes, or any risk reaches threshold
 
 ---
 
@@ -22,7 +22,7 @@ known_risks:
       At 50 PRDs, a full assessment could require 250 API calls.
     category: performance
     threshold: 50 PRDs in a single review session
-    current_constellation_size: 0
+    current_universe_size: 0
     mitigation: >
       Deterministic pre-checks reduce Claude calls by estimated 60%
       by catching structural failures before reasoning assessment.
@@ -35,12 +35,12 @@ known_risks:
 
   - id: risk.graph-link-resolution
     description: >
-      Circular dependency detection in large constellations is potentially
+      Circular dependency detection in large universes is potentially
       O(n²) depending on graph traversal implementation. At 100+ nodes
       with dense linking, this could make integrity checks prohibitively slow.
     category: scalability
     threshold: unknown — not yet measured
-    current_constellation_size: 0
+    current_universe_size: 0
     mitigation: >
       Staged validation with fail-fast on cycle detection.
       Cache resolved link maps between sessions.
@@ -53,7 +53,7 @@ known_risks:
 
   - id: risk.eval-node-orphaning
     description: >
-      As the constellation grows, eval nodes may accumulate that are
+      As the universe grows, eval nodes may accumulate that are
       no longer referenced by any PRD (due to PRD splits, merges, or
       deprecations). Orphaned evals become noise and erode trust
       in coverage metrics.
@@ -100,7 +100,7 @@ known_risks:
       When a reviewer cannot follow the product narrative by reading only
       story and scene nodes — when understanding the user journey requires
       reading location nodes for UI layout or rule nodes for implementation
-      thresholds — the constellation has crossed into over-specification.
+      thresholds — the universe has crossed into over-specification.
     signals:
       - Scene nodes that model a single UI gesture (clicking a button,
         closing a modal) rather than a meaningful interaction with observable
@@ -129,15 +129,15 @@ known_risks:
       technical mechanisms belongs in nsm/meta files or not at all.
 
       Use the Three Little Pigs as the calibration reference: that
-      constellation models a complete narrative arc (decision → test →
+      universe models a complete narrative arc (decision → test →
       resolution) in 5 scenes, 1 object, 1 rule, 3 locations, and 4
       characters. If a software feature of similar cognitive complexity
       requires significantly more nodes, audit for over-specification.
     status: acknowledged
     watch_signal: >
-      Constellation review session length. If a full review of one
-      constellation exceeds 60 minutes for a single reviewer, audit for
-      over-specification. A well-specified constellation should be readable
+      Universe review session length. If a full review of one
+      universe exceeds 60 minutes for a single reviewer, audit for
+      over-specification. A well-specified universe should be readable
       end-to-end by a non-technical stakeholder in one sitting without
       reference to other files.
     last_reviewed: null
@@ -175,10 +175,10 @@ known_risks:
 
 ---
 
-  - id: risk.constellation-assertion-staleness
+  - id: risk.universe-assertion-staleness
     description: >
       Pass 3L2 assertions declare explicit subject lists (e.g. every scene
-      exercising object.job-matching). As the constellation grows, new scenes
+      exercising object.job-matching). As the universe grows, new scenes
       may be added that should be covered by an existing assertion but are not —
       because the author did not update the assertion's subjects list.
       The assertion passes silently while the invariant is violated.
@@ -188,7 +188,7 @@ known_risks:
       all_reference assertion without being added to that assertion's subjects.
     signals:
       - A new scene file references an object already covered by a 3L2 assertion
-        but the constellation node's assertion subjects list is not updated
+        but the universe node's assertion subjects list is not updated
       - The number of assertions grows faster than the number of nodes — a sign
         that assertions are duplicating structural checks already in Pass 3
     mitigation: >
@@ -202,7 +202,7 @@ known_risks:
 
 invalidated_risks: []
   # Risks that have been tested and proven not to be problems
-  # at the constellation sizes reached so far.
+  # at the universe sizes reached so far.
   # Format:
   # - id: risk.example
   #   invalidated_at: Phase 2

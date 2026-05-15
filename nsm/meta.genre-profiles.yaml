@@ -1,14 +1,14 @@
 id: meta.genre-profiles
 version: "1.0"
 description: >
-  Registry of named genre profiles for SDD constellations.
+  Registry of named genre profiles for Story Complete universes.
   Each profile declares check overrides and genre-level rules.
-  constellation.genre is a required field on every constellation node
+  universe.genre is a required field on every universe node
   and must reference a profile name defined here.
   Unknown genre values are a blocking Pass 1 error.
 status: active
 owned_by: meta
-review_trigger: any new constellation genre proposed, or when a genre's check overrides are disputed
+review_trigger: any new universe genre proposed, or when a genre's check overrides are disputed
 
 ---
 

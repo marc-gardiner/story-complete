@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document covers how to initialise, validate, and maintain a Story Complete constellation using Claude Code. A constellation is a set of narrative node files — characters, locations, objects, scenes, stories, rules — whose relationships form a validated story graph.
+This document covers how to initialise, validate, and maintain a Story Complete universe using Claude Code. A universe is a set of narrative node files — characters, locations, objects, scenes, stories, rules — whose relationships form a validated story graph.
 
 ---
 
@@ -20,14 +20,14 @@ This document covers how to initialise, validate, and maintain a Story Complete 
 Create the directory structure:
 
 ```bash
-mkdir -p constellations/{name}/characters
-mkdir -p constellations/{name}/locations
-mkdir -p constellations/{name}/objects
-mkdir -p constellations/{name}/scenes
-mkdir -p constellations/{name}/stories
-mkdir -p constellations/{name}/rules
-mkdir -p constellations/{name}/conditions
-mkdir -p constellations/{name}/eval_results
+mkdir -p universes/{name}/characters
+mkdir -p universes/{name}/locations
+mkdir -p universes/{name}/objects
+mkdir -p universes/{name}/scenes
+mkdir -p universes/{name}/stories
+mkdir -p universes/{name}/rules
+mkdir -p universes/{name}/conditions
+mkdir -p universes/{name}/eval_results
 mkdir -p process
 mkdir -p docs
 ```
@@ -82,9 +82,9 @@ they'd abandon this product, and who they are NOT (the anti-character).
 
 ```
 Read nsm/meta.schema.yaml (scene section).
-Read constellations/{name}/characters/character.[name].md.
-Read constellations/{name}/locations/location.[name].md.
-Read constellations/{name}/objects/object.[name].md.
+Read universes/{name}/characters/character.[name].md.
+Read universes/{name}/locations/location.[name].md.
+Read universes/{name}/objects/object.[name].md.
 Help me write the scene where [character] [does something] at [location].
 Ask: what is the character's state entering this scene?
      what does success look like (expected outcomes)?
@@ -97,7 +97,7 @@ Ask: what is the character's state entering this scene?
 
 ```
 Read nsm/meta.schema.yaml (story section).
-Read constellations/{name}/characters/character.[name].md.
+Read universes/{name}/characters/character.[name].md.
 Read all scene files this story will reference.
 Help me write the story where [character] accomplishes [goal].
 Ask: what is the entry condition for this story?
@@ -113,7 +113,7 @@ Ask: what is the entry condition for this story?
 Until the CLI validator is built (Phase 2), run integrity checks via Claude Code:
 
 ```
-Read all files in constellations/{name}/ and verify:
+Read all files in universes/{name}/ and verify:
 1. All connection references resolve to existing node files
 2. Every scene precondition is satisfiable by a prior scene's world_change
 3. Every object has at least one scene
@@ -127,7 +127,7 @@ Report failures with node ID, connection field, and broken reference.
 ### Check scene coverage for an object
 
 ```
-Read constellations/{name}/objects/object.[name].md and all scenes in constellations/{name}/scenes/.
+Read universes/{name}/objects/object.[name].md and all scenes in universes/{name}/scenes/.
 For the object, list:
 - Scenes that exercise it
 - Scene types covered (full-profile, sparse-profile, adversarial, edge-case)
@@ -138,7 +138,7 @@ For the object, list:
 ### Review a story for a stakeholder
 
 ```
-Read constellations/{name}/stories/story.[name].md and all scenes it references.
+Read universes/{name}/stories/story.[name].md and all scenes it references.
 Produce a stakeholder summary (no JSON syntax, no markdown headers):
 1. Who this story is about and what they are trying to accomplish
 2. What a successful outcome looks like in plain language
@@ -170,7 +170,7 @@ Update `nsm/meta.scalability-constraints.yaml` whenever:
 - A new experimental pattern is introduced
 - A known risk threshold is reached or validated
 - A mitigation is proven or disproven
-- The constellation exceeds 20 nodes (triggers scheduled review)
+- The universe exceeds 20 nodes (triggers scheduled review)
 
 Run a full graph integrity check after:
 - Any new scene, story, or object is merged
