@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Project Is
 
-A Story Complete (Story Complete) specification system. Specifications are markdown files organized as narrative nodes: characters, locations, objects, scenes, stories, arcs, and rules. The graph connecting them emerges from narrative relationships declared in each file's `connections` block. That graph is a **Narrative State Machine**: each scene is a state transition, `preconditions` are the guard conditions, and `world_change` is the transition output.
+**Story Complete** is a narrative modelling tool built on the **Narrative State Machine (NSM)** architecture. Specifications are markdown files organized as narrative nodes: characters, locations, objects, scenes, stories, arcs, and rules. The graph connecting them emerges from narrative relationships declared in each file's `connections` block. Each scene is a state transition, `preconditions` are the guard conditions, and `world_change` is the transition output.
 
 Three active universes live in `universes/`:
 - **Career Compass** — an AI-powered career guidance product (primary universe; tags: `career-compass`)
@@ -16,7 +16,7 @@ Three active universes live in `universes/`:
 **Directory layout:**
 - `docs/` — README.md, SETUP.md, ROADMAP.md
 - `nsm/` — meta.\* schema files, reasoning module registry, and validation test fixtures (the governance framework)
-  - `meta.schema.yaml` — node type definitions and required fields (v1.2)
+  - `meta.schema.yaml` — node type definitions and required fields (v1.3)
   - `meta.domain-vocabulary.yaml` — canonical term definitions (authoritative for all prose usage)
   - `meta.story-taxonomy.yaml` — story and scene type registry; coverage rules; INVEST gate reference
   - `meta.invest-gate.yaml` — INVEST quality gate spec; Pass 3 structural checks; Pass 4 module reference
@@ -25,7 +25,7 @@ Three active universes live in `universes/`:
   - `meta.variable-injection.yaml` — {{scope.field}} resolution rules
   - `meta.reasoning-modules.yaml` — registered LLM reasoning modules (Pass 4)
   - `meta.scalability-constraints.yaml` — known risks and experimental patterns
-  - `test/` — deterministic regression fixtures for the NSM validator (25 fixtures)
+  - `test/` — deterministic regression fixtures for the NSM validator (30 fixtures)
 - `universes/` — one subdirectory per universe; each follows the same internal layout:
   - `characters/` — character nodes (who inhabits this world)
   - `locations/` — location nodes (where interactions occur)
@@ -128,6 +128,7 @@ Additional scopes can be declared via `context_refs` in the header. Unresolved v
 | `rule.` | `universes/{name}/rules/` | World rule (NFR) |
 | `condition.` | `universes/{name}/conditions/` | Named world state (reusable predicate) |
 | `eval_result.` | `universes/{name}/eval_results/` | Immutable evaluation run record |
+| `universe.` | `universes/{name}/` | Universe governance node |
 | `module.` | `nsm/` | Reasoning module |
 | `meta.` | `nsm/` | Meta / System |
 
@@ -136,9 +137,12 @@ Additional scopes can be declared via `context_refs` in the header. Unresolved v
 ## Current Universe Status
 
 **Phase:** 3 — Validation Pipeline (active)
-**Phases complete:** 0, 0.5, 1 (schema v1.2), visualizer (standalone D3 HTML per universe)
-**Nodes:** see `universes/` subdirectory counts; plus 9 `nsm/meta` files
-**Schema version:** 1.2 (adds `scene.world_change`, `object.outcomes`, `milestone`, `scene_type`, `story_type`)
+**Phases complete:** 0, 0.5, 1, 2, 3 (partial)
+**Nodes:** see `universes/` subdirectory counts; plus 10 `nsm/meta` files
+**Schema version:** 1.3
+- v1.2: `scene.world_change`, `object.outcomes`, `milestone`, `scene_type`, `story_type`
+- v1.3: `scene.character_state`, `scene.character_state_after`, `story.emotional_arc` (genre-agnostic)
+**Emotion vocabulary:** `nsm/meta.emotion-vocabulary.yaml` — Junto Institute wheel, 3-level hierarchy
 **Open questions:** See `universes/career-compass/objects/object.job-matching.md` → Open Questions
 
 ### NSM Validator (`nsm/validate.py`)
@@ -163,7 +167,7 @@ python nsm/validate.py --test
 
 Pass 3 is skipped for any node with `status: stub`. If Pass 2 fails, Pass 3 is skipped entirely for the failing universe.
 
-**Test corpus:** 25 fixtures in `nsm/test/`. Each fixture directory contains minimal node files and an `expected.yaml` declaring expected pass/fail per pass plus exact failure location. `--test` mode runs the validator against each fixture and diffs the output against `expected.yaml`. The golden fixture (`test.golden-three-pigs`) points at the live `universes/three-pigs/` universe via `universe_path`.
+**Test corpus:** 30 fixtures in `nsm/test/`. Each fixture directory contains minimal node files and an `expected.yaml` declaring expected pass/fail per pass plus exact failure location. `--test` mode runs the validator against each fixture and diffs the output against `expected.yaml`. The golden fixture (`test.golden-three-pigs`) points at the live `universes/three-pigs/` universe via `universe_path`.
 
 **No dependencies beyond Python stdlib** — the validator uses only `json`, `yaml` (PyYAML), `pathlib`, `re`, and `sys`.
 
@@ -259,10 +263,10 @@ For each fixture in nsm/test/:
   Confirm the result matches expected.yaml exactly —
     same pass/fail per pass, same failures list, same warnings list.
   If any fixture produces a different result, the suite has failed.
-Do not open the PR until all 25 fixtures pass.
+Do not open the PR until all 30 fixtures pass.
 ```
 
-Run the validation CLI: `python nsm/validate.py --test`. All 25 fixtures must pass.
+Run the validation CLI: `python nsm/validate.py --test`. All 30 fixtures must pass.
 
 The golden fixture (`test.golden-three-pigs`) references the live `universes/three-pigs/` universe. Any change to nodes in `universes/three-pigs/` must be verified against this fixture explicitly.
 
