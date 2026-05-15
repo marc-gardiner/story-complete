@@ -38,6 +38,15 @@
     "rules_in_effect": [
       "rule.servants-of-strahd"
     ]
+  },
+  "character_state": {
+    "emotional": "hopeful",
+    "expectation": "The party expects to find Van Richten ready to be recruited — a legendary hunter who surely wants to finish what he started",
+    "fear": "That the man they find will be a shadow of the legend, or that he will refuse them and they will face Strahd alone"
+  },
+  "character_state_after": {
+    "emotional": "determined",
+    "shift": "The search itself — the false leads, the evasive villagers, the weeks of uncertainty — has tested the party's commitment; finding Van Richten's trail means they have earned the right to knock on his door"
   }
 }
 ```

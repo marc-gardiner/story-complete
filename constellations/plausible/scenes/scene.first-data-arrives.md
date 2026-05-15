@@ -49,6 +49,15 @@
     "rules_in_effect": [
       "rule.no-personal-data"
     ]
+  },
+  "character_state": {
+    "emotional": "anxious",
+    "expectation": "the dashboard will update and show a real visitor count — confirming the pipeline is live and the tool is not silently broken",
+    "fear": "the zero will persist indefinitely, meaning something is wrong with the installation they cannot diagnose, and the tool will never produce useful data"
+  },
+  "character_state_after": {
+    "emotional": "relieved",
+    "shift": "the zero becomes a number — small, but real — and with it arrives the specific relief of confirmed trust: the tool did what it claimed, the privacy rule is visibly holding, and the waiting is over"
   }
 }
 ```

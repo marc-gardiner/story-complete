@@ -44,6 +44,15 @@
       "rule.darkness-eternal",
       "rule.servants-of-strahd"
     ]
+  },
+  "character_state": {
+    "emotional": "anxious",
+    "expectation": "The party hopes to find information, safety, or at least an explanation for the strangeness they have walked through",
+    "fear": "That the people of this place cannot or will not help them, and that there is no ordinary way home"
+  },
+  "character_state_after": {
+    "emotional": "dismayed",
+    "shift": "The party has seen oppression written into the faces of people who have forgotten what hope looks like — the danger is no longer abstract, it lives in every shuttered window and averted gaze"
   }
 }
 ```

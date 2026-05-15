@@ -28,6 +28,15 @@
     "leads_to": ["scene.village-of-barovia-arrival"],
     "contrasts_with": ["scene.entering-svalich-woods"],
     "rules_in_effect": ["rule.eternal-curse", "rule.darkness-eternal"]
+  },
+  "character_state": {
+    "emotional": "frustrated",
+    "expectation": "The party expects their power and skill to overcome any obstacle — that force or magic can bend this strangeness to their will",
+    "fear": "That admitting helplessness means admitting defeat"
+  },
+  "character_state_after": {
+    "emotional": "powerless",
+    "shift": "The party arrives in Barovia diminished — they have learned that pride costs them dearly here and that the curse cannot be fought with the tools they brought"
   }
 }
 ```

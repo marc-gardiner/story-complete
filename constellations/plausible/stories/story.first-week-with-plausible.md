@@ -29,7 +29,21 @@
     "leads_to": [],
     "contrasts_with": [],
     "foreshadows": []
-  }
+  },
+  "emotional_arc": [
+    {
+      "scene": "scene.embed-tracking-script",
+      "beat": "the character converts thirty seconds of mechanical action into a commitment — the hope that this tool will be different from the ones they abandoned is now staked on a single script tag"
+    },
+    {
+      "scene": "scene.first-data-arrives",
+      "beat": "the zero becomes a number and the character experiences the specific relief of trust confirmed — not excitement at scale, but the quiet satisfaction of a tool that did exactly what it said it would"
+    },
+    {
+      "scene": "scene.reading-the-dashboard",
+      "beat": "the character arrives with a question and leaves with an answer they did not expect — the insight is non-obvious, the product is legible without training, and the character now owns a mental model of their audience for the first time"
+    }
+  ]
 }
 ```
 

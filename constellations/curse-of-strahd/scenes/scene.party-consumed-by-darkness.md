@@ -43,7 +43,16 @@
   },
   "secondary_characters": [
     "character.strahd-von-zarovich"
-  ]
+  ],
+  "character_state": {
+    "emotional": "desperate",
+    "expectation": "The party entered this battle believing their preparation had tipped the odds — that sacrifice plus artifacts plus allies equals a survivable fight",
+    "fear": "That the math was always wrong, that Strahd in his own domain cannot be reduced to a calculation"
+  },
+  "character_state_after": {
+    "emotional": "grief",
+    "shift": "There is no after for the party — but for anyone who witnesses or survives adjacent to this ending, what remains is the particular grief of watching people who chose hope be consumed by the darkness they walked toward"
+  }
 }
 ```
 
