@@ -175,7 +175,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 1640,
+    "x": 2400,
     "y": 270
   },
   {
@@ -199,7 +199,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 2285,
+    "x": 3481,
     "y": 790
   },
   {
@@ -215,6 +215,9 @@ const NODES = [
         "career-compass",
         "v1"
       ],
+      "context_refs": {
+        "persona": "character.returning-student"
+      },
       "system_state": {
         "result_selected": true,
         "explanation_loaded": true,
@@ -226,7 +229,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 2500,
+    "x": 3920,
     "y": 790
   },
   {
@@ -254,7 +257,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 1640,
+    "x": 2400,
     "y": 790
   },
   {
@@ -263,12 +266,16 @@ const NODES = [
     "label": "Profile Setup",
     "description": "The first meaningful interaction the character has with Career Compass after account creation. The system state here is defined by what is not yet true: profile_complete: , profile_entries: , prior_searches: .",
     "attrs": {
+      "name": "Profile Setup",
       "status": "active",
       "owned_by": "product-team",
       "tags": [
         "career-compass",
         "v1"
       ],
+      "context_refs": {
+        "onboarding": "object.onboarding"
+      },
       "system_state": {
         "account_created": true,
         "profile_complete": false,
@@ -281,7 +288,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 690,
+    "x": 1450,
     "y": 790
   },
   {
@@ -307,7 +314,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 1855,
+    "x": 2615,
     "y": 790
   },
   {
@@ -333,7 +340,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 2070,
+    "x": 2830,
     "y": 790
   },
   {
@@ -359,7 +366,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 1716,
+    "x": 3236,
     "y": 790
   },
   {
@@ -383,7 +390,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 2400,
+    "x": 4165,
     "y": 790
   },
   {
@@ -414,7 +421,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 1206,
+    "x": 2089,
     "y": 790
   },
   {
@@ -445,7 +452,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 2123,
+    "x": 3643,
     "y": 950
   },
   {
@@ -477,8 +484,52 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 1893,
+    "x": 3413,
     "y": 950
+  },
+  {
+    "id": "scene.account-discovery",
+    "type": "scene",
+    "label": "Account Discovery",
+    "description": "The returning student first encounters Career Compass and weighs whether to create an account. (Phase 1 authoring backlog — stub.)",
+    "attrs": {
+      "status": "stub",
+      "owned_by": "product-team",
+      "tags": [
+        "career-compass",
+        "v1",
+        "phase-1-backlog"
+      ]
+    },
+    "preconditions": [],
+    "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 500,
+    "y": 460
+  },
+  {
+    "id": "scene.email-verification",
+    "type": "scene",
+    "label": "Email Verification",
+    "description": "The returning student confirms her identity via the verification email within the session. (Phase 1 authoring backlog — stub.)",
+    "attrs": {
+      "status": "stub",
+      "owned_by": "product-team",
+      "tags": [
+        "career-compass",
+        "v1",
+        "phase-1-backlog"
+      ]
+    },
+    "preconditions": [],
+    "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 880,
+    "y": 460
   },
   {
     "id": "scene.first-match-encounter",
@@ -515,7 +566,29 @@ const NODES = [
       "shift": "The system named her specific experience, not just her industry — she saw evidence that it read her profile rather than categorised her; skepticism has not dissolved but it has cracked open"
     },
     "emotional_arc": [],
-    "x": 1640,
+    "x": 3160,
+    "y": 460
+  },
+  {
+    "id": "scene.initial-landing",
+    "type": "scene",
+    "label": "Initial Landing",
+    "description": "The newly registered returning student is handed directly to profile setup rather than a generic home page. (Phase 1 authoring backlog — stub.)",
+    "attrs": {
+      "status": "stub",
+      "owned_by": "product-team",
+      "tags": [
+        "career-compass",
+        "v1",
+        "phase-1-backlog"
+      ]
+    },
+    "preconditions": [],
+    "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 1260,
     "y": 460
   },
   {
@@ -525,6 +598,7 @@ const NODES = [
     "description": "has seen the ranked results. She did not close the page. She opened one. This scene covers what happens inside that decision — whether the explanation she finds is enough to move her from \"this looks relevant\" to \"I understand why this is relevant and I trust the signal.\"",
     "attrs": {
       "status": "draft",
+      "scene_type": "standard",
       "owned_by": "product-team",
       "pass_threshold": 0.85,
       "prominence": "major",
@@ -557,7 +631,7 @@ const NODES = [
       "shift": "The system named the same thing she would have named — patient record accuracy, not dental hygiene in general — and that alignment is the proof she needed; she now knows the signal can be trusted, not just used"
     },
     "emotional_arc": [],
-    "x": 2400,
+    "x": 3920,
     "y": 460
   },
   {
@@ -567,6 +641,7 @@ const NODES = [
     "description": "This is the adversarial counterpart to . The same character. The same location. The same object. The same questions on screen. A different decision about how much to answer.",
     "attrs": {
       "status": "draft",
+      "scene_type": "threshold",
       "owned_by": "product-team",
       "pass_threshold": 0.8,
       "prominence": "moderate",
@@ -595,7 +670,7 @@ const NODES = [
       "shift": "She submitted just enough to run a test — the profile form did not block her or shame her for the omissions, and now she is waiting to see whether the system earns more"
     },
     "emotional_arc": [],
-    "x": 500,
+    "x": 1640,
     "y": 460
   },
   {
@@ -634,7 +709,7 @@ const NODES = [
       "shift": "The system accepted her gap without friction and without judgment — she submitted her real history and nothing collapsed; for the first time in this job search, she has acted from authenticity rather than self-protection"
     },
     "emotional_arc": [],
-    "x": 880,
+    "x": 2020,
     "y": 460
   },
   {
@@ -644,6 +719,7 @@ const NODES = [
     "description": "has seen sparse results. The system told her, honestly, that the results would improve with more profile data. This scene covers what happens next: whether she decides to give the system more.",
     "attrs": {
       "status": "draft",
+      "scene_type": "standard",
       "owned_by": "product-team",
       "pass_threshold": 0.8,
       "prominence": "moderate",
@@ -676,7 +752,29 @@ const NODES = [
       "shift": "Whether she clicks or exits, she has made an informed decision rather than a reactive one — the system gave her specific reasons to reconsider and she has weighed them; the outcome is owned, not coerced"
     },
     "emotional_arc": [],
-    "x": 2020,
+    "x": 3540,
+    "y": 460
+  },
+  {
+    "id": "scene.registration",
+    "type": "scene",
+    "label": "Registration",
+    "description": "The returning student provides the minimum information required to register an account. (Phase 1 authoring backlog — stub.)",
+    "attrs": {
+      "status": "stub",
+      "owned_by": "product-team",
+      "tags": [
+        "career-compass",
+        "v1",
+        "phase-1-backlog"
+      ]
+    },
+    "preconditions": [],
+    "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 2400,
     "y": 460
   },
   {
@@ -686,6 +784,7 @@ const NODES = [
     "description": "This scene closes story.job-search-journey.  has read at least one result, evaluated its relevance signal, and decided one result is worth returning to. The save action is the moment the session converts from exploration to intent.",
     "attrs": {
       "status": "draft",
+      "scene_type": "resolution",
       "owned_by": "product-team",
       "pass_threshold": 0.85,
       "prominence": "minor",
@@ -718,7 +817,7 @@ const NODES = [
       "shift": "The save was frictionless and silent — the result is hers now, without anyone asking why or what she intends to do with it; she has staked a claim on her own terms and the system respected that"
     },
     "emotional_arc": [],
-    "x": 2780,
+    "x": 4300,
     "y": 460
   },
   {
@@ -728,6 +827,7 @@ const NODES = [
     "description": "This is the sparse-profile variant of . The character is the same. The location is the same. The object is the same. The data available to the system is not.",
     "attrs": {
       "status": "draft",
+      "scene_type": "standard",
       "owned_by": "product-team",
       "pass_threshold": 0.7,
       "character_gate": "character.profile_completeness < 0.5"
@@ -751,11 +851,11 @@ const NODES = [
       "fear": "That the results will be so generic as to be useless, confirming her suspicion that no job platform can actually understand her situation"
     },
     "character_state_after": {
-      "emotional": "surprised",
+      "emotional": "stunned",
       "shift": "The system was honest about what it did not know — it told her the results were limited and named specifically what would improve them; she did not expect the system to admit its own uncertainty, and that admission has made her consider trusting it further"
     },
     "emotional_arc": [],
-    "x": 1260,
+    "x": 2780,
     "y": 460
   },
   {
@@ -804,7 +904,51 @@ const NODES = [
         "beat": "She is handed off directly to the place where the product needs her to be — profile setup — rather than a generic home page; this handoff is either the first sign the system was designed for her or the first sign it was not"
       }
     ],
-    "x": 690,
+    "x": 1450,
+    "y": 100
+  },
+  {
+    "id": "story.applying-to-a-match",
+    "type": "story",
+    "label": "Applying To A Match",
+    "description": "The user moves from a saved match to taking an external application action. (Phase 1 authoring backlog — stub.)",
+    "attrs": {
+      "status": "stub",
+      "owned_by": "product-team",
+      "tags": [
+        "career-compass",
+        "v1",
+        "phase-1-backlog"
+      ]
+    },
+    "preconditions": [],
+    "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 2660,
+    "y": 100
+  },
+  {
+    "id": "story.career-path-exploration",
+    "type": "story",
+    "label": "Career Path Exploration",
+    "description": "The user explores adjacent career paths surfaced from her match results. (Phase 1 authoring backlog — stub.)",
+    "attrs": {
+      "status": "stub",
+      "owned_by": "product-team",
+      "tags": [
+        "career-compass",
+        "v1",
+        "phase-1-backlog"
+      ]
+    },
+    "preconditions": [],
+    "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 2900,
     "y": 100
   },
   {
@@ -846,7 +990,73 @@ const NODES = [
         "beat": "She arrives braced for disappointment and finds instead that the system named what she brought — her clinical records experience, not just 'dental hygiene' — and that recognition is the crack in the skepticism she arrived with; she leaves not convinced, but no longer closed"
       }
     ],
-    "x": 1925,
+    "x": 3860,
+    "y": 100
+  },
+  {
+    "id": "story.return-visit-job-search",
+    "type": "story",
+    "label": "Return Visit Job Search",
+    "description": "A returning user comes back to run a follow-up job search against an existing profile and match history. (Phase 1 authoring backlog — stub.)",
+    "attrs": {
+      "status": "stub",
+      "owned_by": "product-team",
+      "tags": [
+        "career-compass",
+        "v1",
+        "phase-1-backlog"
+      ]
+    },
+    "preconditions": [],
+    "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 3140,
+    "y": 100
+  },
+  {
+    "id": "story.skills-gap-exploration",
+    "type": "story",
+    "label": "Skills Gap Exploration",
+    "description": "The user explores the skills gap between her current profile and a target match. (Phase 1 authoring backlog — stub.)",
+    "attrs": {
+      "status": "stub",
+      "owned_by": "product-team",
+      "tags": [
+        "career-compass",
+        "v1",
+        "phase-1-backlog"
+      ]
+    },
+    "preconditions": [],
+    "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 3380,
+    "y": 100
+  },
+  {
+    "id": "story.sparse-profile-journey",
+    "type": "story",
+    "label": "Sparse Profile Journey",
+    "description": "The adversarial contrast journey: a user who completes only a minimal profile and receives degraded matches. (Phase 1 authoring backlog — stub.)",
+    "attrs": {
+      "status": "stub",
+      "owned_by": "product-team",
+      "tags": [
+        "career-compass",
+        "v1",
+        "phase-1-backlog"
+      ]
+    },
+    "preconditions": [],
+    "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 3620,
     "y": 100
   },
   {
@@ -894,7 +1104,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 1640,
+    "x": 2400,
     "y": 100
   }
 ];
@@ -902,6 +1112,11 @@ const EDGES = [
   {
     "source": "character.returning-student",
     "target": "story.job-search-journey",
+    "type": "appears_in"
+  },
+  {
+    "source": "character.returning-student",
+    "target": "story.sparse-profile-journey",
     "type": "appears_in"
   },
   {
@@ -1100,6 +1315,36 @@ const EDGES = [
     "type": "scenes"
   },
   {
+    "source": "scene.account-discovery",
+    "target": "character.returning-student",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.account-discovery",
+    "target": "location.profile-setup",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.account-discovery",
+    "target": "object.onboarding",
+    "type": "exercises"
+  },
+  {
+    "source": "scene.email-verification",
+    "target": "character.returning-student",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.email-verification",
+    "target": "location.profile-setup",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.email-verification",
+    "target": "object.onboarding",
+    "type": "exercises"
+  },
+  {
     "source": "scene.first-match-encounter",
     "target": "character.returning-student",
     "type": "primary_character"
@@ -1148,6 +1393,21 @@ const EDGES = [
     "source": "scene.first-match-encounter",
     "target": "scene.saving-a-result",
     "type": "foreshadows"
+  },
+  {
+    "source": "scene.initial-landing",
+    "target": "character.returning-student",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.initial-landing",
+    "target": "location.profile-setup",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.initial-landing",
+    "target": "object.onboarding",
+    "type": "exercises"
   },
   {
     "source": "scene.match-explanation-review",
@@ -1265,6 +1525,21 @@ const EDGES = [
     "type": "leads_to"
   },
   {
+    "source": "scene.registration",
+    "target": "character.returning-student",
+    "type": "primary_character"
+  },
+  {
+    "source": "scene.registration",
+    "target": "location.profile-setup",
+    "type": "set_in"
+  },
+  {
+    "source": "scene.registration",
+    "target": "object.onboarding",
+    "type": "exercises"
+  },
+  {
     "source": "scene.saving-a-result",
     "target": "character.returning-student",
     "type": "primary_character"
@@ -1351,8 +1626,38 @@ const EDGES = [
   },
   {
     "source": "story.account-creation",
+    "target": "scene.account-discovery",
+    "type": "contains"
+  },
+  {
+    "source": "story.account-creation",
+    "target": "scene.registration",
+    "type": "contains"
+  },
+  {
+    "source": "story.account-creation",
+    "target": "scene.email-verification",
+    "type": "contains"
+  },
+  {
+    "source": "story.account-creation",
+    "target": "scene.initial-landing",
+    "type": "contains"
+  },
+  {
+    "source": "story.account-creation",
     "target": "story.job-search-journey",
     "type": "leads_to"
+  },
+  {
+    "source": "story.applying-to-a-match",
+    "target": "character.returning-student",
+    "type": "involves"
+  },
+  {
+    "source": "story.career-path-exploration",
+    "target": "character.returning-student",
+    "type": "involves"
   },
   {
     "source": "story.job-search-journey",
@@ -1371,7 +1676,32 @@ const EDGES = [
   },
   {
     "source": "story.job-search-journey",
+    "target": "story.sparse-profile-journey",
+    "type": "contrasts_with"
+  },
+  {
+    "source": "story.job-search-journey",
     "target": "story.account-creation",
+    "type": "foreshadows"
+  },
+  {
+    "source": "story.job-search-journey",
+    "target": "story.return-visit-job-search",
+    "type": "foreshadows"
+  },
+  {
+    "source": "story.job-search-journey",
+    "target": "story.applying-to-a-match",
+    "type": "foreshadows"
+  },
+  {
+    "source": "story.job-search-journey",
+    "target": "story.skills-gap-exploration",
+    "type": "foreshadows"
+  },
+  {
+    "source": "story.job-search-journey",
+    "target": "story.career-path-exploration",
     "type": "foreshadows"
   },
   {
@@ -1383,9 +1713,24 @@ const EDGES = [
     "source": "story.job-search-journey",
     "target": "scene.saving-a-result",
     "type": "foreshadows"
+  },
+  {
+    "source": "story.return-visit-job-search",
+    "target": "character.returning-student",
+    "type": "involves"
+  },
+  {
+    "source": "story.skills-gap-exploration",
+    "target": "character.returning-student",
+    "type": "involves"
+  },
+  {
+    "source": "story.sparse-profile-journey",
+    "target": "character.returning-student",
+    "type": "involves"
   }
 ];
-const CANVAS_W = 3140;
+const CANVAS_W = 4660;
 const CANVAS_H = 1210;
 
 // ── Type metadata ─────────────────────────────────────────────────────────
@@ -1450,11 +1795,11 @@ const EMOTION_PRIMARY = {
   inspired:'joy', open:'joy', thankful:'joy', loving:'joy', fulfilled:'joy', courageous:'joy',
   creative:'joy', respected:'joy', valued:'joy', successful:'joy', confident:'joy', curious:'joy',
   inquisitive:'joy', free:'joy', joyful:'joy', aroused:'joy', cheeky:'joy', excited:'joy',
-  enthusiastic:'joy', relieved:'joy', satisfied:'joy',
+  enthusiastic:'joy',
   // love
-  love:true, affectionate:'love', longing:'love', desire:'love', tenderness:'love',
+  love:true, affectionate:'love', longing:'love', desire:'love', tenderness:'love', sensitive:'love',
   fondness:'love', romantic:'love', sentimental:'love', attracted:'love', passion:'love',
-  infatuation:'love', caring:'love', compassionate:'love',
+  infatuation:'love', caring:'love', compassionate:'love', relieved:'love', satisfied:'love',
 };
 
 function emotionPrimary(term) {
