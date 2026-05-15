@@ -4,6 +4,7 @@
   "type": "scene",
   "version": "1.0",
   "status": "active",
+  "scene_type": "standard",
   "owned_by": "product-team",
   "primary_character": "character.indie-dev",
   "location": "location.live-dashboard",

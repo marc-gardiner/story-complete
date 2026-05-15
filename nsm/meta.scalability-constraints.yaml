@@ -2,11 +2,12 @@ id: meta.scalability-constraints
 version: 1.0
 description: >
   Honest tracking of experimental ideas, unvalidated bets, and known
-  scaling risks in the Career Compass governance system.
+  scaling risks across the Story Complete governance system (all universes).
   This file is updated whenever a risk is validated, invalidated,
-  or a threshold is reached. It is reviewed when the universe
+  or a threshold is reached. It is reviewed when any universe
   exceeds 20 nodes. Unknown risks are not failure — undisclosed
-  risks are.
+  risks are. Last full review: 2026-05-15 (curse-of-strahd 69 nodes,
+  career-compass 31 — both past the 20-node trigger).
 status: active
 owned_by: meta
 review_trigger: universe exceeds 20 nodes, or any risk reaches threshold
@@ -22,7 +23,7 @@ known_risks:
       At 50 PRDs, a full assessment could require 250 API calls.
     category: performance
     threshold: 50 PRDs in a single review session
-    current_universe_size: 0
+    current_universe_size: 69  # curse-of-strahd, largest universe (2026-05-15)
     mitigation: >
       Deterministic pre-checks reduce Claude calls by estimated 60%
       by catching structural failures before reasoning assessment.
@@ -31,7 +32,7 @@ known_risks:
     validation_method: >
       Time a full SOLID assessment at 10, 25, and 50 PRDs.
       If p95 review session time exceeds 10 minutes, mitigation is insufficient.
-    last_reviewed: null
+    last_reviewed: 2026-05-15
 
   - id: risk.graph-link-resolution
     description: >
@@ -40,7 +41,7 @@ known_risks:
       with dense linking, this could make integrity checks prohibitively slow.
     category: scalability
     threshold: unknown — not yet measured
-    current_universe_size: 0
+    current_universe_size: 69  # curse-of-strahd, largest universe (2026-05-15)
     mitigation: >
       Staged validation with fail-fast on cycle detection.
       Cache resolved link maps between sessions.
@@ -49,7 +50,7 @@ known_risks:
     validation_method: >
       Run integrity check with 20, 50, and 100 simulated nodes.
       If check time exceeds 30 seconds, escalate to architecture review.
-    last_reviewed: null
+    last_reviewed: 2026-05-15
 
   - id: risk.eval-node-orphaning
     description: >
@@ -67,7 +68,7 @@ known_risks:
     validation_method: >
       Count orphaned evals after Phase 3 and Phase 4 completion.
       If > 10% orphaned, introduce mandatory deprecation workflow.
-    last_reviewed: null
+    last_reviewed: 2026-05-15
 
   - id: risk.reasoning-module-prompt-drift
     description: >
@@ -85,7 +86,7 @@ known_risks:
     validation_method: >
       After first reasoning module is introduced (Phase 3),
       audit whether version increments are being honored.
-    last_reviewed: null
+    last_reviewed: 2026-05-15
 
   - id: risk.over-specification
     description: >
@@ -140,7 +141,7 @@ known_risks:
       over-specification. A well-specified universe should be readable
       end-to-end by a non-technical stakeholder in one sitting without
       reference to other files.
-    last_reviewed: null
+    last_reviewed: 2026-05-15
 
   - id: risk.review-fatigue-without-visualizer
     description: >
@@ -155,7 +156,7 @@ known_risks:
       Visualizer is prioritized in Phase 5, not deferred indefinitely.
     status: unvalidated
     watch_signal: reviewer complaints or review meeting overruns
-    last_reviewed: null
+    last_reviewed: 2026-05-15
 
   - id: risk.manual-sync-to-project-knowledge-base
     description: >
@@ -171,7 +172,30 @@ known_risks:
       Claude.ai Project knowledge base is supplementary, not canonical.
       Canonical source of truth is always the local Git repository.
     status: acknowledged
-    last_reviewed: null
+    last_reviewed: 2026-05-15
+
+  - id: risk.large-universe-pass3-traversal
+    description: >
+      curse-of-strahd has reached 69 nodes (5 stories, 27 scenes, plus
+      conditions/rules/objects). Pass 3 now runs fully over it on every
+      pipeline invocation (the per-story stub deferral replaced the former
+      universe-wide Pass 3 skip). The semantic-graph checks — circular
+      follows_from, precondition reachability per story, INVEST/SPIDR
+      aggregation — traverse the scene/story graph repeatedly. This is the
+      first universe large enough to make Pass 3 cost observable.
+    category: scalability
+    threshold: full pipeline (Pass 1–3L2) for one universe exceeds 5 seconds
+    current_universe_size: 69  # curse-of-strahd (2026-05-15)
+    mitigation: >
+      Pass 3 partitions nodes once and operates on dicts; deferred stories
+      are excluded before the per-story loops run. No measured regression
+      at 69 nodes. Re-measure at the next universe that exceeds ~120 nodes.
+    status: acknowledged
+    validation_method: >
+      Time `python nsm/validate.py --universe curse-of-strahd`. If wall
+      time exceeds 5 seconds, profile run_pass3 and consider memoising
+      _get_story_scenes and the follows_from graph build.
+    last_reviewed: 2026-05-15
 
 ---
 

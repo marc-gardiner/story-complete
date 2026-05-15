@@ -45,7 +45,7 @@
     "fear": "That the castle is infinite, that Strahd can keep them trapped and attrited until nothing is left"
   },
   "character_state_after": {
-    "emotional": "resolved",
+    "emotional": "courageous",
     "shift": "Having survived the castle's malice — the shifting corridors, the impossible traps, the endless servants — the party arrives at Strahd carrying a grim clarity: they have passed every test except the last one"
   }
 }
