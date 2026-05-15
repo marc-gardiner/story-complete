@@ -1,0 +1,15 @@
+id: test.broken-story-character-ref
+description: "story.test-story.character references 'character.nonexistent' which does not exist — Pass 2 must block"
+schema_version: "1.3"
+
+pass_1_result: pass
+pass_2_result: fail
+pass_3_result: skip
+
+failures:
+  - node_id: story.test-story
+    pass: 2
+    field: character
+    severity: block
+
+warnings: []
