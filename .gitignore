@@ -1,1 +1,4 @@
 files.zip
+__pycache__/
+*.pyc
+.claude/settings.local.json
