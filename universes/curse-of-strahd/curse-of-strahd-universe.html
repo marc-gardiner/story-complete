@@ -337,6 +337,35 @@ const NODES = [
     "y": 270
   },
   {
+    "id": "condition.all-artifacts-held",
+    "type": "condition",
+    "label": "All Artifacts Held",
+    "description": "The party has gathered all three artifacts named by the Tarokka reading: the holy symbol of Ravenloft, the Sunsword, and the Tome of Strahd. This condition becomes true after scene.artifacts-assembled completes—the party is now materially prepared for the assault on Castle Ravenloft.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "tags": [
+        "curse-of-strahd",
+        "artifact",
+        "assault-precondition"
+      ],
+      "assertion": "The party holds all three Tarokka-named artifacts: the holy symbol of Ravenloft, the Sunsword, and the Tome of Strahd",
+      "satisfied_by": [
+        "scene.artifacts-assembled"
+      ],
+      "violated_by": [
+        "scene.artifact-lost-to-strahd"
+      ]
+    },
+    "preconditions": [],
+    "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 7340,
+    "y": 630
+  },
+  {
     "id": "condition.holy-symbol-location-known",
     "type": "condition",
     "label": "Holy Symbol Location Known",
@@ -349,14 +378,17 @@ const NODES = [
         "tarokka-outcome",
         "artifact-location"
       ],
-      "precondition_format": "The party has consulted the Tarokka reading and knows where the holy symbol of Ravenloft rests"
+      "assertion": "The party has consulted the Tarokka reading and knows where the holy symbol of Ravenloft rests",
+      "satisfied_by": [
+        "scene.tarokka-reading"
+      ]
     },
     "preconditions": [],
     "world_change": [],
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 3160,
+    "x": 4680,
     "y": 630
   },
   {
@@ -372,14 +404,17 @@ const NODES = [
         "tarokka-outcome",
         "ally"
       ],
-      "precondition_format": "The party has consulted the Tarokka reading and knows who the fated ally is"
+      "assertion": "The party has consulted the Tarokka reading and knows who the fated ally is",
+      "satisfied_by": [
+        "scene.tarokka-reading"
+      ]
     },
     "preconditions": [],
     "world_change": [],
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 3360,
+    "x": 4300,
     "y": 630
   },
   {
@@ -395,14 +430,17 @@ const NODES = [
         "tarokka-outcome",
         "artifact-location"
       ],
-      "precondition_format": "The party has consulted the Tarokka reading and knows where the Sunsword rests"
+      "assertion": "The party has consulted the Tarokka reading and knows where the Sunsword rests",
+      "satisfied_by": [
+        "scene.tarokka-reading"
+      ]
     },
     "preconditions": [],
     "world_change": [],
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 3560,
+    "x": 5060,
     "y": 630
   },
   {
@@ -418,14 +456,43 @@ const NODES = [
         "tarokka-outcome",
         "artifact-location"
       ],
-      "precondition_format": "The party has consulted the Tarokka reading and knows where the Tome of Strahd rests"
+      "assertion": "The party has consulted the Tarokka reading and knows where the Tome of Strahd rests",
+      "satisfied_by": [
+        "scene.tarokka-reading"
+      ]
     },
     "preconditions": [],
     "world_change": [],
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 3760,
+    "x": 5440,
+    "y": 630
+  },
+  {
+    "id": "condition.vallaki-journey-begun",
+    "type": "condition",
+    "label": "Vallaki Journey Begun",
+    "description": "The party has left the Village of Barovia behind and is travelling north toward Vallaki with Ireena. This condition becomes true after scene.departure-to-vallaki completes—the party is now on the road, committed to a direction.",
+    "attrs": {
+      "status": "active",
+      "owned_by": "curse-of-strahd",
+      "tags": [
+        "curse-of-strahd",
+        "journey",
+        "arrival-outcome"
+      ],
+      "assertion": "The party has departed the Village of Barovia and begun the journey northward toward Vallaki",
+      "satisfied_by": [
+        "scene.departure-to-vallaki"
+      ]
+    },
+    "preconditions": [],
+    "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 2780,
     "y": 630
   },
   {
@@ -446,7 +513,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 5089,
+    "x": 5263,
     "y": 790
   },
   {
@@ -468,7 +535,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 9002,
+    "x": 9105,
     "y": 790
   },
   {
@@ -490,7 +557,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 5440,
+    "x": 5753,
     "y": 790
   },
   {
@@ -533,7 +600,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 5655,
+    "x": 5968,
     "y": 790
   },
   {
@@ -555,7 +622,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 1830,
+    "x": 1885,
     "y": 790
   },
   {
@@ -581,7 +648,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 5263,
+    "x": 5508,
     "y": 790
   },
   {
@@ -684,7 +751,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 6200,
+    "x": 6458,
     "y": 790
   },
   {
@@ -833,7 +900,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 5508,
+    "x": 6213,
     "y": 790
   },
   {
@@ -976,7 +1043,7 @@ const NODES = [
     },
     "preconditions": [
       {
-        "source": "scene.artifacts-assembled",
+        "source": "condition.all-artifacts-held",
         "outcome": "all-artifacts-held"
       }
     ],
@@ -1230,7 +1297,7 @@ const NODES = [
       "fear": "That the road will confirm there is no safe place in Barovia, only different kinds of danger"
     },
     "character_state_after": {
-      "emotional": "resolved",
+      "emotional": "courageous",
       "shift": "The party has accepted that they are not travelers passing through — they are participants in this world's suffering, and the only direction that makes sense is toward the thing that caused it"
     },
     "emotional_arc": [],
@@ -1388,7 +1455,7 @@ const NODES = [
     },
     "preconditions": [
       {
-        "source": "scene.departure-to-vallaki",
+        "source": "condition.vallaki-journey-begun",
         "outcome": "vallaki-journey-begun"
       }
     ],
@@ -1488,7 +1555,7 @@ const NODES = [
     },
     "preconditions": [
       {
-        "source": "scene.tarokka-reading",
+        "source": "condition.holy-symbol-location-known",
         "outcome": "holy-symbol-location-known"
       }
     ],
@@ -1499,7 +1566,7 @@ const NODES = [
       }
     ],
     "character_state": {
-      "emotional": "determined",
+      "emotional": "courageous",
       "expectation": "The party expects a guarded location and a fight — they have been told where to go and they are ready to take what must be taken",
       "fear": "That the sacred place will judge them unworthy, that holiness in this cursed land might have its own test they cannot pass"
     },
@@ -1596,7 +1663,7 @@ const NODES = [
       "fear": "That the castle is infinite, that Strahd can keep them trapped and attrited until nothing is left"
     },
     "character_state_after": {
-      "emotional": "resolved",
+      "emotional": "courageous",
       "shift": "Having survived the castle's malice — the shifting corridors, the impossible traps, the endless servants — the party arrives at Strahd carrying a grim clarity: they have passed every test except the last one"
     },
     "emotional_arc": [],
@@ -1637,7 +1704,7 @@ const NODES = [
       }
     ],
     "character_state": {
-      "emotional": "desperate",
+      "emotional": "helpless",
       "expectation": "The party entered this battle believing their preparation had tipped the odds — that sacrifice plus artifacts plus allies equals a survivable fight",
       "fear": "That the math was always wrong, that Strahd in his own domain cannot be reduced to a calculation"
     },
@@ -1714,7 +1781,7 @@ const NODES = [
     },
     "preconditions": [
       {
-        "source": "scene.tarokka-reading",
+        "source": "condition.sunsword-location-known",
         "outcome": "sunsword-location-known"
       }
     ],
@@ -1756,7 +1823,7 @@ const NODES = [
     },
     "preconditions": [
       {
-        "source": "scene.tarokka-reading",
+        "source": "condition.tome-location-known",
         "outcome": "tome-location-known"
       }
     ],
@@ -1798,8 +1865,8 @@ const NODES = [
     },
     "preconditions": [
       {
-        "source": "scene.interpreting-the-reading",
-        "outcome": "artifacts-path-established"
+        "source": "condition.key-ally-identified",
+        "outcome": "key-ally-identified"
       }
     ],
     "world_change": [
@@ -1814,7 +1881,7 @@ const NODES = [
       "fear": "That the man they find will be a shadow of the legend, or that he will refuse them and they will face Strahd alone"
     },
     "character_state_after": {
-      "emotional": "determined",
+      "emotional": "confident",
       "shift": "The search itself — the false leads, the evasive villagers, the weeks of uncertainty — has tested the party's commitment; finding Van Richten's trail means they have earned the right to knock on his door"
     },
     "emotional_arc": [],
@@ -1859,7 +1926,7 @@ const NODES = [
       }
     ],
     "character_state": {
-      "emotional": "desperate",
+      "emotional": "overwhelmed",
       "expectation": "The party has committed everything to this moment — the expectation is survival, not triumph, as the battle reaches its climax",
       "fear": "That Strahd will not fall, that even the Sunsword is not enough, that they will die here and the curse will deepen"
     },
@@ -1951,7 +2018,7 @@ const NODES = [
       }
     ],
     "character_state": {
-      "emotional": "desperate",
+      "emotional": "overwhelmed",
       "expectation": "The party expects the battle to be decided by force — that Strahd can only be stopped, not reached",
       "fear": "That mercy or love is not a tactical option in a fight for survival"
     },
@@ -2093,7 +2160,7 @@ const NODES = [
       "fear": "That Van Richten's suspicion will be a wall they cannot climb, and that the fated ally will turn them away"
     },
     "character_state_after": {
-      "emotional": "humbled",
+      "emotional": "moved",
       "shift": "Van Richten's wariness has shown the party that past failures have costs that still compound — they realize they must prove themselves rather than simply claim their fated role"
     },
     "emotional_arc": [],
@@ -2424,7 +2491,7 @@ const NODES = [
         "beat": "Ezmerelda's arrival introduces something the party has not felt since entering Barovia: genuine, unqualified belief that they can succeed — her fearlessness changes the emotional texture of the coalition"
       }
     ],
-    "x": 5592,
+    "x": 5700,
     "y": 100
   },
   {
@@ -2477,29 +2544,50 @@ const NODES = [
     ],
     "x": 2970,
     "y": 100
+  },
+  {
+    "id": "universe.curse-of-strahd",
+    "type": "universe",
+    "label": "Universe: Curse of Strahd",
+    "description": "Curse of Strahd is a game-campaign universe modelling the Barovia gothic-horror\narc as a Narrative State Machine. It is the canonical example of CLAUDE.md\nrule #7: the Tarokka reading sets world-state conditions that downstream\nstories consume as typed preconditions, keeping the graph flat instead o",
+    "attrs": {
+      "status": "active",
+      "genre": "game-campaign",
+      "owned_by": "curse-of-strahd",
+      "assertions": [
+        {
+          "id": "assert.tarokka-declares-holy-symbol",
+          "type": "outcome_exists",
+          "description": "The Tarokka reading must declare holy-symbol-location-known — it is the typed-precondition source for locating the holy symbol.",
+          "subject": "scene.tarokka-reading",
+          "outcome": "holy-symbol-location-known"
+        },
+        {
+          "id": "assert.tarokka-declares-key-ally",
+          "type": "outcome_exists",
+          "description": "The Tarokka reading must declare key-ally-identified — gather-the-allies depends on it.",
+          "subject": "scene.tarokka-reading",
+          "outcome": "key-ally-identified"
+        },
+        {
+          "id": "assert.artifacts-assembled-declares-all-held",
+          "type": "outcome_exists",
+          "description": "scene.artifacts-assembled must declare all-artifacts-held — the assault on Castle Ravenloft gates on it.",
+          "subject": "scene.artifacts-assembled",
+          "outcome": "all-artifacts-held"
+        }
+      ]
+    },
+    "preconditions": [],
+    "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 5440,
+    "y": 100
   }
 ];
 const EDGES = [
-  {
-    "source": "scene.tarokka-reading",
-    "target": "condition.holy-symbol-location-known",
-    "type": "produces"
-  },
-  {
-    "source": "scene.tarokka-reading",
-    "target": "condition.key-ally-identified",
-    "type": "produces"
-  },
-  {
-    "source": "scene.tarokka-reading",
-    "target": "condition.sunsword-location-known",
-    "type": "produces"
-  },
-  {
-    "source": "scene.tarokka-reading",
-    "target": "condition.tome-location-known",
-    "type": "produces"
-  },
   {
     "source": "object.artifact-trinity",
     "target": "scene.locating-holy-symbol",
@@ -2621,7 +2709,7 @@ const EDGES = [
     "type": "involves"
   },
   {
-    "source": "scene.artifacts-assembled",
+    "source": "condition.all-artifacts-held",
     "target": "scene.approaching-castle-ravenloft",
     "type": "precondition_for"
   },
@@ -3041,7 +3129,7 @@ const EDGES = [
     "type": "involves"
   },
   {
-    "source": "scene.departure-to-vallaki",
+    "source": "condition.vallaki-journey-begun",
     "target": "scene.finding-madam-eva",
     "type": "precondition_for"
   },
@@ -3111,7 +3199,7 @@ const EDGES = [
     "type": "exercises"
   },
   {
-    "source": "scene.tarokka-reading",
+    "source": "condition.holy-symbol-location-known",
     "target": "scene.locating-holy-symbol",
     "type": "precondition_for"
   },
@@ -3286,7 +3374,7 @@ const EDGES = [
     "type": "exercises"
   },
   {
-    "source": "scene.tarokka-reading",
+    "source": "condition.sunsword-location-known",
     "target": "scene.retrieving-sunsword",
     "type": "precondition_for"
   },
@@ -3311,7 +3399,7 @@ const EDGES = [
     "type": "exercises"
   },
   {
-    "source": "scene.tarokka-reading",
+    "source": "condition.tome-location-known",
     "target": "scene.retrieving-tome-of-strahd",
     "type": "precondition_for"
   },
@@ -3336,7 +3424,7 @@ const EDGES = [
     "type": "exercises"
   },
   {
-    "source": "scene.interpreting-the-reading",
+    "source": "condition.key-ally-identified",
     "target": "scene.searching-for-van-richten",
     "type": "precondition_for"
   },
@@ -3861,11 +3949,11 @@ const EMOTION_PRIMARY = {
   inspired:'joy', open:'joy', thankful:'joy', loving:'joy', fulfilled:'joy', courageous:'joy',
   creative:'joy', respected:'joy', valued:'joy', successful:'joy', confident:'joy', curious:'joy',
   inquisitive:'joy', free:'joy', joyful:'joy', aroused:'joy', cheeky:'joy', excited:'joy',
-  enthusiastic:'joy', relieved:'joy', satisfied:'joy',
+  enthusiastic:'joy',
   // love
-  love:true, affectionate:'love', longing:'love', desire:'love', tenderness:'love',
+  love:true, affectionate:'love', longing:'love', desire:'love', tenderness:'love', sensitive:'love',
   fondness:'love', romantic:'love', sentimental:'love', attracted:'love', passion:'love',
-  infatuation:'love', caring:'love', compassionate:'love',
+  infatuation:'love', caring:'love', compassionate:'love', relieved:'love', satisfied:'love',
 };
 
 function emotionPrimary(term) {
