@@ -274,7 +274,7 @@ const NODES = [
     "character_state": null,
     "character_state_after": null,
     "emotional_arc": [],
-    "x": 1070,
+    "x": 1125,
     "y": 790
   },
   {
@@ -453,6 +453,7 @@ const NODES = [
     "description": "The dashboard shows a traffic spike: three times the usual daily visitors, concentrated in a two-hour window yesterday. The referrer column shows \"Direct / None\" for most of it, and a referrer domain the character does not recognise for a smaller portion. The character wants to know what happened. T",
     "attrs": {
       "status": "active",
+      "scene_type": "standard",
       "owned_by": "product-team",
       "pass_threshold": 0.85,
       "prominence": "major",
@@ -537,6 +538,40 @@ const NODES = [
       }
     ],
     "x": 880,
+    "y": 100
+  },
+  {
+    "id": "universe.plausible",
+    "type": "universe",
+    "label": "Universe: Plausible Analytics",
+    "description": "Plausible is a product-spec universe: an open-source web-analytics product\nbrief expressed as a Narrative State Machine. It exercises the product-spec\ngenre profile and demonstrates the framework on a real SaaS onboarding flow.",
+    "attrs": {
+      "status": "active",
+      "genre": "product-spec",
+      "owned_by": "platform-team",
+      "assertions": [
+        {
+          "id": "assert.embed-declares-script-installed",
+          "type": "outcome_exists",
+          "description": "scene.embed-tracking-script must declare script-installed — the precondition for any data arriving.",
+          "subject": "scene.embed-tracking-script",
+          "outcome": "script-installed"
+        },
+        {
+          "id": "assert.first-data-declares-dashboard-live",
+          "type": "outcome_exists",
+          "description": "scene.first-data-arrives must declare dashboard-live — reading-the-dashboard is meaningless until the dashboard is live.",
+          "subject": "scene.first-data-arrives",
+          "outcome": "dashboard-live"
+        }
+      ]
+    },
+    "preconditions": [],
+    "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 1140,
     "y": 100
   }
 ];
@@ -837,11 +872,11 @@ const EMOTION_PRIMARY = {
   inspired:'joy', open:'joy', thankful:'joy', loving:'joy', fulfilled:'joy', courageous:'joy',
   creative:'joy', respected:'joy', valued:'joy', successful:'joy', confident:'joy', curious:'joy',
   inquisitive:'joy', free:'joy', joyful:'joy', aroused:'joy', cheeky:'joy', excited:'joy',
-  enthusiastic:'joy', relieved:'joy', satisfied:'joy',
+  enthusiastic:'joy',
   // love
-  love:true, affectionate:'love', longing:'love', desire:'love', tenderness:'love',
+  love:true, affectionate:'love', longing:'love', desire:'love', tenderness:'love', sensitive:'love',
   fondness:'love', romantic:'love', sentimental:'love', attracted:'love', passion:'love',
-  infatuation:'love', caring:'love', compassionate:'love',
+  infatuation:'love', caring:'love', compassionate:'love', relieved:'love', satisfied:'love',
 };
 
 function emotionPrimary(term) {
