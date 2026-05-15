@@ -117,6 +117,14 @@ svg{width:100%;height:100%}
       <div class="li"><div class="ld" style="background:#7ee787"></div>Standard</div>
       <div class="li"><div class="ld" style="background:#f0b149"></div>Interlude</div>
       <div class="li"><div class="ld" style="background:#d2a8ff"></div>Resolution</div>
+      <h4>Emotion Ring (left→right)</h4>
+      <div class="li"><div class="ld" style="background:#ff6b6b"></div>Fear</div>
+      <div class="li"><div class="ld" style="background:#ff8c42"></div>Anger</div>
+      <div class="li"><div class="ld" style="background:#6bcb77"></div>Disgust</div>
+      <div class="li"><div class="ld" style="background:#4d9de0"></div>Sadness</div>
+      <div class="li"><div class="ld" style="background:#e1bc29"></div>Surprise</div>
+      <div class="li"><div class="ld" style="background:#f9c74f"></div>Joy</div>
+      <div class="li"><div class="ld" style="background:#f4a0d6"></div>Love</div>
     </div>
     <div id="ctrl">
       <button class="cb" id="z-in"  title="Zoom in">+</button>
@@ -169,6 +177,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 1260,
     "y": 270
   },
@@ -198,6 +209,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 1435,
     "y": 270
   },
@@ -227,6 +241,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 1610,
     "y": 270
   },
@@ -256,8 +273,64 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 1785,
     "y": 270
+  },
+  {
+    "id": "constellation.three-pigs",
+    "type": "constellation",
+    "label": "Constellation: Three Little Pigs",
+    "description": "The Three Little Pigs is a POC/demo constellation illustrating SDD graph mechanics using a well-known folk narrative. This node declares the domain invariants that are not derivable from generic schema checks.",
+    "attrs": {
+      "status": "active",
+      "genre": "serialized-drama",
+      "owned_by": "story-team",
+      "assertions": [
+        {
+          "id": "assert.wolf-scenes-reference-structural-integrity",
+          "type": "all_reference",
+          "description": "Every wolf challenge scene must reference rule.structural-integrity — the physics of shelter failure is the central rule of this world and must be exercised in every confrontation.",
+          "subjects": [
+            "scene.wolf-challenges-straw-house",
+            "scene.wolf-challenges-stick-house",
+            "scene.wolf-challenges-brick-house"
+          ],
+          "field": "connections.rules_in_effect",
+          "target": "rule.structural-integrity"
+        },
+        {
+          "id": "assert.straw-house-declares-first-pig-escaped",
+          "type": "outcome_exists",
+          "description": "scene.wolf-challenges-straw-house must declare the first-pig-escaped outcome — it is the typed precondition source for the stick-house challenge.",
+          "subject": "scene.wolf-challenges-straw-house",
+          "outcome": "first-pig-escaped"
+        },
+        {
+          "id": "assert.stick-house-declares-both-pigs-escaped",
+          "type": "outcome_exists",
+          "description": "scene.wolf-challenges-stick-house must declare the both-pigs-escaped outcome — it is the typed precondition source for the brick-house challenge.",
+          "subject": "scene.wolf-challenges-stick-house",
+          "outcome": "both-pigs-escaped"
+        },
+        {
+          "id": "assert.brick-house-declares-held",
+          "type": "outcome_exists",
+          "description": "scene.wolf-challenges-brick-house must declare the brick-house-held outcome — it is the resolution of the survival arc.",
+          "subject": "scene.wolf-challenges-brick-house",
+          "outcome": "brick-house-held"
+        }
+      ]
+    },
+    "preconditions": [],
+    "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
+    "x": 1260,
+    "y": 100
   },
   {
     "id": "location.brick-house",
@@ -282,6 +355,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 1830,
     "y": 790
   },
@@ -307,6 +383,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 500,
     "y": 790
   },
@@ -333,6 +412,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 1260,
     "y": 790
   },
@@ -358,6 +440,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 880,
     "y": 790
   },
@@ -382,6 +467,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 1260,
     "y": 790
   },
@@ -415,6 +503,9 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [],
     "x": 1260,
     "y": 950
   },
@@ -448,6 +539,16 @@ const NODES = [
       }
     ],
     "world_change": [],
+    "character_state": {
+      "emotional": "peaceful",
+      "expectation": "the silence means the wolf is gone; what comes next is figuring out how three pigs share a house built for one",
+      "fear": "that the others will feel diminished by what happened; that gratitude will curdle into resentment"
+    },
+    "character_state_after": {
+      "emotional": "fulfilled",
+      "shift": "the invitation was extended at the building grounds and honoured here; the house did what it was built to do; that is enough — the third pig does not need it to mean more than that"
+    },
+    "emotional_arc": [],
     "x": 2020,
     "y": 460
   },
@@ -480,6 +581,16 @@ const NODES = [
       }
     ],
     "world_change": [],
+    "character_state": {
+      "emotional": "optimistic",
+      "expectation": "the shelters will stand; the threat, if it comes, will be manageable",
+      "fear": "building beyond what is necessary and looking foolish for it"
+    },
+    "character_state_after": {
+      "emotional": "peaceful",
+      "shift": "the choice is made and cannot be unmade; the third pig built beyond what they could prove was necessary, and that feels right"
+    },
+    "emotional_arc": [],
     "x": 500,
     "y": 460
   },
@@ -523,6 +634,16 @@ const NODES = [
         "description": "location.brick-house has withstood the wolf's maximum breath-load; all three pigs are safe inside"
       }
     ],
+    "character_state": {
+      "emotional": "frightened",
+      "expectation": "the house will hold — the design exceeds anything the wolf has demonstrated — but the wolf has not been wrong yet",
+      "fear": "if the brick house fails, there is nowhere left to run and no plan left to execute"
+    },
+    "character_state_after": {
+      "emotional": "relieved",
+      "shift": "the house held not because of luck but because the design exceeded the threat; the third pig did not know the wolf's exact load — they only built beyond what they could imagine; that turns out to have been enough"
+    },
+    "emotional_arc": [],
     "x": 1640,
     "y": 460
   },
@@ -562,6 +683,16 @@ const NODES = [
         "description": "character.first-pig and character.second-pig have fled the collapsed stick house and reached location.brick-house"
       }
     ],
+    "character_state": {
+      "emotional": "scared",
+      "expectation": "the stick house will hold — it is more than straw; the upgrade has to count for something",
+      "fear": "the upgrade was not enough; the wolf will break through again and there will be nowhere left to run except the brick house"
+    },
+    "character_state_after": {
+      "emotional": "despair",
+      "shift": "the moment of hope — the walls resisting, just for a moment — made the collapse worse; knowing what was coming did not make it survivable"
+    },
+    "emotional_arc": [],
     "x": 1260,
     "y": 460
   },
@@ -597,6 +728,16 @@ const NODES = [
         "description": "character.first-pig has fled the collapsed straw house and reached safety at the next shelter"
       }
     ],
+    "character_state": {
+      "emotional": "anxious",
+      "expectation": "the house will hold — it was sufficient when built",
+      "fear": "the threat is real and the straw will not be enough"
+    },
+    "character_state_after": {
+      "emotional": "overwhelmed",
+      "shift": "the bet was placed and lost; the world now has a measured threat and the first pig is running toward someone else's shelter"
+    },
+    "emotional_arc": [],
     "x": 880,
     "y": 460
   },
@@ -631,6 +772,30 @@ const NODES = [
     },
     "preconditions": [],
     "world_change": [],
+    "character_state": null,
+    "character_state_after": null,
+    "emotional_arc": [
+      {
+        "scene": "scene.pigs-choose-materials",
+        "beat": "investment — three different bets placed against an unknown threat; the third pig built beyond what could be proven necessary"
+      },
+      {
+        "scene": "scene.wolf-challenges-straw-house",
+        "beat": "reckoning — the first bet was placed and lost; what felt sufficient was not; the world now has a measured threat"
+      },
+      {
+        "scene": "scene.wolf-challenges-stick-house",
+        "beat": "confirmation — a harder bet, the same result; the moment of hope made the collapse worse"
+      },
+      {
+        "scene": "scene.wolf-challenges-brick-house",
+        "beat": "test — the house was built for this moment; the pigs inside do not know the math; they only know what happened at the first two houses"
+      },
+      {
+        "scene": "scene.aftermath-in-the-brick-house",
+        "beat": "resolution — the design held; the invitation was honoured; everyone is alive; that was always the only point"
+      }
+    ],
     "x": 1260,
     "y": 100
   }
@@ -1127,13 +1292,14 @@ const CANVAS_H = 1210;
 
 // ── Type metadata ─────────────────────────────────────────────────────────
 const TYPE = {
-  story:     { color:'#f78166', stroke:'#ff9580', shape:'star'    },
-  arc:       { color:'#f78166', stroke:'#ff9580', shape:'star'    },
-  character: { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
-  condition: { color:'#a371f7', stroke:'#c9b1ff', shape:'diamond' },
-  location:  { color:'#e3b341', stroke:'#f0c96d', shape:'diamond' },
-  object:    { color:'#bc8cff', stroke:'#d2a8ff', shape:'circle'  },
-  rule:      { color:'#8b949e', stroke:'#adbac7', shape:'hex'     },
+  constellation: { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  story:         { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  arc:           { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  character:     { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
+  condition:     { color:'#a371f7', stroke:'#c9b1ff', shape:'diamond' },
+  location:      { color:'#e3b341', stroke:'#f0c96d', shape:'diamond' },
+  object:        { color:'#bc8cff', stroke:'#d2a8ff', shape:'circle'  },
+  rule:          { color:'#8b949e', stroke:'#adbac7', shape:'hex'     },
 };
 
 const SCENE_COLOR = {
@@ -1143,6 +1309,68 @@ const SCENE_COLOR = {
   resolution: { color:'#d2a8ff', stroke:'#a371f7' },
   _default:   { color:'#58a6ff', stroke:'#1f6feb' },
 };
+
+// ── Emotion vocabulary ────────────────────────────────────────────────────
+const EMOTION_COLOR = {
+  fear:     '#ff6b6b',
+  anger:    '#ff8c42',
+  disgust:  '#6bcb77',
+  sadness:  '#4d9de0',
+  surprise: '#e1bc29',
+  joy:      '#f9c74f',
+  love:     '#f4a0d6',
+};
+
+const EMOTION_PRIMARY = {
+  // fear
+  fear:true, scared:'fear', anxious:'fear', insecure:'fear', weak:'fear', rejected:'fear', threatened:'fear',
+  helpless:'fear', frightened:'fear', overwhelmed:'fear', worried:'fear', inadequate:'fear', inferior:'fear',
+  worthless:'fear', insignificant:'fear', excluded:'fear', persecuted:'fear', nervous:'fear', exposed:'fear',
+  // anger
+  anger:true, let_down:'anger', humiliated:'anger', bitter:'anger', mad:'anger', aggressive:'anger',
+  frustrated:'anger', distant:'anger', critical:'anger', betrayed:'anger', resentful:'anger',
+  disrespected:'anger', ridiculed:'anger', indignant:'anger', violated:'anger', furious:'anger',
+  jealous:'anger', provoked:'anger', hostile:'anger', infuriated:'anger', annoyed:'anger',
+  withdrawn:'anger', numb:'anger', skeptical:'anger', dismissive:'anger',
+  // disgust
+  disgust:true, disapproving:'disgust', disappointed:'disgust', awful:'disgust', repelled:'disgust',
+  judgmental:'disgust', embarrassed:'disgust', appalled:'disgust', revolted:'disgust',
+  nauseated:'disgust', detestable:'disgust', horrified:'disgust', hesitant:'disgust',
+  // sadness
+  sadness:true, hurt:'sadness', depressed:'sadness', sorrow:'sadness', guilty:'sadness',
+  lonely:'sadness', bored:'sadness', anguished:'sadness', agony:'sadness', unhappy:'sadness',
+  grief:'sadness', powerless:'sadness', despair:'sadness', remorseful:'sadness', ashamed:'sadness',
+  isolated:'sadness', abandoned:'sadness', apathetic:'sadness', indifferent:'sadness',
+  // surprise
+  surprise:true, stunned:'surprise', confused:'surprise', amazed:'surprise', overcome:'surprise',
+  moved:'surprise', shocked:'surprise', dismayed:'surprise', disillusioned:'surprise',
+  perplexed:'surprise', astonished:'surprise', 'awe-struck':'surprise', speechless:'surprise',
+  astounded:'surprise', stimulated:'surprise', touched:'surprise',
+  // joy
+  joy:true, optimistic:'joy', trusting:'joy', peaceful:'joy', powerful:'joy', accepted:'joy',
+  proud:'joy', interested:'joy', content:'joy', playful:'joy', cheerful:'joy', hopeful:'joy',
+  inspired:'joy', open:'joy', thankful:'joy', loving:'joy', fulfilled:'joy', courageous:'joy',
+  creative:'joy', respected:'joy', valued:'joy', successful:'joy', confident:'joy', curious:'joy',
+  inquisitive:'joy', free:'joy', joyful:'joy', aroused:'joy', cheeky:'joy', excited:'joy',
+  enthusiastic:'joy', relieved:'joy', satisfied:'joy',
+  // love
+  love:true, affectionate:'love', longing:'love', desire:'love', tenderness:'love',
+  fondness:'love', romantic:'love', sentimental:'love', attracted:'love', passion:'love',
+  infatuation:'love', caring:'love', compassionate:'love',
+};
+
+function emotionPrimary(term) {
+  if (!term) return null;
+  const t = term.toLowerCase().replace(/\s+/g, '_');
+  const p = EMOTION_PRIMARY[t];
+  if (p === true) return t;
+  return p || null;
+}
+
+function emotionColor(term) {
+  const p = emotionPrimary(term);
+  return p ? EMOTION_COLOR[p] : '#8b949e';
+}
 
 const EDGE_COLOR = {
   leads_to:         '#ffa657',
@@ -1281,6 +1509,25 @@ function appendShape(sel, node) {
   }
 }
 
+// ── Emotion split ring (scene nodes with character_state) ─────────────────
+function appendEmotionRing(sel, node) {
+  if (node.type !== 'scene' || !node.character_state) return;
+  const r = (NODE_R['scene'] || 22) + 5;
+  const cIn  = emotionColor(node.character_state && node.character_state.emotional);
+  const cOut = emotionColor(node.character_state_after && node.character_state_after.emotional);
+  // Left semicircle = entering emotion; right = exiting
+  sel.append('path')
+    .attr('d', `M 0,${-r} A ${r},${r} 0 0,0 0,${r}`)
+    .attr('fill', 'none').attr('stroke', cIn)
+    .attr('stroke-width', 3).attr('stroke-opacity', 0.85)
+    .attr('pointer-events', 'none');
+  sel.append('path')
+    .attr('d', `M 0,${-r} A ${r},${r} 0 0,1 0,${r}`)
+    .attr('fill', 'none').attr('stroke', cOut)
+    .attr('stroke-width', 3).attr('stroke-opacity', 0.85)
+    .attr('pointer-events', 'none');
+}
+
 // ── Draw nodes ────────────────────────────────────────────────────────────
 const nodeGrps = root.append('g').selectAll('g')
   .data(NODES, d => d.id)
@@ -1290,6 +1537,7 @@ nodeGrps.each(function(d) {
   const sel = d3.select(this);
   sel.attr('class','node-g').attr('transform', `translate(${d.x},${d.y})`);
   appendShape(sel, d);
+  appendEmotionRing(sel, d);
   const labelR = NODE_R[d.type] || 18;
   sel.append('text').attr('class','n-label')
     .attr('y', labelR + 15).text(d.label);
@@ -1401,6 +1649,49 @@ function showDetail(node) {
       return `<div class="pc-row"><div>${JSON.stringify(pc)}</div></div>`;
     }).join('');
     body.appendChild(sec('Preconditions', rows));
+  }
+
+  // Emotional state (scenes)
+  if (node.character_state || node.character_state_after) {
+    const cs  = node.character_state       || {};
+    const csa = node.character_state_after || {};
+    const inColor  = emotionColor(cs.emotional);
+    const outColor = emotionColor(csa.emotional);
+    const chip = (label, color) =>
+      `<span style="display:inline-block;padding:2px 10px;border-radius:10px;
+        font-size:.68rem;font-family:'Courier New',monospace;font-weight:700;
+        background:${color}22;color:${color};border:1px solid ${color}66">${label}</span>`;
+    const transitionRow = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+      ${cs.emotional  ? chip(cs.emotional,  inColor)  : ''}
+      <span style="color:#8b949e;font-size:.8rem">→</span>
+      ${csa.emotional ? chip(csa.emotional, outColor) : ''}
+    </div>`;
+    const detailRows = [
+      cs.expectation  ? `<div class="pc-row"><div style="color:#8b949e;font-size:.63rem;font-family:'Courier New',monospace;margin-bottom:2px">expectation</div><div>${cs.expectation}</div></div>` : '',
+      cs.fear         ? `<div class="pc-row"><div style="color:#8b949e;font-size:.63rem;font-family:'Courier New',monospace;margin-bottom:2px">fear</div><div>${cs.fear}</div></div>` : '',
+      csa.shift       ? `<div class="pc-row"><div style="color:#8b949e;font-size:.63rem;font-family:'Courier New',monospace;margin-bottom:2px">shift</div><div>${csa.shift}</div></div>` : '',
+    ].join('');
+    body.appendChild(sec('Emotional State', transitionRow + detailRows));
+  }
+
+  // Emotional arc (stories)
+  if (node.emotional_arc && node.emotional_arc.length) {
+    const rows = node.emotional_arc.map(entry => {
+      const sceneNode = byId[entry.scene];
+      const cs  = sceneNode && sceneNode.character_state;
+      const csa = sceneNode && sceneNode.character_state_after;
+      const inColor  = cs  ? emotionColor(cs.emotional)  : '#8b949e';
+      const outColor = csa ? emotionColor(csa.emotional) : '#8b949e';
+      const dot = (c) => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};flex-shrink:0"></span>`;
+      return `<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #21262d">
+        <div style="display:flex;gap:3px;align-items:center;padding-top:2px;flex-shrink:0">${dot(inColor)}${dot(outColor)}</div>
+        <div>
+          <div style="font-size:.63rem;color:#79c0ff;font-family:'Courier New',monospace;margin-bottom:2px">${entry.scene}</div>
+          <div style="font-size:.73rem;color:#c9d1d9;line-height:1.5">${entry.beat}</div>
+        </div>
+      </div>`;
+    }).join('');
+    body.appendChild(sec('Emotional Arc', rows));
   }
 
   // World change
