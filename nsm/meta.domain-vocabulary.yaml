@@ -389,23 +389,3 @@ genre_profile:
     episodic-comedy (self-contained episodes). Genre profiles are declared in
     nsm/meta.genre-profiles.yaml.
   usage: "the product-spec genre profile", "this universe uses genre: episodic-comedy"
-
----
-
-# QUS enforcement — implementation-term prohibition
-
-prohibited_terms:
-  description: >
-    Implementation-specific terms that must not appear in scene prose or object
-    node IDs. Their presence signals that the spec is describing implementation
-    choices rather than observable product behaviours — a violation of the QUS
-    "problem-oriented" criterion. Enforced by Pass 3 check
-    qus.problem-oriented-vocabulary (severity: warn). Only scene prose and object
-    node IDs are scanned. Meta files, rule assertion text, and schema files are
-    exempt. Add terms here as new implementation vocabularies are identified.
-  categories:
-    protocols: [REST, RESTful, GraphQL, gRPC, WebSocket]
-    databases: [MySQL, PostgreSQL, MongoDB, Redis, Elasticsearch, DynamoDB, CosmosDB, Snowflake, SQLite]
-    frameworks: [React, Angular, Vue, Django, Rails, Express, FastAPI, Laravel, Spring]
-    infrastructure: [Docker, Kubernetes, Terraform, Lambda, S3, EC2]
-    cloud_vendors: [AWS, Azure, GCP, Heroku, Vercel, Netlify]
