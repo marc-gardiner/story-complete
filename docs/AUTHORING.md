@@ -99,7 +99,7 @@ Produce a stakeholder summary (no YAML syntax, no markdown headers):
 Read universes/{name}/objects/object.[name].md and all scenes in universes/{name}/scenes/.
 For the object, list:
 - Scenes that exercise it
-- Scene types covered (happy-path, adversarial, edge-case)
+- Scene types covered (threshold, standard, interlude, resolution)
 - Missing adversarial coverage
 - Whether precondition chains are complete
 ```
