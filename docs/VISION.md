@@ -131,6 +131,31 @@ The product is not a linter. It is not a documentation tool. It is the authoring
 
 ---
 
+## Genre Templates as the Authoring UX
+
+The underlying validation system is necessarily complex — narrative framework checks, per-check severity settings, genre-aware pass execution, schema field requirements that vary by domain. That complexity belongs in the engine. It should never appear in front of a user.
+
+In the authoring experience, this complexity is abstracted to a single selection: **genre**. A user creating a new universe picks a genre template. The template pre-configures which validation checks are active, which are suppressed, which are promoted to blocking, and which node types and vocabulary are recommended for that domain.
+
+Built-in genre templates are the pre-configured defaults for well-understood domains:
+
+| Template | Domain | Primary frameworks |
+|---|---|---|
+| `product-spec` | Software product specifications | Propp, Dramatica, Genette |
+| `game-campaign` | Tabletop and narrative game campaigns | Propp, Greimas |
+| `episodic-comedy` | Multi-character episodic narrative | Propp, Greimas |
+| `legal-contract` | Contract and obligation modelling | Greimas (Propp suppressed) |
+| `clinical-pathway` | Healthcare protocols and care pathways | Dramatica, Genette (Propp suppressed) |
+| `curriculum-design` | Learning objectives and prerequisite chains | Propp, Greimas |
+
+**Custom genres are first-class.** A user modelling an organizational compliance audit, a city planning workflow, or a domain not listed above creates a custom genre by configuring which checks fire, at what severity, and which node profiles apply. The engine is unchanged — they are authoring a new template, not modifying the framework.
+
+This model has a direct implication for how the meta files are read. The `nsm/meta.genre-profiles.yaml` file, the narrative framework schema additions, and the validation check registry are engine internals. A first-time user never reads them. The genre template is the product surface; the meta files are the schema the template runs on.
+
+**Implication for current development:** every schema field addition and validation check built in Phase 3 is building engine capacity. The authoring experience (Phases 4–5) will expose that capacity through genre templates and a genre editor. The current complexity is necessary scaffolding — it disappears behind the design surface when the authoring layer ships.
+
+---
+
 ## Proof of Concept Domains
 
 Story Complete is domain-agnostic. Validating this claim requires universes in multiple domains before distribution tooling is built.

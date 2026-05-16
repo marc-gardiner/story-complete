@@ -1,5 +1,5 @@
 id: meta.story-taxonomy
-version: "1.2"
+version: "1.3"
 description: >
   Registry of story and scene types used in Story Complete universes.
   Story types enable INVEST/SPIDR gate classification and stakeholder review
@@ -9,6 +9,17 @@ description: >
   a declared type field is flagged by Pass 3 as unclassified (warning, not block).
 
 changelog:
+  "1.3": >
+    Phase A — Narrative Integrity Framework: Proppian spine additions (additive, non-breaking).
+    Added top-level proppian_spine vocabulary block defining the five product-spine functions
+    (lack, departure, acquisition, return, resolution) with ordinals and product analogies.
+    Added proppian_spine annotation to each story_type entry declaring which spine functions
+    that story type covers and its ordinal position. Adversarial stories are suppressed from
+    spine checks; accessibility stories inherit from the underlying journey type.
+    These additions enable Phase B rule propp.sequence-violation (B3, block) and
+    propp.acquisition-outcome-required (B3c, warn). Genre-scoped to product-spec,
+    game-campaign, episodic-comedy, and serialized-drama; suppressed for legal-contract
+    and clinical-pathway.
   "1.2": >
     Restructured scene_types to reflect interactive narrative frameworks.
     Removed semantic types (happy-path, adversarial, edge-case, discovery, decision).
@@ -34,6 +45,62 @@ review_trigger: any Phase 1 INVEST/SPIDR gate change, or when a new story patter
 
 ---
 
+proppian_spine:
+  description: >
+    The simplified Proppian narrative spine for product-spec and narrative genre universes.
+    Derived from Vladimir Propp's Morphology of the Folktale (1928), adapted for product
+    story arcs. Five named spine functions define the canonical order of a complete product
+    journey. Story types declare which functions they cover; the validator uses these
+    ordinals to detect sequence violations and location transition inversions.
+    Spine functions are strictly ordered: lack (1) < departure (2) < acquisition (3) <
+    return (4) < resolution (5). A follows_from chain that places a story covering
+    higher-ordinal functions before a story covering lower-ordinal functions in the same
+    arc is a sequence violation (propp.sequence-violation, Phase B, blocking).
+  genre_scope: [product-spec, game-campaign, episodic-comedy, serialized-drama]
+  suppressed_for: [legal-contract, clinical-pathway]
+
+  functions:
+    lack:
+      ordinal: 1
+      description: >
+        The character has a gap, problem, or unfulfilled need. The starting condition
+        of every Proppian narrative. The character is in their "before" state — they
+        have not yet found or engaged the product that will resolve their lack.
+      product_analogy: "User has a job search problem but no tool or method yet"
+
+    departure:
+      ordinal: 2
+      description: >
+        The character leaves their current state and enters the product's world.
+        First contact, onboarding, or initial engagement. The threshold has been
+        crossed — the character is now inside the product experience.
+      product_analogy: "User signs up, completes onboarding, begins first search"
+
+    acquisition:
+      ordinal: 3
+      description: >
+        The character receives the capability, insight, or result the product exists
+        to deliver. The core value exchange. In Propp's morphology, this is receipt
+        of the magical agent. In product terms: the system delivers its primary output.
+      product_analogy: "User receives job matches, recommendations, or career guidance"
+
+    return:
+      ordinal: 4
+      description: >
+        The character acts on what they received. They apply the acquisition to their
+        original lack. The world changes because the character used what they acquired.
+      product_analogy: "User applies to a job, saves results, or updates their profile"
+
+    resolution:
+      ordinal: 5
+      description: >
+        The original lack is resolved — or definitively not resolved; defeat is a
+        valid resolution. The character's state is transformed relative to where they
+        started. The narrative arc is closed.
+      product_analogy: "User receives offer, abandons search, or decides to upskill"
+
+---
+
 story_types:
 
   onboarding:
@@ -41,6 +108,15 @@ story_types:
       The character's first encounter with the product or a primary capability.
       They have no prior experience with this system. The scene or story models
       what the product asks of a first-time user and what it gives them in return.
+    proppian_spine:
+      spine_function: [lack, departure]
+      spine_position: 1
+      note: >
+        Onboarding covers the earliest arc: the character arrives with a lack (no
+        capability, no account, no prior engagement) and departs into the product
+        for the first time. Ordinal 1 — must precede any acquisition or return story
+        in the same arc. A follows_from chain placing onboarding after a core-journey
+        story is a sequence violation.
     invest_gate: required
     spidr_gate: recommended
     coverage_requirement: >
@@ -58,6 +134,16 @@ story_types:
       uses the product. This is the sequence of scenes that, if it fails, means
       the product has failed. A universe with no core-journey story is
       underspecified — it describes features but not the reason they exist.
+    proppian_spine:
+      spine_function: [departure, acquisition, return]
+      spine_position: 3
+      note: >
+        Core-journey is the acquisition arc — the product delivers its primary value.
+        Positioned at ordinal 3 (acquisition) as the arc's peak. Departure (2) is the
+        entry and return (4) is the exit of this arc. A core-journey story must be
+        preceded by an onboarding story in any arc claiming a complete user journey.
+        The propp.acquisition-outcome-required check (B3c) fires when a core-journey
+        story contains no scene with an outcome_type: signal world_change entry.
     invest_gate: required
     spidr_gate: required
     coverage_requirement: >
@@ -77,6 +163,15 @@ story_types:
       does when things go wrong and whether the character can continue.
       Distinct from adversarial scenes: adversarial models the failure itself;
       recovery models what happens after.
+    proppian_spine:
+      spine_function: [return]
+      spine_position: 4
+      note: >
+        Recovery is a variant return arc — the character returns from a failed
+        acquisition. They attempted the core journey, received a bad outcome or
+        no outcome, and must re-engage. Ordinal 4 means recovery cannot precede
+        the acquisition arc. A recovery story with no acquisition-type predecessor
+        is a sequence violation.
     invest_gate: recommended
     spidr_gate: optional
     coverage_requirement: recommended per core-journey story
@@ -91,6 +186,11 @@ story_types:
       are wrong. Adversarial stories (as opposed to adversarial scenes within a
       story) model failure modes that span multiple scenes or require their own
       character journey.
+    proppian_spine: suppressed
+    proppian_spine_note: >
+      Adversarial stories test failure modes — they do not follow the product value
+      arc. Propp sequence checks are suppressed. An adversarial story may appear
+      anywhere in a follows_from chain without triggering sequence violations.
     invest_gate: optional
     spidr_gate: optional
     coverage_requirement: at least one per primary object (may be a scene rather than a full story)
@@ -102,6 +202,15 @@ story_types:
       into this product. Migration stories model the handoff: what the character
       brings with them, what they lose, and what the product must do to make
       the transition feel worthwhile rather than punishing.
+    proppian_spine:
+      spine_function: [lack, departure]
+      spine_position: 1
+      note: >
+        Migration covers the same arc as onboarding: the character arrives with a lack
+        (their prior tool is inadequate or unavailable) and departs into the product
+        for the first time. The distinguishing factor is the character brings prior-world
+        state with them — data, habits, expectations. Ordinal 1 — must precede
+        acquisition stories in the same arc.
     invest_gate: recommended
     spidr_gate: optional
     coverage_requirement: optional — required only if the product explicitly targets users of a named competing tool
@@ -116,6 +225,13 @@ story_types:
       connection) experiences the product. Accessibility stories are not
       variations of core-journey stories — they are the core journey, written
       from the perspective of a character whose access modality differs.
+    proppian_spine: inherited
+    proppian_spine_note: >
+      Accessibility stories inherit the spine of the underlying journey type.
+      A core-journey story written from an accessible character's perspective inherits
+      the core-journey spine (ordinal 3). An onboarding story with an accessibility
+      character inherits ordinal 1. No independent spine position is assigned — the
+      sequence constraint comes from the underlying story type.
     invest_gate: recommended
     spidr_gate: optional
     coverage_requirement: recommended per primary character archetype where accessibility is a product commitment
