@@ -684,37 +684,10 @@ def _get_story_predecessors(all_stories: dict[str, "NodeFile"]) -> dict[str, set
     return predecessors
 
 
-def run_pass3(
-    nodes: dict[str, NodeFile],
-    genre_overrides: Optional[dict] = None,
-    genre_rule_ids: Optional[set] = None,
-    coherence_model: str = "",
-) -> list[Issue]:
-    issues: list[Issue] = []
-
-    # Partition non-stub nodes by type
-    active = lambda n: n.header.get("status") != "stub"
-    # Stories that still reference unauthored stub scenes are deferred from
-    # all per-story semantic checks (precondition reachability, INVEST/SPIDR,
-    # scene_type coverage) until their scene chain is authored.
-    _deferred_stories = _stub_tainted_story_ids(nodes)
-    scenes     = {nid: n for nid, n in nodes.items() if n.node_type == "scene"     and active(n)}
-    stories    = {nid: n for nid, n in nodes.items() if n.node_type == "story"
-                  and active(n) and nid not in _deferred_stories}
-    objects    = {nid: n for nid, n in nodes.items() if n.node_type == "object"    and active(n)}
-    characters = {nid: n for nid, n in nodes.items() if n.node_type == "character" and active(n)}
-    rules      = {nid: n for nid, n in nodes.items() if n.node_type == "rule"      and active(n)}
-
-    has_active_stories = bool(stories)
-
-    # Resolve all genre overrides up front so they are visible together
-    _go = genre_overrides or {}
-    _override_contradicts  = _apply_genre_override("block", _go.get("contradicts_unresolved"))
-    _override_precond      = _apply_genre_override("block", _go.get("precondition_satisfiability"))
-    _override_adversarial  = _apply_genre_override("warn",  _go.get("adversarial_scene_required"))
-
-    # ── 3.1  Circular follows_from ────────────────────────────────────────
-
+def _p3_check_circular_follows_from(
+    scenes: dict[str, NodeFile], issues: list[Issue]
+) -> None:
+    """3.1. Detect circular follows_from chains among active scenes."""
     ff_graph: dict[str, list[str]] = {
         nid: [r for r in _get_connections(n.header).get("follows_from", []) if r in scenes]
         for nid, n in scenes.items()
@@ -759,15 +732,19 @@ def run_pass3(
                 reported_cycle_nodes.add(n)
             globally_visited.update(cycle[:-1])
 
-    # ── 3.2  Unresolved contradictions ───────────────────────────────────
 
+def _p3_check_unresolved_contradictions(
+    scenes: dict[str, NodeFile], override_contradicts: Optional[str],
+    issues: list[Issue]
+) -> None:
+    """3.2. Scenes with an unresolved contradicts connection are merge-blocked."""
     for nid, node in scenes.items():
         contradicts = _get_connections(node.header).get("contradicts", [])
         for ref in contradicts:
-            if "resolution_note" not in node.header and _override_contradicts:
+            if "resolution_note" not in node.header and override_contradicts:
                 issues.append(Issue(
                     node_id=nid, pass_num=3,
-                    field="connections.contradicts[0]", severity=_override_contradicts,
+                    field="connections.contradicts[0]", severity=override_contradicts,
                     reason=(
                         f"{nid} contradicts {ref} — contradiction is unresolved; "
                         f"both scenes must be reviewed; one must be corrected or a "
@@ -776,8 +753,12 @@ def run_pass3(
                     ),
                 ))
 
-    # ── 3.3  Typed precondition outcome resolution ────────────────────────
 
+def _p3_check_typed_precondition_outcomes(
+    nodes: dict[str, NodeFile], scenes: dict[str, NodeFile],
+    override_precond: Optional[str], issues: list[Issue]
+) -> None:
+    """3.3. Typed preconditions must reference an outcome the source declares."""
     for nid, node in scenes.items():
         for i, p in enumerate(_get_preconditions(node.header)):
             if not _is_typed_precondition(p):
@@ -799,10 +780,10 @@ def run_pass3(
             if wc:
                 declared = [e.get("id") for e in wc if isinstance(e, dict)]
                 if _norm(outcome_id) not in {_norm(d) for d in declared} \
-                        and _override_precond:
+                        and override_precond:
                     issues.append(Issue(
                         node_id=nid, pass_num=3,
-                        field=f"preconditions[{i}]", severity=_override_precond,
+                        field=f"preconditions[{i}]", severity=override_precond,
                         reason=(
                             f"typed precondition references outcome \"{outcome_id}\" "
                             f"from {source_id}, but {source_id}.world_change[] does "
@@ -814,10 +795,10 @@ def run_pass3(
                 obj_outcomes = source_h.get("outcomes") or {}
                 if obj_outcomes \
                         and _norm(outcome_id) not in {_norm(k) for k in obj_outcomes} \
-                        and _override_precond:
+                        and override_precond:
                     issues.append(Issue(
                         node_id=nid, pass_num=3,
-                        field=f"preconditions[{i}]", severity=_override_precond,
+                        field=f"preconditions[{i}]", severity=override_precond,
                         reason=(
                             f"typed precondition references outcome \"{outcome_id}\" "
                             f"from {source_id}, but that node does not declare it "
@@ -825,10 +806,13 @@ def run_pass3(
                         ),
                     ))
 
-    # ── 3.4  Orphaned preconditions ───────────────────────────────────────
-    # A typed precondition sourcing from a scene that is not in the story
-    # chain before the consuming scene is unreachable.
 
+def _p3_check_orphaned_preconditions(
+    nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
+    override_precond: Optional[str], issues: list[Issue]
+) -> None:
+    """3.4. A typed precondition sourcing from a scene that is not in the story
+    chain before the consuming scene is unreachable."""
     for story_id, story_node in stories.items():
         story_scene_ids = _get_story_scenes(story_node.header)
         for i, scene_id in enumerate(story_scene_ids):
@@ -841,10 +825,10 @@ def run_pass3(
                 source_id = p["source"]
                 if source_id.startswith("scene."):
                     prior = story_scene_ids[:i]
-                    if source_id not in prior and _override_precond:
+                    if source_id not in prior and override_precond:
                         issues.append(Issue(
                             node_id=scene_id, pass_num=3,
-                            field=f"preconditions[{j}]", severity=_override_precond,
+                            field=f"preconditions[{j}]", severity=override_precond,
                             reason=(
                                 f"precondition source '{source_id}' is not reachable "
                                 f"via {story_id} scene chain prior to {scene_id}; "
@@ -852,8 +836,12 @@ def run_pass3(
                             ),
                         ))
 
-    # ── 3.5  Coverage: object without scene ───────────────────────────────
 
+def _p3_check_object_coverage(
+    scenes: dict[str, NodeFile], objects: dict[str, NodeFile],
+    has_active_stories: bool, issues: list[Issue]
+) -> None:
+    """3.5. Every top-level object must be exercised by at least one scene."""
     objects_exercised = {
         n.header.get("object")
         for n in scenes.values()
@@ -885,10 +873,13 @@ def run_pass3(
                     ),
                 ))
 
-    # ── 3.6  Coverage: character without story ────────────────────────────
-    # A character must appear in at least one story (as 'character') OR in
-    # at least one scene (as primary_character or secondary_characters).
 
+def _p3_check_character_coverage(
+    scenes: dict[str, NodeFile], stories: dict[str, NodeFile],
+    characters: dict[str, NodeFile], issues: list[Issue]
+) -> None:
+    """3.6. A character must appear in at least one story (as 'character') OR in
+    at least one scene (as primary_character or secondary_characters)."""
     chars_covered: set[str] = set()
     for story_node in stories.values():
         char = story_node.header.get("character")
@@ -913,9 +904,13 @@ def run_pass3(
                 ),
             ))
 
-    # ── 3.7  Coverage: rule without scene ─────────────────────────────────
-    # Universe-local rules (in nodes) ∪ genre-level shared rules (genre_rule_ids).
 
+def _p3_check_rule_coverage(
+    scenes: dict[str, NodeFile], rules: dict[str, NodeFile],
+    genre_rule_ids: Optional[set], issues: list[Issue]
+) -> None:
+    """3.7. Universe-local rules ∪ genre-level shared rules must each be
+    exercised by at least one scene's rules_in_effect."""
     rules_exercised: set[str] = set()
     for scene_node in scenes.values():
         for ref in _get_rules_in_effect(scene_node.header):
@@ -934,8 +929,12 @@ def run_pass3(
                 ),
             ))
 
-    # ── 3.8  INVEST checks (gate: story.story_type must be declared) ───────
 
+def _p3_check_invest(
+    nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
+    override_adversarial: Optional[str], issues: list[Issue]
+) -> None:
+    """3.8. INVEST checks (gate: story.story_type must be declared)."""
     for story_id, story_node in stories.items():
         h = story_node.header
         story_type = h.get("story_type")
@@ -1024,10 +1023,10 @@ def run_pass3(
             ))
 
         # INVEST T: no adversarial → severity controlled by genre override
-        if not has_adversarial and _override_adversarial:
+        if not has_adversarial and override_adversarial:
             issues.append(Issue(
                 node_id=story_id, pass_num=3,
-                field="scenes[*].scene_type", severity=_override_adversarial,
+                field="scenes[*].scene_type", severity=override_adversarial,
                 reason=(
                     "story has no adversarial scene and no contrasts_with reference "
                     "to one — failure modes are unspecified; story cannot be "
@@ -1035,8 +1034,12 @@ def run_pass3(
                 ),
             ))
 
-    # ── 3.9  SPIDR checks (gate: story.story_type must be declared) ───────
 
+def _p3_check_spidr(
+    nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
+    issues: list[Issue]
+) -> None:
+    """3.9. SPIDR checks (gate: story.story_type must be declared)."""
     for story_id, story_node in stories.items():
         if not story_node.header.get("story_type"):
             continue  # SPIDR only runs when story_type is declared
@@ -1152,8 +1155,12 @@ def run_pass3(
                 ),
             ))
 
-    # ── 3.10  Cross-story coherence (continuous universes only) ──────────────
 
+def _p3_check_cross_story_coherence(
+    nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
+    coherence_model: str, issues: list[Issue]
+) -> None:
+    """3.10. Cross-story coherence (continuous universes only)."""
     if coherence_model == "continuous" and len(stories) >= 2:
         all_active_scenes = {
             nid: n for nid, n in nodes.items()
@@ -1213,6 +1220,54 @@ def run_pass3(
                         f"world state (cross-story.unreachable)"
                     ),
                 ))
+
+
+# run_pass3 partitions non-stub nodes by type and dispatches to a set of
+# independently testable check helpers (mirroring run_pass1 / run_pass2).
+# Each helper takes the shared node partitions plus resolved genre overrides
+# and the shared issues list, appending any Issue it finds. Helpers do not
+# short-circuit each other, preserving the original linear behaviour exactly.
+
+
+def run_pass3(
+    nodes: dict[str, NodeFile],
+    genre_overrides: Optional[dict] = None,
+    genre_rule_ids: Optional[set] = None,
+    coherence_model: str = "",
+) -> list[Issue]:
+    issues: list[Issue] = []
+
+    # Partition non-stub nodes by type
+    active = lambda n: n.header.get("status") != "stub"
+    # Stories that still reference unauthored stub scenes are deferred from
+    # all per-story semantic checks (precondition reachability, INVEST/SPIDR,
+    # scene_type coverage) until their scene chain is authored.
+    _deferred_stories = _stub_tainted_story_ids(nodes)
+    scenes     = {nid: n for nid, n in nodes.items() if n.node_type == "scene"     and active(n)}
+    stories    = {nid: n for nid, n in nodes.items() if n.node_type == "story"
+                  and active(n) and nid not in _deferred_stories}
+    objects    = {nid: n for nid, n in nodes.items() if n.node_type == "object"    and active(n)}
+    characters = {nid: n for nid, n in nodes.items() if n.node_type == "character" and active(n)}
+    rules      = {nid: n for nid, n in nodes.items() if n.node_type == "rule"      and active(n)}
+
+    has_active_stories = bool(stories)
+
+    # Resolve all genre overrides up front so they are visible together
+    _go = genre_overrides or {}
+    _override_contradicts  = _apply_genre_override("block", _go.get("contradicts_unresolved"))
+    _override_precond      = _apply_genre_override("block", _go.get("precondition_satisfiability"))
+    _override_adversarial  = _apply_genre_override("warn",  _go.get("adversarial_scene_required"))
+
+    _p3_check_circular_follows_from(scenes, issues)
+    _p3_check_unresolved_contradictions(scenes, _override_contradicts, issues)
+    _p3_check_typed_precondition_outcomes(nodes, scenes, _override_precond, issues)
+    _p3_check_orphaned_preconditions(nodes, stories, _override_precond, issues)
+    _p3_check_object_coverage(scenes, objects, has_active_stories, issues)
+    _p3_check_character_coverage(scenes, stories, characters, issues)
+    _p3_check_rule_coverage(scenes, rules, genre_rule_ids, issues)
+    _p3_check_invest(nodes, stories, _override_adversarial, issues)
+    _p3_check_spidr(nodes, stories, issues)
+    _p3_check_cross_story_coherence(nodes, stories, coherence_model, issues)
 
     return issues
 
