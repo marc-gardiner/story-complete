@@ -1,6 +1,6 @@
 # Story Complete
 
-A specification system where a multi-purpose the graph emerges from the narrative.
+A specification system where the graph emerges from the narrative.
 
 ---
 
@@ -50,6 +50,7 @@ arc.          A sequence of stories forming an epic (optional)
 rule.         A world rule — always true, governs all scenes
 condition.    A named world state — a reusable boolean predicate
 eval_result.  An immutable record of a scene evaluation run
+universe.     A governance node — genre declaration and universe-level assertions
 module.       A bounded LLM reasoning call (registered, versioned)
 meta.         System-level governance nodes
 ```
@@ -205,15 +206,23 @@ docs/                                ← documentation
   README.md                          ← this file
   SETUP.md
   ROADMAP.md
+  PRINCIPLES.md
+  VISION.md
 
 nsm/                                 ← the governance framework (meta layer)
-  meta.schema.yaml                   ← node type definitions and field schemas
+  meta.schema.yaml                   ← node type definitions and required fields
   meta.connection-types.yaml         ← narrative connection type taxonomy
+  meta.domain-vocabulary.yaml        ← canonical term definitions (authoritative)
+  meta.story-taxonomy.yaml           ← story and scene type registry; coverage rules
+  meta.invest-gate.yaml              ← INVEST quality gate spec
+  meta.spidr-gate.yaml               ← SPIDR decomposition gate spec
+  meta.emotion-vocabulary.yaml       ← emotion term hierarchy (Junto Institute wheel)
+  meta.genre-profiles.yaml           ← genre profile configurations
   meta.variable-injection.yaml       ← variable injection scope and resolver spec
   meta.reasoning-modules.yaml        ← bounded LLM call registry
   meta.scalability-constraints.yaml  ← honest risk tracking
   validate.py                        ← the deterministic validation CLI
-  test/                              ← regression fixture corpus
+  test/                              ← regression fixture corpus (48 fixtures)
 
 universes/                           ← one subdirectory per universe (story layer)
   career-compass/                    ← AI career-guidance product (primary)
@@ -250,9 +259,11 @@ universes/                           ← one subdirectory per universe (story la
     characters/  locations/  objects/  scenes/  stories/  rules/
 ```
 
-Three universes live in `universes/`:
+Four universes live in `universes/`:
 - **Career Compass** — an AI-powered career guidance product (primary universe; tags: `career-compass`)
-- **Three Pigs** — a POC/demo universe using the Three Little Pigs narrative to validate the Story Complete model across a non-software domain (tags: `three-little-pigs`)
+- **Curse of Strahd** — a game-campaign universe; canonical example of rule #7 (the Tarokka condition pattern); largest universe (tags: `curse-of-strahd`)
+- **Three Pigs** — a POC/demo universe; the golden fixture for the regression test corpus (tags: `three-little-pigs`)
+- **Plausible Analytics** — an open source product brief POC (tags: `oss-product-brief`)
 
 ---
 
@@ -333,10 +344,10 @@ Cross-file structural rules that require reading multiple nodes:
 - **Coverage** — every object has at least one scene; every character appears in at least one story; every rule is referenced by at least one scene.
 - **INVEST gate** — structural proxies for 5 of 6 INVEST criteria (N has no structural proxy):
   - `invest.i-dependent-story` — warn if story has non-empty `follows_from[]`
-  - `invest.v-no-happy-path` — warn if no scene with `scene_type: happy-path`
+  - `invest.v-no-happy-path` — warn if story contains no scene with a resolution path
   - `invest.e-no-scenes` — block if `scenes[]` is empty
   - `invest.s-oversized` — warn if story has more than 7 scenes
-  - `invest.t-no-adversarial` — warn if no scene with `scene_type: adversarial` and no `contrasts_with` reference
+  - `invest.t-no-adversarial` — warn if story has no adversarial scene and no `contrasts_with` reference
 - **SPIDR gate** — structural proxies for 4 of 5 SPIDR dimensions (S requires prose analysis, Pass 4 only):
   - `spidr.p-quantitative-rule` — inform if scene's `rules_in_effect` includes a rule with `escalation_threshold`
   - `spidr.i-interface-dependency` — inform if scene's object has `connections.depends_on` non-empty
@@ -428,7 +439,6 @@ Flag as potential contradictions for review.
 | Every `rule.` is referenced by at least one scene | warning |
 | Every object has at least one adversarial scene | warning |
 | Unresolved `contradicts` connections reviewed before merge | blocking |
-| Every `module.` has an eval scene covering its output quality | blocking |
 | Every `eval_result.scene_id` references an existing scene node | blocking |
 
 ---
