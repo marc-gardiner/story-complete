@@ -1,6 +1,12 @@
 files.zip
 __pycache__/
 *.pyc
+*.log
+*.tmp
+.pytest_cache/
+.DS_Store
+.vscode/
+.idea/
 .claude/settings.local.json
 
 # Local reference material — drop anything here, none of it will be committed
@@ -9,3 +15,6 @@ __pycache__/
 
 # Generated visualization output — regenerate with tools/visualize.py
 universes/**/*.html
+
+# Local health check reports
+health-checks/
