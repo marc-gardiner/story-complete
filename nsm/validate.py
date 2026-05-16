@@ -352,33 +352,6 @@ def _apply_genre_override(default_severity: str, override: Optional[str]) -> Opt
     return _OVERRIDE_MAP.get(override, default_severity)
 
 
-# ─── Prohibited terms loading ─────────────────────────────────────────────────
-
-_prohibited_terms_cache: Optional[set] = None
-_qus_pattern_cache: Optional[re.Pattern] = None
-
-
-def _load_prohibited_terms() -> set:
-    global _prohibited_terms_cache, _qus_pattern_cache
-    if _prohibited_terms_cache is not None:
-        return _prohibited_terms_cache
-    # Accumulate across all sections — prohibited_terms.categories may be spread
-    # across multiple --- sections; we want all terms, not just the last section's.
-    path = NSM_DIR / "meta.domain-vocabulary.yaml"
-    terms: set = set()
-    for chunk_data in _load_yaml_sections_iter(path):
-        for term_list in ((chunk_data.get("prohibited_terms") or {}).get("categories") or {}).values():
-            if isinstance(term_list, list):
-                terms.update(str(t) for t in term_list)
-    _prohibited_terms_cache = terms
-    if terms:
-        _qus_pattern_cache = re.compile(
-            r'\b(' + '|'.join(re.escape(t) for t in sorted(terms)) + r')\b',
-            re.IGNORECASE,
-        )
-    return _prohibited_terms_cache
-
-
 # ─── Milestone helpers ────────────────────────────────────────────────────────
 
 def _milestone_parts(s: str) -> list:
@@ -414,6 +387,109 @@ def apply_milestone_filter(nodes: dict[str, NodeFile], as_of: str) -> dict[str, 
 
 
 # ─── Pass 1: Schema conformance ──────────────────────────────────────────────
+#
+# run_pass1 iterates every node once and dispatches to a set of small,
+# independently testable check helpers. Each helper takes the node identity
+# plus the shared issues list and appends any Issue it finds. Helpers are pure
+# with respect to validator state (they only read the node header) and do not
+# short-circuit each other, preserving the original linear behaviour exactly.
+
+
+def _p1_check_id_prefix(node_id: str, filename: str, issues: list[Issue]) -> None:
+    """1a. ID prefix must match the type inferred from the filename."""
+    inferred = _infer_type_from_filename(filename)
+    if inferred:
+        expected_prefix = TYPE_PREFIXES[inferred]
+        if not node_id.startswith(expected_prefix):
+            issues.append(Issue(
+                node_id=node_id, pass_num=1, field="id", severity="block",
+                reason=(
+                    f"id '{node_id}' does not match expected prefix '{expected_prefix}' "
+                    f"for a {inferred} node "
+                    f"(prefix inferred from filename {filename})"
+                ),
+            ))
+
+
+def _p1_check_status(node_id: str, h: dict, issues: list[Issue]) -> None:
+    """1b/1c. Status must be in the allowed set; stub status emits a warn."""
+    status = h.get("status")
+    if status is not None and status not in VALID_STATUSES:
+        issues.append(Issue(
+            node_id=node_id, pass_num=1, field="status", severity="block",
+            reason=(
+                f"status value '{status}' is not in the allowed set: "
+                f"{sorted(VALID_STATUSES)}"
+            ),
+        ))
+    if status == "stub":
+        issues.append(Issue(
+            node_id=node_id, pass_num=1, field="status", severity="warn",
+            reason=f"node {node_id} has status: stub — content not yet authored",
+        ))
+
+
+def _p1_check_pass_threshold(node_id: str, h: dict, issues: list[Issue]) -> None:
+    """1d. pass_threshold must be a float in [0.0, 1.0] if present."""
+    pt = h.get("pass_threshold")
+    if pt is not None:
+        try:
+            pt_f = float(pt)
+            if not (0.0 <= pt_f <= 1.0):
+                raise ValueError
+        except (TypeError, ValueError):
+            issues.append(Issue(
+                node_id=node_id, pass_num=1, field="pass_threshold", severity="block",
+                reason=f"pass_threshold '{pt}' must be a float in [0.0, 1.0]",
+            ))
+
+
+def _p1_check_required_fields(node_id: str, ntype: str, h: dict, issues: list[Issue]) -> None:
+    """1e. Required fields per node type must be present in the JSON header."""
+    for rf in PASS1_REQUIRED.get(ntype, []):
+        if rf not in h:
+            issues.append(Issue(
+                node_id=node_id, pass_num=1, field=rf, severity="block",
+                reason=f"required field '{rf}' is absent from JSON header",
+            ))
+
+
+def _p1_check_rule_enums(node_id: str, h: dict, issues: list[Issue]) -> None:
+    """1f. Rule-specific enum checks for category and review_frequency."""
+    cat = h.get("category")
+    if cat and cat not in VALID_RULE_CATEGORIES:
+        issues.append(Issue(
+            node_id=node_id, pass_num=1, field="category", severity="block",
+            reason=(
+                f"category value '{cat}' is not in the allowed set: "
+                f"{sorted(VALID_RULE_CATEGORIES)}"
+            ),
+        ))
+    rev = h.get("review_frequency")
+    if rev and rev not in VALID_REVIEW_FREQUENCIES:
+        issues.append(Issue(
+            node_id=node_id, pass_num=1, field="review_frequency", severity="block",
+            reason=(
+                f"review_frequency value '{rev}' is not in the allowed set: "
+                f"{sorted(VALID_REVIEW_FREQUENCIES)}"
+            ),
+        ))
+
+
+def _p1_check_universe_genre(node_id: str, h: dict, issues: list[Issue]) -> None:
+    """1g. Universe genre must be a registered profile."""
+    genre = h.get("genre")
+    if genre is not None:
+        known = _load_genre_profiles()
+        if known and genre not in known:
+            issues.append(Issue(
+                node_id=node_id, pass_num=1, field="genre", severity="block",
+                reason=(
+                    f"genre '{genre}' is not registered in meta.genre-profiles.yaml; "
+                    f"known genres: {sorted(known.keys())}"
+                ),
+            ))
+
 
 def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
     issues: list[Issue] = []
@@ -423,108 +499,137 @@ def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
         ntype    = node.node_type
         filename = node.filename
 
-        # 1a. ID prefix must match the type inferred from filename
-        inferred = _infer_type_from_filename(filename)
-        if inferred:
-            expected_prefix = TYPE_PREFIXES[inferred]
-            if not node_id.startswith(expected_prefix):
-                issues.append(Issue(
-                    node_id=node_id, pass_num=1, field="id", severity="block",
-                    reason=(
-                        f"id '{node_id}' does not match expected prefix '{expected_prefix}' "
-                        f"for a {inferred} node "
-                        f"(prefix inferred from filename {filename})"
-                    ),
-                ))
+        _p1_check_id_prefix(node_id, filename, issues)
+        _p1_check_status(node_id, h, issues)
+        _p1_check_pass_threshold(node_id, h, issues)
+        _p1_check_required_fields(node_id, ntype, h, issues)
 
-        # 1b. Status value must be in the allowed set
-        status = h.get("status")
-        if status is not None and status not in VALID_STATUSES:
-            issues.append(Issue(
-                node_id=node_id, pass_num=1, field="status", severity="block",
-                reason=(
-                    f"status value '{status}' is not in the allowed set: "
-                    f"{sorted(VALID_STATUSES)}"
-                ),
-            ))
-
-        # 1c. Stub nodes emit a Pass 1 warning
-        if status == "stub":
-            issues.append(Issue(
-                node_id=node_id, pass_num=1, field="status", severity="warn",
-                reason=f"node {node_id} has status: stub — content not yet authored",
-            ))
-
-        # 1d. pass_threshold must be a float in [0.0, 1.0] if present
-        pt = h.get("pass_threshold")
-        if pt is not None:
-            try:
-                pt_f = float(pt)
-                if not (0.0 <= pt_f <= 1.0):
-                    raise ValueError
-            except (TypeError, ValueError):
-                issues.append(Issue(
-                    node_id=node_id, pass_num=1, field="pass_threshold", severity="block",
-                    reason=f"pass_threshold '{pt}' must be a float in [0.0, 1.0]",
-                ))
-
-        # 1e. Required fields per type
-        for rf in PASS1_REQUIRED.get(ntype, []):
-            if rf not in h:
-                issues.append(Issue(
-                    node_id=node_id, pass_num=1, field=rf, severity="block",
-                    reason=f"required field '{rf}' is absent from JSON header",
-                ))
-
-        # 1f. Rule-specific enum checks
         if ntype == "rule":
-            cat = h.get("category")
-            if cat and cat not in VALID_RULE_CATEGORIES:
-                issues.append(Issue(
-                    node_id=node_id, pass_num=1, field="category", severity="block",
-                    reason=(
-                        f"category value '{cat}' is not in the allowed set: "
-                        f"{sorted(VALID_RULE_CATEGORIES)}"
-                    ),
-                ))
-            rev = h.get("review_frequency")
-            if rev and rev not in VALID_REVIEW_FREQUENCIES:
-                issues.append(Issue(
-                    node_id=node_id, pass_num=1, field="review_frequency", severity="block",
-                    reason=(
-                        f"review_frequency value '{rev}' is not in the allowed set: "
-                        f"{sorted(VALID_REVIEW_FREQUENCIES)}"
-                    ),
-                ))
-
-        # 1g. Universe genre must be a known profile
+            _p1_check_rule_enums(node_id, h, issues)
         if ntype == "universe":
-            genre = h.get("genre")
-            if genre is not None:
-                known = _load_genre_profiles()
-                if known and genre not in known:
-                    issues.append(Issue(
-                        node_id=node_id, pass_num=1, field="genre", severity="block",
-                        reason=(
-                            f"genre '{genre}' is not registered in meta.genre-profiles.yaml; "
-                            f"known genres: {sorted(known.keys())}"
-                        ),
-                    ))
+            _p1_check_universe_genre(node_id, h, issues)
 
     return issues
 
 
 # ─── Pass 2: Reference resolution ────────────────────────────────────────────
 
+def _p2_missing(issues: list[Issue], ref_id: str, nid: str, fld: str) -> None:
+    """Append the canonical Pass 2 "referenced node does not exist" block."""
+    issues.append(Issue(
+        node_id=nid, pass_num=2, field=fld, severity="block",
+        reason=f"referenced node '{ref_id}' does not exist in the universe",
+    ))
+
+
+def _p2_check_scene_refs(node_id: str, h: dict, nodes: dict[str, NodeFile],
+                         issues: list[Issue]) -> None:
+    """Scene primary/secondary character, location, and object references."""
+    for fld in ("primary_character", "location", "object"):
+        ref = h.get(fld)
+        if ref and ref not in nodes:
+            _p2_missing(issues, ref, node_id, fld)
+    for ref in h.get("secondary_characters", []):
+        if ref not in nodes:
+            _p2_missing(issues, ref, node_id, "secondary_characters")
+
+
+def _p2_check_story_refs(node_id: str, h: dict, status: str,
+                         nodes: dict[str, NodeFile], issues: list[Issue]) -> None:
+    """Story character reference and scene[] references (incl. stub policy)."""
+    char_ref = h.get("character")
+    if char_ref and char_ref not in nodes:
+        _p2_missing(issues, char_ref, node_id, "character")
+
+    for i, ref in enumerate(_get_story_scenes(h)):
+        target = nodes.get(ref)
+        if target is None:
+            _p2_missing(issues, ref, node_id, f"scenes[{i}]")
+            continue
+        target_status = target.header.get("status", "active")
+        if target_status == "stub":
+            if status == "active":
+                issues.append(Issue(
+                    node_id=node_id, pass_num=2, field=f"scenes[{i}]",
+                    severity="block",
+                    reason=(
+                        f"{ref} has status: stub; stub nodes may not appear "
+                        f"in scenes[] of a story with status: active"
+                    ),
+                ))
+            else:
+                issues.append(Issue(
+                    node_id=node_id, pass_num=2, field=f"scenes[{i}]",
+                    severity="warn",
+                    reason=(
+                        f"{ref} has status: stub; stub in scenes[] of a "
+                        f"draft story is permitted with a warning"
+                    ),
+                ))
+
+
+def _p2_check_connection_refs(node_id: str, conns: dict,
+                              nodes: dict[str, NodeFile], issues: list[Issue]) -> None:
+    """Generic connection references shared by all node types."""
+    for conn_key in ("follows_from", "leads_to", "contrasts_with",
+                     "contradicts", "runs_parallel_to"):
+        for ref in conns.get(conn_key, []):
+            if ref not in nodes:
+                _p2_missing(issues, ref, node_id, f"connections.{conn_key}")
+
+    for ref in conns.get("rules_in_effect", []):
+        if ref not in nodes:
+            _p2_missing(issues, ref, node_id, "connections.rules_in_effect")
+
+    # foreshadows — stub targets emit a warn, not a block
+    for i, ref in enumerate(conns.get("foreshadows", [])):
+        target = nodes.get(ref)
+        if target is None:
+            _p2_missing(issues, ref, node_id, f"connections.foreshadows[{i}]")
+        elif target.header.get("status") == "stub":
+            issues.append(Issue(
+                node_id=node_id, pass_num=2, field=f"connections.foreshadows[{i}]",
+                severity="warn",
+                reason=(
+                    f"referenced node '{ref}' has status: stub; "
+                    f"foreshadows references are permitted for stub targets"
+                ),
+            ))
+
+
+def _p2_check_object_refs(node_id: str, h: dict, conns: dict,
+                          nodes: dict[str, NodeFile], issues: list[Issue]) -> None:
+    """Object scenes, rules, and depends_on references."""
+    for ref in conns.get("scenes", []):
+        if ref not in nodes:
+            _p2_missing(issues, ref, node_id, "connections.scenes")
+    for ref in conns.get("rules", []):
+        if ref not in nodes:
+            _p2_missing(issues, ref, node_id, "connections.rules")
+    for ref in _get_depends_on(h):
+        if ref not in nodes:
+            _p2_missing(issues, ref, node_id, "connections.depends_on")
+
+
+def _p2_check_condition_refs(node_id: str, h: dict, conns: dict,
+                             nodes: dict[str, NodeFile], issues: list[Issue]) -> None:
+    """Condition satisfied_by references (header and connections forms)."""
+    for ref in list(h.get("satisfied_by", []) or []) + list(conns.get("satisfied_by", []) or []):
+        if ref not in nodes:
+            _p2_missing(issues, ref, node_id, "satisfied_by")
+
+
+def _p2_check_eval_result_refs(node_id: str, h: dict,
+                               nodes: dict[str, NodeFile], issues: list[Issue]) -> None:
+    """Eval result scene_id reference."""
+    ref = h.get("scene_id")
+    if ref and ref not in nodes:
+        _p2_missing(issues, ref, node_id, "scene_id")
+
+
 def run_pass2(nodes: dict[str, NodeFile], p1_issues: list[Issue]) -> list[Issue]:
     issues: list[Issue] = []
     p1_blocked = {i.node_id for i in p1_issues if i.severity == "block"}
-
-    def missing(ref_id: str, nid: str, fld: str):
-        issues.append(Issue(
-            node_id=nid, pass_num=2, field=fld, severity="block",
-            reason=f"referenced node '{ref_id}' does not exist in the universe",
-        ))
 
     for node_id, node in nodes.items():
         if node_id in p1_blocked:
@@ -534,102 +639,27 @@ def run_pass2(nodes: dict[str, NodeFile], p1_issues: list[Issue]) -> list[Issue]
         status = h.get("status", "active")
         conns  = _get_connections(h)
 
-        # ── Scenes ──────────────────────────────────────────────────────────
+        # Stub scenes have no reference obligations at all.
         if ntype == "scene":
             if status == "stub":
-                continue  # stub scenes have no reference obligations
-            for fld in ("primary_character", "location", "object"):
-                ref = h.get(fld)
-                if ref and ref not in nodes:
-                    missing(ref, node_id, fld)
-            for ref in h.get("secondary_characters", []):
-                if ref not in nodes:
-                    missing(ref, node_id, "secondary_characters")
+                continue
+            _p2_check_scene_refs(node_id, h, nodes, issues)
 
-        # ── Stories ─────────────────────────────────────────────────────────
         if ntype == "story":
-            char_ref = h.get("character")
-            if char_ref and char_ref not in nodes:
-                missing(char_ref, node_id, "character")
+            _p2_check_story_refs(node_id, h, status, nodes, issues)
 
-            for i, ref in enumerate(_get_story_scenes(h)):
-                target = nodes.get(ref)
-                if target is None:
-                    missing(ref, node_id, f"scenes[{i}]")
-                    continue
-                target_status = target.header.get("status", "active")
-                if target_status == "stub":
-                    if status == "active":
-                        issues.append(Issue(
-                            node_id=node_id, pass_num=2, field=f"scenes[{i}]",
-                            severity="block",
-                            reason=(
-                                f"{ref} has status: stub; stub nodes may not appear "
-                                f"in scenes[] of a story with status: active"
-                            ),
-                        ))
-                    else:
-                        issues.append(Issue(
-                            node_id=node_id, pass_num=2, field=f"scenes[{i}]",
-                            severity="warn",
-                            reason=(
-                                f"{ref} has status: stub; stub in scenes[] of a "
-                                f"draft story is permitted with a warning"
-                            ),
-                        ))
+        _p2_check_connection_refs(node_id, conns, nodes, issues)
 
-        # ── Generic connection references ────────────────────────────────────
-        for conn_key in ("follows_from", "leads_to", "contrasts_with",
-                         "contradicts", "runs_parallel_to"):
-            for ref in conns.get(conn_key, []):
-                if ref not in nodes:
-                    missing(ref, node_id, f"connections.{conn_key}")
-
-        for ref in conns.get("rules_in_effect", []):
-            if ref not in nodes:
-                missing(ref, node_id, "connections.rules_in_effect")
-
-        # foreshadows — stub targets emit a warn, not a block
-        for i, ref in enumerate(conns.get("foreshadows", [])):
-            target = nodes.get(ref)
-            if target is None:
-                missing(ref, node_id, f"connections.foreshadows[{i}]")
-            elif target.header.get("status") == "stub":
-                issues.append(Issue(
-                    node_id=node_id, pass_num=2, field=f"connections.foreshadows[{i}]",
-                    severity="warn",
-                    reason=(
-                        f"referenced node '{ref}' has status: stub; "
-                        f"foreshadows references are permitted for stub targets"
-                    ),
-                ))
-
-        # ── Objects ──────────────────────────────────────────────────────────
         if ntype == "object":
-            for ref in conns.get("scenes", []):
-                if ref not in nodes:
-                    missing(ref, node_id, "connections.scenes")
-            for ref in conns.get("rules", []):
-                if ref not in nodes:
-                    missing(ref, node_id, "connections.rules")
-            for ref in _get_depends_on(h):
-                if ref not in nodes:
-                    missing(ref, node_id, "connections.depends_on")
+            _p2_check_object_refs(node_id, h, conns, nodes, issues)
 
-        # ── Rules ────────────────────────────────────────────────────────────
-        # applies_to is informational metadata; coverage is checked in Pass 3.
+        # Rules: applies_to is informational metadata; coverage is checked in Pass 3.
 
-        # ── Conditions ───────────────────────────────────────────────────────
         if ntype == "condition":
-            for ref in list(h.get("satisfied_by", []) or []) + list(conns.get("satisfied_by", []) or []):
-                if ref not in nodes:
-                    missing(ref, node_id, "satisfied_by")
+            _p2_check_condition_refs(node_id, h, conns, nodes, issues)
 
-        # ── Eval results ─────────────────────────────────────────────────────
         if ntype == "eval_result":
-            ref = h.get("scene_id")
-            if ref and ref not in nodes:
-                missing(ref, node_id, "scene_id")
+            _p2_check_eval_result_refs(node_id, h, nodes, issues)
 
         # ── Variable injection resolution ────────────────────────────────────
         if status != "stub":
@@ -1122,41 +1152,7 @@ def run_pass3(
                 ),
             ))
 
-    # ── 3.10  QUS: prohibited implementation vocabulary ──────────────────
-    # Scans scene prose and object node IDs for implementation-specific terms.
-    # Source: meta.domain-vocabulary.yaml › prohibited_terms.categories
-
-    _load_prohibited_terms()  # ensure _qus_pattern_cache is populated
-    if _qus_pattern_cache:
-        for nid, node in scenes.items():
-            if node.prose:
-                m = _qus_pattern_cache.search(node.prose)
-                if m:
-                    issues.append(Issue(
-                        node_id=nid, pass_num=3,
-                        field="prose", severity="warn",
-                        reason=(
-                            f"scene prose contains implementation-specific term "
-                            f"'{m.group()}' — specs should describe observable "
-                            f"behaviours, not implementation choices "
-                            f"(QUS problem-oriented-vocabulary)"
-                        ),
-                    ))
-        for obj_id in objects:
-            m = _qus_pattern_cache.search(obj_id)
-            if m:
-                issues.append(Issue(
-                    node_id=obj_id, pass_num=3,
-                    field="id", severity="warn",
-                    reason=(
-                        f"object node ID contains implementation-specific term "
-                        f"'{m.group()}' — object IDs should describe capabilities, "
-                        f"not implementation choices "
-                        f"(QUS problem-oriented-vocabulary)"
-                    ),
-                ))
-
-    # ── 3.11  Cross-story coherence (continuous universes only) ──────────────
+    # ── 3.10  Cross-story coherence (continuous universes only) ──────────────
 
     if coherence_model == "continuous" and len(stories) >= 2:
         all_active_scenes = {

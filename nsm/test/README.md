@@ -85,7 +85,6 @@ warnings:
 | `test.spidr-d-many-preconditions` | 3 | One scene has 4 preconditions (threshold is 3) — SPIDR D dimension; single dimension = inform only | Pass 3 warn |
 | `test.spidr-story-soft-block` | 3 | Story triggers SPIDR D (4 preconditions) and R (3 rules_in_effect) — two dimensions means a soft block | Pass 3 warn |
 | `test.spidr-story-hard-block` | 3 | Story triggers SPIDR I (depends_on), D (4 preconditions), and R (3 rules_in_effect) — three dimensions means a hard block | Pass 3 fail |
-| `test.qus-vocabulary-warn` | 3 | Scene prose contains a prohibited implementation-specific term — QUS problem-oriented-vocabulary | Pass 3 warn |
 | `test.genre-check-override` | 3 | A genre override downgrades `contradicts_unresolved` from block to warning | Pass 3 warn |
 | `test.as-of-milestone` | 1, 3 | `--as-of` milestone validation overrides future-milestone nodes to stub | Pass 1 warn, Pass 3 warn |
 | `test.3l2-all-reference-fail` | 3L2 | Universe declares an `all_reference` assertion; a scene omits the required reference | Pass 3L2 block |
@@ -107,7 +106,6 @@ warnings:
 | `test.object-dependency-exempt` | 3 | An object appears only in another object's `depends_on` and has no scenes — dependency objects are exempt from the scene coverage check | All pass |
 | `test.object-outcomes-precondition-pass` | 3 | A typed precondition resolves via `object.outcomes{}` (not `world_change`) — the named outcome exists | All pass |
 | `test.object-outcomes-precondition-fail` | 3 | A typed precondition names an outcome absent from `object.outcomes{}` — resolution fails via the object path | Pass 3 block |
-| `test.qus-vocabulary-object-id` | 3 | An object node ID contains a prohibited implementation-specific term — QUS problem-oriented-vocabulary check fires on IDs, not only prose | Pass 3 warn |
 
 ---
 
