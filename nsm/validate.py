@@ -352,47 +352,6 @@ def _apply_genre_override(default_severity: str, override: Optional[str]) -> Opt
     return _OVERRIDE_MAP.get(override, default_severity)
 
 
-# ─── Prohibited terms loading ─────────────────────────────────────────────────
-
-_prohibited_terms_cache: Optional[set] = None
-# Prose pattern: case-SENSITIVE. Every prohibited term is a deliberately cased
-# proper noun (React, MySQL, AWS, ...). A case-insensitive match over free prose
-# produces false positives on ordinary English words that share spelling — e.g.
-# "does not react negatively" must NOT match the "React" framework. Combined
-# with \b word boundaries, this flags `React` but never `react`.
-_qus_prose_pattern_cache: Optional[re.Pattern] = None
-# Object-ID pattern: case-INSENSITIVE. Object node IDs are lowercase kebab-case
-# machine identifiers (object.rest-api-handler); there is no ordinary-English
-# ambiguity, and an embedded implementation term is unambiguous regardless of
-# case. Case-insensitive matching is the intended contract for the ID path.
-_qus_id_pattern_cache: Optional[re.Pattern] = None
-# Back-compat alias: external callers (and older code paths) referencing the
-# original single pattern get the prose (case-sensitive) variant.
-_qus_pattern_cache: Optional[re.Pattern] = None
-
-
-def _load_prohibited_terms() -> set:
-    global _prohibited_terms_cache, _qus_pattern_cache
-    global _qus_prose_pattern_cache, _qus_id_pattern_cache
-    if _prohibited_terms_cache is not None:
-        return _prohibited_terms_cache
-    # Accumulate across all sections — prohibited_terms.categories may be spread
-    # across multiple --- sections; we want all terms, not just the last section's.
-    path = NSM_DIR / "meta.domain-vocabulary.yaml"
-    terms: set = set()
-    for chunk_data in _load_yaml_sections_iter(path):
-        for term_list in ((chunk_data.get("prohibited_terms") or {}).get("categories") or {}).values():
-            if isinstance(term_list, list):
-                terms.update(str(t) for t in term_list)
-    _prohibited_terms_cache = terms
-    if terms:
-        body = r'\b(' + '|'.join(re.escape(t) for t in sorted(terms)) + r')\b'
-        _qus_prose_pattern_cache = re.compile(body)
-        _qus_id_pattern_cache = re.compile(body, re.IGNORECASE)
-        _qus_pattern_cache = _qus_prose_pattern_cache
-    return _prohibited_terms_cache
-
-
 # ─── Milestone helpers ────────────────────────────────────────────────────────
 
 def _milestone_parts(s: str) -> list:
@@ -1193,44 +1152,7 @@ def run_pass3(
                 ),
             ))
 
-    # ── 3.10  QUS: prohibited implementation vocabulary ──────────────────
-    # Scans scene prose and object node IDs for implementation-specific terms.
-    # Source: meta.domain-vocabulary.yaml › prohibited_terms.categories
-
-    _load_prohibited_terms()  # ensure QUS patterns are populated
-    if _qus_prose_pattern_cache:
-        # Prose: case-sensitive (flag `React`, not `react`).
-        for nid, node in scenes.items():
-            if node.prose:
-                m = _qus_prose_pattern_cache.search(node.prose)
-                if m:
-                    issues.append(Issue(
-                        node_id=nid, pass_num=3,
-                        field="prose", severity="warn",
-                        reason=(
-                            f"scene prose contains implementation-specific term "
-                            f"'{m.group()}' — specs should describe observable "
-                            f"behaviours, not implementation choices "
-                            f"(QUS problem-oriented-vocabulary)"
-                        ),
-                    ))
-        # Object IDs: case-insensitive (lowercase kebab-case identifiers;
-        # `object.rest-api-handler` unambiguously means the REST framework).
-        for obj_id in objects:
-            m = _qus_id_pattern_cache.search(obj_id)
-            if m:
-                issues.append(Issue(
-                    node_id=obj_id, pass_num=3,
-                    field="id", severity="warn",
-                    reason=(
-                        f"object node ID contains implementation-specific term "
-                        f"'{m.group()}' — object IDs should describe capabilities, "
-                        f"not implementation choices "
-                        f"(QUS problem-oriented-vocabulary)"
-                    ),
-                ))
-
-    # ── 3.11  Cross-story coherence (continuous universes only) ──────────────
+    # ── 3.10  Cross-story coherence (continuous universes only) ──────────────
 
     if coherence_model == "continuous" and len(stories) >= 2:
         all_active_scenes = {

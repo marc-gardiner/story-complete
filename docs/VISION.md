@@ -455,7 +455,7 @@ This is not a near-term milestone. It requires a mature universe, a running vali
 | Tag-based graph filtering | 2 | Planned |
 | INVEST/SPIDR quality gates (no WA equivalent) | 1 | ✅ Done |
 | DEEP arc health checks | 3 | Planned |
-| QUS problem-oriented vocabulary linter | 3 | ✅ Done |
+| QUS problem-oriented vocabulary linter | 3 | ⛔ Removed (unenforceable — hardcoded term list gives false confidence) |
 | QUS conflict-free proactive contradiction detection | 3 | Planned (schema v1.3 prerequisite) |
 | BDD scene-to-Gherkin output module | 4 | Planned |
 | Success criteria specification | 1 | Planned |
