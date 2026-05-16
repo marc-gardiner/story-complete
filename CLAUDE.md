@@ -26,7 +26,7 @@ Four active universes live in `universes/`:
   - `meta.variable-injection.yaml` — {{scope.field}} resolution rules
   - `meta.reasoning-modules.yaml` — registered LLM reasoning modules (Pass 4)
   - `meta.scalability-constraints.yaml` — known risks and experimental patterns
-  - `test/` — deterministic regression fixtures for the NSM validator (30 fixtures)
+  - `test/` — deterministic regression fixtures for the NSM validator (48 fixtures)
 - `universes/` — one subdirectory per universe; each follows the same internal layout:
   - `characters/` — character nodes (who inhabits this world)
   - `locations/` — location nodes (where interactions occur)
@@ -168,7 +168,7 @@ python nsm/validate.py --test
 
 Pass 3 is skipped for any node with `status: stub`. If Pass 2 fails, Pass 3 is skipped entirely for the failing universe.
 
-**Test corpus:** 30 fixtures in `nsm/test/`. Each fixture directory contains minimal node files and an `expected.yaml` declaring expected pass/fail per pass plus exact failure location. `--test` mode runs the validator against each fixture and diffs the output against `expected.yaml`. The golden fixture (`test.golden-three-pigs`) points at the live `universes/three-pigs/` universe via `universe_path`.
+**Test corpus:** 48 fixtures in `nsm/test/`. Each fixture directory contains minimal node files and an `expected.yaml` declaring expected pass/fail per pass plus exact failure location. `--test` mode runs the validator against each fixture and diffs the output against `expected.yaml`. The golden fixture (`test.golden-three-pigs`) points at the live `universes/three-pigs/` universe via `universe_path`.
 
 **No dependencies beyond Python stdlib** — the validator uses only `json`, `yaml` (PyYAML), `pathlib`, `re`, and `sys`.
 
@@ -264,10 +264,10 @@ For each fixture in nsm/test/:
   Confirm the result matches expected.yaml exactly —
     same pass/fail per pass, same failures list, same warnings list.
   If any fixture produces a different result, the suite has failed.
-Do not open the PR until all 30 fixtures pass.
+Do not open the PR until all 48 fixtures pass.
 ```
 
-Run the validation CLI: `python nsm/validate.py --test`. All 30 fixtures must pass.
+Run the validation CLI: `python nsm/validate.py --test`. All 48 fixtures must pass.
 
 The golden fixture (`test.golden-three-pigs`) references the live `universes/three-pigs/` universe. Any change to nodes in `universes/three-pigs/` must be verified against this fixture explicitly.
 
