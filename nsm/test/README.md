@@ -29,7 +29,7 @@ The golden fixture is an exception — it points to a full live universe via `un
 ```yaml
 id: test.fixture-name
 description: "One sentence describing what property this fixture tests"
-schema_version: "1.3"
+schema_version: "1.4"
 
 # pass_1_result: pass | fail | warn
 # pass_2_result: pass | fail | warn | skip
@@ -90,7 +90,24 @@ warnings:
 | `test.as-of-milestone` | 1, 3 | `--as-of` milestone validation overrides future-milestone nodes to stub | Pass 1 warn, Pass 3 warn |
 | `test.3l2-all-reference-fail` | 3L2 | Universe declares an `all_reference` assertion; a scene omits the required reference | Pass 3L2 block |
 | `test.3l2-mutual-exclusion-fail` | 3L2 | A story contains two scenes declared mutually exclusive at the universe level | Pass 3L2 block |
+| `test.3l2-complete-cluster-fail` | 3L2 | A scene in the subject set is missing a `contrasts_with` back-reference — `complete_cluster` assertion requires every subject to reference every other | Pass 3L2 block |
+| `test.3l2-field-ordered-fail` | 3L2 | Two scenes declare `pass_threshold` values that are not strictly ascending — `field_ordered` assertion fails on the out-of-order node | Pass 3L2 block |
+| `test.3l2-field-unique-fail` | 3L2 | Two scenes share the same `pass_threshold` value — `field_unique` assertion requires uniqueness across the subject set | Pass 3L2 block |
+| `test.3l2-outcome-absent-fail` | 3L2 | A scene declares a `world_change` outcome that the `outcome_absent` assertion forbids | Pass 3L2 block |
+| `test.3l2-outcome-exists-fail` | 3L2 | A scene has no `world_change` — the `outcome_exists` assertion requiring a named outcome blocks | Pass 3L2 block |
 | `test.unresolved-variable` | 2 | Scene prose references a `{{scope.field}}` token the source node does not declare — variable injection | Pass 2 warn (not block) |
+| `test.broken-connection-ref` | 2 | Scene `connections.follows_from` names a node that does not exist | Pass 2 block |
+| `test.broken-story-character-ref` | 2 | Story `character` field references a character node that does not exist | Pass 2 block |
+| `test.rule-invalid-enum` | 1 | Rule node declares `category: database` and `review_frequency: daily` — both are invalid enum values | Pass 1 block |
+| `test.scene-invalid-pass-threshold` | 1 | Scene declares `pass_threshold: 1.5` — outside the valid `[0.0, 1.0]` range | Pass 1 block |
+| `test.universe-invalid-genre` | 1 | Universe declares a `genre` value not registered in `meta.genre-profiles.yaml` | Pass 1 block |
+| `test.cross-story-closed-entry` | 3 | A downstream story requires a condition that a prior story's `world_change` permanently closes — cross-story coherence block | Pass 3 block |
+| `test.cross-story-unreachable` | 3 | A story has sourced entry conditions but no predecessor story in the graph that produces them | Pass 3 warn |
+| `test.cross-story-episodic-suppress` | 3 | An `episodic-comedy` genre universe suppresses cross-story coherence checks — same structure that would block in `continuous` passes cleanly | All pass |
+| `test.object-dependency-exempt` | 3 | An object appears only in another object's `depends_on` and has no scenes — dependency objects are exempt from the scene coverage check | All pass |
+| `test.object-outcomes-precondition-pass` | 3 | A typed precondition resolves via `object.outcomes{}` (not `world_change`) — the named outcome exists | All pass |
+| `test.object-outcomes-precondition-fail` | 3 | A typed precondition names an outcome absent from `object.outcomes{}` — resolution fails via the object path | Pass 3 block |
+| `test.qus-vocabulary-object-id` | 3 | An object node ID contains a prohibited implementation-specific term — QUS problem-oriented-vocabulary check fires on IDs, not only prose | Pass 3 warn |
 
 ---
 
