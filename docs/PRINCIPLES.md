@@ -131,6 +131,34 @@ Passes 1–3 are deterministic and fast. Pass 4 is the only LLM call. It runs wi
 
 ---
 
+## Narrative Framework Responsibility Assignment
+
+Four narrative theory frameworks each govern exactly one structural relationship in the spec graph. This partitioning is a closed foundational decision — every integrity rule in the Narrative Integrity Framework maps to exactly one cell in this table.
+
+| Framework | Governs | Mechanism | Pass 3 rules |
+|---|---|---|---|
+| **Propp** | Rule × Location — moving to a new location triggers the correct spine function or interdiction | `spine_function` on location nodes; scene-level transition check | `propp.sequence-violation` (block), `propp.location-transition-violation` (warn, narrative only), `propp.acquisition-outcome-required` (warn, product-story only) |
+| **Greimas** | Integrity between Stories — a rule must not switch from Constraint to Feature across story boundaries without a recorded narrative reason | `actant_roles` on rule nodes; cross-reference with `contradicts` | `greimas.undeclared-actant-role` (warn), `greimas.opponent-without-mitigation` (warn) |
+| **Dramatica** | Character × Object eligibility (deferred to Phase 2) + Signal × Reaction symmetry (active) | `outcome_type` on `world_change` entries; character attribute typing in Phase 2 | `cov.signal-reaction-symmetry` (warn) |
+| **Genette** | Scene × Object knowledge boundary — a scene knows only what its object exposes | `exposes` on object nodes | `genette.focalization-violation` (warn) |
+
+### Genre Scoping
+
+Not all rules apply to all universe genres. Rules are scoped as follows:
+
+| Rule | Applies to | Exempt |
+|---|---|---|
+| `greimas.undeclared-actant-role`, `greimas.opponent-without-mitigation` | All genres | — |
+| `propp.sequence-violation` | All genres | — |
+| `propp.location-transition-violation` | `narrative` genre only | `product-story` universes |
+| `propp.acquisition-outcome-required` | `product-story` genre only | `narrative` universes |
+| `cov.signal-reaction-symmetry` | `product-story` genre only | `narrative` universes |
+| `genette.focalization-violation` | All genres (opt-in) | — |
+
+**Genre tagging prerequisite:** `propp.location-transition-violation` and `propp.acquisition-outcome-required` require a universe-level `universe_genre` field or tag-derived genre classification before they can be scoped correctly. Career Compass and Plausible Analytics are `product-story`; Three Pigs is `narrative`.
+
+---
+
 ## What Is Deliberately Out of Scope
 
 - **Story Complete does not manage implementation.** Task estimation, sprint planning, and velocity tracking belong in the execution layer.
