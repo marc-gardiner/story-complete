@@ -222,7 +222,7 @@ nsm/                                 ← the governance framework (meta layer)
   meta.reasoning-modules.yaml        ← bounded LLM call registry
   meta.scalability-constraints.yaml  ← honest risk tracking
   validate.py                        ← the deterministic validation CLI
-  test/                              ← regression fixture corpus (48 fixtures)
+  test/                              ← regression fixture corpus
 
 universes/                           ← one subdirectory per universe (story layer)
   career-compass/                    ← AI career-guidance product (primary)

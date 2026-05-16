@@ -71,44 +71,7 @@ When authoring any story arc that could produce multiple branches, prefer world-
 
 ## Node File Format
 
-Every node is a markdown file with a JSON front-matter block in a fenced code block, followed by free-form prose:
-
-````
-```json
-{
-  "id": "scene.first-match-encounter",
-  "type": "scene",
-  "version": "1.0",
-  "primary_character": "character.returning-student",
-  "location": "location.job-results-page",
-  "object": "object.job-matching",
-  "connections": {
-    "follows_from": ["scene.profile-completion"],
-    "rules_in_effect": ["rule.response-latency"]
-  }
-}
-```
-
-# Scene: The First Match Encounter
-...prose...
-````
-
-The JSON block is machine-parseable. The prose is human-readable. Never infer a schema from an example — always read `nsm/meta.schema.yaml`.
-
-### Variable Injection
-
-Prose sections may reference structured field values from connected nodes using `{{scope.field.path}}` tokens. The resolver reads the referenced node's JSON header at render/validation time.
-
-| Scope | Resolves from |
-|---|---|
-| `{{self.*}}` | Current node's own JSON header |
-| `{{character.*}}` | The character node declared in the header |
-| `{{location.*}}` | The location node declared in the header |
-| `{{object.*}}` | The object node declared in the header |
-| `{{preconditions.N.*}}` | Nth entry in the `preconditions` array |
-| `{{connections.*}}` | The current node's `connections` block |
-
-Additional scopes can be declared via `context_refs` in the header. Unresolved variables block merge. See `nsm/meta.variable-injection.yaml` for full spec.
+Every node is a markdown file with a JSON front-matter block in a fenced code block, followed by free-form prose. Never infer a schema from an example — always read `nsm/meta.schema.yaml` and `nsm/meta.connection-types.yaml` before authoring a new node. Full format reference and variable injection scope table: `docs/AUTHORING.md`.
 
 ---
 
@@ -139,97 +102,29 @@ Additional scopes can be declared via `context_refs` in the header. Unresolved v
 
 **Phase:** 3 — Validation Pipeline (active)
 **Phases complete:** 0, 0.5, 1, 2, 3 (partial)
-**Nodes:** see `universes/` subdirectory counts; plus 10 `nsm/meta` files
-**Schema version:** 1.3
+**Nodes:** see `universes/` subdirectory counts
+**Schema version:** 1.4
 - v1.2: `scene.world_change`, `object.outcomes`, `milestone`, `scene_type`, `story_type`
-- v1.3: `scene.character_state`, `scene.character_state_after`, `story.emotional_arc` (genre-agnostic)
+- v1.3: `scene.character_state`, `scene.character_state_after`, `story.emotional_arc`
+- v1.4: `rule.actant_roles`, `object.exposes`, `location.spine_function`, `scene.world_change[].outcome_type`
 **Emotion vocabulary:** `nsm/meta.emotion-vocabulary.yaml` — Junto Institute wheel, 3-level hierarchy
 **Open questions:** See `universes/career-compass/objects/object.job-matching.md` → Open Questions
 
 ### NSM Validator (`nsm/validate.py`)
 
-The validation CLI. Run against any universe or the full test corpus.
-
 ```bash
-# Run all passes against a single universe
-python nsm/validate.py --universe career-compass
-
-# Run all passes against all universes
-python nsm/validate.py
-
-# Run the regression test corpus (nsm/test/ fixtures vs expected.yaml)
-python nsm/validate.py --test
+python nsm/validate.py --universe career-compass   # single universe
+python nsm/validate.py                             # all universes
+python nsm/validate.py --test                      # regression suite
 ```
 
-**Pass structure:**
-- **Pass 1** — Schema conformance: required fields present, valid status values, id prefix matches type, pass_threshold in [0.0, 1.0], eval_result immutability
-- **Pass 2** — Reference resolution: all node IDs in connections blocks resolve to existing files, typed precondition outcomes resolve, condition satisfiability, eval_result scene links
-- **Pass 3** — Semantic graph: precondition satisfiability, reachability, circular follows_from, coverage gaps (object/character/rule), INVEST checks, SPIDR dimension signals, scene_type rules (threshold/resolution required per story)
-
-Pass 3 is skipped for any node with `status: stub`. If Pass 2 fails, Pass 3 is skipped entirely for the failing universe.
-
-**Test corpus:** 48 fixtures in `nsm/test/`. Each fixture directory contains minimal node files and an `expected.yaml` declaring expected pass/fail per pass plus exact failure location. `--test` mode runs the validator against each fixture and diffs the output against `expected.yaml`. The golden fixture (`test.golden-three-pigs`) points at the live `universes/three-pigs/` universe via `universe_path`.
-
-**No dependencies beyond Python stdlib** — the validator uses only `json`, `yaml` (PyYAML), `pathlib`, `re`, and `sys`.
+Pass 1: schema conformance. Pass 2: reference resolution. Pass 3: semantic graph (preconditions, coverage, INVEST, SPIDR). Pass 3L2: universe fixture assertions. Pass 3 skipped for `stub` nodes; if Pass 2 fails, Pass 3 is skipped. No dependencies beyond Python stdlib + PyYAML. See `nsm/test/README.md` for the full fixture index.
 
 ---
 
 ## Common Session Tasks
 
-### Author a new character
-```
-Read nsm/meta.schema.yaml (character section).
-Help me write a character file for [user type].
-Ask about: prior experience, current frustration, specific fear, the moment
-they'd abandon this product, and who they are NOT (the anti-character).
-```
-
-### Author a new scene
-```
-Read nsm/meta.schema.yaml (scene section).
-Read universes/{name}/characters/character.[name].md.
-Read universes/{name}/locations/location.[name].md.
-Read universes/{name}/objects/object.[name].md.
-Help me write the scene where [character] [does something] at [location].
-Ask: what is the character's state entering this scene?
-     what does success look like (expected outcomes)?
-     what is the worst realistic failure mode (when it goes wrong)?
-     what changes in the world after this scene (world change)?
-     what must be true before this scene can occur (preconditions)?
-```
-
-### Run graph integrity check
-```
-Read all files in universes/{name}/ and verify:
-1. All connection references resolve to existing node files
-2. Every scene precondition is satisfiable by a prior scene's world_change
-3. Every object has at least one scene
-4. Every character appears in at least one story
-5. Every rule is referenced by at least one scene
-6. No circular follows_from chains exist
-7. No unresolved contradicts connections exist
-Report failures with node ID, connection field, and broken reference.
-```
-
-### Review a story for a stakeholder
-```
-Read universes/{name}/stories/story.[name].md and all scenes it references.
-Produce a stakeholder summary (no YAML syntax, no markdown headers):
-1. Who this story is about and what they are trying to accomplish
-2. What a successful outcome looks like in plain language
-3. Where this story can go wrong
-4. Review status with one-sentence reason
-```
-
-### Check scene coverage for an object
-```
-Read universes/{name}/objects/object.[name].md and all scenes in universes/{name}/scenes/.
-For the object, list:
-- Scenes that exercise it
-- Scene types covered (happy-path, adversarial, edge-case)
-- Missing adversarial coverage
-- Whether precondition chains are complete
-```
+See `docs/AUTHORING.md` for authoring templates (new character, new scene, integrity check, stakeholder review, coverage check).
 
 ---
 
@@ -252,40 +147,13 @@ test(fixture): add test.stub-in-draft-scenes fixture
 
 ## Pre-PR Gate
 
-**The deterministic test corpus must pass before opening any PR.**
-
-Run the full test suite manually before calling `git push` for a PR branch:
-
-```
-For each fixture in nsm/test/:
-  Read the fixture's expected.yaml.
-  Read all node files in the fixture directory.
-  Run Pass 1–3 checks against those files.
-  Confirm the result matches expected.yaml exactly —
-    same pass/fail per pass, same failures list, same warnings list.
-  If any fixture produces a different result, the suite has failed.
-Do not open the PR until all 48 fixtures pass.
-```
-
-Run the validation CLI: `python nsm/validate.py --test`. All 48 fixtures must pass.
-
-The golden fixture (`test.golden-three-pigs`) references the live `universes/three-pigs/` universe. Any change to nodes in `universes/three-pigs/` must be verified against this fixture explicitly.
+Run `python nsm/validate.py --test` before any PR. All fixtures must pass. Any change to `universes/three-pigs/` must be verified against `test.golden-three-pigs` explicitly.
 
 ---
 
 ## Maintenance Triggers
 
-Update `nsm/meta.scalability-constraints.yaml` whenever:
-- A new experimental pattern is introduced
-- A known risk threshold is reached or validated
-- A mitigation is proven or disproven
-- The universe exceeds 20 nodes (triggers scheduled review)
-
-Run a full graph integrity check after:
-- Any new scene, story, or object is merged
-- Any meta schema changes
-- Any reasoning module prompt is updated (also increment `prompt_version`)
-- Any rule assertion threshold changes
+See `docs/CONTRIBUTING.md` for maintenance triggers and schema version change checklist.
 
 ---
 
