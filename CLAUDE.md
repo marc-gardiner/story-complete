@@ -17,7 +17,7 @@ Four active universes live in `universes/`:
 **Directory layout:**
 - `docs/` — README.md, SETUP.md, ROADMAP.md, PRINCIPLES.md, VISION.md
 - `nsm/` — meta.\* schema files, reasoning module registry, and validation test fixtures (the governance framework)
-  - `meta.schema.yaml` — node type definitions and required fields (v1.3)
+  - `meta.schema.yaml` — node type definitions and required fields (v1.4)
   - `meta.domain-vocabulary.yaml` — canonical term definitions (authoritative for all prose usage)
   - `meta.story-taxonomy.yaml` — story and scene type registry; coverage rules; INVEST gate reference
   - `meta.invest-gate.yaml` — INVEST quality gate spec; Pass 3 structural checks; Pass 4 module reference

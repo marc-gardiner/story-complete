@@ -156,12 +156,12 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 **Phase A — Schema field additions** (additive, non-breaking; no new rules fire)
 
-- [ ] A1 — Add `actant_roles` optional field to rule nodes in `nsm/meta.schema.yaml`
-- [ ] A2 — Add `proppian_spine` block and `spine_function`/`spine_position` annotations to story_type entries in `nsm/meta.story-taxonomy.yaml`
-- [ ] A2b — Add `spine_function` optional field to location nodes in `nsm/meta.schema.yaml` (depends on A2)
-- [ ] A3a — Add `outcome_type` vocabulary (signal, explanation, state-change, verification) to `nsm/meta.domain-vocabulary.yaml`
-- [ ] A3b — Add `outcome_type` optional field to `world_change` item_shape in `nsm/meta.schema.yaml` (depends on A3a)
-- [ ] A4 — Add `exposes` optional field to object nodes in `nsm/meta.schema.yaml`
+- [x] A1 — Add `actant_roles` optional field to rule nodes in `nsm/meta.schema.yaml`
+- [x] A2 — Add `proppian_spine` block and `spine_function`/`spine_position` annotations to story_type entries in `nsm/meta.story-taxonomy.yaml`
+- [x] A2b — Add `spine_function` optional field to location nodes in `nsm/meta.schema.yaml` (depends on A2)
+- [x] A3a — Add `outcome_type` vocabulary (signal, explanation, state-change, verification) to `nsm/meta.domain-vocabulary.yaml`
+- [x] A3b — Add `outcome_type` optional field to `world_change` item_shape in `nsm/meta.schema.yaml` (depends on A3a)
+- [x] A4 — Add `exposes` optional field to object nodes in `nsm/meta.schema.yaml`
 
 **Phase B — Integrity rules** (depend on Phase A; rules begin firing)
 
@@ -357,7 +357,7 @@ For preconditions written as open prose strings that cannot be resolved by field
 - [ ] Gherkin import utility: parse `.feature` files and scaffold Story Complete scene nodes from Given/When/Then. `Given` → `preconditions`, `When` → `## The Interaction`, `Then` → `## Expected Outcomes`. Output is draft scenes for author review, not auto-merged nodes.
 
 **QUS conflict-free proactive contradiction detection:**
-- [ ] Schema v1.3: `world_change[].sets` — structured key-value field declaring the specific world-state key and value this scene mutation produces
+- [ ] `world_change[].sets` — structured key-value field declaring the specific world-state key and value this scene mutation produces (schema addition deferred; target version TBD)
 - [ ] Pass 3 check `qus.conflict-free-candidate`: when two scenes declare `world_change[].sets` entries with the same key and conflicting values, emit a warn unless one scene already carries a `contradicts` edge to the other
 
 **Graph delta analysis (`--diff` mode):**
