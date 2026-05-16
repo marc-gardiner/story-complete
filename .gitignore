@@ -2,3 +2,7 @@ files.zip
 __pycache__/
 *.pyc
 .claude/settings.local.json
+
+# Local reference material — drop anything here, none of it will be committed
+.untracked/*
+!.untracked/.gitkeep
