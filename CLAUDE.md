@@ -15,7 +15,7 @@ Four active universes live in `universes/`:
 - **Plausible Analytics** — an open source product brief POC (tags: `oss-product-brief`)
 
 **Directory layout:**
-- `docs/` — README.md, SETUP.md, ROADMAP.md
+- `docs/` — README.md, SETUP.md, ROADMAP.md, PRINCIPLES.md, VISION.md
 - `nsm/` — meta.\* schema files, reasoning module registry, and validation test fixtures (the governance framework)
   - `meta.schema.yaml` — node type definitions and required fields (v1.3)
   - `meta.domain-vocabulary.yaml` — canonical term definitions (authoritative for all prose usage)
