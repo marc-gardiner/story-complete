@@ -12,7 +12,7 @@ Four active universes live in `universes/`:
 - **Career Compass** — an AI-powered career guidance product (primary universe; tags: `career-compass`)
 - **Curse of Strahd** — a game-campaign universe; canonical example of rule #7 (the Tarokka condition pattern); largest universe (tags: `curse-of-strahd`)
 - **Three Pigs** — a POC/demo universe using the Three Little Pigs narrative (tags: `three-little-pigs`)
-- **Plausible Analytics** — an open source product brief POC (tags: `oss-product-brief`)
+- **Plausible Analytics** — an open source product brief POC (directory: `universes/plausible/`, id: `universe.plausible`)
 
 **Directory layout:**
 - `docs/` — README.md, SETUP.md, ROADMAP.md, PRINCIPLES.md, VISION.md
@@ -26,7 +26,7 @@ Four active universes live in `universes/`:
   - `meta.variable-injection.yaml` — {{scope.field}} resolution rules
   - `meta.reasoning-modules.yaml` — registered LLM reasoning modules (Pass 4)
   - `meta.scalability-constraints.yaml` — known risks and experimental patterns
-  - `test/` — deterministic regression fixtures for the NSM validator (48 fixtures)
+  - `test/` — deterministic regression fixtures for the NSM validator (46 fixtures)
 - `universes/` — one subdirectory per universe; each follows the same internal layout:
   - `characters/` — character nodes (who inhabits this world)
   - `locations/` — location nodes (where interactions occur)

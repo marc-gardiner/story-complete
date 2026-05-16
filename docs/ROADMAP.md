@@ -300,7 +300,7 @@ INVEST and SPIDR quality gates specified as Pass 3 extensions. Schema v1.2: `wor
   - [ ] `deep.d-stub-at-top` — warn: arc stories at position ≤2 with `status: stub`
   - [ ] `deep.e-unestimateable-arc` — warn: every story in an arc lacks `world_effects`
   - [ ] `deep.p-no-ordering` — warn: arc node declares no `follows_from` ordering between constituent stories
-- [x] QUS `problem-oriented` vocabulary check: lint scene prose and object node names against `nsm/meta.domain-vocabulary.yaml`; flag implementation-specific terms — severity: warn; rule ID: `qus.problem-oriented-vocabulary`
+- [~] QUS `problem-oriented` vocabulary check: implemented and subsequently **removed** as unenforceable — a hardcoded prohibited-term list creates false confidence rather than real enforcement (an incomplete list silently passes novel implementation terms). The QUS problem-oriented criterion remains an authoring expectation, but is no longer enforced by a deterministic lint.
 - [ ] Reverse spec traversal: given a defect found in implementation or QA, traverse the spec graph in reverse to identify the failing node. Register as `module.spec-root-cause` for prose-described defects (Pass 4); deterministic graph traversal for structured defect reports (Pass 3).
 - [ ] `decision_log` prompt: stories with scope-narrowing connections and empty `decision_log` surface as informational
 - [ ] Cross-story coherence (`continuous` universes only):

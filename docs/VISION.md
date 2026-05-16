@@ -288,7 +288,7 @@ The key insight: **Juggl's vocabulary and styling transfer directly to Cytoscape
 - [ ] Story review generator: produce stakeholder summaries from story + scene files
 - [ ] Contradiction resolution assistant: explain the design decision required to resolve a `contradicts` connection
 - [ ] Register `module.bdd-generation` — converts a scene's `## Expected Outcomes` and `## When It Goes Wrong` sections into Given/When/Then Gherkin text
-- [ ] Register `module.qus-gate` — assesses scene prose against the QUS "problem-oriented" criterion
+- [ ] ~~Register `module.qus-gate`~~ — QUS problem-oriented criterion is an authoring expectation only; no automated enforcement planned (vocabulary check removed as unenforceable)
 - [ ] Register all LLM calls in `nsm/meta.reasoning-modules.yaml`
 
 **Pass 4 audit logging:** Every Pass 4 call logs: the prompt template used (by module ID and `prompt_version`), the structured context injected, and the raw output. Logs stored as `eval_result` nodes with `source: pass4-reasoning`. Stability detection: when the same node is checked on two consecutive runs against an unchanged file, diff the outputs. Significant divergence is a signal that the prompt is underspecified or the node's prose is genuinely ambiguous.
@@ -455,7 +455,7 @@ This is not a near-term milestone. It requires a mature universe, a running vali
 | Tag-based graph filtering | 2 | Planned |
 | INVEST/SPIDR quality gates (no WA equivalent) | 1 | ✅ Done |
 | DEEP arc health checks | 3 | Planned |
-| QUS problem-oriented vocabulary linter | 3 | ✅ Done |
+| QUS problem-oriented vocabulary linter | 3 | ⛔ Removed (unenforceable — hardcoded term list gives false confidence) |
 | QUS conflict-free proactive contradiction detection | 3 | Planned (schema v1.3 prerequisite) |
 | BDD scene-to-Gherkin output module | 4 | Planned |
 | Success criteria specification | 1 | Planned |
