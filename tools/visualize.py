@@ -301,7 +301,9 @@ def main() -> None:
         print(f"Universe not found: {cdir}", file=sys.stderr)
         sys.exit(1)
 
-    out_path = Path(args.output) if args.output else cdir / f"{args.universe}-universe.html"
+    untracked = ROOT / ".untracked"
+    untracked.mkdir(exist_ok=True)
+    out_path = Path(args.output) if args.output else untracked / f"{args.universe}-universe.html"
 
     # Pass 1 — collect metadata and prose; build node_ids set
     raw: list[tuple[dict, str]] = []

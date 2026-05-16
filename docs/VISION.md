@@ -463,6 +463,25 @@ This claim needs to exist publicly — as a blog post, a GitHub README, or a doc
 | Phase 5 | At least one team using the plugin for a live product specification; first enterprise POC universe |
 | Phase 6 | At least one team running Story Complete-validated stories through the Jira connector |
 
+### What Was Declined and Why
+
+Before the Narrative Integrity Framework was adopted: items that were explicitly not adopted.
+
+| Item | Decision | Reason |
+|---|---|---|
+| Taxonomy renaming (`prd.`, `nfr.`, `persona.`, `eval.`) | Declined | Erases the `location.`/`object.` distinction, which the graph depends on; `eval.` collides with `eval_result.` |
+| `focalization_level` field on every node | Declined | Conceptual label, not machine-enforceable; the `exposes` field does the enforcement work |
+| `meta.solid-rubric.yaml` references | Declined | File does not exist; referencing a phantom schema creates dangling references |
+| n8n verification loop | Deferred to Phase 3 | Requires Phase 2 validator CLI and a deployment pipeline; logged in `meta.scalability-constraints.yaml` |
+
+### Narrative Framework Deferred Items
+
+**Dramatica character/object eligibility** — Dramatica's Character/Object relationship requires that a character can only exercise an object they have the Ability or Motivation to use. Implementing it requires character nodes to declare typed attributes that can be matched against object preconditions — a Phase 2 schema addition. Until then, this is covered only by Pass 4 reasoning. `cov.signal-reaction-symmetry` (B4) covers the Dramatica action-reaction half; eligibility enforcement is deferred to Phase 2.
+
+**n8n verification loop** — The four-framework verification loop (Proppian sequence, Greimas role check, Dramatica symmetry, Genette focalization) can be wired as an n8n automation: changes in Git trigger a webhook that runs all four gate checks against affected scenes and stories, then posts a report to Slack or GitHub. This requires a running validator CLI (Phase 3), a deployment pipeline, and an n8n instance. Rules fire correctly without it — automation is a delivery optimization, not a correctness requirement. Target: Phase 4 or later.
+
+---
+
 ### Deliberate Non-Decisions
 
 The following are deferred until Phase 4 (when there are users to learn from):

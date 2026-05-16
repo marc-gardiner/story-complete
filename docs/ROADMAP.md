@@ -148,11 +148,72 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 | **Dramatica** | Signal × Reaction pairs | A product scene that delivers a score or recommendation with no explanation scene paired to it |
 | **Genette** | Scene × Object knowledge | A scene that references an outcome the object does not declare visible |
 
-**Schema additions (v1.3):** `actant_roles` on rule nodes, `spine_function` on location nodes, `outcome_type` on world_change entries, `exposes` on object nodes.
+**Schema additions:** `actant_roles` on rule nodes, `spine_function` on location nodes, `outcome_type` on world_change entries, `exposes` on object nodes.
 
 **New Pass 3 rules (7):** `greimas.undeclared-actant-role` (warn), `greimas.opponent-without-mitigation` (warn), `propp.sequence-violation` (block), `propp.location-transition-violation` (warn), `propp.acquisition-outcome-required` (warn), `cov.signal-reaction-symmetry` (warn), `genette.focalization-violation` (warn).
 
-**Implementation plan:** `docs/NARRATIVE-FRAMEWORK-PLAN.md`
+**Framework responsibility assignment and genre scoping:** See [PRINCIPLES.md](PRINCIPLES.md).
+
+**Phase A — Schema field additions** (additive, non-breaking; no new rules fire)
+
+- [ ] A1 — Add `actant_roles` optional field to rule nodes in `nsm/meta.schema.yaml`
+- [ ] A2 — Add `proppian_spine` block and `spine_function`/`spine_position` annotations to story_type entries in `nsm/meta.story-taxonomy.yaml`
+- [ ] A2b — Add `spine_function` optional field to location nodes in `nsm/meta.schema.yaml` (depends on A2)
+- [ ] A3a — Add `outcome_type` vocabulary (signal, explanation, state-change, verification) to `nsm/meta.domain-vocabulary.yaml`
+- [ ] A3b — Add `outcome_type` optional field to `world_change` item_shape in `nsm/meta.schema.yaml` (depends on A3a)
+- [ ] A4 — Add `exposes` optional field to object nodes in `nsm/meta.schema.yaml`
+
+**Phase B — Integrity rules** (depend on Phase A; rules begin firing)
+
+- [ ] B1 — `greimas.undeclared-actant-role` (Pass 3, warn) — depends on A1; merge freely
+- [ ] B2 — `greimas.opponent-without-mitigation` (Pass 3, warn) — depends on A1; merge freely
+- [ ] B4 — `cov.signal-reaction-symmetry` (Pass 3, warn) — depends on A3a, A3b; merge freely
+- [ ] B5 — `genette.focalization-violation` (Pass 3, warn) — depends on A4; merge freely
+- [ ] B3b — `propp.location-transition-violation` (Pass 3, warn, narrative only) — depends on A2, A2b, genre tagging; merge after genre tagging is in place
+- [ ] B3c — `propp.acquisition-outcome-required` (Pass 3, warn, product-story only) — depends on A2, A2b, genre tagging; merge after genre tagging is in place
+- [ ] B3 — `propp.sequence-violation` (Pass 3, **block**) — depends on A2; **merge last in Phase B** after C2 confirms no existing story violates
+
+**Phase C — Backfill existing universe nodes** (bring live nodes into compliance)
+
+- [ ] C1 — Add `actant_roles` to `rule.response-latency`, `rule.data-privacy`, `rule.no-personal-data`, `rule.structural-integrity` (read each file before editing)
+- [ ] C2 — Story type audit: verify all active/draft stories have correct `story_type` and no `follows_from` chain inverts spine order (prerequisite for B3)
+- [ ] C3 — Add `exposes` to `object.onboarding` (read outcomes map and all scenes referencing it; only object currently eligible)
+- [ ] C4 — Add `outcome_type` to existing `world_change` entries in career-compass scenes (enables B4 deterministic mode)
+- [ ] C5 — Add `spine_function` to career-compass location nodes per framework assignment table (enables B3b/B3c)
+
+**Phase D — Test fixtures** (extend corpus from 30 to 37; author during Phase A, verify after Phase B active)
+
+- [ ] D1 — `test.rule-undeclared-actant-role` — tests B1
+- [ ] D2 — `test.rule-opponent-without-mitigation` — tests B2
+- [ ] D3 — `test.propp-sequence-violation` — tests B3 (block)
+- [ ] D4 — `test.signal-no-reaction` — tests B4
+- [ ] D5 — `test.genette-focalization-violation` — tests B5
+- [ ] D6 — `test.propp-location-transition-violation` — tests B3b (narrative universe)
+- [ ] D7 — `test.propp-acquisition-outcome-required` — tests B3c (product-story universe)
+
+**Sequencing summary**
+
+| Step | File | Depends on | Severity when active |
+|---|---|---|---|
+| A1 | meta.schema.yaml | — | no rules yet |
+| A2 | meta.story-taxonomy.yaml | — | no rules yet |
+| A2b | meta.schema.yaml | A2 | no rules yet |
+| A3a | meta.domain-vocabulary.yaml | — | no rules yet |
+| A3b | meta.schema.yaml | A3a | no rules yet |
+| A4 | meta.schema.yaml | — | no rules yet |
+| B1 | meta.schema.yaml | A1 | warn |
+| B2 | meta.schema.yaml | A1 | warn |
+| B4 | meta.story-taxonomy.yaml | A3a, A3b | warn |
+| B5 | meta.schema.yaml | A4 | warn |
+| B3b | meta.schema.yaml | A2, A2b, genre tagging | warn — narrative only |
+| B3c | meta.schema.yaml | A2, A2b, genre tagging | warn — product-story only |
+| B3 | meta.story-taxonomy.yaml | A2 | **block** — merge last in Phase B |
+| C1 | universes/{name}/rules/*.md | B1, B2 | clears B1/B2 warns |
+| C2 | universes/{name}/stories/*.md | B3 | pre-check; clears B3 preconditions |
+| C3 | object.onboarding.md | B5 | enables B5 enforcement |
+| C4 | universes/{name}/scenes/*.md | B4 | enables B4 deterministic mode |
+| C5 | universes/{name}/locations/*.md | B3b, B3c | enables B3b and B3c enforcement |
+| D1–D7 | nsm/test/ | B1–B5 active | verifies new rules |
 
 ---
 
