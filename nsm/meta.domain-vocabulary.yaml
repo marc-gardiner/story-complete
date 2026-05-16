@@ -1,5 +1,5 @@
 id: meta.domain-vocabulary
-version: "1.0"
+version: "1.1"
 description: >
   Canonical definitions for all terms used in Story Complete node files, meta files,
   validation pass descriptions, and CLAUDE.md session tasks. When a term
@@ -131,6 +131,34 @@ pass_threshold:
     acknowledge that some failure modes are probabilistic.
   usage: "pass_threshold: 0.85", "the scene's pass threshold"
   do_not_confuse_with: severity (a per-outcome property; pass_threshold is a per-scene property)
+
+outcome_type:
+  definition: >
+    Classification of what kind of world change a scene outcome produces.
+    Applied to individual entries in scene.world_change[].outcome_type (schema v1.4).
+    Four values:
+    signal — the scene delivers information, a score, a recommendation, or a
+    classification to the character. Something is shown or communicated. In Dramatica
+    terms, this is the Action half of an Action-Reaction pair.
+    explanation — the scene explains or contextualises a prior signal. Paired to a
+    signal outcome to complete the Dramatica action-reaction symmetry. A signal without
+    a paired explanation is a world change the character received but cannot interpret.
+    state-change — the scene mutates world state in a way that is not directly visible
+    to the character as information: an internal transition, a record written, a status
+    updated. The world is different; the character does not directly see how.
+    verification — the scene confirms that a prior state-change has taken effect, or
+    that a declared condition is still true. Used for confirmation scenes where the
+    primary purpose is proving a prior outcome holds.
+  usage: >
+    Declare on world_change[].outcome_type. A scene that returns job match results
+    declares outcome_type: signal. A scene that shows why a match ranked first declares
+    outcome_type: explanation. The cov.signal-reaction-symmetry check (Phase B, rule B4)
+    fires when a story contains a signal outcome with no explanation outcome anywhere
+    in the same story — the character received a signal they cannot interpret.
+  values: [signal, explanation, state-change, verification]
+  do_not_confuse_with: >
+    world_change.description (human-readable description of the outcome);
+    expected_outcome (a scene assertion in ## Expected Outcomes, not a world change classification)
 
 prominence:
   definition: >

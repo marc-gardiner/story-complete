@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.3"
+version: "1.4"
 description: >
   Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,23 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.4": >
+    Phase A — Narrative Integrity Framework schema additions (additive, non-breaking).
+    No new validation rules fire in this version — all four additions are optional on
+    all applicable node types. Existing nodes require no changes.
+    A1: Added rule.actant_roles optional field — maps story node IDs to Greimas actant
+    roles (Subject, Object, Helper, Opponent, Sender, Receiver). Enables Phase B rules
+    greimas.undeclared-actant-role (B1) and greimas.opponent-without-mitigation (B2).
+    A2b: Added location.spine_function optional field — the Proppian narrative function
+    this location serves (lack, departure, acquisition, return, resolution). Enables
+    Phase B rule propp.location-transition-violation (B3b).
+    A3b: Added scene.world_change[].outcome_type optional field — classifies the kind
+    of world change each outcome produces (signal, explanation, state-change, verification).
+    Vocabulary defined in meta.domain-vocabulary.yaml v1.1. Enables Phase B rule
+    cov.signal-reaction-symmetry (B4).
+    A4: Added object.exposes optional field — the subset of this object's outcomes[]
+    keys that are directly observable by a character. Enables Phase B rule
+    genette.focalization-violation (B5).
   "1.3": >
     Added scene.character_state and scene.character_state_after — structured fields
     capturing the character's internal emotional and motivational state entering and
@@ -194,6 +211,20 @@ node_types:
           Machine-readable description of the system state that defines this location.
           Used for integrity checking and automated test setup.
         example: "{ profile_complete: true, has_prior_searches: false }"
+      spine_function:
+        description: >
+          The Proppian narrative function this location serves. Declares where in
+          the product narrative spine characters are when they occupy this location.
+          Used by propp.location-transition-violation (Phase B) to detect scene
+          sequences that imply location transitions inverting Propp spine order —
+          e.g., a character arriving at an acquisition location before any departure
+          location has been visited. Vocabulary and ordinals defined in
+          meta.story-taxonomy.yaml proppian_spine.functions.
+          Optional. When absent, this location is excluded from spine-order checks.
+          Genre-scoped: only fires for universes where Propp is active per genre profile.
+        type: string
+        values: [lack, departure, acquisition, return, resolution]
+        example: "acquisition"
       tags:
         type: list
         description: Orthogonal taxonomy labels. See character.tags for usage.
@@ -257,6 +288,21 @@ node_types:
         type: list
         description: Object IDs that must exist before this object can function
         example: [object.onboarding]
+      exposes:
+        description: >
+          The subset of this object's outcomes[] keys that are directly observable
+          by a character interacting with it. An outcome is exposed if the character
+          can see, read, or act on it — a score displayed, a list rendered, a status
+          shown. Outcomes not listed here are internal state changes invisible to
+          the character from their position in the story.
+          When exposes is declared, a scene that references an outcome absent from
+          this list produces a genette.focalization-violation warning (Phase B).
+          When exposes is absent, no focalization check fires — absence is not an error.
+          Declared values must be a non-empty subset of outcomes{} keys.
+        type: list of outcome IDs declared in this object's outcomes map
+        example:
+          - profile-saved
+          - profile-incomplete
       tags:
         type: list
         description: Orthogonal taxonomy labels. See character.tags for usage.
@@ -378,6 +424,16 @@ node_types:
           description:
             type: string
             description: Human-readable description of what this outcome means in world terms
+          outcome_type:
+            type: string
+            description: >
+              Classification of what kind of world change this outcome produces.
+              Vocabulary defined in meta.domain-vocabulary.yaml outcome_type entry (v1.1).
+              Used by cov.signal-reaction-symmetry (Phase B) to verify that every
+              signal outcome in a story has a paired explanation outcome.
+              Optional. When absent, this outcome is excluded from signal-reaction checks.
+            values: [signal, explanation, state-change, verification]
+            example: "signal"
         example:
           - id: script-installed
             description: "tracking script tag is deployed on the target site"
@@ -705,6 +761,22 @@ node_types:
         description: The value at which rule violation triggers architecture review
       mitigation:
         description: What the system does when this rule cannot be satisfied
+      actant_roles:
+        description: >
+          Maps story node IDs to the Greimas actant role this rule plays in that story.
+          A rule may act as Helper in one story (enabling the character to succeed) and
+          Opponent in another (its constraint prevents a feature or path). Recording
+          these roles makes implicit narrative function explicit and enables two Phase B
+          checks: greimas.undeclared-actant-role (B1) warns when a rule appears in a
+          story's rules_in_effect without a declared actant role; greimas.opponent-
+          without-mitigation (B2) warns when a rule plays Opponent in a story without
+          a corresponding mitigation field declared on the rule node.
+          Optional. When absent, Greimas checks do not fire for this rule.
+        type: map of story node ID to actant role string
+        values: [Subject, Object, Helper, Opponent, Sender, Receiver]
+        example:
+          story.job-search-journey: Helper
+          story.sparse-profile-journey: Opponent
       tags:
         type: list
         description: Orthogonal taxonomy labels. See character.tags for usage.
