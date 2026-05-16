@@ -11,7 +11,7 @@ This document covers how to initialise, validate, and maintain a Story Complete 
 - Claude Code installed and authenticated
 - Git for version control
 - A text editor with markdown support (VS Code recommended)
-- Node.js 20+ (for the graph validator CLI, when built in Phase 2)
+- Python 3.9+ with PyYAML (`pip install -r tools/requirements.txt`)
 
 ---
 
@@ -110,19 +110,15 @@ Ask: what is the entry condition for this story?
 
 ## Step 4 — Graph Integrity Check
 
-Until the CLI validator is built (Phase 2), run integrity checks via Claude Code:
+Run the NSM validator to check all universes:
 
+```bash
+python nsm/validate.py                             # all universes
+python nsm/validate.py --universe {name}           # single universe
+python nsm/validate.py --test                      # full regression suite (required before PR)
 ```
-Read all files in universes/{name}/ and verify:
-1. All connection references resolve to existing node files
-2. Every scene precondition is satisfiable by a prior scene's world_change
-3. Every object has at least one scene
-4. Every character appears in at least one story
-5. Every rule is referenced by at least one scene
-6. No circular follows_from chains exist
-7. No unresolved contradicts connections exist
-Report failures with node ID, connection field, and broken reference.
-```
+
+Pass 1 checks schema conformance, Pass 2 checks reference resolution, Pass 3 checks semantic graph integrity (preconditions, coverage, INVEST, SPIDR). All 46 fixtures must pass before opening a PR.
 
 ### Check scene coverage for an object
 
