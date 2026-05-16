@@ -1,0 +1,472 @@
+# Story Complete — Vision and Strategy
+
+Reference document for long-term strategy, market positioning, domain expansion, and phase detail for Phases 4–6. For closed principles and foundational decisions, see [PRINCIPLES.md](PRINCIPLES.md). For active work and phase checklists, see [ROADMAP.md](ROADMAP.md).
+
+---
+
+## Public Presence Strategy
+
+The goal is not awareness. The goal is citation. Write the pieces that get quoted when someone else tries to articulate what is wrong with flat backlogs. Be the reference, not the summary.
+
+**The brand:** Story Complete is the single public-facing name — for the product, the articles, the GitHub repo, and the plugin listings. The underlying methodology (Narrative State Machine, NSM) is internal intellectual property and is not published as a standalone framework name.
+
+Distribution: LinkedIn for reach within product and engineering leadership. Substack for depth and permanent URL. Cross-post everything. LinkedIn posts drive readers to Substack for the full argument.
+
+Pace: one piece every two to three weeks. Quality over frequency. Each piece must make a single, sharp, defensible claim — not a listicle, not a framework overview, not a thought leadership paragraph. A claim you could be wrong about, and are prepared to defend.
+
+---
+
+## The Writing Plan
+
+**Piece 1 — The Flat Backlog Problem**
+
+Working title: *"Your backlog is a list. Lists cannot have integrity."*
+
+The argument: a flat list of tickets describes work to be done. It cannot describe whether that work is coherent — whether the features it contains can be assembled into a product that makes sense. A ticket can be well-written and still contradict another ticket. A sprint can be fully delivered and still leave the product in a state no character can navigate. The backlog has no topology. It cannot tell you whether the story holds together because it was never a story.
+
+Opening move: describe a realistic sprint that shipped everything and still broke the user journey — not because of bugs, but because two well-written tickets made incompatible assumptions about the world. Neither ticket was wrong. The product was wrong.
+
+Closing claim: product integrity is a property of the graph, not the list. You cannot test it at the ticket level. You need a model with edges.
+
+Target: product managers and engineering leads who have experienced this failure and don't have a name for it.
+
+---
+
+**Piece 2 — What a Story Complete Model Actually Is**
+
+Working title: *"The spec artifact nobody built: a product model with edges."*
+
+The argument: existing spec artifacts — PRDs, user stories, acceptance criteria — describe nodes. They do not describe edges. A user story says what happens. It does not say what must be true before it can happen, what changes about the world after it happens, or what other stories it contradicts. These relationships are real — every PM knows them implicitly — but they are never written down. The consequence: every handoff reconstructs them from memory, and every reconstruction introduces drift.
+
+The Story Complete model is the artifact that captures the edges. Characters, locations, objects, scenes, stories — these are the nodes. Follows-from, leads-to, contradicts, foreshadows — these are the edges. The graph is not a new layer of process. It is the structure that was always implicit in the spec, made explicit.
+
+Concrete demonstration: take a two-sentence user story ("As a returning student, I want to see job matches so that I can identify next steps") and show the full graph node that replaces it. Character with backstory. Location with system state. Scene with preconditions, expected outcomes, adversarial cases, and world change. The same information, but now machine-readable, integrity-checkable, and reviewer-readable without a meeting.
+
+Closing claim: the PRD was never the spec. The story was. We just stopped writing it down.
+
+---
+
+**Piece 3 — What Integrity Testing Means for a Product**
+
+Working title: *"You unit-test your code. Why don't you integrity-test your product?"*
+
+The argument: software teams test whether features work. Nobody tests whether the product is coherent. These are different questions. A scene can pass every acceptance criterion and still be unreachable — no valid entry point leads to it. A feature can be fully implemented and still contradict an adjacent feature's assumption about the world. A rule can be documented and still be violated by three scenes that nobody cross-referenced.
+
+These are not implementation bugs. They are specification defects. They exist in the spec before a line of code is written. Integrity testing is what catches them.
+
+Name the four passes: structural, reference, semantic graph, LLM reasoning. The first three are deterministic. The fourth is bounded. None of them require running the software.
+
+Closing claim: "does this feature work" is a question tests answer. "Does this product make sense" is a question the graph answers. Most teams only have the first.
+
+---
+
+**Piece 4 — Story Complete as the Contract for AI-Generated Code**
+
+Working title: *"The prompt is not the spec. The graph is."*
+
+The argument: AI code generation has a specification problem. The current practice is to describe a feature in natural language and ask the model to build it. The result depends entirely on how well the description was written — which is to say, it depends on the quality of the spec, which is the part nobody fixed.
+
+A validated story graph changes the prompt. Instead of "build a profile completion feature," the instruction is: "implement this scene such that all preconditions are satisfiable from the declared upstream world change, all expected outcomes pass at the declared threshold, and the downstream scene's preconditions remain satisfiable after your implementation." The graph declares success as testable invariants, not prose.
+
+Closing claim: the story graph is not a better PRD. It is a new kind of artifact — one that can be consumed by both humans and AI, that enforces its own integrity, and that makes the jump from "here is what we want" to "here is whether what we built matches it" traceable for the first time.
+
+---
+
+## The Buyer
+
+Pain statement that opens the door: **"Your backlog is a list. Your product is a graph. Nobody is testing the difference."**
+
+The buyer is a VP Engineering or Head of Product at a Series B to pre-IPO SaaS company. Engineering org is 50–200 people. The product has been growing faster than anyone's ability to reason about it.
+
+What is true of this buyer:
+
+- PMs are writing stories in Jira. Nobody is validating the model underneath them. Stories are well-formed tickets, not coherent product specifications.
+- The VP Eng is being asked to report on product health. They have no coherent way to do it. They can report on velocity, coverage, incidents, and cycle time. They cannot report on whether the product makes sense as a system.
+- Test coverage has grown alongside the product but it tests features in isolation. Nobody is testing whether the features assemble into coherent user journeys.
+- They have budget. They can move in weeks, not quarters. The problem is real, the cost is visible, and there is a named person who owns it.
+
+Why this is a genuine edge: this is not a hypothesized buyer. This is a person you have been. The buyer's pain is your prior experience. That is not a positioning statement — it is a genuine informational advantage.
+
+The coherent position: a one-person product studio where the story graph methodology is both the operating system and the first product. The methodology is how you work. The product is what you are building with it. Every article published, every universe committed, every schema versioned is simultaneously a demonstration of the methodology and development of the product. The work is the proof.
+
+---
+
+## Public Presence Deliverables
+
+| Deliverable | Purpose | Target |
+|---|---|---|
+| Product name: **Story Complete** ✅ | Single public-facing brand | Decided |
+| Tagline: *"If you can't tell a coherent story..."* | Consistent anchor across all posts | Before first article publishes |
+| Piece 1: Flat Backlog Problem | Claim-staking: name the failure mode | LinkedIn + Substack |
+| Piece 2: What a Story Complete model is | Claim-staking: name the artifact | LinkedIn + Substack |
+| Piece 3: Integrity Testing for Products | Claim-staking: name the methodology | LinkedIn + Substack |
+| Piece 4: Story Complete as AI Contract | Forward-staking: the destination | LinkedIn + Substack |
+| GitHub repository (public) | Permanent URL; working validator; forkable | After Piece 2 publishes |
+
+The GitHub repository is the reference implementation. The articles drive readers to it. The validator is the primary artifact — it gets run, forked, and argued with. A blog post disappears. A CLI with a version number and a commit history does not.
+
+---
+
+## The Three-Surface Offering
+
+```
+[Author]         →     [Validate]             →     [Export]
+Claude plugin         Story Complete Harness        Stakeholder summary
+Obsidian plugin       Genre-aware passes            Architecture brief
+Standalone app        Layer 1/2/3 checks            UI design brief
+                      Universe fixtures             Jira tickets
+                                                    Gherkin tests
+```
+
+The product is not a linter. It is not a documentation tool. It is the authoring and validation layer that sits between a product idea and its implementation — and the export layer that makes the validated model consumable by every downstream discipline.
+
+**The governance assistant persona:** Naming deferred until the Claude/Obsidian plugin is closer to shipping. The name should reference authoring or narrative, not governance or validation.
+
+**Open source strategy:** Open source the schema and harness; sell the authoring experience and team collaboration.
+
+- `nsm/meta.*.yaml` files: public, versioned, forkable. The schema is the methodology. It gets cited.
+- Validation CLI: open source. The harness validates the open schema. Anyone can run it.
+- Authoring experience (Claude plugin, Obsidian plugin, standalone app): the product.
+- Consulting wedge: "I will run Story Complete integrity validation on your product spec and show you what's broken." Enterprise entry point.
+
+---
+
+## Proof of Concept Domains
+
+Story Complete is domain-agnostic. Validating this claim requires universes in multiple domains before distribution tooling is built.
+
+**Short-term POCs:**
+- `three-little-pigs` — Children's story. Validates: multi-character scenes, world rules as physics, three-variant `contrasts_with` cluster. ✅ Complete.
+- `oss-product-brief` — Small open source product brief. Validates: Story Complete stack in a software context without enterprise complexity. ✅ Complete.
+- `curse-of-strahd` — D&D campaign. Validates: large-scale universe, antagonist characters, branching arc structure. ✅ Complete.
+
+**Medium-term POCs:**
+- `enterprise-content-model` — Enterprise product modelling. Validates: team-scale collaboration, stakeholder-specific views, Jira connector requirements.
+
+**Long-term POCs (domain expansion):**
+- `clinical-care-pathway` — Healthcare protocol. Diagnosis as precondition to treatment, contraindication as `contradicts` edge, discharge criteria as terminal node cluster.
+- `curriculum-design` — Learning objectives as stories. Prerequisite chains as `follows_from` edges, reachability failures, coverage gaps.
+- `organizational-process` — Business process modelling. Approvals and handoffs as scenes, exception paths as adversarial cases.
+- `public-policy` — Government service delivery. Citizen eligibility journeys, policy contradictions, service deserts.
+
+---
+
+## What Else Could the Story Graph Model?
+
+The Story Complete node structure — actors in contexts, interacting with capabilities, under rules, producing world changes — is not a software concept. It is a universal modeling primitive. Any system that can be described as *who does what, where, under what constraints, with what consequences* is a candidate for a story graph.
+
+### Legal Contracts
+
+Characters: parties to the contract, counsel, regulator, arbitrator.
+Locations: contract states — negotiation, executed, in-performance, disputed, terminated.
+Objects: clauses, obligations, rights, representations, deliverables, remedies.
+Scenes: contract execution, obligation trigger, breach event, cure period, dispute resolution.
+Rules: governing law, jurisdiction, statute of limitations, force majeure conditions.
+
+A contract as a graph makes obligations traceable. The `contradicts` connection becomes a legal risk detector — clauses that cannot both be true are spec conflicts.
+
+### Corporate Compliance Audits
+
+Characters: auditor, compliance officer, control owner, regulator, executive sponsor.
+Objects: controls, policies, evidence packages, findings, remediation plans.
+Scenes: control test execution, finding documentation, management response, remediation verification.
+Rules: regulatory requirements (SOX, GDPR, ISO 27001).
+
+### City Planning and Zoning
+
+Characters: developer, resident, city planner, council member, environmental reviewer.
+Objects: permits, zoning variances, development proposals, environmental assessments.
+Rules: building codes, setback requirements, height limits, land-use restrictions.
+
+### Clinical Care Pathways
+
+A diagnosis scene is a precondition to a treatment scene. A contraindication is a `contradicts` edge between two treatment stories. Missing discharge criteria are gaps in the terminal node cluster.
+
+### Curriculum Design
+
+Learning objectives are stories. Prerequisites are `follows_from` edges. A curriculum with a reachability failure — calculus required before algebra is taught — is a design defect, not a sequencing preference.
+
+### Organizational Process Design
+
+A process node that nobody can reach is an orphaned design defect. An approval step that preconditions itself is a cycle. Exception handling with no terminal success state is a process that can trap people indefinitely.
+
+### Public Policy and Citizen Services
+
+Policy contradictions — two stories making incompatible eligibility claims — are graph failures. Service deserts — entire populations with no reachable path to any benefit — are coverage gaps.
+
+---
+
+## Deterministic Visualized Graphs
+
+A deterministic graph layout is one where the same structure always produces the same visual output. This is not a cosmetic preference — it is a communication guarantee.
+
+The design principle: **the graph renders from the structure, not from force-directed physics.** Causal chains (`follows_from`) flow left to right. Parallel paths (`runs_parallel_to`) are vertically aligned. Contradictions (`contradicts`) are rendered in a distinct visual register. Node prominence weights visual size. The same universe viewed on two different machines produces the same layout.
+
+**Chronological layout** is the primary axis. The horizontal axis is time — earlier scenes on the left, later scenes on the right, determined by `follows_from` depth from the root. The vertical axis is populated by character or domain grouping. This gives every universe a natural swimlane layout.
+
+This is a Phase 4 / Phase 5 design constraint, not an implementation detail.
+
+---
+
+## Competitive Landscape and Timing
+
+The Story Complete category is forming now. Three well-resourced actors are approaching the same unclaimed position from adjacent angles. The window is measured in months, not years.
+
+### Actors to Watch
+
+**GitHub Spec-Kit (Microsoft)** — 71k stars, open source, CLI-first. Flat markdown specs today; no typed edges, no graph integrity. Watch for: any mention of "graph" or "typed connections" in the changelog.
+
+**Kiro (AWS)** — Spec-driven IDE with "spec correctness testing." Three flat markdown files today; no graph. AWS IDE distribution is formidable. Watch for: graph layer, narrative vocabulary additions.
+
+**Tessl (Series A)** — Most ambitious vision: "humans write specs, AI writes all code." Specs are documents today; no graph. Best-funded pure-play competitor. Watch for: Series B announcement.
+
+**Jira Product Discovery + Atlassian Teamwork Graph** — Generic typed links exist ("blocks," "relates to"); no spec-graph semantics. Watch for: "narrative traceability" or "spec-level dependency types."
+
+**Narrative Driven Development (narrativedriven.org)** — Closest conceptual competitor targeting product teams. Hierarchy-based, not graph-based; no typed edges. Lower threat, higher conversion opportunity — NDD practitioners are the warmest possible Story Complete audience.
+
+### Response Strategy by Phase
+
+| Threat | Response | Phase |
+|---|---|---|
+| Spec-Kit adds typed edges | CI/CD integration already shipped; Story Complete has world rules + eval fixtures they don't | 3 |
+| Kiro adds graph layer | Obsidian plugin + Claude plugin already in users' hands | 2 |
+| Tessl announces graph spec format | Category definition article already public; typed-edge claim already staked | 2 |
+| Jira adds spec-graph semantics | Execution connector already published; Story Complete positioned upstream of Jira | 6 |
+| NDD tooling matures | Offer NDD-to-Story Complete migration path | 4 |
+
+### The Timing Constraint
+
+Story Complete needs one public, working distribution artifact before any of these actors adds graph semantics to their product. That artifact is the **Obsidian plugin** (Phase 2) with graph view and node templates. The **validation CLI + GitHub Actions** (Phase 3) is the follow-on that makes the integrity checker drop into developer workflows in under five minutes.
+
+---
+
+## Visualization Strategy: Obsidian + Juggl → Cytoscape.js
+
+**Obsidian + Juggl (Phases 2–4):** Obsidian is already a natural home for the Story Complete files. Juggl (built on Cytoscape.js) provides a working graph visualization without custom code. Your YAML frontmatter already has the link fields Juggl needs.
+
+The key insight: **Juggl's vocabulary and styling transfer directly to Cytoscape.js.** What you learn building the Obsidian + Juggl visualization — deterministic layout rules, node prominence sizing, connection type rendering, contradiction highlighting — is not wasted when moving to Cytoscape.js in Phase 5.
+
+**Cytoscape.js (Phase 5):** When the universe reaches real size (50+ scenes, multi-character stories, cross-domain rules), Obsidian's force-directed layout becomes inadequate. You need deterministic swimlane rendering: `follows_from` chains left-to-right, parallel paths vertically aligned, with explicit layout constraints. By then, real graph complexity exists to design against, and the Obsidian prototype has proven the interaction model.
+
+---
+
+## Phase 4 — LLM Authoring Layer
+
+*The authoring assistant. Pass 4 validation. The product becomes interactive.*
+
+- [ ] Authoring prompts for each node type (character, location, scene, etc.)
+- [ ] Implement Pass 4: LLM reasoning with injected structured context
+  - [ ] Character consistency across scenes (including secondary_characters)
+  - [ ] Adversarial coverage adequacy
+  - [ ] Free-prose coherence against character attributes
+  - [ ] INVEST/SPIDR natural language feedback for stories that fail the gate
+- [ ] Story review generator: produce stakeholder summaries from story + scene files
+- [ ] Contradiction resolution assistant: explain the design decision required to resolve a `contradicts` connection
+- [ ] Register `module.bdd-generation` — converts a scene's `## Expected Outcomes` and `## When It Goes Wrong` sections into Given/When/Then Gherkin text
+- [ ] Register `module.qus-gate` — assesses scene prose against the QUS "problem-oriented" criterion
+- [ ] Register all LLM calls in `nsm/meta.reasoning-modules.yaml`
+
+**Pass 4 audit logging:** Every Pass 4 call logs: the prompt template used (by module ID and `prompt_version`), the structured context injected, and the raw output. Logs stored as `eval_result` nodes with `source: pass4-reasoning`. Stability detection: when the same node is checked on two consecutive runs against an unchanged file, diff the outputs. Significant divergence is a signal that the prompt is underspecified or the node's prose is genuinely ambiguous.
+
+**Reasoning module patterns:**
+- **Capability-to-node** — given a natural language description, produce a draft `object.` node
+- **Node review** — given a completed node, assess narrative coherence and character consistency
+- **Failure classification** — when an `eval_result` records a fail, produce a structured root-cause classification
+- **Authoring plan** — before a single node is written, take a user goal and propose the scene sequence, character set, and precondition chain
+
+**AI-inferred edge proposals:** `module.edge-inference` — input: two candidate nodes; output: proposed connection type with rationale. Human confirms, rejects, or modifies.
+
+**Claude plugin:** A natural distribution surface for the authoring layer. Surfaces the authoring assistant, Pass 4 review, and failure classification directly in Claude.ai without requiring a standalone application. Target: Phase 4 alongside the Obsidian plugin Wave 3.
+
+**Coding agent context format:**
+- [ ] `nsm-context export` command: produces a flattened, dereferenced `nsm-context.md` optimised for agent system-prompt injection
+- [ ] Format variants: `--format cursor`, `--format copilot`, `--format generic`
+- [ ] NDD migration path: guided authoring session that converts an NDD narrative hierarchy into Story Complete scene nodes
+- [ ] Notion PRD import: parse a Notion export and scaffold Story Complete stubs from the PRD structure
+
+**World Anvil insight — scoped content overlay:** Pass 4 should support a `--perspective` flag that suppresses content tagged for other audiences (e.g., `dm-only` in Curse of Strahd).
+
+---
+
+## Phase 5 Strategy Pivot: Community Plugin Over Standalone Web App
+
+The original Phase 5 plan was a standalone web application. The file-based workflow of Story Complete fits teams already in Claude Code, Obsidian, or VS Code — adding a web UI with a database is friction against the core value proposition.
+
+**The pivot:** Build Phase 5 as a **community plugin** rather than a standalone web application:
+- **Schema-guided node authoring:** Node creation wizard using the meta schema
+- **Inline validation:** Save-time Pass 1–3 checks with call-out errors on violations
+- **Reference resolution checking:** Warn when a connection target does not exist or has drifted
+- **Universe panel:** Cytoscape.js visualization panel with deterministic swimlane rendering, confidence heatmaps, and contradiction highlighting
+
+**Sequence:**
+1. Phases 1–4: Use raw Obsidian + Juggl + Dataview to validate the workflow
+2. Phase 5 validation: Identify the three most painful manual authoring steps
+3. Phase 5 MVP: Build those three automation + validation points as plugin v1
+4. Phase 5+: Expand toward full CMS surface as the universe grows
+
+### Phase 5 — Community Plugin (Authoring & Visualization)
+
+**Plugin v1 MVP — ships Phase 5:**
+- [ ] Node creation wizard: modal dialog with schema fields for each node type
+- [ ] Template scaffolding: generate markdown + JSON structure on node creation
+- [ ] Save-time validator: Pass 1–3 checks run on file save; inline call-outs for violations
+- [ ] Reference resolver: warn when a connection target does not exist, renamed, or drifted
+- [ ] Universe panel: embedded Cytoscape.js visualization in Obsidian sidebar
+- [ ] Prominence rendering: node size weighted by `prominence` field
+- [ ] Contradiction highlighting: `contradicts` edges rendered distinctly
+
+**Wave 2 — when collaboration patterns stabilize:**
+- [ ] Comment threads on nodes
+- [ ] Review and approval workflow integrated with INVEST/SPIDR gate results
+- [ ] Scoped content overlay: `--perspective` tag filter for stakeholder views
+- [ ] Confidence propagation visualization: heatmap showing derived confidence decay
+
+**Confidence propagation:** Each `eval_result` records a `pass_rate` for its scene. That signal propagates downstream through the `follows_from` graph. When a scene's pass_rate drops below its `pass_threshold`, every scene that depends on it has its confidence downgraded multiplicatively (e.g., 0.70 × 0.90 = 0.63 end-to-end confidence).
+
+**Governance adoption metrics:**
+- [ ] Baseline: record how long a sync alignment meeting currently takes to resolve a spec question
+- [ ] Target ratio: spec gap detected in <5 minutes via harness vs. N days of implementation rework
+- [ ] Alignment meeting reduction: track clarifying questions per sprint before and after the spec graph is in active use
+
+---
+
+## Monetization Strategy
+
+### Why Revenue is Limited
+
+1. **The core is free:** The Story Complete format, schema files, and validation pipeline are open source. The methodology itself cannot be monetized — it is the product category.
+2. **The plugin is a community project:** An Obsidian community plugin has limited monetization surface.
+3. **LLM costs belong to the user:** Reasoning modules (Pass 4) invoke Claude. The cost of those invocations belongs to the user. Hosting or metering these calls would require a backend, which contradicts the local-first design principle.
+
+### The Model: Bring Your Own Key + Voluntary Support
+
+**Users provide their own Anthropic API key.** The plugin reads the key from Obsidian vault settings. All Claude API calls are metered by Anthropic; users see the costs in their billing dashboard.
+
+**Monetization via voluntary support:**
+- "Buy Me a Coffee" donation link for teams that find the plugin valuable
+- Enterprise consulting — help organizations design their first universe and operationalize governance. This is high-touch, high-value work that a plugin cannot automate.
+
+**No SaaS, no hosted validation, no metering.** The plugin is self-contained. Teams own their data.
+
+---
+
+## The Graph as Multi-Purpose Contract
+
+The universe is a machine-readable contract enforced at five distinct layers simultaneously.
+
+### 1. Specification Contract
+Given the `preconditions`, when the `interaction` occurs, the `expected_outcomes` must be satisfied at the `pass_threshold`. Precondition satisfiability, no contradictions, complete coverage.
+
+### 2. Instrumentation Contract
+Each `expected_outcome` can declare a `telemetry` binding: the exact metric, event, or signal that proves this outcome is occurring in production. Scenes with outcomes but no telemetry binding are flagged as instrumentation gaps.
+
+### 3. Production Health Contract
+Each `eval_result` records a `pass_rate` for its scene. Confidence propagates backward through the `follows_from` graph. A failure in one scene is not a local defect — it is a signal that propagates upstream.
+
+### 4. Narrative Coherence Contract
+The story spine declares emotional beats at each scene. Pass 4 validates character state transitions and arc coherence.
+
+### 5. AI Generation Contract
+The prompt is not a description. It is a graph invariant:
+> "Implement `scene.profile-completion` such that all preconditions are satisfiable, all expected outcomes pass at the declared threshold, all world_change mutations are applied before the next scene begins, and all telemetry events are emitted as declared."
+
+### The Unified System
+
+These five contracts are not separate concerns — they are five lenses on the same graph structure. A scene that passes the spec contract but fails the instrumentation contract is incomplete. A scene that passes both but fails the narrative contract is incoherent. **The graph is not a document. It is a multi-layer enforcement system.**
+
+---
+
+## Phase 6 — Execution Connectors
+
+*Story Complete-validated stories flow downstream into execution tooling.*
+
+**Jira:**
+- [ ] Story → Epic mapping
+- [ ] Scene → Story mapping
+- [ ] Expected outcomes → Acceptance criteria
+- [ ] INVEST/SPIDR gate results embedded in ticket metadata
+- [ ] World rules → Non-functional requirements on tickets
+- [ ] Sync on validation pass only
+- [ ] Bidirectional status
+
+**Gherkin export:**
+- [ ] Scene preconditions → Given clauses
+- [ ] Scene interaction → When clause
+- [ ] Scene expected outcomes → Then clauses
+- [ ] Adversarial cases exported as separate Scenario Outline variants
+
+---
+
+## Long-term Vision — The Story Graph as the Contract for AI-Generated Code
+
+When the universe is authoritative — validated, contradiction-free, with complete precondition chains and adversarial coverage — it becomes the specification language for AI development.
+
+> "Implement `scene.profile-completion` such that:
+> — all preconditions are satisfiable from `scene.onboarding-complete`'s world_change
+> — all expected outcomes pass at the declared threshold
+> — `scene.first-match-encounter`'s preconditions remain satisfiable after this implementation
+> — `rule.response-latency` is not violated"
+
+The AI code generation agent does not decide what success looks like. The graph already decided. The harness runs after generation and produces an `eval_result`. If the result fails, the agent revises. If it passes, the scene is closed. The loop from story to code to validation back to story is complete — and every step is traceable to a node.
+
+This is not a near-term milestone. It requires a mature universe, a running validation pipeline, and a code generation agent that can consume structured graph context. But it is the destination the architecture is designed for.
+
+---
+
+## World Anvil Opportunity Map
+
+| Opportunity | Phase | Status |
+|---|---|---|
+| Typed directed edges (primary differentiator — WA has none) | 0 | ✅ Done |
+| Tags as orthogonal secondary taxonomy | 0.5 | ✅ Done |
+| `prominence` / importance levels on scenes | 0.5 | ✅ Done |
+| WorldState (`condition.`) as first-class node type | 0.5 | ✅ Done |
+| `eval_result` node type (Session Report analogue) | 0.5 | ✅ Done |
+| `granularity` / `--depth` parameter for graph traversal | 3 | Planned |
+| Scoped content overlay (secrets / stakeholder views) | 4 | Planned |
+| `status: stub` for foreshadow targets | 0.5 | ✅ Done |
+| Hub article / overview node pattern | 2 | Planned |
+| Self-referential story nesting (`parent_story` field) | 5 | Planned |
+| Tag-based graph filtering | 2 | Planned |
+| INVEST/SPIDR quality gates (no WA equivalent) | 1 | ✅ Done |
+| DEEP arc health checks | 3 | Planned |
+| QUS problem-oriented vocabulary linter | 3 | ✅ Done |
+| QUS conflict-free proactive contradiction detection | 3 | Planned (schema v1.3 prerequisite) |
+| BDD scene-to-Gherkin output module | 4 | Planned |
+| Success criteria specification | 1 | Planned |
+| Instrumentation registry | 3 | Planned |
+| Production telemetry integration | 5 | Planned |
+
+---
+
+## Go-to-Market and Category Definition
+
+### The Category Claim
+
+> *Story Complete requires a typed directed graph. A flat document with narrative structure is not a Story Complete specification — it is a PRD with a story metaphor applied to it. The graph is not a feature; it is the architecture. Without typed edges, there is no precondition chain, no world-rule scope, no integrity check, and no coverage analysis. Story Complete without a graph is BDD without step definitions.*
+
+This claim needs to exist publicly — as a blog post, a GitHub README, or a documentation page — before Phase 5 ships.
+
+### Adoption Sequence
+
+**Developer-first, then PM.** Developers adopt tools that drop into existing workflows without requiring team consensus. The validation CLI + GitHub Actions integration (Phase 3) targets developers directly. PM adoption follows from developer advocacy, not the reverse.
+
+**BDD practitioners first, then Notion users.** BDD practitioners already understand "spec as executable fixture" — they find Gherkin brittle and maintenance-heavy. They need the least education. Sequence: BDD practitioners (Phase 2 Gherkin import) → Obsidian-native document teams (Phase 4 plugin) → Notion-native PM teams (Phase 3 Notion import + Phase 5 web app).
+
+### What Success Looks Like at Each Phase
+
+| Phase | Success signal |
+|---|---|
+| Phase 2 | Obsidian plugin listed in the community directory; reference universes starred/forked by external users; category definition article published |
+| Phase 3 | Validation CLI installed in at least 2 external repositories; first GitHub Actions integration used by a non-author |
+| Phase 4 | NDD or BDD practitioners publishing Story Complete-converted universes using the migration paths |
+| Phase 5 | At least one team using the plugin for a live product specification; first enterprise POC universe |
+| Phase 6 | At least one team running Story Complete-validated stories through the Jira connector |
+
+### Deliberate Non-Decisions
+
+The following are deferred until Phase 4 (when there are users to learn from):
+- Pricing model (open-core vs. SaaS vs. enterprise licence)
+- Primary target vertical
+- Community platform (GitHub Discussions vs. Discord vs. forum)
+- Whether to seek external funding
