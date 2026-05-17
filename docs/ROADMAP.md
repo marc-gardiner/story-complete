@@ -169,8 +169,8 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 - [x] B2 — `greimas.opponent-without-mitigation` (Pass 3, warn) — depends on A1; merge freely
 - [x] B4 — `cov.signal-reaction-symmetry` (Pass 3, warn) — depends on A3a, A3b; merge freely
 - [x] B5 — `genette.focalization-violation` (Pass 3, warn) — depends on A4; merge freely
-- [ ] B3b — `propp.location-transition-violation` (Pass 3, warn, narrative only) — depends on A2, A2b, genre tagging; merge after genre tagging is in place
-- [ ] B3c — `propp.acquisition-outcome-required` (Pass 3, warn, product-story only) — depends on A2, A2b, genre tagging; merge after genre tagging is in place
+- [x] B3b — `propp.location-transition-violation` (Pass 3, warn, narrative only) — depends on A2, A2b, genre tagging; merge after genre tagging is in place
+- [x] B3c — `propp.acquisition-outcome-required` (Pass 3, warn, product-story only) — depends on A2, A2b, genre tagging; merge after genre tagging is in place
 - [x] B3 — `propp.sequence-violation` (Pass 3, **block**) — depends on A2; **merge last in Phase B** after C2 confirms no existing story violates
 
 **Phase C — Backfill existing universe nodes** (bring live nodes into compliance)
@@ -188,8 +188,8 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 - [x] D3 — `test.propp-sequence-violation` — tests B3 (block)
 - [x] D4 — `test.signal-reaction-asymmetry` — tests B4
 - [x] D5 — `test.genette-focalization-violation` — tests B5
-- [ ] D6 — `test.propp-location-transition-violation` — tests B3b (narrative universe)
-- [ ] D7 — `test.propp-acquisition-outcome-required` — tests B3c (product-story universe)
+- [x] D6 — `test.propp-location-transition-violation` — tests B3b (narrative universe)
+- [x] D7 — `test.propp-acquisition-outcome-required` — tests B3c (product-story universe)
 
 **Sequencing summary**
 

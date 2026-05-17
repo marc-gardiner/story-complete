@@ -1296,6 +1296,16 @@ _PROPP_SPINE_POSITION: dict[str, int] = {
     "recovery":     4,
 }
 
+# Derived from meta.story-taxonomy.yaml proppian_spine.functions ordinals.
+# Used by B3b (location-transition-violation).
+_PROPP_SPINE_FUNCTION_ORDINAL: dict[str, int] = {
+    "lack":        1,
+    "departure":   2,
+    "acquisition": 3,
+    "return":      4,
+    "resolution":  5,
+}
+
 
 def _p3_check_propp_sequence(
     stories: dict[str, NodeFile],
@@ -1341,6 +1351,109 @@ def _p3_check_propp_sequence(
                         f"(propp.sequence-violation)"
                     ),
                 ))
+
+
+def _p3_check_propp_location_transition(
+    nodes: dict[str, NodeFile],
+    stories: dict[str, NodeFile],
+    override: Optional[str],
+    issues: list[Issue],
+) -> None:
+    """B3b. propp.location-transition-violation — warn when a story's scene
+    sequence visits a location with a lower Proppian spine ordinal than the
+    preceding spine-annotated location (narrative genres only)."""
+    if not override:
+        return  # genre-suppressed or no universe genre
+
+    for story_id, story_node in stories.items():
+        scene_ids = story_node.header.get("scenes") or []
+        prev_ordinal: Optional[int] = None
+        prev_loc_id: Optional[str] = None
+        prev_func: Optional[str] = None
+
+        for scene_id in scene_ids:
+            scene_node = nodes.get(scene_id)
+            if scene_node is None or scene_node.node_type != "scene":
+                continue
+
+            loc_id = scene_node.header.get("location")
+            if not loc_id:
+                continue
+
+            loc_node = nodes.get(loc_id)
+            if loc_node is None:
+                continue
+
+            spine_func = loc_node.header.get("spine_function")
+            if not spine_func:
+                continue  # location carries no Proppian annotation — skip
+
+            ordinal = _PROPP_SPINE_FUNCTION_ORDINAL.get(spine_func)
+            if ordinal is None:
+                continue
+
+            if prev_ordinal is not None and ordinal < prev_ordinal:
+                issues.append(Issue(
+                    node_id=story_id, pass_num=3,
+                    field="scenes[*].location",
+                    severity=override,
+                    reason=(
+                        f"{story_id}: {scene_id} transitions from "
+                        f"{prev_loc_id} (spine_function: {prev_func}, "
+                        f"ordinal {prev_ordinal}) to {loc_id} "
+                        f"(spine_function: {spine_func}, ordinal {ordinal})"
+                        f" — location arc moves backward through the Proppian "
+                        f"spine (propp.location-transition-violation)"
+                    ),
+                ))
+
+            prev_ordinal = ordinal
+            prev_loc_id = loc_id
+            prev_func = spine_func
+
+
+def _p3_check_propp_acquisition_outcome(
+    nodes: dict[str, NodeFile],
+    stories: dict[str, NodeFile],
+    override: Optional[str],
+    issues: list[Issue],
+) -> None:
+    """B3c. propp.acquisition-outcome-required — warn when a core-journey story
+    contains no scene with outcome_type: signal in its world_change (product
+    genres only)."""
+    if not override:
+        return  # genre-suppressed or no universe genre
+
+    for story_id, story_node in stories.items():
+        if story_node.header.get("story_type") != "core-journey":
+            continue
+
+        scene_ids = story_node.header.get("scenes") or []
+        has_signal = False
+
+        for scene_id in scene_ids:
+            scene_node = nodes.get(scene_id)
+            if scene_node is None or scene_node.node_type != "scene":
+                continue
+            for wc in (scene_node.header.get("world_change") or []):
+                if isinstance(wc, dict) and wc.get("outcome_type") == "signal":
+                    has_signal = True
+                    break
+            if has_signal:
+                break
+
+        if not has_signal:
+            issues.append(Issue(
+                node_id=story_id, pass_num=3,
+                field="scenes[*].world_change[].outcome_type",
+                severity=override,
+                reason=(
+                    f"{story_id} is a core-journey story but no scene declares "
+                    f"a world_change outcome with outcome_type: signal — the "
+                    f"primary value delivery must produce a signal outcome "
+                    f"(propp.acquisition-outcome-required)"
+                ),
+            ))
 
 
 def _p3_check_cross_story_coherence(
@@ -1445,6 +1558,11 @@ def run_pass3(
     _override_precond      = _apply_genre_override("block", _go.get("precondition_satisfiability"))
     _override_adversarial  = _apply_genre_override("warn",  _go.get("adversarial_scene_required"))
     _override_propp        = _apply_genre_override("block", _go.get("propp_sequence_check"))
+    # B3b and B3c are opt-in per genre: default suppressed when key absent or no universe genre.
+    _propp_loc_raw         = _go.get("propp_location_check", "suppressed")
+    _override_propp_loc    = _apply_genre_override("warn", _propp_loc_raw) if coherence_model else None
+    _propp_acq_raw         = _go.get("propp_acquisition_check", "suppressed")
+    _override_propp_acq    = _apply_genre_override("warn", _propp_acq_raw) if coherence_model else None
 
     _p3_check_circular_follows_from(scenes, issues)
     _p3_check_unresolved_contradictions(scenes, _override_contradicts, issues)
@@ -1457,6 +1575,8 @@ def run_pass3(
     _p3_check_spidr(nodes, stories, issues)
     _p3_check_cross_story_coherence(nodes, stories, coherence_model, issues)
     _p3_check_propp_sequence(stories, _override_propp, issues)
+    _p3_check_propp_location_transition(nodes, stories, _override_propp_loc, issues)
+    _p3_check_propp_acquisition_outcome(nodes, stories, _override_propp_acq, issues)
     _p3_check_greimas_undeclared_actant_role(nodes, stories, rules, issues)
     _p3_check_greimas_opponent_mitigation(rules, issues)
     _p3_check_signal_reaction_symmetry(nodes, stories, issues)
