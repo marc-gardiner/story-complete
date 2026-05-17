@@ -1,0 +1,319 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Marc Gardiner. All rights reserved.
+# Proprietary and confidential. See LICENSE in the project root.
+"""
+NSM Validator — schema constants, field helpers, and shared utilities.
+
+Internal module (leading underscore). Holds the schema enums, header field
+accessors, variable-injection resolver, YAML section loader, genre profile
+loader, and milestone filter shared across the pass modules.
+"""
+
+import sys as _sys
+from pathlib import Path as _Path
+
+_HERE = _Path(__file__).resolve().parent
+if str(_HERE) not in _sys.path:
+    _sys.path.insert(0, str(_HERE))
+
+import re
+from dataclasses import replace as dc_replace
+from pathlib import Path
+from typing import Optional
+
+try:
+    import yaml
+except ImportError:
+    _sys.exit("Error: PyYAML is required.  Install with:  pip install pyyaml")
+
+from _node_io import Issue, NodeFile
+
+# Directory of this module; used for loading meta.* YAML files.
+_NSM_DIR = Path(__file__).resolve().parent
+
+
+# ─── Schema constants ────────────────────────────────────────────────────────
+
+VALID_STATUSES = {"stub", "draft", "active", "deprecated"}
+
+TYPE_PREFIXES = {
+    "character":     "character.",
+    "location":      "location.",
+    "object":        "object.",
+    "scene":         "scene.",
+    "story":         "story.",
+    "arc":           "arc.",
+    "rule":          "rule.",
+    "condition":     "condition.",
+    "eval_result":   "eval_result.",
+    "universe": "universe.",
+}
+
+# Required fields enforced at Pass 1 per node type.
+# Story is intentionally minimal — scenes may live in connections.scenes and
+# the character field is not enforced at Pass 1 (several minimal test fixtures
+# omit it to keep fixture scope narrow).
+PASS1_REQUIRED: dict[str, list[str]] = {
+    "scene":         ["primary_character", "location", "object", "status"],
+    "story":         ["status"],
+    "character":     ["status"],
+    "location":      ["status"],
+    "object":        ["status"],
+    "rule":          ["status", "category", "assertion", "applies_to", "review_frequency"],
+    "condition":     ["status", "assertion", "satisfied_by"],
+    "eval_result":   ["scene_id", "run_date", "pass_rate", "threshold", "result"],
+    "arc":           ["status"],
+    "universe": ["status", "genre"],
+}
+
+VALID_RULE_CATEGORIES = {
+    "performance", "security", "accessibility",
+    "reliability", "scalability", "privacy", "physics",
+}
+VALID_REVIEW_FREQUENCIES = {
+    "every-sprint", "every-release", "monthly",
+    "on-architecture-change", "on-dependency-update", "on-world-change",
+}
+
+
+# ─── Header field helpers ────────────────────────────────────────────────────
+
+def _get_story_scenes(h: dict) -> list[str]:
+    """Return the scenes list, checking both top-level and connections.scenes."""
+    top = h.get("scenes")
+    if top:
+        return list(top)
+    return list(h.get("connections", {}).get("scenes", []))
+
+
+def _get_connections(h: dict) -> dict:
+    return h.get("connections", {}) or {}
+
+
+def _get_scene_types(h: dict) -> list[str]:
+    """Normalise scene_type to a list (it may be a string or a list)."""
+    st = h.get("scene_type")
+    if st is None:
+        return []
+    return st if isinstance(st, list) else [st]
+
+
+def _get_preconditions(h: dict) -> list:
+    return h.get("preconditions", []) or []
+
+
+def _get_rules_in_effect(h: dict) -> list[str]:
+    return _get_connections(h).get("rules_in_effect", []) or []
+
+
+def _get_depends_on(h: dict) -> list[str]:
+    return list(h.get("depends_on") or []) + \
+           list((_get_connections(h)).get("depends_on") or [])
+
+
+def _get_outcome_ids(h: dict) -> tuple[list[str], dict]:
+    wc_ids = [e.get("id") for e in (h.get("world_change") or []) if isinstance(e, dict)]
+    obj_outcomes = h.get("outcomes") or {}
+    return wc_ids, obj_outcomes
+
+
+def _is_typed_precondition(p) -> bool:
+    return isinstance(p, dict) and "source" in p and "outcome" in p
+
+
+def _infer_type_from_filename(filename: str) -> Optional[str]:
+    for t, prefix in TYPE_PREFIXES.items():
+        if filename.startswith(prefix):
+            return t
+    return None
+
+
+# ─── Variable injection ──────────────────────────────────────────────────────
+
+_VAR_TOKEN_RE = re.compile(r"\{\{([a-zA-Z0-9_.]+)\}\}")
+
+
+def _resolve_var_path(src, rest: list[str], nodes: dict[str, "NodeFile"]):
+    """Traverse `rest` over `src`. If a segment lands on a string that is a
+    known node ID and more segments remain, dereference it to that node's
+    header and continue (the corpus chains IDs, e.g.
+    secondary_characters.0.name → character node → its name)."""
+    cur = src
+    for seg in rest:
+        if isinstance(cur, str) and cur in nodes:
+            cur = nodes[cur].header
+        if isinstance(cur, list):
+            if not re.fullmatch(r"\d+", seg):
+                return (False, None)
+            idx = int(seg)
+            if idx >= len(cur):
+                return (False, None)
+            cur = cur[idx]
+        elif isinstance(cur, dict):
+            if seg not in cur:
+                return (False, None)
+            cur = cur[seg]
+        else:
+            return (False, None)
+    return (True, cur)
+
+
+def _check_variable_injection(
+    node: "NodeFile", nodes: dict[str, "NodeFile"]
+) -> list[Issue]:
+    """Deterministic {{scope.field}} resolution per meta.variable-injection.yaml.
+
+    Emits a Pass 2 *warning* (not a block) for an unresolvable token. It is a
+    warning rather than a merge gate because single-segment tokens are a
+    legitimate authoring-placeholder convention and a hard block would be
+    impractical against the existing corpus — see meta.variable-injection.yaml
+    failure_behaviour.
+    """
+    issues: list[Issue] = []
+    h = node.header
+    crefs = h.get("context_refs", {}) or {}
+    for tok in _VAR_TOKEN_RE.findall(node.prose):
+        segs = tok.split(".")
+        # Single-segment tokens are scene-local narrative placeholders, not
+        # structured variables (the spec format is scope.field) — skip them.
+        if len(segs) < 2:
+            continue
+        if len(segs) > 5:
+            issues.append(Issue(
+                node_id=node.node_id, pass_num=2, field="prose", severity="warn",
+                reason=f"variable {{{{{tok}}}}} exceeds the 5-segment depth limit",
+            ))
+            continue
+        scope, rest = segs[0], segs[1:]
+        src = None
+        if scope == "self":
+            src = h
+        elif scope == "character":
+            ref = h.get("primary_character") or h.get("character")
+            src = nodes[ref].header if ref in nodes else None
+        elif scope == "primary_character":
+            ref = h.get("primary_character")
+            src = nodes[ref].header if ref in nodes else None
+        elif scope == "secondary_characters":
+            src, rest = h.get("secondary_characters", []), rest
+        elif scope in ("location", "object"):
+            ref = h.get(scope)
+            src = nodes[ref].header if ref in nodes else None
+        elif scope == "preconditions":
+            src = h.get("preconditions", [])
+        elif scope == "connections":
+            src = h.get("connections", {})
+        elif scope in crefs:
+            ref = crefs[scope]
+            src = nodes[ref].header if ref in nodes else None
+        elif scope in h:
+            src = {scope: h[scope]}
+            rest = [scope] + rest
+        if src is None:
+            issues.append(Issue(
+                node_id=node.node_id, pass_num=2, field="prose", severity="warn",
+                reason=(
+                    f"unresolved variable {{{{{tok}}}}}: scope '{scope}' is not "
+                    f"available in {node.node_type} {node.node_id}"
+                ),
+            ))
+            continue
+        ok, _ = _resolve_var_path(src, rest, nodes)
+        if not ok:
+            issues.append(Issue(
+                node_id=node.node_id, pass_num=2, field="prose", severity="warn",
+                reason=(
+                    f"unresolved variable {{{{{tok}}}}}: path does not resolve "
+                    f"against the {scope} source"
+                ),
+            ))
+    return issues
+
+
+# ─── YAML loading helper ─────────────────────────────────────────────────────
+
+def _load_yaml_sections_iter(path: Path):
+    """Yield each valid dict parsed from a multi-section YAML file (--- delimited).
+    Non-dict sections and sections with invalid YAML are silently skipped."""
+    if not path.exists():
+        return
+    for chunk in re.split(r'^---\s*$', path.read_text(encoding="utf-8"), flags=re.MULTILINE):
+        try:
+            data = yaml.safe_load(chunk)
+        except yaml.YAMLError:
+            continue
+        if isinstance(data, dict):
+            yield data
+
+
+def _load_yaml_sections(path: Path) -> dict:
+    """Merge all YAML dict sections in a multi-section file (--- delimited).
+    Last writer wins for duplicate top-level keys."""
+    merged: dict = {}
+    for data in _load_yaml_sections_iter(path):
+        merged.update(data)
+    return merged
+
+
+# ─── Genre profile loading ───────────────────────────────────────────────────
+
+_genre_profiles_cache: Optional[dict] = None
+
+
+def _load_genre_profiles() -> dict:
+    global _genre_profiles_cache
+    if _genre_profiles_cache is None:
+        data = _load_yaml_sections(_NSM_DIR / "meta.genre-profiles.yaml")
+        _genre_profiles_cache = data.get("genre_profiles", {})
+    return _genre_profiles_cache
+
+
+def _get_genre_profile(genre: str) -> dict:
+    """Return the profile dict for the given genre name, or empty dict."""
+    return _load_genre_profiles().get(genre, {})
+
+
+_OVERRIDE_MAP: dict[str, Optional[str]] = {
+    "suppressed": None, "warning": "warn", "blocking": "block"
+}
+
+
+def _apply_genre_override(default_severity: str, override: Optional[str]) -> Optional[str]:
+    """Return effective severity after applying genre override. None = suppressed."""
+    if not override:
+        return default_severity
+    return _OVERRIDE_MAP.get(override, default_severity)
+
+
+# ─── Milestone helpers ────────────────────────────────────────────────────────
+
+def _milestone_parts(s: str) -> list:
+    """Split a milestone string into comparable parts."""
+    s = s.strip().lstrip("vV")
+    parts = []
+    for p in re.split(r"[.\-]", s):
+        try:
+            parts.append((0, int(p)))
+        except ValueError:
+            parts.append((1, p.lower()))
+    return parts
+
+
+def _milestone_le(a: str, b: str) -> bool:
+    """Return True if milestone a is less than or equal to milestone b."""
+    return _milestone_parts(a) <= _milestone_parts(b)
+
+
+def apply_milestone_filter(nodes: dict[str, NodeFile], as_of: str) -> dict[str, NodeFile]:
+    """Return nodes with future-milestone nodes' status overridden to stub."""
+    result: dict[str, NodeFile] = {}
+    for nid, node in nodes.items():
+        milestone = node.header.get("milestone")
+        if milestone and not _milestone_le(str(milestone), as_of):
+            new_header = {k: v for k, v in node.header.items()
+                          if k not in ("world_change", "outcomes")}
+            new_header["status"] = "stub"
+            result[nid] = dc_replace(node, header=new_header)
+        else:
+            result[nid] = node
+    return result
