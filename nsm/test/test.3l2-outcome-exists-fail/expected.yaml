@@ -1,6 +1,6 @@
 id: test.3l2-outcome-exists-fail
 description: "scene.scene-a has no world_change — outcome_exists assertion requiring 'required-outcome' must block"
-schema_version: "1.3"
+schema_version: "1.4"
 
 pass_1_result: pass
 pass_2_result: pass

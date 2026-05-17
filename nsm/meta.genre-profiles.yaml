@@ -1,5 +1,5 @@
 id: meta.genre-profiles
-version: "1.0"
+version: "1.1"
 description: >
   Registry of named genre profiles for Story Complete universes.
   Each profile declares check overrides and genre-level rules.
@@ -9,6 +9,87 @@ description: >
 status: active
 owned_by: meta
 review_trigger: any new universe genre proposed, or when a genre's check overrides are disputed
+
+changelog:
+  "1.1": >
+    Phase B — Narrative Integrity Framework: added propp_location_check and
+    propp_acquisition_check override keys. Added check_override_keys registry
+    documenting all valid check_overrides keys, their allowed values, and which
+    validator check each governs. Set propp_location_check: warning for
+    game-campaign, serialized-drama, episodic-comedy (narrative genres).
+    Set propp_acquisition_check: warning for product-spec (product genre).
+  "1.0": >
+    Initial genre profile registry. Six profiles: product-spec, serialized-drama,
+    episodic-comedy, clinical-pathway, legal-contract, game-campaign. Four
+    check_overrides keys: adversarial_scene_required, contradicts_unresolved,
+    precondition_satisfiability, propp_sequence_check.
+
+---
+
+# Registry of valid check_overrides keys.
+# Every key a genre profile may declare in its check_overrides: block must appear
+# here. Keys absent from this registry are silently ignored by the validator.
+# All keys accept the same three values: warning | blocking | suppressed.
+# B3b and B3c keys default to suppressed when absent from a profile.
+
+check_override_keys:
+
+  adversarial_scene_required:
+    description: >
+      Governs INVEST T severity (Pass 3). Controls whether a story with no
+      adversarial scene and no contrasts_with reference is flagged.
+    default: warning
+    allowed_values: [warning, blocking, suppressed]
+    controls: invest.t-no-adversarial (_p3_check_invest)
+
+  contradicts_unresolved:
+    description: >
+      Governs Pass 3 severity for scenes connected by contradicts with no
+      resolution_note. Contradictions are design errors in continuous genres
+      and intentional features in some comedic/legal genres.
+    default: blocking
+    allowed_values: [warning, blocking, suppressed]
+    controls: _p3_check_unresolved_contradictions
+
+  precondition_satisfiability:
+    description: >
+      Governs Pass 3 severity for unsatisfied typed preconditions and orphaned
+      precondition chains. Stricter in deterministic genres; may be relaxed in
+      genres where branching or implicit world state is expected.
+    default: blocking
+    allowed_values: [warning, blocking, suppressed]
+    controls: _p3_check_typed_precondition_outcomes, _p3_check_orphaned_preconditions
+
+  propp_sequence_check:
+    description: >
+      Governs propp.sequence-violation (B3, Pass 3). Fires when a story's
+      follows_from predecessor has a higher Proppian spine ordinal — the arc
+      moves backward through the product value sequence. Suppressed for genres
+      where narrative order is not enforced (legal-contract, clinical-pathway).
+    default: blocking
+    allowed_values: [warning, blocking, suppressed]
+    controls: _p3_check_propp_sequence
+
+  propp_location_check:
+    description: >
+      Governs propp.location-transition-violation (B3b, Pass 3). Fires when a
+      story's scene sequence visits a location with a lower Proppian spine
+      ordinal than the preceding spine-annotated location. Opt-in: suppressed
+      by default when this key is absent from the profile. Narrative genres only.
+    default: suppressed (when key absent)
+    allowed_values: [warning, blocking, suppressed]
+    controls: _p3_check_propp_location_transition
+
+  propp_acquisition_check:
+    description: >
+      Governs propp.acquisition-outcome-required (B3c, Pass 3). Fires when a
+      core-journey story contains no scene with outcome_type: signal in its
+      world_change — the primary value delivery must produce an observable
+      signal. Opt-in: suppressed by default when this key is absent. Product
+      genres only.
+    default: suppressed (when key absent)
+    allowed_values: [warning, blocking, suppressed]
+    controls: _p3_check_propp_acquisition_outcome
 
 ---
 
