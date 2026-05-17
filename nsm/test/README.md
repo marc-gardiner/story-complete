@@ -110,6 +110,7 @@ warnings:
 | `test.greimas-opponent-no-mitigation` | 3 | Rule plays `Opponent` in a story via `actant_roles` but declares no `mitigation` field | Pass 3 warn |
 | `test.signal-reaction-asymmetry` | 3 | Story contains a `signal` world_change outcome but no scene in the story declares an `explanation` outcome | Pass 3 warn |
 | `test.genette-focalization-violation` | 3 | Scene precondition references an object outcome absent from that object's `exposes` list — character cannot observe it | Pass 3 warn |
+| `test.propp-sequence-violation` | 3 | An onboarding story (spine position 1) declares `follows_from` a core-journey story (spine position 3) — predecessor has a higher Proppian ordinal, inverting the product arc | Pass 3 block |
 
 ---
 
