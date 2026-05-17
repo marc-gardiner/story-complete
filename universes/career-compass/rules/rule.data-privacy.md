@@ -9,6 +9,9 @@
   "assertion": "User profile data is never transmitted to external job data sources. Match signals are computed internally and reference profile IDs. No personally identifiable profile content leaves the platform boundary without explicit user-initiated action.",
   "applies_to": ["object.job-matching", "object.match-explanation", "object.onboarding"],
   "review_frequency": "every-release",
+  "actant_roles": {
+    "story.job-search-journey": "Helper"
+  },
   "thresholds": {
     "data_boundary": "platform",
     "user_initiated_exports_only": true,

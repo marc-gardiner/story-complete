@@ -1,0 +1,21 @@
+id: test.greimas-undeclared-actant-role
+description: >
+  Rule declares actant_roles for story.story-a only; a scene in story.story-b
+  references that rule via rules_in_effect — story.story-b is absent from
+  actant_roles, triggering greimas.undeclared-actant-role warn on the rule.
+schema_version: "1.4"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+warnings:
+  - node_id: rule.test-rule-a
+    pass: 3
+    field: actant_roles
+    severity: warn
+    reason: >
+      rule.test-rule-a appears in scene.test-scene.rules_in_effect within story
+      story.story-b, but story.story-b is absent from rule.test-rule-a.actant_roles
+      — declare the actant role this rule plays in that story
+      (greimas.undeclared-actant-role)

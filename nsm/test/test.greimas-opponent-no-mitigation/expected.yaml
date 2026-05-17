@@ -1,0 +1,19 @@
+id: test.greimas-opponent-no-mitigation
+description: >
+  Rule plays Opponent in story.test-story via actant_roles but declares no mitigation
+  field — triggers greimas.opponent-without-mitigation warn on the rule.
+schema_version: "1.4"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+warnings:
+  - node_id: rule.test-rule-a
+    pass: 3
+    field: mitigation
+    severity: warn
+    reason: >
+      rule.test-rule-a plays Opponent in ['story.test-story'] but declares no
+      mitigation field — a rule that acts as an obstacle should declare how the
+      narrative navigates the constraint (greimas.opponent-without-mitigation)

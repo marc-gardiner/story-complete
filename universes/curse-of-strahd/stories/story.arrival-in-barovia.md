@@ -6,7 +6,7 @@
   "status": "draft",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "arrival", "introduction"],
-  "story_type": "introduction",
+  "story_type": "onboarding",
   "character": "character.adventuring-party",
   "scenes": [
     "scene.entering-svalich-woods",
