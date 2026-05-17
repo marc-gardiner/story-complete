@@ -165,29 +165,29 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 **Phase B — Integrity rules** (depend on Phase A; rules begin firing)
 
-- [ ] B1 — `greimas.undeclared-actant-role` (Pass 3, warn) — depends on A1; merge freely
-- [ ] B2 — `greimas.opponent-without-mitigation` (Pass 3, warn) — depends on A1; merge freely
-- [ ] B4 — `cov.signal-reaction-symmetry` (Pass 3, warn) — depends on A3a, A3b; merge freely
-- [ ] B5 — `genette.focalization-violation` (Pass 3, warn) — depends on A4; merge freely
+- [x] B1 — `greimas.undeclared-actant-role` (Pass 3, warn) — depends on A1; merge freely
+- [x] B2 — `greimas.opponent-without-mitigation` (Pass 3, warn) — depends on A1; merge freely
+- [x] B4 — `cov.signal-reaction-symmetry` (Pass 3, warn) — depends on A3a, A3b; merge freely
+- [x] B5 — `genette.focalization-violation` (Pass 3, warn) — depends on A4; merge freely
 - [ ] B3b — `propp.location-transition-violation` (Pass 3, warn, narrative only) — depends on A2, A2b, genre tagging; merge after genre tagging is in place
 - [ ] B3c — `propp.acquisition-outcome-required` (Pass 3, warn, product-story only) — depends on A2, A2b, genre tagging; merge after genre tagging is in place
 - [ ] B3 — `propp.sequence-violation` (Pass 3, **block**) — depends on A2; **merge last in Phase B** after C2 confirms no existing story violates
 
 **Phase C — Backfill existing universe nodes** (bring live nodes into compliance)
 
-- [ ] C1 — Add `actant_roles` to `rule.response-latency`, `rule.data-privacy`, `rule.no-personal-data`, `rule.structural-integrity` (read each file before editing)
-- [ ] C2 — Story type audit: verify all active/draft stories have correct `story_type` and no `follows_from` chain inverts spine order (prerequisite for B3)
-- [ ] C3 — Add `exposes` to `object.onboarding` (read outcomes map and all scenes referencing it; only object currently eligible)
-- [ ] C4 — Add `outcome_type` to existing `world_change` entries in career-compass scenes (enables B4 deterministic mode)
-- [ ] C5 — Add `spine_function` to career-compass location nodes per framework assignment table (enables B3b/B3c)
+- [x] C1 — Add `actant_roles` to `rule.response-latency`, `rule.data-privacy`, `rule.no-personal-data`, `rule.structural-integrity`
+- [x] C2 — Story type audit: corrected 5 Curse of Strahd `story_type` values to registered vocabulary (introduction→onboarding, investigation/alliance-building/artifact-hunt→core-journey, climax→adversarial); upgraded three-pigs wolf-challenge scenes to dual scene_type lists (`["standard", "happy-path"]` / `["standard", "adversarial"]`) per v1.2 additive rule; added `story_type: "core-journey"` to `story.three-pigs-survival`; updated golden fixture to accept two SPIDR D informs (correct — brick-house has 4 preconditions)
+- [x] C3 — Add `exposes` to `object.onboarding`
+- [x] C4 — Add `outcome_type` to existing `world_change` entries in career-compass scenes (enables B4 deterministic mode)
+- [x] C5 — Add `spine_function` to career-compass location nodes per framework assignment table (enables B3b/B3c)
 
 **Phase D — Test fixtures** (extend corpus from 30 to 37; author during Phase A, verify after Phase B active)
 
-- [ ] D1 — `test.rule-undeclared-actant-role` — tests B1
-- [ ] D2 — `test.rule-opponent-without-mitigation` — tests B2
+- [x] D1 — `test.greimas-undeclared-actant-role` — tests B1
+- [x] D2 — `test.greimas-opponent-no-mitigation` — tests B2
 - [ ] D3 — `test.propp-sequence-violation` — tests B3 (block)
-- [ ] D4 — `test.signal-no-reaction` — tests B4
-- [ ] D5 — `test.genette-focalization-violation` — tests B5
+- [x] D4 — `test.signal-reaction-asymmetry` — tests B4
+- [x] D5 — `test.genette-focalization-violation` — tests B5
 - [ ] D6 — `test.propp-location-transition-violation` — tests B3b (narrative universe)
 - [ ] D7 — `test.propp-acquisition-outcome-required` — tests B3c (product-story universe)
 

@@ -17,6 +17,18 @@
     { "condition": "character.search_count >= 1" },
     { "condition": "character has selected a result to open" }
   ],
+  "world_change": [
+    {
+      "id": "explanation-reviewed",
+      "description": "character has read the match explanation and can interpret the relevance signal with specific evidence from their profile",
+      "outcome_type": "explanation"
+    },
+    {
+      "id": "trust-conditional",
+      "description": "character's trust level has advanced to conditional — the explanation provided named specifics that validate the signal",
+      "outcome_type": "state-change"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.first-match-encounter"],
     "leads_to": ["scene.saving-a-result"],

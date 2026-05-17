@@ -32,6 +32,18 @@
     "emotional": "trusting",
     "shift": "The system named her specific experience, not just her industry — she saw evidence that it read her profile rather than categorised her; skepticism has not dissolved but it has cracked open"
   },
+  "world_change": [
+    {
+      "id": "first-results-seen",
+      "description": "character has viewed at least one ranked job match; the first-encounter state for this location is consumed and relevance signal format is established",
+      "outcome_type": "signal"
+    },
+    {
+      "id": "relevance-signal-calibrated",
+      "description": "character has calibrated to the relevance signal format and can use it as a baseline for interpreting subsequent results",
+      "outcome_type": "state-change"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.profile-completion"

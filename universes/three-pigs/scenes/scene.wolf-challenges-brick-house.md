@@ -8,7 +8,7 @@
   "primary_character": "character.third-pig",
   "location": "location.brick-house",
   "object": "object.shelter",
-  "scene_type": "standard",
+  "scene_type": ["standard", "happy-path"],
   "prominence": "major",
   "pass_threshold": 1.0,
   "preconditions": [

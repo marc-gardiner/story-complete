@@ -6,7 +6,7 @@
   "status": "draft",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "alliance", "allies"],
-  "story_type": "alliance-building",
+  "story_type": "core-journey",
   "character": "character.adventuring-party",
   "scenes": [
     "scene.searching-for-van-richten",

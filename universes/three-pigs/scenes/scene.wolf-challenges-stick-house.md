@@ -8,7 +8,7 @@
   "primary_character": "character.second-pig",
   "location": "location.stick-house",
   "object": "object.shelter",
-  "scene_type": "standard",
+  "scene_type": ["standard", "adversarial"],
   "prominence": "major",
   "pass_threshold": 1.0,
   "preconditions": [

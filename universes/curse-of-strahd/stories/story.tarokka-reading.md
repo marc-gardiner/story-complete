@@ -6,7 +6,7 @@
   "status": "draft",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "tarokka", "world-state-setter"],
-  "story_type": "investigation",
+  "story_type": "core-journey",
   "character": "character.adventuring-party",
   "scenes": [
     "scene.finding-madam-eva",
