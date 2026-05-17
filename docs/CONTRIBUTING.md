@@ -22,7 +22,7 @@ python nsm/validate.py --universe career-compass
 python nsm/validate.py --test
 ```
 
-All 46 fixtures must pass before opening a PR. This is the pre-PR gate.
+All fixtures must pass before opening a PR. This is the pre-PR gate.
 
 ### Create a new node
 
