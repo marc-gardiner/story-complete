@@ -7,6 +7,7 @@
   "status": "draft",
   "owned_by": "product-team",
   "tags": ["career-compass", "v1"],
+  "spine_function": "return",
   "system_state": {
     "saved_results_count_minimum": 1,
     "character_has_prior_search": true

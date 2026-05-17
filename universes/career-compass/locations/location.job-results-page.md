@@ -6,6 +6,7 @@
   "name": "The Job Results Page",
   "status": "active",
   "owned_by": "product-team",
+  "spine_function": "acquisition",
   "system_state": {
     "profile_complete": true,
     "search_run": true,

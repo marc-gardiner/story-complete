@@ -16,6 +16,18 @@
     { "condition": "character.profile_entries < 3" },
     { "condition": "character.search_count == 0" }
   ],
+  "world_change": [
+    {
+      "id": "sparse-results-seen",
+      "description": "character has seen sparse-profile results with reduced confidence signals; the first-encounter sparse state is consumed",
+      "outcome_type": "signal"
+    },
+    {
+      "id": "improvement-path-known",
+      "description": "character knows specifically what profile data to add to improve their match quality",
+      "outcome_type": "state-change"
+    }
+  ],
   "connections": {
     "contrasts_with": ["scene.first-match-encounter"],
     "rules_in_effect": ["rule.response-latency", "rule.data-privacy"],

@@ -25,7 +25,8 @@
   "world_change": [
     {
       "id": "script-installed",
-      "description": "tracking script tag is deployed on the target site with correct data-domain; analytics pipeline is active"
+      "description": "tracking script tag is deployed on the target site with correct data-domain; analytics pipeline is active",
+      "outcome_type": "state-change"
     }
   ],
   "tags": [

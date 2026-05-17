@@ -5,6 +5,7 @@
   "version": "1.0",
   "status": "draft",
   "owned_by": "product-team",
+  "story_type": "core-journey",
   "character": "character.returning-student",
   "scenes": [
     "scene.profile-completion",

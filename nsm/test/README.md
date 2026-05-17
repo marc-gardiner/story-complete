@@ -106,6 +106,10 @@ warnings:
 | `test.object-dependency-exempt` | 3 | An object appears only in another object's `depends_on` and has no scenes — dependency objects are exempt from the scene coverage check | All pass |
 | `test.object-outcomes-precondition-pass` | 3 | A typed precondition resolves via `object.outcomes{}` (not `world_change`) — the named outcome exists | All pass |
 | `test.object-outcomes-precondition-fail` | 3 | A typed precondition names an outcome absent from `object.outcomes{}` — resolution fails via the object path | Pass 3 block |
+| `test.greimas-undeclared-actant-role` | 3 | Rule declares `actant_roles` for one story only; a scene in a different story references the rule — the second story is absent from `actant_roles` | Pass 3 warn |
+| `test.greimas-opponent-no-mitigation` | 3 | Rule plays `Opponent` in a story via `actant_roles` but declares no `mitigation` field | Pass 3 warn |
+| `test.signal-reaction-asymmetry` | 3 | Story contains a `signal` world_change outcome but no scene in the story declares an `explanation` outcome | Pass 3 warn |
+| `test.genette-focalization-violation` | 3 | Scene precondition references an object outcome absent from that object's `exposes` list — character cannot observe it | Pass 3 warn |
 
 ---
 
