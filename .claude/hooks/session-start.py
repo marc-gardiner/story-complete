@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-SessionStart hook for Story Complete
-Installs Python dependencies and sets up git-helpers plugin
+SessionStart hook for Story Complete (async mode)
+Installs Python dependencies and sets up git-helpers plugin in background
 """
 
 import os
@@ -9,6 +9,10 @@ import sys
 import subprocess
 import json
 from pathlib import Path
+
+# Signal async mode to Claude Code — hook runs in background
+print(json.dumps({"async": True, "asyncTimeout": 300000}))
+sys.stdout.flush()
 
 
 def run_command(cmd, check=True, capture_output=False):
