@@ -1,6 +1,6 @@
 id: test.3l2-complete-cluster-fail
 description: "scene.scene-b has no contrasts_with reference to scene.scene-a — complete_cluster assertion must block on scene.scene-b"
-schema_version: "1.3"
+schema_version: "1.4"
 
 pass_1_result: pass
 pass_2_result: pass

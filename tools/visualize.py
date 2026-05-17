@@ -21,6 +21,14 @@ import sys
 from collections import defaultdict, deque
 from pathlib import Path
 
+import sys as _sys
+from pathlib import Path as _Path
+
+_NSM_DIR = _Path(__file__).resolve().parent.parent / "nsm"
+if str(_NSM_DIR) not in _sys.path:
+    _sys.path.insert(0, str(_NSM_DIR))
+from _node_io import parse_node
+
 ROOT           = Path(__file__).resolve().parent.parent
 UNIVERSES = ROOT / "universes"
 
@@ -57,19 +65,6 @@ SPINE_TYPES = {"leads_to", "contains", "produces"}
 
 
 # ── Parsing ───────────────────────────────────────────────────────────────────
-
-def parse_file(path: Path) -> tuple[dict | None, str]:
-    """Return (json_meta, prose) for a node markdown file, or (None, text) on failure."""
-    text = path.read_text(encoding="utf-8")
-    m = re.search(r"```json\s*\n([\s\S]*?)\n\s*```", text)
-    if not m:
-        return None, text
-    try:
-        meta = json.loads(m.group(1))
-    except json.JSONDecodeError:
-        return None, text
-    return meta, text[m.end():].strip()
-
 
 def extract_label(meta: dict, prose: str) -> str:
     """Derive a short display label from the first heading, or fall back to the id slug."""
@@ -308,9 +303,9 @@ def main() -> None:
     # Pass 1 — collect metadata and prose; build node_ids set
     raw: list[tuple[dict, str]] = []
     for md in sorted(cdir.rglob("*.md")):
-        meta, prose = parse_file(md)
-        if meta and "id" in meta and "type" in meta:
-            raw.append((meta, prose))
+        node = parse_node(md)
+        if node and node.node_id and node.node_type:
+            raw.append((node.header, node.prose))
 
     if not raw:
         print(f"No valid nodes in '{args.universe}'.", file=sys.stderr)

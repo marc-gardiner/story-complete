@@ -1,6 +1,6 @@
 id: test.schema-wrong-id-prefix
 description: "Character file declares id with 'scene.' prefix — Pass 1 must block"
-schema_version: "1.1.1"
+schema_version: "1.4"
 
 pass_1_result: fail
 pass_2_result: skip

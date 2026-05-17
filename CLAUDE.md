@@ -26,7 +26,7 @@ Four active universes live in `universes/`:
   - `meta.variable-injection.yaml` — {{scope.field}} resolution rules
   - `meta.reasoning-modules.yaml` — registered LLM reasoning modules (Pass 4)
   - `meta.scalability-constraints.yaml` — known risks and experimental patterns
-  - `test/` — deterministic regression fixtures for the NSM validator (46 fixtures)
+  - `test/` — deterministic regression fixtures for the NSM validator (all fixtures must pass before any PR — see `nsm/test/README.md` for the index)
 - `universes/` — one subdirectory per universe; each follows the same internal layout:
   - `characters/` — character nodes (who inhabits this world)
   - `locations/` — location nodes (where interactions occur)
