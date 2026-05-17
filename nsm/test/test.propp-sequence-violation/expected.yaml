@@ -1,0 +1,54 @@
+id: test.propp-sequence-violation
+description: >
+  An onboarding story (spine position 1) declares follows_from a core-journey
+  story (spine position 3). The predecessor has a higher Proppian ordinal —
+  the arc moves backward through the product value sequence, triggering
+  propp.sequence-violation block on story.violating-story.
+schema_version: "1.4"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: fail
+
+failures:
+  - node_id: story.violating-story
+    pass: 3
+    field: connections.follows_from
+    severity: block
+    reason: >
+      story.violating-story (onboarding, spine position 1) follows_from
+      story.inbound-story (core-journey, spine position 3) — predecessor has a
+      higher Proppian ordinal; the arc moves backward through the product value
+      sequence (propp.sequence-violation)
+
+warnings:
+  # INVEST V — no happy-path scene (scene_type: threshold is structural, not semantic)
+  - node_id: story.inbound-story
+    pass: 3
+    field: scenes[*].scene_type
+    severity: warn
+    reason: "story has no happy-path scene (INVEST V criterion)"
+  # INVEST T — no adversarial scene
+  - node_id: story.inbound-story
+    pass: 3
+    field: scenes[*].scene_type
+    severity: warn
+    reason: "story has no adversarial scene (INVEST T criterion)"
+  # INVEST I — story has follows_from
+  - node_id: story.violating-story
+    pass: 3
+    field: connections.follows_from
+    severity: warn
+    reason: "story has follows_from connections (INVEST I criterion)"
+  # INVEST V — no happy-path scene
+  - node_id: story.violating-story
+    pass: 3
+    field: scenes[*].scene_type
+    severity: warn
+    reason: "story has no happy-path scene (INVEST V criterion)"
+  # INVEST T — no adversarial scene
+  - node_id: story.violating-story
+    pass: 3
+    field: scenes[*].scene_type
+    severity: warn
+    reason: "story has no adversarial scene (INVEST T criterion)"
