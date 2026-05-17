@@ -26,6 +26,7 @@ genre_profiles:
       adversarial_scene_required: warning
       contradicts_unresolved: blocking
       precondition_satisfiability: blocking
+      propp_sequence_check: blocking
 
   serialized-drama:
     description: >
@@ -38,6 +39,7 @@ genre_profiles:
       adversarial_scene_required: blocking
       contradicts_unresolved: blocking
       precondition_satisfiability: blocking
+      propp_sequence_check: blocking
 
   episodic-comedy:
     description: >
@@ -51,6 +53,7 @@ genre_profiles:
       adversarial_scene_required: suppressed
       contradicts_unresolved: warning
       precondition_satisfiability: warning
+      propp_sequence_check: blocking
 
   clinical-pathway:
     description: >
@@ -63,6 +66,7 @@ genre_profiles:
       adversarial_scene_required: blocking
       contradicts_unresolved: blocking
       precondition_satisfiability: blocking
+      propp_sequence_check: suppressed
 
   legal-contract:
     description: >
@@ -76,6 +80,7 @@ genre_profiles:
       adversarial_scene_required: blocking
       contradicts_unresolved: warning
       precondition_satisfiability: blocking
+      propp_sequence_check: suppressed
 
   game-campaign:
     description: >
@@ -89,3 +94,4 @@ genre_profiles:
       adversarial_scene_required: suppressed
       contradicts_unresolved: blocking
       precondition_satisfiability: blocking
+      propp_sequence_check: blocking
