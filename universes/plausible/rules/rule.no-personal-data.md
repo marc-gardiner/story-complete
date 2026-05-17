@@ -9,6 +9,9 @@
   "assertion": "No visitor personal data (IP address, device fingerprint, cookie value, or session identifier) is stored, logged, or transmitted by the analytics-tracker at any point in the collection pipeline. All data is aggregated at the point of collection. A query against any stored data must be unable to reconstruct the behaviour of any individual visitor.",
   "applies_to": ["object.analytics-tracker"],
   "review_frequency": "on-architecture-change",
+  "actant_roles": {
+    "story.first-week-with-plausible": "Helper"
+  },
   "escalation_threshold": "Any stored field that could, in combination with other stored fields, re-identify a visitor across sessions",
   "mitigation": "IP addresses are hashed with a daily-rotating salt and the hash is discarded after the daily unique count is computed. No hash is stored. Cookie jar is never written. Fingerprinting APIs are not called.",
   "tags": ["oss-product-brief", "poc", "product-spec"]

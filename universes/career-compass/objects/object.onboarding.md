@@ -11,6 +11,7 @@
     "profile_incomplete": "character has submitted a profile with insufficient data for confident matching",
     "profile_abandoned": "character began profile entry but did not submit"
   },
+  "exposes": ["profile_saved", "profile_incomplete"],
   "completeness_thresholds": {
     "minimum_entries": 1,
     "sparse_threshold": 3,

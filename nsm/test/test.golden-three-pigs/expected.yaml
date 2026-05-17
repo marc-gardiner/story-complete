@@ -13,10 +13,24 @@ tag_filter: "three-little-pigs"
 
 pass_1_result: pass
 pass_2_result: pass
-pass_3_result: pass
+pass_3_result: warn
 
 failures: []
-warnings: []
+warnings:
+  - node_id: scene.wolf-challenges-brick-house
+    pass: 3
+    field: preconditions
+    severity: inform
+    reason: >
+      scene has 4 preconditions — D dimension triggered; scenes with more than
+      3 preconditions may be testing a data convergence scenario (SPIDR D dimension)
+  - node_id: story.three-pigs-survival
+    pass: 3
+    field: scenes
+    severity: inform
+    reason: >
+      story triggers 1 SPIDR dimension (D) — splitting opportunity; no action
+      required but splitting may improve delivery granularity (SPIDR 1-dimension inform)
 
 # Nodes covered by this fixture (for documentation — the validator reads them from app/):
 nodes:

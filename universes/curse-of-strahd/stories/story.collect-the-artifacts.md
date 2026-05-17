@@ -6,7 +6,7 @@
   "status": "draft",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "artifacts", "quest"],
-  "story_type": "artifact-hunt",
+  "story_type": "core-journey",
   "character": "character.adventuring-party",
   "scenes": [
     "scene.locating-holy-symbol",

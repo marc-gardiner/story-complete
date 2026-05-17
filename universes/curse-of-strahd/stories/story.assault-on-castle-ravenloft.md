@@ -6,7 +6,7 @@
   "status": "draft",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "climax", "final-battle"],
-  "story_type": "climax",
+  "story_type": "adversarial",
   "character": "character.adventuring-party",
   "scenes": [
     "scene.approaching-castle-ravenloft",

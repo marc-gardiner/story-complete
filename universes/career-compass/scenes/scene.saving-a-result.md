@@ -17,6 +17,18 @@
     { "condition": "character.search_count >= 1" },
     { "condition": "character.saved_results_count == 0" }
   ],
+  "world_change": [
+    {
+      "id": "result-saved",
+      "description": "character has at least one saved result; location.saved-jobs is now accessible",
+      "outcome_type": "state-change"
+    },
+    {
+      "id": "intent-recorded",
+      "description": "character's engagement status advances to intent — they have committed to at least one result for follow-up",
+      "outcome_type": "verification"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.first-match-encounter"],
     "leads_to": [],

@@ -24,6 +24,18 @@
     "v1",
     "happy-path"
   ],
+  "world_change": [
+    {
+      "id": "profile-complete",
+      "description": "character has submitted a profile with sufficient entries for confident matching; onboarding outcome profile-saved is recorded",
+      "outcome_type": "state-change"
+    },
+    {
+      "id": "target-field-recorded",
+      "description": "character's declared target field is persisted and available to the matching system for every subsequent search",
+      "outcome_type": "state-change"
+    }
+  ],
   "connections": {
     "follows_from": [
       "story.account-creation"

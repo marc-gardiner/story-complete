@@ -9,6 +9,9 @@
   "assertion": "p95 response time for object.job-matching < 2000ms under 100 concurrent users. p99 < 5000ms.",
   "applies_to": ["object.job-matching"],
   "review_frequency": "every-release",
+  "actant_roles": {
+    "story.job-search-journey": "Helper"
+  },
   "thresholds": {
     "p95_target_ms": 2000,
     "p99_target_ms": 5000,

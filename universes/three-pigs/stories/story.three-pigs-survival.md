@@ -4,6 +4,7 @@
   "type": "story",
   "version": "1.0",
   "status": "active",
+  "story_type": "core-journey",
   "owned_by": "story-team",
   "character": "character.third-pig",
   "tags": ["three-little-pigs", "poc", "fiction"],

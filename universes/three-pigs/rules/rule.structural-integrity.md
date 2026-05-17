@@ -10,6 +10,9 @@
   "assertion": "A shelter withstands an applied load if and only if shelter.material_strength > load.breath_load. If material_strength <= breath_load, structural_status transitions to collapsed.",
   "applies_to": ["object.shelter"],
   "review_frequency": "on-world-change",
+  "actant_roles": {
+    "story.three-pigs-survival": "Helper"
+  },
   "thresholds": {
     "wolf_breath_load": 3,
     "straw_strength": 1,
