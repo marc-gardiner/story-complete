@@ -1,0 +1,22 @@
+id: test.propp-location-transition-violation
+description: >
+  A story's scene sequence visits location.test-acquisition (spine_function:
+  acquisition, ordinal 3) then location.test-departure (spine_function: departure,
+  ordinal 2) — the transition moves backward through the Proppian spine, triggering
+  propp.location-transition-violation warn on story.test-story.
+schema_version: "1.4"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+warnings:
+  - node_id: story.test-story
+    pass: 3
+    field: scenes[*].location
+    severity: warn
+    reason: >
+      story.test-story: scene.test-scene-two transitions from location.test-acquisition
+      (spine_function: acquisition, ordinal 3) to location.test-departure
+      (spine_function: departure, ordinal 2) — location arc moves backward through
+      the Proppian spine (propp.location-transition-violation)
