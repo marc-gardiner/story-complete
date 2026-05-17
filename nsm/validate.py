@@ -1286,6 +1286,63 @@ def _p3_check_genette_focalization(
                 ))
 
 
+# Derived from meta.story-taxonomy.yaml proppian_spine.spine_position.
+# Adversarial stories are suppressed (absent). Accessibility stories inherit
+# the underlying type (absent — deferred until declared in the story header).
+_PROPP_SPINE_POSITION: dict[str, int] = {
+    "onboarding":   1,
+    "migration":    1,
+    "core-journey": 3,
+    "recovery":     4,
+}
+
+
+def _p3_check_propp_sequence(
+    stories: dict[str, NodeFile],
+    override_propp: Optional[str],
+    issues: list[Issue],
+) -> None:
+    """B3. propp.sequence-violation — block when a follows_from predecessor
+    has a higher Proppian spine ordinal than the current story."""
+    if not override_propp:
+        return  # genre-suppressed
+
+    for story_id, story_node in stories.items():
+        h = story_node.header
+        story_type = h.get("story_type")
+        if not story_type:
+            continue
+
+        story_pos = _PROPP_SPINE_POSITION.get(story_type)
+        if story_pos is None:
+            continue  # adversarial (suppressed) or accessibility (inherited)
+
+        for pred_id in _get_connections(h).get("follows_from", []):
+            pred_node = stories.get(pred_id)
+            if pred_node is None:
+                continue
+            pred_type = pred_node.header.get("story_type")
+            if not pred_type:
+                continue
+            pred_pos = _PROPP_SPINE_POSITION.get(pred_type)
+            if pred_pos is None:
+                continue
+
+            if pred_pos > story_pos:
+                issues.append(Issue(
+                    node_id=story_id, pass_num=3,
+                    field="connections.follows_from",
+                    severity=override_propp,
+                    reason=(
+                        f"{story_id} ({story_type}, spine position {story_pos}) "
+                        f"follows_from {pred_id} ({pred_type}, spine position "
+                        f"{pred_pos}) — predecessor has a higher Proppian ordinal; "
+                        f"the arc moves backward through the product value sequence "
+                        f"(propp.sequence-violation)"
+                    ),
+                ))
+
+
 def _p3_check_cross_story_coherence(
     nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
     coherence_model: str, issues: list[Issue]
@@ -1387,6 +1444,7 @@ def run_pass3(
     _override_contradicts  = _apply_genre_override("block", _go.get("contradicts_unresolved"))
     _override_precond      = _apply_genre_override("block", _go.get("precondition_satisfiability"))
     _override_adversarial  = _apply_genre_override("warn",  _go.get("adversarial_scene_required"))
+    _override_propp        = _apply_genre_override("block", _go.get("propp_sequence_check"))
 
     _p3_check_circular_follows_from(scenes, issues)
     _p3_check_unresolved_contradictions(scenes, _override_contradicts, issues)
@@ -1398,6 +1456,7 @@ def run_pass3(
     _p3_check_invest(nodes, stories, _override_adversarial, issues)
     _p3_check_spidr(nodes, stories, issues)
     _p3_check_cross_story_coherence(nodes, stories, coherence_model, issues)
+    _p3_check_propp_sequence(stories, _override_propp, issues)
     _p3_check_greimas_undeclared_actant_role(nodes, stories, rules, issues)
     _p3_check_greimas_opponent_mitigation(rules, issues)
     _p3_check_signal_reaction_symmetry(nodes, stories, issues)
