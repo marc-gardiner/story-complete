@@ -27,6 +27,7 @@ genre_profiles:
       contradicts_unresolved: blocking
       precondition_satisfiability: blocking
       propp_sequence_check: blocking
+      propp_acquisition_check: warning
 
   serialized-drama:
     description: >
@@ -40,6 +41,7 @@ genre_profiles:
       contradicts_unresolved: blocking
       precondition_satisfiability: blocking
       propp_sequence_check: blocking
+      propp_location_check: warning
 
   episodic-comedy:
     description: >
@@ -54,6 +56,7 @@ genre_profiles:
       contradicts_unresolved: warning
       precondition_satisfiability: warning
       propp_sequence_check: blocking
+      propp_location_check: warning
 
   clinical-pathway:
     description: >
@@ -95,3 +98,4 @@ genre_profiles:
       contradicts_unresolved: blocking
       precondition_satisfiability: blocking
       propp_sequence_check: blocking
+      propp_location_check: warning
