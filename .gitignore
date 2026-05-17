@@ -10,8 +10,7 @@ __pycache__/
 .claude/settings.local.json
 
 # Local reference material — drop anything here, none of it will be committed
-.untracked/*
-!.untracked/.gitkeep
+.untracked/
 
 # Generated visualization output — regenerate with tools/visualize.py
 universes/**/*.html
