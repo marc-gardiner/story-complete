@@ -111,6 +111,8 @@ warnings:
 | `test.signal-reaction-asymmetry` | 3 | Story contains a `signal` world_change outcome but no scene in the story declares an `explanation` outcome | Pass 3 warn |
 | `test.genette-focalization-violation` | 3 | Scene precondition references an object outcome absent from that object's `exposes` list — character cannot observe it | Pass 3 warn |
 | `test.propp-sequence-violation` | 3 | An onboarding story (spine position 1) declares `follows_from` a core-journey story (spine position 3) — predecessor has a higher Proppian ordinal, inverting the product arc | Pass 3 block |
+| `test.propp-location-transition-violation` | 3 | A story's scene sequence visits an acquisition location (ordinal 3) then a departure location (ordinal 2) — the transition moves backward through the Proppian spine (narrative genres only) | Pass 3 warn |
+| `test.propp-acquisition-outcome-required` | 3 | A core-journey story in a product-spec universe has no scene declaring `outcome_type: signal` in its `world_change` — the primary value delivery must produce a signal outcome | Pass 3 warn |
 
 ---
 
