@@ -4,6 +4,92 @@ Reference document for long-term strategy, market positioning, domain expansion,
 
 ---
 
+## Infrastructure and OpEx Strategy: BYOK + Zero Ops
+
+Story Complete minimizes operational burden through **BYOK (Bring Your Own Key)** for both compute and data:
+
+### User-Provided Keys
+
+**LLM (Claude API):** Users provide their own Anthropic API key
+- Story Complete never handles Claude API costs
+- Users see their own Claude usage in their Anthropic dashboard
+- Scales without increasing our operational expenses
+
+**Database (Supabase Postgres):** Users provide their own Supabase credentials
+- Story Complete never hosts user data
+- Users create a free Supabase account (2-minute signup)
+- Supabase free tier covers Phase 4+ small teams indefinitely
+- When they grow, they upgrade their own Supabase account
+- We handle zero billing, zero ops, zero infrastructure
+
+### Why BYOK
+
+1. **Zero operational burden** — no billing systems, no license management, no infrastructure to scale
+2. **Full data portability** — standard Postgres schema; users can self-host or migrate anytime
+3. **Consistent with methodology** — users own their specifications, not locked into our platform
+4. **Cost-aligned** — users only pay for what they use (Supabase + Claude); we incur no hosting costs
+
+### Try-Before-You-Buy: Demo Sandbox
+
+For first-time users:
+
+```
+"Try Story Complete Free"
+     ↓
+30-day demo Supabase account (pre-created)
+     ↓
+CMS pre-loaded with example universes (three-pigs, career-compass)
+     ↓
+Full functionality: create universes, validate, export
+     ↓
+After 30 days: "Bring your own Supabase account to keep your work"
+     ↓
+They create free Supabase account; demo data imports automatically
+```
+
+**Cost to us:** Zero (demo account lives in Supabase free tier; they handle cleanup)
+
+**Result:** Users try the product risk-free; conversion happens when they want to keep their work or collaborate with teams
+
+---
+
+## Go-to-Market: Audience and Channels
+
+The buyer is a VP Engineering or Head of Product at a Series B–pre-IPO SaaS company. The distribution strategy reaches them through three channels:
+
+### 1. Developers (CLI + Reference Universes)
+
+**Phase 3:** Ship open-source validator CLI and reference universes
+- Free; appeals to technical early adopters
+- Publish to GitHub, HackerNews, /r/programming
+- Message: "Integrity testing for product specs"
+
+### 2. Knowledge Workers (Obsidian Plugin)
+
+**Phase 3-4:** Ship lightweight Obsidian plugin
+- Free; no paywalls or gating (all genres available)
+- Plugin connects to user's own Supabase account (BYOK)
+- Includes: node templates, validation, graph view, markdown sync
+- Published to Obsidian community marketplace
+- Message: "Local-first spec authoring with integrity checks"
+- Drives awareness among PMs, product designers, knowledge workers
+
+### 3. Product Leaders (Web CMS + Marketing)
+
+**Phase 4-5:** Ship web CMS (same Supabase database as Obsidian plugin)
+- Free tier: Supabase free tier limits (covers small teams)
+- Paid tier: upgraded Supabase account (when they grow)
+- Features: concurrent editing, review workflows, audit trail, team collaboration
+- Message: "Product specs that scale across teams"
+
+**Phase 4:** Ship marketing video (3-4 min screencast)
+- Problem: "Your product is a graph, not a list"
+- Methodology: scene-based spec with preconditions, outcomes, world change
+- Demo: validator catching precondition mismatch, concurrent editing, JSON export for AI
+- CTA: "Try the sandbox free; no credit card"
+
+---
+
 ## Public Presence Strategy
 
 The goal is not awareness. The goal is citation. Write the pieces that get quoted when someone else tries to articulate what is wrong with flat backlogs. Be the reference, not the summary.

@@ -461,7 +461,7 @@ When multi-user concurrent editing is needed, migrate to managed services:
 
 ### Phase 4 — LLM Authoring Layer `[planned]`
 
-*The authoring assistant. Web CMS with concurrent editing. Pass 4 validation.*
+*The authoring assistant. Web CMS with concurrent editing. Pass 4 validation. Try-before-you-buy sandbox. Marketing launch.*
 
 Authoring prompts per node type, Pass 4 reasoning, story review generator, contradiction resolution assistant, Claude plugin, coding agent context export. See [VISION.md](VISION.md) for full spec and module list.
 
@@ -472,6 +472,27 @@ Authoring prompts per node type, Pass 4 reasoning, story review generator, contr
 - [ ] Deploy to serverless (Railway, Render, Fly.io)
 - [ ] Implement markdown export pipeline (CMS → markdown → GitHub)
 - [ ] Implement branching UI (draft/publish workflows in CMS)
+- [ ] Implement BYOK flow: users connect their own Supabase credentials to CMS
+
+**Demo Sandbox (Try-Before-You-Buy):**
+- [ ] Create separate demo Supabase project
+- [ ] Pre-load with example universes (three-pigs, career-compass)
+- [ ] Build sign-up flow: user email → auto-create demo account → CMS access
+- [ ] Implement 30-day trial expiration (Supabase auto-deletes after trial)
+- [ ] Implement import flow: when user brings own Supabase account, import demo data
+- [ ] Build "Upgrade" messaging: "Keep your work — bring your own Supabase account"
+- [ ] Cost: $0 (runs on Supabase free tier; they handle cleanup)
+
+**Marketing:**
+- [ ] Ship marketing video (3-4 min screencast):
+  - Problem statement (30s): "Your product is a graph, not a list"
+  - Methodology demo (1 min): character → scene → preconditions → world change
+  - Validator in action (1 min): catching precondition mismatch + concurrent editing
+  - AI integration (30s): JSON export, feed to Claude for analysis
+  - Call-to-action (30s): "Try the sandbox free; no credit card"
+- [ ] Post to: Product Hunt, Hacker News, /r/ProductManagement, /r/ObsidianMD
+- [ ] Embed on landing page (README or dedicated site)
+- [ ] Timing: publish in parallel with CMS launch (Phase 4-5 boundary)
 
 ### Phase 5 — Community Plugin `[planned]`
 
