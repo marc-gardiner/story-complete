@@ -96,13 +96,20 @@ Story Complete produces a validated product model: characters, stories, scenes w
 
 Jira integration is a future connector, not a core concern. When built, it is a sync layer: Story Complete-validated stories flow into Jira as well-formed tickets. Jira is never the authoring surface. Story Complete is upstream.
 
-### 2. The file is the unit of storage. Markdown + Git is the CMS persistence layer.
+### 2. The file is the unit of storage. Markdown is the portable format; Postgres is the live database.
 
-One markdown file per node. Files are the canonical source of truth. A derived graph index is maintained for querying, validation, and collaboration — but when the index and the files diverge, files win and the index is rebuilt.
+**Phase 2-3 (local-first):** One markdown file per node, stored in GitHub. Files are the canonical source of truth. A derived graph index is maintained for querying, validation, and collaboration — but when the index and the files diverge, files win and the index is rebuilt. This gives portability, version control, LLM-native authoring, and human readability without a database dependency.
 
-This gives portability, version control, LLM-native authoring, and human readability without a database dependency at the core.
+**Phase 4+ (team CMS):** PostgreSQL (via Supabase) is the live persistence layer for concurrent editing. Markdown files are exported snapshots for distribution and review. This separation is intentional: the database handles live state (concurrent edits, branching, audit trails); markdown remains the portable, human-readable, version-controlled interchange format.
 
-**CMS Architecture implication:** A future Universe Design CMS will persist to markdown files, not JSON. Git handles concurrency (branching), atomicity (per-file commits), history (blame/log), and rollback (git revert) — all capabilities a database would provide. Each node edit is one file write, enabling atomic updates and clean conflict resolution. The CMS writes markdown; the validator runs on markdown; JSON becomes a derived, read-optimized view for AI consumption (see Principle 3 and Phase 4 in VISION.md). This inverts the usual persistence question: the authoring surface (CMS) reads and writes markdown; the AI surface (Claude, analysis tools) consumes compiled JSON.
+**Why this split:**
+- Markdown in Git (Phase 2-3) is free, portable, and requires no ops
+- Postgres in Supabase (Phase 4+) is managed, supports concurrent editing, costs $0-25/month
+- Both export to markdown for GitHub distribution
+- Markdown remains portable; no vendor lock-in if you later self-host Postgres or migrate databases
+- JSON is a derived, read-optimized view for AI consumption (see Principle 3 and Phase 4 in VISION.md)
+
+**Key implication:** The authoring surface and persistence layer can change between phases, but markdown and git remain the distribution and backup layers for all phases.
 
 ### 3. The format is JSON front matter + markdown body.
 
