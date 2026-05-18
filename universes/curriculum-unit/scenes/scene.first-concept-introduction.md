@@ -21,7 +21,7 @@
     {
       "id": "concept-introduced",
       "description": "The learner has encountered the definition and framing of data — what it is, what forms it takes, and why it is used to make decisions",
-      "outcome_type": "signal"
+      "outcome_type": "state-change"
     }
   ],
   "character_state": {

@@ -3,7 +3,7 @@
   "id": "story.data-interpretation-lesson",
   "type": "story",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "character": "character.novice-learner",
   "story_type": "core-journey",
   "owned_by": "curriculum-unit",
@@ -16,7 +16,7 @@
   ],
   "world_effects": [
     "character has engaged with Lesson 2 content",
-    "character has completed the full curriculum unit (if mastery-demonstrated) or requires remediation (if mastery-failed)"
+    "character has completed the full curriculum unit (if mastery-demonstrated) or requires Lesson 2 remediation (if unit-mastery-failed)"
   ],
   "emotional_arc": [
     {
@@ -25,7 +25,7 @@
     },
     {
       "scene": "scene.interpretation-mastery-check",
-      "beat": "unit complete — the final verdict closes the loop; the learner either exits with a credential or discovers the understanding did not transfer"
+      "beat": "unit complete — the final verdict closes the loop; passing means the two-lesson journey produced a real, verifiable change"
     }
   ],
   "tags": ["curriculum-unit"],

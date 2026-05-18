@@ -13,7 +13,7 @@
   "pass_threshold": 0.85,
   "prominence": "major",
   "preconditions": [
-    { "source": "scene.foundations-mastery-failure", "outcome": "mastery-failed" }
+    "character holds a mastery-failed verdict from the Lesson 1 mastery check (governed by story.lesson-remediation entry_conditions)"
   ],
   "world_change": [
     {

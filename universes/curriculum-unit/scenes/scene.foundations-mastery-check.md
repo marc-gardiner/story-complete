@@ -7,7 +7,7 @@
   "primary_character": "character.novice-learner",
   "location": "location.assessment-space",
   "object": "object.mastery-check",
-  "scene_type": "resolution",
+  "scene_type": ["resolution", "happy-path"],
   "owned_by": "curriculum-unit",
   "tags": ["curriculum-unit", "happy-path"],
   "pass_threshold": 0.85,

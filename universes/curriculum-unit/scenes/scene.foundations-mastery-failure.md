@@ -7,7 +7,7 @@
   "primary_character": "character.novice-learner",
   "location": "location.assessment-space",
   "object": "object.mastery-check",
-  "scene_type": "resolution",
+  "scene_type": ["resolution", "adversarial"],
   "owned_by": "curriculum-unit",
   "tags": ["curriculum-unit", "adversarial"],
   "pass_threshold": 0.75,
