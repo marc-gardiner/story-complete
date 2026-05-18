@@ -118,7 +118,7 @@ python nsm/validate.py --universe {name}           # single universe
 python nsm/validate.py --test                      # full regression suite (required before PR)
 ```
 
-Pass 1 checks schema conformance, Pass 2 checks reference resolution, Pass 3 checks semantic graph integrity (preconditions, coverage, INVEST, SPIDR). All 46 fixtures must pass before opening a PR.
+Pass 1 checks schema conformance, Pass 2 checks reference resolution, Pass 3 checks semantic graph integrity (preconditions, coverage, INVEST, SPIDR). All 53 fixtures must pass before opening a PR.
 
 ### Check scene coverage for an object
 

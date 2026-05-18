@@ -170,7 +170,7 @@ Story Complete is domain-agnostic. Validating this claim requires universes in m
 
 **Long-term POCs (domain expansion):**
 - `clinical-care-pathway` — Healthcare protocol. Diagnosis as precondition to treatment, contraindication as `contradicts` edge, discharge criteria as terminal node cluster.
-- `curriculum-design` — Learning objectives as stories. Prerequisite chains as `follows_from` edges, reachability failures, coverage gaps.
+- `curriculum-design` — Learning objectives as stories. Prerequisite chains as `follows_from` edges, reachability failures, coverage gaps. ✅ Complete (`universes/curriculum-unit/`).
 - `organizational-process` — Business process modelling. Approvals and handoffs as scenes, exception paths as adversarial cases.
 - `public-policy` — Government service delivery. Citizen eligibility journeys, policy contradictions, service deserts.
 
