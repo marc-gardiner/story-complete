@@ -3,7 +3,7 @@
   "id": "story.lesson-remediation",
   "type": "story",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "character": "character.novice-learner",
   "story_type": "recovery",
   "owned_by": "curriculum-unit",
@@ -16,7 +16,7 @@
   ],
   "world_effects": [
     "character has completed at least one remediation cycle",
-    "character holds a new mastery verdict — either mastery-demonstrated (unlocks Lesson 2) or mastery-failed (remediation exhausted)"
+    "character holds a new mastery verdict — either remediation-mastery-demonstrated (unlocks Lesson 2) or remediation-mastery-failed (automated path exhausted)"
   ],
   "emotional_arc": [
     {
@@ -25,7 +25,7 @@
     },
     {
       "scene": "scene.remediation-reassessment",
-      "beat": "second verdict — the learner re-sits the check with a revised understanding; the emotional outcome depends on the result, not the attempt"
+      "beat": "second verdict — the re-attempt lands on a revised understanding; passing turns the failure into a detour rather than a dead end"
     }
   ],
   "tags": ["curriculum-unit"],
@@ -46,7 +46,7 @@ This story is the NSM encoding of `rule.remediation-required`: the system enforc
 
 ## How We Know It Worked
 
-- The remediation module is distinct from the original lesson in framing and examples
+- The remediation module presents the concept through a different framing than the original lesson — not a replay
 - The mastery check re-attempt is unavailable until the remediation module is confirmed complete
 - A passing re-attempt verdict unlocks Lesson 2 on the same terms as a first-attempt pass
 - The learner is not penalised for requiring remediation — the progress record reflects completion, not the number of attempts

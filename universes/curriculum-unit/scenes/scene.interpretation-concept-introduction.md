@@ -13,7 +13,7 @@
   "pass_threshold": 0.85,
   "prominence": "major",
   "preconditions": [
-    { "source": "scene.foundations-mastery-check", "outcome": "mastery-demonstrated" }
+    "character holds a mastery-demonstrated verdict from the Lesson 1 mastery check (governed by story.data-interpretation-lesson entry_conditions)"
   ],
   "world_change": [
     {
@@ -24,7 +24,7 @@
     {
       "id": "interpretation-concept-introduced",
       "description": "The learner has encountered the concept of data interpretation — how to read patterns in a dataset and draw a defensible conclusion from them",
-      "outcome_type": "signal"
+      "outcome_type": "state-change"
     }
   ],
   "character_state": {

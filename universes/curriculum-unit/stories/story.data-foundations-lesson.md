@@ -3,7 +3,7 @@
   "id": "story.data-foundations-lesson",
   "type": "story",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "character": "character.novice-learner",
   "story_type": "onboarding",
   "owned_by": "curriculum-unit",
@@ -24,15 +24,15 @@
     },
     {
       "scene": "scene.foundations-practice",
-      "beat": "effort committed — the learner invests in practice, discovering gaps they did not know existed"
+      "beat": "effort committed — the learner invests in practice, discovering gaps they did not know existed; feedback reshapes the concept"
     },
     {
       "scene": "scene.foundations-mastery-check",
-      "beat": "verdict received — the score confirms the understanding is real; relief and confidence"
+      "beat": "verdict received — the score confirms the understanding is real; relief sharpens into confidence"
     },
     {
       "scene": "scene.foundations-mastery-failure",
-      "beat": "verdict received — the score confirms the fear; the gap is larger than the practice suggested; disappointment"
+      "beat": "verdict received — the score confirms the fear; the gap is larger than the practice suggested; disappointment is the honest response"
     }
   ],
   "tags": ["curriculum-unit"],
@@ -46,7 +46,7 @@
 
 ## The Journey
 
-A professional with no data background opens the curriculum for the first time. They expect the material to be either condescending or impenetrable. Lesson 1 — what data is — begins with a concrete, non-technical framing that lands. The learner works through a practice exercise, committing effort and receiving feedback. The lesson ends at a fork: a mastery check with two possible verdicts. A passing score unlocks Lesson 2. A failing score triggers the remediation path and keeps Lesson 2 locked.
+A professional with no data background opens the curriculum for the first time. They expect the material to be either condescending or impenetrable. Lesson 1 — what data is — begins with a concrete, non-technical framing that lands. The learner works through a practice exercise, committing effort and receiving feedback that corrects without diminishing. The lesson ends at a fork: a mastery check with two possible verdicts. A passing score unlocks Lesson 2. A failing score triggers the remediation path and keeps Lesson 2 locked.
 
 The adversarial resolution is not an accident — it is the lesson's most important event. A curriculum that models only the passing path has not modelled learning. The prerequisite gate is the structural claim this universe makes: sequencing is a design decision, not a workflow detail.
 
