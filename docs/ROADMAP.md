@@ -103,8 +103,8 @@ Running the harness only against Three Pigs and Career Compass is insufficient t
 | `career-compass` | product-spec | Medium (8–12 scenes) | Full validation pipeline, emotional arc ✅ exists |
 | `oss-product-brief` | product-spec | Small (3–5 scenes) | Minimal viable product-spec universe ✅ exists |
 | `curse-of-strahd` | game-campaign | Large (30+ scenes, 3+ arcs) | Arc-level coherence, scoped overlay, scale ceiling ✅ exists |
-| `legal-nda` | legal-contract | Small (4–6 clauses as scenes) | Contradicts-as-warning, breach scene requirement |
-| `clinical-triage` | clinical-pathway | Medium (8–10 scenes) | branching_outcomes_required, contraindication as contradicts |
+| `requirements-conflict` | contract | Small (4–6 scenes) | Contradicts-as-warning between conflicting requirements, breach scene requirement |
+| `issue-triage` | maintenance-service | Medium (8–10 scenes) | branching_outcomes_required, contraindicated fix as contradicts |
 | `curriculum-unit` | serialized-drama | Small (5–7 scenes) | prerequisite chains, serialized character development |
 
 **Scale tiers to validate explicitly:**
@@ -113,7 +113,7 @@ Running the harness only against Three Pigs and Career Compass is insufficient t
 - **Medium** (6–15 stories, 20–50 scenes): harness runs in <30 seconds; arc grouping optional
 - **Large** (15+ stories, 50+ scenes): arc grouping required; harness runtime is a design constraint
 
-**Testing priority:** `legal-nda` first (validates contradicts-as-warning in a real domain), `clinical-triage` second (validates branching_outcomes_required).
+**Testing priority:** `requirements-conflict` first (validates contradicts-as-warning for conflicting product requirements), `issue-triage` second (validates branching_outcomes_required for diagnostic workflows).
 
 ---
 
