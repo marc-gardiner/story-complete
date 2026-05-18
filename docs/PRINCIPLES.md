@@ -96,11 +96,13 @@ Story Complete produces a validated product model: characters, stories, scenes w
 
 Jira integration is a future connector, not a core concern. When built, it is a sync layer: Story Complete-validated stories flow into Jira as well-formed tickets. Jira is never the authoring surface. Story Complete is upstream.
 
-### 2. The file is the unit of storage.
+### 2. The file is the unit of storage. Markdown + Git is the CMS persistence layer.
 
 One markdown file per node. Files are the canonical source of truth. A derived graph index is maintained for querying, validation, and collaboration — but when the index and the files diverge, files win and the index is rebuilt.
 
 This gives portability, version control, LLM-native authoring, and human readability without a database dependency at the core.
+
+**CMS Architecture implication:** A future Universe Design CMS will persist to markdown files, not JSON. Git handles concurrency (branching), atomicity (per-file commits), history (blame/log), and rollback (git revert) — all capabilities a database would provide. Each node edit is one file write, enabling atomic updates and clean conflict resolution. The CMS writes markdown; the validator runs on markdown; JSON becomes a derived, read-optimized view for AI consumption (see Principle 3 and Phase 4 in VISION.md). This inverts the usual persistence question: the authoring surface (CMS) reads and writes markdown; the AI surface (Claude, analysis tools) consumes compiled JSON.
 
 ### 3. The format is JSON front matter + markdown body.
 

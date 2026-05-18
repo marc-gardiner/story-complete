@@ -233,6 +233,30 @@ INVEST and SPIDR quality gates specified as Pass 3 extensions. Schema v1.2: `wor
 
 ---
 
+### Future: Universe Design CMS (Post-Phase 6)
+
+*A web-based collaborative authoring environment. Architecture note: the CMS is a markdown editor with git backing, not a database-backed application.*
+
+**Persistence Architecture:**
+- **CMS surface** (web UI) reads and writes markdown files
+- **Git** (via gh CLI or libgit2) handles concurrency, transactions, history, rollback, blame
+- **NSM validator** (Pass 1-3) runs pre-commit; validates before any git write
+- **Markdown files** remain the canonical source of truth (version-controlled, portable, human-editable)
+- **Derived JSON** (`{universe}.json`) is regenerated post-validation for AI consumption
+
+This avoids the classic persistence problem: instead of asking "how do we handle concurrent writes to a JSON file?", we ask "how do we handle concurrent writes to 200 individual markdown files?" Git already solved this problem. One commit per node edit, branching for workflows, merging for collaboration, full audit trail.
+
+**What this means:**
+- No database required (JSON is never written to directly)
+- Full version history per node (git log)
+- Atomic per-node updates (one file = one transaction)
+- Draft/publish via git branches
+- Rollback is instant (git revert)
+- Conflict resolution is built-in (git merge)
+- Multiple editors work simultaneously (git branching)
+
+---
+
 ### Phase 2 — Obsidian Plugin `[planned]`
 
 *First distribution channel. Proof of concept with real users. Priority: ships before Phase 4 — the visualiser is the primary adoption barrier.*
@@ -261,7 +285,22 @@ INVEST and SPIDR quality gates specified as Pass 3 extensions. Schema v1.2: `wor
 
 ### Phase 3 — Validation Pipeline `[active]`
 
-*Make cross-file consistency deterministic. Make validation runnable.*
+*Make cross-file consistency deterministic. Make validation runnable. Prepare universes for AI consumption.*
+
+**AI-Ready Universe Format:**
+
+Before Phase 4 LLM authoring ships, universes must be serializable to a unified JSON format optimized for AI consumption (see VISION.md "AI-Ready Format" section). This is a compile step, not a persistence mechanism — markdown files remain the source of truth.
+
+- [ ] Implement `tools/serialize.py`
+  - [ ] Reads all `.md` files from a universe directory
+  - [ ] Parses JSON headers and full prose (not truncated)
+  - [ ] Builds explicit edge list (from scattered `connections` fields)
+  - [ ] Optionally resolves template variables (`{{scope.field}}`)
+  - [ ] Parses prose sections (Setup, Expected Outcomes, World Change, etc.)
+  - [ ] Outputs single `{universe}.json` (~1.2MB for medium universes)
+  - [ ] Supports `--resolve-templates`, `--compact`, `--format jsonl` options
+- [ ] Integrate into validation pipeline: regenerate JSON after successful Pass 3 (or manually via CLI)
+- [ ] Add `nsm-context export` command for coding agents (flattened, dereferenced universe for system prompt injection)
 
 **Validation layer taxonomy:**
 
