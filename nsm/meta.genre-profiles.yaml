@@ -1,5 +1,5 @@
 id: meta.genre-profiles
-version: "1.1"
+version: "1.2"
 description: >
   Registry of named genre profiles for Story Complete universes.
   Each profile declares check overrides and genre-level rules.
@@ -11,6 +11,14 @@ owned_by: meta
 review_trigger: any new universe genre proposed, or when a genre's check overrides are disputed
 
 changelog:
+  "1.2": >
+    Renamed clinical-pathway → maintenance-service (broader: covers software triage,
+    IT operations, field service, incident management, not only healthcare).
+    Renamed legal-contract → contract (broader: covers product requirements governance,
+    SLAs, API contracts, and service agreements, not only legal documents).
+    Added branching_outcomes_required check_override_key — activates the Pass 3
+    check requiring ≥2 world_change outcomes on branching scenes; set to blocking
+    on maintenance-service.
   "1.1": >
     Phase B — Narrative Integrity Framework: added propp_location_check and
     propp_acquisition_check override keys. Added check_override_keys registry
@@ -91,6 +99,17 @@ check_override_keys:
     allowed_values: [warning, blocking, suppressed]
     controls: _p3_check_propp_acquisition_outcome
 
+  branching_outcomes_required:
+    description: >
+      When set to blocking or warning, every scene with a rule threshold or
+      multi-path precondition must declare ≥2 outcomes in world_change[].
+      Required in genres where every action step can resolve multiple ways
+      (maintenance-service, diagnostic, or investigative workflows).
+      Suppressed by default when this key is absent.
+    default: suppressed (when key absent)
+    allowed_values: [warning, blocking, suppressed]
+    controls: _p3_check_branching_outcomes_required
+
 ---
 
 genre_profiles:
@@ -139,11 +158,13 @@ genre_profiles:
       propp_sequence_check: blocking
       propp_location_check: warning
 
-  clinical-pathway:
+  maintenance-service:
     description: >
-      Healthcare protocol. Every branch point requires explicit failure
-      handling. Contraindications are contradicts edges. No episodic
-      reset — patient history always accumulates. Highest strictness.
+      Service or maintenance workflow — software issue triage, field service,
+      IT operations, incident management, or any domain where each diagnostic
+      or action step can resolve multiple ways. Every branch point requires
+      explicit outcome coverage; contraindicated actions are contradicts edges.
+      No episodic reset — service history accumulates. Highest strictness.
     coherence_model: continuous
     genre_rules: []
     check_overrides:
@@ -151,13 +172,15 @@ genre_profiles:
       contradicts_unresolved: blocking
       precondition_satisfiability: blocking
       propp_sequence_check: suppressed
+      branching_outcomes_required: blocking
 
-  legal-contract:
+  contract:
     description: >
-      Contract or compliance document. Contradictions are legal risk
-      signals, not hard blockers — they may be intentional ambiguity
-      requiring counsel review. Adversarial coverage (breach scenarios)
-      is required.
+      Contract, agreement, or requirements governance document. Contradictions
+      between clauses or requirements are warnings — they may be intentional
+      ambiguity requiring resolution rather than hard design errors. Breach or
+      violation scenarios are required. Covers legal contracts, product
+      requirements governance, SLAs, API contracts, and service agreements.
     coherence_model: continuous
     genre_rules: []
     check_overrides:
