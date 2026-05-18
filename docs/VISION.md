@@ -4,6 +4,92 @@ Reference document for long-term strategy, market positioning, domain expansion,
 
 ---
 
+## Infrastructure and OpEx Strategy: BYOK + Zero Ops
+
+Story Complete minimizes operational burden through **BYOK (Bring Your Own Key)** for both compute and data:
+
+### User-Provided Keys
+
+**LLM (Claude API):** Users provide their own Anthropic API key
+- Story Complete never handles Claude API costs
+- Users see their own Claude usage in their Anthropic dashboard
+- Scales without increasing our operational expenses
+
+**Database (Supabase Postgres):** Users provide their own Supabase credentials
+- Story Complete never hosts user data
+- Users create a free Supabase account (2-minute signup)
+- Supabase free tier covers Phase 4+ small teams indefinitely
+- When they grow, they upgrade their own Supabase account
+- We handle zero billing, zero ops, zero infrastructure
+
+### Why BYOK
+
+1. **Zero operational burden** — no billing systems, no license management, no infrastructure to scale
+2. **Full data portability** — standard Postgres schema; users can self-host or migrate anytime
+3. **Consistent with methodology** — users own their specifications, not locked into our platform
+4. **Cost-aligned** — users only pay for what they use (Supabase + Claude); we incur no hosting costs
+
+### Try-Before-You-Buy: Demo Sandbox
+
+For first-time users:
+
+```
+"Try Story Complete Free"
+     ↓
+30-day demo Supabase account (pre-created)
+     ↓
+CMS pre-loaded with example universes (three-pigs, career-compass)
+     ↓
+Full functionality: create universes, validate, export
+     ↓
+After 30 days: "Bring your own Supabase account to keep your work"
+     ↓
+They create free Supabase account; demo data imports automatically
+```
+
+**Cost to us:** Zero (demo account lives in Supabase free tier; they handle cleanup)
+
+**Result:** Users try the product risk-free; conversion happens when they want to keep their work or collaborate with teams
+
+---
+
+## Go-to-Market: Audience and Channels
+
+The buyer is a VP Engineering or Head of Product at a Series B–pre-IPO SaaS company. The distribution strategy reaches them through three channels:
+
+### 1. Developers (CLI + Reference Universes)
+
+**Phase 3:** Ship open-source validator CLI and reference universes
+- Free; appeals to technical early adopters
+- Publish to GitHub, HackerNews, /r/programming
+- Message: "Integrity testing for product specs"
+
+### 2. Knowledge Workers (Obsidian Plugin)
+
+**Phase 3-4:** Ship lightweight Obsidian plugin
+- Free; no paywalls or gating (all genres available)
+- Plugin connects to user's own Supabase account (BYOK)
+- Includes: node templates, validation, graph view, markdown sync
+- Published to Obsidian community marketplace
+- Message: "Local-first spec authoring with integrity checks"
+- Drives awareness among PMs, product designers, knowledge workers
+
+### 3. Product Leaders (Web CMS + Marketing)
+
+**Phase 4-5:** Ship web CMS (same Supabase database as Obsidian plugin)
+- Free tier: Supabase free tier limits (covers small teams)
+- Paid tier: upgraded Supabase account (when they grow)
+- Features: concurrent editing, review workflows, audit trail, team collaboration
+- Message: "Product specs that scale across teams"
+
+**Phase 4:** Ship marketing video (3-4 min screencast)
+- Problem: "Your product is a graph, not a list"
+- Methodology: scene-based spec with preconditions, outcomes, world change
+- Demo: validator catching precondition mismatch, concurrent editing, JSON export for AI
+- CTA: "Try the sandbox free; no credit card"
+
+---
+
 ## Public Presence Strategy
 
 The goal is not awareness. The goal is citation. Write the pieces that get quoted when someone else tries to articulate what is wrong with flat backlogs. Be the reference, not the summary.
@@ -275,10 +361,80 @@ The key insight: **Juggl's vocabulary and styling transfer directly to Cytoscape
 
 ---
 
+## Infrastructure and OpEx Strategy
+
+### Principle: Minimize Operations Burden
+
+Story Complete infrastructure prioritizes **managed services over self-hosted** to minimize OpEx (operational cost + time spent managing infrastructure).
+
+**Phases 2-3: Zero Cost, Zero Ops (GitHub + Obsidian)**
+- Markdown files are stored in GitHub (free public repos)
+- Obsidian plugin provides local-first authoring experience
+- Git is the distribution and backup mechanism
+- No database, no server, no ops
+- Cost: $0/month
+- Ops burden: ~1 hour/month (git workflows)
+
+**Phase 4+: Minimal Cost, Zero Ops (Supabase + Web CMS)**
+
+When multi-user concurrent editing is needed:
+- **Supabase** (managed Postgres): handles persistence, auth, realtime
+  - Free tier: covers Phase 4 small teams indefinitely
+  - Starter tier: $25/month (covers 95% of team use cases)
+  - Pro tier: $125/month (for scale)
+- **Web CMS backend**: FastAPI or Django, deployed on serverless (Railway, Render, or similar)
+- **Markdown export**: periodic snapshots to GitHub for distribution and review
+
+**Why this matters:**
+- Self-hosted Postgres: $10-50/month server + ~10 hours/month operational work
+- Supabase: $25/month + ~0 hours/month (fully managed)
+- Total OpEx comparison: Managed services cost 10x less when you account for operational time
+
+**Architecture:**
+```
+Phase 2-3:
+  Markdown ← Obsidian (local) ← → GitHub (distribution)
+  
+Phase 4+:
+  Supabase DB ← → Web CMS UI
+       ↓ (export on publish)
+    Markdown → GitHub (snapshots for review, distribution)
+```
+
+### AI-Ready Format: Universe Serialization
+
+Before Phase 4 ships, universes must be available in an **AI-optimized format**: a single unified JSON representation per universe containing all nodes, explicit graph structure, complete prose, and embedded schema metadata. This is generated by `tools/serialize.py` after validation passes.
+
+**Why a separate format:** Markdown source files are human-authored and human-editable (source of truth). But AI systems need:
+- All nodes in one atomic read (no multi-file I/O)
+- Complete, untruncated prose (not 300-char summaries)
+- Explicit graph edges (no inference needed)
+- Template variables resolved or annotated
+- Metadata self-sufficient (no reaching for external schema files)
+
+**Design:**
+- **Input**: a valid universe directory (post-validation)
+- **Output**: `{universe}.json` (~1.2MB for career-compass; fits in prompt with caching)
+- **Structure**: `{ universe, nodes[], edges[], metadata }`
+- **Generated**: automatically after successful validation; included in git after release
+- **Consumed by**: Claude API (with prompt caching for efficiency), analysis tools, AI agents
+
+**Prompt caching pattern:**
+```
+System prompt: "You are an NSM validator..."
+Cache block: {universe.json}  ← Marked ephemeral (50% token savings on re-reads)
+User query: "Why does scene.first-match-encounter fail?"
+```
+
+**Implication for CMS:** The CMS reads/writes to Supabase and exports to markdown as distribution artifacts. JSON is regenerated as a compile step. This keeps the live editing surface (CMS), human-readable distribution format (markdown), and AI consumption surface (JSON) cleanly separated.
+
+---
+
 ## Phase 4 — LLM Authoring Layer
 
 *The authoring assistant. Pass 4 validation. The product becomes interactive.*
 
+- [ ] Implement `tools/serialize.py` — generate unified JSON per universe
 - [ ] Authoring prompts for each node type (character, location, scene, etc.)
 - [ ] Implement Pass 4: LLM reasoning with injected structured context
   - [ ] Character consistency across scenes (including secondary_characters)
