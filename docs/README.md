@@ -16,6 +16,29 @@ The scene graph is a **Narrative State Machine**: each scene is a state transiti
 
 ---
 
+## Specification Engineering
+
+**Specification Engineering** is the application of software engineering discipline to the specification itself — not to the code, not to the tests, but to the spec.
+
+Software engineering solved document chaos long ago: version control, schemas, linters, coverage requirements, deterministic pipelines. Specification practice never followed. PRDs are still prose documents stored in wikis, validated by human re-reading. They have no schema, no integrity checks, no coverage metric, no build step. They are documents. They are not engineered.
+
+Story Complete treats the specification as an engineering artifact:
+
+| Software Engineering | Specification Engineering |
+|---|---|
+| Source code in version control | Spec nodes in version control |
+| Type system and schema | JSON front-matter schema (Pass 1) |
+| Linker / reference checker | Graph reference resolution (Pass 2) |
+| Static analysis | Semantic graph integrity (Pass 3) |
+| Test coverage | Node coverage — objects, characters, rules |
+| Failing tests block merge | Unresolved contradictions block merge |
+| Deterministic build pipeline | Passes 1–3 always deterministic |
+| Bounded AI-assisted analysis | Pass 4 reasoning modules (on-demand) |
+
+The Narrative State Machine is the runtime. The validator is the compiler. A scene with an unsatisfiable precondition is a type error. An orphaned scene is dead code. A `contradicts` connection is a failing test that blocks merge. The pipeline does not generate artefacts — it validates the specification itself, before a line of code is written.
+
+---
+
 ## Why Stories, Not Documents
 
 Traditional PRDs fail in predictable ways:
