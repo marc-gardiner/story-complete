@@ -3,7 +3,7 @@
   "id": "scene.fix-applied",
   "type": "scene",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "primary_character": "character.support-engineer",
   "location": "location.investigation-workspace",
   "object": "object.resolution-tracker",

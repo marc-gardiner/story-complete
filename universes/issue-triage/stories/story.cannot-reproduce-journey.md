@@ -3,7 +3,7 @@
   "id": "story.cannot-reproduce-journey",
   "type": "story",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "character": "character.support-engineer",
   "story_type": "recovery",
   "scenes": [

@@ -3,7 +3,7 @@
   "id": "scene.issue-resolved",
   "type": "scene",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "primary_character": "character.support-engineer",
   "location": "location.issue-closed",
   "object": "object.resolution-tracker",
