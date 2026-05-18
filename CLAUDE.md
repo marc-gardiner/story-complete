@@ -8,11 +8,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Story Complete** is a narrative modelling tool built on the **Narrative State Machine (NSM)** architecture. Specifications are markdown files organized as narrative nodes: characters, locations, objects, scenes, stories, arcs, and rules. The graph connecting them emerges from narrative relationships declared in each file's `connections` block. Each scene is a state transition, `preconditions` are the guard conditions, and `world_change` is the transition output.
 
-Four active universes live in `universes/`:
+Five active universes live in `universes/`:
 - **Career Compass** — an AI-powered career guidance product (primary universe; tags: `career-compass`)
 - **Curse of Strahd** — a game-campaign universe; canonical example of rule #7 (the Tarokka condition pattern); largest universe (tags: `curse-of-strahd`)
 - **Three Pigs** — a POC/demo universe using the Three Little Pigs narrative (tags: `three-little-pigs`)
 - **Plausible Analytics** — an open source product brief POC (directory: `universes/plausible/`, id: `universe.plausible`)
+- **Curriculum Unit** — a serialized-drama universe validating prerequisite chains and serialized character development (directory: `universes/curriculum-unit/`, id: `universe.curriculum-unit`)
 
 **Directory layout:**
 - `docs/` — README.md, SETUP.md, ROADMAP.md, PRINCIPLES.md, VISION.md
