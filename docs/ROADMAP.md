@@ -233,6 +233,48 @@ INVEST and SPIDR quality gates specified as Pass 3 extensions. Schema v1.2: `wor
 
 ---
 
+### Future: Universe Design CMS (Post-Phase 6)
+
+*A web-based collaborative authoring environment. Architecture note: the CMS is a markdown editor with git backing, not a database-backed application.*
+
+**Persistence Architecture:**
+- **CMS surface** (web UI) reads and writes markdown files
+- **Git** (via gh CLI or libgit2) handles concurrency, transactions, history, rollback, blame
+- **NSM validator** (Pass 1-3) runs pre-commit; validates before any git write
+- **Markdown files** remain the canonical source of truth (version-controlled, portable, human-editable)
+- **Derived JSON** (`{universe}.json`) is regenerated post-validation for AI consumption
+
+This avoids the classic persistence problem: instead of asking "how do we handle concurrent writes to a JSON file?", we ask "how do we handle concurrent writes to 200 individual markdown files?" Git already solved this problem. One commit per node edit, branching for workflows, merging for collaboration, full audit trail.
+
+**What this means:**
+- No database required (JSON is never written to directly)
+- Full version history per node (git log)
+- Atomic per-node updates (one file = one transaction)
+- Draft/publish via git branches
+- Rollback is instant (git revert)
+- Conflict resolution is built-in (git merge)
+- Multiple editors work simultaneously (git branching)
+
+---
+
+### Infrastructure: Phases 2-3 (Zero OpEx)
+
+**Architecture:** Markdown in GitHub + Obsidian plugin (local-first)
+
+- GitHub hosts public markdown repositories (free)
+- Obsidian plugin provides schema validation and graph view locally
+- NSM validator runs pre-commit (via git hooks or CI)
+- No database required; no infrastructure to manage
+- Optional: Obsidian Sync ($8/month) for personal cloud backup
+- Optional: GitHub Actions for validation automation (free)
+
+**Cost:** $0-8/month
+**Ops burden:** ~1 hour/month (git workflows)
+
+Markdown files remain the source of truth, fully portable, fully version-controlled. Stay here as long as this workflow scales.
+
+---
+
 ### Phase 2 — Obsidian Plugin `[planned]`
 
 *First distribution channel. Proof of concept with real users. Priority: ships before Phase 4 — the visualiser is the primary adoption barrier.*
@@ -261,7 +303,22 @@ INVEST and SPIDR quality gates specified as Pass 3 extensions. Schema v1.2: `wor
 
 ### Phase 3 — Validation Pipeline `[active]`
 
-*Make cross-file consistency deterministic. Make validation runnable.*
+*Make cross-file consistency deterministic. Make validation runnable. Prepare universes for AI consumption.*
+
+**AI-Ready Universe Format:**
+
+Before Phase 4 LLM authoring ships, universes must be serializable to a unified JSON format optimized for AI consumption (see VISION.md "AI-Ready Format" section). This is a compile step, not a persistence mechanism — markdown files remain the source of truth.
+
+- [ ] Implement `tools/serialize.py`
+  - [ ] Reads all `.md` files from a universe directory
+  - [ ] Parses JSON headers and full prose (not truncated)
+  - [ ] Builds explicit edge list (from scattered `connections` fields)
+  - [ ] Optionally resolves template variables (`{{scope.field}}`)
+  - [ ] Parses prose sections (Setup, Expected Outcomes, World Change, etc.)
+  - [ ] Outputs single `{universe}.json` (~1.2MB for medium universes)
+  - [ ] Supports `--resolve-templates`, `--compact`, `--format jsonl` options
+- [ ] Integrate into validation pipeline: regenerate JSON after successful Pass 3 (or manually via CLI)
+- [ ] Add `nsm-context export` command for coding agents (flattened, dereferenced universe for system prompt injection)
 
 **Validation layer taxonomy:**
 
@@ -370,9 +427,72 @@ For preconditions written as open prose strings that cannot be resolved by field
 
 ---
 
+### Infrastructure: Phase 4+ (Minimal OpEx)
+
+**Architecture:** Supabase (managed Postgres) + Web CMS
+
+When multi-user concurrent editing is needed, migrate to managed services:
+
+- **Supabase** (managed Postgres + auth + realtime)
+  - Free tier: 2GB DB, 100MB bandwidth (covers Phase 4 indefinitely)
+  - Starter tier: $25/month (10GB DB, 250GB bandwidth; covers most teams)
+  - Pro tier: $125/month (for scale)
+- **Web CMS backend:** FastAPI or Django on serverless (Railway, Render, Fly.io, or similar)
+  - Cost: $10-50/month for small teams (pay-as-you-go)
+- **Obsidian plugin:** continues to work; users can choose local-first or web CMS
+- **Markdown export:** CMS exports to markdown on publish; snapshots committed to GitHub
+
+**Cost trajectory:**
+- Phase 4 (small team): $0-25/month (Supabase free tier + serverless)
+- Phase 5 (growing): $25-75/month (Supabase starter + backend)
+- Phase 5+ (enterprise): $125+/month (Supabase pro, or migrate if cheaper)
+
+**Ops burden:** ~0 hours/month (Supabase is fully managed; serverless is managed)
+
+**Why Supabase over self-hosted Postgres:**
+- Zero operational overhead (they manage upgrades, backups, scaling)
+- Open source (not vendor lock-in; can migrate to self-hosted later)
+- Postgres SQL (portable; same as self-hosted)
+- Built-in auth, realtime, storage
+- Free tier is generous (covers early teams)
+- Total OpEx comparison: $25/month managed << $10-50/month self-hosted + 10 hrs/month ops time
+
+---
+
 ### Phase 4 — LLM Authoring Layer `[planned]`
 
+*The authoring assistant. Web CMS with concurrent editing. Pass 4 validation. Try-before-you-buy sandbox. Marketing launch.*
+
 Authoring prompts per node type, Pass 4 reasoning, story review generator, contradiction resolution assistant, Claude plugin, coding agent context export. See [VISION.md](VISION.md) for full spec and module list.
+
+**Infrastructure:**
+- [ ] Set up Supabase project (free tier initially)
+- [ ] Implement Postgres schema (nodes, edges, audit_log, branches tables)
+- [ ] Build web CMS backend (FastAPI or Django)
+- [ ] Deploy to serverless (Railway, Render, Fly.io)
+- [ ] Implement markdown export pipeline (CMS → markdown → GitHub)
+- [ ] Implement branching UI (draft/publish workflows in CMS)
+- [ ] Implement BYOK flow: users connect their own Supabase credentials to CMS
+
+**Demo Sandbox (Try-Before-You-Buy):**
+- [ ] Create separate demo Supabase project
+- [ ] Pre-load with example universes (three-pigs, career-compass)
+- [ ] Build sign-up flow: user email → auto-create demo account → CMS access
+- [ ] Implement 30-day trial expiration (Supabase auto-deletes after trial)
+- [ ] Implement import flow: when user brings own Supabase account, import demo data
+- [ ] Build "Upgrade" messaging: "Keep your work — bring your own Supabase account"
+- [ ] Cost: $0 (runs on Supabase free tier; they handle cleanup)
+
+**Marketing:**
+- [ ] Ship marketing video (3-4 min screencast):
+  - Problem statement (30s): "Your product is a graph, not a list"
+  - Methodology demo (1 min): character → scene → preconditions → world change
+  - Validator in action (1 min): catching precondition mismatch + concurrent editing
+  - AI integration (30s): JSON export, feed to Claude for analysis
+  - Call-to-action (30s): "Try the sandbox free; no credit card"
+- [ ] Post to: Product Hunt, Hacker News, /r/ProductManagement, /r/ObsidianMD
+- [ ] Embed on landing page (README or dedicated site)
+- [ ] Timing: publish in parallel with CMS launch (Phase 4-5 boundary)
 
 ### Phase 5 — Community Plugin `[planned]`
 
