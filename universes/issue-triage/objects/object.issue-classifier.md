@@ -7,8 +7,9 @@
   "owned_by": "issue-triage",
   "tags": ["issue-triage"],
   "outcomes": {
-    "critical-flagged": "issue has been classified as critical severity requiring immediate escalation",
-    "standard-priority-set": "issue has been classified as non-critical with a standard priority assignment"
+    "severity-assigned": "a severity label has been applied to the issue and the reporter notified of expected response time",
+    "critical-flagged": "issue has been classified as critical severity and a senior engineer has been paged",
+    "standard-priority-set": "issue has been assigned a standard priority level and queued for investigation"
   }
 }
 ```
