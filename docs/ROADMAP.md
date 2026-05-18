@@ -105,7 +105,7 @@ Running the harness only against Three Pigs and Career Compass is insufficient t
 | `curse-of-strahd` | game-campaign | Large (30+ scenes, 3+ arcs) | Arc-level coherence, scoped overlay, scale ceiling ✅ exists |
 | `requirements-conflict` | contract | Small (4–6 scenes) | Contradicts-as-warning between conflicting requirements, breach scene requirement |
 | `issue-triage` | maintenance-service | Medium (8–10 scenes) | branching_outcomes_required, contraindicated fix as contradicts |
-| `curriculum-unit` | serialized-drama | Small (5–7 scenes) | prerequisite chains, serialized character development |
+| `curriculum-unit` | serialized-drama | Small (5–7 scenes) | prerequisite chains, serialized character development ✅ exists |
 
 **Scale tiers to validate explicitly:**
 - **Micro** (1–3 stories, ≤8 scenes): harness runs in <1 second

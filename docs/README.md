@@ -257,13 +257,18 @@ universes/                           ← one subdirectory per universe (story la
   plausible/                         ← product-spec universe (OSS brief POC)
     universe.plausible.md
     characters/  locations/  objects/  scenes/  stories/  rules/
+
+  curriculum-unit/                   ← serialized-drama universe (prerequisite chains POC)
+    universe.curriculum-unit.md
+    characters/  locations/  objects/  scenes/  stories/  rules/
 ```
 
-Four universes live in `universes/`:
+Five universes live in `universes/`:
 - **Career Compass** — an AI-powered career guidance product (primary universe; tags: `career-compass`)
 - **Curse of Strahd** — a game-campaign universe; canonical example of rule #7 (the Tarokka condition pattern); largest universe (tags: `curse-of-strahd`)
 - **Three Pigs** — a POC/demo universe; the golden fixture for the regression test corpus (tags: `three-little-pigs`)
 - **Plausible Analytics** — an open source product brief POC (tags: `oss-product-brief`)
+- **Curriculum Unit** — a serialized-drama universe validating prerequisite chains and serialized character development (tags: `curriculum-unit`)
 
 ---
 
