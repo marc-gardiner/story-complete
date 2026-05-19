@@ -103,6 +103,39 @@ def _build_edges(meta: dict, node_ids: set[str]) -> list[dict]:
     return edges
 
 
+def _resolve_preconditions(header: dict, nodes: dict[str, NodeFile]) -> list[dict]:
+    """Inline world_change or outcomes data into typed {source, outcome} preconditions.
+
+    For scene. sources: resolves to the matching world_change entry dict.
+    For object. sources: resolves to {id, description} from the outcomes map.
+    Prose preconditions ({condition: ...}) pass through unchanged.
+    Always included in serialized output; unresolvable references set resolved: null.
+    """
+    _norm = lambda s: str(s).replace("-", "_")
+    result = []
+    for p in (header.get("preconditions") or []):
+        if not (isinstance(p, dict) and "source" in p and "outcome" in p):
+            result.append(p)
+            continue
+        entry = dict(p)
+        source, outcome = p["source"], p["outcome"]
+        source_node = nodes.get(source)
+        resolved = None
+        if source_node is not None:
+            if source.startswith("scene."):
+                for wc in (source_node.header.get("world_change") or []):
+                    if isinstance(wc, dict) and wc.get("id") == outcome:
+                        resolved = wc
+                        break
+            elif source.startswith("object."):
+                desc = (source_node.header.get("outcomes") or {}).get(_norm(outcome))
+                if desc is not None:
+                    resolved = {"id": outcome, "description": desc}
+        entry["resolved"] = resolved
+        result.append(entry)
+    return result
+
+
 def _get_header(nid: str | None, nodes: dict[str, NodeFile]) -> dict | None:
     if not nid:
         return None
@@ -197,6 +230,7 @@ def serialize_universe(
             "header": node.header,
             "prose": prose,
             "sections": _parse_sections(prose),
+            "resolved_preconditions": _resolve_preconditions(node.header, nodes),
         })
 
     if fmt == "jsonl":
@@ -207,8 +241,13 @@ def serialize_universe(
 
     dest = output or (universe_dir / f"{universe_name}.json")
     dest.write_text(text, encoding="utf-8")
+    try:
+        json.loads(dest.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        print(f"ERROR: {dest} is not valid JSON: {exc}", file=sys.stderr)
+        sys.exit(1)
     size_kb = len(text.encode("utf-8")) / 1024
-    print(f"{universe_name}: {len(nodes)} nodes, {len(edges)} edges -> {dest} ({size_kb:.1f} KB)")
+    print(f"{universe_name}: {len(nodes)} nodes, {len(edges)} edges -> {dest} ({size_kb:.1f} KB) [JSON valid]")
 
 
 def main() -> None:
