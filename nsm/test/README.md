@@ -20,7 +20,7 @@ python nsm/validate.py --test
 
 This runs the full regression corpus: the validator reads every `.md` node file in each fixture directory, runs the declared passes, and compares the result against that fixture's `expected.yaml`. The suite passes only if every fixture matches its `expected.yaml` exactly.
 
-The golden fixture is an exception — it points to a full live universe via `universe_path` rather than containing inline files.
+Golden fixtures are exceptions — they point to full live universes via `universe_path` rather than containing inline files. Two golden fixtures exist: `test.golden-three-pigs` (episodic-comedy genre) and `test.golden-story-complete` (product-spec genre).
 
 ---
 
@@ -60,7 +60,9 @@ warnings:
 
 | Fixture | Pass | Property tested | Expected result |
 |---|---|---|---|
-| `test.golden-three-pigs` | 1–3 | Full valid universe — all checks should pass | All pass |
+| `test.golden-three-pigs` | 1–3L2 | Full valid episodic-comedy universe — golden fixture for the `episodic-comedy` genre | All pass |
+| `test.golden-story-complete` | 1–3L2 | Story Complete product spec universe — golden fixture for the `product-spec` genre; the product modelling itself | Pass with stubs/INVEST I warns |
+| `test.golden-requirements-conflict` | 1–3L2 | Requirements-conflict universe — validates `contract` genre downgrades `contradicts_unresolved` to warning | Pass 3 warn |
 | `test.schema-missing-required-field` | 1 | Scene missing its `location` field | Pass 1 block |
 | `test.schema-wrong-id-prefix` | 1 | Character file whose `id` starts with `scene.` instead of `character.` | Pass 1 block |
 | `test.schema-unknown-status` | 1 | Node whose `status` value is not in the allowed list | Pass 1 block |

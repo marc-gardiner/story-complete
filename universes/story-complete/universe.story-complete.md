@@ -1,0 +1,98 @@
+```json
+{
+  "id": "universe.story-complete",
+  "type": "universe",
+  "version": "1.0",
+  "status": "active",
+  "owned_by": "story-complete-team",
+  "genre": "product-spec",
+  "tags": ["story-complete", "product-governance", "golden"],
+  "assertions": [
+    {
+      "id": "assert.validator-declares-passing-outcome",
+      "type": "outcome_exists",
+      "subject": "object.nsm-validator",
+      "outcome": "validation-passed",
+      "description": "The NSM validator must declare a validation-passed outcome. If this assertion fails, the validator object node has drifted from the spec — the outcome was renamed or removed without updating the object node."
+    },
+    {
+      "id": "assert.serializer-declares-export-outcome",
+      "type": "outcome_exists",
+      "subject": "object.serialized-universe",
+      "outcome": "export-produced",
+      "description": "The serialized universe object must declare an export-produced outcome. If this assertion fails, the serializer object node has drifted — the outcome was renamed or removed."
+    },
+    {
+      "id": "assert.validation-scenes-reference-determinism-rule",
+      "type": "all_reference",
+      "subjects": [
+        "scene.pass1-passed",
+        "scene.pass2-passed",
+        "scene.pass3-passed",
+        "scene.universe-fixture-passes"
+      ],
+      "field": "connections.rules_in_effect",
+      "target": "rule.determinism-boundary",
+      "description": "Every scene that exercises the NSM validator must reference rule.determinism-boundary in its rules_in_effect. The determinism boundary is the physics of the validation pipeline."
+    },
+    {
+      "id": "assert.authoring-scenes-reference-fixture-rule",
+      "type": "all_reference",
+      "subjects": [
+        "scene.schema-consulted",
+        "scene.node-authored"
+      ],
+      "field": "connections.rules_in_effect",
+      "target": "rule.scene-as-fixture",
+      "description": "Every scene in the authoring surface must reference rule.scene-as-fixture. Authoring scenes must demonstrate awareness that what they are writing is itself a fixture — the scene is the test spec."
+    }
+  ]
+}
+```
+
+# Universe: Story Complete
+
+## What This Universe Models
+
+Story Complete modelled with Story Complete. This universe is the canonical reference for the `product-spec` genre — a complete, fully-authored universe specifying the product that contains it. It is simultaneously the tool's self-description and its own test.
+
+The product is the Narrative State Machine (NSM) authoring and validation system. Its three-surface offering: Author (schema-guided node authoring), Validate (deterministic Pass 1-3 integrity checking), and Export (serialization to AI-consumable JSON). The universe models all three surfaces through characters, locations, objects, scenes, stories, and rules.
+
+## Why This Universe Is the Golden Reference
+
+The Three Pigs universe is the golden fixture for the `episodic-comedy` genre — small, complete, and calibrated for structural regression testing. Career Compass is a rich `product-spec` universe but models a fictional product.
+
+This universe models the actual product. When Story Complete's capabilities change — when a new object is added, when a validation rule is updated, when a new pass is introduced — this universe must be updated to reflect the change and must re-pass all validation. The spec and the product are the same thing. Drift between them is immediately visible.
+
+This is the most demanding golden fixture in the corpus. It cannot be a snapshot of the product as it was; it must be current with the product as it is.
+
+## Domain Invariants
+
+The four assertions in this universe's `assertions[]` block express the load-bearing invariants:
+
+1. **`validator-declares-passing-outcome`** — The NSM validator must have a `validation-passed` outcome. If the validator object is updated without updating its outcomes, this assertion fails.
+
+2. **`serializer-declares-export-outcome`** — The serialized universe must have an `export-produced` outcome. If the serializer object is updated without updating its outcomes, this assertion fails.
+
+3. **`validation-scenes-reference-determinism-rule`** — Every scene that exercises the validator must reference `rule.determinism-boundary`. The determinism boundary is the physics of the validation pipeline.
+
+4. **`authoring-scenes-reference-fixture-rule`** — Every scene in the authoring surface must reference `rule.scene-as-fixture`. The authoring surface is governed by the fixture rule — scenes are the test spec.
+
+## Scope
+
+**Active (Phase 3 complete):**
+- `object.node-schema` — authoring schema governance
+- `object.universe-graph` — the node file collection
+- `object.nsm-validator` — Pass 1-3 + Pass 3L2 validator
+- `object.serialized-universe` — serialize.py output
+
+**Stub (Phase 4-6 planned):**
+- `object.llm-authoring-layer` — AI-assisted node authoring
+- `object.obsidian-plugin` — community distribution channel
+- `object.execution-connectors` — Jira/Gherkin export connectors
+
+The stub objects are named but not specified. Their boundaries are visible in the graph. Their capabilities are not yet authored.
+
+## Regression Contract
+
+Any change to the Story Complete product that adds a new capability, changes an existing outcome, or modifies a validation rule must be reflected in this universe and must re-pass all four validation passes before the change can merge. The universe is the spec. The product cannot diverge from its own spec.
