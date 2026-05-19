@@ -275,12 +275,55 @@ def assign_positions(nodes: list[dict], edges: list[dict]) -> list[dict]:
 
 # ── Main ──────────────────────────────────────────────────────────────────────
 
+_SECTION_RE = re.compile(r"^##\s+(.+)$", re.MULTILINE)
+
+
+def _parse_sections(prose: str) -> dict[str, str]:
+    parts = _SECTION_RE.split(prose)
+    sections: dict[str, str] = {}
+    i = 1
+    while i + 1 < len(parts):
+        key = parts[i].strip().lower().replace(" ", "_")
+        sections[key] = parts[i + 1].strip()
+        i += 2
+    return sections
+
+
+def _load_from_json(json_path: Path) -> tuple[list[dict], list[dict]]:
+    """Load nodes and edges from a serialize.py JSON output file."""
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    edges = data.get("edges", [])
+    nodes: list[dict] = []
+    for n in data.get("nodes", []):
+        header   = n.get("header", {})
+        prose    = n.get("prose", "")
+        sections = n.get("sections") or _parse_sections(prose)
+        # Prefer resolved_preconditions (has inlined world_change data) when available
+        preconditions = n.get("resolved_preconditions") or header.get("preconditions", [])
+        nodes.append({
+            "id":                    n["id"],
+            "type":                  n["type"],
+            "label":                 extract_label(header, prose),
+            "description":           extract_description(prose),
+            "attrs":                 build_attrs(header),
+            "preconditions":         preconditions,
+            "world_change":          header.get("world_change", []),
+            "character_state":       header.get("character_state"),
+            "character_state_after": header.get("character_state_after"),
+            "emotional_arc":         header.get("emotional_arc", []),
+            "sections":              sections,
+        })
+    return nodes, edges
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description="Generate a universe HTML visualization.")
     ap.add_argument("--universe", "-c", default="three-pigs",
                     help="Universe folder name (default: three-pigs)")
     ap.add_argument("--path", "-p", default=None,
                     help="Explicit path to a universe directory (overrides --universe lookup in universes/)")
+    ap.add_argument("--from-json", metavar="PATH", default=None,
+                    help="Read nodes and edges from a serialize.py JSON output instead of markdown files")
     ap.add_argument("--output", "-o", default=None,
                     help="Output HTML path")
     ap.add_argument("--list", "-l", action="store_true",
@@ -307,46 +350,50 @@ def main() -> None:
     untracked.mkdir(exist_ok=True)
     out_path = Path(args.output) if args.output else untracked / f"{args.universe}-universe.html"
 
-    # Pass 1 — collect metadata and prose; build node_ids set
-    raw: list[tuple[dict, str]] = []
-    for md in sorted(cdir.rglob("*.md")):
-        node = parse_node(md)
-        if node and node.node_id and node.node_type:
-            raw.append((node.header, node.prose))
+    if args.from_json:
+        nodes, edges = _load_from_json(Path(args.from_json))
+    else:
+        # Pass 1 — collect metadata and prose; build node_ids set
+        raw: list[tuple[dict, str]] = []
+        for md in sorted(cdir.rglob("*.md")):
+            node = parse_node(md)
+            if node and node.node_id and node.node_type:
+                raw.append((node.header, node.prose))
 
-    if not raw:
-        print(f"No valid nodes in '{args.universe}'.", file=sys.stderr)
-        sys.exit(1)
+        if not raw:
+            print(f"No valid nodes in '{args.universe}'.", file=sys.stderr)
+            sys.exit(1)
 
-    node_ids = {meta["id"] for meta, _ in raw}
+        node_ids = {meta["id"] for meta, _ in raw}
 
-    # Pass 2 — build node dicts and edge list
-    nodes: list[dict] = []
-    all_edges: list[dict] = []
-    for meta, prose in raw:
-        edges = build_edges(meta, node_ids)
-        all_edges.extend(edges)
-        nodes.append({
-            "id":                    meta["id"],
-            "type":                  meta["type"],
-            "label":                 extract_label(meta, prose),
-            "description":           extract_description(prose),
-            "attrs":                 build_attrs(meta),
-            "preconditions":         meta.get("preconditions", []),
-            "world_change":          meta.get("world_change", []),
-            "character_state":       meta.get("character_state"),
-            "character_state_after": meta.get("character_state_after"),
-            "emotional_arc":         meta.get("emotional_arc", []),
-        })
+        # Pass 2 — build node dicts and edge list
+        all_edges: list[dict] = []
+        nodes = []
+        for meta, prose in raw:
+            node_edges = build_edges(meta, node_ids)
+            all_edges.extend(node_edges)
+            nodes.append({
+                "id":                    meta["id"],
+                "type":                  meta["type"],
+                "label":                 extract_label(meta, prose),
+                "description":           extract_description(prose),
+                "attrs":                 build_attrs(meta),
+                "preconditions":         meta.get("preconditions", []),
+                "world_change":          meta.get("world_change", []),
+                "character_state":       meta.get("character_state"),
+                "character_state_after": meta.get("character_state_after"),
+                "emotional_arc":         meta.get("emotional_arc", []),
+                "sections":              {},
+            })
 
-    # Global edge deduplication
-    seen: set[tuple] = set()
-    edges: list[dict] = []
-    for e in all_edges:
-        key = (e["source"], e["target"], e["type"])
-        if key not in seen:
-            seen.add(key)
-            edges.append(e)
+        # Global edge deduplication
+        seen: set[tuple] = set()
+        edges = []
+        for e in all_edges:
+            key = (e["source"], e["target"], e["type"])
+            if key not in seen:
+                seen.add(key)
+                edges.append(e)
 
     nodes = assign_positions(nodes, edges)
 
