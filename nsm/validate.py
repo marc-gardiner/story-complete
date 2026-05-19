@@ -28,6 +28,7 @@ if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
 import argparse
+import json
 import sys
 from collections import Counter
 from pathlib import Path
@@ -130,6 +131,49 @@ def validate_universe(
         "warnings":        warnings,
         "all_issues":      all_issues,
     }
+
+
+# ─── JSON output ─────────────────────────────────────────────────────────────
+
+def _issue_to_dict(issue: Issue) -> dict:
+    return {
+        "node_id":  issue.node_id,
+        "pass":     issue.pass_num,
+        "field":    issue.field,
+        "severity": issue.severity,
+        "reason":   issue.reason,
+    }
+
+
+def _overall(result: dict) -> str:
+    keys = ("pass_1_result", "pass_2_result", "pass_3_result", "pass_3l2_result")
+    non_skip = [result.get(k, "pass") for k in keys if result.get(k, "pass") != "skip"]
+    if "fail" in non_skip:
+        return "fail"
+    if "warn" in non_skip:
+        return "warn"
+    return "pass"
+
+
+def _format_json(results: list[tuple[str, dict]]) -> str:
+    universes = []
+    summary: dict[str, int] = {"total": 0, "pass": 0, "warn": 0, "fail": 0}
+    for name, result in results:
+        overall = _overall(result)
+        universes.append({
+            "name":     name,
+            "genre":    result.get("genre", ""),
+            "pass_1":   result["pass_1_result"],
+            "pass_2":   result["pass_2_result"],
+            "pass_3":   result["pass_3_result"],
+            "pass_3l2": result.get("pass_3l2_result", "pass"),
+            "overall":  overall,
+            "issues":   [_issue_to_dict(i) for i in result["all_issues"]],
+        })
+        summary["total"] += 1
+        summary[overall] = summary.get(overall, 0) + 1
+    return json.dumps({"universes": universes, "summary": summary},
+                      indent=2, ensure_ascii=False)
 
 
 # ─── Pretty-print output ──────────────────────────────────────────────────────
@@ -336,10 +380,19 @@ def main() -> int:
         metavar="MILESTONE",
         help="Validate universe state at a specific milestone (e.g. v1.0)",
     )
+    parser.add_argument(
+        "--format",
+        choices=["text", "json"],
+        default="text",
+        dest="fmt",
+        help="Output format: text (default, coloured) or json (machine-readable)",
+    )
     args = parser.parse_args()
 
     if args.test:
         return run_test_mode()
+
+    use_json = args.fmt == "json"
 
     if args.path:
         target = Path(args.path).resolve()
@@ -349,11 +402,11 @@ def main() -> int:
         name = args.universe or target.name
         nodes = load_nodes(target)
         result = validate_universe(nodes, as_of=args.as_of)
-        _print_result(result, name=name)
-        return 0 if "fail" not in (
-            result["pass_1_result"], result["pass_2_result"],
-            result["pass_3_result"], result.get("pass_3l2_result", "pass"),
-        ) else 1
+        if use_json:
+            print(_format_json([(name, result)]))
+        else:
+            _print_result(result, name=name)
+        return 0 if _overall(result) != "fail" else 1
 
     if args.universe:
         target = UNIVERSES_DIR / args.universe
@@ -363,11 +416,11 @@ def main() -> int:
             return 1
         nodes = load_nodes(target)
         result = validate_universe(nodes, as_of=args.as_of)
-        _print_result(result, name=args.universe)
-        return 0 if "fail" not in (
-            result["pass_1_result"], result["pass_2_result"],
-            result["pass_3_result"], result.get("pass_3l2_result", "pass"),
-        ) else 1
+        if use_json:
+            print(_format_json([(args.universe, result)]))
+        else:
+            _print_result(result, name=args.universe)
+        return 0 if _overall(result) != "fail" else 1
 
     # No flags — validate all universes
     if not UNIVERSES_DIR.exists():
@@ -375,6 +428,7 @@ def main() -> int:
               file=sys.stderr)
         return 1
 
+    collected: list[tuple[str, dict]] = []
     overall_exit = 0
     for universe_dir in sorted(UNIVERSES_DIR.iterdir()):
         if not universe_dir.is_dir():
@@ -383,10 +437,14 @@ def main() -> int:
         if not nodes:
             continue
         result = validate_universe(nodes, as_of=args.as_of)
-        _print_result(result, name=universe_dir.name)
-        if "fail" in (result["pass_1_result"], result["pass_2_result"],
-                      result["pass_3_result"], result.get("pass_3l2_result", "pass")):
+        if not use_json:
+            _print_result(result, name=universe_dir.name)
+        collected.append((universe_dir.name, result))
+        if _overall(result) == "fail":
             overall_exit = 1
+
+    if use_json:
+        print(_format_json(collected))
 
     return overall_exit
 
