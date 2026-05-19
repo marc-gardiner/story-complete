@@ -62,34 +62,26 @@ The GitHub repository is the reference implementation. The articles drive reader
 
 The `product-spec` genre profile is the flagship. Every other genre is a proof of domain-agnosticism.
 
-**The near-term integration vision:** a validated product-spec universe becomes the input to three downstream disciplines simultaneously:
+**The integration position (decided):** Story Complete produces the validated input. Existing AI harnesses generate the artifacts.
 
-**Architecture design:** The story graph already encodes bounded contexts (objects), event flows (follows_from chains), domain events (world_change outcomes), NFR contracts (rules), and service ownership (owned_by fields). A validated universe can generate an architecture brief:
-- Objects → service or bounded context candidates
-- Follows_from chains with world_change → event flow diagrams
-- Rules → NFR contract inputs
-- Character gates → access control / feature flag requirements
-- Connections.depends_on → dependency graph
+The story graph already encodes everything downstream disciplines need — bounded contexts, event flows, NFR contracts, character emotional states, success and failure states, micro-copy direction. That information belongs in the validated spec graph precisely because it was validated there. Generating architecture briefs, UI design briefs, Jira tickets, or Gherkin suites from a validated universe is an orchestration problem, and existing AI harnesses (Claude Code, Cursor, LangGraph, and equivalents) already solve orchestration better than a bespoke connector would.
 
-**UI design:** The story graph already encodes everything a UI designer needs:
-- Character state at scene entry → emotional design brief
-- Expected outcomes → success states
-- When it goes wrong → error states and empty states
-- Location atmosphere prose → visual design brief
-- Emotional arc beats → micro-copy brief
+Building `module.architecture-brief` or `module.ui-brief` inside Story Complete would mean maintaining a prompt pipeline and an artifact dependency graph on top of the spec dependency graph — two graphs to keep coherent instead of one. The artifact dependency graph between a set of architecture briefs (ordering, relationships, ownership boundaries) is the same structural problem NSM was built to solve for specs. Someone else has already solved it at the harness layer.
 
-**The output artifacts:**
+**The right investment is making `serialize.py` the best possible handoff surface:**
 
 | Artifact | Produced from | Consumer |
 |---|---|---|
 | Stakeholder narrative summary | Story + scene prose | PM, exec, customer |
-| Architecture brief | Objects, follows_from, rules, owned_by | Engineering lead |
-| UI design brief | Character states, expected outcomes, location atmosphere, emotional arc | Designer |
-| Jira epic/story structure | Story → scene → expected outcomes | Delivery team |
-| Gherkin test suite | Scene preconditions → Given, interaction → When, outcomes → Then | QA |
+| Architecture brief | Objects, follows_from, rules, owned_by | Engineering lead via AI harness |
+| UI design brief | Character states, expected outcomes, location atmosphere, emotional arc | Designer via AI harness |
+| Jira epic/story structure | Story → scene → expected outcomes | Delivery team via AI harness |
+| Gherkin test suite | Scene preconditions → Given, interaction → When, outcomes → Then | QA via AI harness |
 | `eval_result` record | Validation run output | Audit trail |
 
-**Priority:** Author the architecture brief and UI design brief output connectors before any other genre-specific integration work.
+Story Complete's job is to produce the authoritative, validated input row. The AI harness produces the artifact row. The `--slice` flag on `serialize.py` is the connector — see Goal #3 (serialize.py) for the frontier slicing design.
+
+**Goal #5 (architecture-brief and ui-brief modules) is retired.** The Piece 4 writing narrative shifts accordingly: "Story Complete is the validated contract you feed to your AI harness" — which is a stronger thesis than "Story Complete generates architecture briefs" because it is humble about scope and precise about the irreplaceable part.
 
 ---
 
@@ -129,15 +121,13 @@ Model Chronium as a complete Story Complete universe. Source material and univer
 
 ---
 
-### 5. Architecture and UI Design Skill Integration
+### 5. ~~Architecture and UI Design Skill Integration~~ — Retired
 
-A validated product-spec universe already contains the information that architecture and UI design decisions are made from. Making that information consumable by downstream skills closes the loop between product specification and implementation.
+**Decision:** `module.architecture-brief` and `module.ui-brief` are not being built inside Story Complete.
 
-**Architecture skill integration:** `module.architecture-brief` — input: the full validated universe; output: service/bounded context candidates, event flow sketch, NFR contract list, dependency graph. Phase 3 reasoning module, runs on demand.
+Generating a full set of architecture or UI design briefs from a universe requires multiple related artifacts with dependency order between them — that relationship structure is itself an orchestration graph. Existing AI harnesses (Claude Code, Cursor, LangGraph) already solve this problem better than a bespoke connector would. Building these modules inside Story Complete would mean competing with tools that have already won that layer.
 
-**UI design skill integration:** `module.ui-brief` — input: a specific scene + character node + location node + story emotional_arc; output: emotional design brief, success state, error/empty states, visual register, micro-copy brief. Phase 3 reasoning module, runs on demand.
-
-The Claude plugin is the natural delivery surface — "Generate architecture brief for career-compass universe" runs the module conversationally.
+**The boundary:** Story Complete produces the validated graph. Existing AI harnesses consume it and generate artifacts. The `--slice` / frontier flag on `serialize.py` is the integration point. See Goal #2 for the full position statement.
 
 ---
 
@@ -329,6 +319,8 @@ Before Phase 4 LLM authoring ships, universes must be serializable to a unified 
   - [ ] Parses prose sections (Setup, Expected Outcomes, World Change, etc.)
   - [ ] Outputs single `{universe}.json` (~1.2MB for medium universes)
   - [ ] Supports `--resolve-templates`, `--compact`, `--format jsonl` options
+  - [ ] `--slice <type>` flag — emits a context-optimized subset for a specific downstream consumer rather than the full graph (e.g., `--slice architecture` = objects + rules + edges only; `--slice ui` = scenes + character states + location atmosphere; `--slice gherkin` = scene preconditions + interactions + expected outcomes)
+  - [ ] `--frontier` flag — local-file approximation: emits stub nodes whose immediate dependencies are non-stub. Useful for CLI workflows against markdown universes. **CMS note:** in the Postgres-backed CMS, "unpublished" is a first-class database query (`published_at IS NULL`) and the CMS will own frontier selection natively — no file-status inference required. The `--frontier` flag is a pre-CMS convenience; the real implementation is a CMS-era requirement.
 - [ ] Integrate into validation pipeline: regenerate JSON after successful Pass 3 (or manually via CLI)
 - [ ] Add `nsm-context export` command for coding agents (flattened, dereferenced universe for system prompt injection)
 
