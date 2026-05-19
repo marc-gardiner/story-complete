@@ -279,6 +279,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description="Generate a universe HTML visualization.")
     ap.add_argument("--universe", "-c", default="three-pigs",
                     help="Universe folder name (default: three-pigs)")
+    ap.add_argument("--path", "-p", default=None,
+                    help="Explicit path to a universe directory (overrides --universe lookup in universes/)")
     ap.add_argument("--output", "-o", default=None,
                     help="Output HTML path")
     ap.add_argument("--list", "-l", action="store_true",
@@ -291,7 +293,12 @@ def main() -> None:
             print(name)
         return
 
-    cdir = UNIVERSES / args.universe
+    if args.path:
+        cdir = Path(args.path).resolve()
+        if not args.universe or args.universe == "three-pigs":
+            args.universe = cdir.name
+    else:
+        cdir = UNIVERSES / args.universe
     if not cdir.is_dir():
         print(f"Universe not found: {cdir}", file=sys.stderr)
         sys.exit(1)

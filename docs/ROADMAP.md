@@ -117,7 +117,19 @@ Running the harness only against Three Pigs and Career Compass is insufficient t
 
 ---
 
-### 4. Architecture and UI Design Skill Integration
+### 4. Chronium
+
+Model Chronium as a complete Story Complete universe. Source material and universe files live in `.untracked/` and are excluded from the public repository.
+
+**Why this matters:** This is the first private, large-scale product-spec universe. It validates that Story Complete scales from POC to production product scale, and exercises the `--path` flag on both `validate.py` and `visualize.py` for working with untracked universe material.
+
+- Phase 1 — Node Extraction ✅ complete
+- Phase 2 — Story Arcs and Anchor Scenes (planned)
+- Phase 3 — Full Scene Coverage (planned)
+
+---
+
+### 5. Architecture and UI Design Skill Integration
 
 A validated product-spec universe already contains the information that architecture and UI design decisions are made from. Making that information consumable by downstream skills closes the loop between product specification and implementation.
 
@@ -129,7 +141,7 @@ The Claude plugin is the natural delivery surface — "Generate architecture bri
 
 ---
 
-### 5. Governance Definition of Done
+### 6. Governance Definition of Done
 
 > **A new contributor can follow any precondition chain, identify its satisfying world_change, and understand the character's state at each scene without asking a human.**
 
@@ -137,7 +149,7 @@ This is testable. After any new universe is published, select a scene a first-ti
 
 ---
 
-### 6. Narrative Integrity Framework
+### 7. Narrative Integrity Framework
 
 Four deterministic structural checks derived from narrative theory frameworks (Greimas, Propp, Dramatica, Genette), applied as Pass 3 rules.
 

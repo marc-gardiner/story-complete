@@ -322,6 +322,11 @@ def main() -> int:
         help="Validate a single universe by name (e.g. three-pigs)",
     )
     parser.add_argument(
+        "--path", "-p",
+        metavar="PATH",
+        help="Explicit path to a universe directory (overrides --universe lookup in universes/)",
+    )
+    parser.add_argument(
         "--test", "-t",
         action="store_true",
         help="Run the regression fixture suite in nsm/test/",
@@ -335,6 +340,20 @@ def main() -> int:
 
     if args.test:
         return run_test_mode()
+
+    if args.path:
+        target = Path(args.path).resolve()
+        if not target.is_dir():
+            print(f"Error: path '{args.path}' is not a directory", file=sys.stderr)
+            return 1
+        name = args.universe or target.name
+        nodes = load_nodes(target)
+        result = validate_universe(nodes, as_of=args.as_of)
+        _print_result(result, name=name)
+        return 0 if "fail" not in (
+            result["pass_1_result"], result["pass_2_result"],
+            result["pass_3_result"], result.get("pass_3l2_result", "pass"),
+        ) else 1
 
     if args.universe:
         target = UNIVERSES_DIR / args.universe
