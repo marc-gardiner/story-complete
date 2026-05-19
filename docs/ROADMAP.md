@@ -116,7 +116,7 @@ Model Chronium as a complete Story Complete universe. Source material and univer
 **Why this matters:** This is the first private, large-scale product-spec universe. It validates that Story Complete scales from POC to production product scale, and exercises the `--path` flag on both `validate.py` and `visualize.py` for working with untracked universe material.
 
 - Phase 1 — Node Extraction ✅ complete
-- Phase 2 — Story Arcs and Anchor Scenes (planned)
+- Phase 2 — Story Arcs and Anchor Scenes ✅ complete
 - Phase 3 — Full Scene Coverage (planned)
 
 ---
