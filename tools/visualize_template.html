@@ -413,6 +413,38 @@ nodeGrps.each(function(d) {
 
 const nodeSel = root.selectAll('g.node-g');
 
+// ── Prose section titles ──────────────────────────────────────────────────
+const SECTION_TITLES = {
+  setup:                        'Setup',
+  the_interaction:              'The Interaction',
+  expected_outcomes:            'Expected Outcomes',
+  when_it_goes_wrong:           'When It Goes Wrong',
+  world_change:                 'World Change',
+  the_journey:                  'The Journey',
+  how_we_know_it_worked:        'How We Know It Worked',
+  where_it_can_go_wrong:        'Where It Can Go Wrong',
+  who_they_are:                 'Who They Are',
+  what_they_want:               'What They Want',
+  what_frustrates_them:         'What Frustrates Them',
+  how_they_think:               'How They Think',
+  what_they_fear_getting_wrong: 'What They Fear Getting Wrong',
+  the_anti_character:           'The Anti-Character',
+  what_this_place_is:           'What This Place Is',
+  the_atmosphere:               'The Atmosphere',
+  what_is_present_here:         'What Is Present Here',
+  how_you_arrive:               'How You Arrive',
+  how_you_leave:                'How You Leave',
+  what_this_does:               'What This Does',
+  what_it_does_not_do:          'What It Does Not Do',
+  what_it_depends_on:           'What It Depends On',
+  the_rule:                     'The Rule',
+  why_it_exists:                'Why It Exists',
+  when_it_fires:                'When It Fires',
+  consequence:                  'Consequence',
+  invariants:                   'Invariants',
+  narrative_structure:          'Narrative Structure',
+};
+
 // ── Interaction ───────────────────────────────────────────────────────────
 let selected = null;
 
@@ -493,8 +525,20 @@ function showDetail(node) {
   const body = document.getElementById('sb-body');
   body.innerHTML = '';
 
-  // Description
-  if (node.description) {
+  // Prose sections (rich path: from --from-json serialize.py output)
+  const hasSections = node.sections && Object.keys(node.sections).length > 0;
+  if (hasSections) {
+    for (const [key, text] of Object.entries(node.sections)) {
+      if (!text || key === 'connections') continue;
+      const title = SECTION_TITLES[key] ||
+        key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      const escaped = String(text)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>');
+      body.appendChild(sec(title, `<p>${escaped}</p>`));
+    }
+  } else if (node.description) {
+    // Fallback: first prose paragraph (markdown path)
     body.appendChild(sec('Description', `<p>${node.description}</p>`));
   }
 
@@ -503,9 +547,12 @@ function showDetail(node) {
     const rows = node.preconditions.map(pc => {
       if (pc.source) {
         const src = byId[pc.source];
+        // resolved field is present when loaded via --from-json
+        const resolved = pc.resolved;
         return `<div class="pc-row">
           <div class="pc-src">${pc.source}</div>
           <div>outcome: <strong>${pc.outcome || '—'}</strong></div>
+          ${resolved ? `<div style="margin-top:3px;font-size:.7rem;color:#8b949e">${resolved.description || ''}</div>` : ''}
           ${src ? `<div style="margin-top:2px">${pillHTML(pc.source)}</div>` : ''}
         </div>`;
       }
