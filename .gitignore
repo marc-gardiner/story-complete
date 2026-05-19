@@ -12,8 +12,10 @@ __pycache__/
 # Local reference material — drop anything here, none of it will be committed
 .untracked/
 
-# Generated visualization output — regenerate with tools/visualize.py
+# Generated output — regenerate with tools/visualize.py and tools/serialize.py
 universes/**/*.html
+universes/**/*.json
+universes/**/*.jsonl
 
 # Local health check reports
 health-checks/
