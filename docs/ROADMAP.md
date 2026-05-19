@@ -219,6 +219,26 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 ---
 
+### 8. Repository Health Backlog
+
+Items surfaced by health check (2026-05-19), ordered by priority.
+
+**Immediate:**
+- [ ] Delete `.untracked/Supebase DB password.txt` — plaintext credential sitting in project directory; rotate the credential if it is in use anywhere and move to a password manager
+- [ ] Add `README.md` at project root — a 10-line pointer to `docs/`; GitHub's landing page currently renders nothing useful for new visitors
+
+**This quarter:**
+- [ ] `universes/career-compass/stories/story.job-search-journey` — 5 `connections.foreshadows` entries point to story IDs with no corresponding files; confirm IDs match planned stories or stub those stories to convert Pass 2 WARNs to valid stubs
+- [ ] `universes/curriculum-unit/stories/story.data-interpretation-lesson` and `story.lesson-remediation` — Pass 3 WARNs on `connections.follows_from`; author missing prerequisite stories or update connections to match existing ones
+- [ ] `universes/curse-of-strahd` — backfill `scene_type` on `story.arrival-in-barovia` and `story.assault-on-castle-ravenloft`; promote the 5 stub objects (`object.barovia-roads`, `object.castle-domain`, `object.castle-entrance`, `object.refuge-sought`, `object.village-settlement`) when design is ready
+- [ ] Clean `CHANGELOG.md` — remove the empty `[Unreleased]` section or populate it
+
+**Deferred (document, do not delete):**
+- Arc node type (`arc.` prefix, `arcs/` folder) is in the schema and naming convention table but unused across all five active universes — document deferred status in VISION.md or scope into a Phase 4 roadmap item
+- `tools/serialize.py` is at 446 lines and approaching the 500-line modularization threshold — split output-format logic into a dedicated module when next extended
+
+---
+
 ## Roadmap Phases
 
 ### Phase 0 — Foundation `[complete]`
@@ -410,9 +430,13 @@ For preconditions written as open prose strings that cannot be resolved by field
 
 **CI/CD integration (competitive priority):**
 - [ ] GitHub Actions workflow: run all validation passes on PR; fail PR on any Pass 2/3 blocking violation; post structured validation report as PR comment
+- [ ] Add `pip-audit -r tools/requirements.txt` to GitHub Actions workflow — one dependency (PyYAML); no known CVEs but supply-chain audit must be automated, not manual
 - [ ] Pre-commit hook (husky / git hooks): run Pass 1–2 locally before commit; block commit on blocking violations
 - [ ] GitLab CI template: equivalent workflow for GitLab-hosted universes
 - [ ] `--format` flag: machine-readable JSON output for downstream tooling
+
+**Python tooling unit tests:**
+- [ ] Add `pytest` unit test suite for `nsm/_common.py` and `nsm/_node_io.py` — the 57-fixture corpus tests the validator as a black box; utility functions (node IO, ID resolution, graph traversal) need isolated tests so a regression in a helper fails a targeted unit test rather than a fixture assertion
 
 **Convert from Gherkin:**
 - [ ] Gherkin import utility: parse `.feature` files and scaffold Story Complete scene nodes from Given/When/Then. `Given` → `preconditions`, `When` → `## The Interaction`, `Then` → `## Expected Outcomes`. Output is draft scenes for author review, not auto-merged nodes.
