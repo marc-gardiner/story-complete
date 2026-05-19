@@ -1,0 +1,24 @@
+id: test.branching-outcomes-required-fail
+description: >
+  A maintenance-service universe where scene.fork-scene leads_to two terminals
+  (scene.resolved and scene.unresolved) but declares only one world_change outcome.
+  branching.outcomes-required fires as a block — every decision fork in a
+  maintenance-service universe must declare ≥2 world_change outcomes. If the check
+  is absent or fires as a warning instead of a block, the genre override is broken.
+schema_version: "1.4"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: fail
+
+failures:
+  - node_id: scene.fork-scene
+    pass: 3
+    field: world_change
+    severity: block
+    reason: >
+      scene.fork-scene is a decision fork (leads_to 2 targets) but declares only 1
+      world_change outcome — every branch point must declare ≥2 outcomes in
+      world_change[] (branching.outcomes-required)
+
+warnings: []
