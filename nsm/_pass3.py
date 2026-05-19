@@ -685,10 +685,12 @@ def _p3_check_propp_sequence(
         story_type = h.get("story_type")
         if not story_type:
             continue
-
-        story_pos = _PROPP_SPINE_POSITION.get(story_type)
-        if story_pos is None:
+        # story_type may be a list; use the minimum spine position across all declared types
+        types_list = story_type if isinstance(story_type, list) else [story_type]
+        positions = [_PROPP_SPINE_POSITION[t] for t in types_list if t in _PROPP_SPINE_POSITION]
+        if not positions:
             continue  # adversarial (suppressed) or accessibility (inherited)
+        story_pos = min(positions)
 
         for pred_id in _get_connections(h).get("follows_from", []):
             pred_node = stories.get(pred_id)
@@ -697,7 +699,11 @@ def _p3_check_propp_sequence(
             pred_type = pred_node.header.get("story_type")
             if not pred_type:
                 continue
-            pred_pos = _PROPP_SPINE_POSITION.get(pred_type)
+            pred_types_list = pred_type if isinstance(pred_type, list) else [pred_type]
+            pred_positions = [_PROPP_SPINE_POSITION[t] for t in pred_types_list if t in _PROPP_SPINE_POSITION]
+            if not pred_positions:
+                continue
+            pred_pos = min(pred_positions)
             if pred_pos is None:
                 continue
 
