@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Marc Gardiner. All rights reserved.
+# Proprietary and confidential. See LICENSE in the project root.
+"""
+Pass 3 — Coverage checks.
+
+3.5  Object coverage (every top-level object must be exercised by a scene)
+3.6  Character coverage (every character must appear in a story or scene)
+3.7  Rule coverage (every rule must be referenced in at least one scene)
+"""
+
+import sys as _sys
+from pathlib import Path as _Path
+from typing import Optional
+
+_HERE = _Path(__file__).resolve().parent
+if str(_HERE) not in _sys.path:
+    _sys.path.insert(0, str(_HERE))
+
+from _node_io import Issue, NodeFile
+from _common import _get_connections, _get_depends_on, _get_rules_in_effect
+
+
+def _p3_check_object_coverage(
+    scenes: dict[str, NodeFile], objects: dict[str, NodeFile],
+    has_active_stories: bool, issues: list[Issue]
+) -> None:
+    """3.5. Every top-level object must be exercised by at least one scene."""
+    objects_exercised = {
+        n.header.get("object")
+        for n in scenes.values()
+        if n.header.get("object")
+    }
+    # Dependency objects (referenced via depends_on) are support utilities,
+    # not top-level capabilities; they are exempt from scene coverage.
+    dependency_objects: set[str] = set()
+    for obj_node in objects.values():
+        dependency_objects.update(_get_depends_on(obj_node.header))
+
+    for obj_id, obj_node in objects.items():
+        if obj_id in dependency_objects:
+            continue
+        if obj_id not in objects_exercised:
+            if has_active_stories:
+                issues.append(Issue(
+                    node_id=obj_id, pass_num=3,
+                    field="connections.scenes", severity="block",
+                    reason=f"{obj_id} is not exercised by any scene (every_object_has_scene rule)",
+                ))
+            else:
+                issues.append(Issue(
+                    node_id=obj_id, pass_num=3,
+                    field="connections.scenes", severity="warn",
+                    reason=(
+                        f"{obj_id} is not referenced as the 'object' field of any "
+                        f"scene in the universe — no eval coverage"
+                    ),
+                ))
+
+
+def _p3_check_character_coverage(
+    scenes: dict[str, NodeFile], stories: dict[str, NodeFile],
+    characters: dict[str, NodeFile], issues: list[Issue]
+) -> None:
+    """3.6. A character must appear in at least one story or scene."""
+    chars_covered: set[str] = set()
+    for story_node in stories.values():
+        char = story_node.header.get("character")
+        if char:
+            chars_covered.add(char)
+    for scene_node in scenes.values():
+        pc = scene_node.header.get("primary_character")
+        if pc:
+            chars_covered.add(pc)
+        for sc in (scene_node.header.get("secondary_characters") or []):
+            chars_covered.add(sc)
+
+    for char_id in characters:
+        if char_id not in chars_covered:
+            issues.append(Issue(
+                node_id=char_id, pass_num=3,
+                field="connections.appears_in", severity="warn",
+                reason=(
+                    f"{char_id} does not appear as 'character' in any story or as "
+                    f"'primary_character'/'secondary_characters' in any scene "
+                    f"— no narrative coverage"
+                ),
+            ))
+
+
+def _p3_check_rule_coverage(
+    scenes: dict[str, NodeFile], rules: dict[str, NodeFile],
+    genre_rule_ids: Optional[set], issues: list[Issue]
+) -> None:
+    """3.7. Every rule must be exercised by at least one scene's rules_in_effect."""
+    rules_exercised: set[str] = set()
+    for scene_node in scenes.values():
+        for ref in _get_rules_in_effect(scene_node.header):
+            rules_exercised.add(ref)
+
+    scoped_rule_ids = set(rules.keys()) | (genre_rule_ids or set())
+    for rule_id in scoped_rule_ids:
+        if rule_id not in rules_exercised:
+            issues.append(Issue(
+                node_id=rule_id, pass_num=3,
+                field="applies_to", severity="warn",
+                reason=(
+                    f"{rule_id} does not appear in the 'connections.rules_in_effect' "
+                    f"of any scene — rule is declared but never exercised; "
+                    f"it cannot be empirically validated"
+                ),
+            ))
