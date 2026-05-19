@@ -1,0 +1,100 @@
+id: test.golden-requirements-conflict
+description: >
+  The requirements-conflict universe validates that the `contract` genre profile
+  correctly downgrades `contradicts_unresolved` from blocking to warning. The two
+  `contradicts` edges (completeness vs performance requirement, freshness breach vs
+  accepted design) must fire as Pass 3 warnings — not blocks. If either fires as a
+  block, the genre override is broken. If either is silenced entirely, the check has
+  regressed to a false negative.
+schema_version: "1.4"
+
+universe_path: "../../../universes/requirements-conflict"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+pass_3l2_result: pass
+
+failures: []
+warnings:
+  - node_id: scene.completeness-req-conflict-flagged
+    pass: 3
+    field: connections.contradicts[0]
+    severity: warn
+    reason: >
+      scene.completeness-req-conflict-flagged contradicts scene.performance-req-approved
+      — contradiction is unresolved; both scenes must be reviewed; one must be corrected
+      or a design decision must be documented and both scenes updated before either can merge
+  - node_id: scene.freshness-breach-detected
+    pass: 3
+    field: connections.contradicts[0]
+    severity: warn
+    reason: >
+      scene.freshness-breach-detected contradicts scene.design-accepted
+      — contradiction is unresolved; both scenes must be reviewed; one must be corrected
+      or a design decision must be documented and both scenes updated before either can merge
+  - node_id: story.design-validation
+    pass: 3
+    field: connections.follows_from
+    severity: warn
+    reason: >
+      story has follows_from connections — verify that story delivers standalone value
+      if prior stories are deferred (INVEST I criterion)
+  - node_id: scene.design-proposal-submitted
+    pass: 3
+    field: object.connections.depends_on
+    severity: inform
+    reason: >
+      scene's object declares depends_on — I dimension triggered; object has an interface
+      dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
+  - node_id: scene.design-accepted
+    pass: 3
+    field: object.connections.depends_on
+    severity: inform
+    reason: >
+      scene's object declares depends_on — I dimension triggered; object has an interface
+      dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
+  - node_id: scene.freshness-breach-detected
+    pass: 3
+    field: object.connections.depends_on
+    severity: inform
+    reason: >
+      scene's object declares depends_on — I dimension triggered; object has an interface
+      dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
+  - node_id: story.design-validation
+    pass: 3
+    field: scenes
+    severity: inform
+    reason: >
+      story triggers 1 SPIDR dimension (I) — splitting opportunity; no action required
+      but splitting may improve delivery granularity (SPIDR 1-dimension inform)
+
+# Nodes covered by this fixture (for documentation — the validator reads them from universes/):
+nodes:
+  characters:
+    - character.product-manager
+  locations:
+    - location.design-review-board
+    - location.requirements-backlog
+  objects:
+    - object.design-proposal
+    - object.requirements-registry
+  rules:
+    - rule.nfr-precedence
+    - rule.requirement-non-contradiction
+  scenes:
+    - scene.completeness-req-conflict-flagged
+    - scene.design-accepted
+    - scene.design-proposal-submitted
+    - scene.freshness-breach-detected
+    - scene.performance-req-approved
+    - scene.requirement-drafting
+  stories:
+    - story.design-validation
+    - story.requirements-conflict-detection
+
+# Regression contract:
+# The two `contradicts` edges are the primary invariant of this fixture.
+# If they change severity from warn to block, the contract genre override is broken.
+# If they disappear entirely, the contradicts check has regressed to a false negative.
+# Any change to the validator's genre override logic must be verified against this fixture first.

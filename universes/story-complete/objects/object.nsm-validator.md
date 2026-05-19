@@ -1,0 +1,57 @@
+```json
+{
+  "id": "object.nsm-validator",
+  "type": "object",
+  "version": "1.0",
+  "status": "active",
+  "owned_by": "story-complete-team",
+  "outcomes": {
+    "validation-passed": "all enabled passes return green; no blocking failures; universe is structurally valid",
+    "validation-warned": "all enabled passes complete; at least one warning; no blocking failures; universe is valid with noted issues",
+    "validation-failed": "at least one pass returns a blocking failure; universe is structurally invalid",
+    "contradiction-flagged": "Pass 3 has detected at least one unresolved contradicts connection and reported it at the severity set by the genre profile"
+  },
+  "exposes": ["validation-passed", "validation-warned", "validation-failed", "contradiction-flagged"],
+  "tags": ["story-complete", "product-governance"],
+  "connections": {
+    "scenes": [
+      "scene.pass1-passed",
+      "scene.pass2-passed",
+      "scene.pass3-passed",
+      "scene.universe-fixture-passes",
+      "scene.contradiction-flagged"
+    ],
+    "rules": ["rule.determinism-boundary"]
+  }
+}
+```
+
+# Object: The NSM Validator
+
+## What This Does
+
+The NSM validator is `nsm/validate.py`. It reads all `.md` node files from a universe directory, parses their JSON headers and prose, constructs the universe graph in memory, and runs up to four deterministic validation passes.
+
+**Pass 1 — Schema Conformance.** Every node's JSON header is checked against its type schema in `nsm/meta.schema.yaml`. Required fields must be present. Values must be from the allowed set. ID prefixes must match the node type. Failure is blocking.
+
+**Pass 2 — Reference Resolution.** Every string ID in every `connections` block must resolve to an existing node file. Typed preconditions (`{ source, outcome }`) must resolve — the source node must exist and must declare the named outcome in its `world_change[]` or `outcomes{}` map. Failure is blocking.
+
+**Pass 3 — Semantic Graph.** Precondition satisfiability, coverage checks (objects with no scenes, characters in no story, rules unreferenced), INVEST and SPIDR quality gates, cross-story coherence, genre-specific narrative integrity checks (Greimas, Propp, Dramatica, Genette), and the `contradicts` connection check. Severity per check is defined by the universe's genre profile.
+
+**Pass 3L2 — Universe Fixture Assertions.** Universe-level invariants declared in the `universe.` node are evaluated against live node files. Assertions are deterministic field-level checks: `outcome_exists`, `all_reference`, `field_ordered`, `field_unique`, `mutual_exclusion`, `complete_cluster`, `outcome_absent`.
+
+## What It Does Not Do
+
+The validator does not evaluate prose quality. A scene whose prose is vague, generic, or narratively incoherent passes all four passes as long as the structure is correct. Prose quality is the domain of Pass 4 (LLM reasoning modules, registered in `nsm/meta.reasoning-modules.yaml`) and of the spec-author's own review.
+
+The validator does not fix issues. It reports them with specific node IDs, field paths, and reasons. The spec-author returns to `location.authoring-environment` to address them.
+
+The validator does not call external APIs. Every pass is deterministic. Pass 3.5 (constrained LLM for prose preconditions) is available but is a separate invocation, not part of the standard pipeline. The determinism boundary is enforced by `rule.determinism-boundary`.
+
+## What It Depends On
+
+The NSM validator depends on the universe graph (`object.universe-graph`) as input and the node schema (`object.node-schema`) as the definition of validity. Neither dependency is declared in `depends_on` — the validator is the evaluator of both, not a consumer in the product sense.
+
+## Connections
+
+`object.nsm-validator` is exercised in Pass 1, Pass 2, Pass 3, and Pass 3L2 scenes. It is governed by `rule.determinism-boundary` — every validation pass must be deterministic; no LLM calls are permitted inside the standard pipeline.
