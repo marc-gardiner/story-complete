@@ -1,0 +1,61 @@
+id: test.golden-issue-triage
+description: >
+  The issue-triage universe is the canonical maintenance-service fixture. It validates
+  that branching.outcomes-required (blocking in this genre) passes cleanly when fork
+  scenes correctly declare ≥2 world_change outcomes. scene.reproduction-attempt is the
+  primary fork point — it leads_to both scene.fix-applied and scene.cannot-reproduce-closed
+  and declares two outcomes (reproduced / cannot-reproduce). If that scene's world_change
+  drops below 2 entries, this fixture becomes a false negative and must fail.
+schema_version: "1.4"
+
+universe_path: "../../../universes/issue-triage"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+pass_3l2_result: pass
+
+failures: []
+warnings:
+  - node_id: story.cannot-reproduce-journey
+    pass: 3
+    field: connections.follows_from
+    severity: warn
+    reason: >
+      story has follows_from connections — verify that story delivers standalone value
+      if prior stories are deferred (INVEST I criterion)
+
+# Nodes covered by this fixture (for documentation):
+nodes:
+  characters:
+    - character.issue-reporter
+    - character.support-engineer
+  locations:
+    - location.investigation-workspace
+    - location.issue-closed
+    - location.issue-queue
+  objects:
+    - object.issue-classifier
+    - object.reproduction-environment
+    - object.resolution-tracker
+  rules:
+    - rule.reproduction-required
+    - rule.severity-classification
+  scenes:
+    - scene.cannot-reproduce-closed
+    - scene.fix-applied
+    - scene.issue-intake
+    - scene.issue-resolved
+    - scene.reproduction-attempt
+    - scene.severity-assessment
+  stories:
+    - story.cannot-reproduce-journey
+    - story.issue-triage-journey
+
+# Regression contract:
+# scene.reproduction-attempt is the primary fork: leads_to [scene.fix-applied,
+# scene.cannot-reproduce-closed] and declares world_change: [reproduced, cannot-reproduce].
+# If world_change drops to 1 entry, branching.outcomes-required fires as a block and this
+# fixture fails. That is the intended signal — the branching check has been broken.
+# The INVEST I warning on story.cannot-reproduce-journey is expected and must remain;
+# removing follows_from from that story would break the cannot-reproduce narrative chain.
