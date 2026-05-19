@@ -8,7 +8,7 @@
   "primary_character": "character.returning-student",
   "location": "location.job-results-page",
   "object": "object.job-matching",
-  "scene_type": "resolution",
+  "scene_type": ["resolution", "happy-path"],
   "pass_threshold": 0.85,
   "preconditions": [
     {
@@ -42,6 +42,11 @@
       "id": "relevance-signal-calibrated",
       "description": "character has calibrated to the relevance signal format and can use it as a baseline for interpreting subsequent results",
       "outcome_type": "state-change"
+    },
+    {
+      "id": "match-attribution-understood",
+      "description": "character has read the relevance attribution for at least one result and can articulate why the system ranked it; the explanation is specific to her profile, not generic",
+      "outcome_type": "explanation"
     }
   ],
   "connections": {
