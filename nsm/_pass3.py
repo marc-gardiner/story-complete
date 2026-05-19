@@ -825,6 +825,52 @@ def _p3_check_propp_acquisition_outcome(
             ))
 
 
+def _p3_check_branching_outcomes_required(
+    nodes: dict[str, NodeFile],
+    scenes: dict[str, NodeFile],
+    override: Optional[str],
+    issues: list[Issue],
+) -> None:
+    """B6. branching.outcomes-required — every scene that is a decision fork
+    (leads_to ≥2 targets) or references a rule with escalation_threshold must
+    declare ≥2 outcomes in world_change[]. Required in maintenance-service and
+    other diagnostic genres where every action step can resolve multiple ways."""
+    if not override:
+        return
+
+    for scene_id, scene in scenes.items():
+        conns = _get_connections(scene.header)
+        leads_to = conns.get("leads_to", [])
+        rules_in_effect = _get_rules_in_effect(scene.header)
+        world_change = scene.header.get("world_change") or []
+
+        is_fork = len(leads_to) >= 2
+        has_threshold_rule = any(
+            nodes[r].header.get("escalation_threshold") is not None
+            for r in rules_in_effect if r in nodes
+        )
+
+        if not (is_fork or has_threshold_rule):
+            continue
+
+        if len(world_change) < 2:
+            trigger = (
+                f"leads_to {len(leads_to)} targets" if is_fork
+                else "references a rule with escalation_threshold"
+            )
+            issues.append(Issue(
+                node_id=scene_id, pass_num=3,
+                field="world_change",
+                severity=override,
+                reason=(
+                    f"{scene_id} is a decision fork ({trigger}) but declares only "
+                    f"{len(world_change)} world_change outcome(s) — every branch "
+                    f"point must declare ≥2 outcomes in world_change[] "
+                    f"(branching.outcomes-required)"
+                ),
+            ))
+
+
 def _p3_check_cross_story_coherence(
     nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
     coherence_model: str, issues: list[Issue]
@@ -949,6 +995,8 @@ def run_pass3(
     _override_propp_loc    = _apply_genre_override("warn", _propp_loc_raw) if _has_genre else None
     _propp_acq_raw         = _go.get("propp_acquisition_check", "suppressed")
     _override_propp_acq    = _apply_genre_override("warn", _propp_acq_raw) if _has_genre else None
+    _branching_raw         = _go.get("branching_outcomes_required", "suppressed")
+    _override_branching    = _apply_genre_override("block", _branching_raw) if _has_genre else None
 
     _p3_check_circular_follows_from(scenes, issues)
     _p3_check_unresolved_contradictions(scenes, _override_contradicts, issues)
@@ -967,5 +1015,6 @@ def run_pass3(
     _p3_check_greimas_opponent_mitigation(rules, issues)
     _p3_check_signal_reaction_symmetry(nodes, stories, issues)
     _p3_check_genette_focalization(nodes, scenes, issues)
+    _p3_check_branching_outcomes_required(nodes, scenes, _override_branching, issues)
 
     return issues

@@ -103,8 +103,8 @@ Running the harness only against Three Pigs and Career Compass is insufficient t
 | `career-compass` | product-spec | Medium (8–12 scenes) | Full validation pipeline, emotional arc ✅ exists |
 | `oss-product-brief` | product-spec | Small (3–5 scenes) | Minimal viable product-spec universe ✅ exists |
 | `curse-of-strahd` | game-campaign | Large (30+ scenes, 3+ arcs) | Arc-level coherence, scoped overlay, scale ceiling ✅ exists |
-| `requirements-conflict` | contract | Small (4–6 scenes) | Contradicts-as-warning between conflicting requirements, breach scene requirement |
-| `issue-triage` | maintenance-service | Medium (8–10 scenes) | branching_outcomes_required, contraindicated fix as contradicts |
+| `requirements-conflict` | contract | Small (4–6 scenes) | Contradicts-as-warning between conflicting requirements, breach scene requirement ✅ exists |
+| `issue-triage` | maintenance-service | Medium (8–10 scenes) | branching_outcomes_required, contraindicated fix as contradicts ✅ exists |
 | `curriculum-unit` | serialized-drama | Small (5–7 scenes) | prerequisite chains, serialized character development ✅ exists |
 
 **Scale tiers to validate explicitly:**
@@ -368,7 +368,7 @@ Before Phase 4 LLM authoring ships, universes must be serializable to a unified 
 **Genre-aware pass execution:**
 - [x] On validation start: load `universe.genre`, resolve profile from `nsm/meta.genre-profiles.yaml`
 - [x] Apply profile check overrides before running any pass — `blocking` / `warning` / `suppressed` per check
-- [ ] `branching_outcomes_required: true` in genre profile activates a Pass 3 check: every scene with a rule threshold or multi-path precondition must declare ≥2 outcomes in `world_change[]`
+- [x] `branching_outcomes_required: true` in genre profile activates a Pass 3 check: every scene with a rule threshold or multi-path precondition must declare ≥2 outcomes in `world_change[]`
 - [ ] `scoped_overlay: true` activates tag-based content filtering per `--perspective` flag
 - [x] Unknown genre profile name is a blocking Pass 1 error
 - [ ] `--genre-report` flag: emit a table of which checks are active/suppressed for this universe's genre
