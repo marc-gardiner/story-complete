@@ -1,8 +1,8 @@
 id: meta.reasoning-modules
 version: 1.0
 description: >
-  Registry of all bounded LLM reasoning calls in the Career Compass
-  specification universe. Reasoning modules are non-deterministic
+  Registry of all bounded LLM reasoning calls in the Story Complete
+  system and its universes. Reasoning modules are non-deterministic
   by nature. Every module must declare its input/output contract,
   a versioned prompt, an eval covering its output quality, and a
   deterministic fallback behavior for failure cases.
@@ -257,6 +257,87 @@ planned_modules:
       adversarial eval coverage. Planned for Phase 6.
     status: planned
     target_phase: 6
+
+  - id: module.llm-authoring
+    description: >
+      Schema-guided AI assistance for authoring new Story Complete universe nodes.
+      Accepts the target node type and a natural-language description from the
+      spec-author. Reads the schema's required field list and allowed-value set
+      for the target type, then produces a schema-conformant JSON header and
+      prose scaffold for all required sections.
+      The draft is a starting point — structural scaffolding only. The spec-author
+      must rewrite substantive prose before the node reaches status: active.
+      Used by object.llm-authoring-layer. Registered in scene.node-drafted-with-ai.
+      See meta.schema.yaml for the schema it must conform to.
+    model: claude-sonnet-4-6
+    prompt_version: "1.0"
+    input_contract:
+      - node_type: string (character | location | object | scene | story | rule | condition)
+      - node_description: string (natural-language description of the node to author)
+      - schema_section: string (the relevant section from meta.schema.yaml for the target type)
+      - universe_context: string (brief summary of the universe this node belongs to)
+    output_contract:
+      - json_header: object (schema-conformant JSON header for the target node type)
+      - prose_scaffold: string (required prose sections with intent-level content)
+      - conformance_notes: string (any fields where the module made assumptions that the spec-author should review)
+    eval_ref: eval.llm-authoring-quality
+    fallback_behavior: >
+      If the module call fails, return an empty scaffold with all required fields
+      set to placeholder values and a note: "Module unavailable — author manually
+      using nsm/meta.schema.yaml." The spec-author falls back to the manual
+      authoring path (story.spec-authoring).
+    temperature: 0
+    max_tokens: 1500
+    notes: >
+      Temperature 0 for reproducible structure. Higher token budget than INVEST/SPIDR
+      modules because the output is a full node file, not a structured assessment.
+    status: planned
+    target_phase: 4
+
+  - id: module.architecture-brief
+    description: >
+      Generates a structured architecture brief from a validated, serialized
+      Story Complete universe. The brief is grounded in the universe spec —
+      every architectural claim cites a specific node ID.
+      Sections produced:
+        1. Bounded context candidates — one per object node, with prose-derived
+           scope summary and key outcomes
+        2. Primary event flows — follows_from chain summaries with world_change
+           outcome IDs as event names
+        3. NFR contracts — rule.assertion fields formatted as measurable statements;
+           rules with escalation_threshold flagged for monitoring
+        4. Dependency graph — depends_on relationships between objects,
+           surfacing build and deploy order constraints
+      Used by object.llm-authoring-layer. Registered in scene.architecture-brief-generated.
+      Input is the serialized universe JSON (output of tools/serialize.py).
+      Output is a structured brief in JSON or markdown, with explicit node ID
+      citations for every claim.
+    model: claude-sonnet-4-6
+    prompt_version: "1.0"
+    input_contract:
+      - universe_json: object (full serialized universe from tools/serialize.py)
+      - output_format: string (json | markdown, default: markdown)
+    output_contract:
+      - bounded_contexts: array of objects (id: object node ID, scope: string, key_outcomes: array)
+      - event_flows: array of objects (flow_name: string, steps: array of {scene_id, outcome_id})
+      - nfr_contracts: array of objects (rule_id: string, assertion: string, monitored: boolean)
+      - dependency_graph: array of objects (object_id: string, depends_on: array of object IDs)
+    eval_ref: eval.architecture-brief-quality
+    fallback_behavior: >
+      If the module call fails, return a stub brief with object IDs listed but
+      no content, and a note: "Module unavailable — review manually using
+      universes/{name}/{name}.json." The engineering lead falls back to the
+      manual review path (scene.narrative-reviewed).
+    temperature: 0
+    max_tokens: 3000
+    notes: >
+      Higher token budget required — the universe JSON can be large and the
+      output must cover all objects, flows, rules, and dependencies.
+      Prompt must include explicit instruction: "Name each bounded context
+      by its object node ID exactly as it appears in the JSON. Do not use
+      generic service names." This prevents hallucinated bounded context names.
+    status: planned
+    target_phase: 4
 
 ---
 
