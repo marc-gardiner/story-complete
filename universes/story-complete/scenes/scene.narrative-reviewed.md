@@ -9,7 +9,7 @@
   "secondary_characters": ["character.spec-author"],
   "location": "location.review-session",
   "object": "object.serialized-universe",
-  "scene_type": ["resolution", "happy-path"],
+  "scene_type": ["standard", "happy-path"],
   "pass_threshold": 0.85,
   "prominence": "major",
   "preconditions": [
@@ -41,7 +41,7 @@
     "follows_from": ["scene.summary-extracted"],
     "contrasts_with": ["scene.contradiction-flagged"],
     "rules_in_effect": ["rule.scene-as-fixture"],
-    "foreshadows": ["scene.architecture-brief-generated"]
+    "leads_to": ["scene.architecture-brief-generated"]
   }
 }
 ```

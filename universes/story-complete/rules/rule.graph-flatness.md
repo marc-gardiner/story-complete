@@ -12,7 +12,7 @@
   "escalation_threshold": "Any story arc where the number of authored paths grows proportionally with the number of input variants — N inputs producing N paths — is a violation candidate. Review when a universe exceeds 3 stories that differ only in a single world-state variable.",
   "mitigation": "Author a condition node to name the world state. Make the obligation constant (the thing all paths share). Make the variable a precondition on the downstream story that references the condition. The Tarokka card reading in the Curse of Strahd universe is the canonical example.",
   "actant_roles": {
-    "story.spec-authoring": "Helper"
+    "story.validation-driven-iteration": "Helper"
   },
   "tags": ["story-complete", "product-governance"]
 }

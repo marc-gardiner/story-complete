@@ -2,58 +2,37 @@ id: test.golden-story-complete
 description: >
   The story-complete universe is the canonical golden fixture for the `product-spec`
   genre — the product modelling itself with its own tool. This fixture confirms that
-  the full universe (5 stories, 12 active scenes, 1 stub scene, 4 active objects,
-  3 stub objects, 4 rules) passes all four validation passes. The only permitted
-  warnings are: stub-status warns for planned Phase 4-6 nodes, foreshadows warns
-  for stub targets, INVEST I warns for intentionally chained stories, and SPIDR
-  advisory informs. Any blocking failure in this fixture means the product spec
-  has drifted from its own validator.
+  the full universe (8 stories, 15 active scenes, 7 active objects, 4 rules) passes
+  all four validation passes with no blocking failures. Pass 1 and Pass 2 are clean
+  — no stub nodes remain. The only permitted warnings are: INVEST I warns for
+  intentionally chained stories, and SPIDR advisory informs. Any blocking failure
+  in this fixture means the product spec has drifted from its own validator.
 schema_version: "1.4"
 
 universe_path: "../../../universes/story-complete"
 
-pass_1_result: warn
-pass_2_result: warn
+pass_1_result: pass
+pass_2_result: pass
 pass_3_result: warn
 pass_3l2_result: pass
 
 failures: []
 warnings:
-  # Pass 1 — stub status warns (expected; Phase 4-6 planned nodes)
-  - node_id: object.execution-connectors
-    pass: 1
-    field: status
+  # Pass 3 — INVEST I warns (expected; stories form an intentional pipeline chain)
+  - node_id: story.ai-assisted-authoring
+    pass: 3
+    field: connections.follows_from
     severity: warn
-    reason: Phase 6 planned stub — not yet authored
-  - node_id: object.llm-authoring-layer
-    pass: 1
-    field: status
+    reason: >
+      story has follows_from connections — verify that story delivers standalone value
+      if prior stories are deferred (INVEST I criterion)
+  - node_id: story.delivery-export
+    pass: 3
+    field: connections.follows_from
     severity: warn
-    reason: Phase 4 planned stub — not yet authored
-  - node_id: object.obsidian-plugin
-    pass: 1
-    field: status
-    severity: warn
-    reason: Phase 5 planned stub — not yet authored
-  - node_id: scene.architecture-brief-generated
-    pass: 1
-    field: status
-    severity: warn
-    reason: Phase 4 planned stub scene — not yet authored
-
-  # Pass 2 — foreshadows stub-target warns (expected; stub targets are permitted)
-  - node_id: scene.narrative-reviewed
-    pass: 2
-    field: connections.foreshadows[0]
-    severity: warn
-    reason: foreshadows scene.architecture-brief-generated which has status stub; permitted
-  - node_id: story.stakeholder-handoff
-    pass: 2
-    field: connections.foreshadows[0]
-    severity: warn
-    reason: foreshadows scene.architecture-brief-generated which has status stub; permitted
-
-  # Pass 3 — INVEST I warns (expected; stories form an intentional narrative chain)
+    reason: >
+      story has follows_from connections — verify that story delivers standalone value
+      if prior stories are deferred (INVEST I criterion)
   - node_id: story.export-and-consume
     pass: 3
     field: connections.follows_from
@@ -76,16 +55,21 @@ warnings:
       story has follows_from connections — verify that story delivers standalone value
       if prior stories are deferred (INVEST I criterion)
 
-  # Pass 3 — SPIDR warn (spec-authoring triggers P + I dimensions; advisory)
-  - node_id: story.spec-authoring
+  # Pass 3 — SPIDR informs (advisory; no action required)
+  - node_id: scene.node-drafted-with-ai
+    pass: 3
+    field: object.connections.depends_on
+    severity: inform
+    reason: >
+      scene's object declares depends_on — I dimension triggered; object has an interface
+      dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
+  - node_id: story.ai-assisted-authoring
     pass: 3
     field: scenes
-    severity: warn
+    severity: inform
     reason: >
-      story triggers 2 SPIDR dimensions (P, I) — soft split signal; consider splitting
-      this story by dimension before merge (SPIDR 2-dimension warn)
-
-  # Pass 3 — SPIDR informs (advisory; no action required)
+      story triggers 1 SPIDR dimension (I) — splitting opportunity; no action required
+      but splitting may improve delivery granularity (SPIDR 1-dimension inform)
   - node_id: scene.contradiction-resolved
     pass: 3
     field: object.connections.depends_on
@@ -94,6 +78,20 @@ warnings:
       scene's object declares depends_on — I dimension triggered; object has an interface
       dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
   - node_id: story.contradiction-resolution
+    pass: 3
+    field: scenes
+    severity: inform
+    reason: >
+      story triggers 1 SPIDR dimension (I) — splitting opportunity; no action required
+      but splitting may improve delivery granularity (SPIDR 1-dimension inform)
+  - node_id: scene.gherkin-exported
+    pass: 3
+    field: object.connections.depends_on
+    severity: inform
+    reason: >
+      scene's object declares depends_on — I dimension triggered; object has an interface
+      dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
+  - node_id: story.delivery-export
     pass: 3
     field: scenes
     severity: inform
@@ -121,14 +119,20 @@ warnings:
     reason: >
       story triggers 1 SPIDR dimension (I) — splitting opportunity; no action required
       but splitting may improve delivery granularity (SPIDR 1-dimension inform)
-  - node_id: scene.node-authored
+  - node_id: scene.spec-validated-in-obsidian
     pass: 3
-    field: connections.rules_in_effect
+    field: object.connections.depends_on
     severity: inform
     reason: >
-      scene references quantitative rule rule.graph-flatness (escalation_threshold
-      declared) — P dimension triggered; verify that performance and functional outcomes
-      are specified in separate expected outcomes or separate scenes (SPIDR P dimension)
+      scene's object declares depends_on — I dimension triggered; object has an interface
+      dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
+  - node_id: story.plugin-assisted-authoring
+    pass: 3
+    field: scenes
+    severity: inform
+    reason: >
+      story triggers 1 SPIDR dimension (I) — splitting opportunity; no action required
+      but splitting may improve delivery granularity (SPIDR 1-dimension inform)
   - node_id: scene.node-authored
     pass: 3
     field: object.connections.depends_on
@@ -136,6 +140,13 @@ warnings:
     reason: >
       scene's object declares depends_on — I dimension triggered; object has an interface
       dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
+  - node_id: story.spec-authoring
+    pass: 3
+    field: scenes
+    severity: inform
+    reason: >
+      story triggers 1 SPIDR dimension (I) — splitting opportunity; no action required
+      but splitting may improve delivery granularity (SPIDR 1-dimension inform)
   - node_id: scene.summary-extracted
     pass: 3
     field: object.connections.depends_on
@@ -150,12 +161,34 @@ warnings:
     reason: >
       scene's object declares depends_on — I dimension triggered; object has an interface
       dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
+  - node_id: scene.architecture-brief-generated
+    pass: 3
+    field: object.connections.depends_on
+    severity: inform
+    reason: >
+      scene's object declares depends_on — I dimension triggered; object has an interface
+      dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
   - node_id: story.stakeholder-handoff
     pass: 3
     field: scenes
     severity: inform
     reason: >
       story triggers 1 SPIDR dimension (I) — splitting opportunity; no action required
+      but splitting may improve delivery granularity (SPIDR 1-dimension inform)
+  - node_id: scene.pass3-passed
+    pass: 3
+    field: connections.rules_in_effect
+    severity: inform
+    reason: >
+      scene references quantitative rule rule.graph-flatness (escalation_threshold
+      declared) — P dimension triggered; verify that performance and functional outcomes
+      are specified in separate expected outcomes or separate scenes (SPIDR P dimension)
+  - node_id: story.validation-driven-iteration
+    pass: 3
+    field: scenes
+    severity: inform
+    reason: >
+      story triggers 1 SPIDR dimension (P) — splitting opportunity; no action required
       but splitting may improve delivery granularity (SPIDR 1-dimension inform)
 
 # Nodes in the story-complete universe:
@@ -186,28 +219,38 @@ nodes:
     - scene.architecture-brief-generated
     - scene.contradiction-flagged
     - scene.contradiction-resolved
+    - scene.gherkin-exported
     - scene.narrative-reviewed
     - scene.node-authored
+    - scene.node-drafted-with-ai
     - scene.pass1-passed
     - scene.pass2-passed
     - scene.pass3-passed
     - scene.schema-consulted
+    - scene.spec-validated-in-obsidian
     - scene.summary-extracted
     - scene.universe-fixture-passes
     - scene.universe-serialized
   stories:
+    - story.ai-assisted-authoring
     - story.contradiction-resolution
+    - story.delivery-export
     - story.export-and-consume
+    - story.plugin-assisted-authoring
     - story.spec-authoring
     - story.stakeholder-handoff
     - story.validation-driven-iteration
 
 # Regression contract:
 # The primary invariant of this fixture is that the story-complete universe validates
-# against its own validator with no blocking failures. Any blocking failure means:
+# against its own validator with no blocking failures and clean Pass 1 + Pass 2.
+# Any blocking failure means:
 # (a) a node was updated without updating the universe spec, or
 # (b) the validator introduced a new check that the universe does not yet satisfy.
+# Pass 1 PASS and Pass 2 PASS confirm: no stub nodes, no broken references.
 # The Pass 3L2 pass is the most critical: it confirms the four universe-level assertions
 # hold. If Pass 3L2 fails, the product spec has drifted from its own domain invariants.
 # INVEST I warns for chained stories are expected and intentional — this universe models
 # a pipeline where each story delivers value only after the prior story completes.
+# SPIDR informs are expected and advisory — interface dependencies are structural and
+# cannot be eliminated without changing the architecture the universe is specifying.
