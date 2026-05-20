@@ -7,13 +7,14 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.village-of-barovia",
+  "object": "object.curse-boundary",
   "scene_type": ["resolution", "happy-path"],
   "prominence": "major",
   "pass_threshold": 0.7,
   "preconditions": [
     {
       "source": "scene.doru-confrontation",
-      "outcome": "doru-confronted"
+      "outcome": "doru-resolved"
     }
   ],
   "world_change": [

@@ -7,13 +7,14 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.abbey-of-saint-markovia",
+  "object": "object.refuge-sought",
   "scene_type": ["resolution", "happy-path"],
   "prominence": "major",
   "pass_threshold": 0.6,
   "preconditions": [
     {
       "source": "scene.vasilka-revealed",
-      "outcome": "abbots-project-understood"
+      "outcome": "abbey-truth-known"
     }
   ],
   "world_change": [

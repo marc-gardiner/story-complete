@@ -7,13 +7,14 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.blue-water-inn",
+  "object": "object.expert-hunter",
   "scene_type": ["resolution", "happy-path"],
   "prominence": "major",
   "pass_threshold": 0.7,
   "preconditions": [
     {
       "source": "scene.van-richten-identity-revealed",
-      "outcome": "van-richten-identity-known"
+      "outcome": "van-richten-unmasked"
     }
   ],
   "world_change": [
