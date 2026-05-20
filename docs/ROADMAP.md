@@ -163,8 +163,7 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 Items surfaced by health check (2026-05-19), ordered by priority.
 
 **Immediate:**
-- [ ] Delete `.untracked/Supebase DB password.txt` — plaintext credential sitting in project directory; rotate the credential if it is in use anywhere and move to a password manager
-- [ ] Add `README.md` at project root — a 10-line pointer to `docs/`; GitHub's landing page currently renders nothing useful for new visitors
+*(All immediate items resolved.)*
 
 **This quarter:**
 - [ ] `universes/career-compass/stories/story.job-search-journey` — 5 `connections.foreshadows` entries point to story IDs with no corresponding files; confirm IDs match planned stories or stub those stories to convert Pass 2 WARNs to valid stubs
