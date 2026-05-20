@@ -105,8 +105,6 @@ Running the harness only against Three Pigs and Career Compass is insufficient t
 - **Medium** (6–15 stories, 20–50 scenes): harness runs in <30 seconds; arc grouping optional
 - **Large** (15+ stories, 50+ scenes): arc grouping required; harness runtime is a design constraint
 
-**Testing priority:** `requirements-conflict` first (validates contradicts-as-warning for conflicting product requirements), `issue-triage` second (validates branching_outcomes_required for diagnostic workflows).
-
 ---
 
 ### 4. Chronium
