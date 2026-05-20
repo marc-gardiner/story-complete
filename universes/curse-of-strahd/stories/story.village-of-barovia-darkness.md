@@ -11,6 +11,7 @@
   "scenes": [
     "scene.meeting-father-donavich",
     "scene.doru-confrontation",
+    "scene.doru-fate-resolved",
     "scene.tser-pool-arrival"
   ],
   "entry_conditions": [
