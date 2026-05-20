@@ -5,7 +5,7 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
-## [Unreleased]
+## [Repository Health — Goal 8] — 2026-05-20
 
 ### Added
 - `README.md` at project root — landing page with quick-start commands and links to `docs/`
@@ -13,9 +13,14 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 - `universes/issue-triage/README.md` — Phase 3 complete documentation: purpose, scene graph, branching outcome table, `scene_type` convention table, mutual exclusion note, and validator-developer callout for `branching_outcomes_required: blocking` under the `maintenance-service` genre
 - `universes/career-compass/README.md` — Phase 2 in-progress documentation: character overview, story graph, anchor scene status table, key invariants, and open health-backlog items
 - `universes/plausible/README.md` — Phase 3 complete documentation: scene graph, privacy trade-off design note, emotional arc table, known accepted INVEST warnings, and invariants
+- `invest_i_check` genre override key in `meta.genre-profiles.yaml` — governs INVEST I severity per genre; set to `suppressed` for `serialized-drama` (prerequisite chains are intentional design)
+- `happy-path` dual scene_type label backfilled on 13 Curse of Strahd scenes (amber-temple-escape, arabelle-found, departure-to-vallaki, strahd-defeated, bones-returned-to-church, artifacts-assembled, death-house-escape, festival-of-blazing-sun, ezmerelda-joins, morgantha-confrontation, baba-lysaga-confrontation, interpreting-the-reading, winery-cleared) — clears INVEST V warnings for 13 of 19 affected stories
 
 ### Changed
 - `universes/issue-triage/README.md` replaced stale Phase 1 / all-stubs snapshot with accurate Phase 3 complete state; all 16 nodes are active
+- `meta.genre-profiles.yaml` bumped to v1.3; `serialized-drama` profile now declares `invest_i_check: suppressed`
+- `_pass3_invest.py` INVEST I check now respects genre override (mirrors the existing INVEST T pattern)
+- `_pass3.py` wires `invest_i_check` override through to `_p3_check_invest`
 
 ---
 
