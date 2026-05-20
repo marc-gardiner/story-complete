@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.village-of-barovia",
-  "object": "object.strahd-dominion",
+  "object": "object.strahd-invitation",
   "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,
@@ -49,12 +49,12 @@
   ],
   "character_state": {
     "emotional": "nervous",
-    "expectation": "The party expected to operate unnoticed for a while longer — to gather information before the danger noticed them",
+    "expectation": "The party expected to operate unnoticed for a while longer \u2014 to gather information before the danger noticed them",
     "fear": "That they are already known, already claimed, and that the game they have been thrust into has rules they do not understand"
   },
   "character_state_after": {
     "emotional": "threatened",
-    "shift": "The party understands for the first time that Strahd views them as pieces on his board — the invitation is not hospitality, it is ownership, and refusing it changes nothing"
+    "shift": "The party understands for the first time that Strahd views them as pieces on his board \u2014 the invitation is not hospitality, it is ownership, and refusing it changes nothing"
   }
 }
 ```
