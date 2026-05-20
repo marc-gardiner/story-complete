@@ -115,8 +115,6 @@ Model Chronium as a complete Story Complete universe. Source material and univer
 
 **Why this matters:** This is the first private, large-scale product-spec universe. It validates that Story Complete scales from POC to production product scale, and exercises the `--path` flag on both `validate.py` and `visualize.py` for working with untracked universe material.
 
-- Phase 1 — Node Extraction ✅ complete
-- Phase 2 — Story Arcs and Anchor Scenes ✅ complete
 - Phase 3 — Full Scene Coverage (planned)
 
 ---
@@ -156,66 +154,7 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 **Framework responsibility assignment and genre scoping:** See [PRINCIPLES.md](PRINCIPLES.md).
 
-**Phase A — Schema field additions** (additive, non-breaking; no new rules fire)
-
-- [x] A1 — Add `actant_roles` optional field to rule nodes in `nsm/meta.schema.yaml`
-- [x] A2 — Add `proppian_spine` block and `spine_function`/`spine_position` annotations to story_type entries in `nsm/meta.story-taxonomy.yaml`
-- [x] A2b — Add `spine_function` optional field to location nodes in `nsm/meta.schema.yaml` (depends on A2)
-- [x] A3a — Add `outcome_type` vocabulary (signal, explanation, state-change, verification) to `nsm/meta.domain-vocabulary.yaml`
-- [x] A3b — Add `outcome_type` optional field to `world_change` item_shape in `nsm/meta.schema.yaml` (depends on A3a)
-- [x] A4 — Add `exposes` optional field to object nodes in `nsm/meta.schema.yaml`
-
-**Phase B — Integrity rules** (depend on Phase A; rules begin firing)
-
-- [x] B1 — `greimas.undeclared-actant-role` (Pass 3, warn) — depends on A1; merge freely
-- [x] B2 — `greimas.opponent-without-mitigation` (Pass 3, warn) — depends on A1; merge freely
-- [x] B4 — `cov.signal-reaction-symmetry` (Pass 3, warn) — depends on A3a, A3b; merge freely
-- [x] B5 — `genette.focalization-violation` (Pass 3, warn) — depends on A4; merge freely
-- [x] B3b — `propp.location-transition-violation` (Pass 3, warn, narrative only) — depends on A2, A2b, genre tagging; merge after genre tagging is in place
-- [x] B3c — `propp.acquisition-outcome-required` (Pass 3, warn, product-story only) — depends on A2, A2b, genre tagging; merge after genre tagging is in place
-- [x] B3 — `propp.sequence-violation` (Pass 3, **block**) — depends on A2; **merge last in Phase B** after C2 confirms no existing story violates
-
-**Phase C — Backfill existing universe nodes** (bring live nodes into compliance)
-
-- [x] C1 — Add `actant_roles` to `rule.response-latency`, `rule.data-privacy`, `rule.no-personal-data`, `rule.structural-integrity`
-- [x] C2 — Story type audit: corrected 5 Curse of Strahd `story_type` values to registered vocabulary (introduction→onboarding, investigation/alliance-building/artifact-hunt→core-journey, climax→adversarial); upgraded three-pigs wolf-challenge scenes to dual scene_type lists (`["standard", "happy-path"]` / `["standard", "adversarial"]`) per v1.2 additive rule; added `story_type: "core-journey"` to `story.three-pigs-survival`; updated golden fixture to accept two SPIDR D informs (correct — brick-house has 4 preconditions)
-- [x] C3 — Add `exposes` to `object.onboarding`
-- [x] C4 — Add `outcome_type` to existing `world_change` entries in career-compass scenes (enables B4 deterministic mode)
-- [x] C5 — Add `spine_function` to career-compass location nodes per framework assignment table (enables B3b/B3c)
-
-**Phase D — Test fixtures** (extend corpus from 30 to 37; author during Phase A, verify after Phase B active)
-
-- [x] D1 — `test.greimas-undeclared-actant-role` — tests B1
-- [x] D2 — `test.greimas-opponent-no-mitigation` — tests B2
-- [x] D3 — `test.propp-sequence-violation` — tests B3 (block)
-- [x] D4 — `test.signal-reaction-asymmetry` — tests B4
-- [x] D5 — `test.genette-focalization-violation` — tests B5
-- [x] D6 — `test.propp-location-transition-violation` — tests B3b (narrative universe)
-- [x] D7 — `test.propp-acquisition-outcome-required` — tests B3c (product-story universe)
-
-**Sequencing summary**
-
-| Step | File | Depends on | Severity when active |
-|---|---|---|---|
-| A1 | meta.schema.yaml | — | no rules yet |
-| A2 | meta.story-taxonomy.yaml | — | no rules yet |
-| A2b | meta.schema.yaml | A2 | no rules yet |
-| A3a | meta.domain-vocabulary.yaml | — | no rules yet |
-| A3b | meta.schema.yaml | A3a | no rules yet |
-| A4 | meta.schema.yaml | — | no rules yet |
-| B1 | meta.schema.yaml | A1 | warn |
-| B2 | meta.schema.yaml | A1 | warn |
-| B4 | meta.story-taxonomy.yaml | A3a, A3b | warn |
-| B5 | meta.schema.yaml | A4 | warn |
-| B3b | meta.schema.yaml | A2, A2b, genre tagging | warn — narrative only |
-| B3c | meta.schema.yaml | A2, A2b, genre tagging | warn — product-story only |
-| B3 | meta.story-taxonomy.yaml | A2 | **block** — merge last in Phase B |
-| C1 | universes/{name}/rules/*.md | B1, B2 | clears B1/B2 warns |
-| C2 | universes/{name}/stories/*.md | B3 | pre-check; clears B3 preconditions |
-| C3 | object.onboarding.md | B5 | enables B5 enforcement |
-| C4 | universes/{name}/scenes/*.md | B4 | enables B4 deterministic mode |
-| C5 | universes/{name}/locations/*.md | B3b, B3c | enables B3b and B3c enforcement |
-| D1–D7 | nsm/test/ | B1–B5 active | verifies new rules |
+**Complete** — schema additions (A1–A4), integrity rules (B1–B7), node backfill (C1–C5), and test fixtures (D1–D7) all shipped in Phase 3. See CHANGELOG.md for details.
 
 ---
 
@@ -381,7 +320,6 @@ Before Phase 4 LLM authoring ships, universes must be serializable to a unified 
   - [ ] `deep.d-stub-at-top` — warn: arc stories at position ≤2 with `status: stub`
   - [ ] `deep.e-unestimateable-arc` — warn: every story in an arc lacks `world_effects`
   - [ ] `deep.p-no-ordering` — warn: arc node declares no `follows_from` ordering between constituent stories
-- [~] QUS `problem-oriented` vocabulary check: implemented and subsequently **removed** as unenforceable — a hardcoded prohibited-term list creates false confidence rather than real enforcement (an incomplete list silently passes novel implementation terms). The QUS problem-oriented criterion remains an authoring expectation, but is no longer enforced by a deterministic lint.
 - [ ] Reverse spec traversal: given a defect found in implementation or QA, traverse the spec graph in reverse to identify the failing node. Register as `module.spec-root-cause` for prose-described defects (Pass 4); deterministic graph traversal for structured defect reports (Pass 3).
 - [ ] `decision_log` prompt: stories with scope-narrowing connections and empty `decision_log` surface as informational
 - [ ] Cross-story coherence (`continuous` universes only):
@@ -390,20 +328,13 @@ Before Phase 4 LLM authoring ships, universes must be serializable to a unified 
   - [ ] Suppress all cross-story checks when genre profile declares `cross_story_coherence: suppressed`
 
 **Genre-aware pass execution:**
-- [x] On validation start: load `universe.genre`, resolve profile from `nsm/meta.genre-profiles.yaml`
-- [x] Apply profile check overrides before running any pass — `blocking` / `warning` / `suppressed` per check
-- [x] `branching_outcomes_required: true` in genre profile activates a Pass 3 check: every scene with a rule threshold or multi-path precondition must declare ≥2 outcomes in `world_change[]`
 - [ ] `scoped_overlay: true` activates tag-based content filtering per `--perspective` flag
-- [x] Unknown genre profile name is a blocking Pass 1 error
 - [ ] `--genre-report` flag: emit a table of which checks are active/suppressed for this universe's genre
 
 **Pass 3L2 — Universe Fixture Assertions (fully deterministic)**
 
 Runs after Pass 3. Loads the `universe.` node. Executes each assertion in `assertions[]` against live node files. Reports failures by assertion ID with nodes, fields, and actual values.
 
-- [x] Implement Pass 3L2: universe fixture assertion runner
-- [x] Author `universes/career-compass/universe.career-compass.md` — Career Compass domain invariants
-- [x] Author `universes/three-pigs/universe.three-pigs.md` — Three Pigs structural progression and outcome asymmetry
 - [ ] Validation CLI: `--layer2` flag to run Pass 3L2 only; `--universe` flag to target a specific universe
 
 **Pass 3.5 — Constrained LLM for Prose Preconditions (semi-deterministic)**
@@ -415,7 +346,6 @@ For preconditions written as open prose strings that cannot be resolved by field
 - [ ] Pass 3.5: constrained LLM satisfiability check for prose preconditions; stability detection; restructuring recommendations
 
 **Chronological roadmap coherence (Phase 1 spec — Phase 3 implementation):**
-- [x] `--as-of <milestone>` flag: simulate world state at a given milestone
 - [ ] Pass 3 forward coherence check: every scene/story in milestone N has all preconditions satisfiable by world_changes of milestones 1..N
 - [ ] Pass 3 orphaning check: flag any node whose precondition becomes unsatisfiable after a milestone deferral
 - [ ] Milestone boundary report: machine-readable summary of world state produced, new preconditions introduced, and whether all are satisfied
