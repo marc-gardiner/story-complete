@@ -14,7 +14,9 @@
     "story.spec-authoring": "Helper",
     "story.validation-driven-iteration": "Helper",
     "story.contradiction-resolution": "Helper",
-    "story.stakeholder-handoff": "Helper"
+    "story.stakeholder-handoff": "Helper",
+    "story.ai-assisted-authoring": "Helper",
+    "story.plugin-assisted-authoring": "Helper"
   },
   "tags": ["story-complete", "product-governance"]
 }

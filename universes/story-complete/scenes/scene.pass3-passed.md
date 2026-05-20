@@ -40,7 +40,7 @@
     "follows_from": ["scene.pass2-passed"],
     "leads_to": ["scene.universe-fixture-passes"],
     "contrasts_with": ["scene.contradiction-flagged"],
-    "rules_in_effect": ["rule.determinism-boundary"]
+    "rules_in_effect": ["rule.determinism-boundary", "rule.graph-flatness"]
   }
 }
 ```
