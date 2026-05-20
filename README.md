@@ -20,4 +20,13 @@ python nsm/validate.py --test                      # run the regression suite
 
 ## Universes
 
-Five reference universes live in `universes/`: `career-compass` (primary), `curse-of-strahd`, `three-pigs`, `plausible`, and `curriculum-unit`.
+| Universe | Genre | Role |
+|---|---|---|
+| `story-complete` | product-spec | Golden reference — Story Complete modelled with itself |
+| `career-compass` | product-spec | Primary product-spec example universe |
+| `three-pigs` | episodic-comedy | Golden fixture for the regression test corpus |
+| `curse-of-strahd` | game-campaign | Large-scale arc coherence and scoped overlay |
+| `plausible` | product-spec | Minimal viable product-spec (OSS brief) |
+| `curriculum-unit` | serialized-drama | Prerequisite chains and serialized character development |
+| `requirements-conflict` | contract | `contradicts`-as-warning for conflicting requirements |
+| `issue-triage` | maintenance-service | `branching_outcomes_required` for diagnostic workflows |
