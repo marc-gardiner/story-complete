@@ -9,6 +9,11 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ### Added
 - `README.md` at project root — landing page with quick-start commands and links to `docs/`
+- `universes/requirements-conflict/README.md` — Phase 3 complete documentation: purpose, scene graph, intentional `contradicts` pair inventory, `scene_type` two-label convention table, and validator-developer callout for `contradicts_unresolved: warning` under the `contract` genre
+- `universes/issue-triage/README.md` — Phase 3 complete documentation: purpose, scene graph, branching outcome table, `scene_type` convention table, mutual exclusion note, and validator-developer callout for `branching_outcomes_required: blocking` under the `maintenance-service` genre
+
+### Changed
+- `universes/issue-triage/README.md` replaced stale Phase 1 / all-stubs snapshot with accurate Phase 3 complete state; all 16 nodes are active
 
 ---
 
