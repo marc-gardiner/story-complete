@@ -35,6 +35,11 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 - B3b/B3c genre overrides default to suppressed when absent from a profile (opt-in, not opt-out)
 - `run_pass3()` accepts explicit `genre` parameter; B3b/B3c suppression guard uses `bool(genre)` instead of `coherence_model` proxy
 - Fixture `expected.yaml` `schema_version` field is now enforced: mismatches against current `meta.schema.yaml` version are a test failure
+- Backfilled `actant_roles` onto career-compass rule nodes (`rule.response-latency`, `rule.data-privacy`, `rule.no-personal-data`, `rule.structural-integrity`)
+- Backfilled `exposes` onto `object.onboarding`
+- Backfilled `outcome_type` onto existing `world_change` entries in career-compass scenes
+- Backfilled `spine_function` onto career-compass location nodes
+- Story type audit: corrected 5 Curse of Strahd `story_type` values to registered vocabulary; upgraded three-pigs wolf-challenge scenes to dual `scene_type` lists; added `story_type: core-journey` to `story.three-pigs-survival`; updated golden fixture to accept two SPIDR D informs
 
 ### Fixed
 - QUS prohibited-vocabulary check removed (hardcoded term list created false confidence; incomplete lists silently passed non-conforming prose)
