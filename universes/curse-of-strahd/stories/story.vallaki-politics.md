@@ -13,7 +13,8 @@
     "scene.meeting-baron-vallakovich",
     "scene.festival-preparations",
     "scene.meeting-lady-wachter",
-    "scene.wachter-offers-alliance"
+    "scene.wachter-offers-alliance",
+    "scene.vallaki-political-resolution"
   ],
   "entry_conditions": [
     { "condition": "The party has been directed to Vallaki as a place of relative safety" }
