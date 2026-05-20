@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.castle-ravenloft",
-  "object": "object.castle-domain",
+  "object": "object.castle-ravenloft-keys",
   "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,
@@ -41,12 +41,12 @@
   },
   "character_state": {
     "emotional": "frightened",
-    "expectation": "The party expects to navigate and fight their way through to Strahd — a terrible but comprehensible gauntlet",
+    "expectation": "The party expects to navigate and fight their way through to Strahd \u2014 a terrible but comprehensible gauntlet",
     "fear": "That the castle is infinite, that Strahd can keep them trapped and attrited until nothing is left"
   },
   "character_state_after": {
     "emotional": "courageous",
-    "shift": "Having survived the castle's malice — the shifting corridors, the impossible traps, the endless servants — the party arrives at Strahd carrying a grim clarity: they have passed every test except the last one"
+    "shift": "Having survived the castle's malice \u2014 the shifting corridors, the impossible traps, the endless servants \u2014 the party arrives at Strahd carrying a grim clarity: they have passed every test except the last one"
   }
 }
 ```
