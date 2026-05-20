@@ -7,6 +7,14 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ## [Unreleased]
 
+### Added
+- `README.md` at project root — landing page with quick-start commands and links to `docs/`
+
+### Fixed
+- Removed plaintext credential file `.untracked/Supebase DB password.txt` from project directory
+
+---
+
 ## [Phase 3 — Validation Pipeline] — 2026-05-17
 
 ### Added
