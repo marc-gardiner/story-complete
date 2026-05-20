@@ -10,7 +10,8 @@
   "character": "character.adventuring-party",
   "scenes": [
     "scene.lake-zarovich-crossing",
-    "scene.werewolf-den-infiltration"
+    "scene.werewolf-den-infiltration",
+    "scene.children-rescued"
   ],
   "entry_conditions": [
     { "condition": "The party has learned that children are being held by werewolves in the mountains" }

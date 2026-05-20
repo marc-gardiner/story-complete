@@ -11,7 +11,8 @@
   "scenes": [
     "scene.argynvostholt-arrival",
     "scene.meeting-vladimir-horngaard",
-    "scene.dragon-skull-quest"
+    "scene.dragon-skull-quest",
+    "scene.argynvost-beacon-lit"
   ],
   "entry_conditions": [
     { "condition": "The party has learned of the Order of the Silver Dragon and the beacon that once shone from Argynvostholt" }
