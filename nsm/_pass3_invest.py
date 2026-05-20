@@ -23,7 +23,8 @@ from _common import _get_connections, _get_scene_types, _get_story_scenes
 
 def _p3_check_invest(
     nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
-    override_adversarial: Optional[str], issues: list[Issue]
+    override_adversarial: Optional[str], issues: list[Issue],
+    override_invest_i: Optional[str] = "warn",
 ) -> None:
     """3.8. INVEST checks (gate: story.story_type must be declared)."""
     for story_id, story_node in stories.items():
@@ -50,11 +51,11 @@ def _p3_check_invest(
         has_happy_path = "happy-path" in all_scene_types
         has_adversarial = "adversarial" in all_scene_types or has_adversarial_via_contrasts
 
-        # INVEST I: non-empty follows_from → warn
-        if story_conns.get("follows_from"):
+        # INVEST I: non-empty follows_from — severity controlled by genre override
+        if story_conns.get("follows_from") and override_invest_i:
             issues.append(Issue(
                 node_id=story_id, pass_num=3,
-                field="connections.follows_from", severity="warn",
+                field="connections.follows_from", severity=override_invest_i,
                 reason=(
                     "story has follows_from connections — verify that story "
                     "delivers standalone value if prior stories are deferred "
