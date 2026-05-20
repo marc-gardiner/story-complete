@@ -12,7 +12,6 @@ python nsm/validate.py --test                      # run the regression suite
 
 ## Documentation
 
-- [README](docs/README.md) — concept, node types, validation pipeline, and authoring guide
 - [SETUP](docs/SETUP.md) — installation and environment setup
 - [AUTHORING](docs/AUTHORING.md) — templates and session tasks for authoring nodes
 - [ROADMAP](docs/ROADMAP.md) — active phase and open work
