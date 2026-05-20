@@ -11,7 +11,8 @@
   "scenes": [
     "scene.krezk-arrival",
     "scene.meeting-the-abbot",
-    "scene.vasilka-revealed"
+    "scene.vasilka-revealed",
+    "scene.abbot-bargain-concluded"
   ],
   "entry_conditions": [
     { "condition": "The party has passed through or beyond Vallaki" }

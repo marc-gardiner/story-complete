@@ -10,7 +10,8 @@
   "character": "character.adventuring-party",
   "scenes": [
     "scene.rictavio-at-blue-water-inn",
-    "scene.van-richten-identity-revealed"
+    "scene.van-richten-identity-revealed",
+    "scene.van-richten-knowledge-shared"
   ],
   "entry_conditions": [
     { "condition": "The party is in Vallaki and has reason to investigate the mysterious carnival master" }

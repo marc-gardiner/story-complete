@@ -5,6 +5,22 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Repository Health — Goal 8, Part 2] — 2026-05-20
+
+### Added
+- `scene.doru-fate-resolved` — resolution scene for `story.village-of-barovia-darkness`: Doru's fate decided, Donavich's arc closed, party departs for Tser Pool
+- `scene.argynvost-beacon-lit` — resolution scene for `story.argynvostholt`: skull restored to mausoleum (Q16), beacon ignites at Q53, all revenants lay to rest
+- `scene.vallaki-political-resolution` — resolution scene for `story.vallaki-politics`: party commits to a political stance; faction anchor established for the festival arc
+- `scene.van-richten-knowledge-shared` — resolution scene for `story.van-richten-unmasked`: full intelligence briefing on Strahd delivered; van Richten relocates to his tower
+- `scene.abbot-bargain-concluded` — resolution scene for `story.krezk-and-the-abbey`: party accepts or refuses the Abbot's bridal-gown bargain; Krezk visit complete
+- `scene.children-rescued` — resolution scene for `story.werewolf-den`: captive children freed from area Z7; Kiril threat resolved; Zuleika's cooperation honored
+
+### Changed
+- 6 story files updated to include their new resolution scene in `scenes[]`: `story.village-of-barovia-darkness`, `story.argynvostholt`, `story.vallaki-politics`, `story.van-richten-unmasked`, `story.krezk-and-the-abbey`, `story.werewolf-den`
+- ROADMAP.md Goal 8 "This quarter" reduced to only the remaining 5 stub objects — all 6 incomplete-story INVEST V items resolved
+
+---
+
 ## [Repository Health — Goal 8] — 2026-05-20
 
 ### Added
