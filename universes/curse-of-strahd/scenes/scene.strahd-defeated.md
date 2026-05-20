@@ -8,7 +8,7 @@
   "primary_character": "character.adventuring-party",
   "location": "location.castle-ravenloft",
   "object": "object.sunsword",
-  "scene_type": "resolution",
+  "scene_type": ["resolution", "happy-path"],
   "prominence": "major",
   "pass_threshold": 1.0,
   "preconditions": [

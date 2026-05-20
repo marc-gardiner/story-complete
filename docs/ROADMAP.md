@@ -164,10 +164,7 @@ Items surfaced by health check (2026-05-19), ordered by priority.
 *(All immediate items resolved.)*
 
 **This quarter:**
-- [ ] `universes/career-compass/stories/story.job-search-journey` — 5 `connections.foreshadows` entries point to story IDs with no corresponding files; confirm IDs match planned stories or stub those stories to convert Pass 2 WARNs to valid stubs
-- [ ] `universes/curriculum-unit/stories/story.data-interpretation-lesson` and `story.lesson-remediation` — Pass 3 WARNs on `connections.follows_from`; author missing prerequisite stories or update connections to match existing ones
-- [ ] `universes/curse-of-strahd` — backfill `scene_type` on `story.arrival-in-barovia` and `story.assault-on-castle-ravenloft`; promote the 5 stub objects (`object.barovia-roads`, `object.castle-domain`, `object.castle-entrance`, `object.refuge-sought`, `object.village-settlement`) when design is ready
-- [ ] Clean `CHANGELOG.md` — remove the empty `[Unreleased]` section or populate it
+- [ ] `universes/curse-of-strahd` — 6 stories still lack a resolution scene and will fire INVEST V until completion: `story.argynvostholt`, `story.krezk-and-the-abbey`, `story.vallaki-politics`, `story.van-richten-unmasked`, `story.village-of-barovia-darkness`, `story.werewolf-den`; promote the 5 stub objects (`object.barovia-roads`, `object.castle-domain`, `object.castle-entrance`, `object.refuge-sought`, `object.village-settlement`) when design is ready
 
 **Deferred (document, do not delete):**
 - Arc node type (`arc.` prefix, `arcs/` folder) is in the schema and naming convention table but unused across all five active universes — document deferred status in VISION.md or scope into a Phase 4 roadmap item
