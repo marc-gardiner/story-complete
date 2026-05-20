@@ -8,7 +8,7 @@
   "primary_character": "character.adventuring-party",
   "location": "location.death-house",
   "object": "object.curse-boundary",
-  "scene_type": "resolution",
+  "scene_type": ["resolution", "happy-path"],
   "prominence": "major",
   "pass_threshold": 0.85,
   "preconditions": [
