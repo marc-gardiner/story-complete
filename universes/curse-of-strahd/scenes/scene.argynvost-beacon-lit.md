@@ -7,6 +7,7 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.argynvostholt",
+  "object": "object.strahd-dominion",
   "scene_type": ["resolution", "happy-path"],
   "prominence": "major",
   "pass_threshold": 1.0,

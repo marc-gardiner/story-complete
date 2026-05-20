@@ -7,13 +7,14 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.vallaki",
+  "object": "object.village-settlement",
   "scene_type": ["resolution", "happy-path"],
   "prominence": "major",
   "pass_threshold": 0.6,
   "preconditions": [
     {
       "source": "scene.wachter-offers-alliance",
-      "outcome": "alliance-offer-received"
+      "outcome": "vallaki-allegiance-declared"
     }
   ],
   "world_change": [

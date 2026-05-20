@@ -7,13 +7,14 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.werewolf-den",
+  "object": "object.silver-weapons",
   "scene_type": ["resolution", "happy-path"],
   "prominence": "major",
   "pass_threshold": 0.8,
   "preconditions": [
     {
       "source": "scene.werewolf-den-infiltration",
-      "outcome": "children-located"
+      "outcome": "werewolf-den-resolved"
     }
   ],
   "world_change": [
