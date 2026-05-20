@@ -34,7 +34,7 @@
   "connections": {
     "follows_from": ["scene.schema-consulted"],
     "leads_to": ["scene.pass1-passed"],
-    "rules_in_effect": ["rule.scene-as-fixture", "rule.graph-flatness"]
+    "rules_in_effect": ["rule.scene-as-fixture"]
   }
 }
 ```

@@ -40,11 +40,13 @@
       "type": "all_reference",
       "subjects": [
         "scene.schema-consulted",
-        "scene.node-authored"
+        "scene.node-authored",
+        "scene.node-drafted-with-ai",
+        "scene.spec-validated-in-obsidian"
       ],
       "field": "connections.rules_in_effect",
       "target": "rule.scene-as-fixture",
-      "description": "Every scene in the authoring surface must reference rule.scene-as-fixture. Authoring scenes must demonstrate awareness that what they are writing is itself a fixture — the scene is the test spec."
+      "description": "Every scene in the authoring surface must reference rule.scene-as-fixture. Authoring scenes must demonstrate awareness that what they are writing is itself a fixture — the scene is the test spec. Covers the manual authoring path (schema-consulted, node-authored), the AI-assisted path (node-drafted-with-ai), and the Obsidian plugin path (spec-validated-in-obsidian)."
     }
   ]
 }
@@ -80,18 +82,22 @@ The four assertions in this universe's `assertions[]` block express the load-bea
 
 ## Scope
 
-**Active (Phase 3 complete):**
+**Active (Phase 3 — Author, Validate, Export):**
 - `object.node-schema` — authoring schema governance
 - `object.universe-graph` — the node file collection
 - `object.nsm-validator` — Pass 1-3 + Pass 3L2 validator
 - `object.serialized-universe` — serialize.py output
 
-**Stub (Phase 4-6 planned):**
-- `object.llm-authoring-layer` — AI-assisted node authoring
-- `object.obsidian-plugin` — community distribution channel
-- `object.execution-connectors` — Jira/Gherkin export connectors
+**Active (Phase 4 — LLM Authoring Layer):**
+- `object.llm-authoring-layer` — AI-assisted node authoring (module.llm-authoring) and architecture brief generation (module.architecture-brief)
 
-The stub objects are named but not specified. Their boundaries are visible in the graph. Their capabilities are not yet authored.
+**Active (Phase 5 — Obsidian Plugin):**
+- `object.obsidian-plugin` — community distribution channel; inline validation, graph view, LLM assistant
+
+**Active (Phase 6 — Execution Connectors):**
+- `object.execution-connectors` — Jira sync, Gherkin test suite export, GitHub Actions workflow integration
+
+All seven objects are fully specified. Phase 4-6 capabilities are authored and in the graph; their delivery is phased but their contracts are complete.
 
 ## Regression Contract
 
