@@ -18,7 +18,10 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install pyyaml
+        run: pip install pyyaml pip-audit
+
+      - name: Supply-chain audit
+        run: pip-audit -r tools/requirements.txt
 
       - name: Regression fixture suite
         run: python nsm/validate.py --test

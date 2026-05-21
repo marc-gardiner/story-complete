@@ -307,20 +307,13 @@ For preconditions written as open prose strings that cannot be resolved by field
 - [ ] Pass 3 orphaning check: flag any node whose precondition becomes unsatisfiable after a milestone deferral
 - [ ] Milestone boundary report: machine-readable summary of world state produced, new preconditions introduced, and whether all are satisfied
 
-**Instrumentation registry validation (Pass 3 extension):**
-- [ ] Author `nsm/meta.instrumentation-registry.yaml` — event registry for Career Compass universe
-- [ ] Pass 3 check: every `telemetry.event` referenced in scene expected_outcomes resolves to a registered event
-- [ ] Pass 3 check: every story `success_criteria` entry with `measurement: telemetry` references a registered event
-- [ ] Pass 3 warning: expected outcomes without a `telemetry` binding are flagged as unobservable
-- [ ] Pass 3 report: coverage summary — proportion of blocking outcomes with telemetry bindings
+**Instrumentation registry validation (Pass 3 extension)** — **complete**: `nsm/meta.instrumentation-registry.yaml` authored with 10 Career Compass events; checks T1 (unregistered event), T2 (success-criteria unregistered), T3 (unobservable blocking outcome), T4 (coverage summary) implemented in `nsm/_pass3_telemetry.py`; 2 regression fixtures added; `scene.profile-completion` and `scene.first-match-encounter` backfilled with structured `expected_outcomes`; `story.job-search-journey` backfilled with `success_criteria`.
 
-**CI/CD integration (competitive priority):** GitHub Actions workflow and `--format json` flag are **complete**. Remaining:
-- [ ] Add `pip-audit -r tools/requirements.txt` to GitHub Actions workflow — one dependency (PyYAML); no known CVEs but supply-chain audit must be automated, not manual
+**CI/CD integration (competitive priority):** GitHub Actions workflow, `--format json` flag, and `pip-audit` are **complete**. Remaining:
 - [ ] Pre-commit hook (husky / git hooks): run Pass 1–2 locally before commit; block commit on blocking violations
 - [ ] GitLab CI template: equivalent workflow for GitLab-hosted universes
 
-**Python tooling unit tests:**
-- [ ] Add `pytest` unit test suite for `nsm/_common.py` and `nsm/_node_io.py` — the 57-fixture corpus tests the validator as a black box; utility functions (node IO, ID resolution, graph traversal) need isolated tests so a regression in a helper fails a targeted unit test rather than a fixture assertion
+**Python tooling unit tests** — **complete**: `tests/test_node_io.py` (13 tests) and `tests/test_common.py` (39 tests) covering `parse_node`, `load_nodes`, field helpers, milestone logic, and genre overrides. Run with `pytest tests/`.
 
 **Convert from Gherkin:**
 - [ ] Gherkin import utility: parse `.feature` files and scaffold Story Complete scene nodes from Given/When/Then. `Given` → `preconditions`, `When` → `## The Interaction`, `Then` → `## Expected Outcomes`. Output is draft scenes for author review, not auto-merged nodes.

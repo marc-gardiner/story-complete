@@ -16,6 +16,8 @@ Each helper is defined in a focused sub-module:
   _pass3_narrative.py — B1 Greimas actant, B2 Greimas mitigation,
                          B4 signal-reaction symmetry, B5 Genette focalization,
                          B6 branching outcomes
+  _pass3_telemetry.py — T1 unregistered event, T2 success-criteria unregistered,
+                         T3 unobservable outcome, T4 coverage report
 """
 
 import sys as _sys
@@ -56,6 +58,7 @@ from _pass3_narrative import (
     _p3_check_genette_focalization,
     _p3_check_branching_outcomes_required,
 )
+from _pass3_telemetry import _p3_check_telemetry
 
 
 def _stub_tainted_story_ids(nodes: dict[str, NodeFile]) -> set[str]:
@@ -131,5 +134,6 @@ def run_pass3(
     _p3_check_signal_reaction_symmetry(nodes, stories, issues)
     _p3_check_genette_focalization(nodes, scenes, issues)
     _p3_check_branching_outcomes_required(nodes, scenes, _override_branching, issues)
+    _p3_check_telemetry(nodes, scenes, stories, issues)
 
     return issues
