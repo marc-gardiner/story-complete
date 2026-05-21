@@ -1,0 +1,28 @@
+id: test.deep-e-unestimateable-arc
+description: >
+  Arc whose stories all lack world_effects — deep.e-unestimateable-arc warns.
+  No follows_from ordering between arc stories — deep.p-no-ordering also warns.
+  Primary test: deep.e-unestimateable-arc fires when arc scope cannot be estimated.
+schema_version: "1.4"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: arc.test-arc
+    pass: 3
+    field: stories[*].world_effects
+    severity: warn
+    reason: >
+      all 2 stories in arc lack world_effects — arc scope and completion
+      cannot be estimated (DEEP E criterion)
+  - node_id: arc.test-arc
+    pass: 3
+    field: connections.follows_from
+    severity: warn
+    reason: >
+      arc constituent stories declare no follows_from ordering between each
+      other — arc execution sequence is undefined (DEEP P criterion)
