@@ -59,17 +59,20 @@
     {
       "id": "relevance-signal-meaningful",
       "outcome": "The relevance signal is meaningful and comparative, attributed to specific profile elements",
-      "severity": "blocking"
+      "severity": "blocking",
+      "telemetry": { "event": "match.relevance-signal.rendered" }
     },
     {
       "id": "results-in-relevance-order",
       "outcome": "Results are in descending relevance order",
-      "severity": "blocking"
+      "severity": "blocking",
+      "telemetry": { "event": "search.first-executed" }
     },
     {
       "id": "experience-reflected",
       "outcome": "Response reflects character's prior experience; does not treat her as entry-level",
-      "severity": "blocking"
+      "severity": "blocking",
+      "telemetry": { "event": "match.first-viewed" }
     }
   ],
   "connections": {

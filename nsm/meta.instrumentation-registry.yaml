@@ -60,6 +60,27 @@ events:
     outcome_type: explanation
     scenes: [scene.match-explanation-review]
 
+  match.relevance-signal.rendered:
+    description: >
+      Relevance signal rendered in a comparative, attributed format the user can
+      interpret — signal is tied to specific profile elements, not generic categories
+    outcome_type: signal
+    scenes: [scene.first-match-encounter]
+
+  profile.gap-accepted:
+    description: >
+      An employment or caregiving gap was submitted by the user without the
+      system surfacing friction, warnings, or a degraded routing path
+    outcome_type: state-change
+    scenes: [scene.profile-completion]
+
+  profile.submission-confirmed:
+    description: >
+      System displayed a clear next-step indicator immediately after profile
+      submission; user left the profile-setup location with a known destination
+    outcome_type: signal
+    scenes: [scene.profile-completion]
+
   result.saved:
     description: User saved a job result to their saved-jobs list
     outcome_type: state-change
