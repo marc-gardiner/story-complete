@@ -15,7 +15,6 @@ Usage:
     python tools/serialize.py --universe career-compass --slice ui
     python tools/serialize.py --universe career-compass --slice gherkin
     python tools/serialize.py --universe career-compass --slice stakeholder
-    python tools/serialize.py --universe career-compass --frontier
     python tools/serialize.py --list
 
 Slice modes emit a context-optimized subset of the universe for a specific
@@ -24,11 +23,6 @@ downstream consumer rather than the full graph:
     ui            scenes + characters + locations — emotional states, outcomes, error states
     gherkin       scenes — preconditions, interactions, expected outcomes (Given/When/Then)
     stakeholder   stories + scenes — journey prose and success conditions
-
-Frontier mode (--frontier) emits only stub nodes whose immediate hard
-dependencies (referenced character, location, object, depends_on objects)
-are all present and non-stub. This is the CMS integration mode: the AI
-harness receives only the next bounded set of work regardless of universe size.
 """
 from __future__ import annotations
 
@@ -47,7 +41,6 @@ for _p in (_NSM_DIR, _TOOLS_DIR):
 
 from _node_io import load_nodes, NodeFile  # type: ignore
 from _slices import SLICE_TYPES as _SLICE_TYPES, apply_slice as _apply_slice  # type: ignore
-from _frontier import compute_frontier as _compute_frontier  # type: ignore
 
 ROOT = Path(__file__).resolve().parent.parent
 UNIVERSES = ROOT / "universes"
@@ -213,7 +206,6 @@ def serialize_universe(
     fmt: str = "json",
     output: Path | None = None,
     slice_mode: str | None = None,
-    frontier: bool = False,
 ) -> None:
     if not universe_dir.exists():
         print(f"Error: universe directory not found: {universe_dir}", file=sys.stderr)
@@ -225,15 +217,9 @@ def serialize_universe(
         sys.exit(1)
 
     node_ids = set(nodes)
+    active_nodes = nodes
 
-    # Frontier: restrict to stub nodes whose hard deps are satisfied
-    if frontier:
-        frontier_ids = set(_compute_frontier(nodes))
-        active_nodes = {nid: n for nid, n in nodes.items() if nid in frontier_ids}
-    else:
-        active_nodes = nodes
-
-    # Build edges across full graph (so cross-frontier edges are still visible)
+    # Build edges across the full graph
     slice_def = _SLICE_TYPES.get(slice_mode) if slice_mode else None
     seen_edges: set[tuple] = set()
     edges: list[dict] = []
@@ -254,9 +240,6 @@ def serialize_universe(
         "schema_version": "1.4",
         "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     }
-    if frontier:
-        universe_meta["frontier"] = True
-        universe_meta["total_node_count"] = len(nodes)
     if slice_mode:
         universe_meta["slice"] = slice_mode
     if universe_node:
@@ -309,11 +292,7 @@ def serialize_universe(
 
     n_serialized = len(serialized_nodes)
     size_kb = len(text.encode("utf-8")) / 1024
-    mode_label = ""
-    if frontier:
-        mode_label += f" [frontier: {n_serialized}/{len(nodes)} nodes]"
-    if slice_mode:
-        mode_label += f" [slice: {slice_mode}, {n_serialized} nodes]"
+    mode_label = f" [slice: {slice_mode}, {n_serialized} nodes]" if slice_mode else ""
     print(f"{universe_name}: {n_serialized} nodes, {len(edges)} edges -> {dest} ({size_kb:.1f} KB) [JSON valid]{mode_label}")
 
 
@@ -329,8 +308,6 @@ def main() -> None:
     parser.add_argument("--format", choices=["json", "jsonl"], default="json", dest="fmt")
     parser.add_argument("--slice", default=None, choices=list(_SLICE_TYPES), dest="slice_mode",
                         metavar="TYPE", help="Emit a consumer-optimized subset: " + ", ".join(_SLICE_TYPES))
-    parser.add_argument("--frontier", action="store_true",
-                        help="Emit only stub nodes whose immediate hard dependencies are non-stub (CMS authoring mode)")
     parser.add_argument("--list", action="store_true", help="List available universes and exit")
     args = parser.parse_args()
 
@@ -366,7 +343,6 @@ def main() -> None:
             fmt=args.fmt,
             output=out,
             slice_mode=args.slice_mode,
-            frontier=args.frontier,
         )
 
 
