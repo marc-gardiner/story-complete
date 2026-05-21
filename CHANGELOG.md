@@ -5,6 +5,19 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Phase 3 — DEEP arc health checks] — 2026-05-21
+
+### Added
+- `nsm/_pass3_arc.py` — three new Pass 3 arc health checks: `deep.d-stub-at-top` (warn when first 2 arc stories are stubs), `deep.e-unestimateable-arc` (warn when every story in an arc lacks `world_effects`), `deep.p-no-ordering` (warn when no `follows_from` ordering exists between constituent stories)
+- `nsm/test/test.deep-d-stub-at-top/` — regression fixture: arc with 2 stub stories at positions 0–1; also fires `deep.p-no-ordering`
+- `nsm/test/test.deep-e-unestimateable-arc/` — regression fixture: arc whose stories all lack `world_effects`; also fires `deep.p-no-ordering`
+- `nsm/test/test.deep-p-no-ordering/` — regression fixture: arc with active, scoped stories but no inter-arc `follows_from` — isolated single warning
+
+### Changed
+- `nsm/_pass3.py` — wired in `_pass3_arc` module; added `arcs` partition to `run_pass3`; updated module docstring
+
+---
+
 ## [Architecture decision — authoring context model] — 2026-05-21
 
 ### Changed

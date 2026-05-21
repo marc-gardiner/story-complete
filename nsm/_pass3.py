@@ -18,6 +18,8 @@ Each helper is defined in a focused sub-module:
                          B6 branching outcomes
   _pass3_telemetry.py — T1 unregistered event, T2 success-criteria unregistered,
                          T3 unobservable outcome, T4 coverage report
+  _pass3_arc.py       — D1 deep.d-stub-at-top, D2 deep.e-unestimateable-arc,
+                         D3 deep.p-no-ordering
 """
 
 import sys as _sys
@@ -59,6 +61,11 @@ from _pass3_narrative import (
     _p3_check_branching_outcomes_required,
 )
 from _pass3_telemetry import _p3_check_telemetry
+from _pass3_arc import (
+    _p3_check_deep_d_stub_at_top,
+    _p3_check_deep_e_unestimateable_arc,
+    _p3_check_deep_p_no_ordering,
+)
 
 
 def _stub_tainted_story_ids(nodes: dict[str, NodeFile]) -> set[str]:
@@ -98,6 +105,7 @@ def run_pass3(
     objects    = {nid: n for nid, n in nodes.items() if n.node_type == "object"    and active(n)}
     characters = {nid: n for nid, n in nodes.items() if n.node_type == "character" and active(n)}
     rules      = {nid: n for nid, n in nodes.items() if n.node_type == "rule"      and active(n)}
+    arcs       = {nid: n for nid, n in nodes.items() if n.node_type == "arc"       and active(n)}
 
     has_active_stories = bool(stories)
 
@@ -135,5 +143,8 @@ def run_pass3(
     _p3_check_genette_focalization(nodes, scenes, issues)
     _p3_check_branching_outcomes_required(nodes, scenes, _override_branching, issues)
     _p3_check_telemetry(nodes, scenes, stories, issues)
+    _p3_check_deep_d_stub_at_top(arcs, nodes, issues)
+    _p3_check_deep_e_unestimateable_arc(arcs, nodes, issues)
+    _p3_check_deep_p_no_ordering(arcs, nodes, issues)
 
     return issues
