@@ -1,0 +1,18 @@
+schema_version: "1.4"
+id: test.telemetry-unobservable-outcome
+description: >
+  Scene with a blocking expected_outcome that has no telemetry binding. Pass 3 T3
+  warns: outcome cannot be observed in production. T4 informs on coverage (0/1 = 0%).
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+failures: []
+warnings:
+  - node_id: scene.test-scene
+    pass: 3
+    field: expected_outcomes[0].telemetry
+    severity: warn
+  - node_id: universe
+    pass: 3
+    field: instrumentation
+    severity: inform

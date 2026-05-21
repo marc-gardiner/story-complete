@@ -5,6 +5,28 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Phase 3 — Instrumentation registry, telemetry checks, pip-audit, pytest] — 2026-05-21
+
+### Added
+- `nsm/meta.instrumentation-registry.yaml` — event registry for the Career Compass universe; 10 registered events covering account, profile, search, match, and result lifecycle
+- `nsm/_pass3_telemetry.py` — 4 new Pass 3 checks: T1 `telemetry.unregistered-event` (warn), T2 `telemetry.success-criteria-unregistered` (warn), T3 `telemetry.unobservable-outcome` (warn — blocking outcome with no telemetry binding), T4 `telemetry.coverage-report` (inform — universe-level summary)
+- `nsm/test/test.telemetry-unregistered-event/` — regression fixture validating T1
+- `nsm/test/test.telemetry-unobservable-outcome/` — regression fixture validating T3/T4
+- `tests/test_node_io.py` — 13 pytest unit tests for `nsm/_node_io.py` (`parse_node`, `load_nodes`, `Issue`)
+- `tests/test_common.py` — 39 pytest unit tests for `nsm/_common.py` (field helpers, milestone logic, genre overrides)
+- `tests/conftest.py` — sys.path configuration for pytest
+
+### Changed
+- `nsm/_pass3.py` — wired in `_p3_check_telemetry`; updated module docstring
+- `nsm/_common.py` — added `_load_instrumentation_registry()` helper with caching
+- `universes/career-compass/scenes/scene.profile-completion.md` — added structured `expected_outcomes` array with `profile.completed` telemetry binding
+- `universes/career-compass/scenes/scene.first-match-encounter.md` — added structured `expected_outcomes` array with `match.first-viewed` telemetry binding
+- `universes/career-compass/stories/story.job-search-journey.md` — added `success_criteria` with `profile.completed` and `match.first-viewed` telemetry bindings
+- `.github/workflows/validate.yml` — added `pip-audit -r tools/requirements.txt` supply-chain audit step
+- `tools/requirements.txt` — added `pytest>=8.0`
+
+---
+
 ## [Phase 3 — serialize.py, CI/CD, and --format flag] — 2026-05-21
 
 ### Added

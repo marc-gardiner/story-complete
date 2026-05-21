@@ -1,0 +1,19 @@
+schema_version: "1.4"
+id: test.telemetry-unregistered-event
+description: >
+  Scene whose blocking expected_outcome declares a telemetry.event that is not in
+  nsm/meta.instrumentation-registry.yaml. Pass 3 T1 warns on the unregistered event.
+  T4 informs on coverage (1/1 = 100% — the binding exists, it is just unregistered).
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+failures: []
+warnings:
+  - node_id: scene.test-scene
+    pass: 3
+    field: expected_outcomes[0].telemetry.event
+    severity: warn
+  - node_id: universe
+    pass: 3
+    field: instrumentation
+    severity: inform
