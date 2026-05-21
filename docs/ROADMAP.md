@@ -264,17 +264,7 @@ Markdown files remain the source of truth, fully portable, fully version-control
 
 Before Phase 4 LLM authoring ships, universes must be serializable to a unified JSON format optimized for AI consumption (see VISION.md "AI-Ready Format" section). This is a compile step, not a persistence mechanism — markdown files remain the source of truth.
 
-- [ ] Implement `tools/serialize.py`
-  - [ ] Reads all `.md` files from a universe directory
-  - [ ] Parses JSON headers and full prose (not truncated)
-  - [ ] Builds explicit edge list (from scattered `connections` fields)
-  - [ ] Optionally resolves template variables (`{{scope.field}}`)
-  - [ ] Parses prose sections (Setup, Expected Outcomes, World Change, etc.)
-  - [ ] Outputs single `{universe}.json` (~1.2MB for medium universes)
-  - [ ] Supports `--resolve-templates`, `--compact`, `--format jsonl` options
-  - [ ] `--slice <type>` flag — emits a context-optimized subset for a specific downstream consumer rather than the full graph (e.g., `--slice architecture` = objects + rules + edges only; `--slice ui` = scenes + character states + location atmosphere; `--slice gherkin` = scene preconditions + interactions + expected outcomes)
-  - [ ] `--frontier` flag — local-file approximation: emits stub nodes whose immediate dependencies are non-stub. Useful for CLI workflows against markdown universes. **CMS note:** in the Postgres-backed CMS, "unpublished" is a first-class database query (`published_at IS NULL`) and the CMS will own frontier selection natively — no file-status inference required. The `--frontier` flag is a pre-CMS convenience; the real implementation is a CMS-era requirement.
-- [ ] Integrate into validation pipeline: regenerate JSON after successful Pass 3 (or manually via CLI)
+- `tools/serialize.py` — **complete**: reads all universe markdown files, parses JSON headers and full prose, builds explicit edge list, outputs `{universe}.json`; flags: `--resolve-templates`, `--compact`, `--format jsonl`, `--slice` (architecture/ui/gherkin/stakeholder), `--frontier`, `--path`, `--output`, `--list`. **CMS note on `--frontier`:** the local-file approximation is pre-CMS convenience; the Postgres-backed CMS will own frontier selection natively via `published_at IS NULL`.
 - [ ] Add `nsm-context export` command for coding agents (flattened, dereferenced universe for system prompt injection)
 
 **Validation layer taxonomy:**
@@ -285,51 +275,24 @@ Before Phase 4 LLM authoring ships, universes must be serializable to a unified 
 | **Layer 2 — Universe fixture** | Universe-specific. Named assertions in `universe.` node. | Full | "assertion ID FAILED: subject, field, actual value found" |
 | **Layer 3 — Domain logic** | Story-level correctness. Narrative coherence, character consistency. | Auditable (Pass 4) or Full (if encoded in Layer 2) | Pass 4 reasoning output with logged context |
 
-**Pass 1 — Structural (fully deterministic)**
-- [ ] JSON schema validation: every node's JSON header conforms to its type schema
-- [ ] `pass_threshold` range check: float between 0.0 and 1.0
-- [ ] `eval_result` immutability: `eval_result` nodes have no edit history after initial creation (checked via git blame)
-- [ ] `contradicts` resolution check: any scene with a `contradicts` connection and no `resolution_note` field is a blocking failure
+**Pass 1 — Structural (fully deterministic)** — **complete**: JSON schema validation, `pass_threshold` range check, `eval_result` immutability, `contradicts` resolution blocking check. Implemented in `nsm/_pass1.py`.
 
-**Pass 2 — Reference Resolution (fully deterministic)**
-- [ ] Node ID resolution: every string ID in any `connections` block resolves to an existing file
-- [ ] Outcome reference resolution: every `{ "source": "X", "outcome": "Y" }` precondition resolves — `object.X.outcomes["Y"]` or `scene.X.world_change[].outcome == "Y"` exists
-- [ ] `condition.` node satisfiability: every `condition.satisfied_by` and `condition.required_by` entry resolves to an existing scene
-- [ ] `eval_result` orphan check: every `eval_result.scene_id` resolves to an existing scene node
+**Pass 2 — Reference Resolution (fully deterministic)** — **complete** except:
 - [ ] `--depth` flag (1–3): controls how many connection levels are resolved in validation context
 
-**Pass 3 — Semantic Graph (fully deterministic)**
-- [ ] Precondition satisfiability (structured): for every `{ "source", "outcome" }` precondition, verify the outcome exists via direct field lookup
-- [ ] Precondition reachability: for every scene in a story, verify an inbound `follows_from` path exists from the story's entry condition
-- [ ] World change closure: for every `world_change[].closes` entry, verify the named condition appears in a downstream scene
-- [ ] Circular `follows_from` detection: DFS cycle check on the full follows_from graph
-- [ ] Coverage checks:
-  - [ ] Every `object.` node has ≥1 scene in `connections.scenes`
-  - [ ] Every `character.` node appears in ≥1 story
-  - [ ] Every `rule.` is referenced by ≥1 scene's `rules_in_effect`
-  - [ ] Every `object.` with ≥1 happy-path scene also has ≥1 adversarial scene (warning, not block)
-- [ ] INVEST compliance check
-- [ ] SPIDR sizing signal computation
+**Pass 3 — Semantic Graph (fully deterministic)** — precondition satisfiability, reachability, world change closure, circular `follows_from` detection, all coverage checks (object/character/rule/adversarial), INVEST, SPIDR, and cross-story coherence are **complete** (implemented across `_pass3_graph.py`, `_pass3_coverage.py`, `_pass3_invest.py`, `_pass3_spidr.py`, `_pass3_narrative.py`, `_pass3_propp.py`). Remaining:
 - [ ] DEEP arc health checks:
   - [ ] `deep.d-stub-at-top` — warn: arc stories at position ≤2 with `status: stub`
   - [ ] `deep.e-unestimateable-arc` — warn: every story in an arc lacks `world_effects`
   - [ ] `deep.p-no-ordering` — warn: arc node declares no `follows_from` ordering between constituent stories
 - [ ] Reverse spec traversal: given a defect found in implementation or QA, traverse the spec graph in reverse to identify the failing node. Register as `module.spec-root-cause` for prose-described defects (Pass 4); deterministic graph traversal for structured defect reports (Pass 3).
 - [ ] `decision_log` prompt: stories with scope-narrowing connections and empty `decision_log` surface as informational
-- [ ] Cross-story coherence (`continuous` universes only):
-  - [ ] For each pair of stories sharing a character or object, verify no story's entry conditions are permanently closed by a prior story's `world_change[].closes`
-  - [ ] Flag stories whose entry conditions require world state that no other story in the universe produces
-  - [ ] Suppress all cross-story checks when genre profile declares `cross_story_coherence: suppressed`
 
 **Genre-aware pass execution:**
 - [ ] `scoped_overlay: true` activates tag-based content filtering per `--perspective` flag
 - [ ] `--genre-report` flag: emit a table of which checks are active/suppressed for this universe's genre
 
-**Pass 3L2 — Universe Fixture Assertions (fully deterministic)**
-
-Runs after Pass 3. Loads the `universe.` node. Executes each assertion in `assertions[]` against live node files. Reports failures by assertion ID with nodes, fields, and actual values.
-
-- [ ] Validation CLI: `--layer2` flag to run Pass 3L2 only; `--universe` flag to target a specific universe
+**Pass 3L2 — Universe Fixture Assertions (fully deterministic)** — **complete**: assertion runner for all types (`all_reference`, `field_unique`, `field_ordered`, `outcome_exists`, `outcome_absent`, `mutual_exclusion`, `complete_cluster`); `--layer2` and `--universe` flags implemented. Implemented in `nsm/_pass3l2.py`.
 
 **Pass 3.5 — Constrained LLM for Prose Preconditions (semi-deterministic)**
 
@@ -339,11 +302,10 @@ For preconditions written as open prose strings that cannot be resolved by field
 - [ ] Validation CLI: run all passes, report results per node with node ID, field, failure reason
 - [ ] Pass 3.5: constrained LLM satisfiability check for prose preconditions; stability detection; restructuring recommendations
 
-**Chronological roadmap coherence (Phase 1 spec — Phase 3 implementation):**
+**Chronological roadmap coherence (Phase 1 spec — Phase 3 implementation):** `milestone` field on story/scene nodes and `--as-of` flag are **complete**. Remaining:
 - [ ] Pass 3 forward coherence check: every scene/story in milestone N has all preconditions satisfiable by world_changes of milestones 1..N
 - [ ] Pass 3 orphaning check: flag any node whose precondition becomes unsatisfiable after a milestone deferral
 - [ ] Milestone boundary report: machine-readable summary of world state produced, new preconditions introduced, and whether all are satisfied
-- [ ] `milestone` field added to node schema (story and scene)
 
 **Instrumentation registry validation (Pass 3 extension):**
 - [ ] Author `nsm/meta.instrumentation-registry.yaml` — event registry for Career Compass universe
@@ -352,12 +314,10 @@ For preconditions written as open prose strings that cannot be resolved by field
 - [ ] Pass 3 warning: expected outcomes without a `telemetry` binding are flagged as unobservable
 - [ ] Pass 3 report: coverage summary — proportion of blocking outcomes with telemetry bindings
 
-**CI/CD integration (competitive priority):**
-- [ ] GitHub Actions workflow: run all validation passes on PR; fail PR on any Pass 2/3 blocking violation; post structured validation report as PR comment
+**CI/CD integration (competitive priority):** GitHub Actions workflow and `--format json` flag are **complete**. Remaining:
 - [ ] Add `pip-audit -r tools/requirements.txt` to GitHub Actions workflow — one dependency (PyYAML); no known CVEs but supply-chain audit must be automated, not manual
 - [ ] Pre-commit hook (husky / git hooks): run Pass 1–2 locally before commit; block commit on blocking violations
 - [ ] GitLab CI template: equivalent workflow for GitLab-hosted universes
-- [ ] `--format` flag: machine-readable JSON output for downstream tooling
 
 **Python tooling unit tests:**
 - [ ] Add `pytest` unit test suite for `nsm/_common.py` and `nsm/_node_io.py` — the 57-fixture corpus tests the validator as a black box; utility functions (node IO, ID resolution, graph traversal) need isolated tests so a regression in a helper fails a targeted unit test rather than a fixture assertion
