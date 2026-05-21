@@ -1,0 +1,66 @@
+version: "1.0"
+universe: universe.career-compass
+description: >
+  Telemetry event registry for the Career Compass universe. Every telemetry.event
+  value referenced in a scene's expected_outcomes or a story's success_criteria must
+  appear in this registry. Pass 3 validates all references at build time (T1/T2).
+  Blocking expected outcomes without a telemetry binding are flagged as unobservable (T3).
+  A coverage summary is emitted as an inform after each validation run (T4).
+
+events:
+
+  account.created:
+    description: User account created and initial profile stub established
+    outcome_type: state-change
+    scenes: [scene.registration]
+
+  account.email-verified:
+    description: Email address confirmed via verification link
+    outcome_type: state-change
+    scenes: [scene.email-verification]
+
+  account.discovered:
+    description: Returning user successfully identified their existing account
+    outcome_type: state-change
+    scenes: [scene.account-discovery]
+
+  profile.completed:
+    description: >
+      User submitted a profile meeting the completeness threshold for confident
+      matching; object.onboarding outcome profile-saved is recorded
+    outcome_type: state-change
+    scenes: [scene.profile-completion]
+
+  profile.minimal-submitted:
+    description: >
+      User submitted a sparse profile below the completeness threshold;
+      routed to the sparse-profile matching path
+    outcome_type: state-change
+    scenes: [scene.minimal-profile-submission]
+
+  profile.improvement-prompted:
+    description: System surfaced a profile improvement suggestion and user acknowledged it
+    outcome_type: signal
+    scenes: [scene.profile-improvement-prompt]
+
+  search.first-executed:
+    description: User ran their first job search after completing onboarding
+    outcome_type: signal
+    scenes: [scene.first-match-encounter]
+
+  match.first-viewed:
+    description: >
+      User viewed their first ranked match result; relevance signal format established
+      and usable as a baseline for interpreting subsequent results
+    outcome_type: signal
+    scenes: [scene.first-match-encounter]
+
+  match.explanation.opened:
+    description: User opened the detailed relevance explanation panel for a match result
+    outcome_type: explanation
+    scenes: [scene.match-explanation-review]
+
+  result.saved:
+    description: User saved a job result to their saved-jobs list
+    outcome_type: state-change
+    scenes: [scene.saving-a-result]

@@ -34,6 +34,18 @@
       "scene.saving-a-result"
     ]
   },
+  "success_criteria": [
+    {
+      "criterion": "character completed profile submission and is observable as having done so",
+      "measurement": "telemetry",
+      "event": "profile.completed"
+    },
+    {
+      "criterion": "character viewed their first match result",
+      "measurement": "telemetry",
+      "event": "match.first-viewed"
+    }
+  ],
   "emotional_arc": [
     {
       "scene": "scene.profile-completion",

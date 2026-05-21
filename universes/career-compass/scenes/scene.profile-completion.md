@@ -56,7 +56,30 @@
   "character_state_after": {
     "emotional": "hopeful",
     "shift": "The system accepted her gap without friction and without judgment — she submitted her real history and nothing collapsed; for the first time in this job search, she has acted from authenticity rather than self-protection"
-  }
+  },
+  "expected_outcomes": [
+    {
+      "id": "profile-saved-recorded",
+      "outcome": "object.onboarding outcome profile-saved is recorded",
+      "severity": "blocking",
+      "telemetry": { "event": "profile.completed" }
+    },
+    {
+      "id": "caregiving-gap-accepted",
+      "outcome": "The system accepted the caregiving gap without friction or penalty",
+      "severity": "blocking"
+    },
+    {
+      "id": "character-understands-next-step",
+      "outcome": "Character understands what happens next after submitting",
+      "severity": "blocking"
+    },
+    {
+      "id": "completeness-threshold-met",
+      "outcome": "character.profile_entries meets the completeness threshold for confident matching",
+      "severity": "blocking"
+    }
+  ]
 }
 ```
 
