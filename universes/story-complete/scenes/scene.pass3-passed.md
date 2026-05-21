@@ -26,7 +26,7 @@
   "world_change": [
     {
       "id": "semantic-graph-valid",
-      "description": "Pass 3 has confirmed: preconditions are satisfiable, no circular follows_from loops exist, coverage checks pass, INVEST and SPIDR gates produce no hard blocks, and genre-specific narrative integrity checks produce no blocking failures",
+      "description": "Pass 3 has confirmed: preconditions are satisfiable, no circular follows_from loops exist, coverage checks pass, INVEST and SPIDR gates produce no hard blocks, genre-specific narrative integrity checks produce no blocking failures, and arc health checks have run against all active arc nodes",
       "outcome_type": "verification"
     },
     {
@@ -66,6 +66,8 @@ INVEST compliance is evaluated per story: independent (no `follows_from`), valua
 SPIDR sizing signals are computed. One dimension is an inform. Two dimensions is a soft block (warn). Three or more is a hard block (fail).
 
 Narrative integrity checks run for the product-spec genre.
+
+Arc health checks run for every active arc node: `deep.d-stub-at-top` warns if the arc's first two stories are stubs; `deep.e-unestimateable-arc` warns if every story in the arc lacks `world_effects`; `deep.p-no-ordering` warns if no `follows_from` ordering exists between constituent stories. These checks are warnings, not blocks — an arc in early authoring is expected to trigger them.
 
 Pass 3 completes:
 
