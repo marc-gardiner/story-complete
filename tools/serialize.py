@@ -39,10 +39,15 @@ import re
 import sys
 from pathlib import Path
 
-_NSM_DIR = Path(__file__).resolve().parent.parent / "nsm"
-if str(_NSM_DIR) not in sys.path:
-    sys.path.insert(0, str(_NSM_DIR))
+_TOOLS_DIR = Path(__file__).resolve().parent
+_NSM_DIR = _TOOLS_DIR.parent / "nsm"
+for _p in (_NSM_DIR, _TOOLS_DIR):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
 from _node_io import load_nodes, NodeFile  # type: ignore
+from _slices import SLICE_TYPES as _SLICE_TYPES, apply_slice as _apply_slice  # type: ignore
+from _frontier import compute_frontier as _compute_frontier  # type: ignore
 
 ROOT = Path(__file__).resolve().parent.parent
 UNIVERSES = ROOT / "universes"
@@ -193,158 +198,6 @@ def _resolve_templates(prose: str, self_header: dict, nodes: dict[str, NodeFile]
     return _VAR_RE.sub(replace, prose)
 
 
-# ---------------------------------------------------------------------------
-# Slice definitions — which node types and prose sections each consumer needs
-# ---------------------------------------------------------------------------
-
-_SLICE_TYPES = {
-    "architecture": {
-        "node_types": {"object", "rule"},
-        "header_keys": {
-            "object": {"id", "type", "status", "outcomes", "depends_on", "exposes"},
-            "rule":   {"id", "type", "status", "category", "assertion", "applies_to",
-                       "review_frequency", "escalation_threshold", "mitigation", "actant_roles"},
-        },
-        "sections": {"what_this_does", "what_it_does_not_do", "what_it_depends_on"},
-        "include_edges": True,
-    },
-    "ui": {
-        "node_types": {"scene", "character", "location"},
-        "header_keys": {
-            "scene":     {"id", "type", "status", "primary_character", "location", "object",
-                          "scene_type", "character_state", "character_state_after",
-                          "world_change", "prominence"},
-            "character": {"id", "type", "status"},
-            "location":  {"id", "type", "status", "spine_function"},
-        },
-        "sections": {
-            "scene":     {"setup", "expected_outcomes", "when_it_goes_wrong"},
-            "character": {"who_they_are", "what_they_want", "what_frustrates_them",
-                          "how_they_think", "what_they_fear_getting_wrong"},
-            "location":  {"what_this_place_is", "the_atmosphere", "what_is_present_here"},
-        },
-        "include_edges": False,
-    },
-    "gherkin": {
-        "node_types": {"scene"},
-        "header_keys": {
-            "scene": {"id", "type", "status", "primary_character", "location", "object",
-                      "scene_type", "preconditions", "world_change", "pass_threshold"},
-        },
-        "sections": {"setup", "the_interaction", "expected_outcomes"},
-        "include_edges": False,
-    },
-    "stakeholder": {
-        "node_types": {"story", "scene"},
-        "header_keys": {
-            "story": {"id", "type", "status", "character", "scenes", "story_type",
-                      "entry_conditions", "world_effects", "emotional_arc"},
-            "scene": {"id", "type", "status", "scene_type", "prominence"},
-        },
-        "sections": {
-            "story": {"the_journey", "how_we_know_it_worked", "where_it_can_go_wrong"},
-            "scene": {"the_interaction", "world_change"},
-        },
-        "include_edges": False,
-    },
-}
-
-
-def _apply_slice(node_type: str, header: dict, sections: dict, slice_def: dict) -> dict | None:
-    """Return a filtered node dict for the given slice, or None if the node type is excluded."""
-    allowed_types = slice_def["node_types"]
-    if node_type not in allowed_types:
-        return None
-
-    # Filter header keys
-    allowed_keys = slice_def["header_keys"].get(node_type, set())
-    filtered_header = {k: v for k, v in header.items() if k in allowed_keys}
-
-    # Filter sections — either a flat set (applies to all types) or a per-type dict
-    allowed_sections = slice_def["sections"]
-    if isinstance(allowed_sections, dict):
-        allowed_sections = allowed_sections.get(node_type, set())
-    filtered_sections = {k: v for k, v in sections.items() if k in allowed_sections}
-
-    return {"header": filtered_header, "sections": filtered_sections}
-
-
-# ---------------------------------------------------------------------------
-# Frontier computation
-# ---------------------------------------------------------------------------
-
-_STUB_STATUSES = {"stub"}
-_COMPLETE_STATUSES = {"draft", "active", "deprecated"}
-
-_HARD_DEPS: dict[str, list[str]] = {
-    # field name → the node type it points to (used for validation, not filtering)
-    "scene":     ["primary_character", "location", "object"],
-    "story":     ["character"],
-    "object":    [],   # depends_on checked separately
-    "rule":      [],
-    "character": [],
-    "location":  [],
-    "condition": [],
-}
-
-
-def _compute_frontier(nodes: dict[str, "NodeFile"]) -> list[str]:
-    """Return IDs of stub nodes whose immediate hard dependencies are all non-stub.
-
-    A node is on the frontier when all nodes it directly references in its
-    header are present and not stubs — meaning it is the next authoring step.
-    For objects: all depends_on must be non-stub.
-    For scenes: primary_character, location, and object must be non-stub.
-    For stories: character must be non-stub and at least one referenced scene is non-stub.
-    """
-    frontier: list[str] = []
-
-    for nid, node in nodes.items():
-        if node.header.get("status") not in _STUB_STATUSES:
-            continue
-
-        ntype = node.node_type
-        deps_satisfied = True
-
-        # Check type-specific direct reference fields
-        for field in _HARD_DEPS.get(ntype, []):
-            ref = node.header.get(field)
-            if not ref:
-                continue
-            dep = nodes.get(ref)
-            if dep is None or dep.header.get("status") in _STUB_STATUSES:
-                deps_satisfied = False
-                break
-
-        if not deps_satisfied:
-            continue
-
-        # Check depends_on for objects
-        if ntype == "object":
-            for dep_id in (node.header.get("depends_on") or []):
-                dep = nodes.get(dep_id)
-                if dep is None or dep.header.get("status") in _STUB_STATUSES:
-                    deps_satisfied = False
-                    break
-
-        if not deps_satisfied:
-            continue
-
-        # For stories: at least one scene in scenes[] must be non-stub
-        if ntype == "story":
-            scene_ids = node.header.get("scenes") or []
-            has_ready_scene = any(
-                nodes.get(s) is not None
-                and nodes[s].header.get("status") not in _STUB_STATUSES
-                for s in scene_ids
-                if isinstance(s, str)
-            )
-            if scene_ids and not has_ready_scene:
-                continue
-
-        frontier.append(nid)
-
-    return sorted(frontier)
 
 
 # ---------------------------------------------------------------------------

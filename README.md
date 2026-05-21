@@ -4,26 +4,54 @@ A specification system where the graph emerges from the narrative. If you can't 
 
 Story Complete treats the specification as an engineering artifact. Characters, locations, objects, scenes, stories, and rules are first-class nodes in a markdown file graph. The graph is not imposed by a schema — it emerges from the narrative connections declared in each file. The validator runs deterministic integrity checks across that graph: schema conformance (Pass 1), reference resolution (Pass 2), semantic graph rules (Pass 3), and universe-level fixture assertions (Pass 3L2). Scenes are the fixtures. No separate test files.
 
-## Prerequisites
-
-Python 3.9+ and PyYAML:
+## Quick Start
 
 ```bash
 pip install pyyaml
+
+# Validate a universe
+python nsm/validate.py --universe career-compass
+
+# Run the full regression suite (59 fixtures)
+python nsm/validate.py --test
+
+# Validate all universes
+python nsm/validate.py
 ```
 
-## Validator
+A blocking failure exits non-zero. WARNs surface as informational output and do not block. `--format json` produces structured output for downstream tooling.
+
+## Prerequisites
+
+Python 3.9+ and PyYAML. Install runtime dependencies:
 
 ```bash
-python nsm/validate.py --universe career-compass     # validate a single universe
-python nsm/validate.py                               # validate all universes
-python nsm/validate.py --test                        # run the regression suite
-python nsm/validate.py --universe career-compass --format json   # machine-readable output
-python nsm/validate.py --universe career-compass --as-of milestone-2   # validate at a milestone boundary
-python nsm/validate.py --path .untracked/my-universe # validate a universe outside universes/
+pip install -r requirements.txt
 ```
 
-Passes 1–3L2 are fully deterministic. A blocking failure exits non-zero. `--format json` produces structured output for downstream tooling (consumed by `tools/serialize.py`).
+Install dev dependencies (includes `pip-audit` and `pytest`):
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+Run unit tests:
+
+```bash
+pytest tests/
+```
+
+## Serializer
+
+Export a universe to JSON for AI consumption or downstream tooling:
+
+```bash
+python tools/serialize.py --universe career-compass
+python tools/serialize.py --universe career-compass --slice gherkin   # QA-optimized
+python tools/serialize.py --universe career-compass --slice stakeholder
+python tools/serialize.py --universe career-compass --frontier        # CMS authoring mode
+python tools/serialize.py --list                                       # list all universes
+```
 
 ## Schema
 

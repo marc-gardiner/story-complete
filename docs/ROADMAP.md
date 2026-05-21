@@ -158,7 +158,7 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 ### 8. Repository Health Backlog
 
-Items surfaced by health check (2026-05-19), ordered by priority.
+Items surfaced by health checks (2026-05-19, 2026-05-21), ordered by priority.
 
 **Immediate:**
 *(All immediate items resolved.)*
@@ -167,8 +167,9 @@ Items surfaced by health check (2026-05-19), ordered by priority.
 - [ ] `universes/curse-of-strahd` — promote the 5 stub objects (`object.barovia-roads`, `object.castle-domain`, `object.castle-entrance`, `object.refuge-sought`, `object.village-settlement`) when design is ready
 
 **Deferred (document, do not delete):**
-- Arc node type (`arc.` prefix, `arcs/` folder) is in the schema and naming convention table but unused across all five active universes — document deferred status in VISION.md or scope into a Phase 4 roadmap item
-- `tools/serialize.py` is at 446 lines and approaching the 500-line modularization threshold — split output-format logic into a dedicated module when next extended
+- Arc node type (`arc.` prefix, `arcs/` folder) is in the schema and naming convention table but unused across all five active universes — deferred to Phase 4; LLM authoring layer is the natural introduction point for arc-level planning
+- `story.skills-gap-exploration` and `story.career-path-exploration` — stub files exist and are foreshadowed by `story.job-search-journey`; authoring deferred to Phase 1 backlog; Pass 2 WARNs are expected
+- `tools/serialize.py` — slice definitions extracted to `tools/_slices.py`, frontier computation to `tools/_frontier.py`; serialize.py is at ~375 lines; no further split needed until next extension
 
 ---
 
