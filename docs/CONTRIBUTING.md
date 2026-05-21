@@ -47,6 +47,12 @@ All fixtures must pass before opening a PR. This is the pre-PR gate.
 
 ## Maintenance Triggers
 
+### Universe Self-Model
+
+After any capability change — new Pass 3 checks, new schema fields, new meta files, new serializer flags, changed outcomes, or retired features — inspect `universes/story-complete/` for necessary updates and run `python nsm/validate.py --universe story-complete`. The story-complete universe is the self-model of the product. It must remain current with every shipped capability. Drift is a documentation failure.
+
+### Scalability Constraints
+
 Update `nsm/meta.scalability-constraints.yaml` whenever:
 - A new experimental pattern is introduced
 - A known risk threshold is reached or validated
