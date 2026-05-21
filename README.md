@@ -49,7 +49,6 @@ Export a universe to JSON for AI consumption or downstream tooling:
 python tools/serialize.py --universe career-compass
 python tools/serialize.py --universe career-compass --slice gherkin   # QA-optimized
 python tools/serialize.py --universe career-compass --slice stakeholder
-python tools/serialize.py --universe career-compass --frontier        # CMS authoring mode
 python tools/serialize.py --list                                       # list all universes
 ```
 

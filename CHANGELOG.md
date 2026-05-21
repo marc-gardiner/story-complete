@@ -5,6 +5,16 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Architecture decision — authoring context model] — 2026-05-21
+
+### Changed
+- `--frontier` flag on `serialize.py` retired from roadmap — the flag encodes a linear append-to-leaf authoring assumption that does not match graph editing in practice; nodes are inserted anywhere (backfill, bridging condition, missing character, branching story, retrofitted rule); protection against unresolvable references is already provided by Pass 2; frontier selection will be a CMS-native concern, not a serializer concern
+
+### Added
+- `nsm-context export` replaces `--frontier` as the authoring support primitive — a purpose-built context package for coding agents, containing: character state continuity map, satisfiable world state map, graph gap analysis (five gap types: missing nodes, unsatisfied precondition chains, implied-but-undeclared rules, bridging condition candidates, branching story positions), and inline schema constraints; sized for system prompt injection
+
+---
+
 ## [Phase 3 — Instrumentation registry, telemetry checks, pip-audit, pytest] — 2026-05-21
 
 ### Added
