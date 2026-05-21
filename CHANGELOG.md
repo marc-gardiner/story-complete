@@ -5,6 +5,15 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Phase 3 — serialize.py, CI/CD, and --format flag] — 2026-05-21
+
+### Added
+- `tools/serialize.py` — AI-ready universe serializer; converts a validated universe to `{universe}.json`; flags: `--resolve-templates` (resolve `{{scope.field}}` variables), `--compact` (compact JSON), `--format jsonl` (JSONL output), `--slice <type>` (architecture / ui / gherkin / stakeholder context-optimized subsets), `--frontier` (stub nodes with non-stub dependencies only), `--path` (explicit universe path), `--output` (custom output file), `--list` (list available universes)
+- GitHub Actions workflow (`.github/workflows/validate.yml`) — runs all validation passes on PR and push; fails on any Pass 2/3 blocking violation; uploads structured validation report JSON as build artifact
+- `--format json` flag on `validate.py` — machine-readable JSON output containing universe summary and per-issue detail; `--format text` (default) retains colored console output
+
+---
+
 ## [Repository Health — Goal 8, Part 2] — 2026-05-20
 
 ### Added
