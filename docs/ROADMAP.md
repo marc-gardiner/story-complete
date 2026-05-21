@@ -283,10 +283,7 @@ Before Phase 4 LLM authoring ships, universes must be serializable to a unified 
 - [ ] `--depth` flag (1–3): controls how many connection levels are resolved in validation context
 
 **Pass 3 — Semantic Graph (fully deterministic)** — precondition satisfiability, reachability, world change closure, circular `follows_from` detection, all coverage checks (object/character/rule/adversarial), INVEST, SPIDR, and cross-story coherence are **complete** (implemented across `_pass3_graph.py`, `_pass3_coverage.py`, `_pass3_invest.py`, `_pass3_spidr.py`, `_pass3_narrative.py`, `_pass3_propp.py`). Remaining:
-- [ ] DEEP arc health checks:
-  - [ ] `deep.d-stub-at-top` — warn: arc stories at position ≤2 with `status: stub`
-  - [ ] `deep.e-unestimateable-arc` — warn: every story in an arc lacks `world_effects`
-  - [ ] `deep.p-no-ordering` — warn: arc node declares no `follows_from` ordering between constituent stories
+- DEEP arc health checks — **complete**: `deep.d-stub-at-top` (warn: arc stories at position ≤2 with `status: stub`), `deep.e-unestimateable-arc` (warn: every story in an arc lacks `world_effects`), `deep.p-no-ordering` (warn: no `follows_from` ordering between constituent stories); implemented in `nsm/_pass3_arc.py`; 3 regression fixtures added
 - [ ] Reverse spec traversal: given a defect found in implementation or QA, traverse the spec graph in reverse to identify the failing node. Register as `module.spec-root-cause` for prose-described defects (Pass 4); deterministic graph traversal for structured defect reports (Pass 3).
 - [ ] `decision_log` prompt: stories with scope-narrowing connections and empty `decision_log` surface as informational
 
