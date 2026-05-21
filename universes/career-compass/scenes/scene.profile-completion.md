@@ -67,17 +67,20 @@
     {
       "id": "caregiving-gap-accepted",
       "outcome": "The system accepted the caregiving gap without friction or penalty",
-      "severity": "blocking"
+      "severity": "blocking",
+      "telemetry": { "event": "profile.gap-accepted" }
     },
     {
       "id": "character-understands-next-step",
       "outcome": "Character understands what happens next after submitting",
-      "severity": "blocking"
+      "severity": "blocking",
+      "telemetry": { "event": "profile.submission-confirmed" }
     },
     {
       "id": "completeness-threshold-met",
       "outcome": "character.profile_entries meets the completeness threshold for confident matching",
-      "severity": "blocking"
+      "severity": "blocking",
+      "telemetry": { "event": "profile.completed" }
     }
   ]
 }
