@@ -1,0 +1,38 @@
+id: test.deep-d-stub-at-top
+description: >
+  Arc whose first 2 stories have status: stub — deep.d-stub-at-top warns.
+  No follows_from ordering between arc stories — deep.p-no-ordering also warns.
+  Primary test: deep.d-stub-at-top fires when foundational arc positions are unstarted.
+schema_version: "1.4"
+
+pass_1_result: warn
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: story.stub-first
+    pass: 1
+    field: status
+    severity: warn
+    reason: "node story.stub-first has status: stub — content not yet authored"
+  - node_id: story.stub-second
+    pass: 1
+    field: status
+    severity: warn
+    reason: "node story.stub-second has status: stub — content not yet authored"
+  - node_id: arc.test-arc
+    pass: 3
+    field: stories[0]
+    severity: warn
+    reason: >
+      2 of the first 2 arc stories have status: stub — arc shape cannot be
+      assessed until foundational stories are authored (DEEP D criterion)
+  - node_id: arc.test-arc
+    pass: 3
+    field: connections.follows_from
+    severity: warn
+    reason: >
+      arc constituent stories declare no follows_from ordering between each
+      other — arc execution sequence is undefined (DEEP P criterion)
