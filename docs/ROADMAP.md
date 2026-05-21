@@ -158,7 +158,7 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 ### 8. Repository Health Backlog
 
-Items surfaced by health check (2026-05-19), ordered by priority.
+Items surfaced by health checks (2026-05-19, 2026-05-21), ordered by priority.
 
 **Immediate:**
 *(All immediate items resolved.)*
