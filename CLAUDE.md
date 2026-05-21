@@ -156,6 +156,10 @@ Run `python nsm/validate.py --test` before any PR. All fixtures must pass. Any c
 
 See `docs/CONTRIBUTING.md` for maintenance triggers and schema version change checklist.
 
+### Universe Self-Model
+
+After any capability change to this project — new Pass 3 checks, new schema fields, new meta files, new serializer flags, changed outcomes, or retired features — inspect `universes/story-complete/` for necessary updates. Run `python nsm/validate.py --universe story-complete` before and after. The story-complete universe is the self-model of the product; it must remain current with every shipped capability. Drift between the product and its own self-model is a documentation failure. This inspection is not optional and is not deferred to a later PR.
+
 ---
 
 ## What Not To Do
