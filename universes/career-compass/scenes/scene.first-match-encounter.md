@@ -49,6 +49,29 @@
       "outcome_type": "explanation"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "actionable-result-identified",
+      "outcome": "Character can identify at least one specific, actionable next step — a job, not a category",
+      "severity": "blocking",
+      "telemetry": { "event": "match.first-viewed" }
+    },
+    {
+      "id": "relevance-signal-meaningful",
+      "outcome": "The relevance signal is meaningful and comparative, attributed to specific profile elements",
+      "severity": "blocking"
+    },
+    {
+      "id": "results-in-relevance-order",
+      "outcome": "Results are in descending relevance order",
+      "severity": "blocking"
+    },
+    {
+      "id": "experience-reflected",
+      "outcome": "Response reflects character's prior experience; does not treat her as entry-level",
+      "severity": "blocking"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.profile-completion"

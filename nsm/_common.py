@@ -285,6 +285,27 @@ def _apply_genre_override(default_severity: str, override: Optional[str]) -> Opt
     return _OVERRIDE_MAP.get(override, default_severity)
 
 
+# ─── Instrumentation registry ────────────────────────────────────────────────
+
+_instrumentation_registry_cache: Optional[dict] = None
+
+
+def _load_instrumentation_registry() -> dict:
+    """Load nsm/meta.instrumentation-registry.yaml and return the events dict.
+
+    Returns empty dict if the file does not exist. Cached after first load.
+    """
+    global _instrumentation_registry_cache
+    if _instrumentation_registry_cache is None:
+        path = _NSM_DIR / "meta.instrumentation-registry.yaml"
+        if not path.exists():
+            _instrumentation_registry_cache = {}
+        else:
+            data = _load_yaml_sections(path)
+            _instrumentation_registry_cache = data.get("events", {})
+    return _instrumentation_registry_cache
+
+
 # ─── Milestone helpers ────────────────────────────────────────────────────────
 
 def _milestone_parts(s: str) -> list:
