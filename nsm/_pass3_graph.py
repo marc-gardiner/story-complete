@@ -190,6 +190,86 @@ def _p3_check_orphaned_preconditions(
                         ))
 
 
+def _p3_check_decision_log_missing(
+    stories: dict[str, NodeFile], issues: list[Issue]
+) -> None:
+    """3.11. Stories with scope-narrowing follows_from connections but no decision_log.
+
+    A story that declares follows_from has explicitly narrowed its scope to
+    only apply after a prior story has executed. When no decision_log entry
+    exists, the rationale for that dependency is undocumented. Surface as
+    inform — the dependency may be intentional and well-understood, but the
+    design intent should be recorded for future maintainers.
+    """
+    for story_id, story_node in stories.items():
+        conns = _get_connections(story_node.header)
+        follows_from = [r for r in (conns.get("follows_from") or []) if r]
+        if not follows_from:
+            continue
+        if story_node.header.get("decision_log"):
+            continue
+        issues.append(Issue(
+            node_id=story_id, pass_num=3,
+            field="decision_log", severity="inform",
+            reason=(
+                f"story has scope-narrowing follows_from connections "
+                f"({', '.join(follows_from)}) but no decision_log entry; "
+                f"record the rationale for this dependency in decision_log "
+                f"to preserve design intent (scope-narrowing.undocumented)"
+            ),
+        ))
+
+
+def _p3_check_spec_root_cause(
+    nodes: dict[str, NodeFile], issues: list[Issue]
+) -> None:
+    """3.12. Reverse spec traversal from failing eval_results.
+
+    When an eval_result node declares result: fail, traverse the failing
+    scene's follows_from chain backward to surface the spec causal path.
+    This connects a runtime failure to the spec nodes that led to it,
+    enabling spec-level root cause analysis without manual graph traversal.
+    """
+    failed_evals = [
+        n for n in nodes.values()
+        if n.node_type == "eval_result" and n.header.get("result") == "fail"
+    ]
+    if not failed_evals:
+        return
+
+    def _trace_backwards(scene_id: str, depth: int = 0, max_depth: int = 5) -> list[str]:
+        """Return the follows_from ancestor chain for a scene, oldest-first."""
+        if depth >= max_depth or scene_id not in nodes:
+            return [scene_id]
+        scene_node = nodes[scene_id]
+        conns = _get_connections(scene_node.header)
+        predecessors = [r for r in (conns.get("follows_from") or [])
+                        if r in nodes and nodes[r].node_type == "scene"]
+        if not predecessors:
+            return [scene_id]
+        chain = _trace_backwards(predecessors[0], depth + 1, max_depth)
+        chain.append(scene_id)
+        return chain
+
+    for eval_node in failed_evals:
+        scene_id = eval_node.header.get("scene_id")
+        if not scene_id or scene_id not in nodes:
+            continue
+        chain = _trace_backwards(scene_id)
+        if len(chain) <= 1:
+            continue
+        chain_str = " <- ".join(reversed(chain))
+        issues.append(Issue(
+            node_id=eval_node.node_id, pass_num=3,
+            field="scene_id", severity="inform",
+            reason=(
+                f"eval_result failed for {scene_id}; "
+                f"spec root-cause chain: {chain_str} "
+                f"(spec.root-cause)"
+            ),
+        ))
+
+
 def _p3_check_cross_story_coherence(
     nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
     coherence_model: str, issues: list[Issue]

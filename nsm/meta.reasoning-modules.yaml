@@ -243,6 +243,61 @@ planned_modules:
     status: planned
     target_phase: 1
 
+  - id: module.spec-root-cause
+    description: >
+      On-demand root cause analysis for prose-described defects. Given a defect
+      description in natural language (e.g., "the job match results were wrong
+      for a user with sparse profile data"), traces backward through the spec
+      graph to identify the scene, story, or object node whose specification
+      most likely defines the observed failure behaviour. The Pass 3 deterministic
+      variant handles structured defect reports (eval_result nodes with
+      result: fail); this module handles unstructured prose defect descriptions
+      where the failing scene cannot be identified from structured data alone.
+      See: Pass 3 check spec.root-cause (deterministic graph traversal from
+      failing eval_result nodes).
+    model: claude-sonnet-4-6
+    prompt_version: "1.0"
+    prompt_template: |
+      You are performing spec-level root cause analysis on a Story Complete universe.
+      Given a defect description, identify which spec node(s) most likely define
+      the observed failure.
+
+      Universe context: {{universe_context_json}}
+      Defect description: {{defect_description}}
+
+      Respond ONLY with a JSON object — no prose outside the JSON.
+
+      Respond with exactly:
+      {
+        "root_cause_node": "node-id of the most likely spec-level root cause",
+        "confidence": "high" | "medium" | "low",
+        "chain": ["node-id-1", "node-id-2"],
+        "finding": "One sentence naming the spec gap or ambiguity that permitted this defect.",
+        "recommended_action": "One sentence describing the spec change needed."
+      }
+    input_contract:
+      - universe_context_json: string (nsm-context export output for the relevant universe)
+      - defect_description: string (natural language description of the observed failure)
+    output_contract:
+      - root_cause_node: string (node ID)
+      - confidence: enum [high, medium, low]
+      - chain: array of node IDs (root to failing node)
+      - finding: string (max 1 sentence)
+      - recommended_action: string (max 1 sentence)
+    eval_ref: eval.spec-root-cause-quality
+    fallback_behavior: >
+      If the module call fails, return confidence: low with finding
+      "Root cause analysis unavailable — manual spec review required."
+      The Pass 3 deterministic chain (from eval_result nodes) is still surfaced.
+    temperature: 0
+    max_tokens: 300
+    notes: >
+      Temperature 0 for reproducibility. universe_context_json should be the
+      nsm-context export output (md format preferred for prose readability).
+      This module is triggered explicitly — not a pipeline gate.
+    status: planned
+    target_phase: 4
+
   - id: module.skills-extraction
     description: >
       Extracts structured skills from unstructured resume text.

@@ -1,0 +1,30 @@
+id: test.spec-root-cause-chain
+description: >
+  An eval_result node with result: fail references scene.failing-scene, which
+  declares follows_from scene.root-scene. Pass 3 must emit a spec.root-cause inform
+  on eval_result.failing-run identifying the causal chain
+  (scene.failing-scene <- scene.root-scene). An eval_result with result: pass,
+  or a failing scene with no follows_from ancestors, would not trigger the inform.
+schema_version: "1.5"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+warnings:
+  # universe_role inform — test-fixture universe
+  - node_id: universe.test-universe
+    pass: 3
+    field: universe_role
+    severity: inform
+    reason: >
+      test-fixture universe inform
+  # spec root-cause inform — the primary invariant of this fixture
+  - node_id: eval_result.failing-run
+    pass: 3
+    field: scene_id
+    severity: inform
+    reason: >
+      eval_result failed for scene.failing-scene; spec root-cause chain:
+      scene.failing-scene <- scene.root-scene (spec.root-cause)

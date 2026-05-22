@@ -185,12 +185,9 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 **Pass 1 — Structural** — **complete**
 
-**Pass 2 — Reference Resolution** — **complete** except:
-- [ ] `--depth` flag (1–3): controls how many connection levels are resolved in validation context
+**Pass 2 — Reference Resolution** — **complete**
 
-**Pass 3 — Semantic Graph** — precondition satisfiability, reachability, world change closure, circular `follows_from` detection, all coverage checks, INVEST, SPIDR, cross-story coherence, deep arc health checks — **complete**. Remaining:
-- [ ] Reverse spec traversal: given a defect found in implementation or QA, traverse the spec graph in reverse to identify the failing node. Register as `module.spec-root-cause` for prose-described defects (Pass 4); deterministic graph traversal for structured defect reports (Pass 3).
-- [ ] `decision_log` prompt: stories with scope-narrowing connections and empty `decision_log` surface as informational
+**Pass 3 — Semantic Graph** — precondition satisfiability, reachability, world change closure, circular `follows_from` detection, all coverage checks, INVEST, SPIDR, cross-story coherence, deep arc health checks, decision_log, spec root-cause traversal — **complete**. Remaining:
 
 **Genre-aware pass execution:**
 - [ ] `scoped_overlay: true` activates tag-based content filtering per `--perspective` flag

@@ -115,6 +115,8 @@ warnings:
 | `test.propp-sequence-violation` | 3 | An onboarding story (spine position 1) declares `follows_from` a core-journey story (spine position 3) — predecessor has a higher Proppian ordinal, inverting the product arc | Pass 3 block |
 | `test.propp-location-transition-violation` | 3 | A story's scene sequence visits an acquisition location (ordinal 3) then a departure location (ordinal 2) — the transition moves backward through the Proppian spine (narrative genres only) | Pass 3 warn |
 | `test.propp-acquisition-outcome-required` | 3 | A core-journey story in a product-spec universe has no scene declaring `outcome_type: signal` in its `world_change` — the primary value delivery must produce a signal outcome | Pass 3 warn |
+| `test.decision-log-missing` | 3 | Story with `follows_from` and no `decision_log` — scope-narrowing dependency is undocumented | Pass 3 warn |
+| `test.spec-root-cause-chain` | 3 | `eval_result` with `result: fail` on a scene that has a `follows_from` ancestor — spec root-cause chain is surfaced as inform | Pass 3 warn |
 | `test.deep-d-stub-at-top` | 3 | Arc whose first 2 stories have `status: stub` — arc shape cannot be assessed; `deep.p-no-ordering` also fires (no inter-arc ordering) | Pass 3 warn |
 | `test.deep-e-unestimateable-arc` | 3 | Arc whose stories all lack `world_effects` — arc scope and completion cannot be estimated; `deep.p-no-ordering` also fires | Pass 3 warn |
 | `test.deep-p-no-ordering` | 3 | Arc whose constituent stories declare no `follows_from` ordering between each other — arc execution sequence is undefined; isolated single warning | Pass 3 warn |
