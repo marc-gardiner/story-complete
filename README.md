@@ -1,8 +1,8 @@
 # Story Complete
 
-A specification system where the graph emerges from the narrative. If you can't tell a coherent story about how your product works, the spec has a gap.
+Story Complete is a **system ontology tool** for product teams. Build a formal, validated graph of how your product works — characters, scenes, locations, objects, stories, and rules connected by typed directed edges. The graph makes your product's structure machine-readable, integrity-checkable, and AI-consumable. If you can't tell a coherent story about how your product works, the spec has a gap.
 
-Story Complete treats the specification as an engineering artifact. Characters, locations, objects, scenes, stories, and rules are first-class nodes in a markdown file graph. The graph is not imposed by a schema — it emerges from the narrative connections declared in each file. The validator runs deterministic integrity checks across that graph: schema conformance (Pass 1), reference resolution (Pass 2), semantic graph rules (Pass 3), and universe-level fixture assertions (Pass 3L2). Scenes are the fixtures. No separate test files.
+The graph is not imposed by a schema — it emerges from the narrative connections declared in each file. The validator runs deterministic integrity checks across that graph: schema conformance (Pass 1), reference resolution (Pass 2), semantic graph rules (Pass 3), and universe-level fixture assertions (Pass 3L2). Scenes are the fixtures. No separate test files.
 
 ## Quick Start
 
