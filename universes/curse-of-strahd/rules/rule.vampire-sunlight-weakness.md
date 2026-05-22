@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "category": "physics",
   "assertion": "A vampire exposed to direct sunlight in Barovia takes radiant damage each round unless they take cover.",
-  "applies_to": ["object.strahd-dominion", "object.castle-domain"],
+  "applies_to": ["object.strahd-dominion"],
   "review_frequency": "on-world-change",
   "mitigation": "Strahd retreats into the castle or underground; his spawn disperse or seek darkness.",
   "tags": ["curse-of-strahd", "vampire", "combat"]

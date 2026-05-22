@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.death-house",
-  "object": "object.curse-boundary",
+  "object": "object.death-house-haunting",
   "scene_type": "threshold",
   "prominence": "major",
   "pass_threshold": 0.85,
