@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.krezk",
-  "object": "object.refuge-sought",
+  "object": "object.settlement-gates",
   "scene_type": "threshold",
   "prominence": "moderate",
   "pass_threshold": 0.85,

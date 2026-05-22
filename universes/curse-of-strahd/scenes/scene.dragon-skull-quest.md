@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.castle-ravenloft",
-  "object": "object.castle-domain",
+  "object": "object.dragon-skull",
   "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 0.85,

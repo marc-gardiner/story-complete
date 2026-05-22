@@ -49,7 +49,8 @@
   },
   "secondary_characters": [
     "character.baron-vallakovich",
-    "character.lady-wachter"
+    "character.lady-wachter",
+    "character.izek-strazni"
   ],
   "character_state": {
     "emotional": "calculating",

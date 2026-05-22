@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.abbey-of-saint-markovia",
-  "object": "object.refuge-sought",
+  "object": "object.abbey-sanctuary",
   "scene_type": "standard",
   "prominence": "moderate",
   "pass_threshold": 0.85,

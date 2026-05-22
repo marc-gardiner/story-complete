@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.svalich-woods",
-  "object": "object.curse-boundary",
+  "object": "object.barovia-roads",
   "scene_type": "threshold",
   "prominence": "major",
   "pass_threshold": 1.0,
@@ -41,6 +41,7 @@
     ],
     "rules_in_effect": [
       "rule.eternal-curse",
+      "rule.curse-boundary",
       "rule.darkness-eternal"
     ]
   },

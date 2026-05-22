@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.castle-ravenloft",
-  "object": "object.curse-boundary",
+  "object": "object.strahd-dominion",
   "scene_type": "resolution",
   "prominence": "major",
   "pass_threshold": 1.0,

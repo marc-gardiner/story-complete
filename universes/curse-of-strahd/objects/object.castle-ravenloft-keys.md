@@ -40,6 +40,6 @@ Access to Strahd's invitation (for the front gate), or prior exploration and inf
 {
   "scenes": [],
   "rules": [],
-  "depends_on": ["object.strahd-invitation", "object.castle-domain"]
+  "depends_on": ["object.strahd-invitation"]
 }
 ```

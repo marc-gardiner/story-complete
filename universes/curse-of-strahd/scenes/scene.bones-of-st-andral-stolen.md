@@ -21,7 +21,8 @@
     }
   ],
   "secondary_characters": [
-    "character.father-lucian-petrovich"
+    "character.father-lucian-petrovich",
+    "character.milivoj"
   ],
   "character_state": {
     "emotional": "hopeful",
