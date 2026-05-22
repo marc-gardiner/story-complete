@@ -3,7 +3,7 @@ description: >
   Story contains a scene with a signal world_change outcome but no scene in the
   story declares an explanation outcome — triggers cov.signal-reaction-symmetry
   warn on the story.
-schema_version: "1.4"
+schema_version: "1.5"
 
 pass_1_result: pass
 pass_2_result: pass

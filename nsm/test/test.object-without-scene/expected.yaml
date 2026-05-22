@@ -1,6 +1,6 @@
 id: test.object-without-scene
 description: "object.isolated has no scenes exercising it — Pass 3 must warn"
-schema_version: "1.4"
+schema_version: "1.5"
 
 pass_1_result: pass
 pass_2_result: pass

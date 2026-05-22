@@ -1,0 +1,18 @@
+id: test.universe-role-invalid
+description: >
+  Universe node declares universe_role "warp-drive" which is not a registered value.
+  Pass 1 must block. Tests that _p1_check_universe_role rejects unknown values.
+schema_version: "1.5"
+
+pass_1_result: fail
+pass_2_result: skip
+pass_3_result: skip
+
+failures:
+  - node_id: universe.test
+    pass: 1
+    field: universe_role
+    severity: block
+    reason: "universe_role 'warp-drive' is not in the allowed set: ['self-model', 'standard', 'test-fixture']"
+
+warnings: []

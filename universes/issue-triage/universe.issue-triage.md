@@ -5,6 +5,7 @@
   "version": "1.0",
   "status": "active",
   "genre": "maintenance-service",
+  "universe_role": "test-fixture",
   "owned_by": "issue-triage",
   "tags": ["issue-triage", "maintenance-service"],
   "assertions": [

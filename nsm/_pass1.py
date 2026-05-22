@@ -25,6 +25,7 @@ from _common import (
     PASS1_REQUIRED,
     VALID_RULE_CATEGORIES,
     VALID_REVIEW_FREQUENCIES,
+    VALID_UNIVERSE_ROLES,
     _infer_type_from_filename,
     _load_genre_profiles,
 )
@@ -126,6 +127,19 @@ def _p1_check_universe_genre(node_id: str, h: dict, issues: list[Issue]) -> None
             ))
 
 
+def _p1_check_universe_role(node_id: str, h: dict, issues: list[Issue]) -> None:
+    """1h. Universe universe_role must be a recognised value."""
+    role = h.get("universe_role")
+    if role is not None and role not in VALID_UNIVERSE_ROLES:
+        issues.append(Issue(
+            node_id=node_id, pass_num=1, field="universe_role", severity="block",
+            reason=(
+                f"universe_role '{role}' is not in the allowed set: "
+                f"{sorted(VALID_UNIVERSE_ROLES)}"
+            ),
+        ))
+
+
 def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
     issues: list[Issue] = []
 
@@ -143,5 +157,6 @@ def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
             _p1_check_rule_enums(node_id, h, issues)
         if ntype == "universe":
             _p1_check_universe_genre(node_id, h, issues)
+            _p1_check_universe_role(node_id, h, issues)
 
     return issues

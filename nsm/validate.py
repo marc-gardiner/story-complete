@@ -77,14 +77,16 @@ def validate_universe(
     if as_of:
         nodes = apply_milestone_filter(nodes, as_of)
 
-    # Resolve genre profile from the universe node
+    # Resolve genre profile and universe_role from the universe node
     genre = ""
     genre_overrides: dict = {}
     genre_rule_ids: set = set()
     coherence_model: str = ""
+    universe_role: str = ""
     for node in nodes.values():
         if node.node_type == "universe":
             genre = node.header.get("genre", "")
+            universe_role = node.header.get("universe_role", "")
             if genre:
                 profile = _get_genre_profile(genre)
                 genre_overrides  = profile.get("check_overrides") or {}
@@ -109,6 +111,7 @@ def validate_universe(
         genre_rule_ids=genre_rule_ids,
         coherence_model=coherence_model,
         genre=genre,
+        universe_role=universe_role,
     )
     p3_result = _result_from_issues(p3, skip=skip_p3)
 
@@ -127,6 +130,7 @@ def validate_universe(
         "pass_3_result":   p3_result,
         "pass_3l2_result": p3l2_result,
         "genre":           genre,
+        "universe_role":   universe_role,
         "failures":        failures,
         "warnings":        warnings,
         "all_issues":      all_issues,

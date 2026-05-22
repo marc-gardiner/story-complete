@@ -30,7 +30,6 @@ Items surfaced by health checks (2026-05-19, 2026-05-21, 2026-05-22), ordered by
 
 **This quarter:**
 - [ ] `universes/curse-of-strahd` — promote the 5 stub objects (`object.barovia-roads`, `object.castle-domain`, `object.castle-entrance`, `object.refuge-sought`, `object.village-settlement`) when design is ready
-- [ ] `universes/requirements-conflict` — resolve 2 merge-blocking contradictions: `scene.completeness-req-conflict-flagged contradicts scene.performance-req-approved` and `scene.freshness-breach-detected contradicts scene.design-accepted`; requires design decision on which scene is correct or documenting the design trade-off in both scenes
 
 **Deferred (document, do not delete):**
 - Arc node type (`arc.` prefix, `arcs/` folder) is in the schema and naming convention table but unused across all active universes — deferred to Phase 4; LLM authoring layer is the natural introduction point for arc-level planning

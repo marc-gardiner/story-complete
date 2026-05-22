@@ -6,7 +6,8 @@
   "status": "active",
   "owned_by": "story-complete-team",
   "genre": "product-spec",
-  "tags": ["story-complete", "product-governance", "golden"],
+  "universe_role": "self-model",
+  "tags": ["story-complete", "product-governance"],
   "assertions": [
     {
       "id": "assert.validator-declares-passing-outcome",
