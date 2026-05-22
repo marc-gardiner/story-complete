@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.vallaki",
-  "object": "object.refuge-sought",
+  "object": "object.village-settlement",
   "scene_type": "threshold",
   "prominence": "major",
   "pass_threshold": 0.85,

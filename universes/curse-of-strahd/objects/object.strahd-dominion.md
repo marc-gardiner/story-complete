@@ -14,7 +14,9 @@
     "scenes": [
       "scene.strahd-first-invitation",
       "scene.navigating-the-castle",
-      "scene.confronting-strahd"
+      "scene.confronting-strahd",
+      "scene.entering-castle-ravenloft",
+      "scene.strahd-redeemed"
     ],
     "rules": ["rule.strahd-dominion"]
   }
