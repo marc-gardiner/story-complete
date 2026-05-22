@@ -18,6 +18,16 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Phase 3 — nsm-context export] — 2026-05-22
+
+### Added
+- `tools/nsm_context.py` — `nsm-context export` command; produces a structured authoring context package sized for LLM system prompt injection; four sections: (1) Character State Continuity — last known entry/exit emotional state per character across all authored scenes in story-chain order, (2) Satisfiable World State — all `world_change` outcomes and object `outcomes` available as typed precondition sources, (3) Graph Gaps — stub nodes referenced by active nodes, scenes without `world_change`, prose preconditions (formalization candidates), isolated stories, scenes not in any story, (4) Schema Quick Reference — required and key optional fields per node type; flags: `--universe`, `--path`, `--output`, `--format md|json`
+
+### Removed
+- `--frontier` flag removed from `tools/serialize.py` (implemented in PR #79; now recorded here for completeness)
+
+---
+
 ## [Architecture decision — authoring context model] — 2026-05-21
 
 ### Changed

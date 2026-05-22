@@ -265,9 +265,8 @@ Markdown files remain the source of truth, fully portable, fully version-control
 
 Before Phase 4 LLM authoring ships, universes must be serializable to a unified JSON format optimized for AI consumption (see VISION.md "AI-Ready Format" section). This is a compile step, not a persistence mechanism — markdown files remain the source of truth.
 
-- `tools/serialize.py` — **complete**: reads all universe markdown files, parses JSON headers and full prose, builds explicit edge list, outputs `{universe}.json`; flags: `--resolve-templates`, `--compact`, `--format jsonl`, `--slice` (architecture/ui/gherkin/stakeholder), `--path`, `--output`, `--list`.
-- [ ] Remove `--frontier` flag from `serialize.py` — encodes a linear append-to-leaf authoring assumption that does not hold for graph editing; protection it provides is redundant with Pass 2 reference resolution; frontier selection in the CMS will be a native concern, not a serializer concern
-- [ ] Add `nsm-context export` command — authoring agent context package; replaces `--frontier` as the authoring support primitive; output includes: character state continuity map (last `character_state_after` per character across all authored scenes), satisfiable world state map (all declared `world_change` entries), graph gap analysis (missing nodes, unsatisfied precondition chains, implied-but-undeclared rules, bridging condition candidates, branching story positions), and schema constraints for the node types being authored; sized for system prompt injection
+- `tools/serialize.py` — **complete**: reads all universe markdown files, parses JSON headers and full prose, builds explicit edge list, outputs `{universe}.json`; flags: `--resolve-templates`, `--compact`, `--format jsonl`, `--slice` (architecture/ui/gherkin/stakeholder), `--path`, `--output`, `--list`. `--frontier` flag retired.
+- `tools/nsm_context.py` — **complete**: `nsm-context export` command; authoring agent context package; character state continuity map, satisfiable world state map, graph gap analysis (5 gap types), schema quick reference; `--format md` (default) or `--format json`; sized for system prompt injection.
 
 **Validation layer taxonomy:**
 
