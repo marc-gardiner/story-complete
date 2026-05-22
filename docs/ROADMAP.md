@@ -330,6 +330,13 @@ Cost: $0–8/month (optional Obsidian Sync) | Ops: ~1 hour/month
 - [ ] Pre-commit hook (husky / git hooks): run Pass 1–2 locally before commit; block commit on blocking violations
 - [ ] GitLab CI template: equivalent workflow for GitLab-hosted universes
 
+**Local authoring workflow (Claude Code integration):**
+- [ ] `/validate` slash command: Claude Code skill that runs `python nsm/validate.py --universe <current>` and surfaces Pass 1–3 results conversationally; `--format json` output used for structured summary
+- [ ] `PostToolUse` hook on `universes/**/*.md` writes: fires the validator automatically whenever a node file is edited or created mid-session; blocking violations injected into the next turn's context; provides live in-session feedback rather than gate-at-commit feedback
+- [ ] `/nsm-context` slash command: Claude Code skill that runs `nsm-context export` for the current universe and injects the output as authoring context for the session
+
+The pre-commit hook and the `PostToolUse` hook cover different moments: the Claude hook gives live feedback during authoring; the pre-commit hook enforces repo integrity before commit. Both are needed.
+
 **Public presence (before Phase 2 launch):**
 - [ ] GitHub repository (public): permanent URL; working validator; forkable — publish after Piece 2 article
 - [ ] Domain and landing page: minimum viable landing page before Phase 2 plugin submission
