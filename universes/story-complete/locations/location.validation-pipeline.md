@@ -36,7 +36,7 @@ Warnings are different. A warning is the validator saying: this is allowed, but 
 
 ## What Is Present Here
 
-The NSM validator (`object.nsm-validator`) is the only object. It runs Pass 1 (schema conformance), Pass 2 (reference resolution), Pass 3 (semantic graph), and Pass 3L2 (universe fixture assertions). Each pass is deterministic. Pass 3.5 (prose precondition satisfiability via constrained LLM) is available but not required.
+The NSM validator (`object.nsm-validator`) is the only object. It runs Pass 1 (schema conformance), Pass 2 (reference resolution), Pass 3 (semantic graph), and Pass 4 (universe fixture assertions). Each pass is deterministic. Pass 3.5 (prose precondition satisfiability via constrained LLM) is available but not required.
 
 The validator emits structured output: pass/warn/fail per pass, with specific node IDs, field paths, and failure reasons for every issue. The output is human-readable in the terminal and machine-readable with `--format json`.
 

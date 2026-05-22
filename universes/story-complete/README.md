@@ -24,7 +24,7 @@ The Story Complete product itself. No external source material. Source of truth:
 | Scenes | 17 | 17 | — | — |
 | Stories | 8 | 8 | — | — |
 
-**Validator status:** Pass 1 ✅ Pass 2 ✅ Pass 3 ⚠ (INVEST I, SPIDR I inform) Pass 3L2 ✅
+**Validator status:** Pass 1 ✅ Pass 2 ✅ Pass 3 ⚠ (INVEST I, SPIDR I inform) Pass 4 ✅
 
 Pass 3 warnings are INVEST I and SPIDR I informational notices — stories with `follows_from` chains are expected in a sequential product workflow. No blocking failures.
 
@@ -124,7 +124,7 @@ universes/story-complete/
 
 **For self-model maintenance:** After any capability change, run `python nsm/validate.py --universe story-complete`. Failing assertions indicate drift between the product and its spec. Fix the spec node to match the current capability, then re-run until all passes are green.
 
-**For evaluators:** The four assertions in `universe.story-complete.md` are the quickest invariant check. If Pass 3L2 fails, the self-model has drifted.
+**For evaluators:** The four assertions in `universe.story-complete.md` are the quickest invariant check. If Pass 4 fails, the self-model has drifted.
 
 ---
 

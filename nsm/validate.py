@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Marc Gardiner. All rights reserved.
 # Proprietary and confidential. See LICENSE in the project root.
 """
-NSM Validator — Passes 1, 2, 3, 3L2 for Story Complete universes.
+NSM Validator — Passes 1, 2, 3, 4 for Story Complete universes.
 
 Usage:
     python nsm/validate.py                          # all universes
@@ -17,7 +17,7 @@ lives in six internal modules (leading underscore) in this directory:
     _pass1.py     — Pass 1 (schema conformance)
     _pass2.py     — Pass 2 (reference resolution)
     _pass3.py     — Pass 3 (semantic graph)
-    _pass3l2.py   — Pass 3L2 (universe fixture assertions)
+    _pass4.py   — Pass 4 (universe fixture assertions)
 """
 
 import sys as _sys
@@ -47,7 +47,7 @@ from _common import (
 from _pass1 import run_pass1
 from _pass2 import run_pass2
 from _pass3 import run_pass3
-from _pass3l2 import run_pass_3l2
+from _pass4 import run_pass_4 as run_pass4
 
 # ─── Paths ───────────────────────────────────────────────────────────────────
 
@@ -115,12 +115,12 @@ def validate_universe(
     )
     p3_result = _result_from_issues(p3, skip=skip_p3)
 
-    # Pass 3L2 runs independently of Pass 3 — only needs Pass 2 to have passed
-    skip_p3l2 = p2_result in ("fail", "skip")
-    p3l2 = [] if skip_p3l2 else run_pass_3l2(nodes)
-    p3l2_result = _result_from_issues(p3l2, skip=skip_p3l2)
+    # Pass 4 runs independently of Pass 3 — only needs Pass 2 to have passed
+    skip_p4 = p2_result in ("fail", "skip")
+    p4 = [] if skip_p4 else run_pass4(nodes)
+    p4_result = _result_from_issues(p4, skip=skip_p4)
 
-    all_issues = p1 + p2 + p3 + p3l2
+    all_issues = p1 + p2 + p3 + p4
     failures = [i for i in all_issues if i.severity == "block"]
     warnings = [i for i in all_issues if i.severity in ("warn", "inform")]
 
@@ -128,7 +128,7 @@ def validate_universe(
         "pass_1_result":   p1_result,
         "pass_2_result":   p2_result,
         "pass_3_result":   p3_result,
-        "pass_3l2_result": p3l2_result,
+        "pass_4_result": p4_result,
         "genre":           genre,
         "universe_role":   universe_role,
         "failures":        failures,
@@ -150,7 +150,7 @@ def _issue_to_dict(issue: Issue) -> dict:
 
 
 def _overall(result: dict) -> str:
-    keys = ("pass_1_result", "pass_2_result", "pass_3_result", "pass_3l2_result")
+    keys = ("pass_1_result", "pass_2_result", "pass_3_result", "pass_4_result")
     non_skip = [result.get(k, "pass") for k in keys if result.get(k, "pass") != "skip"]
     if "fail" in non_skip:
         return "fail"
@@ -170,7 +170,7 @@ def _format_json(results: list[tuple[str, dict]]) -> str:
             "pass_1":   result["pass_1_result"],
             "pass_2":   result["pass_2_result"],
             "pass_3":   result["pass_3_result"],
-            "pass_3l2": result.get("pass_3l2_result", "pass"),
+            "pass_4": result.get("pass_4_result", "pass"),
             "overall":  overall,
             "issues":   [_issue_to_dict(i) for i in result["all_issues"]],
         })
@@ -209,20 +209,19 @@ def _print_result(result: dict, name: str = "") -> None:
         (1,  "Schema Conformance",             "pass_1_result"),
         (2,  "Reference Resolution",           "pass_2_result"),
         (3,  "Semantic Graph",                 "pass_3_result"),
-        (32, "Universe Fixture Assertions","pass_3l2_result"),
+        (4,  "Universe Assertions",          "pass_4_result"),
     ]
     for pass_num, pass_label, result_key in passes:
         pass_result = result.get(result_key, "pass")
         pass_issues = [i for i in result["all_issues"] if i.pass_num == pass_num]
 
-        label_str = f"3L2" if pass_num == 32 else str(pass_num)
-        print(f"\n--- Pass {label_str}: {pass_label} ---")
+        print(f"\n--- Pass {pass_num}: {pass_label} ---")
         for issue in pass_issues:
             label = _SEVERITY_LABEL.get(issue.severity, f"[{issue.severity.upper()}]")
             print(f"  {label}  {issue.node_id}  [{issue.field}]")
             print(f"           {issue.reason}")
         colour = _RESULT_COLOUR.get(pass_result, pass_result.upper())
-        print(f"Pass {label_str}: {colour}")
+        print(f"Pass {pass_num}: {colour}")
 
     all_results = [result.get(k, "pass") for _, _, k in passes]
     non_skip = [r for r in all_results if r != "skip"]
@@ -292,12 +291,12 @@ def _run_fixture(fixture_dir: Path) -> tuple[bool, list[str]]:
         if exp_val != act_val:
             diffs.append(f"  {key}: expected '{exp_val}', got '{act_val}'")
 
-    # Compare Pass 3L2 only when the fixture declares it
-    if "pass_3l2_result" in expected:
-        exp_val = str(expected["pass_3l2_result"]).strip()
-        act_val = actual.get("pass_3l2_result", "pass")
+    # Compare Pass 4 only when the fixture declares it
+    if "pass_4_result" in expected:
+        exp_val = str(expected["pass_4_result"]).strip()
+        act_val = actual.get("pass_4_result", "pass")
         if exp_val != act_val:
-            diffs.append(f"  pass_3l2_result: expected '{exp_val}', got '{act_val}'")
+            diffs.append(f"  pass_4_result: expected '{exp_val}', got '{act_val}'")
 
     # Compare failures and warnings as multisets of (node_id, pass, field, severity)
     exp_failures = Counter(_issue_key(i) for i in (expected.get("failures") or []))
@@ -360,7 +359,7 @@ def run_test_mode() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="NSM Validator — Pass 1/2/3/3L2 for Story Complete universes",
+        description="NSM Validator — Pass 1/2/3/4 for Story Complete universes",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__,
     )

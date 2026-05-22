@@ -918,7 +918,7 @@ node_types:
       Universe nodes are not narrative artefacts — they are machine-executable
       contracts: named assertions about relationships, coverage, and ordering that
       the generic schema cannot enforce. One per universe. The assertions[]
-      array is the source of truth for Pass 3L2 (Universe Fixture Assertions).
+      array is the source of truth for Pass 4 (Universe Fixture Assertions).
     required_header_fields:
       id:
         pattern: "universe.{kebab-case-name}"
@@ -962,7 +962,7 @@ node_types:
       assertions:
         type: list of assertion objects
         description: >
-          Ordered list of named assertions. Pass 3L2 executes each assertion
+          Ordered list of named assertions. Pass 4 executes each assertion
           against the live node files and reports failures by assertion ID.
           All assertions are deterministic — no LLM required.
         assertion_types:

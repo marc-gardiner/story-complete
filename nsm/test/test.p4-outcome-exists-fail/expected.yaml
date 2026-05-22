@@ -1,15 +1,15 @@
-id: test.3l2-outcome-exists-fail
+id: test.p4-outcome-exists-fail
 description: "scene.scene-a has no world_change — outcome_exists assertion requiring 'required-outcome' must block"
 schema_version: "1.5"
 
 pass_1_result: pass
 pass_2_result: pass
 pass_3_result: pass
-pass_3l2_result: fail
+pass_4_result: fail
 
 failures:
   - node_id: scene.scene-a
-    pass: 32
+    pass: 4
     field: assertion.assert.outcome-exists
     severity: block
 

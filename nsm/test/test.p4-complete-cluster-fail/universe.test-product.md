@@ -9,14 +9,14 @@
   "owned_by": "test",
   "assertions": [
     {
-      "id": "assert.unique-threshold",
-      "type": "field_unique",
-      "description": "No two scenes should share the same pass_threshold value.",
+      "id": "assert.cluster",
+      "type": "complete_cluster",
+      "description": "scene.scene-a and scene.scene-b must each reference the other in contrasts_with.",
       "subjects": ["scene.scene-a", "scene.scene-b"],
-      "field": "pass_threshold"
+      "via": "connections.contrasts_with"
     }
   ]
 }
 ```
 
-# Universe: Test Product (3L2 field_unique fail)
+# Universe: Test Product (Pass 4 complete_cluster fail)

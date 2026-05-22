@@ -1,0 +1,15 @@
+id: test.p4-all-reference-fail
+description: "universe.test-product declares all_reference assertion; scene.scene-b is missing rule.test-rule in rules_in_effect — Pass 4 must block"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: pass
+pass_4_result: fail
+
+failures:
+  - node_id: scene.scene-b
+    pass: 4
+    field: assertion.assert.scenes-must-reference-rule
+    severity: block
+
+warnings: []

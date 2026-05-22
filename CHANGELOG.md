@@ -142,7 +142,7 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 ## [Phase 3 — Validation Pipeline] — 2026-05-17
 
 ### Added
-- **53-fixture regression corpus** covering Passes 1, 2, 3, and 3L2 — all deterministic; run with `python nsm/validate.py --test`
+- **53-fixture regression corpus** covering Passes 1, 2, 3, and Pass 4 — all deterministic; run with `python nsm/validate.py --test`
 - **B3b** `propp.location-transition-violation` (Pass 3, warn) — fires when a story's scene sequence visits a location with a lower Proppian spine ordinal than the preceding spine-annotated location; narrative genres (game-campaign, serialized-drama, episodic-comedy) only
 - **B3c** `propp.acquisition-outcome-required` (Pass 3, warn) — fires when a core-journey story contains no scene with `outcome_type: signal` in its `world_change`; product-spec genre only
 - **B3** `propp.sequence-violation` (Pass 3, block) — fires when a `follows_from` predecessor story has a higher Proppian spine ordinal
@@ -150,7 +150,7 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 - **B2** `greimas.opponent-without-mitigation` (Pass 3, warn) — rule plays Opponent with no `mitigation` field
 - **B4** `cov.signal-reaction-symmetry` (Pass 3, warn) — story emits a `signal` outcome with no paired `explanation` outcome
 - **B5** `genette.focalization-violation` (Pass 3, warn) — scene precondition references an object outcome absent from `exposes`
-- **Pass 3L2** universe fixture assertion runner: `all_reference`, `field_unique`, `field_ordered`, `outcome_exists`, `outcome_absent`, `mutual_exclusion`, `complete_cluster`
+- **Pass 4** universe fixture assertion runner: `all_reference`, `field_unique`, `field_ordered`, `outcome_exists`, `outcome_absent`, `mutual_exclusion`, `complete_cluster`
 - **Cross-story coherence** checks for `continuous` universes: closed entry conditions, unreachable entry conditions; suppressed for `episodic` genres
 - **INVEST gate** (Pass 3): I, V, E, S, T criteria as structural checks
 - **SPIDR gate** (Pass 3): P, I, D, R dimension proxies; 1-dim=inform, 2-dim=warn, 3+-dim=block
@@ -161,7 +161,7 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 - Emotion vocabulary `meta.emotion-vocabulary.yaml`: Junto Institute 3-level wheel
 
 ### Changed
-- Validator (`nsm/validate.py`) refactored: split into `_node_io.py`, `_common.py`, `_pass1.py`, `_pass2.py`, `_pass3.py`, `_pass3l2.py`; `validate.py` is now the orchestrator and CLI entry point only
+- Validator (`nsm/validate.py`) refactored: split into `_node_io.py`, `_common.py`, `_pass1.py`, `_pass2.py`, `_pass3.py`, `_pass4.py`; `validate.py` is now the orchestrator and CLI entry point only
 - `tools/visualize.py` now imports `parse_node` from `nsm/_node_io.py` — eliminates the duplicate JSON front-matter parser
 - `meta.genre-profiles.yaml` v1.1: `check_override_keys` registry added documenting all valid override keys; `propp_location_check` and `propp_acquisition_check` keys added
 - B3b/B3c genre overrides default to suppressed when absent from a profile (opt-in, not opt-out)
@@ -195,7 +195,7 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 - Schema v1.3: `scene.character_state`, `scene.character_state_after`, `story.emotional_arc`
 - Chronological roadmap coherence spec
 - Story type registry in `meta.story-taxonomy.yaml`
-- Universe fixture assertion framework spec (3L2)
+- Universe fixture assertion framework spec (Pass 4)
 
 ---
 

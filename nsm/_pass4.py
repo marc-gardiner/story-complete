@@ -2,9 +2,9 @@
 # Copyright (c) 2026 Marc Gardiner. All rights reserved.
 # Proprietary and confidential. See LICENSE in the project root.
 """
-NSM Validator — Pass 3L2: Universe fixture assertions.
+NSM Validator — Pass 4: Universe fixture assertions.
 
-run_pass_3l2 loads the universe. node for this universe and executes each
+run_pass_4 loads the universe. node for this universe and executes each
 assertion in assertions[] against the live node files.
 """
 
@@ -33,9 +33,9 @@ def _traverse_field(header: dict, field_path: str):
     return current
 
 
-def run_pass_3l2(nodes: dict[str, NodeFile]) -> list[Issue]:
+def run_pass_4(nodes: dict[str, NodeFile]) -> list[Issue]:
     """
-    Pass 3L2 — Universe Fixture Assertions.
+    Pass 4 — Universe Fixture Assertions.
     Loads the universe. node for this universe and executes each
     assertion in assertions[] against the live node files.
     """
@@ -67,7 +67,7 @@ def run_pass_3l2(nodes: dict[str, NodeFile]) -> list[Issue]:
                 target = assertion.get("target", "")
                 if not isinstance(value, list) or target not in value:
                     issues.append(Issue(
-                        node_id=subj_id, pass_num=32, field=field, severity="block",
+                        node_id=subj_id, pass_num=4, field=field, severity="block",
                         reason=(
                             f"[{aid}] {subj_id}.{assertion.get('field')} does not "
                             f"contain required value '{target}'"
@@ -85,7 +85,7 @@ def run_pass_3l2(nodes: dict[str, NodeFile]) -> list[Issue]:
                 key = repr(val)
                 if key in seen:
                     issues.append(Issue(
-                        node_id=subj_id, pass_num=32, field=field, severity="block",
+                        node_id=subj_id, pass_num=4, field=field, severity="block",
                         reason=(
                             f"[{aid}] field '{assertion.get('field')}' value "
                             f"{repr(val)} is not unique — also found on {seen[key]}"
@@ -109,7 +109,7 @@ def run_pass_3l2(nodes: dict[str, NodeFile]) -> list[Issue]:
                     continue
                 if prev_val is not None and val <= prev_val:
                     issues.append(Issue(
-                        node_id=subj_id, pass_num=32, field=field, severity="block",
+                        node_id=subj_id, pass_num=4, field=field, severity="block",
                         reason=(
                             f"[{aid}] field '{assertion.get('field')}' is not strictly "
                             f"ascending: {prev_id}={prev_val} >= {subj_id}={val}"
@@ -127,7 +127,7 @@ def run_pass_3l2(nodes: dict[str, NodeFile]) -> list[Issue]:
                 wc_ids, obj_outcomes = _get_outcome_ids(subj_node.header)
                 if outcome not in wc_ids and outcome not in obj_outcomes:
                     issues.append(Issue(
-                        node_id=subj_id, pass_num=32, field=field, severity="block",
+                        node_id=subj_id, pass_num=4, field=field, severity="block",
                         reason=(
                             f"[{aid}] {subj_id} does not declare outcome '{outcome}' "
                             f"in world_change[] or outcomes{{}}"
@@ -143,7 +143,7 @@ def run_pass_3l2(nodes: dict[str, NodeFile]) -> list[Issue]:
                 wc_ids, obj_outcomes = _get_outcome_ids(subj_node.header)
                 if outcome in wc_ids or outcome in obj_outcomes:
                     issues.append(Issue(
-                        node_id=subj_id, pass_num=32, field=field, severity="block",
+                        node_id=subj_id, pass_num=4, field=field, severity="block",
                         reason=(
                             f"[{aid}] {subj_id} declares outcome '{outcome}' "
                             f"but this outcome must be absent"
@@ -160,7 +160,7 @@ def run_pass_3l2(nodes: dict[str, NodeFile]) -> list[Issue]:
                 if node_set.issubset(story_scenes):
                     listed = list(assertion.get("nodes", []))
                     issues.append(Issue(
-                        node_id=story_id, pass_num=32, field=field, severity="block",
+                        node_id=story_id, pass_num=4, field=field, severity="block",
                         reason=(
                             f"[{aid}] story contains all of {listed} — "
                             f"these scenes are mutually exclusive and must not "
@@ -183,7 +183,7 @@ def run_pass_3l2(nodes: dict[str, NodeFile]) -> list[Issue]:
                 missing = subject_set - {subj_id} - set(via_value)
                 if missing:
                     issues.append(Issue(
-                        node_id=subj_id, pass_num=32, field=field, severity="block",
+                        node_id=subj_id, pass_num=4, field=field, severity="block",
                         reason=(
                             f"[{aid}] {subj_id}.{via_field} does not include all "
                             f"cluster members; missing: {sorted(missing)}"

@@ -196,7 +196,7 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 - [ ] `scoped_overlay: true` activates tag-based content filtering per `--perspective` flag
 - [ ] `--genre-report` flag: emit a table of which checks are active/suppressed for this universe's genre
 
-**Pass 3L2 — Universe Fixture Assertions** — **complete**
+**Pass 4 — Universe Fixture Assertions** — **complete**
 
 **Pass 3.5 — Constrained LLM for Prose Preconditions (semi-deterministic)**
 - [ ] Implement variable resolver: extract all `{{paths}}` from prose, resolve against referenced node files, fail on missing paths
@@ -237,7 +237,7 @@ Generate Mermaid diagrams from a validated universe — scenes, precondition edg
 
 Mermaid diagrams in `docs/` describing Story Complete's own architecture — not inferred from code, authored and maintained as first-class documentation.
 
-- [ ] Validator pipeline diagram: Pass 1 → Pass 2 → Pass 3 → Pass 3L2 → Pass 3.5 flow with failure signals at each boundary
+- [ ] Validator pipeline diagram: Pass 1 → Pass 2 → Pass 3 → Pass 4 → Pass 3.5 flow with failure signals at each boundary
 - [ ] Tooling pipeline diagram: `validate.py` → `serialize.py` → `nsm_context.py` → consumer (AI harness / Obsidian / CI) data flow
 - [ ] Node type relationship diagram: all node types, their required fields, and the connection types permitted between them
 

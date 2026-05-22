@@ -356,7 +356,7 @@ Scenes with a `contradicts` connection trigger mandatory review before merge. Th
 
 ## Automated Validation Pipeline
 
-Story nodes and their connected scenes are validated across five passes: 1, 2, 3, 3L2, and 4. Passes 1 through 3L2 are fully deterministic and run in the standard pipeline. Pass 4 is LLM-powered and on-demand only — it is never a pipeline blocker.
+Story nodes and their connected scenes are validated across five passes: 1, 2, 3, Pass 4, and 4. Passes 1 through Pass 4 are fully deterministic and run in the standard pipeline. Pass 4 is LLM-powered and on-demand only — it is never a pipeline blocker.
 
 ### Pass 1 — Schema Integrity
 JSON front-matter is valid. Required fields are present. Node IDs match the declared `type` prefix. Status values are from the allowed set. Errors here block all downstream passes.
@@ -383,13 +383,13 @@ Cross-file structural rules that require reading multiple nodes:
   - `spidr.r-multi-rule` — inform if scene has more than 2 `rules_in_effect`
   - Story-level SPIDR aggregation: 1 dimension = inform, 2 dimensions = warn (soft block), 3+ dimensions = block (hard block)
 
-### Pass 3L2 — Universe Fixture Assertions
+### Pass 4 — Universe Fixture Assertions
 Deterministic, pipeline-run. Loads the `universe.*` node for the universe and
 evaluates each entry in its `assertions[]` against the live node files. Assertion
 types: `all_reference`, `field_unique`, `field_ordered`, `outcome_exists`,
 `outcome_absent`, `mutual_exclusion`. A failing assertion is a block. Universes
 with no `universe.*` node, or an empty `assertions[]`, pass this stage silently.
-Pass 3L2 runs whenever Pass 2 did not fail — it is independent of Pass 3.
+Pass 4 runs whenever Pass 2 did not fail — it is independent of Pass 3.
 
 ### Pass 4 — LLM Reasoning (on-demand)
 Triggered explicitly via `nsm assess --invest story.X` or `nsm assess --spidr story.X`. Never a pipeline requirement. Modules are registered in `nsm/meta.reasoning-modules.yaml`. Each module is bounded: fixed input schema, temperature 0, declared max token budget, versioned prompt.

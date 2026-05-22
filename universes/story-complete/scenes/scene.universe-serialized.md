@@ -12,7 +12,7 @@
   "pass_threshold": 0.90,
   "prominence": "major",
   "preconditions": [
-    "the universe has passed all four validation passes including Pass 3L2 universe assertions (scene.universe-fixture-passes outcome: universe-assertions-satisfied)"
+    "the universe has passed all four validation passes including Pass 4 universe assertions (scene.universe-fixture-passes outcome: universe-assertions-satisfied)"
   ],
   "character_state": {
     "emotional": "confident",

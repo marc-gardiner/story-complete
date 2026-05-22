@@ -66,7 +66,7 @@ The schema is not a style guide — it is a contract. {{character.name}} does no
 
 **{{character.name}} reads the schema for the wrong node type.** They want to author a scene but read the character schema. They begin authoring and discover the mismatch when they look for `primary_character` in the schema they have open. Minor frustration; recoverable.
 
-**The schema is at a version the author has not seen before.** A recent schema update (e.g., v1.3 adding `character_state`) introduced fields the author has not encountered. They author a scene without `character_state` when the universe's emotional arc assertions require it. The scene passes Pass 1 (field is optional) but fails Pass 3L2. {{character.name}} returns to the schema.
+**The schema is at a version the author has not seen before.** A recent schema update (e.g., v1.3 adding `character_state`) introduced fields the author has not encountered. They author a scene without `character_state` when the universe's emotional arc assertions require it. The scene passes Pass 1 (field is optional) but fails Pass 4. {{character.name}} returns to the schema.
 
 ## World Change
 

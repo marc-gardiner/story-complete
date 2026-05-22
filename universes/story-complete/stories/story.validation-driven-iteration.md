@@ -18,7 +18,7 @@
   "world_effects": [
     "the universe passes Pass 2 (all references resolve)",
     "the universe passes Pass 3 (semantic graph is valid, preconditions are satisfiable, coverage checks pass)",
-    "the universe passes Pass 3L2 (all universe fixture assertions hold)"
+    "the universe passes Pass 4 (all universe fixture assertions hold)"
   ],
   "emotional_arc": [
     {
@@ -53,7 +53,7 @@ Pass 3 almost never produces a clean pass on the first run. Not because the spec
 
 The iteration loop is the intended experience. {{character.name}} runs the validator. They read each warning and failure. They make decisions: correct the spec, or acknowledge the warning as a deliberate design choice. They re-run. The universe converges toward clean.
 
-Pass 3L2 is the final check: the universe's own declared domain invariants, expressed as assertions in the `universe.` node. These are the assertions the spec-author authored themselves. If they fail, either the spec has drifted from the invariants or the assertions were authored incorrectly. Either way, the spec-author is the one who resolves it.
+Pass 4 is the final check: the universe's own declared domain invariants, expressed as assertions in the `universe.` node. These are the assertions the spec-author authored themselves. If they fail, either the spec has drifted from the invariants or the assertions were authored incorrectly. Either way, the spec-author is the one who resolves it.
 
 The story ends with all three passes clean — or with deliberate, documented warnings that the spec-author accepts.
 
@@ -61,7 +61,7 @@ The story ends with all three passes clean — or with deliberate, documented wa
 
 - The universe passes Pass 2 with no blocking failures
 - The universe passes Pass 3 — or all Pass 3 warnings are acknowledged as deliberate design choices
-- The universe passes Pass 3L2 — all universe fixture assertions hold
+- The universe passes Pass 4 — all universe fixture assertions hold
 - The spec-author can explain any warning the validator produces: is it a design choice or a spec gap?
 
 ## Where It Can Go Wrong

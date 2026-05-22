@@ -13,7 +13,7 @@ universe_path: "../../../universes/issue-triage"
 pass_1_result: pass
 pass_2_result: pass
 pass_3_result: warn
-pass_3l2_result: pass
+pass_4_result: pass
 
 failures: []
 warnings:
