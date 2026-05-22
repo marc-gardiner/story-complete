@@ -12,8 +12,8 @@ Original design. No external source material. Career Compass is an original prod
 
 ## Current Status
 
-**Phase:** 2 — Story Arcs and Anchor Scenes (in progress)  
-**Nodes Authored:** 30
+**Phase:** 3 — Full Scene Coverage (in progress)
+**Nodes Authored:** 46
 
 | Type | Count | Active | Draft | Stub |
 |---|---|---|---|---|
@@ -21,12 +21,12 @@ Original design. No external source material. Career Compass is an original prod
 | Locations | 6 | 2 | 4 | — |
 | Objects | 3 | 1 | 2 | — |
 | Rules | 2 | 1 | 1 | — |
-| Scenes | 11 | 1 | 6 | 4 |
-| Stories | 7 | — | 1 | 6 |
+| Scenes | 18 | 1 | 17 | — |
+| Stories | 7 | — | 7 | — |
 
-**Validator status:** Pass 1 ⚠ (stubs) Pass 2 ⚠ (stubs in stories) Pass 3 ⚠ (SPIDR I inform) Pass 3L2 ✅
+**Validator status:** Pass 1 ✅ Pass 2 ✅ Pass 3 ⚠ (INVEST I, SPIDR I inform) Pass 3L2 ✅
 
-Pass 1 and Pass 2 warnings are all stub-status notices — expected for a universe in active development. Pass 3 produces one SPIDR I inform on `story.job-search-journey` (interface dependency on `object.onboarding`). No blocking failures.
+Pass 1 and Pass 2 are clean — all stubs have been promoted to draft. Pass 3 warnings are INVEST I (follows_from chains are expected for dependent stories) and SPIDR I (informational interface dependency notices). No blocking failures.
 
 ## Design Notes
 
@@ -39,14 +39,14 @@ This character was chosen because she stress-tests every system assumption. A si
 ### Story Graph
 
 ```
-story.account-creation (stub)
+story.account-creation (draft)
   └─► story.job-search-journey (draft) ──── core journey; all other stories branch from here
-        ├─► story.return-visit-job-search (stub)
-        ├─► story.applying-to-a-match (stub)
-        ├─► story.skills-gap-exploration (stub)
-        └─► story.career-path-exploration (stub)
+        ├─► story.return-visit-job-search (draft)
+        ├─► story.applying-to-a-match (draft)
+        ├─► story.skills-gap-exploration (draft)
+        └─► story.career-path-exploration (draft)
 
-story.sparse-profile-journey (stub) ──── contrasts_with job-search-journey; same character, sparse profile
+story.sparse-profile-journey (draft) ──── contrasts_with job-search-journey; same character, sparse profile
 ```
 
 ### Anchor Scenes (active/draft)
@@ -71,10 +71,11 @@ story.sparse-profile-journey (stub) ──── contrasts_with job-search-journ
 
 ### Open Items (health backlog)
 
-- `story.job-search-journey` foreshadows 5 stub stories and 2 scenes — stubs are in place; promote to draft when authoring begins
+- All 7 stories are now at `draft` status — promote to `active` as individual story-level authoring is completed and reviewed
 - `location.match-explanation-panel`, `location.no-results`, `location.saved-jobs`, `location.search-refinement` — draft; author when the scenes that use them are promoted to active
 - `object.job-matching`, `object.match-explanation` — draft; promote to active when their scenes reach active status
-- `rule.response-latency` — draft; promote to active and backfill `actant_roles` for all stories that reference it
+- `rule.response-latency` — draft; promote to active when all dependent stories are validated end-to-end
+- New adversarial scenes (`scene.registration-abandoned`, `scene.application-link-broken`, `scene.generic-explanation`, `scene.return-visit-stale-results`) are draft; wire into object.connections.scenes when objects are promoted to active
 
 ## File Structure
 
@@ -100,12 +101,12 @@ universes/career-compass/
 │   └── rule.response-latency.md (draft)
 ├── stories/
 │   ├── story.job-search-journey.md (draft — core journey)
-│   ├── story.account-creation.md (stub)
-│   ├── story.sparse-profile-journey.md (stub)
-│   ├── story.return-visit-job-search.md (stub)
-│   ├── story.applying-to-a-match.md (stub)
-│   ├── story.skills-gap-exploration.md (stub)
-│   └── story.career-path-exploration.md (stub)
+│   ├── story.account-creation.md (draft)
+│   ├── story.sparse-profile-journey.md (draft)
+│   ├── story.return-visit-job-search.md (draft)
+│   ├── story.applying-to-a-match.md (draft)
+│   ├── story.skills-gap-exploration.md (draft)
+│   └── story.career-path-exploration.md (draft)
 └── scenes/
     ├── scene.profile-completion.md (active)
     ├── scene.first-match-encounter.md (draft)
@@ -114,10 +115,17 @@ universes/career-compass/
     ├── scene.minimal-profile-submission.md (draft)
     ├── scene.sparse-profile-first-match.md (draft)
     ├── scene.profile-improvement-prompt.md (draft)
-    ├── scene.account-discovery.md (stub)
-    ├── scene.email-verification.md (stub)
-    ├── scene.initial-landing.md (stub)
-    └── scene.registration.md (stub)
+    ├── scene.account-discovery.md (draft)
+    ├── scene.registration.md (draft)
+    ├── scene.email-verification.md (draft)
+    ├── scene.initial-landing.md (draft)
+    ├── scene.application-action.md (draft)
+    ├── scene.return-visit-search.md (draft)
+    ├── scene.career-path-discovery.md (draft)
+    ├── scene.registration-abandoned.md (draft, adversarial)
+    ├── scene.application-link-broken.md (draft, adversarial)
+    ├── scene.generic-explanation.md (draft, adversarial)
+    └── scene.return-visit-stale-results.md (draft, adversarial)
 ```
 
 ## How To Navigate This Universe
@@ -132,5 +140,5 @@ universes/career-compass/
 
 **Universe Created:** Phase 0 (initial Story Complete implementation)  
 **Phase 1 Completed:** Phase 0  
-**Last Updated:** 2026-05-20  
-**Phase Status:** 2 of 3 — Story Arcs and Anchor Scenes (in progress)
+**Last Updated:** 2026-05-22  
+**Phase Status:** 3 of 3 — Full Scene Coverage (in progress — all stubs promoted to draft)

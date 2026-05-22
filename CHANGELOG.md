@@ -5,6 +5,41 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Universe completeness pass — all universes] — 2026-05-22
+
+### Added
+- `universes/career-compass/scenes/scene.account-discovery.md` — threshold scene: character encounters Career Compass and decides to create an account
+- `universes/career-compass/scenes/scene.registration.md` — promoted from stub; standard scene: minimum-friction email + password registration
+- `universes/career-compass/scenes/scene.email-verification.md` — promoted from stub; standard scene: identity confirmation via email link
+- `universes/career-compass/scenes/scene.initial-landing.md` — promoted from stub; happy-path scene: character routed directly to profile-setup post-verification
+- `universes/career-compass/scenes/scene.application-action.md` — happy-path scene: character follows a saved result to an external job application
+- `universes/career-compass/scenes/scene.return-visit-search.md` — happy-path scene: returning character runs a follow-up job search against an existing profile
+- `universes/career-compass/scenes/scene.career-path-discovery.md` — happy-path scene: character discovers adjacent career paths from match explanation signals
+- `universes/career-compass/scenes/scene.registration-abandoned.md` — adversarial scene: registration abandoned due to form friction; contrasts_with scene.registration
+- `universes/career-compass/scenes/scene.application-link-broken.md` — adversarial scene: saved result link is stale or broken; contrasts_with scene.application-action
+- `universes/career-compass/scenes/scene.generic-explanation.md` — adversarial scene: match explanation returns generic rather than specific evidence; contrasts_with scene.match-explanation-review
+- `universes/career-compass/scenes/scene.return-visit-stale-results.md` — adversarial scene: return visit produces identical cached results; contrasts_with scene.return-visit-search
+- `universes/three-pigs/README.md` — Phase 1 gate item: canonical source, node counts, regression contract
+- `universes/story-complete/README.md` — Phase 1 gate item: self-model contract, story graph, three-surface coverage
+
+### Changed
+- `universes/career-compass/stories/story.account-creation.md` — promoted from stub to draft; added `story_type: onboarding`
+- `universes/career-compass/stories/story.sparse-profile-journey.md` — promoted from stub to draft; wired existing scenes (minimal-profile-submission, sparse-profile-first-match, profile-improvement-prompt); added story_type, entry_conditions, world_effects, emotional_arc
+- `universes/career-compass/stories/story.skills-gap-exploration.md` — promoted from stub to draft; wired existing scenes; added story_type, entry_conditions, world_effects, emotional_arc
+- `universes/career-compass/stories/story.applying-to-a-match.md` — promoted from stub to draft; wired scenes; added story_type, entry_conditions, world_effects, emotional_arc
+- `universes/career-compass/stories/story.return-visit-job-search.md` — promoted from stub to draft; added story_type, entry_conditions, world_effects, emotional_arc
+- `universes/career-compass/stories/story.career-path-exploration.md` — promoted from stub to draft; added story_type, entry_conditions, world_effects, emotional_arc
+- `universes/career-compass/scenes/scene.match-explanation-review.md` — scene_type "standard" → "happy-path"; added contrasts_with scene.generic-explanation
+- `universes/career-compass/scenes/scene.profile-improvement-prompt.md` — scene_type "standard" → "happy-path"; added world_change with outcome_type "explanation" (resolves signal-reaction-symmetry for story.sparse-profile-journey)
+- `universes/career-compass/rules/rule.data-privacy.md` — added actant_roles for all new stories that exercise the rule
+- `universes/career-compass/rules/rule.response-latency.md` — added actant_roles for all new stories that exercise the rule
+- `universes/career-compass/README.md` — updated to reflect Phase 3 status, new node counts, promoted story graph, updated file structure
+- `universes/plausible/scenes/scene.reading-the-dashboard.md` — scene_type "resolution" → "happy-path" (resolves INVEST V for story.first-week-with-plausible)
+- `universes/plausible/scenes/scene.unexplained-spike.md` — scene_type "standard" → "adversarial" (resolves INVEST T for story.first-week-with-plausible)
+- `docs/ROADMAP.md` — removed resolved deferred stub items; added requirements-conflict contradiction items requiring design decision
+
+---
+
 ## [Phase 3 — DEEP arc health checks] — 2026-05-21
 
 ### Added

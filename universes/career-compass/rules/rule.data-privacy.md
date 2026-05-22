@@ -10,7 +10,12 @@
   "applies_to": ["object.job-matching", "object.match-explanation", "object.onboarding"],
   "review_frequency": "every-release",
   "actant_roles": {
-    "story.job-search-journey": "Helper"
+    "story.job-search-journey": "Helper",
+    "story.applying-to-a-match": "Helper",
+    "story.career-path-exploration": "Helper",
+    "story.return-visit-job-search": "Helper",
+    "story.skills-gap-exploration": "Helper",
+    "story.sparse-profile-journey": "Helper"
   },
   "thresholds": {
     "data_boundary": "platform",
