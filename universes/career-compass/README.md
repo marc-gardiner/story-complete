@@ -24,7 +24,6 @@ Original design. No external source material. Career Compass is an original prod
 | Scenes | 18 | 1 | 17 | — |
 | Stories | 7 | — | 7 | — |
 
-**Validator status:** Pass 1 ✅ Pass 2 ✅ Pass 3 ⚠ (INVEST I, SPIDR I inform) Pass 4 ✅
 
 Pass 1 and Pass 2 are clean — all stubs have been promoted to draft. Pass 3 warnings are INVEST I (follows_from chains are expected for dependent stories) and SPIDR I (informational interface dependency notices). No blocking failures.
 

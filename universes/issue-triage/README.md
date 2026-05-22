@@ -28,7 +28,6 @@ Original design — no external source material. Purpose-built test fixture for 
 - Stories: 2 (`story.issue-triage-journey`, `story.cannot-reproduce-journey`)
 - Scenes: 6 (see graph below)
 
-**Validator status:** Pass 1 ✅ Pass 2 ✅ Pass 3 ⚠ (expected) Pass 4 ✅
 
 The Pass 3 warning is INVEST I on `story.cannot-reproduce-journey` — it genuinely depends on `story.issue-triage-journey` and cannot run standalone.
 
@@ -120,4 +119,3 @@ universes/issue-triage/
 
 **Universe Created:** 2026-05-20  
 **Phase 3 Completed:** 2026-05-20  
-**Validator:** Pass 1 ✅ Pass 2 ✅ Pass 3 ⚠ (expected) Pass 4 ✅
