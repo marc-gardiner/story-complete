@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.village-of-barovia",
-  "object": "object.refuge-sought",
+  "object": "object.village-settlement",
   "scene_type": "standard",
   "prominence": "major",
   "pass_threshold": 1.0,

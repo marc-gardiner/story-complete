@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.village-of-barovia",
-  "object": "object.curse-boundary",
+  "object": "object.village-settlement",
   "scene_type": ["resolution", "happy-path"],
   "prominence": "major",
   "pass_threshold": 0.7,
