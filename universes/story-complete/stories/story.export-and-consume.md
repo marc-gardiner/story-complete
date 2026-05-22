@@ -12,7 +12,7 @@
     "scene.ai-context-injected"
   ],
   "entry_conditions": [
-    "universe passes all validation passes (Pass 1, Pass 2, Pass 3, Pass 3L2)"
+    "universe passes all validation passes (Pass 1, Pass 2, Pass 3, Pass 4)"
   ],
   "world_effects": [
     "universes/{name}/{name}.json exists and is current",

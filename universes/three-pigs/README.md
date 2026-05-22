@@ -22,7 +22,7 @@ Traditional folk tale — "The Three Little Pigs." No specific edition. The narr
 | Scenes | 5 | 5 | — | — |
 | Stories | 1 | 1 | — | — |
 
-**Validator status:** Pass 1 ✅ Pass 2 ✅ Pass 3 ⚠ (SPIDR D inform) Pass 3L2 ✅
+**Validator status:** Pass 1 ✅ Pass 2 ✅ Pass 3 ⚠ (SPIDR D inform) Pass 4 ✅
 
 The Pass 3 SPIDR D inform on `scene.wolf-challenges-brick-house` (4 preconditions) is informational — the scene legitimately converges data from all three pig escape outcomes. No action required.
 
@@ -49,7 +49,7 @@ story.three-pigs-survival
 
 ### The Regression Contract
 
-Any change to the Story Complete schema or validator that would break the Three Pigs golden fixture is a regression. The test corpus fixture `test.golden-three-pigs` runs Pass 3L2 assertions against this universe. It must pass before any PR can merge.
+Any change to the Story Complete schema or validator that would break the Three Pigs golden fixture is a regression. The test corpus fixture `test.golden-three-pigs` runs Pass 4 assertions against this universe. It must pass before any PR can merge.
 
 ## File Structure
 
@@ -85,7 +85,7 @@ universes/three-pigs/
 
 **For first-time Story Complete readers:** Start here. Read `story.three-pigs-survival` for the story graph structure, then follow one scene node (`scene.wolf-challenges-brick-house`) to see a fully-authored scene with preconditions, world_change, expected outcomes, and adversarial cases.
 
-**For evaluators running the validator:** `python nsm/validate.py --universe three-pigs` — should produce Pass 1–3L2 with one SPIDR D inform and no warnings or blocks.
+**For evaluators running the validator:** `python nsm/validate.py --universe three-pigs` — should produce Pass 1–Pass 4 with one SPIDR D inform and no warnings or blocks.
 
 **For schema contributors:** Any schema change must be followed by `python nsm/validate.py --test` — the `test.golden-three-pigs` fixture is the canary for structural regressions.
 

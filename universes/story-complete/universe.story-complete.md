@@ -86,7 +86,7 @@ The four assertions in this universe's `assertions[]` block express the load-bea
 **Active (Phase 3 — Author, Validate, Export):**
 - `object.node-schema` — authoring schema governance
 - `object.universe-graph` — the node file collection
-- `object.nsm-validator` — Pass 1-3 + Pass 3L2 validator
+- `object.nsm-validator` — Pass 1-3 + Pass 4 validator
 - `object.serialized-universe` — serialize.py output
 
 **Active (Phase 4 — LLM Authoring Layer):**

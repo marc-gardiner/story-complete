@@ -26,7 +26,7 @@ Original design — no external source material. This universe is a purpose-buil
 - Stories: 2 (`story.requirements-conflict-detection`, `story.design-validation`)
 - Scenes: 6 (3 per story — threshold, standard/resolution, resolution)
 
-**Validator status:** Pass 1 ✅ Pass 2 ✅ Pass 3 ⚠ (intentional) Pass 3L2 ✅
+**Validator status:** Pass 1 ✅ Pass 2 ✅ Pass 3 ⚠ (intentional) Pass 4 ✅
 
 The Pass 3 warnings are intentional: both `contradicts` pairs are unresolved by design to demonstrate the `contract` genre override.
 
@@ -107,4 +107,4 @@ universes/requirements-conflict/
 
 **Universe Created:** 2026-05-20  
 **Phase 3 Completed:** 2026-05-20  
-**Validator:** Pass 1 ✅ Pass 2 ✅ Pass 3 ⚠ (intentional) Pass 3L2 ✅
+**Validator:** Pass 1 ✅ Pass 2 ✅ Pass 3 ⚠ (intentional) Pass 4 ✅

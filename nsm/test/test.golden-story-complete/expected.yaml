@@ -14,7 +14,7 @@ universe_path: "../../../universes/story-complete"
 pass_1_result: pass
 pass_2_result: pass
 pass_3_result: warn
-pass_3l2_result: pass
+pass_4_result: pass
 
 failures: []
 warnings:
@@ -257,8 +257,8 @@ nodes:
 # (a) a node was updated without updating the universe spec, or
 # (b) the validator introduced a new check that the universe does not yet satisfy.
 # Pass 1 PASS and Pass 2 PASS confirm: no stub nodes, no broken references.
-# The Pass 3L2 pass is the most critical: it confirms the four universe-level assertions
-# hold. If Pass 3L2 fails, the product spec has drifted from its own domain invariants.
+# The Pass 4 pass is the most critical: it confirms the four universe-level assertions
+# hold. If Pass 4 fails, the product spec has drifted from its own domain invariants.
 # INVEST I warns for chained stories are expected and intentional — this universe models
 # a pipeline where each story delivers value only after the prior story completes.
 # SPIDR informs are expected and advisory — interface dependencies are structural and
