@@ -1,0 +1,15 @@
+id: test.p4-mutual-exclusion-fail
+description: "story.bad-story contains both scene.scene-a and scene.scene-b which are declared mutually exclusive — Pass 4 must block"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: pass
+pass_4_result: fail
+
+failures:
+  - node_id: story.bad-story
+    pass: 4
+    field: assertion.assert.exclusive-entry-scenes
+    severity: block
+
+warnings: []

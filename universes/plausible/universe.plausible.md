@@ -5,6 +5,7 @@
   "version": "1.0",
   "status": "active",
   "genre": "product-spec",
+  "universe_role": "standard",
   "owned_by": "platform-team",
   "assertions": [
     {

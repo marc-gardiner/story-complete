@@ -4,6 +4,7 @@
   "type": "universe",
   "version": "1.0",
   "status": "active",
+  "universe_role": "standard",
   "genre": "product-spec",
   "owned_by": "test",
   "assertions": [
@@ -19,4 +20,4 @@
 }
 ```
 
-# Universe: Test Product (3L2 all_reference fail)
+# Universe: Test Product (Pass 4 all_reference fail)

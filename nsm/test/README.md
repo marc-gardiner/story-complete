@@ -5,10 +5,10 @@ The Narrative State Machine (NSM) validator checks universe files for structural
 - **Pass 1** — Does each file have the required fields and valid values? (Schema conformance)
 - **Pass 2** — Does every reference point to a file that actually exists? (Reference resolution)
 - **Pass 3** — Does the story graph make sense as a whole? (Semantic checks — orphaned scenes, unresolved contradictions, coverage gaps, pacing)
-- **Pass 3L2** — Do universe-level fixture assertions hold? (Universe `all_reference` and mutual-exclusion declarations)
+- **Pass 4** — Do universe-level fixture assertions hold? (Universe `all_reference` and mutual-exclusion declarations)
 - **Pass 4** — LLM-assisted reasoning checks (on-demand only; not covered by this corpus)
 
-Passes 1–3L2 are deterministic and run in the standard pipeline. Each subdirectory in this folder is a self-contained fixture that tests exactly one validator property across Pass 1, 2, 3, or 3L2.
+Passes 1–Pass 4 are deterministic and run in the standard pipeline. Each subdirectory in this folder is a self-contained fixture that tests exactly one validator property across Pass 1, 2, 3, or Pass 4.
 
 ---
 
@@ -60,9 +60,9 @@ warnings:
 
 | Fixture | Pass | Property tested | Expected result |
 |---|---|---|---|
-| `test.golden-three-pigs` | 1–3L2 | Full valid episodic-comedy universe — golden fixture for the `episodic-comedy` genre | All pass |
-| `test.golden-story-complete` | 1–3L2 | Story Complete product spec universe — golden fixture for the `product-spec` genre; the product modelling itself | Pass with stubs/INVEST I warns |
-| `test.golden-requirements-conflict` | 1–3L2 | Requirements-conflict universe — validates `contract` genre downgrades `contradicts_unresolved` to warning | Pass 3 warn |
+| `test.golden-three-pigs` | 1–Pass 4 | Full valid episodic-comedy universe — golden fixture for the `episodic-comedy` genre | All pass |
+| `test.golden-story-complete` | 1–Pass 4 | Story Complete product spec universe — golden fixture for the `product-spec` genre; the product modelling itself | Pass with stubs/INVEST I warns |
+| `test.golden-requirements-conflict` | 1–Pass 4 | Requirements-conflict universe — validates `contract` genre downgrades `contradicts_unresolved` to warning | Pass 3 warn |
 | `test.schema-missing-required-field` | 1 | Scene missing its `location` field | Pass 1 block |
 | `test.schema-wrong-id-prefix` | 1 | Character file whose `id` starts with `scene.` instead of `character.` | Pass 1 block |
 | `test.schema-unknown-status` | 1 | Node whose `status` value is not in the allowed list | Pass 1 block |
@@ -89,13 +89,13 @@ warnings:
 | `test.spidr-story-hard-block` | 3 | Story triggers SPIDR I (depends_on), D (4 preconditions), and R (3 rules_in_effect) — three dimensions means a hard block | Pass 3 fail |
 | `test.genre-check-override` | 3 | A genre override downgrades `contradicts_unresolved` from block to warning | Pass 3 warn |
 | `test.as-of-milestone` | 1, 3 | `--as-of` milestone validation overrides future-milestone nodes to stub | Pass 1 warn, Pass 3 warn |
-| `test.3l2-all-reference-fail` | 3L2 | Universe declares an `all_reference` assertion; a scene omits the required reference | Pass 3L2 block |
-| `test.3l2-mutual-exclusion-fail` | 3L2 | A story contains two scenes declared mutually exclusive at the universe level | Pass 3L2 block |
-| `test.3l2-complete-cluster-fail` | 3L2 | A scene in the subject set is missing a `contrasts_with` back-reference — `complete_cluster` assertion requires every subject to reference every other | Pass 3L2 block |
-| `test.3l2-field-ordered-fail` | 3L2 | Two scenes declare `pass_threshold` values that are not strictly ascending — `field_ordered` assertion fails on the out-of-order node | Pass 3L2 block |
-| `test.3l2-field-unique-fail` | 3L2 | Two scenes share the same `pass_threshold` value — `field_unique` assertion requires uniqueness across the subject set | Pass 3L2 block |
-| `test.3l2-outcome-absent-fail` | 3L2 | A scene declares a `world_change` outcome that the `outcome_absent` assertion forbids | Pass 3L2 block |
-| `test.3l2-outcome-exists-fail` | 3L2 | A scene has no `world_change` — the `outcome_exists` assertion requiring a named outcome blocks | Pass 3L2 block |
+| `test.p4-all-reference-fail` | Pass 4 | Universe declares an `all_reference` assertion; a scene omits the required reference | Pass 4 block |
+| `test.p4-mutual-exclusion-fail` | Pass 4 | A story contains two scenes declared mutually exclusive at the universe level | Pass 4 block |
+| `test.p4-complete-cluster-fail` | Pass 4 | A scene in the subject set is missing a `contrasts_with` back-reference — `complete_cluster` assertion requires every subject to reference every other | Pass 4 block |
+| `test.p4-field-ordered-fail` | Pass 4 | Two scenes declare `pass_threshold` values that are not strictly ascending — `field_ordered` assertion fails on the out-of-order node | Pass 4 block |
+| `test.p4-field-unique-fail` | Pass 4 | Two scenes share the same `pass_threshold` value — `field_unique` assertion requires uniqueness across the subject set | Pass 4 block |
+| `test.p4-outcome-absent-fail` | Pass 4 | A scene declares a `world_change` outcome that the `outcome_absent` assertion forbids | Pass 4 block |
+| `test.p4-outcome-exists-fail` | Pass 4 | A scene has no `world_change` — the `outcome_exists` assertion requiring a named outcome blocks | Pass 4 block |
 | `test.unresolved-variable` | 2 | Scene prose references a `{{scope.field}}` token the source node does not declare — variable injection | Pass 2 warn (not block) |
 | `test.broken-connection-ref` | 2 | Scene `connections.follows_from` names a node that does not exist | Pass 2 block |
 | `test.broken-story-character-ref` | 2 | Story `character` field references a character node that does not exist | Pass 2 block |

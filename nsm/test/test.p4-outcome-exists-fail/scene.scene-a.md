@@ -14,4 +14,4 @@
 # Scene: Scene A
 
 No world_change declared. The outcome_exists assertion requires 'required-outcome'
-to be present in world_change[] — it is absent, so Pass 3L2 must block.
+to be present in world_change[] — it is absent, so Pass 4 must block.

@@ -38,7 +38,7 @@ The NSM validator is `nsm/validate.py`. It reads all `.md` node files from a uni
 
 **Pass 3 — Semantic Graph.** Precondition satisfiability, coverage checks (objects with no scenes, characters in no story, rules unreferenced), INVEST and SPIDR quality gates, cross-story coherence, genre-specific narrative integrity checks (Greimas, Propp, Dramatica, Genette), arc health checks (DEEP framework: stub foundational stories, unestimateable scope, undefined execution sequence), and the `contradicts` connection check. Severity per check is defined by the universe's genre profile.
 
-**Pass 3L2 — Universe Fixture Assertions.** Universe-level invariants declared in the `universe.` node are evaluated against live node files. Assertions are deterministic field-level checks: `outcome_exists`, `all_reference`, `field_ordered`, `field_unique`, `mutual_exclusion`, `complete_cluster`, `outcome_absent`.
+**Pass 4 — Universe Fixture Assertions.** Universe-level invariants declared in the `universe.` node are evaluated against live node files. Assertions are deterministic field-level checks: `outcome_exists`, `all_reference`, `field_ordered`, `field_unique`, `mutual_exclusion`, `complete_cluster`, `outcome_absent`.
 
 ## What It Does Not Do
 
@@ -54,4 +54,4 @@ The NSM validator depends on the universe graph (`object.universe-graph`) as inp
 
 ## Connections
 
-`object.nsm-validator` is exercised in Pass 1, Pass 2, Pass 3, and Pass 3L2 scenes. It is governed by `rule.determinism-boundary` — every validation pass must be deterministic; no LLM calls are permitted inside the standard pipeline.
+`object.nsm-validator` is exercised in Pass 1, Pass 2, Pass 3, and Pass 4 scenes. It is governed by `rule.determinism-boundary` — every validation pass must be deterministic; no LLM calls are permitted inside the standard pipeline.

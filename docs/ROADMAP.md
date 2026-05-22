@@ -23,7 +23,7 @@ Active work and phase checklists. For closed principles and foundational decisio
 
 *Constant priority — reviewed on every PR cycle, not deferred to a scheduled pass.*
 
-Items surfaced by health checks (2026-05-19, 2026-05-21), ordered by priority.
+Items surfaced by health checks (2026-05-19, 2026-05-21, 2026-05-22), ordered by priority.
 
 **Immediate:**
 *(All immediate items resolved.)*
@@ -32,8 +32,7 @@ Items surfaced by health checks (2026-05-19, 2026-05-21), ordered by priority.
 - [ ] `universes/curse-of-strahd` — promote the 5 stub objects (`object.barovia-roads`, `object.castle-domain`, `object.castle-entrance`, `object.refuge-sought`, `object.village-settlement`) when design is ready
 
 **Deferred (document, do not delete):**
-- Arc node type (`arc.` prefix, `arcs/` folder) is in the schema and naming convention table but unused across all five active universes — deferred to Phase 4; LLM authoring layer is the natural introduction point for arc-level planning
-- `story.skills-gap-exploration` and `story.career-path-exploration` — stub files exist and are foreshadowed by `story.job-search-journey`; authoring deferred to Phase 1 backlog; Pass 2 WARNs are expected
+- Arc node type (`arc.` prefix, `arcs/` folder) is in the schema and naming convention table but unused across all active universes — deferred to Phase 4; LLM authoring layer is the natural introduction point for arc-level planning
 - `tools/serialize.py` — slice definitions extracted to `tools/_slices.py`, frontier computation to `tools/_frontier.py`; serialize.py is at ~375 lines; no further split needed until next extension
 
 ---
@@ -197,7 +196,7 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 - [ ] `scoped_overlay: true` activates tag-based content filtering per `--perspective` flag
 - [ ] `--genre-report` flag: emit a table of which checks are active/suppressed for this universe's genre
 
-**Pass 3L2 — Universe Fixture Assertions** — **complete**
+**Pass 4 — Universe Fixture Assertions** — **complete**
 
 **Pass 3.5 — Constrained LLM for Prose Preconditions (semi-deterministic)**
 - [ ] Implement variable resolver: extract all `{{paths}}` from prose, resolve against referenced node files, fail on missing paths
@@ -238,7 +237,7 @@ Generate Mermaid diagrams from a validated universe — scenes, precondition edg
 
 Mermaid diagrams in `docs/` describing Story Complete's own architecture — not inferred from code, authored and maintained as first-class documentation.
 
-- [ ] Validator pipeline diagram: Pass 1 → Pass 2 → Pass 3 → Pass 3L2 → Pass 3.5 flow with failure signals at each boundary
+- [ ] Validator pipeline diagram: Pass 1 → Pass 2 → Pass 3 → Pass 4 → Pass 3.5 flow with failure signals at each boundary
 - [ ] Tooling pipeline diagram: `validate.py` → `serialize.py` → `nsm_context.py` → consumer (AI harness / Obsidian / CI) data flow
 - [ ] Node type relationship diagram: all node types, their required fields, and the connection types permitted between them
 

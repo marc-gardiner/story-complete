@@ -26,7 +26,6 @@ This universe models the product's publicly stated behaviour, not internal imple
 | Scenes | 4 | active |
 | Stories | 1 | active |
 
-**Validator status:** Pass 1 ✅ Pass 2 ✅ Pass 3 ⚠ (INVEST V+T, SPIDR P) Pass 3L2 ✅
 
 The Pass 3 warnings are known and accepted for this POC universe:
 - **INVEST V** — no scene carries `scene_type: happy-path`; the main story is a happy path in substance but the label is absent
@@ -104,4 +103,3 @@ universes/plausible/
 **Universe Created:** Phase 1 (oss-product-brief POC)  
 **Phase 3 Completed:** Phase 1 (small enough to author completely in one pass)  
 **Last Updated:** 2026-05-20  
-**Validator:** Pass 1 ✅ Pass 2 ✅ Pass 3 ⚠ (known, accepted) Pass 3L2 ✅

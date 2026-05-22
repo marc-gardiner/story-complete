@@ -5,6 +5,7 @@
   "version": "1.0",
   "status": "active",
   "genre": "serialized-drama",
+  "universe_role": "standard",
   "owned_by": "story-team",
   "assertions": [
     {

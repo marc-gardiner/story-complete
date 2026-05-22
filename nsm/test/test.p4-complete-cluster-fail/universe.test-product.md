@@ -4,6 +4,7 @@
   "type": "universe",
   "version": "1.0",
   "status": "active",
+  "universe_role": "standard",
   "genre": "product-spec",
   "owned_by": "test",
   "assertions": [
@@ -18,4 +19,4 @@
 }
 ```
 
-# Universe: Test Product (3L2 complete_cluster fail)
+# Universe: Test Product (Pass 4 complete_cluster fail)

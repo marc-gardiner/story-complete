@@ -63,8 +63,10 @@ PASS1_REQUIRED: dict[str, list[str]] = {
     "condition":     ["status", "assertion", "satisfied_by"],
     "eval_result":   ["scene_id", "run_date", "pass_rate", "threshold", "result"],
     "arc":           ["status"],
-    "universe": ["status", "genre"],
+    "universe": ["status", "genre", "universe_role"],
 }
+
+VALID_UNIVERSE_ROLES = {"standard", "test-fixture", "self-model"}
 
 VALID_RULE_CATEGORIES = {
     "performance", "security", "accessibility",
