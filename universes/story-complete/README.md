@@ -24,7 +24,6 @@ The Story Complete product itself. No external source material. Source of truth:
 | Scenes | 17 | 17 | — | — |
 | Stories | 8 | 8 | — | — |
 
-**Validator status:** Pass 1 ✅ Pass 2 ✅ Pass 3 ⚠ (INVEST I, SPIDR I inform) Pass 4 ✅
 
 Pass 3 warnings are INVEST I and SPIDR I informational notices — stories with `follows_from` chains are expected in a sequential product workflow. No blocking failures.
 

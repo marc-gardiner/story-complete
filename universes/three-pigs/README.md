@@ -22,7 +22,6 @@ Traditional folk tale — "The Three Little Pigs." No specific edition. The narr
 | Scenes | 5 | 5 | — | — |
 | Stories | 1 | 1 | — | — |
 
-**Validator status:** Pass 1 ✅ Pass 2 ✅ Pass 3 ⚠ (SPIDR D inform) Pass 4 ✅
 
 The Pass 3 SPIDR D inform on `scene.wolf-challenges-brick-house` (4 preconditions) is informational — the scene legitimately converges data from all three pig escape outcomes. No action required.
 
