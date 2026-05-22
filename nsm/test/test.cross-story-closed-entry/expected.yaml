@@ -12,4 +12,12 @@ failures:
     field: entry_conditions[0]
     severity: block
 
-warnings: []
+warnings:
+  - node_id: story.story-b
+    pass: 3
+    field: decision_log
+    severity: inform
+    reason: >
+      story has scope-narrowing follows_from connections (story.story-a) but no
+      decision_log entry; record the rationale for this dependency in decision_log
+      to preserve design intent (scope-narrowing.undocumented)

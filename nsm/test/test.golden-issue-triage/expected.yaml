@@ -32,6 +32,13 @@ warnings:
     reason: >
       story has follows_from connections — verify that story delivers standalone value
       if prior stories are deferred (INVEST I criterion)
+  - node_id: story.cannot-reproduce-journey
+    pass: 3
+    field: decision_log
+    severity: inform
+    reason: >
+      story has scope-narrowing follows_from connections (story.issue-triage-journey)
+      but no decision_log entry (scope-narrowing.undocumented)
 
 # Nodes covered by this fixture (for documentation):
 nodes:

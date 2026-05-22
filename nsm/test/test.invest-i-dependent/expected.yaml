@@ -17,3 +17,11 @@ warnings:
     reason: >
       story has follows_from connections — verify that story delivers standalone value
       if prior stories are deferred (INVEST I criterion)
+  - node_id: story.dependent-story
+    pass: 3
+    field: decision_log
+    severity: inform
+    reason: >
+      story has scope-narrowing follows_from connections (story.prior-story) but no
+      decision_log entry; record the rationale for this dependency in decision_log
+      to preserve design intent (scope-narrowing.undocumented)
