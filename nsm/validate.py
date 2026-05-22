@@ -72,6 +72,7 @@ def _result_from_issues(issues: list[Issue], skip: bool = False) -> str:
 def validate_universe(
     nodes: dict[str, NodeFile],
     as_of: Optional[str] = None,
+    depth: int = 1,
 ) -> dict:
     """Run all passes and return a result dict."""
     if as_of:
@@ -98,7 +99,7 @@ def validate_universe(
     p1_result = _result_from_issues(p1)
 
     skip_p2 = p1_result == "fail"
-    p2 = [] if skip_p2 else run_pass2(nodes, p1)
+    p2 = [] if skip_p2 else run_pass2(nodes, p1, depth=depth)
     p2_result = _result_from_issues(p2, skip=skip_p2)
 
     # Pass 3 runs whenever Pass 2 did not fail. Stories whose scenes[] still
@@ -390,6 +391,18 @@ def main() -> int:
         dest="fmt",
         help="Output format: text (default, coloured) or json (machine-readable)",
     )
+    parser.add_argument(
+        "--depth",
+        type=int,
+        choices=[1, 2, 3],
+        default=1,
+        metavar="{1,2,3}",
+        help=(
+            "Pass 2 context depth (default: 1). "
+            "At depth 2, failure messages include which nodes reference the "
+            "failing node. At depth 3, the full two-hop referencing chain is shown."
+        ),
+    )
     args = parser.parse_args()
 
     if args.test:
@@ -404,7 +417,7 @@ def main() -> int:
             return 1
         name = args.universe or target.name
         nodes = load_nodes(target)
-        result = validate_universe(nodes, as_of=args.as_of)
+        result = validate_universe(nodes, as_of=args.as_of, depth=args.depth)
         if use_json:
             print(_format_json([(name, result)]))
         else:
@@ -418,7 +431,7 @@ def main() -> int:
                   f"in {UNIVERSES_DIR}", file=sys.stderr)
             return 1
         nodes = load_nodes(target)
-        result = validate_universe(nodes, as_of=args.as_of)
+        result = validate_universe(nodes, as_of=args.as_of, depth=args.depth)
         if use_json:
             print(_format_json([(args.universe, result)]))
         else:
@@ -439,7 +452,7 @@ def main() -> int:
         nodes = load_nodes(universe_dir)
         if not nodes:
             continue
-        result = validate_universe(nodes, as_of=args.as_of)
+        result = validate_universe(nodes, as_of=args.as_of, depth=args.depth)
         if not use_json:
             _print_result(result, name=universe_dir.name)
         collected.append((universe_dir.name, result))

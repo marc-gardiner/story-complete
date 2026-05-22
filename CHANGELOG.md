@@ -5,6 +5,23 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Phase 3 — Pass 2 depth flag, decision_log check, spec root-cause traversal] — 2026-05-22
+
+### Added
+- `nsm/validate.py` — `--depth {1,2,3}` CLI flag: at depth 2, Pass 2 failure messages include which nodes reference the failing node; at depth 3, a second-hop referencing chain is appended
+- `nsm/_pass2.py` — `_build_reverse_ref_map()` and `_augment_issues_with_depth()`: build a reverse reference index and use it to append referencing-chain context to Pass 2 block issues when `--depth >= 2`
+- `nsm/_pass3_graph.py` — `_p3_check_decision_log_missing()` (check 3.11): stories with scope-narrowing `follows_from` connections but no `decision_log` entry surface as Pass 3 inform (`scope-narrowing.undocumented`)
+- `nsm/_pass3_graph.py` — `_p3_check_spec_root_cause()` (check 3.12): when an `eval_result` node declares `result: fail`, traces the scene's `follows_from` chain backwards and surfaces the spec causal path as Pass 3 inform (`spec.root-cause`)
+- `nsm/meta.reasoning-modules.yaml` — `module.spec-root-cause` registered in `planned_modules`: on-demand LLM root cause analysis for prose-described defects; complements the deterministic Pass 3 traversal for unstructured defect descriptions
+- `nsm/test/test.decision-log-missing/` — regression fixture: story with `follows_from` and no `decision_log`; decision_log inform fires
+- `nsm/test/test.spec-root-cause-chain/` — regression fixture: `eval_result` with `result: fail` on a scene with a `follows_from` ancestor; spec root-cause inform fires with the chain
+
+### Changed
+- Six existing regression fixtures updated to declare the new `decision_log` inform: `test.cross-story-closed-entry`, `test.golden-issue-triage`, `test.golden-requirements-conflict`, `test.golden-story-complete`, `test.invest-i-dependent`, `test.propp-sequence-violation`
+- `nsm/test/README.md` — added `test.decision-log-missing` and `test.spec-root-cause-chain` to the fixture index
+
+---
+
 ## [Universe completeness pass — all universes] — 2026-05-22
 
 ### Added

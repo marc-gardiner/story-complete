@@ -24,6 +24,68 @@ from _common import (
 )
 
 
+# ─── Reverse reference map (depth context) ───────────────────────────────────
+
+def _build_reverse_ref_map(nodes: dict[str, NodeFile]) -> dict[str, list[str]]:
+    """Build {target_id: [source_ids...]} — which nodes reference each target.
+
+    Used by the --depth flag to append referencing-chain context to failure
+    messages, helping authors trace broken references back to their origin.
+    """
+    rmap: dict[str, list[str]] = {}
+    for src_id, node in nodes.items():
+        h = node.header
+        conns = h.get("connections", {}) or {}
+
+        for fld in ("primary_character", "location", "object", "character"):
+            ref = h.get(fld)
+            if ref:
+                rmap.setdefault(ref, []).append(src_id)
+
+        for ref in _get_story_scenes(h):
+            rmap.setdefault(ref, []).append(src_id)
+
+        for ref in h.get("secondary_characters", []) or []:
+            rmap.setdefault(ref, []).append(src_id)
+
+        for conn_key in ("follows_from", "leads_to", "contrasts_with",
+                         "contradicts", "runs_parallel_to", "foreshadows",
+                         "scenes", "rules", "satisfied_by", "rules_in_effect",
+                         "depends_on"):
+            for ref in conns.get(conn_key, []) or []:
+                rmap.setdefault(ref, []).append(src_id)
+
+        ref = h.get("scene_id")
+        if ref:
+            rmap.setdefault(ref, []).append(src_id)
+
+    return rmap
+
+
+def _augment_issues_with_depth(
+    issues: list[Issue], rev_map: dict[str, list[str]], depth: int
+) -> None:
+    """Append referencing-chain context to Pass 2 block issues (depth >= 2)."""
+    for issue in issues:
+        if issue.pass_num != 2 or issue.severity != "block":
+            continue
+        referencing = list(dict.fromkeys(
+            s for s in rev_map.get(issue.node_id, []) if s != issue.node_id
+        ))[:3]
+        if not referencing:
+            continue
+        context = f"context: {issue.node_id} is referenced by {', '.join(referencing)}"
+        if depth >= 3:
+            second_hops = []
+            for ref_src in referencing:
+                srcs = [s for s in rev_map.get(ref_src, []) if s != ref_src][:2]
+                if srcs:
+                    second_hops.append(f"{ref_src} <- {', '.join(srcs)}")
+            if second_hops:
+                context += f"; chain: {'; '.join(second_hops)}"
+        issue.reason = f"{issue.reason} ({context})"
+
+
 def _p2_missing(issues: list[Issue], ref_id: str, nid: str, fld: str) -> None:
     """Append the canonical Pass 2 "referenced node does not exist" block."""
     issues.append(Issue(
@@ -137,7 +199,9 @@ def _p2_check_eval_result_refs(node_id: str, h: dict,
         _p2_missing(issues, ref, node_id, "scene_id")
 
 
-def run_pass2(nodes: dict[str, NodeFile], p1_issues: list[Issue]) -> list[Issue]:
+def run_pass2(
+    nodes: dict[str, NodeFile], p1_issues: list[Issue], depth: int = 1
+) -> list[Issue]:
     issues: list[Issue] = []
     p1_blocked = {i.node_id for i in p1_issues if i.severity == "block"}
 
@@ -174,5 +238,9 @@ def run_pass2(nodes: dict[str, NodeFile], p1_issues: list[Issue]) -> list[Issue]
         # ── Variable injection resolution ────────────────────────────────────
         if status != "stub":
             issues.extend(_check_variable_injection(node, nodes))
+
+    if depth >= 2:
+        rev_map = _build_reverse_ref_map(nodes)
+        _augment_issues_with_depth(issues, rev_map, depth)
 
     return issues

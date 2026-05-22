@@ -40,6 +40,14 @@ warnings:
     field: connections.follows_from
     severity: warn
     reason: "story has follows_from connections (INVEST I criterion)"
+  # decision_log inform — scope-narrowing with no documented rationale
+  - node_id: story.violating-story
+    pass: 3
+    field: decision_log
+    severity: inform
+    reason: >
+      story has scope-narrowing follows_from connections (story.inbound-story) but no
+      decision_log entry (scope-narrowing.undocumented)
   # INVEST V — no happy-path scene
   - node_id: story.violating-story
     pass: 3
