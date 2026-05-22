@@ -202,32 +202,6 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 ---
 
-## Ecosystem Integrations
-
-Story Complete produces the validated graph. Ecosystem integrations are the surfaces through which that graph connects to adjacent tooling — both as an exporter and as an importer from existing spec artifacts.
-
-### OpenSpec `[priority]`
-
-- [ ] `--slice openspec` flag: emit per-capability `spec.md` files in OpenSpec SHALL-statement format derived from `scene.expected_outcomes[]`; one `object.*.md` → one capability spec; makes Story Complete the validated source feeding OpenSpec-format downstream tooling
-- [ ] OpenSpec import utility: parse OpenSpec `spec.md` SHALL-statement files and scaffold `object.` nodes with `expected_outcomes[]` derived from requirements; one capability → one object node + one draft scene per SHALL statement; output is draft nodes for author review, not auto-merged
-- [ ] Story Complete + OpenSpec composition guide: "OpenSpec tells your AI what to change next; Story Complete tells your AI the full validated state of what exists." Target: teams already using spec-driven development who want satisfiability checking, coverage enforcement, and narrative completeness guarantees on top of their delta-based workflow; framing is composition, not competition
-
-### Gherkin Bridge
-
-- [ ] Gherkin import utility: parse `.feature` files and scaffold Story Complete scene nodes from Given/When/Then. `Given` → `preconditions`, `When` → `## The Interaction`, `Then` → `## Expected Outcomes`. Output is draft scenes for author review, not auto-merged nodes.
-- [ ] Story Complete vs. BDD comparison guide: specific, honest comparison of Story Complete scenes against Gherkin scenarios; target: teams that tried Cucumber and found it brittle
-
-### Graph Delta Analysis (`--diff` mode) `[priority]`
-
-*Priority raised — directly addresses the brownfield change-communication gap; reviewer-facing diff output complements `--slice` outputs and closes Story Complete's clearest disadvantage relative to delta-first SDD tools.*
-
-- [ ] Reachability regressions: stories reachable before the change and not after
-- [ ] New contradictions introduced: `contradicts` edges that did not exist in the prior state
-- [ ] Downstream confidence impact: scenes whose precondition chains pass through a modified scene
-- [ ] Coverage regressions: objects or characters that had scene coverage before and do not after
-
----
-
 ## UI Layer
 
 Two authoring surfaces share the same validated graph. Phase gates are hard: Wave 2 of the Obsidian plugin requires Phase 3 validation pipeline; Wave 3 requires Phase 4 LLM layer; the Web CMS requires Phase 4 infrastructure.
@@ -321,6 +295,32 @@ When multi-user concurrent editing is needed, migrate to managed services.
 | Phase 5+ | Supabase Pro + serverless backend | $125+/month | Enterprise |
 
 Why Supabase over self-hosted Postgres: zero operational overhead, open source (not vendor lock-in), built-in auth/realtime/storage, free tier covers early teams, Postgres SQL is fully portable.
+
+---
+
+## Ecosystem Integrations
+
+Story Complete produces the validated graph. Ecosystem integrations are the surfaces through which that graph connects to adjacent tooling — both as an exporter and as an importer from existing spec artifacts.
+
+### OpenSpec `[priority]`
+
+- [ ] `--slice openspec` flag: emit per-capability `spec.md` files in OpenSpec SHALL-statement format derived from `scene.expected_outcomes[]`; one `object.*.md` → one capability spec; makes Story Complete the validated source feeding OpenSpec-format downstream tooling
+- [ ] OpenSpec import utility: parse OpenSpec `spec.md` SHALL-statement files and scaffold `object.` nodes with `expected_outcomes[]` derived from requirements; one capability → one object node + one draft scene per SHALL statement; output is draft nodes for author review, not auto-merged
+- [ ] Story Complete + OpenSpec composition guide: "OpenSpec tells your AI what to change next; Story Complete tells your AI the full validated state of what exists." Target: teams already using spec-driven development who want satisfiability checking, coverage enforcement, and narrative completeness guarantees on top of their delta-based workflow; framing is composition, not competition
+
+### Gherkin Bridge
+
+- [ ] Gherkin import utility: parse `.feature` files and scaffold Story Complete scene nodes from Given/When/Then. `Given` → `preconditions`, `When` → `## The Interaction`, `Then` → `## Expected Outcomes`. Output is draft scenes for author review, not auto-merged nodes.
+- [ ] Story Complete vs. BDD comparison guide: specific, honest comparison of Story Complete scenes against Gherkin scenarios; target: teams that tried Cucumber and found it brittle
+
+### Graph Delta Analysis (`--diff` mode) `[priority]`
+
+*Priority raised — directly addresses the brownfield change-communication gap; reviewer-facing diff output complements `--slice` outputs and closes Story Complete's clearest disadvantage relative to delta-first SDD tools.*
+
+- [ ] Reachability regressions: stories reachable before the change and not after
+- [ ] New contradictions introduced: `contradicts` edges that did not exist in the prior state
+- [ ] Downstream confidence impact: scenes whose precondition chains pass through a modified scene
+- [ ] Coverage regressions: objects or characters that had scene coverage before and do not after
 
 ---
 
