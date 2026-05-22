@@ -19,6 +19,25 @@ Active work and phase checklists. For closed principles and foundational decisio
 
 ---
 
+## Repository Health
+
+*Constant priority — reviewed on every PR cycle, not deferred to a scheduled pass.*
+
+Items surfaced by health checks (2026-05-19, 2026-05-21), ordered by priority.
+
+**Immediate:**
+*(All immediate items resolved.)*
+
+**This quarter:**
+- [ ] `universes/curse-of-strahd` — promote the 5 stub objects (`object.barovia-roads`, `object.castle-domain`, `object.castle-entrance`, `object.refuge-sought`, `object.village-settlement`) when design is ready
+
+**Deferred (document, do not delete):**
+- Arc node type (`arc.` prefix, `arcs/` folder) is in the schema and naming convention table but unused across all five active universes — deferred to Phase 4; LLM authoring layer is the natural introduction point for arc-level planning
+- `story.skills-gap-exploration` and `story.career-path-exploration` — stub files exist and are foreshadowed by `story.job-search-journey`; authoring deferred to Phase 1 backlog; Pass 2 WARNs are expected
+- `tools/serialize.py` — slice definitions extracted to `tools/_slices.py`, frontier computation to `tools/_frontier.py`; serialize.py is at ~375 lines; no further split needed until next extension
+
+---
+
 ## Near-Term Goals
 
 ### 1. Naming and Brand Architecture ✅ DECIDED
@@ -202,6 +221,37 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 ---
 
+## Architectural Diagramming
+
+Three scopes share the same underlying need: making Story Complete's structure visible. The universe graph export tool is the prerequisite for the Obsidian rendering surface.
+
+### Universe Graph Export
+
+Generate Mermaid diagrams from a validated universe — scenes, precondition edges, `world_change` transitions, story flows, and character state progression. Output is static Mermaid markdown consumable by any renderer.
+
+- [ ] `tools/visualize.py --format mermaid`: emit a Mermaid `flowchart` or `stateDiagram-v2` from the validated universe graph; flags: `--universe`, `--story` (single story subgraph), `--path`, `--output`
+- [ ] Story-scoped subgraph: `--story <id>` renders only the scenes and edges belonging to that story, with precondition sources resolved one hop out
+- [ ] Character state timeline: `--character <id>` renders `character_state` → `character_state_after` transitions across all scenes in story order
+- [ ] Regression fixture: add `test.mermaid-output-three-pigs` to the fixture corpus; golden output checked deterministically
+
+### Architecture Docs
+
+Mermaid diagrams in `docs/` describing Story Complete's own architecture — not inferred from code, authored and maintained as first-class documentation.
+
+- [ ] Validator pipeline diagram: Pass 1 → Pass 2 → Pass 3 → Pass 3L2 → Pass 3.5 flow with failure signals at each boundary
+- [ ] Tooling pipeline diagram: `validate.py` → `serialize.py` → `nsm_context.py` → consumer (AI harness / Obsidian / CI) data flow
+- [ ] Node type relationship diagram: all node types, their required fields, and the connection types permitted between them
+
+### Obsidian Graph View
+
+Mermaid rendering inside the Obsidian plugin as an alternative to the Cytoscape.js graph panel — lower dependency weight, works in any Obsidian theme without a separate canvas plugin.
+
+- [ ] Story subgraph panel: renders the active story's scene graph as a Mermaid diagram in a side pane (depends on Universe Graph Export tool)
+- [ ] Character state view: renders the active character's state timeline as a `stateDiagram-v2` (depends on Universe Graph Export tool)
+- [ ] Toggle between Mermaid and Cytoscape views (Cytoscape remains the full-universe view; Mermaid is the story/character scoped view)
+
+---
+
 ## UI Layer
 
 Two authoring surfaces share the same validated graph. Phase gates are hard: Wave 2 of the Obsidian plugin requires Phase 3 validation pipeline; Wave 3 requires Phase 4 LLM layer; the Web CMS requires Phase 4 infrastructure.
@@ -321,23 +371,6 @@ Story Complete produces the validated graph. Ecosystem integrations are the surf
 - [ ] New contradictions introduced: `contradicts` edges that did not exist in the prior state
 - [ ] Downstream confidence impact: scenes whose precondition chains pass through a modified scene
 - [ ] Coverage regressions: objects or characters that had scene coverage before and do not after
-
----
-
-## Repository Health Backlog
-
-Items surfaced by health checks (2026-05-19, 2026-05-21), ordered by priority.
-
-**Immediate:**
-*(All immediate items resolved.)*
-
-**This quarter:**
-- [ ] `universes/curse-of-strahd` — promote the 5 stub objects (`object.barovia-roads`, `object.castle-domain`, `object.castle-entrance`, `object.refuge-sought`, `object.village-settlement`) when design is ready
-
-**Deferred (document, do not delete):**
-- Arc node type (`arc.` prefix, `arcs/` folder) is in the schema and naming convention table but unused across all five active universes — deferred to Phase 4; LLM authoring layer is the natural introduction point for arc-level planning
-- `story.skills-gap-exploration` and `story.career-path-exploration` — stub files exist and are foreshadowed by `story.job-search-journey`; authoring deferred to Phase 1 backlog; Pass 2 WARNs are expected
-- `tools/serialize.py` — slice definitions extracted to `tools/_slices.py`, frontier computation to `tools/_frontier.py`; serialize.py is at ~375 lines; no further split needed until next extension
 
 ---
 
