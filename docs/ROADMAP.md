@@ -79,6 +79,8 @@ Building `module.architecture-brief` or `module.ui-brief` inside Story Complete 
 | Gherkin test suite | Scene preconditions → Given, interaction → When, outcomes → Then | QA via AI harness |
 | `eval_result` record | Validation run output | Audit trail |
 
+**Named integration target:** OpenSpec is the primary example of the change-proposal layer that Story Complete's validated graph feeds. OpenSpec proposes what to add or modify next; Story Complete validates whether the whole graph remains satisfiable, covered, and coherent after the change. The `--slice openspec` export (see Goal #3 serialize.py items) makes this composition concrete. The framing for Piece 4: *"OpenSpec tells your AI what to change; Story Complete guarantees the full graph is still sound."*
+
 Story Complete's job is to produce the authoritative, validated input row. The AI harness produces the artifact row. The `--slice` flag on `serialize.py` is the connector — see Goal #3 (serialize.py) for the frontier slicing design.
 
 **Goal #5 (architecture-brief and ui-brief modules) is retired.** The Piece 4 writing narrative shifts accordingly: "Story Complete is the validated contract you feed to your AI harness" — which is a stronger thesis than "Story Complete generates architecture briefs" because it is humble about scope and precise about the irreplaceable part.
@@ -156,7 +158,20 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 ---
 
-### 8. Repository Health Backlog
+### 8. SDD Ecosystem Positioning
+
+**Positioning claim (decided):** Story Complete is a spec-driven development tool differentiated by semantic graph integrity — satisfiability checking, reachability, coverage enforcement, and narrative framework rules — that lightweight SDD tools do not provide. The claim is not "better than OpenSpec"; it is "the validation layer that makes SDD guarantees computable."
+
+**The composition model (decided):** OpenSpec and Story Complete occupy adjacent layers. OpenSpec operates at the change-proposal layer (what to add or modify next, per-capability delta specs). Story Complete operates at the validation layer (is the whole graph still satisfiable, covered, and coherent?). They compose; they do not compete.
+
+**Content and feature decisions evaluated against this claim:**
+- Does this feature make graph integrity guarantees more computable? → build it
+- Does this feature duplicate what a delta-first SDD tool already does well? → validate instead of replace
+- Does this content piece name the failure mode that graph integrity solves? → publish it
+
+---
+
+### 9. Repository Health Backlog
 
 Items surfaced by health checks (2026-05-19, 2026-05-21), ordered by priority.
 
@@ -246,8 +261,9 @@ Markdown files remain the source of truth, fully portable, fully version-control
 **Community launch (parallel to plugin submission):**
 - [ ] Public reference universe: publish Three Little Pigs + Career Compass as a public showcase
 - [ ] "30 minutes to first scene" starter kit: guided authoring path producing a working 3-node universe without reading the full schema
-- [ ] Category definition article: "Why Spec-Driven Development Needs a Graph" — timing-sensitive; publish before Phase 5 ships
+- [ ] Category definition article: "Why Spec-Driven Development Needs a Graph" — **priority-raised: publish before or alongside Phase 2 plugin launch, not gated by Phase 5**; the SDD category is being actively defined by adjacent tools (OpenSpec and equivalents); Story Complete's graph integrity claim must be in the room before the category solidifies
 - [ ] Story Complete vs. BDD comparison guide: specific, honest comparison of Story Complete scenes against Gherkin scenarios; target: teams that tried Cucumber and found it brittle
+- [ ] Story Complete + OpenSpec composition guide: "OpenSpec tells your AI what to change next; Story Complete tells your AI the full validated state of what exists." Target: teams already using spec-driven development who want satisfiability checking, coverage enforcement, and narrative completeness guarantees on top of their delta-based workflow; framing is composition, not competition
 
 **Wave 2 — ships when Phase 3 (Validation Pipeline) is ready:**
 - [ ] Validation results surfaced as inline callouts (Pass 1–3 results per node, without leaving Obsidian)
@@ -267,6 +283,7 @@ Before Phase 4 LLM authoring ships, universes must be serializable to a unified 
 
 - `tools/serialize.py` — **complete**: reads all universe markdown files, parses JSON headers and full prose, builds explicit edge list, outputs `{universe}.json`; flags: `--resolve-templates`, `--compact`, `--format jsonl`, `--slice` (architecture/ui/gherkin/stakeholder), `--path`, `--output`, `--list`. `--frontier` flag retired.
 - `tools/nsm_context.py` — **complete**: `nsm-context export` command; authoring agent context package; character state continuity map, satisfiable world state map, graph gap analysis (5 gap types), schema quick reference; `--format md` (default) or `--format json`; sized for system prompt injection.
+- [ ] `--slice openspec` flag: emit per-capability `spec.md` files in OpenSpec SHALL-statement format derived from `scene.expected_outcomes[]`; one `object.*.md` → one capability spec; makes Story Complete the validated source feeding OpenSpec-format downstream tooling
 
 **Validation layer taxonomy:**
 
@@ -313,14 +330,15 @@ For preconditions written as open prose strings that cannot be resolved by field
 
 **Python tooling unit tests** — **complete**: `tests/test_node_io.py` (13 tests) and `tests/test_common.py` (39 tests) covering `parse_node`, `load_nodes`, field helpers, milestone logic, and genre overrides. Run with `pytest tests/`.
 
-**Convert from Gherkin:**
+**Spec import utilities (brownfield entry):**
 - [ ] Gherkin import utility: parse `.feature` files and scaffold Story Complete scene nodes from Given/When/Then. `Given` → `preconditions`, `When` → `## The Interaction`, `Then` → `## Expected Outcomes`. Output is draft scenes for author review, not auto-merged nodes.
+- [ ] OpenSpec import utility: parse OpenSpec `spec.md` SHALL-statement files and scaffold `object.` nodes with `expected_outcomes[]` derived from requirements; one capability → one object node + one draft scene per SHALL statement; output is draft nodes for author review, not auto-merged
 
 **QUS conflict-free proactive contradiction detection:**
 - [ ] `world_change[].sets` — structured key-value field declaring the specific world-state key and value this scene mutation produces (schema addition deferred; target version TBD)
 - [ ] Pass 3 check `qus.conflict-free-candidate`: when two scenes declare `world_change[].sets` entries with the same key and conflicting values, emit a warn unless one scene already carries a `contradicts` edge to the other
 
-**Graph delta analysis (`--diff` mode):**
+**Graph delta analysis (`--diff` mode):** *Priority raised — directly addresses the brownfield change-communication gap; reviewer-facing diff output complements `--slice` outputs and closes Story Complete's clearest disadvantage relative to delta-first SDD tools.*
 - [ ] Reachability regressions: stories reachable before the change and not after
 - [ ] New contradictions introduced: `contradicts` edges that did not exist in the prior state
 - [ ] Downstream confidence impact: scenes whose precondition chains pass through a modified scene
