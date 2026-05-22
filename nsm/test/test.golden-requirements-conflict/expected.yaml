@@ -6,7 +6,7 @@ description: >
   accepted design) must fire as Pass 3 warnings — not blocks. If either fires as a
   block, the genre override is broken. If either is silenced entirely, the check has
   regressed to a false negative.
-schema_version: "1.4"
+schema_version: "1.5"
 
 universe_path: "../../../universes/requirements-conflict"
 
@@ -17,6 +17,14 @@ pass_3l2_result: pass
 
 failures: []
 warnings:
+  - node_id: universe.requirements-conflict
+    pass: 3
+    field: universe_role
+    severity: inform
+    reason: >
+      test-fixture universe — purpose-built to exercise specific validator
+      behaviour; intentional violations or genre-specific checks are expected
+      and do not represent authoring errors
   - node_id: scene.completeness-req-conflict-flagged
     pass: 3
     field: connections.contradicts[0]

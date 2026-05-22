@@ -1,6 +1,6 @@
 id: test.stub-in-foreshadows
 description: "Active story foreshadows a stub story — Pass 2 must warn but not block"
-schema_version: "1.4"
+schema_version: "1.5"
 
 pass_1_result: warn
 pass_2_result: warn

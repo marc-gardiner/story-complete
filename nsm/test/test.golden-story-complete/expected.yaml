@@ -7,7 +7,7 @@ description: >
   — no stub nodes remain. The only permitted warnings are: INVEST I warns for
   intentionally chained stories, and SPIDR advisory informs. Any blocking failure
   in this fixture means the product spec has drifted from its own validator.
-schema_version: "1.4"
+schema_version: "1.5"
 
 universe_path: "../../../universes/story-complete"
 
@@ -18,6 +18,15 @@ pass_3l2_result: pass
 
 failures: []
 warnings:
+  # Pass 3 — universe_role self-model INFORM (expected; maintenance reminder)
+  - node_id: universe.story-complete
+    pass: 3
+    field: universe_role
+    severity: inform
+    reason: >
+      self-model universe — this universe is the product's own self-representation;
+      run `python nsm/validate.py --universe story-complete` before and after every
+      capability change to verify the self-model remains current
   # Pass 3 — INVEST I warns (expected; stories form an intentional pipeline chain)
   - node_id: story.ai-assisted-authoring
     pass: 3

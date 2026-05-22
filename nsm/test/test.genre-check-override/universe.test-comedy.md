@@ -4,6 +4,7 @@
   "type": "universe",
   "version": "1.0",
   "status": "active",
+  "universe_role": "standard",
   "genre": "episodic-comedy",
   "owned_by": "test"
 }
