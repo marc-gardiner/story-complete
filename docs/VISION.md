@@ -4,52 +4,47 @@ Reference document for long-term strategy, market positioning, domain expansion,
 
 ---
 
-## Infrastructure and OpEx Strategy: BYOK + Zero Ops
+## Infrastructure and OpEx Strategy: Service-Hosted, Freemium-Gated
 
-Story Complete minimizes operational burden through **BYOK (Bring Your Own Key)** for both compute and data:
+Story Complete operates as a hosted service. The deterministic validation layer is free. The LLM/AI layer is the gated paid tier.
 
-### User-Provided Keys
+### Service Model
 
-**LLM (Claude API):** Users provide their own Anthropic API key
-- Story Complete never handles Claude API costs
-- Users see their own Claude usage in their Anthropic dashboard
-- Scales without increasing our operational expenses
+**Persistence (Supabase Postgres):** Story Complete hosts and manages the database.
+- Users never provision or manage infrastructure
+- Data portability guaranteed: export to markdown at any time
+- Standard Postgres schema; self-hostable if required by compliance
 
-**Database (Supabase Postgres):** Users provide their own Supabase credentials
-- Story Complete never hosts user data
-- Users create a free Supabase account (2-minute signup)
-- Supabase free tier covers Phase 4+ small teams indefinitely
-- When they grow, they upgrade their own Supabase account
-- We handle zero billing, zero ops, zero infrastructure
+**LLM/AI (Pass 4 reasoning, authoring assistant):** Story Complete hosts the AI service.
+- Gated behind subscription tier
+- Users pay Story Complete; Story Complete pays the API provider
+- No API key sharing required — no trust problem for the user
 
-### Why BYOK
+### Freemium Gate
 
-1. **Zero operational burden** — no billing systems, no license management, no infrastructure to scale
-2. **Full data portability** — standard Postgres schema; users can self-host or migrate anytime
-3. **Consistent with methodology** — users own their specifications, not locked into our platform
-4. **Cost-aligned** — users only pay for what they use (Supabase + Claude); we incur no hosting costs
+| Tier | What's included | Price |
+|---|---|---|
+| **Free** | Pass 1–3 deterministic validation, CLI, Obsidian plugin, serialize/export | $0 |
+| **Pro** | Pass 4 LLM reasoning, authoring assistant, story review, contradiction resolution | Subscription (TBD) |
+| **Team** | Concurrent editing, review workflows, audit trail, team collaboration | Subscription (TBD) |
+
+The gate follows the architecture: deterministic features have zero marginal cost and are free permanently. AI features have real compute cost and are subscription-gated.
 
 ### Try-Before-You-Buy: Demo Sandbox
-
-For first-time users:
 
 ```
 "Try Story Complete Free"
      ↓
-30-day demo Supabase account (pre-created)
+Instant access — no account required for CLI and Obsidian plugin
      ↓
 CMS pre-loaded with example universes (three-pigs, career-compass)
      ↓
-Full functionality: create universes, validate, export
+Full Pro trial: 30 days of LLM authoring features
      ↓
-After 30 days: "Bring your own Supabase account to keep your work"
-     ↓
-They create free Supabase account; demo data imports automatically
+Convert to paid subscription to keep Pro features and team collaboration
 ```
 
-**Cost to us:** Zero (demo account lives in Supabase free tier; they handle cleanup)
-
-**Result:** Users try the product risk-free; conversion happens when they want to keep their work or collaborate with teams
+**Result:** Users experience the full product before committing. Conversion happens at the point where they want AI authoring or team collaboration — the two features that justify the subscription.
 
 ---
 
@@ -67,19 +62,18 @@ The buyer is a VP Engineering or Head of Product at a Series B–pre-IPO SaaS co
 ### 2. Knowledge Workers (Obsidian Plugin)
 
 **Phase 3-4:** Ship lightweight Obsidian plugin
-- Free; no paywalls or gating (all genres available)
-- Plugin connects to user's own Supabase account (BYOK)
-- Includes: node templates, validation, graph view, markdown sync
+- Free tier: deterministic validation, node templates, graph view, markdown sync
+- Pro tier: LLM authoring assistant, Pass 4 review (connects to Story Complete service)
 - Published to Obsidian community marketplace
 - Message: "Local-first spec authoring with integrity checks"
 - Drives awareness among PMs, product designers, knowledge workers
 
 ### 3. Product Leaders (Web CMS + Marketing)
 
-**Phase 4-5:** Ship web CMS (same Supabase database as Obsidian plugin)
-- Free tier: Supabase free tier limits (covers small teams)
-- Paid tier: upgraded Supabase account (when they grow)
-- Features: concurrent editing, review workflows, audit trail, team collaboration
+**Phase 4-5:** Ship web CMS (backed by Story Complete-hosted Supabase)
+- Free tier: deterministic validation, single-user authoring
+- Pro tier: LLM authoring, story review, contradiction resolution
+- Team tier: concurrent editing, review workflows, audit trail, team collaboration
 - Message: "Product specs that scale across teams"
 
 **Phase 4:** Ship marketing video (3-4 min screencast)
@@ -513,21 +507,25 @@ The original Phase 5 plan was a standalone web application. The file-based workf
 
 ## Monetization Strategy
 
-### Why Revenue is Limited
+### The Model: Freemium Service
 
-1. **The core is free:** The Story Complete format, schema files, and validation pipeline are open source. The methodology itself cannot be monetized — it is the product category.
-2. **The plugin is a community project:** An Obsidian community plugin has limited monetization surface.
-3. **LLM costs belong to the user:** Reasoning modules (Pass 4) invoke Claude. The cost of those invocations belongs to the user. Hosting or metering these calls would require a backend, which contradicts the local-first design principle.
+Story Complete is a hosted service with a permanent free tier and a subscription-gated AI tier.
 
-### The Model: Bring Your Own Key + Voluntary Support
+**Free permanently:**
+- Pass 1–3 deterministic validation (CLI and Obsidian plugin)
+- serialize/export (JSON, Mermaid, Cypher)
+- Single-user authoring via Obsidian plugin
 
-**Users provide their own Anthropic API key.** The plugin reads the key from Obsidian vault settings. All Claude API calls are metered by Anthropic; users see the costs in their billing dashboard.
+**Subscription (Pro/Team):**
+- Pass 4 LLM reasoning (authoring assistant, story review, contradiction resolution)
+- Web CMS with concurrent editing and team collaboration
+- Audit trail and review workflows
 
-**Monetization via voluntary support:**
-- "Buy Me a Coffee" donation link for teams that find the plugin valuable
-- Enterprise consulting — help organizations design their first universe and operationalize governance. This is high-touch, high-value work that a plugin cannot automate.
+**Enterprise consulting:** Help organizations design their first universe and operationalize governance. High-touch, high-value work that scales separately from the product subscription.
 
-**No SaaS, no hosted validation, no metering.** The plugin is self-contained. Teams own their data.
+### Why Not BYOK
+
+Asking users to provide their own LLM API key to a third-party service introduces a trust problem: users reasonably wonder whether their key will be used for other users' requests. The cleaner model — service-owned API keys, subscription pricing — removes that concern entirely. It is also the model used by every successful AI SaaS product. Users pay Story Complete; Story Complete pays the provider; no credential sharing required.
 
 ---
 
@@ -623,6 +621,8 @@ This is not a near-term milestone. It requires a mature universe, a running vali
 ## Go-to-Market and Category Definition
 
 ### The Category Claim
+
+Story Complete is a **system ontology tool**: a formal, validated graph of the concepts, relationships, and constraints that define how a product works. This is not a new layer of process — it is the structure that was always implicit in the spec, made explicit and machine-checkable.
 
 > *Story Complete requires a typed directed graph. A flat document with narrative structure is not a Story Complete specification — it is a PRD with a story metaphor applied to it. The graph is not a feature; it is the architecture. Without typed edges, there is no precondition chain, no world-rule scope, no integrity check, and no coverage analysis. Story Complete without a graph is BDD without step definitions.*
 

@@ -6,7 +6,11 @@ These are the closed, foundational decisions. They are not revisited without a d
 
 ## What We Are Building
 
-A **collaborative narrative product modeller**. Teams design their products as a graph of stories — rich characters, locations, objects, scenes, stories, arcs, and world rules — with an LLM-powered authoring assistant and a multi-pass validation pipeline that enforces structural integrity, cross-file consistency, and narrative coherence.
+A **system ontology tool** for product teams — and a collaborative narrative product modeller.
+
+A Story Complete universe is a formal, validated graph of the concepts (node types), relationships (typed directed edges), properties (schema fields), and constraints (validation rules) that define how a system works. This is what an ontology is: an explicit specification of a domain's structure. Story Complete applies that rigour to product design, where the domain is the product and the ontology is authored as narrative — because narrative structure naturally captures the causal and temporal relationships a flat backlog cannot: who acts, where, under what preconditions, with what consequences.
+
+Teams design their products as a graph of stories — rich characters, locations, objects, scenes, stories, arcs, and world rules — with an LLM-powered authoring assistant and a multi-pass validation pipeline that enforces structural integrity, cross-file consistency, and narrative coherence.
 
 Story Complete occupies design space that no existing tool fills: typed directed edges between narrative nodes, world rules as first-class physics, and scenes as self-contained eval fixtures. This is the primary differentiator identified by analysis of competing approaches (including World Anvil, which explicitly declined to build typed edges despite sustained user demand).
 
