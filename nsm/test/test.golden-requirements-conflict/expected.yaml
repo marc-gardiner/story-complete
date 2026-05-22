@@ -48,6 +48,14 @@ warnings:
     reason: >
       story has follows_from connections — verify that story delivers standalone value
       if prior stories are deferred (INVEST I criterion)
+  - node_id: story.design-validation
+    pass: 3
+    field: decision_log
+    severity: inform
+    reason: >
+      story has scope-narrowing follows_from connections
+      (story.requirements-conflict-detection) but no decision_log entry
+      (scope-narrowing.undocumented)
   - node_id: scene.design-proposal-submitted
     pass: 3
     field: object.connections.depends_on

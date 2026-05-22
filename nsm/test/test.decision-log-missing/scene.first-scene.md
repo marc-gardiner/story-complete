@@ -1,0 +1,16 @@
+```json
+{
+  "id": "scene.first-scene",
+  "type": "scene",
+  "status": "active",
+  "primary_character": "character.test-character",
+  "location": "location.test-location",
+  "object": "object.test-object",
+  "scene_type": "happy-path",
+  "world_change": [{"id": "first-complete"}],
+  "owned_by": "test-harness",
+  "tags": ["test-corpus"]
+}
+```
+
+Test fixture — not evaluated for prose quality.

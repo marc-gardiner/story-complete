@@ -64,6 +64,43 @@ warnings:
       story has follows_from connections — verify that story delivers standalone value
       if prior stories are deferred (INVEST I criterion)
 
+  # Pass 3 — decision_log informs (expected; pipeline stories are intentionally chained)
+  - node_id: story.ai-assisted-authoring
+    pass: 3
+    field: decision_log
+    severity: inform
+    reason: >
+      story has scope-narrowing follows_from connections (story.spec-authoring) but no
+      decision_log entry (scope-narrowing.undocumented)
+  - node_id: story.delivery-export
+    pass: 3
+    field: decision_log
+    severity: inform
+    reason: >
+      story has scope-narrowing follows_from connections (story.export-and-consume) but no
+      decision_log entry (scope-narrowing.undocumented)
+  - node_id: story.export-and-consume
+    pass: 3
+    field: decision_log
+    severity: inform
+    reason: >
+      story has scope-narrowing follows_from connections (story.validation-driven-iteration)
+      but no decision_log entry (scope-narrowing.undocumented)
+  - node_id: story.stakeholder-handoff
+    pass: 3
+    field: decision_log
+    severity: inform
+    reason: >
+      story has scope-narrowing follows_from connections (story.export-and-consume) but no
+      decision_log entry (scope-narrowing.undocumented)
+  - node_id: story.validation-driven-iteration
+    pass: 3
+    field: decision_log
+    severity: inform
+    reason: >
+      story has scope-narrowing follows_from connections (story.spec-authoring) but no
+      decision_log entry (scope-narrowing.undocumented)
+
   # Pass 3 — SPIDR informs (advisory; no action required)
   - node_id: scene.node-drafted-with-ai
     pass: 3
