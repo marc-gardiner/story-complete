@@ -4,7 +4,7 @@
   "type": "scene",
   "version": "1.0",
   "status": "draft",
-  "scene_type": "standard",
+  "scene_type": "happy-path",
   "owned_by": "product-team",
   "primary_character": "character.returning-student",
   "location": "location.job-results-page",
@@ -16,6 +16,13 @@
     { "source": "scene.sparse-profile-first-match", "condition": "character has seen sparse results" },
     { "condition": "character.profile_entries < 3" },
     { "condition": "character.search_count >= 1" }
+  ],
+  "world_change": [
+    {
+      "id": "improvement-path-explained",
+      "description": "character has received a specific explanation of which profile fields are missing and what adding them would produce; the system has fulfilled its honest-feedback obligation",
+      "outcome_type": "explanation"
+    }
   ],
   "connections": {
     "follows_from": ["scene.sparse-profile-first-match"],

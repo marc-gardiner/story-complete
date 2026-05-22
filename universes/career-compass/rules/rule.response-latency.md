@@ -10,7 +10,10 @@
   "applies_to": ["object.job-matching"],
   "review_frequency": "every-release",
   "actant_roles": {
-    "story.job-search-journey": "Helper"
+    "story.job-search-journey": "Helper",
+    "story.applying-to-a-match": "Helper",
+    "story.return-visit-job-search": "Helper",
+    "story.sparse-profile-journey": "Helper"
   },
   "thresholds": {
     "p95_target_ms": 2000,

@@ -3,8 +3,9 @@
   "id": "story.account-creation",
   "type": "story",
   "version": "1.0",
-  "status": "stub",
+  "status": "draft",
   "owned_by": "product-team",
+  "story_type": "onboarding",
   "character": "character.returning-student",
   "tags": ["career-compass", "v1"],
   "scenes": [
@@ -59,7 +60,7 @@ The story is intentionally minimal in the Story Complete graph. Account creation
 
 The world_effects are the guarantee: `{{world_effects.1}}` and `{{world_effects.2}}`. Every story that follows depends on these being true.
 
-**Note:** This story is `status: stub` — the scene nodes it references (`scene.account-discovery`, `scene.registration`, `scene.email-verification`, `scene.initial-landing`) are authoring backlog items for Phase 1. Pass 2 will emit warnings for each unwritten scene; none will block because this story is not yet `active`. This story satisfies the `follows_from` reference in `story.job-search-journey` and `scene.profile-completion` without over-specifying a flow that is not yet the product's primary evaluation concern.
+All four scenes (`scene.account-discovery`, `scene.registration`, `scene.email-verification`, `scene.initial-landing`) are drafted. This story satisfies the `follows_from` reference in `story.job-search-journey` and the precondition chain in `scene.profile-completion`.
 
 ## How We Know It Worked
 
