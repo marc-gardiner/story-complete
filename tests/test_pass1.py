@@ -12,6 +12,7 @@ from _pass1 import (
     _p1_check_required_fields,
     _p1_check_rule_enums,
     _p1_check_universe_genre,
+    _p1_check_universe_role,
     run_pass1,
 )
 
@@ -245,6 +246,47 @@ def test_universe_genre_no_registry_skips():
     issues = []
     with patch("_pass1._load_genre_profiles", return_value=None):
         _p1_check_universe_genre("universe.x", {"genre": "anything"}, issues)
+    assert issues == []
+
+
+# ─── _p1_check_universe_role ────────────────────────────────────────────────
+
+def test_universe_role_standard_valid():
+    issues = []
+    _p1_check_universe_role("universe.x", {"universe_role": "standard"}, issues)
+    assert issues == []
+
+
+def test_universe_role_test_fixture_valid():
+    issues = []
+    _p1_check_universe_role("universe.x", {"universe_role": "test-fixture"}, issues)
+    assert issues == []
+
+
+def test_universe_role_self_model_valid():
+    issues = []
+    _p1_check_universe_role("universe.x", {"universe_role": "self-model"}, issues)
+    assert issues == []
+
+
+def test_universe_role_invalid_blocks():
+    issues = []
+    _p1_check_universe_role("universe.x", {"universe_role": "warp-drive"}, issues)
+    assert any(i.field == "universe_role" and i.severity == "block" for i in issues)
+
+
+def test_universe_role_invalid_reason_names_allowed_set():
+    issues = []
+    _p1_check_universe_role("universe.x", {"universe_role": "golden"}, issues)
+    assert issues[0].severity == "block"
+    assert "self-model" in issues[0].reason
+    assert "standard" in issues[0].reason
+    assert "test-fixture" in issues[0].reason
+
+
+def test_universe_role_absent_no_issue():
+    issues = []
+    _p1_check_universe_role("universe.x", {}, issues)
     assert issues == []
 
 

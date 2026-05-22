@@ -32,7 +32,7 @@ In this story-world, the validator and the serializer always produce the same ou
 
 **The full assertion:** `{{self.assertion}}`
 
-The boundary is architectural: Pass 1, Pass 2, Pass 3, and Pass 3L2 are implemented using only Python standard library and PyYAML. No network calls. No model invocations. No probabilistic evaluation. The determinism is enforced by dependency: the validation modules import nothing that could reach the network.
+The boundary is architectural: Pass 1, Pass 2, Pass 3, and Pass 4 are implemented using only Python standard library and PyYAML. No network calls. No model invocations. No probabilistic evaluation. The determinism is enforced by dependency: the validation modules import nothing that could reach the network.
 
 LLM reasoning belongs in Pass 4. Pass 4 is opt-in, explicitly invoked, and its outputs are advisory (logged, not blocking by default). A failing Pass 4 result is a signal to the author, not a blocked merge.
 

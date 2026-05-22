@@ -7,7 +7,7 @@
   "owned_by": "story-complete-team",
   "outcomes": {
     "node-authored": "at least one new node file is present in the universe directory with a valid JSON header",
-    "graph-valid": "the universe passes Pass 1, Pass 2, Pass 3, and Pass 3L2 with no blocking failures",
+    "graph-valid": "the universe passes Pass 1, Pass 2, Pass 3, and Pass 4 with no blocking failures",
     "graph-invalid": "the universe has at least one blocking failure in any pass",
     "contradiction-detected": "at least one scene has a connections.contradicts entry with no documented resolution"
   },

@@ -1,6 +1,6 @@
 id: test.character-without-story
 description: "character.isolated appears in no story — Pass 3 must warn"
-schema_version: "1.4"
+schema_version: "1.5"
 
 pass_1_result: pass
 pass_2_result: pass

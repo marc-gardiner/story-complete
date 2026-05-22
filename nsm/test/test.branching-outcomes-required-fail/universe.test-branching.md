@@ -4,6 +4,7 @@
   "type": "universe",
   "version": "1.0",
   "status": "active",
+  "universe_role": "standard",
   "genre": "maintenance-service",
   "owned_by": "test"
 }

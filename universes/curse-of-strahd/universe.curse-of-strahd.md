@@ -5,6 +5,7 @@
   "version": "1.0",
   "status": "active",
   "genre": "game-campaign",
+  "universe_role": "standard",
   "owned_by": "curse-of-strahd",
   "assertions": [
     {

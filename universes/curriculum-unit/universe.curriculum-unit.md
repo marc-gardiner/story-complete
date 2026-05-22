@@ -5,6 +5,7 @@
   "version": "1.0",
   "status": "active",
   "genre": "serialized-drama",
+  "universe_role": "standard",
   "owned_by": "curriculum-unit",
   "tags": ["curriculum-unit", "serialized-drama", "learning-design"],
   "assertions": [

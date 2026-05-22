@@ -119,7 +119,7 @@ python nsm/validate.py                             # all universes
 python nsm/validate.py --test                      # regression suite
 ```
 
-Pass 1: schema conformance. Pass 2: reference resolution. Pass 3: semantic graph (preconditions, coverage, INVEST, SPIDR). Pass 3L2: universe fixture assertions. Pass 3 skipped for `stub` nodes; if Pass 2 fails, Pass 3 is skipped. No dependencies beyond Python stdlib + PyYAML. See `nsm/test/README.md` for the full fixture index.
+Pass 1: schema conformance. Pass 2: reference resolution. Pass 3: semantic graph (preconditions, coverage, INVEST, SPIDR). Pass 4: universe fixture assertions. Pass 3 skipped for `stub` nodes; if Pass 2 fails, Pass 3 is skipped. No dependencies beyond Python stdlib + PyYAML. See `nsm/test/README.md` for the full fixture index.
 
 ---
 
@@ -158,7 +158,9 @@ See `docs/CONTRIBUTING.md` for maintenance triggers and schema version change ch
 
 ### Universe Self-Model
 
-After any capability change to this project — new Pass 3 checks, new schema fields, new meta files, new serializer flags, changed outcomes, or retired features — inspect `universes/story-complete/` for necessary updates. Run `python nsm/validate.py --universe story-complete` before and after. The story-complete universe is the self-model of the product; it must remain current with every shipped capability. Drift between the product and its own self-model is a documentation failure. This inspection is not optional and is not deferred to a later PR.
+`universes/story-complete/` has `universe_role: self-model`. After any capability change to this project — new Pass 3 checks, new schema fields, new meta files, new serializer flags, changed outcomes, or retired features — inspect `universes/story-complete/` for necessary updates. Run `python nsm/validate.py --universe story-complete` before and after. The story-complete universe is the self-model of the product; it must remain current with every shipped capability. Drift between the product and its own self-model is a documentation failure. This inspection is not optional and is not deferred to a later PR.
+
+The validator enforces this structurally: running `python nsm/validate.py --universe story-complete` emits a Pass 3 INFORM identifying the universe as the self-model and reminding you to verify currency. That INFORM is expected and must remain in `test.golden-story-complete`.
 
 ---
 

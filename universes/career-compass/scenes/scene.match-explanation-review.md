@@ -4,7 +4,7 @@
   "type": "scene",
   "version": "1.0",
   "status": "draft",
-  "scene_type": "standard",
+  "scene_type": "happy-path",
   "owned_by": "product-team",
   "primary_character": "character.returning-student",
   "location": "location.match-explanation-panel",
@@ -32,6 +32,7 @@
   "connections": {
     "follows_from": ["scene.first-match-encounter"],
     "leads_to": ["scene.saving-a-result"],
+    "contrasts_with": ["scene.generic-explanation"],
     "rules_in_effect": ["rule.data-privacy"]
   },
   "character_state": {

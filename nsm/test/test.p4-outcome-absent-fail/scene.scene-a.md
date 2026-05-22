@@ -20,4 +20,4 @@
 # Scene: Scene A
 
 world_change declares 'forbidden-outcome'. The outcome_absent assertion requires
-this outcome to be absent — Pass 3L2 must block.
+this outcome to be absent — Pass 4 must block.

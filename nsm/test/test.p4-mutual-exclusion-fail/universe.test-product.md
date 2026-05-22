@@ -4,6 +4,7 @@
   "type": "universe",
   "version": "1.0",
   "status": "active",
+  "universe_role": "standard",
   "genre": "product-spec",
   "owned_by": "test",
   "assertions": [
@@ -17,4 +18,4 @@
 }
 ```
 
-# Universe: Test Product (3L2 mutual_exclusion fail)
+# Universe: Test Product (Pass 4 mutual_exclusion fail)

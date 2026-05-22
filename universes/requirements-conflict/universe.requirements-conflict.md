@@ -5,6 +5,7 @@
   "version": "1.0",
   "status": "active",
   "genre": "contract",
+  "universe_role": "test-fixture",
   "owned_by": "product-team",
   "tags": ["requirements-conflict", "contract", "product-governance"],
   "assertions": [

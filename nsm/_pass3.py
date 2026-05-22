@@ -66,6 +66,7 @@ from _pass3_arc import (
     _p3_check_deep_e_unestimateable_arc,
     _p3_check_deep_p_no_ordering,
 )
+from _pass3_universe_role import _p3_check_universe_role_contract
 
 
 def _stub_tainted_story_ids(nodes: dict[str, NodeFile]) -> set[str]:
@@ -93,6 +94,7 @@ def run_pass3(
     genre_rule_ids: Optional[set] = None,
     coherence_model: str = "",
     genre: str = "",
+    universe_role: str = "",
 ) -> list[Issue]:
     issues: list[Issue] = []
 
@@ -146,5 +148,6 @@ def run_pass3(
     _p3_check_deep_d_stub_at_top(arcs, nodes, issues)
     _p3_check_deep_e_unestimateable_arc(arcs, nodes, issues)
     _p3_check_deep_p_no_ordering(arcs, nodes, issues)
+    _p3_check_universe_role_contract(universe_role, nodes, issues)
 
     return issues

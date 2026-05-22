@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.4"
+version: "1.5"
 description: >
   Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,17 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.5": >
+    A5: Added universe.universe_role required field — classifies the purpose of a
+    universe so that the validator can apply role-appropriate checks and humans can
+    orient quickly. Three values: standard (held to standard validation; all passes
+    must be clean), test-fixture (purpose-built to exercise specific validator
+    behaviour; intentional violations expected), self-model (the product's own
+    self-representation; must remain current with every shipped capability).
+    Pass 1 blocks on unknown values. Pass 3 emits role-appropriate INFORMs:
+    self-model universes receive a maintenance reminder; test-fixture universes
+    are identified as intentional fixtures. Backfilled across all eight live
+    universe nodes.
   "1.4": >
     Phase A — Narrative Integrity Framework schema additions (additive, non-breaking).
     No new validation rules fire in this version — all four additions are optional on
@@ -907,7 +918,7 @@ node_types:
       Universe nodes are not narrative artefacts — they are machine-executable
       contracts: named assertions about relationships, coverage, and ordering that
       the generic schema cannot enforce. One per universe. The assertions[]
-      array is the source of truth for Pass 3L2 (Universe Fixture Assertions).
+      array is the source of truth for Pass 4 (Universe Fixture Assertions).
     required_header_fields:
       id:
         pattern: "universe.{kebab-case-name}"
@@ -918,6 +929,27 @@ node_types:
         values: [stub, draft, active, deprecated]
       owned_by:
         description: Team responsible for maintaining the universe invariants
+      universe_role:
+        description: >
+          The purpose classification of this universe. Determines which
+          role-specific validator checks apply. Unknown values are a
+          blocking Pass 1 error.
+        values:
+          standard: >
+            Held to standard validation. All passes must be clean.
+            Covers reference implementations, POCs, and canonical
+            genre examples. No role-specific validator output.
+          test-fixture: >
+            Purpose-built to exercise specific validator behaviour.
+            Intentional violations (e.g. unresolved contradicts edges,
+            genre check overrides) are expected and documented.
+            Pass 3 emits an INFORM identifying the universe as a fixture.
+          self-model: >
+            The product's own self-representation. Must remain current
+            with every shipped capability — new passes, schema fields,
+            meta files, and retired features all require an update here.
+            Pass 3 emits a maintenance reminder INFORM.
+        example: "standard"
       genre:
         description: >
           The genre profile that governs this universe's validation behaviour.
@@ -930,7 +962,7 @@ node_types:
       assertions:
         type: list of assertion objects
         description: >
-          Ordered list of named assertions. Pass 3L2 executes each assertion
+          Ordered list of named assertions. Pass 4 executes each assertion
           against the live node files and reports failures by assertion ID.
           All assertions are deterministic — no LLM required.
         assertion_types:
