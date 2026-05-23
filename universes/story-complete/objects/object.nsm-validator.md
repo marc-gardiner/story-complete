@@ -2,7 +2,7 @@
 {
   "id": "object.nsm-validator",
   "type": "object",
-  "version": "1.0",
+  "version": "1.1",
   "status": "active",
   "owned_by": "story-complete-team",
   "outcomes": {
@@ -39,6 +39,14 @@ The NSM validator is `nsm/validate.py`. It reads all `.md` node files from a uni
 **Pass 3 — Semantic Graph.** Precondition satisfiability, coverage checks (objects with no scenes, characters in no story, rules unreferenced), INVEST and SPIDR quality gates, cross-story coherence, genre-specific narrative integrity checks (Greimas, Propp, Dramatica, Genette), arc health checks (DEEP framework: stub foundational stories, unestimateable scope, undefined execution sequence), and the `contradicts` connection check. Severity per check is defined by the universe's genre profile.
 
 **Pass 4 — Universe Fixture Assertions.** Universe-level invariants declared in the `universe.` node are evaluated against live node files. Assertions are deterministic field-level checks: `outcome_exists`, `all_reference`, `field_ordered`, `field_unique`, `mutual_exclusion`, `complete_cluster`, `outcome_absent`.
+
+## Genre-Aware Pass Execution
+
+Every validation run is genre-aware. The validator reads the universe node's `genre` field, loads the matching profile from `nsm/meta.genre-profiles.yaml`, and adjusts check severity before running Pass 3. The same check that is `blocking` in `product-spec` may be `warning` or `suppressed` in `episodic-comedy` or `game-campaign`. The genre profile is the source of truth for all severity overrides; the code enforces whatever the profile declares.
+
+**`--genre-report` flag:** Emits a table showing every `check_override_keys` entry with its registry default, the profile's override value, and the effective severity for the target universe. Requires `--universe` or `--path`. Output appears before the pass results in text mode; added as a `genre_report` array per universe in JSON mode.
+
+**`--perspective <tag>` flag:** Activates tag-based node filtering. When the target universe declares `scoped_overlay: true`, only nodes tagged with `<tag>` (plus the universe node) are included in the validation run. Nodes that do not carry the tag are excluded before any pass runs. Designed for large universes where stakeholders need a scoped view — for example, validating only the player-facing portion of a game-campaign universe without loading DM-only material. If the universe does not declare `scoped_overlay: true`, the flag has no effect and a warning is emitted to stderr.
 
 ## What It Does Not Do
 
