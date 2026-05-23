@@ -1,6 +1,6 @@
 id: test.broken-story-character-ref
 description: "story.test-story.character references 'character.nonexistent' which does not exist — Pass 2 must block"
-schema_version: "1.5"
+schema_version: "1.6"
 
 pass_1_result: pass
 pass_2_result: fail

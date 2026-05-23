@@ -4,7 +4,7 @@ description: >
   world_change outcome with outcome_type: signal — the primary value delivery
   must produce a signal outcome, triggering propp.acquisition-outcome-required
   warn on story.test-story.
-schema_version: "1.5"
+schema_version: "1.6"
 
 pass_1_result: pass
 pass_2_result: pass

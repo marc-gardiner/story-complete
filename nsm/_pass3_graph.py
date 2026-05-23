@@ -9,6 +9,9 @@ Pass 3 — Graph integrity checks.
 3.3  Typed precondition outcome satisfiability
 3.4  Orphaned preconditions (source not reachable via story chain)
 3.10 Cross-story coherence (continuous universes)
+3.13 Milestone forward coherence (typed preconditions satisfy within milestone boundary)
+3.14 Milestone boundary report (per-milestone world-state summary)
+3.15 QUS conflict-free candidate (world_change[].sets conflicts without contradicts edge)
 """
 
 import sys as _sys
@@ -25,6 +28,8 @@ from _common import (
     _get_preconditions,
     _get_story_scenes,
     _is_typed_precondition,
+    _milestone_le,
+    _milestone_parts,
 )
 
 
@@ -331,3 +336,209 @@ def _p3_check_cross_story_coherence(
                         f"world state (cross-story.unreachable)"
                     ),
                 ))
+
+
+def _p3_check_milestone_forward_coherence(
+    nodes: dict[str, NodeFile], scenes: dict[str, NodeFile],
+    issues: list[Issue]
+) -> None:
+    """3.13. Milestone forward coherence.
+
+    For each active scene with a milestone M, every typed precondition must
+    source from a scene whose milestone is ≤ M (or is evergreen/unmilestoned).
+    A source with milestone > M cannot have shipped when M delivers, so the
+    precondition is unsatisfiable at the M boundary — this scene is effectively
+    orphaned at its own milestone.
+
+    Severity: warn.  Does not block merge; surfaces planning gaps.
+    """
+    for scene_id, scene_node in scenes.items():
+        scene_milestone = scene_node.header.get("milestone")
+        if not scene_milestone:
+            continue
+        scene_ms = str(scene_milestone)
+        for i, p in enumerate(_get_preconditions(scene_node.header)):
+            if not _is_typed_precondition(p):
+                continue
+            source_id = p["source"]
+            source_node = nodes.get(source_id)
+            if source_node is None:
+                continue  # Pass 2 handles missing refs
+            source_milestone = source_node.header.get("milestone")
+            if not source_milestone:
+                continue  # evergreen source — always available
+            source_ms = str(source_milestone)
+            if not _milestone_le(source_ms, scene_ms):
+                issues.append(Issue(
+                    node_id=scene_id, pass_num=3,
+                    field=f"preconditions[{i}]", severity="warn",
+                    reason=(
+                        f"{scene_id} (milestone {scene_ms}) has typed precondition "
+                        f"sourcing from {source_id} (milestone {source_ms}); "
+                        f"the source ships after the consumer — this precondition "
+                        f"cannot be satisfied when {scene_ms} delivers "
+                        f"(milestone.forward-coherence)"
+                    ),
+                ))
+
+
+def _p3_check_milestone_boundary_report(
+    nodes: dict[str, NodeFile], scenes: dict[str, NodeFile],
+    issues: list[Issue]
+) -> None:
+    """3.14. Milestone boundary report.
+
+    When a universe has 2+ distinct milestones, emits one INFORM per milestone
+    on the universe node summarising: scene count, world changes produced by
+    scenes in milestones ≤ M, typed preconditions required by scenes in M, and
+    whether all those preconditions are satisfiable within milestones ≤ M.
+
+    Only fires when a universe node exists and 2+ distinct milestones are present.
+    The coherence status mirrors the forward-coherence check — if the report says
+    "unsatisfied" for a milestone, a forward-coherence warn will also be present.
+    """
+    universe_node_id = next(
+        (nid for nid, n in nodes.items() if n.node_type == "universe"),
+        None,
+    )
+    if universe_node_id is None:
+        return
+
+    milestones: set[str] = set()
+    for scene_node in scenes.values():
+        m = scene_node.header.get("milestone")
+        if m:
+            milestones.add(str(m))
+
+    if len(milestones) < 2:
+        return
+
+    sorted_milestones = sorted(milestones, key=_milestone_parts)
+
+    for m in sorted_milestones:
+        milestone_scenes = {
+            nid: n for nid, n in scenes.items()
+            if str(n.header.get("milestone", "")) == m
+        }
+
+        # World-change IDs available from all scenes with milestone ≤ m
+        produced: list[str] = []
+        for scene_id, scene_node in scenes.items():
+            sm = scene_node.header.get("milestone")
+            if sm is None or _milestone_le(str(sm), m):
+                for wc in (scene_node.header.get("world_change") or []):
+                    if isinstance(wc, dict) and wc.get("id"):
+                        produced.append(f"{scene_id}.{wc['id']}")
+
+        # Typed preconditions required by scenes in this milestone
+        required: list[str] = []
+        unsatisfied: list[str] = []
+        for scene_id, scene_node in milestone_scenes.items():
+            for p in _get_preconditions(scene_node.header):
+                if not _is_typed_precondition(p):
+                    continue
+                source_id = p["source"]
+                outcome = p["outcome"]
+                source_node = nodes.get(source_id)
+                if source_node is None:
+                    continue
+                req_str = f"{source_id}.{outcome}"
+                required.append(req_str)
+                source_ms = source_node.header.get("milestone")
+                if source_ms and not _milestone_le(str(source_ms), m):
+                    unsatisfied.append(req_str)
+
+        scene_count = len(milestone_scenes)
+        produced_count = len(produced)
+        if unsatisfied:
+            coherence_note = f"{len(unsatisfied)} unsatisfied: {', '.join(unsatisfied)}"
+        else:
+            coherence_note = "all preconditions satisfiable"
+        required_str = ", ".join(required) if required else "(none)"
+
+        issues.append(Issue(
+            node_id=universe_node_id, pass_num=3,
+            field=f"milestone.{m}",
+            severity="inform",
+            reason=(
+                f"milestone {m}: {scene_count} scene(s); "
+                f"world changes available from ≤{m}: {produced_count}; "
+                f"typed preconditions required: {required_str}; "
+                f"coherence: {coherence_note} (milestone.boundary-report)"
+            ),
+        ))
+
+
+def _p3_check_qus_conflict_free_candidate(
+    scenes: dict[str, NodeFile], issues: list[Issue]
+) -> None:
+    """3.15. QUS conflict-free candidate detection.
+
+    When two scenes each declare world_change[].sets entries with the same
+    world-state key but conflicting values, they represent an implicit
+    contradiction. If no contradicts edge exists between them, the conflict
+    is untracked and may cause world-state ambiguity.
+
+    The sets field is a dict: {"world-state-key": "value"}. Multiple keys may
+    appear in one sets entry. A scene may declare sets on multiple world_change
+    entries.
+
+    Fires only when world_change[].sets is used. Silent on universes that do not
+    use the sets field.
+
+    Severity: warn.
+    """
+    # Build: {key: [(scene_id, value), ...]}
+    key_assignments: dict[str, list[tuple[str, str]]] = {}
+    for scene_id, scene_node in scenes.items():
+        for wc_entry in (scene_node.header.get("world_change") or []):
+            if not isinstance(wc_entry, dict):
+                continue
+            sets = wc_entry.get("sets")
+            if not sets or not isinstance(sets, dict):
+                continue
+            for key, value in sets.items():
+                key_assignments.setdefault(key, []).append((scene_id, str(value)))
+
+    for key, assignments in key_assignments.items():
+        # Group by value
+        by_value: dict[str, list[str]] = {}
+        for sid, val in assignments:
+            by_value.setdefault(val, []).append(sid)
+
+        if len(by_value) <= 1:
+            continue  # all scenes agree on the value — no conflict
+
+        # For each conflicting pair, check for a contradicts edge
+        value_groups = list(by_value.items())
+        reported: set[frozenset] = set()
+        for i, (val_a, scenes_a) in enumerate(value_groups):
+            for val_b, scenes_b in value_groups[i + 1:]:
+                for scene_a in scenes_a:
+                    for scene_b in scenes_b:
+                        pair = frozenset((scene_a, scene_b))
+                        if pair in reported:
+                            continue
+                        node_a = scenes.get(scene_a)
+                        node_b = scenes.get(scene_b)
+                        if not node_a or not node_b:
+                            continue
+                        contradicts_a = set(
+                            _get_connections(node_a.header).get("contradicts", [])
+                        )
+                        contradicts_b = set(
+                            _get_connections(node_b.header).get("contradicts", [])
+                        )
+                        if scene_b not in contradicts_a and scene_a not in contradicts_b:
+                            reported.add(pair)
+                            issues.append(Issue(
+                                node_id=scene_a, pass_num=3,
+                                field="world_change[].sets", severity="warn",
+                                reason=(
+                                    f"{scene_a} and {scene_b} both assign world-state "
+                                    f"key '{key}' to conflicting values "
+                                    f"('{val_a}' vs '{val_b}') without a contradicts "
+                                    f"edge — add contradicts to make this conflict "
+                                    f"explicit (qus.conflict-free-candidate)"
+                                ),
+                            ))

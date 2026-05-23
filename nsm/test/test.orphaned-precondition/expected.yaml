@@ -1,6 +1,6 @@
 id: test.orphaned-precondition
 description: "scene.scene-b requires outcome from scene.scene-a but scene.scene-a is not in the story chain — Pass 3 must block"
-schema_version: "1.5"
+schema_version: "1.6"
 
 pass_1_result: pass
 pass_2_result: pass
