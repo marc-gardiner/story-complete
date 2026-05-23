@@ -3,7 +3,7 @@ description: >
   Arc whose first 2 stories have status: stub — deep.d-stub-at-top warns.
   No follows_from ordering between arc stories — deep.p-no-ordering also warns.
   Primary test: deep.d-stub-at-top fires when foundational arc positions are unstarted.
-schema_version: "1.5"
+schema_version: "1.6"
 
 pass_1_result: warn
 pass_2_result: pass

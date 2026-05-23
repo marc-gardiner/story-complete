@@ -2,7 +2,7 @@ id: test.universe-role-missing
 description: >
   Universe node omits the required universe_role field. Pass 1 must block.
   Tests that universe_role is enforced as a required field by _p1_check_required_fields.
-schema_version: "1.5"
+schema_version: "1.6"
 
 pass_1_result: fail
 pass_2_result: skip

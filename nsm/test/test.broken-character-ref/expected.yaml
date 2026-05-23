@@ -1,6 +1,6 @@
 id: test.broken-character-ref
 description: "Scene references character.nonexistent which has no node file — Pass 2 must block"
-schema_version: "1.5"
+schema_version: "1.6"
 
 pass_1_result: pass
 pass_2_result: fail

@@ -187,29 +187,23 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 **Pass 2 — Reference Resolution** — **complete**
 
-**Pass 3 — Semantic Graph** — precondition satisfiability, reachability, world change closure, circular `follows_from` detection, all coverage checks, INVEST, SPIDR, cross-story coherence, deep arc health checks, decision_log, spec root-cause traversal — **complete**. Remaining:
+**Pass 3 — Semantic Graph** — precondition satisfiability, reachability, world change closure, circular `follows_from` detection, all coverage checks, INVEST, SPIDR, cross-story coherence, deep arc health checks, decision_log, spec root-cause traversal, milestone coherence (3.13/3.14), QUS conflict detection (3.15) — **complete**
 
 **Genre-aware pass execution:** — **complete**: `scoped_overlay: true` + `--perspective <tag>` for tag-based node filtering; `--genre-report` table of active/suppressed checks per genre profile
 
 **Pass 4 — Universe Fixture Assertions** — **complete**
 
-**Pass 3.5 — Constrained LLM for Prose Preconditions (semi-deterministic)**
-- [ ] Implement variable resolver: extract all `{{paths}}` from prose, resolve against referenced node files, fail on missing paths
-- [ ] Validation CLI: run all passes, report results per node with node ID, field, failure reason
-- [ ] Pass 3.5: constrained LLM satisfiability check for prose preconditions; stability detection; restructuring recommendations
+**Chronological roadmap coherence:** ✅ Complete (schema v1.6)
 
-**Chronological roadmap coherence:**
-- [ ] Pass 3 forward coherence check: every scene/story in milestone N has all preconditions satisfiable by world_changes of milestones 1..N
-- [ ] Pass 3 orphaning check: flag any node whose precondition becomes unsatisfiable after a milestone deferral
-- [ ] Milestone boundary report: machine-readable summary of world state produced, new preconditions introduced, and whether all are satisfied
+**QUS conflict-free proactive contradiction detection:** ✅ Complete (schema v1.6, check 3.15)
+
+**Variable resolver:** ✅ Complete (`_check_variable_injection` in `_common.py`, Pass 2 warn on broken `{{scope.field}}` tokens)
 
 **Instrumentation registry validation** — **complete**
 
 **Python tooling unit tests** — **complete**
 
-**QUS conflict-free proactive contradiction detection:**
-- [ ] `world_change[].sets` — structured key-value field declaring the specific world-state key and value this scene mutation produces (schema addition deferred; target version TBD)
-- [ ] Pass 3 check `qus.conflict-free-candidate`: when two scenes declare `world_change[].sets` entries with the same key and conflicting values, emit a warn unless one scene already carries a `contradicts` edge to the other
+**QUS conflict-free proactive contradiction detection:** ✅ Complete (schema v1.6, check 3.15)
 
 **Phase complete when:** the validation pipeline runs from the command line against all universes, produces a pass/fail report with specific failure locations including instrumentation coverage warnings, and a GitHub Actions workflow file exists that can be dropped into any universe repository.
 
