@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.5"
+version: "1.6"
 description: >
   Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,23 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.6": >
+    Three additions from the chronological roadmap coherence and QUS conflict-detection
+    roadmap items (all additive, non-breaking; no existing nodes require changes).
+    A6: Added world_change[].sets optional field — a dict mapping world-state key to
+    value, declaring the specific world-state mutation this outcome produces.
+    Enables Pass 3 check qus.conflict-free-candidate (3.15): when two scenes set the
+    same world-state key to different values without a contradicts edge, a warn is
+    emitted to surface implicit contradictions proactively. The field is optional;
+    universes that do not use it are unaffected.
+    A7: Pass 3 check milestone.forward-coherence (3.13): for each scene with a
+    milestone M, every typed precondition must source from a scene whose milestone
+    ≤ M (or is evergreen). Violations indicate a precondition that cannot be
+    satisfied when milestone M delivers. Severity: warn.
+    A8: Pass 3 check milestone.boundary-report (3.14): when a universe has 2+
+    distinct milestones and a universe node, emits one INFORM per milestone
+    on the universe node summarising scene count, world changes available at that
+    boundary, typed preconditions required, and coherence status.
   "1.5": >
     A5: Added universe.universe_role required field — classifies the purpose of a
     universe so that the validator can apply role-appropriate checks and humans can
@@ -445,6 +462,20 @@ node_types:
               Optional. When absent, this outcome is excluded from signal-reaction checks.
             values: [signal, explanation, state-change, verification]
             example: "signal"
+          sets:
+            type: object
+            description: >
+              Optional dict mapping world-state key (kebab-case) to the value this
+              scene mutation assigns it. Declares the specific, machine-comparable
+              world-state change produced by this outcome. Used by Pass 3 check
+              qus.conflict-free-candidate (3.15): when two scenes set the same key
+              to different values without a contradicts edge between them, a warn
+              is emitted to surface the implicit contradiction proactively.
+              A single world_change entry may set multiple keys. Multiple entries
+              in world_change[] may each carry their own sets dict.
+              Optional. Absence means this outcome participates in no QUS conflict checks.
+            example:
+              profile-status: complete
         example:
           - id: script-installed
             description: "tracking script tag is deployed on the target site"
@@ -1165,5 +1196,26 @@ integrity_rules:
       nsm/meta.emotion-vocabulary.yaml. Case-insensitive match. An unresolvable
       term produces a Pass 3 warning with the closest valid suggestion where
       determinable.
+    severity: warning
+    pass: 3
+
+  - rule: milestone_forward_coherence
+    description: >
+      For each scene with a milestone M, every typed precondition { source, outcome }
+      must source from a scene whose milestone is ≤ M or is evergreen (unmilestoned).
+      A source with milestone > M has not shipped when M delivers, making the
+      precondition unsatisfiable at the M boundary. This check surfaces milestone
+      planning gaps; it does not block merge.
+    severity: warning
+    pass: 3
+
+  - rule: qus_conflict_free_candidate
+    description: >
+      When two active scenes declare world_change[].sets entries that assign the
+      same world-state key to different values, and no contradicts edge exists
+      between them, the conflict is implicit and untracked. This check emits a
+      warning so the author can decide whether to add a contradicts edge (explicit
+      conflict) or reconcile the world-state values (implicit resolution).
+      Only fires when at least one scene uses world_change[].sets.
     severity: warning
     pass: 3

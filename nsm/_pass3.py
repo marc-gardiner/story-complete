@@ -42,6 +42,9 @@ from _pass3_graph import (
     _p3_check_cross_story_coherence,
     _p3_check_decision_log_missing,
     _p3_check_spec_root_cause,
+    _p3_check_milestone_forward_coherence,
+    _p3_check_milestone_boundary_report,
+    _p3_check_qus_conflict_free_candidate,
 )
 from _pass3_coverage import (
     _p3_check_object_coverage,
@@ -153,5 +156,8 @@ def run_pass3(
     _p3_check_universe_role_contract(universe_role, nodes, issues)
     _p3_check_decision_log_missing(stories, issues)
     _p3_check_spec_root_cause(nodes, issues)
+    _p3_check_milestone_forward_coherence(nodes, scenes, issues)
+    _p3_check_milestone_boundary_report(nodes, scenes, issues)
+    _p3_check_qus_conflict_free_candidate(scenes, issues)
 
     return issues

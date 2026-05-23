@@ -3,7 +3,7 @@ description: >
   Arc whose stories all lack world_effects — deep.e-unestimateable-arc warns.
   No follows_from ordering between arc stories — deep.p-no-ordering also warns.
   Primary test: deep.e-unestimateable-arc fires when arc scope cannot be estimated.
-schema_version: "1.5"
+schema_version: "1.6"
 
 pass_1_result: pass
 pass_2_result: pass

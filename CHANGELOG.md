@@ -5,6 +5,28 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Phase 3 — Variable resolver complete, milestone coherence, QUS conflict detection] — 2026-05-23
+
+### Added
+- `nsm/_pass3_graph.py` — `_p3_check_milestone_forward_coherence()` (check 3.13): for each active scene with milestone M, every typed precondition `{source, outcome}` must source from a scene whose milestone ≤ M or is evergreen; violations emit Pass 3 warn with tag `milestone.forward-coherence`; fires only on milestone-tagged scenes with typed preconditions pointing to later-milestone sources
+- `nsm/_pass3_graph.py` — `_p3_check_milestone_boundary_report()` (check 3.14): when a universe has 2+ distinct milestones and a universe node, emits one Pass 3 INFORM per milestone on the universe node; each INFORM reports scene count, world changes available at that boundary, typed preconditions required, and coherence status (`milestone.boundary-report`); silent on universes with 0–1 milestones
+- `nsm/_pass3_graph.py` — `_p3_check_qus_conflict_free_candidate()` (check 3.15): when two active scenes declare `world_change[].sets` with the same world-state key but conflicting values and no `contradicts` edge between them, emits Pass 3 warn; fires only on universes that use the `sets` field; silent on all others (`qus.conflict-free-candidate`)
+- `nsm/meta.schema.yaml` — schema v1.6: added `world_change[].sets` optional dict field to scene nodes; maps kebab-case world-state key to value; used by the QUS conflict-free candidate check; added integrity rules `milestone_forward_coherence` and `qus_conflict_free_candidate`; changelog entry A6–A8
+- `nsm/test/test.milestone-forward-coherence/` — regression fixture: scene.consumer-scene (milestone v1.0) has typed precondition sourcing from scene.source-scene (milestone v1.1); forward-coherence warn fires; boundary-report INFORMs fire on universe node
+- `nsm/test/test.qus-conflict-candidate/` — regression fixture: two scenes set world-state key `profile-status` to conflicting values (`complete` vs `incomplete`) with no `contradicts` edge; QUS conflict warn fires on scene.set-complete (lexically first)
+
+### Changed
+- `nsm/_pass3.py` — imports and calls three new checks: `_p3_check_milestone_forward_coherence`, `_p3_check_milestone_boundary_report`, `_p3_check_qus_conflict_free_candidate`
+- `nsm/_common.py` imports `_milestone_le` and `_milestone_parts` now also used by `_pass3_graph.py`
+- `nsm/test/README.md` — added `test.milestone-forward-coherence` and `test.qus-conflict-candidate` to fixture index
+- 53 existing regression fixtures updated from `schema_version: "1.5"` to `"1.6"`
+
+### Notes
+- Variable resolver (`_check_variable_injection` in `_common.py`) was previously implemented; roadmap item confirmed complete
+- Pass 3.5 (semi-deterministic LLM prose satisfiability) deferred from this phase — deterministic checks only going forward
+
+---
+
 ## [Phase 3 — Genre-aware pass execution: --genre-report, --perspective, scoped_overlay] — 2026-05-23
 
 ### Added
