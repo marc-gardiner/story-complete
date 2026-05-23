@@ -189,9 +189,7 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 **Pass 3 — Semantic Graph** — precondition satisfiability, reachability, world change closure, circular `follows_from` detection, all coverage checks, INVEST, SPIDR, cross-story coherence, deep arc health checks, decision_log, spec root-cause traversal — **complete**. Remaining:
 
-**Genre-aware pass execution:**
-- [ ] `scoped_overlay: true` activates tag-based content filtering per `--perspective` flag
-- [ ] `--genre-report` flag: emit a table of which checks are active/suppressed for this universe's genre
+**Genre-aware pass execution:** — **complete**: `scoped_overlay: true` + `--perspective <tag>` for tag-based node filtering; `--genre-report` table of active/suppressed checks per genre profile
 
 **Pass 4 — Universe Fixture Assertions** — **complete**
 

@@ -1,0 +1,15 @@
+id: test.scoped-overlay-perspective
+description: >
+  scoped_overlay: true + perspective: player filters out dm-only nodes.
+  Without filtering, character.dm-boss (tagged dm-only) has no scene coverage
+  and produces a Pass 3 warn. With perspective: player applied, dm-boss is
+  excluded from the node set entirely, so no coverage warning fires.
+schema_version: "1.5"
+perspective: player
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: pass
+
+failures: []
+warnings: []
