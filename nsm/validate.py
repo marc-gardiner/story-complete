@@ -42,7 +42,7 @@ except ImportError:
 from _node_io import NodeFile, Issue, parse_node, load_nodes
 from _common import (
     apply_milestone_filter, _load_yaml_sections,
-    _get_genre_profile, _load_genre_profiles,
+    _get_genre_profile, _load_genre_profiles, _load_check_override_keys,
 )
 from _pass1 import run_pass1
 from _pass2 import run_pass2
@@ -73,27 +73,40 @@ def validate_universe(
     nodes: dict[str, NodeFile],
     as_of: Optional[str] = None,
     depth: int = 1,
+    perspective: Optional[str] = None,
 ) -> dict:
     """Run all passes and return a result dict."""
     if as_of:
         nodes = apply_milestone_filter(nodes, as_of)
 
-    # Resolve genre profile and universe_role from the universe node
+    # Resolve genre profile, universe_role, and scoped_overlay from the universe node
     genre = ""
     genre_overrides: dict = {}
     genre_rule_ids: set = set()
     coherence_model: str = ""
     universe_role: str = ""
+    scoped_overlay: bool = False
+    universe_node_id: Optional[str] = None
     for node in nodes.values():
         if node.node_type == "universe":
             genre = node.header.get("genre", "")
             universe_role = node.header.get("universe_role", "")
+            scoped_overlay = bool(node.header.get("scoped_overlay", False))
+            universe_node_id = node.node_id
             if genre:
                 profile = _get_genre_profile(genre)
                 genre_overrides  = profile.get("check_overrides") or {}
                 genre_rule_ids   = set(profile.get("genre_rules") or [])
                 coherence_model  = profile.get("coherence_model", "")
             break
+
+    # Apply perspective filter when the universe declares scoped_overlay support
+    if perspective and scoped_overlay:
+        nodes = {
+            nid: n for nid, n in nodes.items()
+            if nid == universe_node_id
+            or perspective in (n.header.get("tags") or [])
+        }
 
     p1 = run_pass1(nodes)
     p1_result = _result_from_issues(p1)
@@ -129,8 +142,10 @@ def validate_universe(
         "pass_1_result":   p1_result,
         "pass_2_result":   p2_result,
         "pass_3_result":   p3_result,
-        "pass_4_result": p4_result,
+        "pass_4_result":   p4_result,
         "genre":           genre,
+        "genre_overrides": genre_overrides,
+        "scoped_overlay":  scoped_overlay,
         "universe_role":   universe_role,
         "failures":        failures,
         "warnings":        warnings,
@@ -160,25 +175,98 @@ def _overall(result: dict) -> str:
     return "pass"
 
 
-def _format_json(results: list[tuple[str, dict]]) -> str:
+def _format_json(results: list[tuple[str, dict]], genre_report: bool = False) -> str:
     universes = []
     summary: dict[str, int] = {"total": 0, "pass": 0, "warn": 0, "fail": 0}
     for name, result in results:
         overall = _overall(result)
-        universes.append({
+        entry: dict = {
             "name":     name,
             "genre":    result.get("genre", ""),
             "pass_1":   result["pass_1_result"],
             "pass_2":   result["pass_2_result"],
             "pass_3":   result["pass_3_result"],
-            "pass_4": result.get("pass_4_result", "pass"),
+            "pass_4":   result.get("pass_4_result", "pass"),
             "overall":  overall,
             "issues":   [_issue_to_dict(i) for i in result["all_issues"]],
-        })
+        }
+        if genre_report:
+            entry["genre_report"] = _genre_report_json(
+                result.get("genre", ""), result.get("genre_overrides", {})
+            )
+        universes.append(entry)
         summary["total"] += 1
         summary[overall] = summary.get(overall, 0) + 1
     return json.dumps({"universes": universes, "summary": summary},
                       indent=2, ensure_ascii=False)
+
+
+# ─── Genre report ────────────────────────────────────────────────────────────
+
+def _normalize_default(default_str: str) -> str:
+    s = str(default_str or "").lower()
+    if "blocking" in s:
+        return "blocking"
+    if "suppressed" in s:
+        return "suppressed"
+    return "warning"
+
+
+def _genre_report_rows(genre: str, genre_overrides: dict) -> list[dict]:
+    """Return one dict per check_override_key with default/override/effective/status."""
+    keys = _load_check_override_keys()
+    rows = []
+    for key, meta in keys.items():
+        default_norm = _normalize_default(meta.get("default", "warning"))
+        override_raw = genre_overrides.get(key)
+        effective_raw = override_raw if override_raw else default_norm
+        if effective_raw == "blocking":
+            effective, status = "block", "active"
+        elif effective_raw == "warning":
+            effective, status = "warn", "active"
+        else:
+            effective, status = None, "suppressed"
+        rows.append({
+            "check":    key,
+            "default":  default_norm,
+            "override": override_raw,
+            "effective": effective,
+            "status":   status,
+        })
+    return rows
+
+
+def _print_genre_report(genre: str, genre_overrides: dict) -> None:
+    rows = _genre_report_rows(genre, genre_overrides)
+    label = genre or "(none)"
+    width = 72
+    print(f"\nGenre Report -- {label}")
+    print("-" * width)
+    print(f"  {'Check':<33} {'Default':<12} {'Override':<12} {'Effective':<10} Status")
+    print("  " + "-" * (width - 2))
+    for r in rows:
+        override_disp  = r["override"] or "-"
+        effective_disp = r["effective"] or "-"
+        status_disp    = f"[{r['status']}]"
+        print(
+            f"  {r['check']:<33} {r['default']:<12} {override_disp:<12} "
+            f"{effective_disp:<10} {status_disp}"
+        )
+    print("-" * width)
+
+
+def _genre_report_json(genre: str, genre_overrides: dict) -> list[dict]:
+    rows = _genre_report_rows(genre, genre_overrides)
+    return [
+        {
+            "check":     r["check"],
+            "default":   r["default"],
+            "override":  r["override"],
+            "effective": r["effective"],
+            "status":    r["status"],
+        }
+        for r in rows
+    ]
 
 
 # ─── Pretty-print output ──────────────────────────────────────────────────────
@@ -281,7 +369,8 @@ def _run_fixture(fixture_dir: Path) -> tuple[bool, list[str]]:
         nodes = load_nodes(fixture_dir)
 
     as_of = expected.get("as_of")
-    actual = validate_universe(nodes, as_of=as_of)
+    perspective = expected.get("perspective")
+    actual = validate_universe(nodes, as_of=as_of, perspective=perspective)
 
     diffs: list[str] = []
 
@@ -356,6 +445,23 @@ def run_test_mode() -> int:
     return 0
 
 
+# ─── Perspective compatibility check ─────────────────────────────────────────
+
+def _check_perspective_compat(nodes: dict[str, NodeFile], perspective: Optional[str]) -> None:
+    """Warn to stderr if --perspective is used on a universe without scoped_overlay."""
+    if not perspective:
+        return
+    for node in nodes.values():
+        if node.node_type == "universe":
+            if not node.header.get("scoped_overlay"):
+                print(
+                    f"Warning: --perspective '{perspective}' has no effect — "
+                    f"{node.node_id} does not declare scoped_overlay: true",
+                    file=sys.stderr,
+                )
+            return
+
+
 # ─── CLI ──────────────────────────────────────────────────────────────────────
 
 def main() -> int:
@@ -403,12 +509,33 @@ def main() -> int:
             "failing node. At depth 3, the full two-hop referencing chain is shown."
         ),
     )
+    parser.add_argument(
+        "--genre-report",
+        action="store_true",
+        dest="genre_report",
+        help=(
+            "Emit a table showing which checks are active, downgraded, or suppressed "
+            "for this universe's genre profile. Requires --universe or --path."
+        ),
+    )
+    parser.add_argument(
+        "--perspective",
+        metavar="TAG",
+        help=(
+            "Filter validation to nodes tagged with TAG plus the universe node. "
+            "Only applies when the universe declares scoped_overlay: true. "
+            "Requires --universe or --path."
+        ),
+    )
     args = parser.parse_args()
 
     if args.test:
         return run_test_mode()
 
     use_json = args.fmt == "json"
+
+    perspective = getattr(args, "perspective", None)
+    genre_report = getattr(args, "genre_report", False)
 
     if args.path:
         target = Path(args.path).resolve()
@@ -417,10 +544,14 @@ def main() -> int:
             return 1
         name = args.universe or target.name
         nodes = load_nodes(target)
-        result = validate_universe(nodes, as_of=args.as_of, depth=args.depth)
+        _check_perspective_compat(nodes, perspective)
+        result = validate_universe(nodes, as_of=args.as_of, depth=args.depth,
+                                   perspective=perspective)
         if use_json:
-            print(_format_json([(name, result)]))
+            print(_format_json([(name, result)], genre_report=genre_report))
         else:
+            if genre_report:
+                _print_genre_report(result.get("genre", ""), result.get("genre_overrides", {}))
             _print_result(result, name=name)
         return 0 if _overall(result) != "fail" else 1
 
@@ -431,14 +562,23 @@ def main() -> int:
                   f"in {UNIVERSES_DIR}", file=sys.stderr)
             return 1
         nodes = load_nodes(target)
-        result = validate_universe(nodes, as_of=args.as_of, depth=args.depth)
+        _check_perspective_compat(nodes, perspective)
+        result = validate_universe(nodes, as_of=args.as_of, depth=args.depth,
+                                   perspective=perspective)
         if use_json:
-            print(_format_json([(args.universe, result)]))
+            print(_format_json([(args.universe, result)], genre_report=genre_report))
         else:
+            if genre_report:
+                _print_genre_report(result.get("genre", ""), result.get("genre_overrides", {}))
             _print_result(result, name=args.universe)
         return 0 if _overall(result) != "fail" else 1
 
     # No flags — validate all universes
+    if genre_report or perspective:
+        print("Error: --genre-report and --perspective require --universe or --path",
+              file=sys.stderr)
+        return 1
+
     if not UNIVERSES_DIR.exists():
         print(f"Error: universes directory not found at {UNIVERSES_DIR}",
               file=sys.stderr)

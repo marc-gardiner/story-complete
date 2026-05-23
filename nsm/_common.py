@@ -275,6 +275,12 @@ def _get_genre_profile(genre: str) -> dict:
     return _load_genre_profiles().get(genre, {})
 
 
+def _load_check_override_keys() -> dict:
+    """Return the check_override_keys registry from meta.genre-profiles.yaml."""
+    data = _load_yaml_sections(_NSM_DIR / "meta.genre-profiles.yaml")
+    return data.get("check_override_keys", {})
+
+
 _OVERRIDE_MAP: dict[str, Optional[str]] = {
     "suppressed": None, "warning": "warn", "blocking": "block"
 }
