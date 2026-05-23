@@ -1,6 +1,6 @@
 id: test.rule-invalid-enum
 description: "rule.bad-rule has invalid category 'database' and invalid review_frequency 'daily' — Pass 1 must block on both enum fields"
-schema_version: "1.5"
+schema_version: "1.6"
 
 pass_1_result: fail
 pass_2_result: skip

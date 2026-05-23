@@ -1,4 +1,4 @@
-schema_version: "1.5"
+schema_version: "1.6"
 id: test.telemetry-unobservable-outcome
 description: >
   Scene with a blocking expected_outcome that has no telemetry binding. Pass 3 T3

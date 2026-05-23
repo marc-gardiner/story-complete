@@ -99,6 +99,8 @@ warnings:
 | `test.unresolved-variable` | 2 | Scene prose references a `{{scope.field}}` token the source node does not declare — variable injection | Pass 2 warn (not block) |
 | `test.broken-connection-ref` | 2 | Scene `connections.follows_from` names a node that does not exist | Pass 2 block |
 | `test.broken-story-character-ref` | 2 | Story `character` field references a character node that does not exist | Pass 2 block |
+| `test.milestone-forward-coherence` | 3 | Scene in milestone v1.0 has a typed precondition sourcing from a scene in milestone v1.1 — source ships after consumer; also triggers boundary-report INFORMs | Pass 3 warn |
+| `test.qus-conflict-candidate` | 3 | Two scenes declare `world_change[].sets` for the same world-state key with conflicting values and no `contradicts` edge between them | Pass 3 warn |
 | `test.rule-invalid-enum` | 1 | Rule node declares `category: database` and `review_frequency: daily` — both are invalid enum values | Pass 1 block |
 | `test.scene-invalid-pass-threshold` | 1 | Scene declares `pass_threshold: 1.5` — outside the valid `[0.0, 1.0]` range | Pass 1 block |
 | `test.universe-invalid-genre` | 1 | Universe declares a `genre` value not registered in `meta.genre-profiles.yaml` | Pass 1 block |

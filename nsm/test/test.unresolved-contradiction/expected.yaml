@@ -1,6 +1,6 @@
 id: test.unresolved-contradiction
 description: "scene.scene-a declares contradicts: [scene.scene-b] with no resolution documented — Pass 3 must block"
-schema_version: "1.5"
+schema_version: "1.6"
 
 pass_1_result: pass
 pass_2_result: pass
