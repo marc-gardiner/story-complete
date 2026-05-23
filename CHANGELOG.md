@@ -5,6 +5,27 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Phase 3 — Genre-aware pass execution: --genre-report, --perspective, scoped_overlay] — 2026-05-23
+
+### Added
+- `nsm/validate.py` — `--genre-report` CLI flag: emits a table of every `check_override_keys` entry with its registry default, genre profile override, and effective severity before the pass results; JSON mode adds a `genre_report` array per universe entry; requires `--universe` or `--path`
+- `nsm/validate.py` — `--perspective <tag>` CLI flag: when the target universe declares `scoped_overlay: true`, filters the node set to those tagged with `<tag>` plus the universe node before any pass runs; emits a stderr warning and skips filtering if `scoped_overlay` is not declared
+- `nsm/validate.py` — `_check_perspective_compat()`: pre-validation check that warns when `--perspective` is used on a universe without `scoped_overlay: true`
+- `nsm/validate.py` — `_genre_report_rows()`, `_print_genre_report()`, `_genre_report_json()`: build and emit the genre report in text and JSON formats
+- `nsm/validate.py` — `perspective` parameter on `validate_universe()`: applies tag-based node filtering when `scoped_overlay: true` and perspective is set; filters after universe node resolution so the universe node is always retained
+- `nsm/meta.schema.yaml` — `universe.scoped_overlay` optional boolean field: declares that the universe supports `--perspective` filtering; no Pass 1 enforcement (optional field); documented with example
+- `nsm/_common.py` — `_load_check_override_keys()`: loads the `check_override_keys` registry from `meta.genre-profiles.yaml` for use in genre report generation
+- `nsm/test/test.scoped-overlay-perspective/` — regression fixture: game-campaign universe with `scoped_overlay: true`; `character.dm-boss` tagged `dm-only` has no scene; without filtering produces Pass 3 warn; with `perspective: player` the dm-boss node is excluded and Pass 3 passes
+- `universes/story-complete/objects/object.nsm-validator.md` — self-model update: added "Genre-Aware Pass Execution" section documenting the genre profile override system, `--genre-report`, and `--perspective`/`scoped_overlay` behavior
+
+### Changed
+- `nsm/validate.py` — `_format_json()` now accepts `genre_report: bool` parameter; when true, adds `genre_report` array to each universe's JSON output
+- `nsm/validate.py` — `_run_fixture()` now reads `perspective` from `expected.yaml` and passes it to `validate_universe()`; enables fixture-level testing of perspective filtering
+- `nsm/validate.py` — `validate_universe()` result dict extended with `genre_overrides` and `scoped_overlay` keys
+- `universes/story-complete/objects/object.nsm-validator.md` — version bumped to 1.1
+
+---
+
 ## [Phase 3 — Pass 2 depth flag, decision_log check, spec root-cause traversal] — 2026-05-22
 
 ### Added

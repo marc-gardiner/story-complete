@@ -959,6 +959,18 @@ node_types:
           genre-level rules are in scope for coverage checks.
         example: "product-spec"
     optional_header_fields:
+      scoped_overlay:
+        type: boolean
+        description: >
+          When true, this universe supports tag-based content filtering via the
+          --perspective <tag> CLI flag. When --perspective is given and this field
+          is true, only nodes carrying the matching tag (plus the universe node
+          itself) are loaded into the validation run. Intended for large universes
+          where different stakeholders need a scoped view — e.g. player vs. DM
+          perspectives in a game-campaign universe. Omitting this field has no
+          effect; --perspective on a universe without scoped_overlay: true is
+          rejected at the CLI with an explanatory error.
+        example: true
       assertions:
         type: list of assertion objects
         description: >
