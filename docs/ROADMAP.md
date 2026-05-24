@@ -132,9 +132,11 @@ Model Chronium as a complete Story Complete universe. Source material and univer
 
 ---
 
-### 5. ~~Architecture and UI Design Skill Integration~~ — Retired
+### 5. ~~Architecture and UI Design Skill Integration~~ — Retired (generation); superseded by Marionette (validation)
 
-**Decision:** `module.architecture-brief` and `module.ui-brief` are not being built inside Story Complete. See Goal #2 for the full position statement.
+**Decision:** `module.architecture-brief` and `module.ui-brief` are not being built inside Story Complete. Story Complete does not generate artifacts — AI harnesses do. See Goal #2 for the full position statement.
+
+**What is not retired:** conformance *validation* of harness-generated architecture and UI artifacts against the spec graph. That is the Architecture Validator and UI Design Validator arms of Marionette (Goal #9) — a different capability with a different boundary.
 
 ---
 
@@ -149,6 +151,94 @@ This is testable. After any new universe is published, select a scene a first-ti
 ### 7. Narrative Integrity Framework ✅ Complete
 
 Four deterministic structural checks derived from narrative theory frameworks (Greimas, Propp, Dramatica, Genette), applied as Pass 3 rules. Schema additions (A1–A4), integrity rules (B1–B7), node backfill (C1–C5), and test fixtures (D1–D7) all shipped in Phase 3. See CHANGELOG.md for details.
+
+---
+
+### 9. Marionette — The Spec-Driven Validation Triad
+
+**The thesis:** The Story Complete universe is the single source of truth for what an implementation must do, how it must be structured, and how it must be experienced. Marionette is the name for the three conformance validators that check generated artifacts against that source of truth. AI harnesses generate; Marionette validates. The implementation is the marionette.
+
+**Three arms. One graph.**
+
+| Arm | Validates | Primary graph material |
+|---|---|---|
+| **Test Suite Validator** | Does the test suite cover what the spec declares? | `scene.expected_outcomes`, `pass_threshold`, `rules_in_effect`, `world_change[].sets`, `contrasts_with` |
+| **Architecture Validator** | Does the service structure match the object graph? | `object.depends_on`, `object.outcomes`, `rule.assertion`, `follows_from` chains |
+| **UI Design Validator** | Does the UI surface what the spec declares observable? | `object.exposes`, `character_state`, `location.spine_function`, `scene.expected_outcomes`, `location.leads_to` |
+
+**Distinction from retired Goal #5:** Goal #5 retired the idea of Story Complete *generating* architecture and UI briefs — that is the harness's job. Marionette is about *validating conformance* of harness-generated artifacts against the spec. Generation lives outside; validation lives here.
+
+---
+
+#### Test Suite Validator
+
+Every scene is a fixture. The validator reads the graph and checks that the implementation's test suite covers what the spec declares — in the right order, at the declared pass threshold, against the declared NFRs.
+
+**Determinism layers:**
+
+| Layer | What is deterministic | Dependency |
+|---|---|---|
+| **1 — Structure (~100%)** | Test inventory (one test per scene), suite grouping by story, execution order from `follows_from` topological sort, `pass_threshold` injection, `severity: blocking` vs `warning` split | Scene and story nodes |
+| **2 — Setup/teardown (~90%)** | Arrange phase from typed preconditions `{ source, outcome }` chained topologically; teardown from `world_change[].sets` key→value reset | `world_change[].sets` discipline from spec authors |
+| **3 — Assertion bodies (~60–80%)** | `## Expected Outcomes` list parsing; severity-tagged assertions; adversarial pairing from `contrasts_with` | Structured outcome authoring (parseable format already partially in schema) |
+| **4 — Semantic assertions (AI-assisted)** | Prose-to-executable assertion translation; adversarial input generation from `## When It Goes Wrong` | `module.adversarial-case-generation` (Phase 6 planned) |
+
+**The feedback loop:** The test runner writes `eval_result.*` nodes back into the universe. Pass rate vs `pass_threshold` is a first-class graph signal. A failing `eval_result` on a scene that other scenes depend on via `follows_from` propagates a coherence warning upstream. The spec defines done; the runner reports against it.
+
+**What needs to be built:**
+- [ ] `tools/test-suite-validator.py` — reads serialized universe graph; emits one test stub per scene (file named by scene ID); injects: setup chain (from typed preconditions), assertions (from `## Expected Outcomes` structured parse), adversarial cases (from `## When It Goes Wrong` structured parse), NFR checks (from `rules_in_effect` + `rule.assertion`), pass threshold
+- [ ] `tools/eval-writer.py` — accepts test runner output; writes `eval_result.*` nodes back to the universe; fields: `scene_id`, `run_date`, `pass_rate`, `threshold`, `result`, `outcome_detail[]`
+- [ ] Structured outcome format spec — parseable `## Expected Outcomes` format (outcome + severity + optional `assertion_expression`) that keeps prose human-readable while enabling Layer 3 determinism; schema advisory, not a required field change
+- [ ] Regression fixture: `test.test-suite-validator-three-pigs` — golden output for the Three Little Pigs universe; confirms generator produces correct stubs deterministically across schema versions
+
+**Schema investments that increase determinism:**
+- `world_change[].sets` (already in v1.6) — use consistently to enable machine-readable teardown
+- `outcome.assertion_expression` (proposed) — optional structured form alongside prose the validator can execute directly without LLM translation
+
+---
+
+#### Architecture Validator
+
+Checks whether an implementation's service architecture conforms to the object graph. The object decomposition is the bounded context decomposition; the dependency graph is the deployment dependency order; the outcome map is the event contract surface.
+
+**Determinism layers:**
+
+| Layer | What is deterministic | Dependency |
+|---|---|---|
+| **1 — Boundary mapping (~90%)** | Service names against `object.*` IDs; dependency edges against `object.depends_on`; published contracts against `object.outcomes` keys | Architecture manifest keyed by object node ID |
+| **2 — NFR conformance (~80%)** | `rule.assertion` values are measurable statements; checking implementation satisfies them requires integration with observability/monitoring | `rule.assertion` structured form + external metrics |
+| **3 — Scope conformance (~60%)** | Does this service's scope match the object node's declared responsibility? | `module.architecture-conformance` (reasoning module, planned) |
+
+**What needs to be built:**
+- [ ] Architecture manifest format spec — a structured, machine-readable description of services, their dependencies, and their event contracts; each service entry maps to an `object.*` node ID; format: JSON or YAML
+- [ ] `tools/architecture-validator.py` — reads serialized universe graph + architecture manifest; checks service boundaries against object nodes, dependency direction against `depends_on`, event contracts against `object.outcomes`, NFR satisfaction against `rule.assertion`
+- [ ] `module.architecture-conformance` — reasoning module for semantic scope checks: "does this service boundary match this object node's declared responsibility?"
+- [ ] `--slice architecture` enhancement on `serialize.py` — ensure the architecture slice emits all fields needed by the validator (outcomes, depends_on, rule assertions, follows_from chains)
+
+---
+
+#### UI Design Validator
+
+Checks whether a UI design conforms to the spec's declared observability, navigation, error coverage, and emotional state model. Harnesses generate screens from the graph; this validator checks what was generated against what was specified.
+
+**Determinism layers:**
+
+| Layer | What is deterministic | Dependency |
+|---|---|---|
+| **1 — Observability conformance (~90%)** | Does the screen expose all outcomes in `object.exposes`? Does it expose nothing absent from `object.exposes`? | UI manifest keyed by scene node ID; `object.exposes` populated |
+| **2 — Navigation conformance (~85%)** | Does the navigation graph match `location.leads_to`? Are all `follows_from` transitions reachable from the UI? | UI manifest includes navigation edges |
+| **3 — Error coverage (~75%)** | Does the UI handle the cases in `## When It Goes Wrong`? Structured parse of adversarial section | Structured adversarial format (shared with Test Suite Validator) |
+| **4 — Emotional alignment (AI-assisted)** | Are visual and copy cues appropriate for `character_state` at this scene? | `module.ui-conformance` (reasoning module, planned) |
+
+**What needs to be built:**
+- [ ] UI design manifest format spec — a structured description of what each screen exposes, how it navigates, and what error states it handles; each screen maps to a `scene.*` or `location.*` node ID
+- [ ] `tools/ui-validator.py` — reads serialized universe graph + UI manifest; checks observability against `object.exposes`, navigation against `location.leads_to`, error coverage against `## When It Goes Wrong`, outcome completeness for `severity: blocking` outcomes
+- [ ] `module.ui-conformance` — reasoning module for semantic checks: emotional tone alignment with `character_state`, micro-copy appropriateness against `location.atmosphere` and `character_state.expectation`
+- [ ] `--slice ui` enhancement on `serialize.py` — ensure the UI slice emits all fields needed by the validator (exposes, character states, location atmosphere, spine_function, navigation edges)
+
+---
+
+**Implementation project entry point:** `templates/CLAUDE.md` + `story-spec/` convention. See **Implementation Project Templates** in Ecosystem Integrations.
 
 ---
 
@@ -346,6 +436,16 @@ Why Supabase over self-hosted Postgres: zero operational overhead, open source (
 ## Ecosystem Integrations
 
 Story Complete produces the validated graph. Ecosystem integrations are the surfaces through which that graph connects to adjacent tooling — both as an exporter and as an importer from existing spec artifacts.
+
+### Implementation Project Templates
+
+Story Complete as a platform requires a standard entry point for downstream implementation projects. The convention: a `story-spec/` directory at the implementation project root holds the exported NSM context; `templates/CLAUDE.md` in this repository provides the Claude Code context file.
+
+- [x] `templates/CLAUDE.md` — Claude Code context file for implementation projects; instructs Claude on graph literacy, node type semantics, connection meanings, task patterns, invariants, and the upstream reporting protocol; references `story-spec/context.md` by convention; no user-fillable placeholders
+- [x] `docs/SETUP.md` — "Starting an Implementation Project" section documenting the `story-spec/` convention and export → template → re-export workflow
+- [ ] `tools/init-impl-project.py` — scaffolding script: accepts `--universe <name>` and `--output <dir>`; runs `nsm-context export`, copies `templates/CLAUDE.md` to the output directory root, creates `story-spec/` with the exported context; one command from validated universe to ready implementation project
+
+---
 
 ### OpenSpec `[priority]`
 

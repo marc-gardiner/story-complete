@@ -4,6 +4,42 @@ Reference document for long-term strategy, market positioning, domain expansion,
 
 ---
 
+## Authoring Surface — Natural Language Chat
+
+The authoring surface is a conversational interface. Users describe their product in natural language; the NSM graph builds invisibly underneath. Validation feedback — errors, warnings, suggestions — surfaces in the conversation as the graph is constructed. Users never see node types, connection semantics, or schema fields. The format is the engine. It is never the interface.
+
+This is a design constraint, not a feature: if a user has to learn the format, the product has failed. The chat interface is the abstraction layer that makes the NSM engine accessible without teaching. People already think in stories. The product meets them there.
+
+### Two entry points, one engine
+
+**MCP server — free distribution channel**
+
+An open-source Story Complete MCP server connects to Claude Desktop in one click. Users get the full conversational authoring experience: describe a product, graph builds invisibly, Pass 1–3 validation feedback surfaces in the conversation. The user's Claude subscription covers the LLM cost. Story Complete's server cost is the validator only — near zero per user. This channel is self-selecting: the people who configure an MCP server are technical early adopters who evangelize. They do the marketing.
+
+Conversion point: when the user wants to check their implementation against the spec, they hit the hosted SaaS for the Marionette report. That is the moment the MCP user becomes a paying customer.
+
+**Hosted SaaS chat — monetizable surface**
+
+For users without Claude Desktop or who prefer zero setup, the SaaS hosts the same conversational interface powered by the Claude API. Story Complete owns the billing relationship: users pay Story Complete, Story Complete pays Anthropic. No API key sharing. No trust problem.
+
+### Authoring cost architecture
+
+The authoring loop is cheap because the determinism boundary does most of the work.
+
+Pass 1–3 validation is free — pure Python, no API call, runs in milliseconds. Most feedback in the authoring loop costs nothing. The LLM is invoked at three bounded moments only:
+
+1. **Scaffolding** — natural language intent → structured graph node. Schema-constrained generation (JSON output, required fields fixed). Small model (Haiku-class). One call per authoring action.
+2. **Semantic validation** — Pass 4 coherence checks against the graph. Larger model, but the universe context is a fixed prompt cache block. ~50% token cost reduction on every call after the first.
+3. **On-demand reasoning** — contradiction resolution, INVEST/SPIDR assessment, emotional arc review. Explicitly user-triggered, not continuous. Rate-limited on free tier.
+
+The iteration loop — describe → scaffold → validate → revise — costs one small model call plus zero for all validation feedback. Pass 4 fires only when a node is structurally clean, so semantic reasoning is never paid for on a node that would fail a reference check.
+
+### API tier
+
+Programmatic access to the Marionette report. Teams pipe their implementation through the endpoint, receive a structured JSON report, display it in their own dashboard or CI pipeline. Story Complete never sees their code. Cost per call is one Marionette run. Priced per call or per month with a run limit — predictable margin from day one.
+
+---
+
 ## Infrastructure and OpEx Strategy: Service-Hosted, Freemium-Gated
 
 Story Complete operates as a hosted service. The deterministic validation layer is free. The LLM/AI layer is the gated paid tier.
@@ -24,27 +60,36 @@ Story Complete operates as a hosted service. The deterministic validation layer 
 
 | Tier | What's included | Price |
 |---|---|---|
-| **Free** | Pass 1–3 deterministic validation, CLI, Obsidian plugin, serialize/export | $0 |
-| **Pro** | Pass 4 LLM reasoning, authoring assistant, story review, contradiction resolution | Subscription (TBD) |
-| **Team** | Concurrent editing, review workflows, audit trail, team collaboration | Subscription (TBD) |
+| **Free (MCP)** | Full conversational authoring via Claude Desktop MCP; Pass 1–3 validation; LLM cost covered by user's Claude subscription | $0 |
+| **Free (SaaS)** | Hosted SaaS chat; limited authoring sessions/month; Pass 1–3 validation; no Marionette report | $0 |
+| **Pro** | Unlimited hosted SaaS authoring; Marionette reports (Test Suite + Architecture + UI Design validators); Pass 4 reasoning | Subscription (TBD) |
+| **API** | Programmatic Marionette report generation; structured JSON output; CI/CD integration | Per call or monthly run limit (TBD) |
 
-The gate follows the architecture: deterministic features have zero marginal cost and are free permanently. AI features have real compute cost and are subscription-gated.
+The gate follows the cost structure: authoring is cheap (small model + free validation), so a generous free tier is sustainable. The Marionette report is the value delivery moment — that is where the conversion happens and where the subscription is justified.
 
-### Try-Before-You-Buy: Demo Sandbox
+### Try-Before-You-Buy
 
 ```
-"Try Story Complete Free"
+Claude Desktop + MCP server (free, zero setup for existing Claude users)
      ↓
-Instant access — no account required for CLI and Obsidian plugin
+Describe product in natural language → graph builds invisibly → validation feedback in chat
      ↓
-CMS pre-loaded with example universes (three-pigs, career-compass)
+Implementation is ready → want to check conformance → Marionette report
      ↓
-Full Pro trial: 30 days of LLM authoring features
-     ↓
-Convert to paid subscription to keep Pro features and team collaboration
+Sign up for Pro → first report → conversion
 ```
 
-**Result:** Users experience the full product before committing. Conversion happens at the point where they want AI authoring or team collaboration — the two features that justify the subscription.
+Alternatively, for users without Claude Desktop:
+
+```
+Hosted SaaS chat (free tier, no account required initially)
+     ↓
+Limited authoring sessions → hit the limit → upgrade prompt
+     ↓
+Pro tier unlocks unlimited authoring + Marionette reports
+```
+
+**Result:** The MCP channel self-selects technical early adopters at zero acquisition cost. The hosted SaaS converts everyone else. Both paths converge on the Marionette report as the conversion moment.
 
 ---
 
@@ -190,24 +235,23 @@ The GitHub repository is the reference implementation. The articles drive reader
 ## The Three-Surface Offering
 
 ```
-[Author]         →     [Validate]             →     [Export]
-Claude plugin         Story Complete Harness        Stakeholder summary
-Obsidian plugin       Genre-aware passes            Architecture brief
-Standalone app        Layer 1/2/3 checks            UI design brief
-                      Universe fixtures             Jira tickets
-                                                    Gherkin tests
+[Author — Natural Language Chat]  →  [Validate — NSM Engine]  →  [Report]
+MCP server (free)                      Pass 1–3 (deterministic)     Marionette Report (paid)
+Hosted SaaS chat (free + paid)         Pass 4 (AI reasoning)        API (paid)
 ```
 
-The product is not a linter. It is not a documentation tool. It is the authoring and validation layer that sits between a product idea and its implementation — and the export layer that makes the validated model consumable by every downstream discipline.
+The product is not a linter. It is not a documentation tool. It is the layer between a product idea and its implementation that makes conformance computable — and the report that proves whether a generated implementation matches the spec.
 
-**The governance assistant persona:** Naming deferred until the Claude/Obsidian plugin is closer to shipping. The name should reference authoring or narrative, not governance or validation.
+Users describe. The engine validates. The report is the output. The NSM format is never visible.
 
-**Open source strategy:** Open source the schema and harness; sell the authoring experience and team collaboration.
+**The governance assistant persona:** Naming deferred until the chat interface is closer to shipping. The name should reference authoring or narrative, not governance or validation.
 
-- `nsm/meta.*.yaml` files: public, versioned, forkable. The schema is the methodology. It gets cited.
-- Validation CLI: open source. The harness validates the open schema. Anyone can run it.
-- Authoring experience (Claude plugin, Obsidian plugin, standalone app): the product.
-- Consulting wedge: "I will run Story Complete integrity validation on your product spec and show you what's broken." Enterprise entry point.
+**Open source strategy:** Open source the schema and the validator; sell the authoring experience and the Marionette report.
+
+- `nsm/meta.*.yaml` files: public, versioned, forkable. The schema is the methodology. It gets cited. Anyone can read it — but no one who uses the SaaS needs to.
+- Validation CLI: open source. The engine validates the open schema. Power users and contributors run it directly.
+- MCP server: open source. Zero-cost distribution to Claude Desktop users.
+- Authoring chat surface and Marionette report: the product. Hosted, subscription-gated.
 
 ---
 
@@ -507,25 +551,33 @@ The original Phase 5 plan was a standalone web application. The file-based workf
 
 ## Monetization Strategy
 
-### The Model: Freemium Service
+### The Model: Grassroots SaaS
 
-Story Complete is a hosted service with a permanent free tier and a subscription-gated AI tier.
+Story Complete targets hobbyists, indie developers, startups, and small teams. The TAM is large; the price per team is small; the operating cost is near zero for the authoring surface (deterministic validation is free, LLM cost is bounded by the prompt caching architecture). This combination — low price, low cost, large volume — keeps the product accessible and keeps downmarket competitors uneconomical: they would need the same volume at the same price with the same margin to compete, which requires building the full NSM engine stack.
 
 **Free permanently:**
-- Pass 1–3 deterministic validation (CLI and Obsidian plugin)
-- serialize/export (JSON, Mermaid, Cypher)
-- Single-user authoring via Obsidian plugin
+- MCP server: full conversational authoring via Claude Desktop; LLM cost is the user's subscription
+- Hosted SaaS chat (limited sessions): authoring with Pass 1–3 validation feedback
+- Open source validator CLI and schema
 
-**Subscription (Pro/Team):**
-- Pass 4 LLM reasoning (authoring assistant, story review, contradiction resolution)
-- Web CMS with concurrent editing and team collaboration
-- Audit trail and review workflows
+**Pro (subscription):**
+- Unlimited hosted SaaS authoring sessions
+- Marionette reports: Test Suite Validator + Architecture Validator + UI Design Validator
+- Pass 4 semantic reasoning (contradiction resolution, INVEST/SPIDR, emotional arc review)
+- Report history and diff across commits
 
-**Enterprise consulting:** Help organizations design their first universe and operationalize governance. High-touch, high-value work that scales separately from the product subscription.
+**API:**
+- Programmatic Marionette report generation
+- Structured JSON output for CI/CD integration and custom dashboards
+- Priced per call or monthly run limit
+
+### Why the Marionette report is the right paid gate
+
+The free tier delivers the authoring value: users get a validated spec graph through natural language conversation at no cost. The paid tier delivers the conformance value: proof that the implementation matches the spec. These are distinct moments in the workflow — the authoring happens once per feature, the conformance check happens on every meaningful commit. The recurring nature of the Marionette check is what justifies a recurring subscription.
 
 ### Why Not BYOK
 
-Asking users to provide their own LLM API key to a third-party service introduces a trust problem: users reasonably wonder whether their key will be used for other users' requests. The cleaner model — service-owned API keys, subscription pricing — removes that concern entirely. It is also the model used by every successful AI SaaS product. Users pay Story Complete; Story Complete pays the provider; no credential sharing required.
+Asking users to provide their own LLM API key introduces a trust problem: users reasonably wonder whether their key is used for other users' requests. The cleaner model — service-owned API keys, subscription pricing — removes that concern. Users pay Story Complete; Story Complete pays Anthropic. No credential sharing required.
 
 ---
 
