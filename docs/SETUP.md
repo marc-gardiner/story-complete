@@ -176,6 +176,46 @@ Run a full graph integrity check after:
 
 ---
 
+## Starting an Implementation Project
+
+An implementation project builds against a validated Story Complete universe. It consumes the graph as a read-only specification; it does not author or modify nodes.
+
+### Step 1 — Export the universe context
+
+From the Story Complete repository, export the target universe:
+
+```bash
+python nsm/tools/nsm-context-export.py --universe {universe-name} --output path/to/impl-project/story-spec/context.md
+```
+
+This produces the serialized NSM graph — all nodes, all connections, schema version — in a single Claude-friendly file.
+
+### Step 2 — Install the CLAUDE.md template
+
+Copy `templates/CLAUDE.md` from this repository to the root of the implementation project:
+
+```bash
+cp templates/CLAUDE.md path/to/impl-project/CLAUDE.md
+```
+
+The template references `story-spec/context.md` by convention. Do not rename that file or move it out of `story-spec/`. Claude reads it at the start of every implementation session — no manual configuration required.
+
+### Step 3 — Conventions the template assumes
+
+| Convention | Path |
+|---|---|
+| Serialized universe context | `story-spec/context.md` |
+| CLAUDE.md template (source) | `templates/CLAUDE.md` in this repo |
+| CLAUDE.md (destination) | root of the implementation project |
+
+The template contains no user-fillable placeholders. Universe name, schema version, and all node IDs are discovered by Claude from `story-spec/context.md` at session start.
+
+### Step 4 — Re-export when the spec changes
+
+Whenever a Story Complete universe is updated and merged, re-run the export and commit the updated `story-spec/context.md` in the implementation project. Implementation sessions started before the re-export are working against a stale spec.
+
+---
+
 ## Troubleshooting
 
 ### "Connection reference does not resolve"
