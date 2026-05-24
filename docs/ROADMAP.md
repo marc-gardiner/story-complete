@@ -152,6 +152,36 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 ---
 
+### 9. Marionette — Spec-Driven Test Suite
+
+**The thesis:** The Story Complete universe IS the test suite. Every scene is a fixture. The test generator reads the graph and emits tests; the implementation runs them; `eval_result` nodes flow back. The spec controls what is tested, in what order, at what pass threshold, against which NFRs. The implementation is the marionette.
+
+**Determinism layers:**
+
+| Layer | What is deterministic | Dependency |
+|---|---|---|
+| **1 — Structure (~100%)** | Test inventory (one test per scene), suite grouping by story, execution order from `follows_from` topological sort, `pass_threshold` injection, `severity: blocking` vs `warning` split | Scene and story nodes |
+| **2 — Setup/teardown (~90%)** | Arrange phase from typed preconditions `{ source, outcome }` chained topologically; teardown from `world_change[].sets` key→value reset | `world_change[].sets` discipline from spec authors |
+| **3 — Assertion bodies (~60–80%)** | `## Expected Outcomes` list parsing; severity-tagged assertions; adversarial pairing from `contrasts_with` | Structured outcome authoring (parseable format already partially in schema) |
+| **4 — Semantic assertions (AI-assisted)** | Prose-to-executable assertion translation; adversarial input generation from `## When It Goes Wrong` | `module.adversarial-case-generation` (Phase 6 planned) |
+
+**The feedback loop:** The test runner writes `eval_result.*` nodes back into the universe. Pass rate vs `pass_threshold` is a first-class graph signal. A failing `eval_result` on a scene that other scenes depend on via `follows_from` propagates a coherence warning upstream. The spec defines done; the runner reports against it.
+
+**What needs to be built:**
+
+- [ ] `tools/test-generator.py` — reads serialized universe graph; emits one test stub per scene (file named by scene ID); injects: setup chain (from typed preconditions), assertions (from `## Expected Outcomes` structured parse), adversarial cases (from `## When It Goes Wrong` structured parse), NFR checks (from `rules_in_effect` + `rule.assertion`), pass threshold
+- [ ] `tools/eval-writer.py` — accepts test runner output; writes `eval_result.*` nodes back to the universe; fields: `scene_id`, `run_date`, `pass_rate`, `threshold`, `result`, `outcome_detail[]`
+- [ ] Structured outcome format spec — define a parseable `## Expected Outcomes` format (outcome + severity + optional assertion_expression field) that keeps prose human-readable while enabling Layer 3 determinism; proposed as a schema advisory (not a required field change)
+- [ ] Regression fixture: `test.marionette-three-pigs` — golden test output for the Three Little Pigs universe; confirms generator produces correct test stubs deterministically across schema versions
+
+**Schema investments that increase determinism:**
+- `world_change[].sets` (already in v1.6) — use consistently to enable machine-readable teardown
+- `outcome.assertion_expression` (proposed) — optional structured form alongside prose that the generator can execute directly without LLM translation
+
+**Implementation project entry point:** `templates/CLAUDE.md` + `story-spec/` convention. See **Implementation Project Templates** in Ecosystem Integrations.
+
+---
+
 ### 8. SDD Ecosystem Positioning
 
 **Positioning claim (decided):** Story Complete is a spec-driven development tool differentiated by semantic graph integrity — satisfiability checking, reachability, coverage enforcement, and narrative framework rules — that lightweight SDD tools do not provide. The claim is not "better than OpenSpec"; it is "the validation layer that makes SDD guarantees computable."
@@ -346,6 +376,16 @@ Why Supabase over self-hosted Postgres: zero operational overhead, open source (
 ## Ecosystem Integrations
 
 Story Complete produces the validated graph. Ecosystem integrations are the surfaces through which that graph connects to adjacent tooling — both as an exporter and as an importer from existing spec artifacts.
+
+### Implementation Project Templates
+
+Story Complete as a platform requires a standard entry point for downstream implementation projects. The convention: a `story-spec/` directory at the implementation project root holds the exported NSM context; `templates/CLAUDE.md` in this repository provides the Claude Code context file.
+
+- [x] `templates/CLAUDE.md` — Claude Code context file for implementation projects; instructs Claude on graph literacy, node type semantics, connection meanings, task patterns, invariants, and the upstream reporting protocol; references `story-spec/context.md` by convention; no user-fillable placeholders
+- [x] `docs/SETUP.md` — "Starting an Implementation Project" section documenting the `story-spec/` convention and export → template → re-export workflow
+- [ ] `tools/init-impl-project.py` — scaffolding script: accepts `--universe <name>` and `--output <dir>`; runs `nsm-context export`, copies `templates/CLAUDE.md` to the output directory root, creates `story-spec/` with the exported context; one command from validated universe to ready implementation project
+
+---
 
 ### OpenSpec `[priority]`
 
