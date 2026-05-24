@@ -104,10 +104,12 @@ Every node is a markdown file with a JSON front-matter block in a fenced code bl
 **Phase:** 3 — Validation Pipeline (active)
 **Phases complete:** 0, 0.5, 1, 2, 3 (partial)
 **Nodes:** see `universes/` subdirectory counts
-**Schema version:** 1.4
+**Schema version:** 1.6
 - v1.2: `scene.world_change`, `object.outcomes`, `milestone`, `scene_type`, `story_type`
 - v1.3: `scene.character_state`, `scene.character_state_after`, `story.emotional_arc`
 - v1.4: `rule.actant_roles`, `object.exposes`, `location.spine_function`, `scene.world_change[].outcome_type`
+- v1.5: `universe.universe_role` required field (standard / test-fixture / self-model)
+- v1.6: `scene.world_change[].sets` (world-state key→value mutation for QUS conflict detection), milestone coherence checks (3.13/3.14), QUS conflict-free detection (3.15)
 **Emotion vocabulary:** `nsm/meta.emotion-vocabulary.yaml` — Junto Institute wheel, 3-level hierarchy
 **Open questions:** See `universes/career-compass/objects/object.job-matching.md` → Open Questions
 
@@ -123,9 +125,65 @@ Pass 1: schema conformance. Pass 2: reference resolution. Pass 3: semantic graph
 
 ---
 
+## Connection Semantics
+
+Connections are typed claims, not metadata. Each carries a specific meaning enforced by the integrity checker.
+
+| Connection | What it declares |
+|---|---|
+| `follows_from` | Causal dependency — this node cannot occur without the referenced node having occurred first. The backbone of the plot graph. Circular chains are a blocking error. |
+| `leads_to` | Inverse of `follows_from` — informational from the enabling side. Declare only when the earlier node's reviewer needs to know what it enables. |
+| `contrasts_with` | Same character + location + object, different outcome. The design boundary between two variants. Both nodes must share at least two of: character, location, object. |
+| `contradicts` | Expected outcomes cannot both be true — unresolved design decision. **Both nodes are merge-blocked** until the contradiction is resolved and documented. |
+| `runs_parallel_to` | Simultaneous in the story-world. Signals potential shared-state conflict. May not coexist with `follows_from` on the same pair. |
+| `foreshadows` | Planned but not yet authored. Target node need not exist. Replace with `follows_from` or `leads_to` once the target is authored. |
+| `rules_in_effect` | Which world rules (NFRs) govern this scene. More than two on one scene triggers the SPIDR R-dimension signal. |
+| `satisfied_by` | Which scenes produce the world state this `condition.` node asserts. Used by the validator to verify condition reachability. |
+| `violated_by` | Which scenes un-satisfy (invalidate) this condition. Optional; a condition never invalidated declares none. |
+
+---
+
+## Before Starting Any Task
+
+### Before authoring or modifying a node
+
+1. Read `nsm/meta.schema.yaml` — the node type's required fields, optional fields, and allowed values
+2. Read `nsm/meta.connection-types.yaml` — which connection types are valid for this node type
+3. Read the referenced character, location, and object files the node will reference
+4. Run `python nsm/validate.py --universe {name}` after authoring; resolve all errors before committing
+
+### Before adding or modifying a validator pass or check
+
+1. Read `universes/story-complete/` — the self-model universe specifies what the validator does; understand what is currently declared before extending it
+2. Read `nsm/meta.schema.yaml` — if the new check references a schema field, confirm the field exists at the correct version
+3. Add or update the regression fixture in `nsm/test/` before writing the check — fixture first, implementation second
+4. Run `python nsm/validate.py --universe story-complete` before and after — the self-model must reflect the new capability
+
+### Before modifying the schema (`meta.schema.yaml`)
+
+1. Read the existing changelog block at the top of `meta.schema.yaml` — understand the versioning pattern
+2. Read `universes/story-complete/` — the self-model must be updated in the same PR as any schema change
+3. Confirm the change is additive (new optional field) or blocking (new required field) — required field additions require backfill across all active universes
+4. Increment the schema version; add a changelog entry describing the change, its purpose, and whether existing nodes require changes
+
+### Before modifying a reasoning module (`meta.reasoning-modules.yaml`)
+
+1. Read the module's `input_contract` and `output_contract` — confirm the change is compatible
+2. Increment `prompt_version` on the module — mismatch from eval baseline is a blocking error
+3. Confirm `eval_ref` still applies; update or note if the eval needs revision
+4. Do not add a module call outside this registry — the determinism boundary is a non-negotiable rule
+
+### Before modifying a tool (`serialize.py`, `nsm_context.py`, `validate.py`)
+
+1. Read `universes/story-complete/objects/` — the self-model declares what each tool does; check whether the change is already specced or is a new capability
+2. If it is a new capability, update the relevant object node and any scenes that exercise it in the same PR
+3. Run `python nsm/validate.py --test` — all 53+ fixtures must pass
+
+---
+
 ## Common Session Tasks
 
-See `docs/AUTHORING.md` for authoring templates (new character, new scene, integrity check, stakeholder review, coverage check).
+See `docs/AUTHORING.md` for full authoring templates (new character, new scene, integrity check, stakeholder review, coverage check).
 
 ---
 
@@ -158,7 +216,9 @@ See `docs/CONTRIBUTING.md` for maintenance triggers and schema version change ch
 
 ### Universe Self-Model
 
-`universes/story-complete/` has `universe_role: self-model`. After any capability change to this project — new Pass 3 checks, new schema fields, new meta files, new serializer flags, changed outcomes, or retired features — inspect `universes/story-complete/` for necessary updates. Run `python nsm/validate.py --universe story-complete` before and after. The story-complete universe is the self-model of the product; it must remain current with every shipped capability. Drift between the product and its own self-model is a documentation failure. This inspection is not optional and is not deferred to a later PR.
+`universes/story-complete/` is the governing spec for this project's own development — the same relationship that any implementation project has with the universe it consumes. Read it before capability work begins. It declares what Story Complete does, what each tool produces, what each validator pass checks, and what the expected outcomes are. If the self-model does not describe a capability you are about to build, the capability is unspecced — author the node first.
+
+After any capability change — new Pass 3 checks, new schema fields, new meta files, new serializer flags, changed outcomes, or retired features — inspect `universes/story-complete/` for necessary updates. Run `python nsm/validate.py --universe story-complete` before and after. Drift between the product and its own self-model is a documentation failure. This inspection is not optional and is not deferred to a later PR.
 
 The validator enforces this structurally: running `python nsm/validate.py --universe story-complete` emits a Pass 3 INFORM identifying the universe as the self-model and reminding you to verify currency. That INFORM is expected and must remain in `test.golden-story-complete`.
 
