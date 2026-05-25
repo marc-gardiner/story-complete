@@ -329,7 +329,13 @@ The open source MCP server (local, no auth) is the adoption channel — configur
 | `resolve_contradiction` | Graph analysis + delegation prompt (resolution options with rationale) | (Phase 4 authoring layer) | Free |
 | `review_story` | Graph analysis + delegation prompt (INVEST/SPIDR narrative feedback) | (Phase 4 authoring layer) | Free |
 
-**Delegation prompt tools are free** — Story Complete does the deterministic graph work (identifying the contradiction, extracting the relevant nodes, constructing a schema-aware prompt); the agent pays to run the resulting prompt. No inference cost on the server side, ever.
+**The tier gate is a single rule: any server-side token consumption is a paid feature.**
+
+- Deterministic operations (Python, no LLM) → free
+- Delegation prompts (server constructs prompt, agent runs it locally) → free; Story Complete pays no tokens
+- Server-side LLM call (Pass 4 reasoning, AI-assisted Marionette layers) → paid; requires API key
+
+This gate is principled, not arbitrary. It follows the cost structure exactly: Story Complete only charges for what it pays for.
 
 **API key model:**
 - Keys are issued per-organization via the Story Complete dashboard

@@ -62,14 +62,24 @@ Story Complete operates as a hosted service. The deterministic validation layer 
 
 ### Freemium Gate
 
+**The gate is a single rule: any server-side token consumption is a paid feature.**
+
+| Operation | Tier | Why |
+|---|---|---|
+| Pass 1–3 validation | Free | Pure Python — Story Complete pays no tokens |
+| Serialize, export context | Free | Deterministic — no LLM involved |
+| Delegation prompts (scaffold, resolve, review) | Free | Agent runs the prompt locally; Story Complete pays nothing |
+| Pass 4 reasoning | Paid | Server-side LLM call |
+| Marionette AI-assisted layers (Layer 3/4) | Paid | Server-side LLM call |
+| Full Marionette report (all layers) | Paid | Includes server-side LLM layers |
+
 | Tier | What's included | Price |
 |---|---|---|
-| **Free (MCP)** | Full conversational authoring via Claude Desktop MCP; Pass 1–3 validation; LLM cost covered by user's Claude subscription | $0 |
-| **Free (SaaS)** | Hosted SaaS chat; limited authoring sessions/month; Pass 1–3 validation; no Marionette report | $0 |
-| **Pro** | Unlimited hosted SaaS authoring; Marionette reports (Test Suite + Architecture + UI Design validators); Pass 4 reasoning | Subscription (TBD) |
+| **Free** | Pass 1–3 validation; serialize; export context; all delegation prompt tools; MCP server (local and hosted) | $0 |
+| **Pro** | All free features + Pass 4 reasoning; full Marionette reports (Test Suite + Architecture + UI Design) | Subscription (TBD) |
 | **API** | Programmatic Marionette report generation; structured JSON output; CI/CD integration | Per call or monthly run limit (TBD) |
 
-The gate follows the cost structure: authoring is cheap (small model + free validation), so a generous free tier is sustainable. The Marionette report is the value delivery moment — that is where the conversion happens and where the subscription is justified.
+The gate is self-explaining to users: "If Story Complete is doing the thinking, you're on a paid tier. If your own LLM is doing the thinking, it's free."
 
 ### Try-Before-You-Buy
 
