@@ -6,73 +6,72 @@
 flowchart TD
     subgraph AUTH["Authoring Surface"]
         AUTHOR(["Spec Author"])
-        OBS["Obsidian Plugin\n― Phase 2 ―"]
-        LLMAUTH["LLM Authoring Layer\n― Phase 4 ―"]
+        OBS["Obsidian Plugin (Phase 2)"]
+        LLMAUTH["LLM Authoring Layer (Phase 4)"]
     end
 
     subgraph UNIVERSE["Universe — markdown source of truth"]
-        MD[("characters · locations\nobjects · scenes\nstories · rules\nconditions · eval_results")]
-        SCHEMA["nsm/meta.*\nschema · connection types\ngenre profiles · reasoning modules"]
+        MD[("characters, locations, objects\nscenes, stories, rules\nconditions, eval_results")]
+        SCHEMA["nsm/meta.* schema files\nnode types, connection types\ngenre profiles, modules"]
     end
 
     subgraph PLATFORM["Platform Core — nsm/ + tools/"]
-        VAL["validate.py\n──────────────\nPass 1 — Schema conformance\nPass 2 — Reference resolution\nPass 3 — Semantic graph\nPass 4 — Fixture assertions"]
-        SER["serialize.py\n──────────────\nFull graph JSON\nSlices: architecture · ui\ngherkin · stakeholder · openspec"]
-        CTX["nsm_context.py\n──────────────\nCharacter state continuity\nSatisfiable world state\nGraph gap analysis · Schema ref"]
+        VAL["validate.py\nPass 1 Schema conformance\nPass 2 Reference resolution\nPass 3 Semantic graph\nPass 4 Fixture assertions"]
+        SER["serialize.py\nFull graph JSON\nSlices: architecture, ui, gherkin, stakeholder"]
+        CTX["nsm_context.py\nCharacter state continuity\nSatisfiable world state\nGraph gaps, Schema ref"]
     end
 
     subgraph MCP["MCP Server — tools/mcp_server.py"]
-        MCPT["validate_universe\nserialize_universe\nexport_context\nget_schema · list_universes"]
+        MCPT["validate_universe\nserialize_universe\nexport_context\nget_schema, list_universes"]
     end
 
-    subgraph AGENTS["Agents & CI"]
+    subgraph AGENTS["Agents and CI"]
         CC["Claude Code"]
         CUR["Cursor"]
-        CI["GitHub Actions\nCI/CD"]
+        CI["GitHub Actions"]
     end
 
     subgraph HARNESS["AI Harness — generates implementation artifacts"]
-        direction LR
         TS["Test Suite"]
-        ARCHM["Architecture\nManifest"]
-        UIM["UI Design\nManifest"]
+        ARCHM["Architecture Manifest"]
+        UIM["UI Design Manifest"]
     end
 
     subgraph MARIONETTE["Marionette — validates artifacts against spec"]
-        TSV["Test Suite\nValidator"]
-        ARCHV["Architecture\nValidator"]
-        UIV["UI Design\nValidator"]
-        ER[("eval_result.*\nimmutable run records\nwritten back to universe")]
+        TSV["Test Suite Validator"]
+        ARCHV["Architecture Validator"]
+        UIV["UI Design Validator"]
+        ER[("eval_result nodes\nwritten back to universe")]
     end
 
-    AUTHOR -->|"writes node files"| MD
-    OBS -. "guided authoring" .-> AUTHOR
-    LLMAUTH -. "node scaffolding\n(delegation prompt)" .-> MD
+    AUTHOR -->|writes| MD
+    OBS -.-> AUTHOR
+    LLMAUTH -.-> MD
 
     MD --> VAL
     SCHEMA --> VAL
-    VAL -->|"passing"| SER
-    VAL -->|"passing"| CTX
+    VAL -->|passing| SER
+    VAL -->|passing| CTX
 
-    SER -->|"universe.json"| HARNESS
+    SER -->|universe.json| HARNESS
 
-    CC -->|"MCP tool calls"| MCPT
-    CUR -->|"MCP tool calls"| MCPT
-    CI -->|"runs directly"| VAL
-    MCPT -->|"wraps"| VAL
-    MCPT -->|"wraps"| SER
-    MCPT -->|"wraps"| CTX
+    CC -->|MCP calls| MCPT
+    CUR -->|MCP calls| MCPT
+    CI -->|runs directly| VAL
+    MCPT -->|wraps| VAL
+    MCPT -->|wraps| SER
+    MCPT -->|wraps| CTX
 
-    SER -->|"universe.json\n(spec graph)"| TSV
-    SER -->|"universe.json\n(spec graph)"| ARCHV
-    SER -->|"universe.json\n(spec graph)"| UIV
-    TS -->|"implementation artifact"| TSV
-    ARCHM -->|"implementation artifact"| ARCHV
-    UIM -->|"implementation artifact"| UIV
+    SER -->|spec graph| TSV
+    SER -->|spec graph| ARCHV
+    SER -->|spec graph| UIV
+    TS -->|artifact| TSV
+    ARCHM -->|artifact| ARCHV
+    UIM -->|artifact| UIV
     TSV --> ER
     ARCHV --> ER
     UIV --> ER
-    ER -->|"feedback loop"| MD
+    ER -->|feedback| MD
 ```
 
 ---
@@ -83,8 +82,8 @@ flowchart TD
 |---|---|---|
 | **Universe** | Markdown node files — the source of truth | `universes/{name}/**/*.md` |
 | **Schema** | Node type definitions, connection types, genre profiles | `nsm/meta.*.yaml` |
-| **Validate** | Deterministic Pass 1–4 integrity checker | `nsm/validate.py` + `nsm/_*.py` |
-| **Serialize** | Graph → JSON exporter; supports slice modes | `tools/serialize.py` |
+| **Validate** | Deterministic Pass 1-4 integrity checker | `nsm/validate.py` + `nsm/_*.py` |
+| **Serialize** | Graph to JSON exporter; supports slice modes | `tools/serialize.py` |
 | **Context export** | Authoring context package for LLM injection | `tools/nsm_context.py` |
 | **MCP Server** | Exposes platform tools to AI agents via stdio | `tools/mcp_server.py` |
 | **Marionette** | Validates implementation artifacts against the spec | `tools/{test,architecture,ui}-validator.py` _(planned)_ |
@@ -98,7 +97,7 @@ no randomness. The only LLM-touching path is Pass 4 reasoning modules, which are
 explicitly registered in `nsm/meta.reasoning-modules.yaml` and invoked through a
 controlled interface.
 
-Marionette validators are also deterministic for Layers 1–3 of each arm. Layer 4
+Marionette validators are also deterministic for Layers 1-3 of each arm. Layer 4
 (semantic alignment checks) uses a delegation prompt pattern: the validator constructs
 the prompt, the calling agent executes it locally at its own cost. The server never
 consumes tokens.
