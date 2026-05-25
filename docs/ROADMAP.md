@@ -37,6 +37,25 @@ Items surfaced by health checks (2026-05-19, 2026-05-21, 2026-05-22), ordered by
 
 ---
 
+## Platform vs. Product Split `[decision pending]`
+
+Story Complete has two distinct layers that warrant separate roadmaps and eventually separate repositories.
+
+**Platform** — the graph engine. Open source, developer-facing, no UI. Everything in `nsm/` and `tools/` belongs here: the schema, the validator, the serializer, Marionette, CI templates, and the reasoning module registry. The platform is the validated contract surface that any harness, IDE plugin, or CI system can consume.
+
+**Product** — the authoring experience. Paid, user-facing. The Obsidian plugin, Web CMS, natural language chat interface, and community features are product-layer surfaces that *consume* the platform. Each may eventually live in its own repository.
+
+**Current state:** This repository *is* the platform repo. The roadmap intermixes platform work (validator passes, schema versions, Marionette) with product work (Obsidian plugin waves, Web CMS, marketing). As product surfaces grow, this intermixing will create confusion about what is open-sourced, what is licensed, and what external contributors can depend on.
+
+**Decision needed:**
+- [ ] Formally designate `story-complete` as the platform repo; begin treating `nsm/` and `tools/` as its stable public API
+- [ ] Split this ROADMAP.md into `ROADMAP-platform.md` and `ROADMAP-product.md`; product roadmap moves with (or lives in) each product surface repo
+- [ ] Establish versioning discipline: the platform has a version; product surfaces declare which platform version they require
+
+This decision does not require immediate repo reorganization. The split can be made in the roadmap first, then reflected in repo structure when the first product surface (Obsidian plugin) is ready to live independently.
+
+---
+
 ## Near-Term Goals
 
 ### 1. Naming and Brand Architecture ✅ DECIDED
@@ -119,6 +138,36 @@ Running the harness only against Three Pigs and Career Compass is insufficient t
 - **Small** (3–6 stories, 8–20 scenes): harness runs in <5 seconds
 - **Medium** (6–15 stories, 20–50 scenes): harness runs in <30 seconds; arc grouping optional
 - **Large** (15+ stories, 50+ scenes): arc grouping required; harness runtime is a design constraint
+
+---
+
+### 3b. OSS PRD Testing Program `[planned]`
+
+**The thesis:** Public product requirement documents for real open source projects can be ingested into Story Complete and validated. The incoherence the validator surfaces — orphaned preconditions, unsatisfiable preconditions, contradicting scenes, uncovered objects — is almost certainly upstream of downstream product defects: confusing UX, regressions, features that conflict in practice. Demonstrating this on public documents creates a concrete, falsifiable value proposition.
+
+**Two goals in parallel:**
+1. **Platform stress test** — do the importer utilities and validator handle real, messy, non-NSM-authored requirements without crashing or producing false-pass results?
+2. **Value proposition demonstration** — can we find a documented product defect or user confusion and trace it to an incoherence that Story Complete would have caught at spec time?
+
+**Candidate OSS sources** (all have public specs/PRDs in GitHub):
+
+| Repo | Why it's useful | Spec format |
+|---|---|---|
+| `supabase/rfcs` | Formal RFC process; many accepted/rejected proposals with rationale; contradictions between RFCs are findable | Markdown RFCs |
+| `calcom/cal.com` | Feature requests routinely contain informal PRDs with preconditions; shipped features have known UX confusion post-release | GitHub issue PRDs |
+| `PostHog/posthog` | Detailed feature specs in GitHub discussions; product has pivoted multiple times leaving orphaned intent | GitHub discussions + design docs |
+| `planetscale/discussion` | Database workflow product; strong NFR content (consistency, availability tradeoffs) that maps directly to `rule.` nodes | GitHub discussions |
+| `excalidraw/excalidraw` | Collaboration feature specs; whiteboard domain has rich character-state transitions | GitHub issues |
+| `openapi-specification` (OAI) | Spec for specs — recursive test of whether a spec document is itself coherent under NSM | Markdown spec |
+
+**Program phases:**
+- [ ] Select one candidate; manually author a minimal NSM universe from its public PRD (character = user role, object = capability, scene = interaction); validate; document what the validator surfaces
+- [ ] Identify one shipped user-facing issue (bug report, community complaint, design post-mortem) in that project that traces to a spec incoherence the validator would have caught
+- [ ] Write the case study: "We ingested the public spec for X. The validator found Y. Here is the product defect that shipped downstream." Publish as content piece tied to the Flat Backlog Problem article (Goal #1)
+- [ ] Extend the Gherkin Bridge importer to handle OpenSpec and GitHub issue PRD formats as a second ingestion path, reducing manual authoring cost for subsequent candidates
+- [ ] Build a repeatable ingestion template: `templates/oss-prd-import.md` — a structured prompt that maps informal PRD prose to NSM node fields; reduces the time from "found a public PRD" to "running the validator" from hours to minutes
+
+**What success looks like:** At least two case studies published before Phase 2 plugin launch. Each case study ends with "and here is what a Story Complete universe for this product would look like" — the reference universe lives in `universes/` under the program's tag.
 
 ---
 
@@ -239,6 +288,87 @@ Checks whether a UI design conforms to the spec's declared observability, naviga
 ---
 
 **Implementation project entry point:** `templates/CLAUDE.md` + `story-spec/` convention. See **Implementation Project Templates** in Ecosystem Integrations.
+
+---
+
+### 10. Hosted Platform API and MCP Server `[planned — Phase 4]`
+
+**Architecture direction:** Story Complete is hosted on Supabase. The platform exposes two interfaces over the same engine: a REST API for programmatic access and an MCP server for AI agents. Both are authenticated by API key. Both are backed by the same Supabase-managed database.
+
+The MCP server is not only a human distribution channel (Claude Desktop, one-click setup — see VISION.md). It is also the native interface for AI agents — Claude Code, Cursor, CI pipelines — that call Story Complete tools as part of their own workflows. An agent configures the hosted MCP endpoint and an API key; from that point it can validate, serialize, export context, and run Marionette reports exactly as the CLI does today, without shipping the CLI alongside every project.
+
+**Design principle — prompt delegation:**
+
+Story Complete never calls an LLM. When a tool response requires LLM reasoning (Pass 4, node scaffolding, contradiction resolution, INVEST/SPIDR narrative feedback), the MCP server returns a structured delegation prompt alongside the deterministic output. The calling agent — Claude Code, Cursor, or any MCP client — executes that prompt locally using its own model and its own tokens. Story Complete supplies the guardrails; the agent supplies the intelligence.
+
+This is not a cost optimisation. It is the architecture. The server has the graph context it needs to construct a precise, schema-aware prompt. The agent has the LLM, the local file context, and the user's intent. Delegating back keeps both sides doing what they are best at.
+
+MCP supports this natively via the `sampling` capability (`createMessage` requests from server to client). For clients that do not implement sampling, the same pattern works as a `next_prompt` field in the tool response — a structured instruction the agent executes in the next turn. Both paths produce identical outcomes: the LLM call happens on the client side, at the client's cost, with no credential sharing and no server-side inference budget.
+
+**Two tiers, one server:**
+
+| Tier | Auth | Capabilities | Cost model |
+|---|---|---|---|
+| **Local / Open Source** | None | Validate (Pass 1–3), serialize, export context — runs against local files | $0, self-hosted |
+| **Hosted / API** | API key (Supabase-issued) | Same + Pass 4 reasoning, Marionette reports, hosted universe storage | Free tier / Pro / per-call API |
+
+The open source MCP server (local, no auth) is the adoption channel — configure it in Claude Code once, it works against local universe files. The hosted API key is the conversion point — when an agent needs a Marionette report or Pass 4 reasoning, it hits the hosted endpoint. The gate follows the cost structure exactly as specified in VISION.md.
+
+**MCP tools inventory** (maps directly to current CLI commands):
+
+| MCP Tool | Response type | CLI equivalent | Tier |
+|---|---|---|---|
+| `validate_universe` | Deterministic errors + optional delegation prompt for Pass 4 | `nsm/validate.py` | Free (local) / Hosted |
+| `serialize_universe` | Deterministic graph JSON | `tools/serialize.py --slice <slice>` | Free (local) / Hosted |
+| `export_context` | Deterministic context package | `tools/nsm_context.py export` | Free (local) / Hosted |
+| `get_schema` | Deterministic schema content | `nsm/meta.schema.yaml` contents | Free |
+| `marionette_test_suite` | Deterministic conformance report | `tools/test-suite-validator.py` | API key required |
+| `marionette_architecture` | Deterministic conformance report | `tools/architecture-validator.py` | API key required |
+| `marionette_ui` | Deterministic conformance report | `tools/ui-validator.py` | API key required |
+| `scaffold_node` | Delegation prompt (schema-constrained authoring instruction) | (Phase 4 authoring layer) | Free |
+| `resolve_contradiction` | Graph analysis + delegation prompt (resolution options with rationale) | (Phase 4 authoring layer) | Free |
+| `review_story` | Graph analysis + delegation prompt (INVEST/SPIDR narrative feedback) | (Phase 4 authoring layer) | Free |
+
+**The tier gate is a single rule: any server-side token consumption is a paid feature.**
+
+- Deterministic operations (Python, no LLM) → free
+- Delegation prompts (server constructs prompt, agent runs it locally) → free; Story Complete pays no tokens
+- Server-side LLM call (Pass 4 reasoning, AI-assisted Marionette layers) → paid; requires API key
+
+This gate is principled, not arbitrary. It follows the cost structure exactly: Story Complete only charges for what it pays for.
+
+**API key model:**
+- Keys are issued per-organization via the Story Complete dashboard
+- A key carries a tier attribute (free / pro / api) and a usage quota
+- Keys are scoped to a workspace; a workspace maps to one or more hosted universes
+- CI/CD pipelines and Claude Code configurations store the key in the environment; Story Complete never sees the implementation code
+
+**Open question — universe ownership model (load-bearing decision):**
+
+There are two architecturally distinct models. The choice determines whether Supabase stores universe content or whether it stores only keys and usage records:
+
+| Model | How it works | Implication |
+|---|---|---|
+| **Agent-sends-content** (stateless) | Agent reads local universe files, sends content in each MCP call; server validates and returns results; no universe stored server-side | Supabase = auth + billing only; server is stateless; local files remain canonical |
+| **Hosted-universe** (stateful) | Universes live in Supabase; agent references a `universe_id`; server reads from storage, validates, returns results | Supabase = auth + billing + universe storage; enables multi-agent access, history, diff, Marionette report trails |
+
+These are not mutually exclusive: the API could accept either a `universe_id` (hosted) or inline `universe_content` (stateless). But the stateful model requires the hosted-universe storage architecture described in VISION.md and ROADMAP Phase 4. The stateless model can ship much earlier and with zero storage cost.
+
+**Recommended sequencing:**
+- [ ] Phase 3 (now): Open source local MCP server — wraps existing `validate.py`, `serialize.py`, `nsm_context.py`; no auth, no hosted component; Claude Code can configure it against local files today
+- [ ] Phase 4: Hosted API + API key issuance — stateless model first (agent sends content, server validates); Supabase stores keys and usage only
+- [ ] Phase 4+: Hosted universe storage — migrate to stateful model; enables report history, diff, multi-agent access to a shared universe
+
+**What needs to be built (Phase 3 now):**
+- [ ] `tools/mcp-server.py` (or `pyproject.toml` MCP entry point) — wraps existing CLI tools as MCP tools using the MCP Python SDK; no auth required; runs locally; targets Claude Code and Cursor as primary consumers
+- [ ] MCP configuration docs: `docs/MCP.md` — Claude Code `settings.json` snippet, Cursor MCP config snippet, one-command local server start
+
+**What needs to be built (Phase 4):**
+- [ ] Supabase project setup for hosted platform (separate from any per-user CMS Supabase)
+- [ ] API key issuance flow: dashboard UI + Supabase `api_keys` table + usage tracking
+- [ ] Hosted MCP server deployment (Railway or Fly.io — same provider as Web CMS)
+- [ ] Marionette tools behind key auth middleware
+- [ ] Usage metering: calls per key per month, emitted to Supabase for billing tier enforcement
 
 ---
 

@@ -24,15 +24,19 @@ For users without Claude Desktop or who prefer zero setup, the SaaS hosts the sa
 
 ### Authoring cost architecture
 
-The authoring loop is cheap because the determinism boundary does most of the work.
+The authoring loop is cheap because Story Complete never pays for authoring tokens.
 
-Pass 1–3 validation is free — pure Python, no API call, runs in milliseconds. Most feedback in the authoring loop costs nothing. The LLM is invoked at three bounded moments only:
+When Claude Code, Claude Desktop, or Cursor is the authoring surface, the user's subscription or API key covers the LLM cost. Story Complete provides the guardrails — the MCP tools, the schema, the validator — that make the LLM's output coherent. The platform carries no token cost for authoring at all. The only costs Story Complete carries are: Supabase (cents per organisation), the MCP server (stateless, near-zero per call), and Marionette report generation (one deterministic pass, no LLM required for Layers 1–3).
+
+This is not a cost optimisation. It is the architecture. When an MCP tool response requires LLM reasoning — node scaffolding, contradiction resolution, narrative feedback — Story Complete returns a structured delegation prompt rather than calling a model itself. The calling agent (Claude Code, Cursor, or any MCP client) executes that prompt locally using its own model. Story Complete constructs the prompt from the graph; the agent pays to run it. The server is a deterministic graph service. It does not hold an LLM conversation.
+
+Pass 1–3 validation is free — pure Python, no API call, runs in milliseconds. Most feedback in the authoring loop costs nothing. When the user's chosen LLM is involved, it fires at three bounded moments only:
 
 1. **Scaffolding** — natural language intent → structured graph node. Schema-constrained generation (JSON output, required fields fixed). Small model (Haiku-class). One call per authoring action.
 2. **Semantic validation** — Pass 4 coherence checks against the graph. Larger model, but the universe context is a fixed prompt cache block. ~50% token cost reduction on every call after the first.
 3. **On-demand reasoning** — contradiction resolution, INVEST/SPIDR assessment, emotional arc review. Explicitly user-triggered, not continuous. Rate-limited on free tier.
 
-The iteration loop — describe → scaffold → validate → revise — costs one small model call plus zero for all validation feedback. Pass 4 fires only when a node is structurally clean, so semantic reasoning is never paid for on a node that would fail a reference check.
+The iteration loop — describe → scaffold → validate → revise — costs one small model call (charged to the user) plus zero for all validation feedback. Pass 4 fires only when a node is structurally clean, so semantic reasoning is never paid for on a node that would fail a reference check.
 
 ### API tier
 
@@ -58,14 +62,24 @@ Story Complete operates as a hosted service. The deterministic validation layer 
 
 ### Freemium Gate
 
+**The gate is a single rule: any server-side token consumption is a paid feature.**
+
+| Operation | Tier | Why |
+|---|---|---|
+| Pass 1–3 validation | Free | Pure Python — Story Complete pays no tokens |
+| Serialize, export context | Free | Deterministic — no LLM involved |
+| Delegation prompts (scaffold, resolve, review) | Free | Agent runs the prompt locally; Story Complete pays nothing |
+| Pass 4 reasoning | Paid | Server-side LLM call |
+| Marionette AI-assisted layers (Layer 3/4) | Paid | Server-side LLM call |
+| Full Marionette report (all layers) | Paid | Includes server-side LLM layers |
+
 | Tier | What's included | Price |
 |---|---|---|
-| **Free (MCP)** | Full conversational authoring via Claude Desktop MCP; Pass 1–3 validation; LLM cost covered by user's Claude subscription | $0 |
-| **Free (SaaS)** | Hosted SaaS chat; limited authoring sessions/month; Pass 1–3 validation; no Marionette report | $0 |
-| **Pro** | Unlimited hosted SaaS authoring; Marionette reports (Test Suite + Architecture + UI Design validators); Pass 4 reasoning | Subscription (TBD) |
+| **Free** | Pass 1–3 validation; serialize; export context; all delegation prompt tools; MCP server (local and hosted) | $0 |
+| **Pro** | All free features + Pass 4 reasoning; full Marionette reports (Test Suite + Architecture + UI Design) | Subscription (TBD) |
 | **API** | Programmatic Marionette report generation; structured JSON output; CI/CD integration | Per call or monthly run limit (TBD) |
 
-The gate follows the cost structure: authoring is cheap (small model + free validation), so a generous free tier is sustainable. The Marionette report is the value delivery moment — that is where the conversion happens and where the subscription is justified.
+The gate is self-explaining to users: "If Story Complete is doing the thinking, you're on a paid tier. If your own LLM is doing the thinking, it's free."
 
 ### Try-Before-You-Buy
 
@@ -135,6 +149,11 @@ The goal is not awareness. The goal is citation. Write the pieces that get quote
 
 **The brand:** Story Complete is the single public-facing name — for the product, the articles, the GitHub repo, and the plugin listings. The underlying methodology (Narrative State Machine, NSM) is internal intellectual property and is not published as a standalone framework name.
 
+**Tagline variants under consideration:**
+- *"If you can't tell a coherent story..."* — existing anchor; challenges the reader
+- *"The cost of an incomplete story is a cliffhanger."* — names the human cost; connects the brand name to the failure mode it prevents
+- *"Guardrails for the story your LLM is writing."* — speaks directly to AI-augmented teams; positions Story Complete as structure, not intelligence
+
 Distribution: LinkedIn for reach within product and engineering leadership. Substack for depth and permanent URL. Cross-post everything. LinkedIn posts drive readers to Substack for the full argument.
 
 Pace: one piece every two to three weeks. Quality over frequency. Each piece must make a single, sharp, defensible claim — not a listicle, not a framework overview, not a thought leadership paragraph. A claim you could be wrong about, and are prepared to defend.
@@ -182,6 +201,20 @@ These are not implementation bugs. They are specification defects. They exist in
 Name the four passes: structural, reference, semantic graph, LLM reasoning. The first three are deterministic. The fourth is bounded. None of them require running the software.
 
 Closing claim: "does this feature work" is a question tests answer. "Does this product make sense" is a question the graph answers. Most teams only have the first.
+
+---
+
+**Piece 5 — The Cost of an Incomplete Story is a Cliffhanger**
+
+Working title: *"Your users aren't confused. They're stuck in a cliffhanger."*
+
+The argument: a cliffhanger is not a bug. It is a structural failure in the product story — a scene with no resolution, a precondition that was never satisfied, a feature that launched with no "and then what." The onboarding flow that leaves you on a blank page. The checkout that drops you back at the homepage. The dashboard with one metric and no next action. These are not UX problems. They are spec problems. They existed in the requirements before a line of code was written, and nobody caught them because nobody was running the story to its conclusion.
+
+The name does the work: Story Complete is the opposite of a cliffhanger. A complete story has resolution. Every character who enters the system has a path that terminates somewhere satisfying. Every precondition is satisfiable. Every world change has a downstream scene that uses it. If the story isn't complete, the product isn't either.
+
+Closing claim: your users don't file support tickets that say "this feature is structurally incoherent." They say "I got stuck" or "I gave up" or they just stop showing up. The cliffhanger is invisible in your analytics. It is visible in your spec graph — if you have one.
+
+Target: PMs and product leaders who have shipped something technically correct that users still couldn't navigate. The cliffhanger is the failure mode they experienced but couldn't name.
 
 ---
 
