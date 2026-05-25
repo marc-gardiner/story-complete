@@ -359,14 +359,17 @@ These are not mutually exclusive: the API could accept either a `universe_id` (h
 - [ ] Phase 4: Hosted API + API key issuance — stateless model first (agent sends content, server validates); Supabase stores keys and usage only
 - [ ] Phase 4+: Hosted universe storage — migrate to stateful model; enables report history, diff, multi-agent access to a shared universe
 
-**What needs to be built (Phase 3 now):**
-- [ ] `tools/mcp-server.py` (or `pyproject.toml` MCP entry point) — wraps existing CLI tools as MCP tools using the MCP Python SDK; no auth required; runs locally; targets Claude Code and Cursor as primary consumers
-- [ ] MCP configuration docs: `docs/MCP.md` — Claude Code `settings.json` snippet, Cursor MCP config snippet, one-command local server start
+**What needs to be built (Phase 3 now):** ✅ Complete
+- [x] `tools/mcp_server.py` — wraps existing CLI tools as MCP tools using the MCP Python SDK; no auth required; runs locally; targets Claude Code and Cursor as primary consumers
+- [x] MCP configuration docs: `docs/MCP.md` — Claude Code `settings.json` snippet, Cursor MCP config snippet, one-command local server start
 
 **What needs to be built (Phase 4):**
+- [ ] `Dockerfile` — production image: Python base, install `requirements.txt`, expose MCP server over HTTP/SSE transport (not stdio)
+- [ ] Deployment configuration — provider-agnostic; target platform TBD; must support environment variable injection for Supabase credentials and API key secrets
+- [ ] GitHub Actions deploy workflow — triggered on push to `main`; gates on `python nsm/validate.py --test` passing; builds image and deploys to hosted environment
 - [ ] Supabase project setup for hosted platform (separate from any per-user CMS Supabase)
 - [ ] API key issuance flow: dashboard UI + Supabase `api_keys` table + usage tracking
-- [ ] Hosted MCP server deployment (Railway or Fly.io — same provider as Web CMS)
+- [ ] API key auth middleware on the hosted server — validates key on each tool call; rejects with structured error if missing or expired
 - [ ] Marionette tools behind key auth middleware
 - [ ] Usage metering: calls per key per month, emitted to Supabase for billing tier enforcement
 
