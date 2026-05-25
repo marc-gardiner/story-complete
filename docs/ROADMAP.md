@@ -297,6 +297,14 @@ Checks whether a UI design conforms to the spec's declared observability, naviga
 
 The MCP server is not only a human distribution channel (Claude Desktop, one-click setup — see VISION.md). It is also the native interface for AI agents — Claude Code, Cursor, CI pipelines — that call Story Complete tools as part of their own workflows. An agent configures the hosted MCP endpoint and an API key; from that point it can validate, serialize, export context, and run Marionette reports exactly as the CLI does today, without shipping the CLI alongside every project.
 
+**Design principle — prompt delegation:**
+
+Story Complete never calls an LLM. When a tool response requires LLM reasoning (Pass 4, node scaffolding, contradiction resolution, INVEST/SPIDR narrative feedback), the MCP server returns a structured delegation prompt alongside the deterministic output. The calling agent — Claude Code, Cursor, or any MCP client — executes that prompt locally using its own model and its own tokens. Story Complete supplies the guardrails; the agent supplies the intelligence.
+
+This is not a cost optimisation. It is the architecture. The server has the graph context it needs to construct a precise, schema-aware prompt. The agent has the LLM, the local file context, and the user's intent. Delegating back keeps both sides doing what they are best at.
+
+MCP supports this natively via the `sampling` capability (`createMessage` requests from server to client). For clients that do not implement sampling, the same pattern works as a `next_prompt` field in the tool response — a structured instruction the agent executes in the next turn. Both paths produce identical outcomes: the LLM call happens on the client side, at the client's cost, with no credential sharing and no server-side inference budget.
+
 **Two tiers, one server:**
 
 | Tier | Auth | Capabilities | Cost model |
@@ -308,16 +316,20 @@ The open source MCP server (local, no auth) is the adoption channel — configur
 
 **MCP tools inventory** (maps directly to current CLI commands):
 
-| MCP Tool | CLI equivalent | Tier |
-|---|---|---|
-| `validate_universe` | `nsm/validate.py` | Free (local) / Hosted |
-| `serialize_universe` | `tools/serialize.py --slice <slice>` | Free (local) / Hosted |
-| `export_context` | `tools/nsm_context.py export` | Free (local) / Hosted |
-| `get_schema` | `nsm/meta.schema.yaml` contents | Free |
-| `marionette_test_suite` | `tools/test-suite-validator.py` | API key required |
-| `marionette_architecture` | `tools/architecture-validator.py` | API key required |
-| `marionette_ui` | `tools/ui-validator.py` | API key required |
-| `scaffold_node` | (Phase 4 authoring layer) | API key required |
+| MCP Tool | Response type | CLI equivalent | Tier |
+|---|---|---|---|
+| `validate_universe` | Deterministic errors + optional delegation prompt for Pass 4 | `nsm/validate.py` | Free (local) / Hosted |
+| `serialize_universe` | Deterministic graph JSON | `tools/serialize.py --slice <slice>` | Free (local) / Hosted |
+| `export_context` | Deterministic context package | `tools/nsm_context.py export` | Free (local) / Hosted |
+| `get_schema` | Deterministic schema content | `nsm/meta.schema.yaml` contents | Free |
+| `marionette_test_suite` | Deterministic conformance report | `tools/test-suite-validator.py` | API key required |
+| `marionette_architecture` | Deterministic conformance report | `tools/architecture-validator.py` | API key required |
+| `marionette_ui` | Deterministic conformance report | `tools/ui-validator.py` | API key required |
+| `scaffold_node` | Delegation prompt (schema-constrained authoring instruction) | (Phase 4 authoring layer) | Free |
+| `resolve_contradiction` | Graph analysis + delegation prompt (resolution options with rationale) | (Phase 4 authoring layer) | Free |
+| `review_story` | Graph analysis + delegation prompt (INVEST/SPIDR narrative feedback) | (Phase 4 authoring layer) | Free |
+
+**Delegation prompt tools are free** — Story Complete does the deterministic graph work (identifying the contradiction, extracting the relevant nodes, constructing a schema-aware prompt); the agent pays to run the resulting prompt. No inference cost on the server side, ever.
 
 **API key model:**
 - Keys are issued per-organization via the Story Complete dashboard
