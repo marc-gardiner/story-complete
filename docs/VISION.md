@@ -28,7 +28,7 @@ The authoring loop is cheap because Story Complete never pays for authoring toke
 
 When Claude Code, Claude Desktop, or Cursor is the authoring surface, the user's subscription or API key covers the LLM cost. Story Complete provides the guardrails — the MCP tools, the schema, the validator — that make the LLM's output coherent. The platform carries no token cost for authoring at all. The only costs Story Complete carries are: Supabase (cents per organisation), the MCP server (stateless, near-zero per call), and Marionette report generation (one deterministic pass, no LLM required for Layers 1–3).
 
-This is not a cost optimisation. It is the model. Users bring their own intelligence; Story Complete supplies the structure that makes that intelligence produce coherent output rather than confident-sounding incoherence.
+This is not a cost optimisation. It is the architecture. When an MCP tool response requires LLM reasoning — node scaffolding, contradiction resolution, narrative feedback — Story Complete returns a structured delegation prompt rather than calling a model itself. The calling agent (Claude Code, Cursor, or any MCP client) executes that prompt locally using its own model. Story Complete constructs the prompt from the graph; the agent pays to run it. The server is a deterministic graph service. It does not hold an LLM conversation.
 
 Pass 1–3 validation is free — pure Python, no API call, runs in milliseconds. Most feedback in the authoring loop costs nothing. When the user's chosen LLM is involved, it fires at three bounded moments only:
 
