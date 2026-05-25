@@ -291,6 +291,69 @@ Checks whether a UI design conforms to the spec's declared observability, naviga
 
 ---
 
+### 10. Hosted Platform API and MCP Server `[planned — Phase 4]`
+
+**Architecture direction:** Story Complete is hosted on Supabase. The platform exposes two interfaces over the same engine: a REST API for programmatic access and an MCP server for AI agents. Both are authenticated by API key. Both are backed by the same Supabase-managed database.
+
+The MCP server is not only a human distribution channel (Claude Desktop, one-click setup — see VISION.md). It is also the native interface for AI agents — Claude Code, Cursor, CI pipelines — that call Story Complete tools as part of their own workflows. An agent configures the hosted MCP endpoint and an API key; from that point it can validate, serialize, export context, and run Marionette reports exactly as the CLI does today, without shipping the CLI alongside every project.
+
+**Two tiers, one server:**
+
+| Tier | Auth | Capabilities | Cost model |
+|---|---|---|---|
+| **Local / Open Source** | None | Validate (Pass 1–3), serialize, export context — runs against local files | $0, self-hosted |
+| **Hosted / API** | API key (Supabase-issued) | Same + Pass 4 reasoning, Marionette reports, hosted universe storage | Free tier / Pro / per-call API |
+
+The open source MCP server (local, no auth) is the adoption channel — configure it in Claude Code once, it works against local universe files. The hosted API key is the conversion point — when an agent needs a Marionette report or Pass 4 reasoning, it hits the hosted endpoint. The gate follows the cost structure exactly as specified in VISION.md.
+
+**MCP tools inventory** (maps directly to current CLI commands):
+
+| MCP Tool | CLI equivalent | Tier |
+|---|---|---|
+| `validate_universe` | `nsm/validate.py` | Free (local) / Hosted |
+| `serialize_universe` | `tools/serialize.py --slice <slice>` | Free (local) / Hosted |
+| `export_context` | `tools/nsm_context.py export` | Free (local) / Hosted |
+| `get_schema` | `nsm/meta.schema.yaml` contents | Free |
+| `marionette_test_suite` | `tools/test-suite-validator.py` | API key required |
+| `marionette_architecture` | `tools/architecture-validator.py` | API key required |
+| `marionette_ui` | `tools/ui-validator.py` | API key required |
+| `scaffold_node` | (Phase 4 authoring layer) | API key required |
+
+**API key model:**
+- Keys are issued per-organization via the Story Complete dashboard
+- A key carries a tier attribute (free / pro / api) and a usage quota
+- Keys are scoped to a workspace; a workspace maps to one or more hosted universes
+- CI/CD pipelines and Claude Code configurations store the key in the environment; Story Complete never sees the implementation code
+
+**Open question — universe ownership model (load-bearing decision):**
+
+There are two architecturally distinct models. The choice determines whether Supabase stores universe content or whether it stores only keys and usage records:
+
+| Model | How it works | Implication |
+|---|---|---|
+| **Agent-sends-content** (stateless) | Agent reads local universe files, sends content in each MCP call; server validates and returns results; no universe stored server-side | Supabase = auth + billing only; server is stateless; local files remain canonical |
+| **Hosted-universe** (stateful) | Universes live in Supabase; agent references a `universe_id`; server reads from storage, validates, returns results | Supabase = auth + billing + universe storage; enables multi-agent access, history, diff, Marionette report trails |
+
+These are not mutually exclusive: the API could accept either a `universe_id` (hosted) or inline `universe_content` (stateless). But the stateful model requires the hosted-universe storage architecture described in VISION.md and ROADMAP Phase 4. The stateless model can ship much earlier and with zero storage cost.
+
+**Recommended sequencing:**
+- [ ] Phase 3 (now): Open source local MCP server — wraps existing `validate.py`, `serialize.py`, `nsm_context.py`; no auth, no hosted component; Claude Code can configure it against local files today
+- [ ] Phase 4: Hosted API + API key issuance — stateless model first (agent sends content, server validates); Supabase stores keys and usage only
+- [ ] Phase 4+: Hosted universe storage — migrate to stateful model; enables report history, diff, multi-agent access to a shared universe
+
+**What needs to be built (Phase 3 now):**
+- [ ] `tools/mcp-server.py` (or `pyproject.toml` MCP entry point) — wraps existing CLI tools as MCP tools using the MCP Python SDK; no auth required; runs locally; targets Claude Code and Cursor as primary consumers
+- [ ] MCP configuration docs: `docs/MCP.md` — Claude Code `settings.json` snippet, Cursor MCP config snippet, one-command local server start
+
+**What needs to be built (Phase 4):**
+- [ ] Supabase project setup for hosted platform (separate from any per-user CMS Supabase)
+- [ ] API key issuance flow: dashboard UI + Supabase `api_keys` table + usage tracking
+- [ ] Hosted MCP server deployment (Railway or Fly.io — same provider as Web CMS)
+- [ ] Marionette tools behind key auth middleware
+- [ ] Usage metering: calls per key per month, emitted to Supabase for billing tier enforcement
+
+---
+
 ### 8. SDD Ecosystem Positioning
 
 **Positioning claim (decided):** Story Complete is a spec-driven development tool differentiated by semantic graph integrity — satisfiability checking, reachability, coverage enforcement, and narrative framework rules — that lightweight SDD tools do not provide. The claim is not "better than OpenSpec"; it is "the validation layer that makes SDD guarantees computable."
