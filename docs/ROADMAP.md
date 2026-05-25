@@ -37,6 +37,25 @@ Items surfaced by health checks (2026-05-19, 2026-05-21, 2026-05-22), ordered by
 
 ---
 
+## Platform vs. Product Split `[decision pending]`
+
+Story Complete has two distinct layers that warrant separate roadmaps and eventually separate repositories.
+
+**Platform** — the graph engine. Open source, developer-facing, no UI. Everything in `nsm/` and `tools/` belongs here: the schema, the validator, the serializer, Marionette, CI templates, and the reasoning module registry. The platform is the validated contract surface that any harness, IDE plugin, or CI system can consume.
+
+**Product** — the authoring experience. Paid, user-facing. The Obsidian plugin, Web CMS, natural language chat interface, and community features are product-layer surfaces that *consume* the platform. Each may eventually live in its own repository.
+
+**Current state:** This repository *is* the platform repo. The roadmap intermixes platform work (validator passes, schema versions, Marionette) with product work (Obsidian plugin waves, Web CMS, marketing). As product surfaces grow, this intermixing will create confusion about what is open-sourced, what is licensed, and what external contributors can depend on.
+
+**Decision needed:**
+- [ ] Formally designate `story-complete` as the platform repo; begin treating `nsm/` and `tools/` as its stable public API
+- [ ] Split this ROADMAP.md into `ROADMAP-platform.md` and `ROADMAP-product.md`; product roadmap moves with (or lives in) each product surface repo
+- [ ] Establish versioning discipline: the platform has a version; product surfaces declare which platform version they require
+
+This decision does not require immediate repo reorganization. The split can be made in the roadmap first, then reflected in repo structure when the first product surface (Obsidian plugin) is ready to live independently.
+
+---
+
 ## Near-Term Goals
 
 ### 1. Naming and Brand Architecture ✅ DECIDED
@@ -119,6 +138,36 @@ Running the harness only against Three Pigs and Career Compass is insufficient t
 - **Small** (3–6 stories, 8–20 scenes): harness runs in <5 seconds
 - **Medium** (6–15 stories, 20–50 scenes): harness runs in <30 seconds; arc grouping optional
 - **Large** (15+ stories, 50+ scenes): arc grouping required; harness runtime is a design constraint
+
+---
+
+### 3b. OSS PRD Testing Program `[planned]`
+
+**The thesis:** Public product requirement documents for real open source projects can be ingested into Story Complete and validated. The incoherence the validator surfaces — orphaned preconditions, unsatisfiable preconditions, contradicting scenes, uncovered objects — is almost certainly upstream of downstream product defects: confusing UX, regressions, features that conflict in practice. Demonstrating this on public documents creates a concrete, falsifiable value proposition.
+
+**Two goals in parallel:**
+1. **Platform stress test** — do the importer utilities and validator handle real, messy, non-NSM-authored requirements without crashing or producing false-pass results?
+2. **Value proposition demonstration** — can we find a documented product defect or user confusion and trace it to an incoherence that Story Complete would have caught at spec time?
+
+**Candidate OSS sources** (all have public specs/PRDs in GitHub):
+
+| Repo | Why it's useful | Spec format |
+|---|---|---|
+| `supabase/rfcs` | Formal RFC process; many accepted/rejected proposals with rationale; contradictions between RFCs are findable | Markdown RFCs |
+| `calcom/cal.com` | Feature requests routinely contain informal PRDs with preconditions; shipped features have known UX confusion post-release | GitHub issue PRDs |
+| `PostHog/posthog` | Detailed feature specs in GitHub discussions; product has pivoted multiple times leaving orphaned intent | GitHub discussions + design docs |
+| `planetscale/discussion` | Database workflow product; strong NFR content (consistency, availability tradeoffs) that maps directly to `rule.` nodes | GitHub discussions |
+| `excalidraw/excalidraw` | Collaboration feature specs; whiteboard domain has rich character-state transitions | GitHub issues |
+| `openapi-specification` (OAI) | Spec for specs — recursive test of whether a spec document is itself coherent under NSM | Markdown spec |
+
+**Program phases:**
+- [ ] Select one candidate; manually author a minimal NSM universe from its public PRD (character = user role, object = capability, scene = interaction); validate; document what the validator surfaces
+- [ ] Identify one shipped user-facing issue (bug report, community complaint, design post-mortem) in that project that traces to a spec incoherence the validator would have caught
+- [ ] Write the case study: "We ingested the public spec for X. The validator found Y. Here is the product defect that shipped downstream." Publish as content piece tied to the Flat Backlog Problem article (Goal #1)
+- [ ] Extend the Gherkin Bridge importer to handle OpenSpec and GitHub issue PRD formats as a second ingestion path, reducing manual authoring cost for subsequent candidates
+- [ ] Build a repeatable ingestion template: `templates/oss-prd-import.md` — a structured prompt that maps informal PRD prose to NSM node fields; reduces the time from "found a public PRD" to "running the validator" from hours to minutes
+
+**What success looks like:** At least two case studies published before Phase 2 plugin launch. Each case study ends with "and here is what a Story Complete universe for this product would look like" — the reference universe lives in `universes/` under the program's tag.
 
 ---
 
