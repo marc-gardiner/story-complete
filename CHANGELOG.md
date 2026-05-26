@@ -5,6 +5,21 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Phase 4 — fly.toml] — 2026-05-26
+
+### Added
+- `fly.toml` — Fly.io deployment configuration: HTTP service on port 8000 (`internal_port = 8000`), `force_https`, auto-stop/auto-start (`auto_stop_machines = 'stop'`, `auto_start_machines = true`, `min_machines_running = 0` for zero idle cost), `shared-cpu-1x` / 256 MB VM, `primary_region = 'iad'`; `[build]` section targets the existing `Dockerfile`
+
+---
+
+## [Phase 4 — Inline universe content support] — 2026-05-26
+
+### Added
+- `tools/mcp_server.py` — `_universe_dir` context manager: accepts either a local universe name or `universe_content: dict[str, str]` (relative path → file content); writes content to a temp directory, yields it for the duration of the tool call, then cleans up; nothing stored server-side
+- `validate_universe`, `serialize_universe`, `export_context` MCP tools — all three now accept `universe_content` in addition to `universe` name; this is the stateless model required by the GitHub Action and hosted API; the full universe is sent per call (~300KB for the largest current universe — trivially small for HTTP)
+
+---
+
 ## [Strategic pivot — validation service model] — 2026-05-26
 
 ### Changed
