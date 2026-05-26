@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """
-tools/mcp_server.py — Story Complete local MCP server
+tools/mcp_server.py — Story Complete MCP server
 
 Wraps validate.py, serialize.py, and nsm_context.py as MCP tools.
-No authentication required. Runs against local universe files.
-Primary consumers: Claude Code, Cursor.
 
-Usage:
+Local usage (stdio, no auth):
     python tools/mcp_server.py
+
+Hosted usage (HTTP/SSE, configure via env):
+    MCP_TRANSPORT=streamable-http MCP_HOST=0.0.0.0 MCP_PORT=8000 python tools/mcp_server.py
 """
 from __future__ import annotations
 
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -183,4 +185,12 @@ def get_schema(schema_file: str = "meta.schema.yaml") -> str:
 # ─── Entry point ──────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    mcp.run()
+    transport = os.environ.get("MCP_TRANSPORT", "stdio")
+    if transport == "stdio":
+        mcp.run()
+    else:
+        mcp.run(
+            transport=transport,
+            host=os.environ.get("MCP_HOST", "127.0.0.1"),
+            port=int(os.environ.get("MCP_PORT", "8000")),
+        )
