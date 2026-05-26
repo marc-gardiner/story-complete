@@ -1,0 +1,10 @@
+id: test.draft-node-suppression
+description: "Draft scenes skip Pass 2 outgoing reference checks and are excluded from Pass 3; active stories may reference draft scenes silently (normal working state)"
+schema_version: "1.6"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: pass
+
+failures: []
+warnings: []

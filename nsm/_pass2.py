@@ -138,6 +138,7 @@ def _p2_check_story_refs(node_id: str, h: dict, status: str,
                         f"draft story is permitted with a warning"
                     ),
                 ))
+        # draft targets in scenes[] are permitted silently — normal working state.
 
 
 def _p2_check_connection_refs(node_id: str, conns: dict,
@@ -213,30 +214,33 @@ def run_pass2(
         status = h.get("status", "active")
         conns  = _get_connections(h)
 
-        # Stub scenes have no reference obligations at all.
+        # Stub and draft scenes have no outgoing reference obligations.
         if ntype == "scene":
-            if status == "stub":
+            if status in ("stub", "draft"):
                 continue
             _p2_check_scene_refs(node_id, h, nodes, issues)
 
+        # Stories: scenes[] is always checked (stub/draft target policy runs inside).
+        # Connection edge refs and field refs are skipped for draft stories.
         if ntype == "story":
             _p2_check_story_refs(node_id, h, status, nodes, issues)
 
-        _p2_check_connection_refs(node_id, conns, nodes, issues)
+        if status != "draft":
+            _p2_check_connection_refs(node_id, conns, nodes, issues)
 
-        if ntype == "object":
+        if ntype == "object" and status != "draft":
             _p2_check_object_refs(node_id, h, conns, nodes, issues)
 
         # Rules: applies_to is informational metadata; coverage is checked in Pass 3.
 
-        if ntype == "condition":
+        if ntype == "condition" and status != "draft":
             _p2_check_condition_refs(node_id, h, conns, nodes, issues)
 
-        if ntype == "eval_result":
+        if ntype == "eval_result" and status != "draft":
             _p2_check_eval_result_refs(node_id, h, nodes, issues)
 
         # ── Variable injection resolution ────────────────────────────────────
-        if status != "stub":
+        if status not in ("stub", "draft"):
             issues.extend(_check_variable_injection(node, nodes))
 
     if depth >= 2:
