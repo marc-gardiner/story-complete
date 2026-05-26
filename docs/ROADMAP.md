@@ -36,6 +36,22 @@ Story Complete is a **validation service**. It does not provide an authoring too
 
 ---
 
+## Active Priority Stack
+
+*Decision dependencies — top to bottom. Each item must be resolved before the next can be fully unblocked.*
+
+| Priority | Item | Type | Dependency |
+|---|---|---|---|
+| **1** | Product Pass ROI gate (Goal #12) | **Decide** | First cash-out is Supabase provisioning; this decision must precede it |
+| **2** | Supabase provisioning (Goal #10) | **Provision** | Unblocks deploy pipeline and first hosted E2E test |
+| **3** | Fly.io provisioning + GitHub Actions deploy pipeline (Goal #10) | **Build** | Requires Supabase operational |
+| **4** | Story Complete GitHub Action — primary distribution channel (Goal #10) | **Build** | Requires hosted service live |
+| **5** | Universe Management Portal (Goal #11) | **Build** | Requires hosted service live; enables self-service signup |
+| **6** | Public presence: domain + landing page | **Build** | Gate before external users; see Production Infrastructure section |
+| **7** | Marionette arms (Goal #9) | **Build** | Requires portal + paid tier gate wired up |
+
+---
+
 ## Repository Health
 
 *Constant priority — reviewed on every PR cycle, not deferred to a scheduled pass.*
@@ -50,6 +66,8 @@ Story Complete is a **validation service**. It does not provide an authoring too
 ---
 
 ## Near-Term Goals
+
+*Goals are numbered as stable identifiers, not priority ranks. Current sequencing is in the Active Priority Stack above. Goals 10–12 are the immediate Phase 4 work; all others are subsequent.*
 
 ### 1. Naming and Brand Architecture ✅ DECIDED
 
@@ -327,67 +345,74 @@ A web dashboard for managing the hosted validation service. Not an authoring too
 
 ---
 
-### 12. Lenny's Product Pass — Tooling Stack `[discuss]`
+### 12. Product Pass — ROI Analysis `[decide before Goal #10]`
 
-Lenny's Product Pass bundles $30K+ of AI and product tooling for $200–$400/year. Two tiers exist; each maps to a distinct phase of Story Complete's build. This section is a discussion agenda — decisions deferred to a dedicated session.
-
-**Tier summary:**
-
-| Tier | Price | Access model | Relevant to Story Complete |
-|---|---|---|---|
-| **Annual** | $200/year | First-come, first-served (~16/23 products) | Authoring, validation, infrastructure spine |
-| **Insider** | $400/year | Guaranteed + dedicated code pool; exclusives | Full platform build: deploy, UI, AI authoring layer |
+Lenny's Product Pass ($200/year Annual; $400/year Insider) bundles tools that map to specific Story Complete capability milestones. The decision rule is: **introduce a tool only when the capability it enables is on the critical path.** Complexity introduced before its milestone costs more in maintenance and cognitive overhead than the tool saves.
 
 ---
 
-#### Annual Tier — The Authoring & Validation Stack
+#### Maturity Milestones
 
-These tools cover the complete authoring-to-validation loop and the infrastructure spine for Phase 4.
-
-| Tool | Story Complete use case | Phase relevance |
+| Milestone | Criteria | Phase |
 |---|---|---|
-| **Cursor** | Primary authoring environment for NSM node files; schema autocomplete; `follows_from` reference checking | Now |
-| **ChatPRD** | Convert existing PRDs to Story Complete node drafts; removes cold-start friction for new universe onboarding | Phase 4 (user onboarding) |
-| **Granola** | Structure stakeholder meeting transcripts into scene frontmatter — character, location, object, preconditions | Now |
-| **Warp** | Terminal for `validate.py`; AI assistant surfaces plain-English explanations of Pass 2/3 errors | Now |
-| **Supabase** | Persistence layer: API key table, `usage_events`, validation run history, `eval_result` storage | Phase 4 (hosted service) |
-| **Gumloop** | Batch validation workflows; fan-out Pass 4 reasoning module calls; aggregate coverage reports | Phase 4–5 |
-| **Linear** | Issue tracking tied to scene IDs and validator errors; the self-model loop made operational | Now |
-| **Perplexity** | Competitive positioning research; OSS PRD programme candidate discovery | Now |
-| **Gamma** | Marionette report → investor/stakeholder deck; NSM concept explanation in presentation format | Phase 4 (distribution) |
-
-**Annual tier verdict:** covers the viable MVP stack. Cursor + ChatPRD + Granola removes the blank-page problem; Supabase + Gumloop + Linear gives the platform its infrastructure spine; Gamma closes the distribution loop.
+| **M1** | Infrastructure live: Supabase + hosting operational; first API key issuable | Phase 4 |
+| **M2** | First hosted E2E: real universe validated against the hosted MCP server end-to-end | Phase 4 |
+| **M3** | Distribution: GitHub Action live; first external user validates via CI; public repo + landing page live | Phase 4 |
+| **M4** | Portal live: self-service signup operational; API key management + usage dashboard | Phase 4 |
+| **M5** | Marionette: at least one arm (Test Suite Validator) in production behind paid tier | Phase 5 |
+| **M6** | Execution connectors: Jira sync, Gherkin export live | Phase 6 |
 
 ---
 
-#### Insider Tier — The Full Platform Build (+$200/year)
+#### Annual Tier ($200/year)
 
-The Insider-exclusive tools are the delta between "validator CLI with a compelling architecture" and "deployed SaaS product." Each maps to a specific Phase 4–5 capability gap.
+**ROI verdict: subscribe before M1.**
+Supabase ($300 value) is a critical-path infrastructure item. The Annual subscription is ROI-positive before a single line of Phase 4 code ships. No other justification is required for the Annual tier — the Supabase offset alone closes it.
 
-| Tool | Story Complete use case | Phase relevance |
+| Tool | Introduce at | Rationale |
 |---|---|---|
-| **Railway** | Deploy the hosted MCP server and validator API; the runtime for GitHub Actions CI integration | Phase 4 (critical path) |
-| **Lovable** | Build the web authoring surface (the Author tier of the three-surface offering); structured forms over JSON front-matter + graph view | Phase 4–5 |
-| **Framer** | Marketing site; animated NSM graph demo; top-of-funnel for VP Eng / Head of Product buyer | Phase 4 (launch) |
-| **Factory** | Code generation from validated NSM spec; execution connector bridge (scene → test scaffold, Gherkin, API contract) | Phase 6 |
-| **Amp** | Agentic coding for Story Complete itself; write-validate-fix loop for new validator passes | Now / Phase 4 |
-| **Manus** | Autonomous universe bootstrapping; domain research → character/location prose → first-pass scene list | Phase 4 LLM authoring layer |
-| **Canva Business** | NSM graph diagrams, node type cards, "spec as CI" architecture visuals; polished visual vocabulary | Phase 4 (distribution) |
-| **ElevenLabs** | Narrated Marionette report briefs; audio walkthrough of a universe's story graph; Lenny-style podcast content | Phase 5 (Marionette) |
-| **Magic Patterns** | UI component library for the authoring interface: node type forms, connection editor, validation error display | Phase 4–5 |
-| **Mobbin** | Reference UI patterns for graph visualization, node editing, validation error surfaces | Phase 4–5 design |
-
-**Highest-leverage Insider combo:** Railway + Lovable + Framer together deliver the three-surface offering (Author → Validate → Report) without a full engineering build. These three tools alone justify the $200 delta over Annual.
+| **Supabase** | Before M1 | Critical-path item; $300 value; the primary reason to subscribe Annual before provisioning |
+| **Cursor** | M0 (now) | NSM node authoring, schema autocomplete — marginal if already on a comparable IDE |
+| **Warp** | M0 (now) | Terminal for `validate.py` — marginal if existing terminal is adequate; no switching cost either way |
+| **Linear** | M1 | Issue tracking for Phase 4 coordination; activate alongside infrastructure provisioning |
+| **Google AI Pro** | M2 | Pass 4 reasoning assistance; not needed before LLM authoring layer is exercised |
+| **Granola** | M2 | Stakeholder meetings → scene frontmatter; value tied to external onboarding volume |
+| **Notion** | M2 | Collaborative authoring; only relevant once the team grows beyond solo |
+| **ChatPRD** | M3 | Converting external PRDs to Story Complete nodes; activate at the distribution moment, not before |
+| **Perplexity** | M3 | Competitive positioning research for launch; not needed before public presence is live |
+| **Gamma** | M3 | Marionette report → stakeholder deck; distribution artifact — not needed before M3 |
+| **Gumloop** | M5 | Batch Pass 4 fan-out and coverage aggregation; premature before Marionette load exists |
+| **Fin/Intercom** | M4+ | Customer support tooling; irrelevant before Portal live and first paid users |
+| **n8n** | M5 | Automation workflows; not needed before execution connector scale |
 
 ---
 
-#### Discussion Agenda
+#### Insider Tier ($400/year, +$200 over Annual)
 
-- [ ] Confirm the Annual tier is the right immediate entry point (Phase 4 priority: Supabase + Gumloop + Linear)
-- [ ] Decide whether Railway replaces or supplements Fly.io as the Phase 4 deployment target (see Goal #10)
-- [ ] Evaluate Lovable vs Next.js for the Universe Management Portal (Goal #11) — Lovable accelerates build; Next.js preserves flexibility
-- [ ] Assess Factory as the Phase 6 execution connector implementation path vs bespoke `serialize.py` slices
-- [ ] Determine whether Insider tier is worth activating now or deferred to Phase 5 Marionette launch
+**ROI verdict: defer to M3.**
+No Insider-exclusive tool is on the critical path before M3. Fly.io is already the configured deployment target — Railway is redundant until contract renewal or a cost trigger. Lovable and Magic Patterns are premature before the Portal spec is locked. The $200 delta is recovered at M3 when Framer (marketing site) + Canva (launch visuals) come onto the critical path together.
+
+| Tool | Introduce at | Rationale |
+|---|---|---|
+| **Amp** | M1+ (ongoing) | Agentic write-validate-fix loop for Story Complete itself; low overhead; can activate at M1 |
+| **Framer** | M3 | Marketing site required before external users; first Insider-exclusive on the critical path |
+| **Canva Business** | M3 | Visual assets for launch (graph diagrams, node type cards); pairs with Framer at the same milestone |
+| **Manus** | M3–M4 | Autonomous universe bootstrapping; value tied to external onboarding volume — not before |
+| **Lovable** | M4 | Portal / web authoring surface acceleration; premature before Portal spec is locked at M3 milestone review |
+| **Magic Patterns** | M4 | UI component library; only needed once Lovable authoring surface is in active build |
+| **Mobbin** | M4 | UI design reference for authoring surface; same milestone as Lovable |
+| **ElevenLabs** | M5 | Narrated Marionette report briefs; clearly Phase 5 — value does not exist before Marionette ships |
+| **Railway** | Evaluate at M4 | Fly.io is already configured; do not switch for its own sake — evaluate only if Fly.io monthly cost exceeds ~$15 or at natural contract renewal |
+| **Factory** | M6 | Execution connector code generation from NSM spec; Phase 6 only |
+
+---
+
+#### Open Decisions
+
+- [ ] Subscribe to Annual tier before provisioning Supabase — or defer if provisioning is not imminent
+- [ ] Confirm Insider tier entry point: M3 (Framer + Canva on critical path for launch) or M4 (if landing page is deferred or built another way)
+- [ ] Set a Fly.io cost checkpoint at M2 (first live traffic): if monthly cost consistently exceeds ~$15, re-evaluate Railway at the M4 milestone review — not before
+- [ ] Confirm Lovable vs plain HTML/Next.js for the Portal at M3 milestone review, not before Portal spec is locked
 
 ---
 
