@@ -145,6 +145,38 @@ Connections are typed claims, not metadata. Each carries a specific meaning enfo
 
 ## Before Starting Any Task
 
+### Story-scoped authoring session
+
+When the authoring task involves a specific story, character arc, or narrative area in a universe with more than 40 nodes, follow this read sequence. Frontmatter (the JSON block at the top of each node file) is the graph layer — it contains the structure needed for authoring decisions. Prose sections (Setup, Interaction, Expected Outcomes) are the content layer — load on demand only.
+
+**Step 1 — Discovery: scan all story frontmatter**
+Glob `universes/{name}/stories/*.md`. For each file, read the JSON frontmatter block only (stop at the end of the fenced code block). Do not read prose sections at this step.
+Extract per story: `id`, `story_type`, `tags`, `entry_conditions`, `scenes[]`, `world_effects`, `connections.follows_from`, `connections.leads_to`.
+From this index, identify the target story (or stories) relevant to the authoring intent.
+
+**Step 2 — Story node: full read**
+Read the identified story node in full (frontmatter + prose). This is the primary authoring context for the story's emotional arc and thematic intent.
+
+**Step 3 — Scene frontmatter: story scope only**
+For each scene ID in `story.scenes[]`, read the JSON frontmatter block only. Do not read prose sections at this step.
+Extract per scene: `id`, `primary_character`, `location`, `object`, `scene_type`, `preconditions`, `world_change`, `character_state`, `character_state_after`, `connections`.
+
+**Step 4 — Upstream dependencies: 1-hop frontmatter**
+For each `preconditions[].source` value that refers to a scene outside the target story, read only the `world_change[]` array from that scene's frontmatter. Do not read the full frontmatter of external scenes; do not recurse into their own preconditions.
+Label these as "available from upstream" when constructing new scene preconditions.
+
+**Step 5 — Referenced entity frontmatter**
+For the unique set of `character`, `location`, and `object` node IDs referenced by story-scope scenes, read the frontmatter of each entity node.
+
+**Step 6 — Prose on demand**
+Read a scene's prose sections (Setup, Interaction, Expected Outcomes, When It Goes Wrong) only when the authoring task requires content knowledge: writing content that directly contrasts with or follows from that scene's narrative, or verifying that a new scene's outcomes are distinct from an existing scene's outcomes. Do not load prose for scenes outside the story scope unless they are the direct contrast target.
+
+Do not:
+- Load the full `nsm_context.py` export as the starting context for a story-scoped session
+- Read prose sections during the discovery or scoping steps
+- Expand upstream dependencies beyond 1 hop
+- Read scene files outside the story scope unless they are precondition sources or named contrast targets
+
 ### Before authoring or modifying a node
 
 1. Read `nsm/meta.schema.yaml` — the node type's required fields, optional fields, and allowed values
