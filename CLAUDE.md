@@ -18,7 +18,7 @@ Five active universes live in `universes/`:
 **Directory layout:**
 - `docs/` — README.md, SETUP.md, ROADMAP.md, PRINCIPLES.md, VISION.md
 - `nsm/` — meta.\* schema files, reasoning module registry, and validation test fixtures (the governance framework)
-  - `meta.schema.yaml` — node type definitions and required fields (v1.4)
+  - `meta.schema.yaml` — node type definitions and required fields (v1.6)
   - `meta.domain-vocabulary.yaml` — canonical term definitions (authoritative for all prose usage)
   - `meta.story-taxonomy.yaml` — story and scene type registry; coverage rules; INVEST gate reference
   - `meta.invest-gate.yaml` — INVEST quality gate spec; Pass 3 structural checks; Pass 4 module reference
@@ -72,7 +72,7 @@ When authoring any story arc that could produce multiple branches, prefer world-
 
 ## Node File Format
 
-Every node is a markdown file with a JSON front-matter block in a fenced code block, followed by free-form prose. Never infer a schema from an example — always read `nsm/meta.schema.yaml` and `nsm/meta.connection-types.yaml` before authoring a new node. Full format reference and variable injection scope table: `docs/AUTHORING.md`.
+Every node is a markdown file with a JSON front-matter block in a fenced code block, followed by free-form prose. Full format reference and variable injection scope table: `docs/AUTHORING.md`.
 
 ---
 
@@ -99,21 +99,7 @@ Every node is a markdown file with a JSON front-matter block in a fenced code bl
 
 ---
 
-## Current Universe Status
-
-**Phase:** 3 — Validation Pipeline (active)
-**Phases complete:** 0, 0.5, 1, 2, 3 (partial)
-**Nodes:** see `universes/` subdirectory counts
-**Schema version:** 1.6
-- v1.2: `scene.world_change`, `object.outcomes`, `milestone`, `scene_type`, `story_type`
-- v1.3: `scene.character_state`, `scene.character_state_after`, `story.emotional_arc`
-- v1.4: `rule.actant_roles`, `object.exposes`, `location.spine_function`, `scene.world_change[].outcome_type`
-- v1.5: `universe.universe_role` required field (standard / test-fixture / self-model)
-- v1.6: `scene.world_change[].sets` (world-state key→value mutation for QUS conflict detection), milestone coherence checks (3.13/3.14), QUS conflict-free detection (3.15)
-**Emotion vocabulary:** `nsm/meta.emotion-vocabulary.yaml` — Junto Institute wheel, 3-level hierarchy
-**Open questions:** See `universes/career-compass/objects/object.job-matching.md` → Open Questions
-
-### NSM Validator (`nsm/validate.py`)
+## NSM Validator (`nsm/validate.py`)
 
 ```bash
 python nsm/validate.py --universe career-compass   # single universe
@@ -209,13 +195,8 @@ Do not:
 
 1. Read `universes/story-complete/objects/` — the self-model declares what each tool does; check whether the change is already specced or is a new capability
 2. If it is a new capability, update the relevant object node and any scenes that exercise it in the same PR
-3. Run `python nsm/validate.py --test` — all 53+ fixtures must pass
-
----
-
-## Common Session Tasks
-
-See `docs/AUTHORING.md` for full authoring templates (new character, new scene, integrity check, stakeholder review, coverage check).
+3. Run `python nsm/validate.py --universe story-complete` before and after — the self-model must reflect the new capability
+4. Run `python nsm/validate.py --test` — all 70+ fixtures must pass
 
 ---
 
@@ -259,14 +240,10 @@ The validator enforces this structurally: running `python nsm/validate.py --univ
 ## What Not To Do
 
 - Do not open a PR without running the test corpus first — see Pre-PR Gate above
-
-- Do not author a scene without reading the character, location, and object files it references
-- Do not create a separate fixture file — the scene is the fixture
 - Do not embed rule assertions inside object files
 - Do not reference concrete technology (API names, database schemas, frameworks) in any node except `nsm/meta.reasoning-modules.yaml`
 - Do not resolve a `contradicts` connection by removing it without documenting the design decision
 - Do not set a scene's `pass_threshold` equal to the threshold of its contrasting adversarial scene
-- Do not update a reasoning module prompt without incrementing `prompt_version`
 - Do not author a `character_gate` that references a character ID — gates reference character attributes
 - Do not edit an `eval_result` node after creation — it is an immutable run record; create a new node for a new run
 - Do not remove a `foreshadows` connection without replacing it with `follows_from` or `leads_to` once the target node is authored
