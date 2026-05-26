@@ -248,14 +248,16 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 **What needs to be built (Phase 3 — local MCP server):** ✅ Complete
 
-**What needs to be built (Phase 4 — hosted):**
-- [x] `Dockerfile` — production image; `MCP_TRANSPORT`, `MCP_HOST`, `MCP_PORT` env vars; stdio preserved for local use
-- [ ] `fly.toml` — Fly.io deployment configuration; HTTP service on port 8000; auto-stop/auto-start for zero idle cost
-- [ ] GitHub Actions deploy workflow — triggered on push to `main`; gates on `python nsm/validate.py --test`; builds image and deploys to Fly.io
-- [ ] Supabase schema (see below)
-- [ ] API key auth middleware — validates key on each MCP tool call against Supabase; rejects with structured error if missing or expired
-- [ ] Marionette tools behind key auth middleware
-- [ ] Usage metering: calls per key per month, emitted to Supabase `usage_events` for billing tier enforcement
+**What needs to be built (Phase 4 — hosted), in priority order:**
+
+1. - [x] `Dockerfile` — production image; `MCP_TRANSPORT`, `MCP_HOST`, `MCP_PORT` env vars; stdio preserved for local use
+2. - [ ] **Inline universe content support** — `validate_universe` (and `serialize_universe`, `export_context`) accept `universe_content: dict[str, str]` (path → file content) in addition to a local `universe` name; the tool writes content to a temp directory, validates, and returns results; this is the stateless model that the GitHub Action and hosted API depend on
+3. - [ ] `fly.toml` — Fly.io deployment configuration; HTTP service on port 8000; auto-stop/auto-start for zero idle cost
+4. - [ ] API key auth middleware — validates key on each MCP tool call against Supabase; rejects with structured error if missing or expired
+5. - [ ] GitHub Actions deploy workflow — triggered on push to `main`; gates on `python nsm/validate.py --test`; builds image and deploys to Fly.io
+6. - [ ] **Story Complete GitHub Action** (reusable) — the distribution channel; authors add one workflow file to their universe repo, store their API key as a GitHub secret; the action reads all `.md` files, sends them as `universe_content` to the hosted MCP server, and reports pass/fail as a CI check; validation logic never runs locally; this is the product's primary adoption surface
+7. - [ ] Marionette tools behind key auth middleware
+8. - [ ] Usage metering: calls per key per month, emitted to Supabase `usage_events` for billing tier enforcement
 
 **Supabase schema:**
 
@@ -288,15 +290,14 @@ create index on usage_events (key_id, called_at);
 
 Row-level security: users may only read their own `api_keys` and `usage_events` rows. Key hashes are written server-side only; the plaintext key is shown once at issuance and never stored.
 
-**Universe ownership model (sequencing decision):**
+**Universe ownership model:**
 
-| Model | How it works | Implication |
+| Model | How it works | Phase |
 |---|---|---|
-| **Agent-sends-content** (stateless) | Agent reads local files, sends content in each MCP call; no universe stored server-side | Supabase = auth + billing only; local files remain canonical |
-| **Hosted-universe** (stateful) | Universes live in Supabase; agent references a `universe_id` | Enables multi-agent access, history, Marionette report trails |
+| **Stateless** | Agent/Action sends all universe files as `universe_content` per call; nothing stored server-side | Phase 4 |
+| **Stateful + incremental** | Universe stored server-side (keyed by commit SHA); diff computed against baseline; only changed nodes re-evaluated for Pass 1; Pass 2–3 always runs on full graph | Phase 5+ |
 
-- Phase 4: stateless model first — agent sends content, server validates; Supabase stores keys and usage only
-- Phase 5+: stateful model — hosted universe storage; enables report history, diff, multi-agent access
+**On incremental validation:** Pass 1 (schema conformance) is per-node and could run on changed files only. Pass 2 (reference resolution) and Pass 3 (satisfiability, reachability, coverage) are whole-graph operations — you cannot check whether a precondition is satisfiable without the full scene graph. True incremental validation for Pass 2+ requires a stored baseline graph to diff against, which is the Phase 5 stateful model. In Phase 4, the full universe is sent per call. For the largest current universe (Curse of Strahd, ~100 nodes at ~3KB each), the payload is ~300KB — trivially small for an HTTP call. Incremental is a Phase 5 optimization, not a Phase 4 blocker.
 
 ---
 
