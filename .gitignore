@@ -9,6 +9,21 @@ __pycache__/
 .idea/
 .claude/settings.local.json
 
+# Environment and credentials
+.env
+.env.*
+.env.local
+
+# Python packaging artifacts
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Node (defensive — not currently used)
+node_modules/
+
 # Local reference material — drop anything here, none of it will be committed
 .untracked/
 

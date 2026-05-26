@@ -241,7 +241,7 @@ def _render_html(nodes: list, edges: list, tag: str, canvas_w: int, canvas_h: in
     return (
         _HTML_TEMPLATE
         .replace("__TAG__", tag)
-        .replace("__NODES_JSON__", json.dumps(nodes, indent=2, ensure_ascii=False))
+        .replace("__NODES_JSON__", json.dumps(nodes, indent=2, ensure_ascii=False))  # author-controlled input — no sanitization required
         .replace("__EDGES_JSON__", json.dumps(edges, indent=2, ensure_ascii=False))
         .replace("__CANVAS_W__", str(canvas_w))
         .replace("__CANVAS_H__", str(canvas_h))

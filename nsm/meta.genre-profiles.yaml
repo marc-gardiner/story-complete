@@ -117,9 +117,9 @@ check_override_keys:
     description: >
       Governs INVEST I severity (Pass 3). Controls whether a story with a
       non-empty follows_from[] connection is flagged for potential independence
-      concern. Serialized-drama universes suppress this by design — their stories
-      are intentionally ordered with prerequisite chains. Product-spec and
-      game-campaign genres retain the default warn to surface unintended coupling.
+      concern. Serialized-drama and game-campaign universes suppress this by
+      design — their stories are intentionally ordered with prerequisite chains.
+      Product-spec genres retain the default warn to surface unintended coupling.
     default: warning
     allowed_values: [warning, blocking, suppressed]
     controls: _p3_check_invest (INVEST I branch)
@@ -211,7 +211,8 @@ genre_profiles:
       Tabletop or video game campaign. Branching outcomes replace adversarial
       scenes — failure paths are first-class design, not gap coverage.
       Adversarial scene requirement is suppressed; branching_outcomes_required
-      takes its place (Phase 3 implementation pending).
+      takes its place (Phase 3 implementation pending). Story ordering is
+      intentional (quest chains, act structure) — INVEST I is suppressed.
     coherence_model: continuous
     genre_rules: []
     check_overrides:
@@ -220,3 +221,4 @@ genre_profiles:
       precondition_satisfiability: blocking
       propp_sequence_check: blocking
       propp_location_check: warning
+      invest_i_check: suppressed
