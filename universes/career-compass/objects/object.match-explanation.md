@@ -3,7 +3,7 @@
   "id": "object.match-explanation",
   "type": "object",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "owned_by": "product-team",
   "tags": ["career-compass", "v1"],
   "depends_on": ["object.job-matching"],

@@ -3,7 +3,7 @@
   "id": "scene.application-link-broken",
   "type": "scene",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "owned_by": "product-team",
   "primary_character": "character.returning-student",
   "location": "location.saved-jobs",

@@ -4,7 +4,7 @@
   "type": "location",
   "version": "1.0",
   "name": "The Search Refinement Panel",
-  "status": "draft",
+  "status": "active",
   "owned_by": "product-team",
   "tags": ["career-compass", "v1"],
   "spine_function": "return",

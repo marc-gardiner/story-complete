@@ -3,7 +3,7 @@
   "id": "scene.navigating-the-castle",
   "type": "scene",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.castle-ravenloft",
