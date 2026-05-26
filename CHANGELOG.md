@@ -18,7 +18,7 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 ## [Phase 4 — fly.toml] — 2026-05-26
 
 ### Added
-- `fly.toml` — Fly.io deployment configuration: HTTP service on port 8000 (`internal_port = 8000`), `force_https`, auto-stop/auto-start (`auto_stop_machines = 'stop'`, `auto_start_machines = true`, `min_machines_running = 0` for zero idle cost), `shared-cpu-1x` / 256 MB VM, `primary_region = 'iad'`; `[build]` section targets the existing `Dockerfile`
+- `fly.toml` — Fly.io deployment configuration: HTTP service on port 8000 (`internal_port = 8000`), `force_https`, auto-stop/auto-start (`auto_stop_machines = 'stop'`, `auto_start_machines = true`, `min_machines_running = 0` for zero idle cost), `shared-cpu-1x` / 256 MB VM, `primary_region = 'yyz'`; `[build]` section targets the existing `Dockerfile`
 
 ---
 
