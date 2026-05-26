@@ -325,7 +325,8 @@ The open source MCP server (local, no auth) is the adoption channel — configur
 | `marionette_test_suite` | Deterministic conformance report | `tools/test-suite-validator.py` | API key required |
 | `marionette_architecture` | Deterministic conformance report | `tools/architecture-validator.py` | API key required |
 | `marionette_ui` | Deterministic conformance report | `tools/ui-validator.py` | API key required |
-| `scaffold_node` | Delegation prompt (schema-constrained authoring instruction) | (Phase 4 authoring layer) | Free |
+| `scaffold_node` | Proposal → validate → write loop; agent submits structured JSON proposal, server synthesises node file, runs Pass 1, returns result or field errors | `tools/scaffold.py` (Phase 4) | Free |
+| `propose_edit` | Partial update to an existing node; merges field patches, runs Pass 1 + Pass 2 reference check, writes on pass | `tools/scaffold.py` (Phase 4) | Free |
 | `resolve_contradiction` | Graph analysis + delegation prompt (resolution options with rationale) | (Phase 4 authoring layer) | Free |
 | `review_story` | Graph analysis + delegation prompt (INVEST/SPIDR narrative feedback) | (Phase 4 authoring layer) | Free |
 
@@ -359,14 +360,17 @@ These are not mutually exclusive: the API could accept either a `universe_id` (h
 - [ ] Phase 4: Hosted API + API key issuance — stateless model first (agent sends content, server validates); Supabase stores keys and usage only
 - [ ] Phase 4+: Hosted universe storage — migrate to stateful model; enables report history, diff, multi-agent access to a shared universe
 
-**What needs to be built (Phase 3 now):**
-- [ ] `tools/mcp-server.py` (or `pyproject.toml` MCP entry point) — wraps existing CLI tools as MCP tools using the MCP Python SDK; no auth required; runs locally; targets Claude Code and Cursor as primary consumers
-- [ ] MCP configuration docs: `docs/MCP.md` — Claude Code `settings.json` snippet, Cursor MCP config snippet, one-command local server start
+**What needs to be built (Phase 3 now):** ✅ Complete
+- [x] `tools/mcp_server.py` — wraps existing CLI tools as MCP tools using the MCP Python SDK; no auth required; runs locally; targets Claude Code and Cursor as primary consumers
+- [x] MCP configuration docs: `docs/MCP.md` — Claude Code `settings.json` snippet, Cursor MCP config snippet, one-command local server start
 
 **What needs to be built (Phase 4):**
+- [ ] `Dockerfile` — production image: Python base, install `requirements.txt`, expose MCP server over HTTP/SSE transport (not stdio)
+- [ ] Deployment configuration — provider-agnostic; target platform TBD; must support environment variable injection for Supabase credentials and API key secrets
+- [ ] GitHub Actions deploy workflow — triggered on push to `main`; gates on `python nsm/validate.py --test` passing; builds image and deploys to hosted environment
 - [ ] Supabase project setup for hosted platform (separate from any per-user CMS Supabase)
 - [ ] API key issuance flow: dashboard UI + Supabase `api_keys` table + usage tracking
-- [ ] Hosted MCP server deployment (Railway or Fly.io — same provider as Web CMS)
+- [ ] API key auth middleware on the hosted server — validates key on each tool call; rejects with structured error if missing or expired
 - [ ] Marionette tools behind key auth middleware
 - [ ] Usage metering: calls per key per month, emitted to Supabase for billing tier enforcement
 
@@ -624,6 +628,58 @@ See **Phase 3** section above.
 ### Phase 4 — LLM Authoring Layer `[planned]`
 
 Authoring prompts per node type, Pass 4 reasoning, story review generator, contradiction resolution assistant, Claude plugin, coding agent context export. Web CMS and demo sandbox — see **UI Layer**. See [VISION.md](VISION.md) for full module list.
+
+---
+
+### 4b. Authoring Change Set Model `[planned — Phase 4, load-bearing]`
+
+**The problem:** Without a structured submission path, the authoring agent writes raw markdown node files directly. The JSON front matter is schema-constrained and easy to malform. The agent will produce Pass 1 failures routinely — broken references, missing required fields, invalid values. Every failure is a correction loop that erodes trust in the authoring layer and undermines the value proposition of Story Complete.
+
+**The model — proposal → validate → write:**
+
+The agent never writes a node file directly. Instead:
+
+1. The MCP server returns a `scaffold_node` delegation prompt with the schema pre-loaded for the requested node type, the current world state (from `nsm_context.py`), and the set of satisfiable precondition sources available.
+2. The agent fills in a **structured node proposal** — a JSON object matching the node's required and optional fields, with prose sections as keyed strings. No file format. No markdown. No JSON-in-a-code-block.
+3. The MCP server receives the proposal, synthesises it into a correctly-formatted `.md` node file (JSON header + prose sections), and immediately runs Pass 1.
+4. The Pass 1 result is returned to the agent before anything is written to disk. If it fails, the agent receives the specific field errors and retries the proposal. No broken files hit the universe.
+5. On Pass 1 pass, the file is written. The agent can then call `validate_universe` to confirm Pass 2 and Pass 3 integrity.
+
+**Why this is load-bearing:** The authoring layer only has value if the nodes it produces are valid. A Pass 1 failure rate above ~10% means agents spend more time correcting schema errors than authoring content. The proposal model makes the schema a constraint the tool enforces, not a guideline the agent must memorise.
+
+**Node proposal format (draft):**
+
+```json
+{
+  "node_type": "scene",
+  "node_id": "scene.example-interaction",
+  "fields": {
+    "status": "draft",
+    "primary_character": "character.user",
+    "location": "location.authoring-environment",
+    "object": "object.nsm-validator",
+    "preconditions": [{ "source": "scene.prior", "outcome": "world-change-id" }],
+    "world_change": [{ "id": "example-done", "description": "...", "outcome_type": "state_change" }]
+  },
+  "prose": {
+    "setup": "...",
+    "the_interaction": "...",
+    "expected_outcomes": "...",
+    "when_it_goes_wrong": "..."
+  },
+  "connections": {
+    "follows_from": ["scene.prior"],
+    "rules_in_effect": ["rule.determinism-boundary"]
+  }
+}
+```
+
+**What needs to be built:**
+- [ ] Node proposal JSON schema — one schema per node type, derived from `nsm/meta.schema.yaml`; defines the exact fields and allowed values an agent must fill in; versioned alongside the meta schema
+- [ ] `tools/scaffold.py` — accepts a node proposal JSON; validates required fields and allowed values (Pass 1 subset, no file I/O); synthesises the `.md` file (JSON header block + prose sections in correct order); writes to universe directory; returns Pass 1 result
+- [ ] `scaffold_node` MCP tool (update) — full proposal → validate → write loop; replaces the delegation-prompt-only design; returns structured errors on Pass 1 failure so the agent can correct and resubmit without a human in the loop
+- [ ] `propose_edit` MCP tool — accepts a partial update to an existing node (field patches + prose section replacements); reads the current file, merges the proposal, runs Pass 1 and Pass 2 reference check, writes on pass; supports iterative refinement without full node rewrites
+- [ ] Regression fixture: `test.scaffold-valid-scene` — golden scaffold output for a minimal valid scene proposal; confirms the synthesiser produces schema-conformant output across schema versions
 
 ### Phase 5 — Community Plugin `[planned]`
 
