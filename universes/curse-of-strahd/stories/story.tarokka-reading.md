@@ -3,7 +3,7 @@
   "id": "story.tarokka-reading",
   "type": "story",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "tarokka", "world-state-setter"],
   "story_type": "core-journey",

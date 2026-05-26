@@ -3,7 +3,7 @@
   "id": "scene.profile-improvement-prompt",
   "type": "scene",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "scene_type": "happy-path",
   "owned_by": "product-team",
   "primary_character": "character.returning-student",

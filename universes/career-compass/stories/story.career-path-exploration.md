@@ -3,7 +3,7 @@
   "id": "story.career-path-exploration",
   "type": "story",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "owned_by": "product-team",
   "story_type": "exploratory",
   "character": "character.returning-student",

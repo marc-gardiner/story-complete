@@ -75,7 +75,7 @@ from _pass3_universe_role import _p3_check_universe_role_contract
 
 
 def _stub_tainted_story_ids(nodes: dict[str, NodeFile]) -> set[str]:
-    """Story IDs whose scenes[] directly references a stub scene.
+    """Story IDs whose scenes[] directly references a stub or draft scene.
 
     These stories are deferred from Pass 3 semantic checks (their scene
     chain is not yet fully authored) — but the rest of the universe is
@@ -87,7 +87,7 @@ def _stub_tainted_story_ids(nodes: dict[str, NodeFile]) -> set[str]:
             continue
         for ref in _get_story_scenes(node.header):
             target = nodes.get(ref)
-            if target and target.header.get("status") == "stub":
+            if target and target.header.get("status") in ("stub", "draft"):
                 tainted.add(node.node_id)
                 break
     return tainted
@@ -103,8 +103,8 @@ def run_pass3(
 ) -> list[Issue]:
     issues: list[Issue] = []
 
-    # Partition non-stub nodes by type
-    active = lambda n: n.header.get("status") != "stub"
+    # Partition non-stub, non-draft nodes by type
+    active = lambda n: n.header.get("status") not in ("stub", "draft")
     _deferred_stories = _stub_tainted_story_ids(nodes)
     scenes     = {nid: n for nid, n in nodes.items() if n.node_type == "scene"     and active(n)}
     stories    = {nid: n for nid, n in nodes.items() if n.node_type == "story"
