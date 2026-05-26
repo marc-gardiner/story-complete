@@ -250,10 +250,9 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 **What needs to be built (Phase 4 — hosted), in priority order:**
 
-Completed: `Dockerfile` (MCP_TRANSPORT/MCP_HOST/MCP_PORT env vars, stdio preserved), inline universe content support (`universe_content: dict[str, str]` accepted by all three universe tools; stateless temp-dir model), `fly.toml` (HTTP service on port 8000, auto-stop/auto-start, scale to zero).
+Completed: `Dockerfile`, inline universe content support, `fly.toml`, API key auth middleware (`Authorization: Bearer <key>` validated against Supabase `api_keys`; 60 s in-process cache; active only when `SUPABASE_URL` is set).
 
-1. - [ ] API key auth middleware — validates key on each MCP tool call against Supabase; rejects with structured error if missing or expired
-3. - [ ] GitHub Actions deploy workflow — triggered on push to `main`; gates on `python nsm/validate.py --test`; builds image and deploys to Fly.io
+1. - [ ] GitHub Actions deploy workflow — triggered on push to `main`; gates on `python nsm/validate.py --test`; builds image and deploys to Fly.io
 4. - [ ] **Story Complete GitHub Action** (reusable) — the distribution channel; authors add one workflow file to their universe repo, store their API key as a GitHub secret; the action reads all `.md` files, sends them as `universe_content` to the hosted MCP server, and reports pass/fail as a CI check; validation logic never runs locally; this is the product's primary adoption surface
    - **Distribution:** the action must live in a dedicated public GitHub repository (e.g. `marc-gardiner/story-complete-action`) with its own `action.yml`; once published, submit to the GitHub Marketplace for discoverability; authors reference it as `uses: marc-gardiner/story-complete-action@v1` in their workflow files
 5. - [ ] Marionette tools behind key auth middleware

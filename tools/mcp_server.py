@@ -29,6 +29,9 @@ for _p in (_NSM_DIR, _TOOLS_DIR):
         sys.path.insert(0, str(_p))
 
 from mcp.server.fastmcp import FastMCP
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 import validate as _validate_mod  # type: ignore  (nsm/validate.py)
 import serialize as _serialize_mod  # type: ignore  (tools/serialize.py)
@@ -224,15 +227,44 @@ def get_schema(schema_file: str = "meta.schema.yaml") -> str:
     return path.read_text(encoding="utf-8")
 
 
+# ─── Auth middleware (hosted mode only) ───────────────────────────────────────
+
+class _ApiKeyMiddleware(BaseHTTPMiddleware):
+    """
+    Validates Authorization: Bearer <key> on every request.
+    Active only when SUPABASE_URL is set; never loaded in local/stdio mode.
+    On success, sets request.state.key_record for downstream use (quota, tier).
+    """
+    async def dispatch(self, request: Request, call_next):
+        from auth import validate_key  # type: ignore  (tools/auth.py)
+        auth_header = request.headers.get("Authorization", "")
+        if not auth_header.startswith("Bearer "):
+            return JSONResponse(
+                {"error": "missing_api_key", "message": "Authorization: Bearer <key> header required"},
+                status_code=401,
+            )
+        raw_key = auth_header[len("Bearer "):]
+        valid, reason, record = await validate_key(raw_key)
+        if not valid:
+            status = 401
+            return JSONResponse({"error": reason, "message": "API key invalid or expired"}, status_code=status)
+        request.state.key_record = record
+        return await call_next(request)
+
+
 # ─── Entry point ──────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
     transport = os.environ.get("MCP_TRANSPORT", "stdio")
+    host = os.environ.get("MCP_HOST", "127.0.0.1")
+    port = int(os.environ.get("MCP_PORT", "8000"))
+
     if transport == "stdio":
         mcp.run()
+    elif os.environ.get("SUPABASE_URL"):
+        import uvicorn
+        app = mcp.streamable_http_app()
+        app.add_middleware(_ApiKeyMiddleware)
+        uvicorn.run(app, host=host, port=port)
     else:
-        mcp.run(
-            transport=transport,
-            host=os.environ.get("MCP_HOST", "127.0.0.1"),
-            port=int(os.environ.get("MCP_PORT", "8000")),
-        )
+        mcp.run(transport=transport, host=host, port=port)
