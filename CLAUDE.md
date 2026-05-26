@@ -18,7 +18,7 @@ Five active universes live in `universes/`:
 **Directory layout:**
 - `docs/` — README.md, SETUP.md, ROADMAP.md, PRINCIPLES.md, VISION.md
 - `nsm/` — meta.\* schema files, reasoning module registry, and validation test fixtures (the governance framework)
-  - `meta.schema.yaml` — node type definitions and required fields (v1.4)
+  - `meta.schema.yaml` — node type definitions and required fields (v1.6)
   - `meta.domain-vocabulary.yaml` — canonical term definitions (authoritative for all prose usage)
   - `meta.story-taxonomy.yaml` — story and scene type registry; coverage rules; INVEST gate reference
   - `meta.invest-gate.yaml` — INVEST quality gate spec; Pass 3 structural checks; Pass 4 module reference
@@ -72,7 +72,7 @@ When authoring any story arc that could produce multiple branches, prefer world-
 
 ## Node File Format
 
-Every node is a markdown file with a JSON front-matter block in a fenced code block, followed by free-form prose. Never infer a schema from an example — always read `nsm/meta.schema.yaml` and `nsm/meta.connection-types.yaml` before authoring a new node. Full format reference and variable injection scope table: `docs/AUTHORING.md`.
+Every node is a markdown file with a JSON front-matter block in a fenced code block, followed by free-form prose. Full format reference and variable injection scope table: `docs/AUTHORING.md`.
 
 ---
 
@@ -99,21 +99,7 @@ Every node is a markdown file with a JSON front-matter block in a fenced code bl
 
 ---
 
-## Current Universe Status
-
-**Phase:** 3 — Validation Pipeline (active)
-**Phases complete:** 0, 0.5, 1, 2, 3 (partial)
-**Nodes:** see `universes/` subdirectory counts
-**Schema version:** 1.6
-- v1.2: `scene.world_change`, `object.outcomes`, `milestone`, `scene_type`, `story_type`
-- v1.3: `scene.character_state`, `scene.character_state_after`, `story.emotional_arc`
-- v1.4: `rule.actant_roles`, `object.exposes`, `location.spine_function`, `scene.world_change[].outcome_type`
-- v1.5: `universe.universe_role` required field (standard / test-fixture / self-model)
-- v1.6: `scene.world_change[].sets` (world-state key→value mutation for QUS conflict detection), milestone coherence checks (3.13/3.14), QUS conflict-free detection (3.15)
-**Emotion vocabulary:** `nsm/meta.emotion-vocabulary.yaml` — Junto Institute wheel, 3-level hierarchy
-**Open questions:** See `universes/career-compass/objects/object.job-matching.md` → Open Questions
-
-### NSM Validator (`nsm/validate.py`)
+## NSM Validator (`nsm/validate.py`)
 
 ```bash
 python nsm/validate.py --universe career-compass   # single universe
@@ -144,6 +130,38 @@ Connections are typed claims, not metadata. Each carries a specific meaning enfo
 ---
 
 ## Before Starting Any Task
+
+### Story-scoped authoring session
+
+When the authoring task involves a specific story, character arc, or narrative area in a universe with more than 40 nodes, follow this read sequence. Frontmatter (the JSON block at the top of each node file) is the graph layer — it contains the structure needed for authoring decisions. Prose sections (Setup, Interaction, Expected Outcomes) are the content layer — load on demand only.
+
+**Step 1 — Discovery: scan all story frontmatter**
+Glob `universes/{name}/stories/*.md`. For each file, read the JSON frontmatter block only (stop at the end of the fenced code block). Do not read prose sections at this step.
+Extract per story: `id`, `story_type`, `tags`, `entry_conditions`, `scenes[]`, `world_effects`, `connections.follows_from`, `connections.leads_to`.
+From this index, identify the target story (or stories) relevant to the authoring intent.
+
+**Step 2 — Story node: full read**
+Read the identified story node in full (frontmatter + prose). This is the primary authoring context for the story's emotional arc and thematic intent.
+
+**Step 3 — Scene frontmatter: story scope only**
+For each scene ID in `story.scenes[]`, read the JSON frontmatter block only. Do not read prose sections at this step.
+Extract per scene: `id`, `primary_character`, `location`, `object`, `scene_type`, `preconditions`, `world_change`, `character_state`, `character_state_after`, `connections`.
+
+**Step 4 — Upstream dependencies: 1-hop frontmatter**
+For each `preconditions[].source` value that refers to a scene outside the target story, read only the `world_change[]` array from that scene's frontmatter. Do not read the full frontmatter of external scenes; do not recurse into their own preconditions.
+Label these as "available from upstream" when constructing new scene preconditions.
+
+**Step 5 — Referenced entity frontmatter**
+For the unique set of `character`, `location`, and `object` node IDs referenced by story-scope scenes, read the frontmatter of each entity node.
+
+**Step 6 — Prose on demand**
+Read a scene's prose sections (Setup, Interaction, Expected Outcomes, When It Goes Wrong) only when the authoring task requires content knowledge: writing content that directly contrasts with or follows from that scene's narrative, or verifying that a new scene's outcomes are distinct from an existing scene's outcomes. Do not load prose for scenes outside the story scope unless they are the direct contrast target.
+
+Do not:
+- Load the full `nsm_context.py` export as the starting context for a story-scoped session
+- Read prose sections during the discovery or scoping steps
+- Expand upstream dependencies beyond 1 hop
+- Read scene files outside the story scope unless they are precondition sources or named contrast targets
 
 ### Before authoring or modifying a node
 
@@ -177,13 +195,8 @@ Connections are typed claims, not metadata. Each carries a specific meaning enfo
 
 1. Read `universes/story-complete/objects/` — the self-model declares what each tool does; check whether the change is already specced or is a new capability
 2. If it is a new capability, update the relevant object node and any scenes that exercise it in the same PR
-3. Run `python nsm/validate.py --test` — all 53+ fixtures must pass
-
----
-
-## Common Session Tasks
-
-See `docs/AUTHORING.md` for full authoring templates (new character, new scene, integrity check, stakeholder review, coverage check).
+3. Run `python nsm/validate.py --universe story-complete` before and after — the self-model must reflect the new capability
+4. Run `python nsm/validate.py --test` — all 70+ fixtures must pass
 
 ---
 
@@ -227,14 +240,10 @@ The validator enforces this structurally: running `python nsm/validate.py --univ
 ## What Not To Do
 
 - Do not open a PR without running the test corpus first — see Pre-PR Gate above
-
-- Do not author a scene without reading the character, location, and object files it references
-- Do not create a separate fixture file — the scene is the fixture
 - Do not embed rule assertions inside object files
 - Do not reference concrete technology (API names, database schemas, frameworks) in any node except `nsm/meta.reasoning-modules.yaml`
 - Do not resolve a `contradicts` connection by removing it without documenting the design decision
 - Do not set a scene's `pass_threshold` equal to the threshold of its contrasting adversarial scene
-- Do not update a reasoning module prompt without incrementing `prompt_version`
 - Do not author a `character_gate` that references a character ID — gates reference character attributes
 - Do not edit an `eval_result` node after creation — it is an immutable run record; create a new node for a new run
 - Do not remove a `foreshadows` connection without replacing it with `follows_from` or `leads_to` once the target node is authored
