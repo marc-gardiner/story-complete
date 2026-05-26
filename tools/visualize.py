@@ -22,15 +22,15 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # ── Layout constants ──────────────────────────────────────────────────────────
 LEVEL_Y: dict[str, int] = {
-    "universe": 100,
-    "arc":      100,
-    "story":    100,
-    "character": 270,
-    "scene":    460,
-    "condition": 630,
-    "location": 790,
-    "object":   790,
-    "rule":     950,
+    "universe":   80,
+    "arc":       210,
+    "story":     340,
+    "character": 510,
+    "scene":     700,
+    "condition": 875,
+    "object":   1040,
+    "location": 1200,
+    "rule":     1360,
 }
 
 SCENE_FIRST = 500
@@ -160,7 +160,7 @@ def assign_positions(nodes: list[dict], edges: list[dict]) -> list[dict]:
         return sum(xs) / len(xs) if xs else center
 
     bands: dict[int, list[tuple]] = defaultdict(list)
-    for typ in ("universe", "arc", "story", "character", "condition", "location", "object", "rule"):
+    for typ in ("universe", "arc", "story", "character", "condition", "object", "location", "rule"):
         group = by_type[typ]
         if not group:
             continue
