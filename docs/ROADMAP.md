@@ -256,6 +256,7 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 4. - [ ] API key auth middleware — validates key on each MCP tool call against Supabase; rejects with structured error if missing or expired
 5. - [ ] GitHub Actions deploy workflow — triggered on push to `main`; gates on `python nsm/validate.py --test`; builds image and deploys to Fly.io
 6. - [ ] **Story Complete GitHub Action** (reusable) — the distribution channel; authors add one workflow file to their universe repo, store their API key as a GitHub secret; the action reads all `.md` files, sends them as `universe_content` to the hosted MCP server, and reports pass/fail as a CI check; validation logic never runs locally; this is the product's primary adoption surface
+   - **Distribution:** the action must live in a dedicated public GitHub repository (e.g. `marc-gardiner/story-complete-action`) with its own `action.yml`; once published, submit to the GitHub Marketplace for discoverability; authors reference it as `uses: marc-gardiner/story-complete-action@v1` in their workflow files
 7. - [ ] Marionette tools behind key auth middleware
 8. - [ ] Usage metering: calls per key per month, emitted to Supabase `usage_events` for billing tier enforcement
 
