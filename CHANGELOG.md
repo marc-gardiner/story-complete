@@ -5,6 +5,16 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Phase 4 — API key auth middleware] — 2026-05-26
+
+### Added
+- `tools/auth.py` — `validate_key(raw_key)` async function: SHA-256 hashes the key, queries Supabase `api_keys` via PostgREST, checks `expires_at`, caches valid results in-process for 60 s; returns `(valid, reason, record)` where `reason` is `ok | invalid_key | key_expired`
+- `tools/mcp_server.py` — `_ApiKeyMiddleware` (Starlette `BaseHTTPMiddleware`): validates `Authorization: Bearer <key>` on every HTTP request; rejects with `{"error": reason, "message": ...}` / 401 if missing or invalid; sets `request.state.key_record` for downstream tier/quota use
+- `tools/mcp_server.py` entry point — when `SUPABASE_URL` is set in HTTP mode, builds the Starlette app via `mcp.streamable_http_app()`, attaches the middleware, and runs via uvicorn directly; local/stdio mode is unchanged
+- `requirements.txt` — added `httpx>=0.27` (Supabase PostgREST calls), `uvicorn>=0.29` (explicit dep for hosted entry point)
+
+---
+
 ## [Phase 4 — fly.toml] — 2026-05-26
 
 ### Added
