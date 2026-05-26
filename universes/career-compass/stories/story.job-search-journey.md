@@ -3,7 +3,7 @@
   "id": "story.job-search-journey",
   "type": "story",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "owned_by": "product-team",
   "story_type": "core-journey",
   "character": "character.returning-student",

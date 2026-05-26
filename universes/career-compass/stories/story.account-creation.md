@@ -3,7 +3,7 @@
   "id": "story.account-creation",
   "type": "story",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "owned_by": "product-team",
   "story_type": "onboarding",
   "character": "character.returning-student",

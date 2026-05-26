@@ -3,7 +3,7 @@
   "id": "story.applying-to-a-match",
   "type": "story",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "owned_by": "product-team",
   "story_type": "transactional",
   "character": "character.returning-student",

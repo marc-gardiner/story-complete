@@ -4,7 +4,7 @@
   "type": "object",
   "version": "1.0",
   "name": "Job Matching",
-  "status": "draft",
+  "status": "active",
   "owned_by": "product-team",
   "depends_on": ["object.onboarding"],
   "open_questions": [

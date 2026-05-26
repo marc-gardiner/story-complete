@@ -3,7 +3,7 @@
   "id": "scene.sparse-profile-first-match",
   "type": "scene",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "scene_type": ["standard", "adversarial"],
   "owned_by": "product-team",
   "primary_character": "character.returning-student",

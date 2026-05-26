@@ -3,7 +3,7 @@
   "id": "story.arrival-in-barovia",
   "type": "story",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "arrival", "introduction"],
   "story_type": "onboarding",

@@ -3,7 +3,7 @@
   "id": "rule.response-latency",
   "type": "rule",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "owned_by": "platform-team",
   "category": "performance",
   "assertion": "p95 response time for object.job-matching < 2000ms under 100 concurrent users. p99 < 5000ms.",

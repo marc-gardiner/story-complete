@@ -3,7 +3,7 @@
   "id": "scene.van-richten-refuses",
   "type": "scene",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "secondary_characters": ["character.rudolph-van-richten"],
