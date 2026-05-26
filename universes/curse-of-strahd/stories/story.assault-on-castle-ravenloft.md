@@ -3,7 +3,7 @@
   "id": "story.assault-on-castle-ravenloft",
   "type": "story",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "climax", "final-battle"],
   "story_type": "adversarial",

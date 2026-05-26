@@ -3,7 +3,7 @@
   "id": "story.sparse-profile-journey",
   "type": "story",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "owned_by": "product-team",
   "story_type": "adversarial",
   "character": "character.returning-student",

@@ -3,7 +3,7 @@
   "id": "scene.minimal-profile-submission",
   "type": "scene",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "scene_type": "threshold",
   "owned_by": "product-team",
   "primary_character": "character.returning-student",

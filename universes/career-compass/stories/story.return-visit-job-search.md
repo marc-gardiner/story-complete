@@ -3,7 +3,7 @@
   "id": "story.return-visit-job-search",
   "type": "story",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "owned_by": "product-team",
   "story_type": "return-visit",
   "character": "character.returning-student",

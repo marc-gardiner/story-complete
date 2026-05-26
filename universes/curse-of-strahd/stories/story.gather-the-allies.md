@@ -3,7 +3,7 @@
   "id": "story.gather-the-allies",
   "type": "story",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "alliance", "allies"],
   "story_type": "core-journey",

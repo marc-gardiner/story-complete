@@ -3,7 +3,7 @@
   "id": "story.collect-the-artifacts",
   "type": "story",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "artifacts", "quest"],
   "story_type": "core-journey",

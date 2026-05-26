@@ -3,7 +3,7 @@
   "id": "scene.saving-a-result",
   "type": "scene",
   "version": "1.0",
-  "status": "draft",
+  "status": "active",
   "scene_type": "resolution",
   "owned_by": "product-team",
   "primary_character": "character.returning-student",

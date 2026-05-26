@@ -543,9 +543,9 @@ Cost: $0–8/month (optional Obsidian Sync) | Ops: ~1 hour/month
 - [ ] GitLab CI template: equivalent workflow for GitLab-hosted universes
 
 **Local authoring workflow (Claude Code integration):**
-- [ ] `/validate` slash command: Claude Code skill that runs `python nsm/validate.py --universe <current>` and surfaces Pass 1–3 results conversationally; `--format json` output used for structured summary
-- [ ] `PostToolUse` hook on `universes/**/*.md` writes: fires the validator automatically whenever a node file is edited or created mid-session; blocking violations injected into the next turn's context; provides live in-session feedback rather than gate-at-commit feedback
-- [ ] `/nsm-context` slash command: Claude Code skill that runs `nsm-context export` for the current universe and injects the output as authoring context for the session
+- [x] `PostToolUse` hook on `universes/**/*.md` writes: fires the validator automatically whenever a node file is edited or created mid-session; block and warn violations injected into the next turn's context; inform-level output suppressed to avoid noise; silent when the universe is valid — `.claude/hooks/validate_node.py` + `.claude/settings.json`
+- [x] `status: draft` suppression: draft nodes skip Pass 2 outgoing reference checks and are excluded from Pass 3 semantic checks; active stories may reference draft scenes silently; stories containing draft scenes are deferred from Pass 3 per-story (not universe-wide) — enables cascade edits without validation noise during in-progress work
+- [ ] **Context-scoped authoring support** `[next priority]`: bring only the relevant story or change-set subgraph into authoring context rather than the full universe; large universes (e.g., Curse of Strahd) are unwieldy to load in totality; the scope unit is the story or named change set; design must account for cascading world-state dependencies that cross story boundaries
 
 The pre-commit hook and the `PostToolUse` hook cover different moments: the Claude hook gives live feedback during authoring; the pre-commit hook enforces repo integrity before commit. Both are needed.
 
