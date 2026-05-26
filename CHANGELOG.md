@@ -5,6 +5,28 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Strategic pivot — validation service model] — 2026-05-26
+
+### Changed
+- `docs/ROADMAP.md` — rewritten to reflect product direction decision: Story Complete is a validation service, not an authoring tool; users author in their existing tools (Claude, Cursor, VS Code); the MCP server is the only external interface
+
+### Removed
+- Phase 2 (Obsidian Plugin) — retired; users already have authoring tools
+- Phase 4 (Web CMS) — retired; same reason
+- Phase 5 (Community Plugin) — retired; same reason
+- Authoring Change Set Model (Goal 4b) — retired; scaffold.py and proposal loop are the consuming harness's responsibility
+- Pre-commit hook — retired; shipping the validator to user machines conflicts with the server-side moat model
+- Platform vs. Product Split decision block — resolved: this repository is the platform; the hosted MCP server is the product
+
+---
+
+## [Phase 3 — Story-scoped authoring protocol] — 2026-05-26
+
+### Added
+- `CLAUDE.md` — story-scoped authoring session protocol (Step 1–6 read sequence): for universes with 40+ nodes, Claude reads only story frontmatter in discovery (Step 1), full story node (Step 2), scene frontmatter for story-scope scenes (Step 3), 1-hop upstream `world_change[]` for external precondition sources (Step 4), entity frontmatter for referenced characters/locations/objects (Step 5), and prose on demand only (Step 6); resolves the context-scoped authoring support roadmap item without requiring new tooling
+
+---
+
 ## [Phase 3 — Variable resolver complete, milestone coherence, QUS conflict detection] — 2026-05-23
 
 ### Added
