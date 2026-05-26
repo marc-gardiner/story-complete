@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """
-tools/mcp_server.py — Story Complete local MCP server
+tools/mcp_server.py — Story Complete MCP server
 
 Wraps validate.py, serialize.py, and nsm_context.py as MCP tools.
-No authentication required. Runs against local universe files.
-Primary consumers: Claude Code, Cursor.
 
-Usage:
+Local usage (stdio, no auth):
     python tools/mcp_server.py
+
+Hosted usage (HTTP/SSE, configure via env):
+    MCP_TRANSPORT=streamable-http MCP_HOST=0.0.0.0 MCP_PORT=8000 python tools/mcp_server.py
 """
 from __future__ import annotations
 
+import contextlib
 import json
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -37,8 +40,38 @@ NSM_DIR = _NSM_DIR
 mcp = FastMCP("story-complete")
 
 
-# ─── Tools ────────────────────────────────────────────────────────────────────
+# ─── Helpers ──────────────────────────────────────────────────────────────────
 
+@contextlib.contextmanager
+def _universe_dir(
+    universe: Optional[str],
+    universe_content: Optional[dict],
+):
+    """
+    Resolve a universe directory for the duration of a tool call.
+
+    Local mode:  yield the directory under universes/ by name.
+    Hosted mode: write universe_content {rel_path: text} to a temp directory,
+                 yield that, then clean up.
+    """
+    if universe_content is not None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            for rel_path, content in universe_content.items():
+                dest = tmp_path / rel_path
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_text(content, encoding="utf-8")
+            yield tmp_path, universe or "(inline)"
+    elif universe:
+        local = UNIVERSES_DIR / universe
+        if not local.exists():
+            raise FileNotFoundError(f"Universe not found: {universe}")
+        yield local, universe
+    else:
+        raise ValueError("Either 'universe' or 'universe_content' must be provided.")
+
+
+# ─── Tools ────────────────────────────────────────────────────────────────────
 
 @mcp.tool()
 def list_universes() -> str:
@@ -49,7 +82,8 @@ def list_universes() -> str:
 
 @mcp.tool()
 def validate_universe(
-    universe: str,
+    universe: Optional[str] = None,
+    universe_content: Optional[dict] = None,
     as_of: Optional[str] = None,
     perspective: Optional[str] = None,
 ) -> str:
@@ -58,37 +92,43 @@ def validate_universe(
     per-pass results, and a list of all issues (blocking errors, warnings,
     informational notices).
 
+    Provide either:
+      universe: name of a local universe directory (local mode), or
+      universe_content: dict mapping relative file paths to file contents
+                        e.g. {"characters/character.hero.md": "...", ...}
+                        (hosted/CI mode — full universe sent inline, all passes run)
+
     Args:
         universe: Universe name (directory under universes/).
+        universe_content: Dict of {relative_path: file_content} for hosted/CI mode.
         as_of: Optional milestone name to filter nodes.
         perspective: Optional tag to scope nodes (requires scoped_overlay: true).
     """
-    universe_dir = UNIVERSES_DIR / universe
-    if not universe_dir.exists():
-        return json.dumps({"error": f"Universe not found: {universe}"})
-
-    from _node_io import load_nodes  # type: ignore
-    nodes = load_nodes(universe_dir)
-    if not nodes:
-        return json.dumps({"error": f"No nodes found in universe: {universe}"})
-
-    result = _validate_mod.validate_universe(nodes, as_of=as_of, perspective=perspective)
-    overall = _validate_mod._overall(result)
-
-    return json.dumps({
-        "universe": universe,
-        "overall": overall,
-        "pass_1": result["pass_1_result"],
-        "pass_2": result["pass_2_result"],
-        "pass_3": result["pass_3_result"],
-        "pass_4": result["pass_4_result"],
-        "issues": [_validate_mod._issue_to_dict(i) for i in result["all_issues"]],
-    }, indent=2)
+    try:
+        with _universe_dir(universe, universe_content) as (udir, uname):
+            from _node_io import load_nodes  # type: ignore
+            nodes = load_nodes(udir)
+            if not nodes:
+                return json.dumps({"error": f"No nodes found in universe: {uname}"})
+            result = _validate_mod.validate_universe(nodes, as_of=as_of, perspective=perspective)
+            overall = _validate_mod._overall(result)
+            return json.dumps({
+                "universe": uname,
+                "overall": overall,
+                "pass_1": result["pass_1_result"],
+                "pass_2": result["pass_2_result"],
+                "pass_3": result["pass_3_result"],
+                "pass_4": result["pass_4_result"],
+                "issues": [_validate_mod._issue_to_dict(i) for i in result["all_issues"]],
+            }, indent=2)
+    except (FileNotFoundError, ValueError) as exc:
+        return json.dumps({"error": str(exc)})
 
 
 @mcp.tool()
 def serialize_universe(
-    universe: str,
+    universe: Optional[str] = None,
+    universe_content: Optional[dict] = None,
     slice_mode: Optional[str] = None,
     compact: bool = False,
 ) -> str:
@@ -96,38 +136,40 @@ def serialize_universe(
     Serialize a universe to JSON. Returns the full graph (nodes + edges) or
     a consumer-optimized slice.
 
+    Provide either universe (local mode) or universe_content (hosted/CI mode).
+
     Args:
         universe: Universe name (directory under universes/).
-        slice_mode: One of: architecture, ui, gherkin, stakeholder.
-                    Omit for the full graph.
+        universe_content: Dict of {relative_path: file_content} for hosted/CI mode.
+        slice_mode: One of: architecture, ui, gherkin, stakeholder. Omit for full graph.
         compact: If true, emit compact JSON with no indentation.
     """
-    universe_dir = UNIVERSES_DIR / universe
-    if not universe_dir.exists():
-        return json.dumps({"error": f"Universe not found: {universe}"})
-
-    with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f:
-        tmp_path = Path(f.name)
-
     try:
-        try:
-            _serialize_mod.serialize_universe(
-                universe_dir=universe_dir,
-                universe_name=universe,
-                compact=compact,
-                output=tmp_path,
-                slice_mode=slice_mode,
-            )
-        except SystemExit as exc:
-            return json.dumps({"error": f"serialize_universe failed (exit {exc.code})"})
-        return tmp_path.read_text(encoding="utf-8")
-    finally:
-        tmp_path.unlink(missing_ok=True)
+        with _universe_dir(universe, universe_content) as (udir, uname):
+            with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as f:
+                out = Path(f.name)
+            try:
+                try:
+                    _serialize_mod.serialize_universe(
+                        universe_dir=udir,
+                        universe_name=uname,
+                        compact=compact,
+                        output=out,
+                        slice_mode=slice_mode,
+                    )
+                except SystemExit as exc:
+                    return json.dumps({"error": f"serialize_universe failed (exit {exc.code})"})
+                return out.read_text(encoding="utf-8")
+            finally:
+                out.unlink(missing_ok=True)
+    except (FileNotFoundError, ValueError) as exc:
+        return json.dumps({"error": str(exc)})
 
 
 @mcp.tool()
 def export_context(
-    universe: str,
+    universe: Optional[str] = None,
+    universe_content: Optional[dict] = None,
     fmt: str = "md",
 ) -> str:
     """
@@ -135,31 +177,33 @@ def export_context(
     sized for system-prompt injection and includes character state continuity,
     satisfiable world state, graph gaps, and schema quick reference.
 
+    Provide either universe (local mode) or universe_content (hosted/CI mode).
+
     Args:
         universe: Universe name (directory under universes/).
+        universe_content: Dict of {relative_path: file_content} for hosted/CI mode.
         fmt: Output format — 'md' (default, markdown) or 'json'.
     """
-    universe_dir = UNIVERSES_DIR / universe
-    if not universe_dir.exists():
-        return json.dumps({"error": f"Universe not found: {universe}"})
-
-    ext = ".json" if fmt == "json" else ".md"
-    with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as f:
-        tmp_path = Path(f.name)
-
     try:
-        try:
-            _context_mod.export_context(
-                universe_dir=universe_dir,
-                universe_name=universe,
-                fmt=fmt,
-                output=tmp_path,
-            )
-        except SystemExit as exc:
-            return json.dumps({"error": f"export_context failed (exit {exc.code})"})
-        return tmp_path.read_text(encoding="utf-8")
-    finally:
-        tmp_path.unlink(missing_ok=True)
+        with _universe_dir(universe, universe_content) as (udir, uname):
+            ext = ".json" if fmt == "json" else ".md"
+            with tempfile.NamedTemporaryFile(suffix=ext, delete=False) as f:
+                out = Path(f.name)
+            try:
+                try:
+                    _context_mod.export_context(
+                        universe_dir=udir,
+                        universe_name=uname,
+                        fmt=fmt,
+                        output=out,
+                    )
+                except SystemExit as exc:
+                    return json.dumps({"error": f"export_context failed (exit {exc.code})"})
+                return out.read_text(encoding="utf-8")
+            finally:
+                out.unlink(missing_ok=True)
+    except (FileNotFoundError, ValueError) as exc:
+        return json.dumps({"error": str(exc)})
 
 
 @mcp.tool()
@@ -183,4 +227,12 @@ def get_schema(schema_file: str = "meta.schema.yaml") -> str:
 # ─── Entry point ──────────────────────────────────────────────────────────────
 
 if __name__ == "__main__":
-    mcp.run()
+    transport = os.environ.get("MCP_TRANSPORT", "stdio")
+    if transport == "stdio":
+        mcp.run()
+    else:
+        mcp.run(
+            transport=transport,
+            host=os.environ.get("MCP_HOST", "127.0.0.1"),
+            port=int(os.environ.get("MCP_PORT", "8000")),
+        )

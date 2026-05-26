@@ -1,0 +1,14 @@
+.git
+.github
+.claude
+.untracked
+__pycache__
+*.pyc
+*.pyo
+.pytest_cache
+universes/
+docs/
+templates/
+requirements-dev.txt
+*.md
+*.html
