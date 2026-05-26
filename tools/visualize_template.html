@@ -106,11 +106,13 @@ svg{width:100%;height:100%}
     <svg id="svg"></svg>
     <div id="legend">
       <h4>Node Types</h4>
-      <div class="li"><div class="ld" style="background:#f78166"></div>Story / Arc</div>
+      <div class="li"><div class="ld" style="background:#2dd4bf"></div>Universe</div>
+      <div class="li"><div class="ld" style="background:#f97316;transform:rotate(45deg)"></div>Arc</div>
+      <div class="li"><div class="ld" style="background:#f78166"></div>Story</div>
       <div class="li"><div class="ld" style="background:#56d364"></div>Character</div>
-      <div class="li"><div class="ld" style="background:#a371f7"></div>Condition</div>
-      <div class="li"><div class="ld" style="background:#e3b341"></div>Location</div>
+      <div class="li"><div class="ld" style="background:#a371f7;transform:rotate(45deg)"></div>Condition</div>
       <div class="li"><div class="ld" style="background:#bc8cff"></div>Object</div>
+      <div class="li"><div class="ld" style="background:#e3b341;transform:rotate(45deg)"></div>Location</div>
       <div class="li"><div class="ld hex"></div>Rule</div>
       <h4>Scene Types</h4>
       <div class="li"><div class="ld" style="background:#79c0ff"></div>Threshold</div>
@@ -158,14 +160,14 @@ const CANVAS_H = __CANVAS_H__;
 
 // ── Type metadata ─────────────────────────────────────────────────────────
 const TYPE = {
-  universe: { color:'#f78166', stroke:'#ff9580', shape:'star'    },
-  story:         { color:'#f78166', stroke:'#ff9580', shape:'star'    },
-  arc:           { color:'#f78166', stroke:'#ff9580', shape:'star'    },
-  character:     { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
-  condition:     { color:'#a371f7', stroke:'#c9b1ff', shape:'diamond' },
-  location:      { color:'#e3b341', stroke:'#f0c96d', shape:'diamond' },
-  object:        { color:'#bc8cff', stroke:'#d2a8ff', shape:'circle'  },
-  rule:          { color:'#8b949e', stroke:'#adbac7', shape:'hex'     },
+  universe:  { color:'#2dd4bf', stroke:'#5eead4', shape:'circle'  },
+  arc:       { color:'#f97316', stroke:'#fb923c', shape:'diamond' },
+  story:     { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  character: { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
+  condition: { color:'#a371f7', stroke:'#c9b1ff', shape:'diamond' },
+  location:  { color:'#e3b341', stroke:'#f0c96d', shape:'diamond' },
+  object:    { color:'#bc8cff', stroke:'#d2a8ff', shape:'circle'  },
+  rule:      { color:'#8b949e', stroke:'#adbac7', shape:'hex'     },
 };
 
 const SCENE_COLOR = {
@@ -260,7 +262,7 @@ const EDGE_WIDTH  = { leads_to:2.5, contains:2, produces:2, primary_character:1.
 const EDGE_DASH   = { contrasts_with:'6 4', precondition_for:'4 3', foreshadows:'5 3' };
 const SPINE       = new Set(['leads_to','contains','produces']);
 
-const NODE_R = { story:28, arc:28, scene:22, character:18, condition:18, location:18, object:18, rule:18 };
+const NODE_R = { universe:34, arc:28, story:28, scene:22, character:18, condition:18, location:18, object:18, rule:18 };
 
 const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
 
@@ -315,6 +317,53 @@ function edgePath(e) {
   const sign = dy > 0 ? 1 : -1;
   return `M${spx},${spy} C${spx},${spy+sign*cy} ${tpx},${tpy-sign*cy} ${tpx},${tpy}`;
 }
+
+// ── Swimlane bands ────────────────────────────────────────────────────────
+const SWIMLANE_META = {
+  universe:  { label: 'UNIVERSE',  color: TYPE.universe.color  },
+  arc:       { label: 'ARC',       color: TYPE.arc.color       },
+  story:     { label: 'STORY',     color: TYPE.story.color     },
+  character: { label: 'CHARACTER', color: TYPE.character.color },
+  scene:     { label: 'SCENE',     color: '#79c0ff'            },
+  condition: { label: 'CONDITION', color: TYPE.condition.color },
+  object:    { label: 'OBJECT',    color: TYPE.object.color    },
+  location:  { label: 'LOCATION',  color: TYPE.location.color  },
+  rule:      { label: 'RULE',      color: TYPE.rule.color      },
+};
+
+const laneY = {};
+NODES.forEach(n => { if (laneY[n.type] === undefined) laneY[n.type] = n.y; });
+const laneOrder = Object.entries(laneY).sort(([,a],[,b]) => a - b);
+
+const bandG = root.append('g').attr('class', 'swimlanes');
+laneOrder.forEach(([type, y], i) => {
+  const prevY = i > 0 ? laneOrder[i-1][1] : y - 130;
+  const nextY = i + 1 < laneOrder.length ? laneOrder[i+1][1] : y + 160;
+  const top    = (y + prevY) / 2;
+  const bottom = (y + nextY) / 2;
+  const meta   = SWIMLANE_META[type] || { label: type.toUpperCase(), color: '#8b949e' };
+  const c      = meta.color;
+
+  bandG.append('rect')
+    .attr('x', 0).attr('y', top)
+    .attr('width', CANVAS_W).attr('height', bottom - top)
+    .attr('fill', i % 2 === 0 ? 'rgba(255,255,255,0.025)' : 'transparent');
+
+  bandG.append('line')
+    .attr('x1', 0).attr('y1', top)
+    .attr('x2', CANVAS_W).attr('y2', top)
+    .attr('stroke', c).attr('stroke-opacity', 0.12).attr('stroke-width', 1);
+
+  bandG.append('text')
+    .attr('x', 14).attr('y', y + 4)
+    .attr('fill', c).attr('fill-opacity', 0.45)
+    .attr('font-size', '10px')
+    .attr('font-family', "'Courier New', monospace")
+    .attr('font-weight', '700')
+    .attr('letter-spacing', '0.1em')
+    .attr('pointer-events', 'none')
+    .text(meta.label);
+});
 
 // ── Draw edges ────────────────────────────────────────────────────────────
 const edgeSel = root.append('g').selectAll('path')
