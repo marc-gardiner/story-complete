@@ -1,7 +1,7 @@
 # Story Complete — Sales Funnel
 
 Acquisition, activation, conversion, and retention model for Story Complete.  
-Derived from [VISION.md](VISION.md) and [PRINCIPLES.md](PRINCIPLES.md).
+Derived from [ROADMAP.md](ROADMAP.md) and [PRINCIPLES.md](PRINCIPLES.md).
 
 ---
 
@@ -25,7 +25,7 @@ flowchart TD
 
     subgraph ENGAGEMENT["③ ENGAGEMENT — compounding value"]
         E1["📐 Universe grows\n10+ nodes, graph emerges"]
-        E2["🔄 Validation in CI\nGitHub Action on every PR"]
+        E2["🔄 Validation in CI\nGitHub Action added to repo\n(primary distribution channel)"]
         E3["👥 Team authoring\nMultiple contributors, shared schema"]
         E4["📤 Serialized export\nuniverse.json consumed by AI agents"]
     end
@@ -33,14 +33,14 @@ flowchart TD
     subgraph CONVERSION["④ CONVERSION — the Marionette moment"]
         C1["🚦 Implementation ships\nCode written against the spec"]
         C2["❓ Does it match the spec?\nWant conformance evidence"]
-        C3["💳 Upgrade to paid tier\nHosted SaaS / GitHub Action Pro"]
+        C3["🔑 Get API key\nHosted validation + Marionette"]
         C4["📋 Marionette report\nTest suite + architecture + UI validated"]
     end
 
     subgraph RETENTION["⑤ RETENTION — flywheel"]
         R1["📊 eval_result nodes\nImmutable run records written back to universe"]
         R2["🔁 Spec–impl loop\nEach sprint: update spec → validate → Marionette"]
-        R3["🏢 Team seat expansion\nPM, QA, Design all read the spec graph"]
+        R3["🏢 Portal + team expansion\nAPI key mgmt, usage dashboard, more universes"]
         R4["🌐 Multi-universe\nNew product lines added to same account"]
     end
 
@@ -67,16 +67,15 @@ flowchart TD
 
 ## Freemium Gate
 
-The gate between free and paid is precisely defined:
+The gate between free and paid is precisely defined by one rule: **any server-side token consumption is a paid feature.**
 
-| Tier | What you get | Who pays the compute? |
-|---|---|---|
-| **Free (MCP + CLI)** | Pass 1–3 validation, serialization, context export | You (your Claude subscription) |
-| **Free (SaaS chat)** | Pass 1–3 with conversational authoring UI | Story Complete (server cost only: validator, near-zero) |
-| **Paid (SaaS Pro)** | Pass 4 reasoning modules + Marionette reports | Story Complete (Anthropic API cost passed through subscription) |
-| **Paid (GitHub Action Pro)** | CI validation + Marionette on every PR | Story Complete (hosted runner + API) |
+| Tier | Auth | What you get | Who pays the compute? |
+|---|---|---|---|
+| **Local / Open Source** | None | Pass 1–3 validation, serialization, context export — runs against local files | You (your machine) |
+| **Hosted API (free quota)** | API key | Same via REST API or MCP against hosted universe content | Story Complete (validator only — near zero per call) |
+| **Hosted API (paid)** | API key + paid tier | Pass 4 reasoning modules + Marionette conformance reports | Story Complete (Anthropic API cost, passed through subscription) |
 
-**Conversion trigger**: The moment the user wants to verify their implementation against their spec — a Marionette report — they cross the gate. There is no artificial limit on free-tier nodes or universes; the limit is which operations consume hosted compute.
+**Conversion trigger**: The moment the user wants a Marionette report — conformance evidence that their implementation matches their spec — they cross the gate. There is no node limit, universe limit, or validation-call limit on the free tier. The only gate is which operations consume server-side LLM compute.
 
 ---
 
@@ -85,23 +84,23 @@ The gate between free and paid is precisely defined:
 ```mermaid
 graph LR
     subgraph FREE["Free channels — self-serve, no sales motion"]
-        MCP["MCP Server\n(open source)\nDeveloper-led adoption"]
-        CLI["CLI / validate.py\nCI integration\nNo signup required"]
-        OBS["Obsidian Plugin\n(Phase 5)\nKnowledge-worker adoption"]
+        MCP["MCP Server\n(open source)\nLocal dev: validate, serialize,\nexport_context, get_schema"]
+        CLI["CLI / validate.py\nLocal dev + git hooks\nNo signup required"]
+        GHA["GitHub Action\n★ Primary distribution channel ★\nAuthors add one workflow file;\nAPI key stored as GitHub secret;\nvalidation runs server-side on every PR"]
     end
 
-    subgraph PAID["Paid surfaces — hosted compute boundary"]
-        SAAS["Hosted SaaS chat\nConversational authoring\nPass 4 + Marionette"]
-        GHA["GitHub Action\nPR gate + Marionette\nEnterprise CI"]
-        PORTAL["Universe Portal\nTeam management\nConcurrent editing via Supabase"]
+    subgraph PAID["Paid (API key required)"]
+        MARIO["Marionette reports\nTest suite + architecture + UI\nconformance — callable via\nMCP, REST API, or GitHub Action"]
+        PORTAL["Universe Portal\nAdmin dashboard:\nAPI key mgmt · usage · history\nMarionette report browser"]
     end
 
-    MCP -->|"Marionette moment"| SAAS
-    CLI -->|"Team CI need"| GHA
-    OBS -->|"Pro features"| SAAS
-    SAAS --> PORTAL
-    GHA --> PORTAL
+    MCP -->|"Marionette moment"| MARIO
+    CLI -->|"team CI need → GitHub Action"| GHA
+    GHA -->|"Marionette moment"| MARIO
+    MARIO --> PORTAL
 ```
+
+**Why the GitHub Action is the primary channel**: authors reference `uses: marc-gardiner/story-complete-action@v1` in one workflow file. Their universe files are sent to the hosted MCP server per call (stateless). Validation logic never runs on their machine. This is the adoption surface — not an Obsidian plugin, not a web app.
 
 ---
 
@@ -112,8 +111,9 @@ graph LR
 | **Discovery → Install** | MCP server installs / week | — |
 | **Install → First validation** | First `validate_universe` call | < 10 min from install |
 | **First validation → 10 nodes** | Universe size at D+7 | > 10 nodes = retained |
-| **10 nodes → CI integration** | GitHub Action added | High-intent signal |
-| **CI → Marionette request** | First paid API call | Conversion |
+| **10 nodes → GitHub Action added** | Action appears in repo `.github/workflows/` | High-intent signal |
+| **Action → API key issued** | First hosted API call | Conversion (free tier) |
+| **API key → Marionette request** | First `marionette_*` MCP tool call | Conversion (paid tier) |
 | **Marionette → second run** | Second eval_result in 30 days | Retained paying customer |
 
 ---
@@ -122,7 +122,7 @@ graph LR
 
 > **Story Complete is a spec linter, not a spec editor.**
 
-The authoring surface is the tool the user already has (Claude Desktop, Cursor, VS Code, Obsidian). Story Complete is the validation and integrity layer that sits underneath it. This means:
+The authoring surface is the tool the user already has (Claude Desktop, Cursor, VS Code, plain markdown). Story Complete is the validation and integrity layer underneath it — never an authoring tool. This means:
 
 - No migration cost (keep your editor)
 - No new format to learn (Markdown + JSON front-matter = readable anywhere)
