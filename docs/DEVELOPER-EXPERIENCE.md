@@ -11,8 +11,8 @@ The day-to-day workflow for a spec author using Story Complete.
 ```mermaid
 sequenceDiagram
     actor Author as Spec Author
-    participant Editor as Editor<br/>(Claude Code / Cursor / VS Code / Obsidian)
-    participant MCP as MCP Server<br/>(mcp_server.py)
+    participant Editor as Editor<br/>(Claude Code / Cursor / VS Code)
+    participant MCP as MCP Server<br/>(local or hosted)
     participant VAL as Validator<br/>(validate.py Pass 1–3)
     participant P4 as Pass 4<br/>(LLM Reasoning Module)
     participant SER as Serializer<br/>(serialize.py)
@@ -33,7 +33,7 @@ sequenceDiagram
 
     Note over VAL: Pass 1: JSON schema conformance<br/>Pass 2: Reference resolution<br/>Pass 3: Graph integrity (preconditions,<br/>coverage, INVEST, SPIDR, narrative)
 
-    opt Pass 4 requested
+    opt Pass 4 requested (paid tier)
         MCP->>P4: reasoning module invocation<br/>(registered in meta.reasoning-modules.yaml)
         Note over P4: Bounded: fixed prompt template,<br/>temperature, max tokens.<br/>YOUR Claude runs it — not Story Complete's server.
         P4-->>MCP: structured reasoning result
@@ -92,7 +92,7 @@ flowchart LR
         S3A & S3B & S3C & S3D & S3E & S3F & S3G
     end
 
-    subgraph P4["Pass 4 · LLM Reasoning (on-demand)"]
+    subgraph P4["Pass 4 · LLM Reasoning (on-demand, paid tier)"]
         S4A["Emotional arc coherence"]
         S4B["Character consistency"]
         S4C["Contradiction resolution assist"]
@@ -117,42 +117,52 @@ flowchart LR
 
 ## 3 · Production Solution Architecture
 
-The full stack, from authoring surface to Marionette validation, across free and paid tiers.
+The full stack, from authoring surface to Marionette validation.
 
 ```mermaid
 flowchart TD
-    subgraph SURFACES["Authoring Surfaces"]
+    subgraph CLIENTS["Clients — users author in their own tools"]
         direction LR
-        CC["Claude Code\nCursor / VS Code\n(MCP client)"]
-        OBS["Obsidian Plugin\n(Phase 5)"]
-        CHAT["Hosted SaaS Chat\n(Phase 4+, paid)"]
+        CC["Claude Code / Cursor / VS Code\n(MCP client — local or hosted server)"]
+        GHA_CLIENT["GitHub Action\n★ Primary distribution channel ★\nuses: marc-gardiner/story-complete-action@v1\nSends universe_content per call (stateless)"]
+        API_CLIENT["Direct REST API\nProgrammatic access\nAPI key auth"]
     end
 
-    subgraph PERSISTENCE["Persistence Layer"]
-        GIT["Git repository\nMarkdown files\n(Phase 2–3: primary store)"]
-        DB["Supabase Postgres\n(Phase 4+: concurrent team editing\n$0–125/month managed)"]
+    subgraph INTERFACES["Platform Interfaces (Fly.io hosted)"]
+        direction LR
+        MCP_SRV["MCP Server\nmcp_server.py\nTools: validate_universe,\nserialize_universe, export_context,\nget_schema, marionette_*"]
+        REST["REST API\nSame capabilities\nas MCP; used by\nGitHub Action + direct callers"]
+    end
+
+    subgraph AUTH["Auth & Billing (Phase 4 — Supabase)"]
+        KEYS["api_keys table\nkey_hash · tier · quota\n(plaintext shown once,\nnever stored)"]
+        USAGE["usage_events table\ntool_name · server_side_tokens\n(billing gate: non-zero tokens\n= paid feature)"]
+    end
+
+    subgraph GIT_STORE["Universe Source (always Git)"]
+        GIT["Git repository\nMarkdown node files\nSchema + meta files\n(source of truth — all phases)"]
+    end
+
+    subgraph STATEFUL["Stateful Universe Storage (Phase 5+)"]
+        SUPABASE_V["Supabase Postgres\nUniverse content keyed by commit SHA\nDiff computed against baseline;\nincremental Pass 1 only;\nPass 2–3 always full-graph"]
     end
 
     subgraph NSM_CORE["NSM Platform Core — deterministic, no LLM"]
         direction TB
         SCHEMA["Schema files\nnsm/meta.*.yaml\n(11 governance files)"]
         VAL2["validate.py\nPass 1–3 orchestrator"]
-        P1["_pass1.py\nJSON schema"]
-        P2["_pass2.py\nReference resolution"]
-        P3["_pass3.py\nSemantic graph\n(graph / coverage /\nINVEST / SPIDR /\nnarrative / arc /\ntelemetry / universe-role)"]
+        P1X["_pass1.py\nJSON schema"]
+        P2X["_pass2.py\nReference resolution"]
+        P3X["_pass3.py\nSemantic graph\n(graph / coverage /\nINVEST / SPIDR /\nnarrative / arc /\ntelemetry / universe-role)"]
         SCHEMA --> VAL2
-        VAL2 --> P1 --> P2 --> P3
+        VAL2 --> P1X --> P2X --> P3X
     end
 
-    subgraph LLM_BOUND["LLM Reasoning — bounded, registered"]
+    subgraph LLM_BOUND["LLM Reasoning — bounded, registered, paid tier only"]
         P4B["_pass4.py\nPass 4 orchestrator"]
         MODULES["meta.reasoning-modules.yaml\n(prompt template + temperature +\nmax tokens + eval_ref)"]
         P4B --> MODULES
-        Note1["Delegation pattern:\nStory Complete constructs prompt;\nYOUR Claude runs it at your cost.\nServer never consumes tokens."]
-    end
-
-    subgraph MCP_LAYER["MCP Server (mcp_server.py)"]
-        MCPTOOLS["Tools:\nvalidate_universe\nserialize_universe\nexport_context\nget_schema"]
+        Note1["Delegation pattern:\nStory Complete constructs the prompt;\nYOUR Claude runs it at your cost.\nThe server never calls Anthropic API."]
     end
 
     subgraph EXPORT["Export & Serialization"]
@@ -162,44 +172,48 @@ flowchart TD
         SER --> SLICES
     end
 
-    subgraph HOSTING["Hosted Infrastructure (Phase 4+)"]
-        FLY["Fly.io\nAPI server\nvalidation pipeline"]
-        SUP["Supabase\nPostgres + Auth\nRow-level security"]
-        GHA["GitHub Action\nCI gate on every PR\n(free: validate; paid: Marionette)"]
+    subgraph PORTAL["Universe Portal — admin surface, not authoring (Phase 4)"]
+        PK["API key management\nissue · label · revoke · last-used"]
+        PU["Usage dashboard\ncalls / quota / tier / per-tool breakdown"]
+        PH["Validation history\npast runs · pass/fail · issue lists"]
+        PM["Marionette report browser\nconformance reports per universe per run"]
     end
 
     subgraph MARIONETTE["Marionette — validates implementation against spec (Phase 5, paid)"]
         direction LR
-        TSV["Test Suite\nValidator\n(scene preconditions\n→ fixture inputs;\nexpected outcomes\n→ test assertions)"]
-        ARCHV["Architecture\nValidator\n(objects → service boundaries;\nrules → code paths)"]
-        UIV["UI Design\nValidator\n(scenes → UI state flows;\ncharacter emotions → UX)"]
+        TSV["Test Suite Validator\nscene preconditions → fixture inputs\nexpected outcomes → test assertions"]
+        ARCHV["Architecture Validator\nobjects → service boundaries\nrules → code paths"]
+        UIV["UI Design Validator\nscenes → UI state flows\ncharacter states → UX"]
         ER["eval_result nodes\n(immutable run records\nwritten back to universe)"]
         TSV & ARCHV & UIV --> ER
     end
 
-    CC & OBS --> MCP_LAYER
-    CHAT --> FLY
+    CC -->|"MCP calls"| MCP_SRV
+    GHA_CLIENT -->|"REST calls\n(universe_content per call)"| REST
+    API_CLIENT -->|"REST calls"| REST
+    MCP_SRV & REST --> AUTH
+    MCP_SRV & REST --> NSM_CORE
     GIT --> NSM_CORE
-    DB --> NSM_CORE
-    MCP_LAYER --> NSM_CORE
-    MCP_LAYER --> EXPORT
     NSM_CORE --> LLM_BOUND
     NSM_CORE -->|"passing"| EXPORT
     EXPORT --> MARIONETTE
-    FLY --> NSM_CORE
-    GHA --> NSM_CORE
     MARIONETTE --> GIT
-    MARIONETTE --> DB
+    AUTH --> PORTAL
+    STATEFUL -.->|"Phase 5+:\nstored universe baseline"| NSM_CORE
 
-    style SURFACES fill:#f0f9ff,stroke:#0369a1
-    style PERSISTENCE fill:#f0fdf4,stroke:#15803d
+    style CLIENTS fill:#f0f9ff,stroke:#0369a1
+    style INTERFACES fill:#f0fdf4,stroke:#059669
+    style AUTH fill:#fef2f2,stroke:#dc2626
+    style GIT_STORE fill:#f0fdf4,stroke:#15803d
+    style STATEFUL fill:#fafafa,stroke:#94a3b8,stroke-dasharray:4 4
     style NSM_CORE fill:#fffbeb,stroke:#d97706
     style LLM_BOUND fill:#fdf4ff,stroke:#9333ea
-    style MCP_LAYER fill:#f0fdf4,stroke:#059669
     style EXPORT fill:#fff7ed,stroke:#ea580c
-    style HOSTING fill:#fef2f2,stroke:#dc2626
+    style PORTAL fill:#f0f9ff,stroke:#2563eb
     style MARIONETTE fill:#f5f3ff,stroke:#7c3aed
 ```
+
+**Phase 4 is stateless**: the GitHub Action and any API client send all universe `.md` files as `universe_content` per call. Nothing is stored server-side. The largest current universe is ~300KB — trivially small for an HTTP call. The Phase 5 stateful model (baseline diff, incremental Pass 1) is an optimization, not a Phase 4 blocker.
 
 ---
 
@@ -212,11 +226,11 @@ flowchart LR
         V["validate.py"]
         S["serialize.py"]
         C["nsm_context.py"]
-        M["mcp_server.py"]
+        M["mcp_server.py / REST API"]
         V & S & C & M
     end
 
-    subgraph LLM["LLM zone — bounded, registered, on-demand only"]
+    subgraph LLM["LLM zone — bounded, registered, paid tier only"]
         direction TB
         P4L["Pass 4 reasoning modules\n(meta.reasoning-modules.yaml)"]
         Note["• Fixed prompt template per module\n• Declared temperature + token budget\n• Caller's Claude instance runs it\n• Server never calls Anthropic API"]
@@ -230,7 +244,7 @@ flowchart LR
     style LLM fill:#fce7f3,stroke:#be185d
 ```
 
-**The rule**: any operation that could produce a different result on a second call with the same inputs is an LLM operation and must be registered in `meta.reasoning-modules.yaml` before it may be called. There are no exceptions.
+**The rule**: any operation that could produce a different result on a second call with the same inputs is an LLM operation and must be registered in `meta.reasoning-modules.yaml` before it may be called. There are no exceptions. The tier gate is a direct consequence: server-side token consumption = paid feature.
 
 ---
 
@@ -240,11 +254,11 @@ Story Complete specifies itself using its own schema — the `universes/story-co
 
 ```mermaid
 flowchart LR
-    SPEC["universes/story-complete/\nSelf-model universe\n(37 nodes: what each tool\ndoes, what it produces,\nwhat the validator checks)"]
+    SPEC["universes/story-complete/\nSelf-model universe\n(what each tool does,\nwhat it produces,\nwhat each validator pass checks)"]
 
-    IMPL["Story Complete\nimplementation\n(validate.py, serialize.py,\nmcp_server.py, etc.)"]
+    IMPL["Story Complete\nimplementation\n(validate.py, serialize.py,\nmcp_server.py, REST API, etc.)"]
 
-    MARIO["Marionette\nruns against story-complete\nuniverse as spec graph"]
+    MARIO["Marionette\nruns against story-complete\nuniverse as the spec graph"]
 
     ER2["eval_result nodes\nwritten back to\nuniverse/story-complete/"]
 
