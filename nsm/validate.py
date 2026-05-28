@@ -249,7 +249,9 @@ def _run_fixture(fixture_dir: Path) -> tuple[bool, list[str]]:
 
 
 def run_test_mode() -> int:
-    """Run all fixtures. Returns exit code (0=all pass, 1=some fail)."""
+    """Run all fixtures, then verify BR ID coverage. Returns exit code (0=all pass, 1=some fail)."""
+    from check_rule_coverage import check_coverage
+
     fixtures = sorted(TEST_DIR.iterdir())
     fixtures = [f for f in fixtures if f.is_dir() and (f / "expected.yaml").exists()]
 
@@ -274,6 +276,19 @@ def run_test_mode() -> int:
         print(f"{failed} fixture(s) failed.")
         return 1
     print("All fixtures passed.")
+
+    # ── Business Rule Coverage Check ─────────────────────────────────────────
+    print()
+    catalog = REPO_ROOT / "docs" / "BUSINESS-RULES.md"
+    if catalog.exists():
+        cov_passed, cov_msgs = check_coverage(catalog, TEST_DIR, verbose=True)
+        for msg in cov_msgs:
+            print(msg)
+        if not cov_passed:
+            return 1
+    else:
+        print("[coverage] WARN: docs/BUSINESS-RULES.md not found — skipping BR coverage check.")
+
     return 0
 
 

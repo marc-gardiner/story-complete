@@ -32,7 +32,7 @@ Rules enforced by field inspection of each node file. Pass 1 blocks on any viola
 | BR-S9 | pass_threshold in range | `meta.schema.yaml` § scene.pass_threshold | block | `pass_threshold` outside `[0.0, 1.0]` | `test.scene-invalid-pass-threshold` | ACTIVE |
 | BR-S10 | character_state_after required with character_state | `meta.schema.yaml` § scene.character_state | warn | `character_state` declared but `character_state_after` absent | GAP: no dedicated fixture | GAP |
 | BR-S11 | emotional vocabulary term valid | `meta.schema.yaml` § scene.character_state.emotional | warn | `character_state.emotional` or `character_state_after.emotional` not in `meta.emotion-vocabulary.yaml` | GAP: no dedicated fixture | GAP |
-| BR-S12 | object.exposes subset of outcomes | `meta.schema.yaml` § object.exposes | block | `exposes` lists an outcome key not present in `outcomes{}` | (Pass 1 structural check) | ACTIVE |
+| BR-S12 | object.exposes subset of outcomes | `meta.schema.yaml` § object.exposes | block | `exposes` lists an outcome key not present in `outcomes{}` | GAP: check not implemented; validator enforces inverse (BR-N7 focalization) | GAP |
 
 ---
 

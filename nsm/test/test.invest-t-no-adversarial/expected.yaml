@@ -1,4 +1,5 @@
 id: test.invest-t-no-adversarial
+business_rule: [BR-IV6]
 description: >
   Story with only a happy-path scene and no contrasts_with reference to an adversarial
   scene. invest.t-no-adversarial warns: failure modes are unspecified. All other INVEST

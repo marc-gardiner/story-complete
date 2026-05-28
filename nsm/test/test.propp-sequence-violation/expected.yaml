@@ -1,4 +1,5 @@
 id: test.propp-sequence-violation
+business_rule: [BR-N1]
 description: >
   An onboarding story (spine position 1) declares follows_from a core-journey
   story (spine position 3). The predecessor has a higher Proppian ordinal —

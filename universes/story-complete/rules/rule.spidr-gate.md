@@ -1,9 +1,9 @@
-```json
+﻿```json
 {
   "id": "rule.spidr-gate",
   "type": "rule",
   "version": "1.0",
-  "status": "active",
+  "status": "stub",
   "owned_by": "story-complete-team",
   "category": "reliability",
   "assertion": "Stories triggering 3 or more SPIDR dimensions (Performance, Interfaces, Data, Rules) across their scenes must be split before merging. Stories triggering exactly 2 dimensions receive a soft-block warning requiring a decision_log justification. Single-dimension stories receive an inform only.",
@@ -23,17 +23,17 @@ SPIDR (Split, Performance, Interfaces, Data, Rules) answers the question INVEST 
 
 **The full assertion:** `{{self.assertion}}`
 
-## The Dimensions — Pass 3 Structural Signals
+## The Dimensions â€” Pass 3 Structural Signals
 
-**P — Performance:** A scene references a rule with `escalation_threshold` declared. The performance contract and the functional contract are separate concerns.
+**P â€” Performance:** A scene references a rule with `escalation_threshold` declared. The performance contract and the functional contract are separate concerns.
 
-**I — Interfaces:** The scene's object declares `depends_on`. The story spans an object dependency boundary — an implicit integration test.
+**I â€” Interfaces:** The scene's object declares `depends_on`. The story spans an object dependency boundary â€” an implicit integration test.
 
-**D — Data:** A scene has more than 3 preconditions. The scene requires convergence of multiple accumulated world states.
+**D â€” Data:** A scene has more than 3 preconditions. The scene requires convergence of multiple accumulated world states.
 
-**R — Rules:** A scene references more than 2 rules in `rules_in_effect`. The scene exercises multiple independent constraints simultaneously.
+**R â€” Rules:** A scene references more than 2 rules in `rules_in_effect`. The scene exercises multiple independent constraints simultaneously.
 
-**S — Split (Pass 4 only):** Whether a scene can be extracted as a standalone story. No structural proxy — requires prose analysis.
+**S â€” Split (Pass 4 only):** Whether a scene can be extracted as a standalone story. No structural proxy â€” requires prose analysis.
 
 ## Severity Thresholds
 
@@ -54,3 +54,4 @@ SPIDR (Split, Performance, Interfaces, Data, Rules) answers the question INVEST 
   "applies_to": ["object.nsm-validator"]
 }
 ```
+

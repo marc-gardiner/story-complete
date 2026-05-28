@@ -1,0 +1,223 @@
+"""
+Business Rule Coverage Checker.
+
+Verifies that every machine-enforced BR ID in docs/BUSINESS-RULES.md is referenced
+by at least one test fixture expected.yaml, and that every expected.yaml declares
+a business_rule field.
+
+Called by validate.py --test after all fixtures pass.
+Also callable standalone: python nsm/check_rule_coverage.py
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+try:
+    import yaml
+except ImportError:
+    yaml = None  # type: ignore
+
+
+# BR IDs that are governance/process rules — not machine-enforced,
+# so they cannot have fixture coverage and are excluded from the gap check.
+MANUAL_ONLY_PREFIXES = ("BR-G",)
+
+# BR IDs that are intentionally SEV-1 broken (checks unsatisfiable) —
+# they HAVE fixtures (which test the broken behaviour), so they ARE covered.
+# Listed here only for documentation; not excluded from coverage checks.
+SEV1_BROKEN = {"BR-IV2", "BR-IV6"}
+
+
+def _is_manual(br_id: str) -> bool:
+    return any(br_id.startswith(pfx) for pfx in MANUAL_ONLY_PREFIXES)
+
+
+def _find_project_root(start: Path) -> Path:
+    current = start if start.is_dir() else start.parent
+    for _ in range(10):
+        if (current / "nsm" / "validate.py").exists():
+            return current
+        parent = current.parent
+        if parent == current:
+            break
+    return Path.cwd()
+
+
+def extract_br_ids_from_catalog(
+    catalog_path: Path,
+) -> tuple[set[str], set[str], set[str]]:
+    """
+    Parse docs/BUSINESS-RULES.md and return (all_ids, machine_enforced_ids, gap_ids).
+
+    Extracts BR IDs from table rows: cells matching | BR-XX |
+    Identifies GAP rules by checking whether the table row ends with '| GAP |'.
+    machine_enforced_ids excludes: BR-G* (governance/manual) and GAP rules.
+    gap_ids: rules documented but not yet implemented in the validator.
+    """
+    text = catalog_path.read_text(encoding="utf-8")
+
+    # Row pattern: a table line containing a BR ID
+    row_pattern = re.compile(r"^\s*\|\s*(BR-[A-Z]+\d+)\s*\|(.+)", re.MULTILINE)
+
+    all_ids: set[str] = set()
+    gap_ids: set[str] = set()
+
+    for m in row_pattern.finditer(text):
+        br_id = m.group(1)
+        rest = m.group(2)
+        all_ids.add(br_id)
+        # Check for GAP status: last cell in the row is 'GAP'
+        if re.search(r"\|\s*GAP\s*\|?\s*$", rest):
+            gap_ids.add(br_id)
+
+    machine_ids: set[str] = {
+        bid for bid in all_ids
+        if not _is_manual(bid) and bid not in gap_ids
+    }
+    return all_ids, machine_ids, gap_ids
+
+
+def collect_fixture_coverage(test_dir: Path) -> tuple[dict[str, list[str]], list[str]]:
+    """
+    Read all expected.yaml files. Return (coverage_map, missing_field_fixtures).
+    coverage_map: { br_id -> [fixture_id, ...] }
+    missing_field_fixtures: fixture IDs with no business_rule field
+    """
+    coverage: dict[str, list[str]] = {}
+    missing: list[str] = []
+
+    for fixture_dir in sorted(test_dir.iterdir()):
+        if not fixture_dir.is_dir():
+            continue
+        expected_path = fixture_dir / "expected.yaml"
+        if not expected_path.exists():
+            continue
+
+        text = expected_path.read_text(encoding="utf-8")
+
+        # Try to extract business_rule from YAML
+        if yaml is not None:
+            try:
+                data = yaml.safe_load(text)
+            except Exception:
+                data = {}
+        else:
+            data = {}
+
+        if data and "business_rule" in data:
+            br_list = data["business_rule"]
+            if isinstance(br_list, list):
+                for br_id in br_list:
+                    coverage.setdefault(str(br_id), []).append(fixture_dir.name)
+            elif isinstance(br_list, str):
+                coverage.setdefault(br_list, []).append(fixture_dir.name)
+        else:
+            # Fallback: regex scan for inline list format [BR-XX, ...]
+            inline = re.findall(r"BR-[A-Z]+\d+", text)
+            if inline:
+                # Only count if the line starts with business_rule:
+                for line in text.splitlines():
+                    if line.strip().startswith("business_rule:"):
+                        for br_id in re.findall(r"BR-[A-Z]+\d+", line):
+                            coverage.setdefault(br_id, []).append(fixture_dir.name)
+                        break
+            else:
+                missing.append(fixture_dir.name)
+
+    return coverage, missing
+
+
+def check_coverage(
+    catalog_path: Path,
+    test_dir: Path,
+    verbose: bool = False,
+) -> tuple[bool, list[str]]:
+    """
+    Run the full coverage check. Returns (passed, messages).
+    passed=True means no gaps found (missing field is always a failure).
+    """
+    messages: list[str] = []
+
+    all_ids, machine_ids, gap_ids = extract_br_ids_from_catalog(catalog_path)
+    if not all_ids:
+        messages.append(
+            f"[coverage] WARN: no BR IDs found in {catalog_path} — "
+            "is the file path correct?"
+        )
+        return True, messages  # Don't block if catalog unreadable
+
+    coverage, missing_field = collect_fixture_coverage(test_dir)
+
+    # 1. Fixtures missing business_rule field
+    no_field_failures = []
+    for fid in missing_field:
+        no_field_failures.append(f"  {fid}")
+
+    # 2. Machine-enforced BRs with no fixture coverage
+    uncovered = sorted(
+        bid for bid in machine_ids if bid not in coverage
+    )
+
+    passed = True
+
+    if no_field_failures:
+        passed = False
+        messages.append(
+            f"[coverage] FAIL: {len(no_field_failures)} fixture(s) missing "
+            f"'business_rule' field:"
+        )
+        messages.extend(no_field_failures)
+
+    if uncovered:
+        passed = False
+        messages.append(
+            f"[coverage] FAIL: {len(uncovered)} machine-enforced BR ID(s) have "
+            f"no covering fixture:"
+        )
+        for bid in uncovered:
+            sev1 = " [SEV-1 BROKEN]" if bid in SEV1_BROKEN else ""
+            messages.append(f"  {bid}{sev1}")
+        messages.append(
+            "  → Add a fixture for each uncovered rule, or mark it "
+            "'GAP' in the Status column of docs/BUSINESS-RULES.md "
+            "if it is not yet implemented in the validator."
+        )
+
+    if verbose and passed:
+        messages.append(
+            f"[coverage] PASS: all {len(machine_ids)} machine-enforced BR IDs "
+            f"covered by {sum(len(v) for v in coverage.values())} fixture references "
+            f"across {len(coverage)} unique IDs "
+            f"({len(gap_ids)} GAP rules and {len([b for b in all_ids if _is_manual(b)])} "
+            f"governance rules excluded from requirement)."
+        )
+
+    return passed, messages
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Business rule coverage checker")
+    parser.add_argument("--verbose", "-v", action="store_true")
+    args = parser.parse_args(argv)
+
+    root = _find_project_root(Path(__file__))
+    catalog = root / "docs" / "BUSINESS-RULES.md"
+    test_dir = root / "nsm" / "test"
+
+    if not catalog.exists():
+        print(f"ERROR: catalog not found at {catalog}", file=sys.stderr)
+        return 1
+
+    passed, messages = check_coverage(catalog, test_dir, verbose=args.verbose or True)
+    for msg in messages:
+        print(msg)
+
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

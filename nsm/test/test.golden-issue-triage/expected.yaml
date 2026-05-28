@@ -1,4 +1,5 @@
 id: test.golden-issue-triage
+business_rule: [BR-G10, BR-I3]
 description: >
   The issue-triage universe is the canonical maintenance-service fixture. It validates
   that branching.outcomes-required (blocking in this genre) passes cleanly when fork

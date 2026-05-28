@@ -1,4 +1,5 @@
 id: test.orphaned-precondition
+business_rule: [BR-I1, BR-C1]
 description: "scene.scene-b requires outcome from scene.scene-a but scene.scene-a is not in the story chain — Pass 3 must block"
 schema_version: "1.6"
 

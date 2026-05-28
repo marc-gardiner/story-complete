@@ -1,4 +1,5 @@
 id: test.decision-log-missing
+business_rule: [BR-I24]
 description: >
   Story with a scope-narrowing follows_from connection and no decision_log field.
   Pass 3 must emit a decision_log inform on story.dependent-story. The INVEST I

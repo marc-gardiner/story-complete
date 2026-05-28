@@ -1,0 +1,17 @@
+id: test.broken-secondary-character-ref
+business_rule: [BR-R3]
+description: >
+  Scene references character.nonexistent-secondary in secondary_characters[].
+  No character node with that ID exists. Pass 2 must block with a broken
+  reference on the secondary_characters field.
+  Primary test: BR-R3 — secondary_characters IDs resolve to real character nodes.
+pass_1_result: pass
+pass_2_result: fail
+pass_3_result: skip
+failures:
+  - node_id: scene.bad-secondary-ref
+    pass: 2
+    field: secondary_characters
+    severity: block
+    reason: "referenced node 'character.nonexistent-secondary' does not exist in the universe"
+warnings: []

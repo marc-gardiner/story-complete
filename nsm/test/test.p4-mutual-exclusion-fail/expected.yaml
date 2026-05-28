@@ -1,4 +1,5 @@
 id: test.p4-mutual-exclusion-fail
+business_rule: [BR-P2]
 description: "story.bad-story contains both scene.scene-a and scene.scene-b which are declared mutually exclusive — Pass 4 must block"
 
 pass_1_result: pass

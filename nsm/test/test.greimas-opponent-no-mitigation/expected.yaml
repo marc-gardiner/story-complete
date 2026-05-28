@@ -1,4 +1,5 @@
 id: test.greimas-opponent-no-mitigation
+business_rule: [BR-N5]
 description: >
   Rule plays Opponent in story.test-story via actant_roles but declares no mitigation
   field — triggers greimas.opponent-without-mitigation warn on the rule.

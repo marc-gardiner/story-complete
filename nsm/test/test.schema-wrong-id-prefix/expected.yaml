@@ -1,4 +1,5 @@
 id: test.schema-wrong-id-prefix
+business_rule: [BR-S2]
 description: "Character file declares id with 'scene.' prefix — Pass 1 must block"
 schema_version: "1.6"
 

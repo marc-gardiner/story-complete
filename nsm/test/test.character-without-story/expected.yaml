@@ -1,4 +1,5 @@
 id: test.character-without-story
+business_rule: [BR-I4]
 description: "character.isolated appears in no story — Pass 3 must warn"
 schema_version: "1.6"
 

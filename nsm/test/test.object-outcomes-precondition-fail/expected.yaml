@@ -1,4 +1,5 @@
 id: test.object-outcomes-precondition-fail
+business_rule: [BR-I8]
 description: >
   scene.consuming-scene requests outcome "nonexistent-outcome" from object.prereq,
   which only declares "profile-saved" in outcomes{}. Pass 3 must block via the

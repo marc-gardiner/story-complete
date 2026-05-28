@@ -1,4 +1,5 @@
 id: test.propp-acquisition-outcome-required
+business_rule: [BR-N3]
 description: >
   A core-journey story in a product-spec universe has no scene declaring a
   world_change outcome with outcome_type: signal — the primary value delivery

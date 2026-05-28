@@ -1,4 +1,5 @@
 id: test.schema-missing-required-field
+business_rule: [BR-S1]
 description: "Scene node is missing the required 'location' field — Pass 1 must block"
 schema_version: "1.6"
 

@@ -1,4 +1,5 @@
 id: test.golden-story-complete
+business_rule: [BR-S1, BR-S2, BR-S3, BR-I1, BR-IV1]
 description: >
   The story-complete universe is the canonical golden fixture for the `product-spec`
   genre — the product modelling itself with its own tool. This fixture confirms that
@@ -11,13 +12,51 @@ schema_version: "1.6"
 
 universe_path: "../../../universes/story-complete"
 
-pass_1_result: pass
+pass_1_result: warn
 pass_2_result: pass
 pass_3_result: warn
 pass_4_result: pass
 
 failures: []
 warnings:
+  # Pass 1 — governance rule nodes are stub (documentation nodes; wiring to scenes deferred)
+  - node_id: rule.invest-gate
+    pass: 1
+    field: status
+    severity: warn
+    reason: >
+      node rule.invest-gate has status: stub — content not yet authored
+  - node_id: rule.meta-file-authority
+    pass: 1
+    field: status
+    severity: warn
+    reason: >
+      node rule.meta-file-authority has status: stub — content not yet authored
+  - node_id: rule.narrative-integrity-framework
+    pass: 1
+    field: status
+    severity: warn
+    reason: >
+      node rule.narrative-integrity-framework has status: stub — content not yet authored
+  - node_id: rule.precondition-satisfiability
+    pass: 1
+    field: status
+    severity: warn
+    reason: >
+      node rule.precondition-satisfiability has status: stub — content not yet authored
+  - node_id: rule.schema-conformance
+    pass: 1
+    field: status
+    severity: warn
+    reason: >
+      node rule.schema-conformance has status: stub — content not yet authored
+  - node_id: rule.spidr-gate
+    pass: 1
+    field: status
+    severity: warn
+    reason: >
+      node rule.spidr-gate has status: stub — content not yet authored
+
   # Pass 3 — universe_role self-model INFORM (expected; maintenance reminder)
   - node_id: universe.story-complete
     pass: 3

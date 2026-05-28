@@ -1,4 +1,5 @@
 id: test.deep-d-stub-at-top
+business_rule: [BR-ST6, BR-I21]
 description: >
   Arc whose first 2 stories have status: stub — deep.d-stub-at-top warns.
   No follows_from ordering between arc stories — deep.p-no-ordering also warns.

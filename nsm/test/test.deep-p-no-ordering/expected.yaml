@@ -1,4 +1,5 @@
 id: test.deep-p-no-ordering
+business_rule: [BR-I21]
 description: >
   Arc whose constituent stories declare no follows_from ordering between each
   other — deep.p-no-ordering warns. Both stories are active with world_effects,
