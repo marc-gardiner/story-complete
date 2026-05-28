@@ -150,6 +150,34 @@ Model Chronium as a complete Story Complete universe. Source material and univer
 
 ---
 
+### 5. Scene Type Coverage Role — Taxonomy Debt `[SEV-1 — fix before any external user exposure]`
+
+The `scene_type` taxonomy was changed in schema v1.2 (commit `dadeb15`, May 12 2026) to remove semantic coverage labels (`happy-path`, `adversarial`, `edge-case`, `discovery`, `decision`) in favour of structural position labels (`threshold`, `standard`, `interlude`, `resolution`). The change was correct for structural labelling but was executed as substitution rather than addition. Three components were left in inconsistent states with no automated detection:
+
+| Component | State |
+|---|---|
+| `nsm/meta.story-taxonomy.yaml` v1.2+ | Structural labels only — **correct** |
+| `nsm/_pass3_invest.py` | Still checks `happy-path` and `adversarial` — **perpetually unsatisfiable** |
+| `nsm/meta.invest-gate.yaml` | Never updated; conditions reference removed `scene_type` values |
+| `docs/AUTHORING.md` lines 102–103 | Lists structural labels, then says "Missing adversarial coverage" — **self-contradictory** |
+| `docs/README.md` line 375 / 378 | INVEST V partially updated ("resolution path"); INVEST T not updated |
+
+The genre profile system (`meta.genre-profiles.yaml`) correctly modulates severity but cannot make unsatisfiable conditions satisfiable. Career Compass passes the INVEST checks today only because its scenes carry stale `happy-path` / `adversarial` `scene_type` labels authored before v1.2. Chronium was authored correctly under the current schema and fails perpetually as a result.
+
+**Forward fix — add `coverage_role` as an optional additive field:**
+
+- [ ] Add `coverage_role` to `nsm/meta.schema.yaml` as an optional scene field — allowed values: `happy-path | adversarial | edge-case | discovery | decision`
+- [ ] Update `nsm/_pass3_invest.py`: INVEST V checks `coverage_role: happy-path`; INVEST T checks `coverage_role: adversarial`; `scene_type` structural checks remain unchanged
+- [ ] Update `nsm/meta.invest-gate.yaml`: rewrite check conditions to reference `coverage_role` instead of `scene_type`
+- [ ] Add `happy_path_required` to `check_override_keys` registry in `nsm/meta.genre-profiles.yaml` (parity with existing `adversarial_scene_required`)
+- [ ] Migrate career-compass scenes: remove stale `scene_type: happy-path / adversarial` values; add equivalent `coverage_role` field
+- [ ] Update `docs/AUTHORING.md` and `docs/README.md` to document `coverage_role` and remove contradictions
+- [ ] Add regression fixtures: one passing (scene with `coverage_role: adversarial` satisfies INVEST T) and one failing (no `coverage_role` in story, genre requires it)
+
+**Dependency:** Chronium roadmap Phase 4 (scene type completeness) blocks on this fix being in place first — otherwise INVEST checks in Chronium are unsatisfiable by design regardless of scenes authored.
+
+---
+
 ### 6. Governance Definition of Done
 
 > **A new contributor can follow any precondition chain, identify its satisfying world_change, and understand the character's state at each scene without asking a human.**
@@ -324,6 +352,32 @@ A web dashboard for managing the hosted validation service. Not an authoring too
 - [ ] Usage dashboard: calls this month vs quota, per-tool breakdown, last-used timestamps
 - [ ] Validation history table: universe id, timestamp, overall result, issue count — links to full report
 - [ ] Hosted deployment: Vercel (static); Supabase project URL and anon key via environment variables
+
+---
+
+### 12. Internal Drift Management Strategy `[deferred — pre-user launch gate]`
+
+The taxonomy incident (Goal 5) is a proof case: a schema change in one file left three other files inconsistent for weeks with no automated detection. The four authoritative layers of the framework are:
+
+1. **Schema** — `nsm/meta.*.yaml` (the contract)
+2. **Validator code** — `nsm/_pass3_*.py` (the enforcement)
+3. **Documentation** — `docs/` (the communication)
+4. **Reference universes** — `universes/career-compass/`, `universes/three-pigs/` (the proof)
+
+These four layers must be in sync at all times. Today there is no mechanism to detect or prevent drift between them. This is acceptable while there is one author and zero external users. It is not acceptable once users exist — silent failures and misleading validator output are trust-destroying.
+
+**What needs to be designed and built:**
+
+- [ ] **Drift detection tests** — Pass 4 fixtures (or a pre-PR script) that cross-check `meta.invest-gate.yaml` and `meta.spidr-gate.yaml` conditions against what `_pass3_invest.py` and `_pass3_spidr.py` actually check; any divergence is a test failure, not a warning
+- [ ] **Schema change checklist in `docs/CONTRIBUTING.md`** — every file that must be reviewed on any schema field addition, taxonomy change, or validator pass addition; the checklist is checked off in the PR description before merge
+- [ ] **Reference universe coverage contract** — formal declaration (as a Pass 4 fixture) that career-compass and three-pigs must exercise every INVEST and SPIDR check, both pass and fail paths; gaps in coverage are fixture failures
+- [ ] **Changelog cross-referencing convention** — schema changelog entries in `meta.schema.yaml` must name the validator files, meta-gate files, and doc sections they affect; PR template requires the author to confirm each named file was reviewed
+
+**The invariant:** Documentation drives the schema. The schema drives the validator. The validator drives the reference universes. Any PR that touches one layer without updating the downstream layers is rejected at CI. This is enforced structurally, not by convention.
+
+**The invariant that governs this:** Documentation drives the schema. The schema drives the validator. The validator drives the reference universes. This is the only acceptable direction of authority. A PR that touches one layer without updating the downstream layers is a consistency violation — it should fail CI, not just code review.
+
+**Permanent `/health-check` protocol addition:** Every health check run must include a drift audit covering: (1) do `meta.invest-gate.yaml` and `meta.spidr-gate.yaml` conditions match what `_pass3_invest.py` and `_pass3_spidr.py` actually check? (2) does every INVEST/SPIDR check have a reference universe fixture exercising its pass and fail paths? (3) does `docs/AUTHORING.md` describe every field currently in `meta.schema.yaml`? Any gap is a HIGH finding, not a MEDIUM. The taxonomy drift from May 2026 would have been caught in one health-check cycle under this protocol.
 
 ---
 
