@@ -3,7 +3,7 @@
   "id": "rule.spidr-gate",
   "type": "rule",
   "version": "1.0",
-  "status": "stub",
+  "status": "active",
   "owned_by": "story-complete-team",
   "category": "reliability",
   "assertion": "Stories triggering 3 or more SPIDR dimensions (Performance, Interfaces, Data, Rules) across their scenes must be split before merging. Stories triggering exactly 2 dimensions receive a soft-block warning requiring a decision_log justification. Single-dimension stories receive an inform only.",

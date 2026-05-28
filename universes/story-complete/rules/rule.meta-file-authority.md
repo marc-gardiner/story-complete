@@ -3,7 +3,7 @@
   "id": "rule.meta-file-authority",
   "type": "rule",
   "version": "1.0",
-  "status": "stub",
+  "status": "active",
   "owned_by": "story-complete-team",
   "category": "reliability",
   "assertion": "The nsm/meta.*.yaml files are the source of truth for all schemas, taxonomies, check conditions, and vocabulary. No schema field, check condition, or vocabulary term may be inferred from example node files. Any change to a meta file must be reviewed against every downstream consumer: validator code, documentation, and reference universes.",
