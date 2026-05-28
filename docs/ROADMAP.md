@@ -36,6 +36,22 @@ Story Complete is a **validation service**. It does not provide an authoring too
 
 ---
 
+## Active Priority Stack
+
+*Decision dependencies — top to bottom. Each item must be resolved before the next can be fully unblocked.*
+
+| Priority | Item | Type | Dependency |
+|---|---|---|---|
+| **1** | Product Pass ROI gate (Goal #12) | **Decide** | First cash-out is Supabase provisioning; this decision must precede it |
+| **2** | Supabase provisioning (Goal #10) | **Provision** | Unblocks deploy pipeline and first hosted E2E test |
+| **3** | Fly.io provisioning + GitHub Actions deploy pipeline (Goal #10) | **Build** | Requires Supabase operational |
+| **4** | Story Complete GitHub Action — primary distribution channel (Goal #10) | **Build** | Requires hosted service live |
+| **5** | Universe Management Portal (Goal #11) | **Build** | Requires hosted service live; enables self-service signup |
+| **6** | Public presence: domain + landing page | **Build** | Gate before external users; see Production Infrastructure section |
+| **7** | Marionette arms (Goal #9) | **Build** | Requires portal + paid tier gate wired up |
+
+---
+
 ## Repository Health
 
 *Constant priority — reviewed on every PR cycle, not deferred to a scheduled pass.*
@@ -50,6 +66,8 @@ Story Complete is a **validation service**. It does not provide an authoring too
 ---
 
 ## Near-Term Goals
+
+*Goals are numbered as stable identifiers, not priority ranks. Current sequencing is in the Active Priority Stack above. Goals 10–12 are the immediate Phase 4 work; all others are subsequent.*
 
 ### 0. Promote All 16 GAP Rules to ACTIVE `[next immediate priority]`
 
@@ -464,7 +482,78 @@ A web dashboard for managing the hosted validation service. Not an authoring too
 
 ---
 
-### 12. Internal Drift Management Strategy `[deferred — pre-user launch gate]`
+### 12. Product Pass — ROI Analysis `[decide before Goal #10]`
+
+Lenny's Product Pass ($200/year Annual; $400/year Insider) bundles tools that map to specific Story Complete capability milestones. The decision rule is: **introduce a tool only when the capability it enables is on the critical path.** Complexity introduced before its milestone costs more in maintenance and cognitive overhead than the tool saves.
+
+---
+
+#### Maturity Milestones
+
+| Milestone | Criteria | Phase |
+|---|---|---|
+| **M1** | Infrastructure live: Supabase + hosting operational; first API key issuable | Phase 4 |
+| **M2** | First hosted E2E: real universe validated against the hosted MCP server end-to-end | Phase 4 |
+| **M3** | Distribution: GitHub Action live; first external user validates via CI; public repo + landing page live | Phase 4 |
+| **M4** | Portal live: self-service signup operational; API key management + usage dashboard | Phase 4 |
+| **M5** | Marionette: at least one arm (Test Suite Validator) in production behind paid tier | Phase 5 |
+| **M6** | Execution connectors: Jira sync, Gherkin export live | Phase 6 |
+
+---
+
+#### Annual Tier ($200/year)
+
+**ROI verdict: subscribe before M1.**
+Supabase ($300 value) is a critical-path infrastructure item. The Annual subscription is ROI-positive before a single line of Phase 4 code ships. No other justification is required for the Annual tier — the Supabase offset alone closes it.
+
+| Tool | Introduce at | Rationale |
+|---|---|---|
+| **Supabase** | Before M1 | Critical-path item; $300 value; the primary reason to subscribe Annual before provisioning |
+| **Cursor** | M0 (now) | NSM node authoring, schema autocomplete — marginal if already on a comparable IDE |
+| **Warp** | M0 (now) | Terminal for `validate.py` — marginal if existing terminal is adequate; no switching cost either way |
+| **Linear** | M1 | Issue tracking for Phase 4 coordination; activate alongside infrastructure provisioning |
+| **Google AI Pro** | M2 | Pass 4 reasoning assistance; not needed before LLM authoring layer is exercised |
+| **Granola** | M2 | Stakeholder meetings → scene frontmatter; value tied to external onboarding volume |
+| **Notion** | M2 | Collaborative authoring; only relevant once the team grows beyond solo |
+| **ChatPRD** | M3 | Converting external PRDs to Story Complete nodes; activate at the distribution moment, not before |
+| **Perplexity** | M3 | Competitive positioning research for launch; not needed before public presence is live |
+| **Gamma** | M3 | Marionette report → stakeholder deck; distribution artifact — not needed before M3 |
+| **Gumloop** | M5 | Batch Pass 4 fan-out and coverage aggregation; premature before Marionette load exists |
+| **Fin/Intercom** | M4+ | Customer support tooling; irrelevant before Portal live and first paid users |
+| **n8n** | M5 | Automation workflows; not needed before execution connector scale |
+
+---
+
+#### Insider Tier ($400/year, +$200 over Annual)
+
+**ROI verdict: defer to M3.**
+No Insider-exclusive tool is on the critical path before M3. Fly.io is already the configured deployment target — Railway is redundant until contract renewal or a cost trigger. Lovable and Magic Patterns are premature before the Portal spec is locked. The $200 delta is recovered at M3 when Framer (marketing site) + Canva (launch visuals) come onto the critical path together.
+
+| Tool | Introduce at | Rationale |
+|---|---|---|
+| **Amp** | M1+ (ongoing) | Agentic write-validate-fix loop for Story Complete itself; low overhead; can activate at M1 |
+| **Framer** | M3 | Marketing site required before external users; first Insider-exclusive on the critical path |
+| **Canva Business** | M3 | Visual assets for launch (graph diagrams, node type cards); pairs with Framer at the same milestone |
+| **Manus** | M3–M4 | Autonomous universe bootstrapping; value tied to external onboarding volume — not before |
+| **Lovable** | M4 | Portal / web authoring surface acceleration; premature before Portal spec is locked at M3 milestone review |
+| **Magic Patterns** | M4 | UI component library; only needed once Lovable authoring surface is in active build |
+| **Mobbin** | M4 | UI design reference for authoring surface; same milestone as Lovable |
+| **ElevenLabs** | M5 | Narrated Marionette report briefs; clearly Phase 5 — value does not exist before Marionette ships |
+| **Railway** | Evaluate at M4 | Fly.io is already configured; do not switch for its own sake — evaluate only if Fly.io monthly cost exceeds ~$15 or at natural contract renewal |
+| **Factory** | M6 | Execution connector code generation from NSM spec; Phase 6 only |
+
+---
+
+#### Open Decisions
+
+- [ ] Subscribe to Annual tier before provisioning Supabase — or defer if provisioning is not imminent
+- [ ] Confirm Insider tier entry point: M3 (Framer + Canva on critical path for launch) or M4 (if landing page is deferred or built another way)
+- [ ] Set a Fly.io cost checkpoint at M2 (first live traffic): if monthly cost consistently exceeds ~$15, re-evaluate Railway at the M4 milestone review — not before
+- [ ] Confirm Lovable vs plain HTML/Next.js for the Portal at M3 milestone review, not before Portal spec is locked
+
+---
+
+### 13. Internal Drift Management Strategy `[deferred — pre-user launch gate]`
 
 The taxonomy incident (Goal 5) is a proof case: a schema change in one file left three other files inconsistent for weeks with no automated detection. The four authoritative layers of the framework are:
 
@@ -483,8 +572,6 @@ These four layers must be in sync at all times. Today there is no mechanism to d
 - [ ] **Changelog cross-referencing convention** — schema changelog entries in `meta.schema.yaml` must name the validator files, meta-gate files, and doc sections they affect; PR template requires the author to confirm each named file was reviewed
 
 **The invariant:** Documentation drives the schema. The schema drives the validator. The validator drives the reference universes. Any PR that touches one layer without updating the downstream layers is rejected at CI. This is enforced structurally, not by convention.
-
-**The invariant that governs this:** Documentation drives the schema. The schema drives the validator. The validator drives the reference universes. This is the only acceptable direction of authority. A PR that touches one layer without updating the downstream layers is a consistency violation — it should fail CI, not just code review.
 
 **Permanent `/health-check` protocol addition:** Every health check run must include a drift audit covering: (1) do `meta.invest-gate.yaml` and `meta.spidr-gate.yaml` conditions match what `_pass3_invest.py` and `_pass3_spidr.py` actually check? (2) does every INVEST/SPIDR check have a reference universe fixture exercising its pass and fail paths? (3) does `docs/AUTHORING.md` describe every field currently in `meta.schema.yaml`? Any gap is a HIGH finding, not a MEDIUM. The taxonomy drift from May 2026 would have been caught in one health-check cycle under this protocol.
 
