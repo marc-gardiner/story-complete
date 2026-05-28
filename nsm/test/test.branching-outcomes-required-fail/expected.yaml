@@ -6,7 +6,7 @@ description: >
   branching.outcomes-required fires as a block — every decision fork in a
   maintenance-service universe must declare ≥2 world_change outcomes. If the check
   is absent or fires as a warning instead of a block, the genre override is broken.
-schema_version: "1.6"
+schema_version: "1.7"
 
 pass_1_result: pass
 pass_2_result: pass

@@ -47,22 +47,39 @@ TYPE_PREFIXES = {
     "universe": "universe.",
 }
 
-# Required fields enforced at Pass 1 per node type.
-# Story is intentionally minimal — scenes may live in connections.scenes and
-# the character field is not enforced at Pass 1 (several minimal test fixtures
-# omit it to keep fixture scope narrow).
-PASS1_REQUIRED: dict[str, list[str]] = {
-    "scene":         ["primary_character", "location", "object", "status"],
-    "story":         ["status"],
-    "character":     ["status"],
-    "location":      ["status"],
-    "object":        ["status"],
-    "rule":          ["status", "category", "assertion", "applies_to", "review_frequency"],
-    "condition":     ["status", "assertion", "satisfied_by"],
-    "eval_result":   ["scene_id", "run_date", "pass_rate", "threshold", "result"],
-    "arc":           ["status"],
-    "universe": ["status", "genre", "universe_role"],
+# Fallback for PASS1_REQUIRED — used when meta.schema.yaml is unreadable.
+# Authoritative values live in nsm/meta.schema.yaml § pass1_required.
+# See _get_pass1_required() below for the loader.
+_FALLBACK_PASS1_REQUIRED: dict[str, list[str]] = {
+    "scene":       ["version", "owned_by", "primary_character", "location", "object", "status"],
+    "story":       ["version", "owned_by", "status"],
+    "character":   ["version", "owned_by", "status"],
+    "location":    ["version", "owned_by", "status"],
+    "object":      ["version", "owned_by", "status"],
+    "rule":        ["version", "owned_by", "status", "category", "assertion", "applies_to", "review_frequency"],
+    "condition":   ["version", "owned_by", "status", "assertion", "satisfied_by"],
+    "eval_result": ["version", "owned_by", "scene_id", "run_date", "pass_rate", "threshold", "result"],
+    "arc":         ["version", "owned_by", "status", "stories"],
+    "universe":    ["version", "owned_by", "status", "genre", "universe_role"],
 }
+
+_pass1_required_cache: Optional[dict] = None
+
+
+def _get_pass1_required() -> dict[str, list[str]]:
+    """Load pass1_required from meta.schema.yaml. Cached after first read.
+    Falls back to _FALLBACK_PASS1_REQUIRED if the section is absent or unreadable."""
+    global _pass1_required_cache
+    if _pass1_required_cache is None:
+        data = _load_yaml_sections(_NSM_DIR / "meta.schema.yaml")
+        loaded = data.get("pass1_required")
+        if loaded and isinstance(loaded, dict):
+            _pass1_required_cache = {k: list(v) for k, v in loaded.items()}
+        else:
+            _pass1_required_cache = dict(_FALLBACK_PASS1_REQUIRED)
+    return _pass1_required_cache
+
+
 
 # Hardcoded fallbacks — used when meta files are unreadable.
 # Authoritative values live in nsm/meta.schema.yaml § enum_values.

@@ -2,12 +2,16 @@
 {
   "id": "scene.test-scene",
   "type": "scene",
+  "owned_by": "test-harness",
   "version": "1.0",
   "status": "active",
   "primary_character": "character.test-char",
   "location": "location.test-loc",
   "object": "object.test-obj",
-  "scene_type": ["happy-path", "adversarial"],
+  "scene_type": [
+    "happy-path",
+    "adversarial"
+  ],
   "pass_threshold": 0.8,
   "preconditions": [],
   "expected_outcomes": [

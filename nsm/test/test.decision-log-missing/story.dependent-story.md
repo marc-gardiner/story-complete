@@ -2,14 +2,23 @@
 {
   "id": "story.dependent-story",
   "type": "story",
+  "version": "1.0",
   "status": "active",
-  "scenes": ["scene.second-scene"],
-  "world_effects": ["second-story-complete"],
+  "scenes": [
+    "scene.second-scene"
+  ],
+  "world_effects": [
+    "second-story-complete"
+  ],
   "connections": {
-    "follows_from": ["story.prior-story"]
+    "follows_from": [
+      "story.prior-story"
+    ]
   },
   "owned_by": "test-harness",
-  "tags": ["test-corpus"]
+  "tags": [
+    "test-corpus"
+  ]
 }
 ```
 

@@ -21,7 +21,7 @@ if str(_HERE) not in _sys.path:
 from _node_io import Issue, NodeFile
 from _common import (
     TYPE_PREFIXES,
-    PASS1_REQUIRED,
+    _get_pass1_required,
     CONNECTION_NON_GRAPH_KEYS,
     _infer_type_from_filename,
     _load_genre_profiles,
@@ -86,7 +86,7 @@ def _p1_check_pass_threshold(node_id: str, h: dict, issues: list[Issue]) -> None
 
 def _p1_check_required_fields(node_id: str, ntype: str, h: dict, issues: list[Issue]) -> None:
     """1e. Required fields per node type must be present in the JSON header."""
-    for rf in PASS1_REQUIRED.get(ntype, []):
+    for rf in _get_pass1_required().get(ntype, []):
         if rf not in h:
             issues.append(Issue(
                 node_id=node_id, pass_num=1, field=rf, severity="block",

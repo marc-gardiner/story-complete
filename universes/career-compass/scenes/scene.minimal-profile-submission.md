@@ -22,6 +22,16 @@
     "contrasts_with": ["scene.profile-completion"],
     "rules_in_effect": []
   },
+  "world_change": [
+    {
+      "id": "profile-incomplete",
+      "description": "Character submitted a sparse profile below the completeness threshold; routed to the sparse-profile path"
+    },
+    {
+      "id": "target-and-skills-recorded",
+      "description": "Character's declared target (data analytics) and skills are captured in the system, even with minimal entries"
+    }
+  ],
   "character_state": {
     "emotional": "hesitant",
     "expectation": "She expects the form to be a trap — a place where giving more data produces no better results and only increases her exposure to a system she does not yet trust",
