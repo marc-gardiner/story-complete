@@ -71,47 +71,9 @@ Story Complete is a **validation service**. It does not provide an authoring too
 
 ### 0. Repository & Codebase Health
 
-*Source: project health check run 2026-05-28. 13 findings: 0 Critical, 4 High, 5 Medium, 4 Low.*
+*Source: project health check run 2026-05-28. All 13 findings resolved 2026-05-28.*
 
-#### A. High — act this sprint
-
-- [ ] **Commit or gitignore `tools/visualize_radial.py` + `tools/visualize_radial_template.html`** (400 + 980 lines, untracked). Finished work product at risk of loss if working tree is cleaned. Commit on current branch or add to `.gitignore` if intentionally local.
-
-- [ ] **Split `nsm/_pass3_graph.py`** (791 lines, 21 functions) into two modules:
-  - `nsm/_pass3_graph.py` — graph integrity checks (circular follows_from, orphaned preconditions, typed outcomes, cross-story coherence, milestone, QUS, world_change, condition satisfiability, threshold/resolution/interlude)
-  - `nsm/_pass3_node_state.py` — node-state checks (character state completeness, emotional arc, emotional vocabulary, contrasts_with shared elements, parallel/follows_from coexist)
-  - Update `_pass3.py` imports accordingly. No behaviour change; pure extraction.
-
-- [ ] **Add unit test files for 8 untested Pass 3 modules.** The 88 NSM fixtures cover behaviour end-to-end but unit-level regression does not exist for these modules. A breaking refactor of any one would only be caught if a fixture happens to exercise that path.
-
-  | Module | Test file to create |
-  |---|---|
-  | `nsm/_pass3_arc.py` | `tests/test_pass3_arc.py` |
-  | `nsm/_pass3_coverage.py` | `tests/test_pass3_coverage.py` |
-  | `nsm/_pass3_invest.py` | `tests/test_pass3_invest.py` |
-  | `nsm/_pass3_narrative.py` | `tests/test_pass3_narrative.py` |
-  | `nsm/_pass3_propp.py` | `tests/test_pass3_propp.py` |
-  | `nsm/_pass3_spidr.py` | `tests/test_pass3_spidr.py` |
-  | `nsm/_pass3_telemetry.py` | `tests/test_pass3_telemetry.py` |
-  | `nsm/_pass3_universe_role.py` | `tests/test_pass3_universe_role.py` |
-
-#### B. Medium — address this quarter
-
-- [ ] **`docs/BUSINESS-RULES.md:121` — remove hardcoded `_pass3_narrative.py` filename.** Replace with `nsm/` (the module layer). Governance files must not embed implementation filenames that become stale on module rename.
-
-- [ ] **Reconcile `CHANGELOG.md` location** — file lives at repo root; all other docs live in `docs/`. Either move `CHANGELOG.md` into `docs/` or add a redirect note in `docs/README.md` so contributors find it.
-
-- [ ] **Verify `universes/curse-of-strahd/*.json` and `universes/three-pigs/*.json` are not tracked on `main`** — `.gitignore` pattern `universes/**/*.json` is correct but a `git ls-files` check on main should confirm clean. Run: `git ls-files 'universes/**/*.json'`.
-
-- [ ] **`nsm/check_rule_coverage.py` has no unit test file.** Add `tests/test_check_rule_coverage.py` alongside the Pass 3 unit tests above.
-
-#### C. Low — good-to-have
-
-- [ ] **Add `pip-audit` to pre-PR gate or CI.** Already in `requirements-dev.txt`; not yet wired into any automation. Runtime dependencies are minimal but unpinned (minimum-version constraints only, no lock file).
-
-- [ ] **Add `tools/visualize_radial.py` and `tools/mermaid_graph.py` to `docs/ARCHITECTURE.md` tool table.** Neither tool appears in any documentation. New contributors cannot discover them.
-
-- [ ] **Consider a lock file (`pip-compile` or `uv lock`).** All four runtime dependencies are pinned to minimum versions only. A lock file would make builds reproducible and make `pip-audit` results deterministic.
+All items from the 2026-05-28 health check are closed. Next health check due before Phase 4 launch (see Goal #13 — Internal Drift Management Strategy).
 
 ---
 
