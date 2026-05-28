@@ -37,6 +37,12 @@
       "rule.no-personal-data"
     ]
   },
+  "world_change": [
+    {
+      "id": "dashboard-read",
+      "description": "Character has successfully used the primary dashboard interface and has a concrete model of their site's audience — referrers, top pages, and country distribution"
+    }
+  ],
   "character_state": {
     "emotional": "curious",
     "expectation": "the dashboard will answer the question 'what happened this week?' with at least one piece of information they did not already know",

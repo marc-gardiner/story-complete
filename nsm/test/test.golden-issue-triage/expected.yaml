@@ -7,7 +7,7 @@ description: >
   primary fork point — it leads_to both scene.fix-applied and scene.cannot-reproduce-closed
   and declares two outcomes (reproduced / cannot-reproduce). If that scene's world_change
   drops below 2 entries, this fixture becomes a false negative and must fail.
-schema_version: "1.6"
+schema_version: "1.7"
 
 universe_path: "../../../universes/issue-triage"
 

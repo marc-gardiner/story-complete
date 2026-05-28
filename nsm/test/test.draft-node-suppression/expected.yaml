@@ -1,7 +1,7 @@
 id: test.draft-node-suppression
 business_rule: [BR-ST7, BR-ST1]
 description: "Draft scenes skip Pass 2 outgoing reference checks and are excluded from Pass 3; active stories may reference draft scenes silently (normal working state)"
-schema_version: "1.6"
+schema_version: "1.7"
 
 pass_1_result: pass
 pass_2_result: pass

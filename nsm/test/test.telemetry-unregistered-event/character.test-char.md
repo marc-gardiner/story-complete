@@ -2,6 +2,7 @@
 {
   "id": "character.test-char",
   "type": "character",
+  "owned_by": "test-harness",
   "version": "1.0",
   "status": "active"
 }

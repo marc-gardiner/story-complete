@@ -37,6 +37,16 @@
       "rule.structural-integrity"
     ]
   },
+  "world_change": [
+    {
+      "id": "shelters-built",
+      "description": "All three shelters are constructed; building-grounds.system_state.shelters_built is 3 and all pigs have dispersed to their respective locations"
+    },
+    {
+      "id": "invitation-recorded",
+      "description": "Third pig's invitation — come to mine if yours falls — is part of the shared world state; enables the later preconditions first-pig-escaped and both-pigs-escaped"
+    }
+  ],
   "secondary_characters": [
     "character.first-pig",
     "character.second-pig"

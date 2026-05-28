@@ -38,6 +38,16 @@
       "rule.structural-integrity"
     ]
   },
+  "world_change": [
+    {
+      "id": "survivors-sheltered",
+      "description": "All three pigs are safely inside the brick house after the wolf's departure; this is the stable terminal world state of the survival story"
+    },
+    {
+      "id": "prior-wolf-experience-recorded",
+      "description": "All three pigs now have prior_wolf_experience: true; first and second pig have shelter_destroyed: true; third pig has shelter_intact: true"
+    }
+  ],
   "secondary_characters": [
     "character.first-pig",
     "character.second-pig"
