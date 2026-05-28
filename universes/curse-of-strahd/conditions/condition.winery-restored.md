@@ -6,7 +6,7 @@
   "status": "active",
   "owned_by": "curse-of-strahd",
   "assertion": "At least two of the three stolen gems have been returned to the Wizard of Wines, restoring wine production to Barovia.",
-  "satisfied_by": [],
+  "satisfied_by": ["scene.winery-cleared"],
   "tags": ["curse-of-strahd", "winery", "restoration"]
 }
 ```

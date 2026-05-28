@@ -7,6 +7,11 @@
   "owned_by": "test",
   "primary_character": "character.user",
   "location": "location.home",
-  "object": "object.widget"
+  "object": "object.widget",
+  "scene_type": [
+    "threshold",
+    "resolution",
+    "adversarial"
+  ]
 }
 ```

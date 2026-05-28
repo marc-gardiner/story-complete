@@ -8,7 +8,12 @@
   "primary_character": "character.test-character",
   "location": "location.test-location",
   "object": "object.test-object",
-  "scene_type": ["standard", "adversarial"],
+  "scene_type": [
+    "standard",
+    "adversarial",
+    "threshold",
+    "resolution"
+  ],
   "pass_threshold": 0.8,
   "world_change": [
     {
@@ -18,7 +23,10 @@
     }
   ],
   "connections": {
-    "leads_to": ["scene.resolved", "scene.unresolved"]
+    "leads_to": [
+      "scene.resolved",
+      "scene.unresolved"
+    ]
   }
 }
 ```

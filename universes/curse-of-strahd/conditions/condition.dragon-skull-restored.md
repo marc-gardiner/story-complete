@@ -6,7 +6,7 @@
   "status": "active",
   "owned_by": "curse-of-strahd",
   "assertion": "The skull of Argynvost the silver dragon has been returned to Argynvostholt, allowing the dragon's spirit to bless the Order of the Silver Dragon.",
-  "satisfied_by": [],
+  "satisfied_by": ["scene.argynvost-beacon-lit"],
   "tags": ["curse-of-strahd", "argynvostholt", "revenants"]
 }
 ```

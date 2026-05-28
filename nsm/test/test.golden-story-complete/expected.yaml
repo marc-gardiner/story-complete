@@ -140,6 +140,82 @@ warnings:
       story has scope-narrowing follows_from connections (story.spec-authoring) but no
       decision_log entry (scope-narrowing.undocumented)
 
+  # Pass 3 — INVEST T warns (stories without adversarial scenes; real gaps exposed by BR-C3 enforcement)
+  # These stories previously satisfied INVEST-T via contrasts_with to scene.contradiction-flagged,
+  # but those connections violated BR-C3 (only 1 shared element). Removing them exposes the gap.
+  - node_id: story.ai-assisted-authoring
+    pass: 3
+    field: scenes[*].scene_type
+    severity: warn
+    reason: >
+      story has no adversarial scene and no contrasts_with reference to one — failure modes
+      are unspecified; story cannot be confirmed testable (INVEST T criterion)
+  - node_id: story.delivery-export
+    pass: 3
+    field: scenes[*].scene_type
+    severity: warn
+    reason: >
+      story has no adversarial scene and no contrasts_with reference to one — failure modes
+      are unspecified; story cannot be confirmed testable (INVEST T criterion)
+  - node_id: story.export-and-consume
+    pass: 3
+    field: scenes[*].scene_type
+    severity: warn
+    reason: >
+      story has no adversarial scene and no contrasts_with reference to one — failure modes
+      are unspecified; story cannot be confirmed testable (INVEST T criterion)
+  - node_id: story.plugin-assisted-authoring
+    pass: 3
+    field: scenes[*].scene_type
+    severity: warn
+    reason: >
+      story has no adversarial scene and no contrasts_with reference to one — failure modes
+      are unspecified; story cannot be confirmed testable (INVEST T criterion)
+  - node_id: story.stakeholder-handoff
+    pass: 3
+    field: scenes[*].scene_type
+    severity: warn
+    reason: >
+      story has no adversarial scene and no contrasts_with reference to one — failure modes
+      are unspecified; story cannot be confirmed testable (INVEST T criterion)
+
+  # Pass 3 — BR-I6 warns (objects without adversarial scenes; new check from Goal #0)
+  - node_id: object.authoring-context
+    pass: 3
+    field: connections.scenes
+    severity: warn
+    reason: >
+      object.authoring-context has no adversarial scene — failure modes for this capability
+      are untested; add a scene with scene_type: adversarial that exercises object.authoring-context (BR-I6)
+  - node_id: object.execution-connectors
+    pass: 3
+    field: connections.scenes
+    severity: warn
+    reason: >
+      object.execution-connectors has no adversarial scene — failure modes for this capability
+      are untested; add a scene with scene_type: adversarial that exercises object.execution-connectors (BR-I6)
+  - node_id: object.llm-authoring-layer
+    pass: 3
+    field: connections.scenes
+    severity: warn
+    reason: >
+      object.llm-authoring-layer has no adversarial scene — failure modes for this capability
+      are untested; add a scene with scene_type: adversarial that exercises object.llm-authoring-layer (BR-I6)
+  - node_id: object.obsidian-plugin
+    pass: 3
+    field: connections.scenes
+    severity: warn
+    reason: >
+      object.obsidian-plugin has no adversarial scene — failure modes for this capability
+      are untested; add a scene with scene_type: adversarial that exercises object.obsidian-plugin (BR-I6)
+  - node_id: object.universe-graph
+    pass: 3
+    field: connections.scenes
+    severity: warn
+    reason: >
+      object.universe-graph has no adversarial scene — failure modes for this capability
+      are untested; add a scene with scene_type: adversarial that exercises object.universe-graph (BR-I6)
+
   # Pass 3 — SPIDR informs (advisory; no action required)
   - node_id: scene.node-drafted-with-ai
     pass: 3

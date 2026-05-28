@@ -1,0 +1,19 @@
+id: test.character-gate-id-ref
+business_rule: [BR-S8]
+description: >
+  Scene declares character_gate as a bare character node ID ("character.test-char") instead
+  of an attribute expression — Pass 1 must warn; character_gate must reference an attribute,
+  not a node ID.
+schema_version: "1.7"
+
+pass_1_result: warn
+pass_2_result: pass
+pass_3_result: pass
+
+failures: []
+warnings:
+  - node_id: scene.gate-id-scene
+    pass: 1
+    field: character_gate
+    severity: warn
+    reason: "character_gate value 'character.test-char' looks like a character node ID; character_gate must reference a character attribute expression, not a node ID"

@@ -8,7 +8,7 @@
   "primary_character": "character.adventuring-party",
   "location": "location.village-of-barovia",
   "object": "object.barovia-roads",
-  "scene_type": ["interlude", "happy-path"],
+  "scene_type": ["interlude", "happy-path", "resolution"],
   "prominence": "major",
   "pass_threshold": 1.0,
   "preconditions": [

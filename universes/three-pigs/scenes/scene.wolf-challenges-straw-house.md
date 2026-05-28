@@ -8,7 +8,10 @@
   "primary_character": "character.first-pig",
   "location": "location.straw-house",
   "object": "object.shelter",
-  "scene_type": ["standard", "adversarial"],
+  "scene_type": [
+    "standard",
+    "adversarial"
+  ],
   "prominence": "major",
   "pass_threshold": 1.0,
   "preconditions": [
@@ -36,10 +39,7 @@
     "leads_to": [
       "scene.wolf-challenges-stick-house"
     ],
-    "contrasts_with": [
-      "scene.wolf-challenges-stick-house",
-      "scene.wolf-challenges-brick-house"
-    ],
+    "contrasts_with": [],
     "rules_in_effect": [
       "rule.structural-integrity"
     ]
@@ -49,7 +49,7 @@
   ],
   "character_state": {
     "emotional": "anxious",
-    "expectation": "the house will hold — it was sufficient when built",
+    "expectation": "the house will hold \u2014 it was sufficient when built",
     "fear": "the threat is real and the straw will not be enough"
   },
   "character_state_after": {
@@ -113,5 +113,4 @@ After this scene:
 ## Connections
 
 - Leads to: `{{connections.leads_to.0}}`
-- Contrasts with: `{{connections.contrasts_with.0}}`, `{{connections.contrasts_with.1}}`
 - Rules in effect: `{{connections.rules_in_effect.0}}`

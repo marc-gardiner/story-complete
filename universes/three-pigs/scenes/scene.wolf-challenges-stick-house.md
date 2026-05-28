@@ -8,7 +8,10 @@
   "primary_character": "character.second-pig",
   "location": "location.stick-house",
   "object": "object.shelter",
-  "scene_type": ["standard", "adversarial"],
+  "scene_type": [
+    "standard",
+    "adversarial"
+  ],
   "prominence": "major",
   "pass_threshold": 1.0,
   "preconditions": [
@@ -42,10 +45,7 @@
     "leads_to": [
       "scene.wolf-challenges-brick-house"
     ],
-    "contrasts_with": [
-      "scene.wolf-challenges-straw-house",
-      "scene.wolf-challenges-brick-house"
-    ],
+    "contrasts_with": [],
     "rules_in_effect": [
       "rule.structural-integrity"
     ]
@@ -56,12 +56,12 @@
   ],
   "character_state": {
     "emotional": "scared",
-    "expectation": "the stick house will hold — it is more than straw; the upgrade has to count for something",
+    "expectation": "the stick house will hold \u2014 it is more than straw; the upgrade has to count for something",
     "fear": "the upgrade was not enough; the wolf will break through again and there will be nowhere left to run except the brick house"
   },
   "character_state_after": {
     "emotional": "despair",
-    "shift": "the moment of hope — the walls resisting, just for a moment — made the collapse worse; knowing what was coming did not make it survivable"
+    "shift": "the moment of hope \u2014 the walls resisting, just for a moment \u2014 made the collapse worse; knowing what was coming did not make it survivable"
   }
 }
 ```
@@ -123,5 +123,4 @@ After this scene:
 
 - Follows from: `{{connections.follows_from.0}}`
 - Leads to: `{{connections.leads_to.0}}`
-- Contrasts with: `{{connections.contrasts_with.0}}`, `{{connections.contrasts_with.1}}`
 - Rules in effect: `{{connections.rules_in_effect.0}}`

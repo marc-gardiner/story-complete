@@ -1,0 +1,17 @@
+id: test.contrasts-with-insufficient-shared
+business_rule: [BR-C3]
+description: "scene.scene-a declares contrasts_with scene.scene-b but they share only 1 of {primary_character, location, object} (character only) — the integrity rule requires 2+ shared; Pass 3 must warn"
+schema_version: "1.7"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: scene.scene-a
+    pass: 3
+    field: connections.contrasts_with
+    severity: warn
+    reason: "scene.scene-a contrasts_with scene.scene-b but they share only 1 of {primary_character, location, object} (minimum 2 required) — a contrast between nodes with little in common is not a contrast; verify the pairing is intentional (BR-C3)"

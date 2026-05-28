@@ -8,7 +8,7 @@
   "primary_character": "character.indie-dev",
   "location": "location.live-dashboard",
   "object": "object.analytics-tracker",
-  "scene_type": "happy-path",
+  "scene_type": ["resolution", "happy-path"],
   "prominence": "major",
   "pass_threshold": 0.85,
   "preconditions": [

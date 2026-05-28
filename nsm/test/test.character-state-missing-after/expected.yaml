@@ -1,0 +1,17 @@
+id: test.character-state-missing-after
+business_rule: [BR-I14]
+description: "Scene declares character_state but no character_state_after — Pass 3 must warn that the emotional arc is left open"
+schema_version: "1.7"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: scene.state-missing-after
+    pass: 3
+    field: character_state_after
+    severity: warn
+    reason: "scene declares character_state but no character_state_after — emotional arc entry point is specified but exit state is unresolved (BR-I14)"

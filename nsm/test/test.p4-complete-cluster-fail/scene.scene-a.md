@@ -9,8 +9,15 @@
   "location": "location.home",
   "object": "object.widget",
   "connections": {
-    "contrasts_with": ["scene.scene-b"]
-  }
+    "contrasts_with": [
+      "scene.scene-b"
+    ]
+  },
+  "scene_type": [
+    "threshold",
+    "resolution",
+    "adversarial"
+  ]
 }
 ```
 # Scene: Scene A

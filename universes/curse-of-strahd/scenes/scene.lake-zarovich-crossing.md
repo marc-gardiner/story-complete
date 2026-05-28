@@ -8,7 +8,7 @@
   "primary_character": "character.adventuring-party",
   "location": "location.lake-zarovich",
   "object": "object.barovia-roads",
-  "scene_type": "interlude",
+  "scene_type": ["threshold", "interlude"],
   "prominence": "minor",
   "pass_threshold": 0.75,
   "preconditions": [

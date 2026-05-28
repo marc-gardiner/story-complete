@@ -6,7 +6,9 @@
   "status": "active",
   "owned_by": "test",
   "assertion": "user is within their trial period",
-  "satisfied_by": []
+  "satisfied_by": [
+    "scene.closing-scene"
+  ]
 }
 ```
 

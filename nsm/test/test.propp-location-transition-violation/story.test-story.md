@@ -8,7 +8,8 @@
   "owned_by": "test-harness",
   "tags": ["test-corpus"],
   "character": "character.test-character",
-  "scenes": ["scene.test-scene-one", "scene.test-scene-two"]
+  "scenes": ["scene.test-scene-one", "scene.test-scene-two"],
+  "world_effects": ["character has traversed the arc"]
 }
 ```
 

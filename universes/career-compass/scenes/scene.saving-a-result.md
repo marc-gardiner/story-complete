@@ -4,7 +4,7 @@
   "type": "scene",
   "version": "1.0",
   "status": "active",
-  "scene_type": "resolution",
+  "scene_type": ["threshold", "resolution"],
   "owned_by": "product-team",
   "primary_character": "character.returning-student",
   "location": "location.job-results-page",

@@ -10,6 +10,11 @@
   "object": "object.widget",
   "connections": {
     "rules_in_effect": []
-  }
+  },
+  "scene_type": [
+    "threshold",
+    "resolution",
+    "adversarial"
+  ]
 }
 ```
