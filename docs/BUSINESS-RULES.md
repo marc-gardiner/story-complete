@@ -118,7 +118,7 @@ Per-scene complexity signals aggregated to story-level splitting recommendations
 
 ## Category 6 — Narrative Integrity Framework (Pass 3)
 
-Four narrative theory frameworks each govern exactly one structural relationship. Defined in `docs/PRINCIPLES.md` § Narrative Framework Responsibility Assignment; enforced by `nsm/_pass3_narrative.py`.
+Four narrative theory frameworks each govern exactly one structural relationship. Defined in `docs/PRINCIPLES.md` § Narrative Framework Responsibility Assignment; enforced by the `nsm/` narrative module layer.
 
 | BR ID | Validator Rule ID | Framework | Source | Sev | Genre scope | Condition | Fixture | Status |
 |---|---|---|---|---|---|---|---|---|
