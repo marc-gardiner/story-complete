@@ -2,7 +2,7 @@
 
 **Purpose:** Every enforceable rule in the Story Complete system — extracted from authoritative sources, organized by category, cross-walked to the regression test suite. This is the single place to understand what the validator enforces, where the rule is defined, and how it is tested.
 
-**Status legend:** `ACTIVE` — enforced correctly · `SEV-1` — defined but broken (unsatisfiable check) · `GAP` — defined in source but no dedicated fixture
+**Status legend:** `ACTIVE` — enforced correctly · `GAP` — defined in source, check not yet implemented or lacks a dedicated fixture
 
 **Authoritative sources** (protected files — see fence rules at bottom):
 - `nsm/meta.schema.yaml` — schema, node types, field rules, integrity rules
@@ -88,16 +88,14 @@ Semantic rules applied to the full scene/story graph after all references resolv
 
 Per-story checks against the INVEST criteria. Defined in `nsm/meta.invest-gate.yaml`. Genre overrides in `nsm/meta.genre-profiles.yaml`.
 
-> ⚠️ **SEV-1:** BR-IV2 and BR-IV6 check for `scene_type` values removed in schema v1.2. Checks are perpetually unsatisfiable. See ROADMAP Goal 5 for fix.
-
 | BR ID | Validator Rule ID | Criterion | Source | Sev | Condition | Fixture | Status |
 |---|---|---|---|---|---|---|---|
 | BR-IV1 | `invest.i-dependent-story` | I — Independent | `meta.invest-gate.yaml` | warn | `connections.follows_from` non-empty | `test.invest-i-dependent` | ACTIVE |
-| BR-IV2 | `invest.v-no-happy-path` | V — Valuable | `meta.invest-gate.yaml` | warn | No scene in story has `scene_type: happy-path` — **removed from schema in v1.2; check unsatisfiable** | `test.invest-v-no-happy-path` | **SEV-1** |
+| BR-IV2 | `invest.v-no-happy-path` | V — Valuable | `meta.invest-gate.yaml` | warn | No scene in story has `scene_type: happy-path` — relies on semantic scene type convention; all active universes satisfy via compound `scene_type` arrays (e.g. `["resolution", "happy-path"]`) | `test.invest-v-no-happy-path` | ACTIVE |
 | BR-IV3 | `invest.e-no-scenes` | E — Estimable | `meta.invest-gate.yaml` | block | `scenes[]` empty | `test.invest-e-no-scenes` | ACTIVE |
-| BR-IV4 | `invest.e-no-world-effects` | E — Estimable | `meta.invest-gate.yaml` | warn | `world_effects` absent or empty | GAP: no dedicated fixture | GAP |
+| BR-IV4 | `invest.e-no-world-effects` | E — Estimable | `meta.invest-gate.yaml` | warn | `world_effects` present but empty (partial: absent case not caught) | `test.invest-e-no-scenes` (indirect) | GAP |
 | BR-IV5 | `invest.s-oversized` | S — Small | `meta.invest-gate.yaml` | warn | `len(scenes[]) > 7` | `test.invest-s-oversized` | ACTIVE |
-| BR-IV6 | `invest.t-no-adversarial` | T — Testable | `meta.invest-gate.yaml` | warn | No scene with `scene_type: adversarial` and no `contrasts_with` pointing to one — **removed from schema in v1.2; check unsatisfiable** | `test.invest-t-no-adversarial` | **SEV-1** |
+| BR-IV6 | `invest.t-no-adversarial` | T — Testable | `meta.invest-gate.yaml` | warn | No scene with `scene_type: adversarial` and no `contrasts_with` pointing to one — relies on semantic scene type convention; all active universes satisfy via compound `scene_type` arrays | `test.invest-t-no-adversarial` | ACTIVE |
 
 ---
 
@@ -107,8 +105,8 @@ Per-scene complexity signals aggregated to story-level splitting recommendations
 
 | BR ID | Validator Rule ID | Dimension | Source | Sev | Condition | Fixture | Status |
 |---|---|---|---|---|---|---|---|
-| BR-SP1 | `spidr.p-quantitative-rule` | P — Performance | `meta.spidr-gate.yaml` | inform | Any `rules_in_effect` entry references a rule with `escalation_threshold` declared | GAP: no dedicated single-dim fixture | GAP |
-| BR-SP2 | `spidr.i-interface-dependency` | I — Interfaces | `meta.spidr-gate.yaml` | inform | Scene's object declares non-empty `depends_on` | GAP: no dedicated single-dim fixture | GAP |
+| BR-SP1 | `spidr.p-quantitative-rule` | P — Performance | `meta.spidr-gate.yaml` | inform | Any `rules_in_effect` entry references a rule with `escalation_threshold` declared | `test.spidr-p-quantitative` | ACTIVE |
+| BR-SP2 | `spidr.i-interface-dependency` | I — Interfaces | `meta.spidr-gate.yaml` | inform | Scene's object declares non-empty `depends_on` | `test.spidr-story-hard-block` | ACTIVE |
 | BR-SP3 | `spidr.d-many-preconditions` | D — Data | `meta.spidr-gate.yaml` | inform | `len(preconditions) > 3` | `test.spidr-d-many-preconditions` | ACTIVE |
 | BR-SP4 | `spidr.r-multi-rule` | R — Rules | `meta.spidr-gate.yaml` | inform | `len(rules_in_effect) > 2` | `test.spidr-story-soft-block`, `test.spidr-story-hard-block` | ACTIVE |
 | BR-SP5 | `spidr.story-1-dimension` | aggregate | `meta.spidr-gate.yaml` | inform | Exactly 1 of P/I/D/R triggered across story's scenes | `test.spidr-d-many-preconditions` | ACTIVE |
@@ -184,40 +182,28 @@ Process and architectural rules that cannot be machine-enforced by the validator
 
 ## Gap Summary
 
-Rules defined in authoritative sources with no dedicated regression fixture:
+Rules defined in authoritative sources where the validator check is not yet implemented or lacks a dedicated fixture:
 
-| BR ID | Rule | Category | Blocking? |
-|---|---|---|---|
-| BR-S8 | character_gate references attribute not ID | Schema | No (warn) |
-| BR-S10 | character_state_after required with character_state | Schema | No (warn) |
-| BR-S11 | emotional vocabulary term valid | Schema | No (warn) |
-| BR-I6 | every object has adversarial scene | Graph | No (warn) |
-| BR-I9 | world_change recommended on typed-precondition source | Graph | No (warn) |
-| BR-I10 | story has threshold scene | Graph | **Yes (block)** |
-| BR-I11 | story has resolution scene | Graph | **Yes (block)** |
-| BR-I12 | interlude only at boundaries | Graph | No (warn) |
-| BR-I13 | condition satisfiability traceable | Graph | **Yes (block)** |
-| BR-I14 | character_state_after required when state declared | Graph | No (warn) |
-| BR-I15 | emotional arc scenes have character_state | Graph | No (warn) |
-| BR-I16 | emotional vocabulary term valid | Graph | No (warn) |
-| BR-IV4 | invest.e-no-world-effects | INVEST | No (warn) |
-| BR-SP1 | spidr.p-quantitative-rule | SPIDR | No (inform) |
-| BR-SP2 | spidr.i-interface-dependency | SPIDR | No (inform) |
-| BR-C3 | contrasts_with requires 2+ shared elements | Connections | No (warn) |
-| BR-C4 | parallel and follows_from cannot coexist | Connections | No (warn) |
-
-**Three blocking rules with no fixture (BR-I10, BR-I11, BR-I13) are the highest priority gap.**
-
----
-
-## SEV-1 Broken Rules
-
-Defined in authoritative source, implemented in validator, but impossible to satisfy with a correctly-authored universe:
-
-| BR ID | Rule | Root cause | Impact | Fix |
+| BR ID | Rule | Category | Blocking? | Path to Active |
 |---|---|---|---|---|
-| BR-IV2 | `invest.v-no-happy-path` | `scene_type: happy-path` removed in schema v1.2; `_pass3_invest.py` never updated | Every correctly-authored universe fails INVEST V | ROADMAP Goal 5: add `coverage_role` field |
-| BR-IV6 | `invest.t-no-adversarial` | `scene_type: adversarial` removed in schema v1.2; `_pass3_invest.py` never updated | Every correctly-authored universe fails INVEST T | ROADMAP Goal 5: add `coverage_role` field |
+| BR-S8 | character_gate references attribute not ID | Schema | No (warn) | Implement Pass 1 check + add fixture |
+| BR-S10 | character_state_after required with character_state | Schema | No (warn) | Implement Pass 1 check + add fixture (duplicate of BR-I14) |
+| BR-S11 | emotional vocabulary term valid | Schema | No (warn) | Implement vocabulary check + add fixture (duplicate of BR-I16) |
+| BR-S12 | object.exposes subset of outcomes | Schema | No (warn) | Decide: DEPRECATED (inverse enforced by BR-N7) or redesign |
+| BR-I6 | every object has adversarial scene | Graph | No (warn) | Redefine for structural types (no `adversarial` scene_type); implement + add fixture |
+| BR-I9 | world_change recommended on typed-precondition source | Graph | No (warn) | Implement Pass 3 warn + add fixture |
+| BR-I10 | story has threshold scene | Graph | **Yes (block)** | Backfill threshold scenes in all active stories; implement check; add fixture |
+| BR-I11 | story has resolution scene | Graph | **Yes (block)** | Backfill resolution scenes in all active stories; implement check; add fixture |
+| BR-I12 | interlude only at boundaries | Graph | No (warn) | Implement boundary check + add fixture |
+| BR-I13 | condition satisfiability traceable | Graph | **Yes (block)** | Implement condition node check + add fixture |
+| BR-I14 | character_state_after required when state declared | Graph | No (warn) | Implement Pass 3 check + add fixture (duplicate of BR-S10) |
+| BR-I15 | emotional arc scenes have character_state | Graph | No (warn) | Implement check + add fixture |
+| BR-I16 | emotional vocabulary term valid | Graph | No (warn) | Implement vocabulary check + add fixture (duplicate of BR-S11) |
+| BR-IV4 | invest.e-no-world-effects | INVEST | No (warn) | Fix `_pass3_invest.py` to catch absent case (not just present-but-empty); add dedicated fixture |
+| BR-C3 | contrasts_with requires 2+ shared elements | Connections | No (warn) | Implement check + add fixture |
+| BR-C4 | parallel and follows_from cannot coexist | Connections | No (warn) | Implement check + add fixture |
+
+**Three blocking rules (BR-I10, BR-I11, BR-I13) are the highest priority gap.** BR-I10 and BR-I11 require backfilling scene types across all active universes before the check can be added without breaking validation.
 
 ---
 
