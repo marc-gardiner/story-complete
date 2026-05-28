@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>__TAG__ — Radial Map</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Georgia',serif;background:#0d1117;color:#e6edf3;
+     height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+header{padding:10px 20px;background:#161b22;border-bottom:1px solid #30363d;
+       display:flex;align-items:center;gap:12px;flex-shrink:0}
+header h1{font-size:1rem;font-weight:600;letter-spacing:.04em;color:#f0f6fc}
+.subtitle{font-size:.7rem;color:#8b949e;font-family:'Courier New',monospace}
+.tag-chip{font-size:.6rem;padding:2px 9px;border-radius:10px;
+          font-family:'Courier New',monospace;font-weight:700;
+          background:#1f3a5c;color:#58a6ff;border:1px solid #1f6feb;margin-left:auto}
+
+.main{display:flex;flex:1;overflow:hidden}
+#graph{flex:1;position:relative;overflow:hidden}
+svg{width:100%;height:100%}
+
+/* Sidebar */
+#sidebar{width:320px;background:#161b22;border-left:1px solid #30363d;
+         overflow-y:auto;flex-shrink:0;font-size:.8rem}
+#sb-header{padding:12px 14px;border-bottom:1px solid #30363d;
+           background:#0d1117;position:sticky;top:0;z-index:1}
+.type-badge{display:inline-block;font-size:.56rem;padding:2px 8px;
+            border-radius:10px;font-family:'Courier New',monospace;
+            font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+#sb-name{font-size:.95rem;font-weight:600;color:#f0f6fc}
+#sb-id{font-size:.65rem;color:#8b949e;font-family:'Courier New',monospace;margin-top:2px}
+#sb-body{padding:12px}
+
+.sec{margin-bottom:14px}
+.sec-title{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;
+           color:#8b949e;margin-bottom:6px;font-family:'Courier New',monospace;
+           padding-bottom:3px;border-bottom:1px solid #21262d}
+.sec p{font-size:.78rem;line-height:1.6;color:#c9d1d9}
+.attr-row{display:flex;justify-content:space-between;align-items:flex-start;
+          padding:3px 0;border-bottom:1px solid #21262d;gap:8px}
+.attr-row .key{color:#8b949e;font-family:'Courier New',monospace;font-size:.72rem;flex-shrink:0}
+.attr-row .val{color:#79c0ff;font-weight:600;text-align:right;
+               word-break:break-word;max-width:175px;font-size:.72rem}
+.pill{display:inline-block;margin:2px 3px;padding:2px 8px;border-radius:10px;
+      font-size:.63rem;font-family:'Courier New',monospace;cursor:pointer;
+      border:1px solid transparent;transition:opacity .15s,transform .15s}
+.pill:hover{opacity:.8;transform:scale(1.05)}
+.cond-row{background:#1c2128;border-radius:5px;padding:6px 8px;margin-bottom:5px}
+.cond-row .cond-id{font-size:.63rem;color:#79c0ff;font-family:'Courier New',monospace;margin-bottom:2px}
+.cond-row .cond-desc{font-size:.73rem;color:#c9d1d9;line-height:1.5}
+.pc-row{background:#1c2128;border-radius:5px;padding:5px 8px;margin-bottom:5px;font-size:.73rem;color:#c9d1d9}
+.pc-row .pc-src{font-size:.63rem;color:#e3b341;font-family:'Courier New',monospace;margin-bottom:1px}
+
+.empty{padding:44px 20px;text-align:center;color:#484f58}
+.empty .icon{font-size:2rem;margin-bottom:8px}
+.empty p{font-size:.78rem;line-height:1.6}
+
+/* Legend */
+#legend{position:absolute;bottom:16px;left:16px;
+        background:rgba(22,27,34,.95);border:1px solid #30363d;
+        border-radius:8px;padding:10px 14px;backdrop-filter:blur(4px)}
+#legend h4{font-size:.58rem;text-transform:uppercase;letter-spacing:.1em;
+           color:#8b949e;margin-bottom:6px;font-family:'Courier New',monospace}
+#legend h4+h4{margin-top:8px}
+.li{display:flex;align-items:center;gap:7px;margin-bottom:3px;font-size:.7rem;color:#c9d1d9}
+.ld{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ld.hex{border-radius:2px}
+
+/* Controls */
+#ctrl{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:4px}
+.cb{width:28px;height:28px;background:#161b22;border:1px solid #30363d;
+    border-radius:6px;color:#c9d1d9;font-size:.9rem;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:background .15s}
+.cb:hover{background:#21262d}
+
+#edge-hint{position:absolute;top:52px;right:12px;font-size:.62rem;
+           color:#484f58;font-family:'Courier New',monospace;text-align:right;
+           line-height:1.6;pointer-events:none}
+
+/* SVG */
+.edge{fill:none;transition:stroke-opacity .18s,stroke-width .18s}
+.node-g{cursor:pointer}
+.node-g .shape{transition:filter .2s,stroke-width .2s}
+.node-g:hover .shape{filter:brightness(1.35)}
+.node-g.sel .shape{stroke-width:3.5px!important;filter:brightness(1.5)}
+.node-g.dim .shape{opacity:.1}
+.node-g.dim text{opacity:.1}
+.n-label{font-size:11px;fill:#e6edf3;font-family:'Georgia',serif;
+         pointer-events:none;text-anchor:middle}
+.n-sub{font-size:9px;fill:#8b949e;font-family:'Courier New',monospace;
+       pointer-events:none;text-anchor:middle}
+
+/* ── Full-screen modal ─────────────────────────────────────────────────── */
+.fs-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;
+            display:flex;align-items:center;justify-content:center;
+            backdrop-filter:blur(4px);opacity:0;pointer-events:none;
+            transition:opacity .2s}
+.fs-overlay.open{opacity:1;pointer-events:all}
+.fs-modal{background:#161b22;border:1px solid #30363d;border-radius:10px;
+          width:min(1160px,96vw);height:min(820px,92vh);
+          display:flex;flex-direction:column;overflow:hidden;
+          transform:scale(.97);transition:transform .2s}
+.fs-overlay.open .fs-modal{transform:scale(1)}
+.fs-mhead{padding:14px 18px;background:#0d1117;border-bottom:1px solid #30363d;
+          display:flex;align-items:center;gap:12px;flex-shrink:0}
+.fs-mhead-main{flex:1;min-width:0}
+.fs-mtitle{font-size:1.2rem;font-weight:600;color:#f0f6fc;
+           white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fs-mid{font-size:.65rem;color:#8b949e;font-family:'Courier New',monospace;margin-top:2px}
+.fs-close{width:28px;height:28px;background:#21262d;border:1px solid #30363d;
+          border-radius:6px;color:#8b949e;font-size:1rem;cursor:pointer;flex-shrink:0;
+          display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s}
+.fs-close:hover{background:#30363d;color:#f0f6fc}
+.fs-mbody{display:flex;flex:1;overflow:hidden}
+.fs-left{width:300px;flex-shrink:0;border-right:1px solid #21262d;overflow-y:auto;padding:14px}
+.fs-right{flex:1;overflow-y:auto;padding:26px 36px}
+/* left column reuses .sec / .sec-title / .attr-row / .pc-row / .cond-row / .pill */
+/* right column: bigger prose */
+.fs-prose-sec{margin-bottom:32px}
+.fs-prose-title{font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;
+                color:#8b949e;margin-bottom:10px;font-family:'Courier New',monospace;
+                padding-bottom:4px;border-bottom:1px solid #21262d}
+.fs-prose-body{font-size:.9rem;line-height:1.85;color:#c9d1d9}
+.fs-prose-body p{margin-bottom:.85em}
+.fs-prose-body p:last-child{margin-bottom:0}
+/* expand button in sidebar header */
+#sb-expand{margin-left:auto;display:none;background:none;border:1px solid #30363d;
+           border-radius:5px;color:#8b949e;font-size:.85rem;cursor:pointer;
+           padding:2px 6px;transition:background .15s,color .15s;flex-shrink:0}
+#sb-expand:hover{background:#21262d;color:#f0f6fc}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>__TAG__ — Radial Map</h1>
+    <div class="subtitle" id="stat-line">loading…</div>
+  </div>
+  <div class="tag-chip">__TAG__</div>
+</header>
+
+<div class="main">
+  <div id="graph">
+    <svg id="svg"></svg>
+    <div id="legend">
+      <h4>Rings (centre → edge)</h4>
+      <div class="li"><div class="ld" style="background:#2dd4bf"></div>Universe</div>
+      <div class="li"><div class="ld" style="background:#f97316;transform:rotate(45deg)"></div>Arc</div>
+      <div class="li"><div class="ld" style="background:#f78166"></div>Story</div>
+      <div class="li"><div class="ld" style="background:#79c0ff"></div>Scene</div>
+      <div class="li"><div class="ld" style="background:#56d364"></div>Character</div>
+      <div class="li"><div class="ld" style="background:#a371f7;transform:rotate(45deg)"></div>Condition</div>
+      <div class="li"><div class="ld" style="background:#bc8cff"></div>Object</div>
+      <div class="li"><div class="ld" style="background:#e3b341;transform:rotate(45deg)"></div>Location</div>
+      <div class="li"><div class="ld hex"></div>Rule</div>
+      <h4>Clock order: 12→clockwise</h4>
+      <div class="li" style="color:#484f58;font-size:.65rem">First node at 12 o'clock<br>Sequence flows clockwise<br>Click node to reveal edges</div>
+    </div>
+    <div id="ctrl">
+      <button class="cb" id="z-in"  title="Zoom in">+</button>
+      <button class="cb" id="z-out" title="Zoom out">−</button>
+      <button class="cb" id="z-fit" title="Fit to view">⌂</button>
+    </div>
+    <div id="edge-hint">Click a node<br>to reveal edges</div>
+  </div>
+
+  <div id="sidebar">
+    <div class="empty" id="empty-state">
+      <div class="icon">◎</div>
+      <p>Click any node to inspect its details and connections.</p>
+    </div>
+    <div id="node-detail" style="display:none">
+      <div id="sb-header">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <div id="sb-badge" class="type-badge" style="margin-bottom:0"></div>
+          <button id="sb-expand" title="Full screen (F)">⤢ full screen</button>
+        </div>
+        <div id="sb-name"></div>
+        <div id="sb-id"></div>
+      </div>
+      <div id="sb-body"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Full-screen node detail modal ───────────────────────────────────── -->
+<div class="fs-overlay" id="fs-overlay">
+  <div class="fs-modal">
+    <div class="fs-mhead">
+      <div id="fs-badge" class="type-badge" style="margin-bottom:0;flex-shrink:0"></div>
+      <div class="fs-mhead-main">
+        <div id="fs-mtitle" class="fs-mtitle"></div>
+        <div id="fs-mid"    class="fs-mid"></div>
+      </div>
+      <button class="fs-close" id="fs-close" title="Close (Esc)">✕</button>
+    </div>
+    <div class="fs-mbody">
+      <div class="fs-left"  id="fs-left"></div>
+      <div class="fs-right" id="fs-right"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Injected data ─────────────────────────────────────────────────────────
+const NODES     = __NODES_JSON__;
+const EDGES     = __EDGES_JSON__;
+const CANVAS_CX = __CANVAS_CX__;
+const CANVAS_CY = __CANVAS_CY__;
+const CANVAS_SZ = __CANVAS_SIZE__;
+const BAND_META = __BAND_META_JSON__;   // [{group, inner, outer, label, color}, …]
+
+// ── Type metadata ─────────────────────────────────────────────────────────
+const TYPE = {
+  universe:  { color:'#2dd4bf', stroke:'#5eead4', shape:'circle'  },
+  arc:       { color:'#f97316', stroke:'#fb923c', shape:'diamond' },
+  story:     { color:'#f78166', stroke:'#ff9580', shape:'star'    },
+  character: { color:'#56d364', stroke:'#7ee787', shape:'circle'  },
+  condition: { color:'#a371f7', stroke:'#c9b1ff', shape:'diamond' },
+  location:  { color:'#e3b341', stroke:'#f0c96d', shape:'diamond' },
+  object:    { color:'#bc8cff', stroke:'#d2a8ff', shape:'circle'  },
+  rule:      { color:'#8b949e', stroke:'#adbac7', shape:'hex'     },
+};
+
+const SCENE_COLOR = {
+  threshold:  { color:'#79c0ff', stroke:'#58a6ff' },
+  standard:   { color:'#7ee787', stroke:'#56d364' },
+  interlude:  { color:'#f0b149', stroke:'#d29922' },
+  resolution: { color:'#d2a8ff', stroke:'#a371f7' },
+  _default:   { color:'#58a6ff', stroke:'#1f6feb' },
+};
+
+const EMOTION_COLOR = {
+  fear:'#ff6b6b', anger:'#ff8c42', disgust:'#6bcb77',
+  sadness:'#4d9de0', surprise:'#e1bc29', joy:'#f9c74f', love:'#f4a0d6',
+};
+
+const EMOTION_PRIMARY = {
+  fear:true,scared:'fear',anxious:'fear',insecure:'fear',weak:'fear',rejected:'fear',threatened:'fear',
+  helpless:'fear',frightened:'fear',overwhelmed:'fear',worried:'fear',inadequate:'fear',inferior:'fear',
+  worthless:'fear',insignificant:'fear',excluded:'fear',persecuted:'fear',nervous:'fear',exposed:'fear',
+  anger:true,let_down:'anger',humiliated:'anger',bitter:'anger',mad:'anger',aggressive:'anger',
+  frustrated:'anger',distant:'anger',critical:'anger',betrayed:'anger',resentful:'anger',
+  disrespected:'anger',ridiculed:'anger',indignant:'anger',violated:'anger',furious:'anger',
+  jealous:'anger',provoked:'anger',hostile:'anger',infuriated:'anger',annoyed:'anger',
+  withdrawn:'anger',numb:'anger',skeptical:'anger',dismissive:'anger',
+  disgust:true,disapproving:'disgust',disappointed:'disgust',awful:'disgust',repelled:'disgust',
+  judgmental:'disgust',embarrassed:'disgust',appalled:'disgust',revolted:'disgust',
+  nauseated:'disgust',detestable:'disgust',horrified:'disgust',hesitant:'disgust',
+  sadness:true,hurt:'sadness',depressed:'sadness',sorrow:'sadness',guilty:'sadness',
+  lonely:'sadness',bored:'sadness',anguished:'sadness',agony:'sadness',unhappy:'sadness',
+  grief:'sadness',powerless:'sadness',despair:'sadness',remorseful:'sadness',ashamed:'sadness',
+  isolated:'sadness',abandoned:'sadness',apathetic:'sadness',indifferent:'sadness',
+  surprise:true,stunned:'surprise',confused:'surprise',amazed:'surprise',overcome:'surprise',
+  moved:'surprise',shocked:'surprise',dismayed:'surprise',disillusioned:'surprise',
+  perplexed:'surprise',astonished:'surprise','awe-struck':'surprise',speechless:'surprise',
+  astounded:'surprise',stimulated:'surprise',touched:'surprise',
+  joy:true,optimistic:'joy',trusting:'joy',peaceful:'joy',powerful:'joy',accepted:'joy',
+  proud:'joy',interested:'joy',content:'joy',playful:'joy',cheerful:'joy',hopeful:'joy',
+  inspired:'joy',open:'joy',thankful:'joy',loving:'joy',fulfilled:'joy',courageous:'joy',
+  creative:'joy',respected:'joy',valued:'joy',successful:'joy',confident:'joy',curious:'joy',
+  inquisitive:'joy',free:'joy',joyful:'joy',aroused:'joy',cheeky:'joy',excited:'joy',
+  enthusiastic:'joy',
+  love:true,affectionate:'love',longing:'love',desire:'love',tenderness:'love',sensitive:'love',
+  fondness:'love',romantic:'love',sentimental:'love',attracted:'love',passion:'love',
+  infatuation:'love',caring:'love',compassionate:'love',relieved:'love',satisfied:'love',
+};
+
+function emotionPrimary(term) {
+  if (!term) return null;
+  const t = term.toLowerCase().replace(/\s+/g,'_');
+  const p = EMOTION_PRIMARY[t];
+  return p === true ? t : (p || null);
+}
+function emotionColor(term) {
+  const p = emotionPrimary(term);
+  return p ? EMOTION_COLOR[p] : '#8b949e';
+}
+
+const EDGE_COLOR = {
+  leads_to:'#ffa657', contains:'#f78166', produces:'#a371f7',
+  precondition_for:'#8b949e', primary_character:'#7ee787', involves:'#56d364',
+  set_in:'#e3b341', exercises:'#bc8cff', rules_in_effect:'#8b949e',
+  applies_to:'#ff7b72', contrasts_with:'#6e7681', foreshadows:'#d29922',
+  threatens:'#f85149', requires:'#8b949e',
+};
+const DEFAULT_EDGE_COLOR = '#484f58';
+const EDGE_WIDTH  = { leads_to:2.5, contains:2, produces:2, primary_character:1.8 };
+const EDGE_DASH   = { contrasts_with:'6 4', precondition_for:'4 3', foreshadows:'5 3' };
+const SPINE       = new Set(['leads_to','contains','produces']);
+
+const NODE_R = { universe:38, arc:26, story:24, scene:19, character:15, condition:15, location:15, object:15, rule:15 };
+
+const byId = Object.fromEntries(NODES.map(n => [n.id, n]));
+document.getElementById('stat-line').textContent =
+  `${NODES.length} nodes · ${EDGES.length} edges`;
+
+// ── Text measurement for word-wrap ────────────────────────────────────────
+const _mCtx = document.createElement('canvas').getContext('2d');
+
+function wrapLabel(str, maxPx, fontSize, fontFace) {
+  _mCtx.font = `${fontSize}px ${fontFace}`;
+  const words = str.split(/\s+/);
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const test = cur ? `${cur} ${w}` : w;
+    if (!cur || _mCtx.measureText(test).width <= maxPx) {
+      cur = test;
+    } else {
+      lines.push(cur);
+      cur = w;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+// ── SVG + zoom ────────────────────────────────────────────────────────────
+const svg  = d3.select('#svg');
+const root = svg.append('g');
+
+// ── Level-of-detail: show labels only when nodes are legibly large ─────────
+// nodeSel is declared after node creation; this function is only ever called
+// from event handlers and fitView, by which time nodeSel is fully initialised.
+function updateLOD(k) {
+  nodeSel.each(function(d) {
+    if (d.type === 'universe') return;
+    const grp = d.type === 'arc' ? 'arc'
+              : d.type === 'story' ? 'story'
+              : d.type === 'scene' ? 'scene' : 'support';
+    let op = 0;
+    if      (k >= 1.1)  op = 1;                                        // full detail
+    else if (k >= 0.7)  op = grp === 'support' ? 0 : 1;               // hide support
+    else if (k >= 0.45) op = (grp === 'arc' || grp === 'story') ? 0.9 : 0;  // arcs + stories only
+    d3.select(this).selectAll('.n-label, .n-sub').style('opacity', op);
+  });
+}
+
+const zoom = d3.zoom().scaleExtent([0.1, 6])
+  .on('zoom', e => { root.attr('transform', e.transform); updateLOD(e.transform.k); });
+svg.call(zoom).on('dblclick.zoom', null);
+
+function fitView() {
+  const vw = svg.node().clientWidth, vh = svg.node().clientHeight;
+  const pad = 50;
+  const scale = Math.min((vw - pad*2) / CANVAS_SZ, (vh - pad*2) / CANVAS_SZ);
+  const tx = (vw - CANVAS_SZ * scale) / 2;
+  const ty = (vh - CANVAS_SZ * scale) / 2;
+  svg.transition().duration(420)
+    .call(zoom.transform, d3.zoomIdentity.translate(tx, ty).scale(scale));
+  updateLOD(scale);
+}
+
+// ── Arrow markers ─────────────────────────────────────────────────────────
+const defs = svg.append('defs');
+const allEdgeTypes = [...new Set(Object.keys(EDGE_COLOR).concat(EDGES.map(e => e.type)))];
+allEdgeTypes.forEach(type => {
+  const color = EDGE_COLOR[type] || DEFAULT_EDGE_COLOR;
+  defs.append('marker')
+    .attr('id', 'arr-' + type)
+    .attr('viewBox', '0 -5 10 10')
+    .attr('refX', 1).attr('refY', 0)
+    .attr('markerWidth', 6).attr('markerHeight', 6)
+    .attr('orient', 'auto')
+    .append('path').attr('d', 'M0,-5L10,0L0,5').attr('fill', color);
+});
+
+// ── Background: concentric band rings ─────────────────────────────────────
+// BAND_META lists bands from inner to outer: [{inner, outer, label, color}, …]
+// Draw alternating filled annuli, then boundary circle lines, then labels.
+
+const bgG = root.append('g').attr('class', 'background');
+
+function annularPath(r1, r2) {
+  // SVG path for a filled donut between r1 (inner) and r2 (outer), centred at CX,CY.
+  // Uses even-odd fill rule so the inner circle cuts out.
+  const sweep = (r) =>
+    `M ${CANVAS_CX + r},${CANVAS_CY} ` +
+    `A ${r},${r} 0 1 0 ${CANVAS_CX - r},${CANVAS_CY} ` +
+    `A ${r},${r} 0 1 0 ${CANVAS_CX + r},${CANVAS_CY}`;
+  if (r1 <= 0) return sweep(r2);
+  return sweep(r2) + ' ' + sweep(r1);
+}
+
+BAND_META.forEach((band, i) => {
+  // Alternating fill
+  if (i % 2 === 0) {
+    bgG.append('path')
+      .attr('d', annularPath(band.inner, band.outer))
+      .attr('fill', 'rgba(255,255,255,0.022)')
+      .attr('fill-rule', 'evenodd')
+      .attr('stroke', 'none');
+  }
+
+  // Outer boundary ring line
+  bgG.append('circle')
+    .attr('cx', CANVAS_CX).attr('cy', CANVAS_CY)
+    .attr('r', band.outer)
+    .attr('fill', 'none')
+    .attr('stroke', band.color)
+    .attr('stroke-width', 1)
+    .attr('stroke-opacity', 0.18);
+
+  // Band label: positioned just inside the outer boundary at 12 o'clock,
+  // between the band's inner and outer ring — so it sits in the band area.
+  // Placed at angle ~-1.65 rad (near 10 o'clock) so it doesn't overlap the
+  // first node which sits at exactly 12 o'clock.
+  const LABEL_ANGLE = -Math.PI / 2 - 0.22;  // just before 12, counterclockwise
+  const midR = (band.inner + band.outer) / 2;
+  const lx   = CANVAS_CX + midR * Math.cos(LABEL_ANGLE);
+  const ly   = CANVAS_CY + midR * Math.sin(LABEL_ANGLE);
+  bgG.append('text')
+    .attr('x', lx).attr('y', ly)
+    .attr('text-anchor', 'end')
+    .attr('dominant-baseline', 'middle')
+    .attr('font-size', '8px')
+    .attr('font-family', "'Courier New', monospace")
+    .attr('font-weight', '700')
+    .attr('letter-spacing', '0.08em')
+    .attr('fill', band.color)
+    .attr('fill-opacity', 0.5)
+    .attr('pointer-events', 'none')
+    .text(band.label);
+});
+
+// ── Story arc sectors on scene ring ───────────────────────────────────────
+// Draws a colour-coded annular wedge for each story's scene span.
+// Rendered between background rings and edges so nodes sit on top.
+{
+  const sceneBand = BAND_META.find(b => b.group === 'scene');
+  const sectorsG  = root.append('g').attr('class', 'sectors');
+
+  if (sceneBand) {
+    const storySceneMap = {};
+    EDGES.forEach(e => {
+      if (e.type !== 'contains') return;
+      const src = byId[e.source], tgt = byId[e.target];
+      if (src && src.type === 'story' && tgt && tgt.type === 'scene')
+        (storySceneMap[e.source] ??= []).push(e.target);
+    });
+
+    const sceneCount = NODES.filter(n => n.type === 'scene').length;
+    const halfStep   = sceneCount > 0 ? Math.PI / sceneCount : 0.05;
+    const palette    = d3.schemeTableau10;
+    let   storyIdx   = 0;
+
+    Object.entries(storySceneMap).forEach(([storyId, sceneIds]) => {
+      const angles = sceneIds.map(id => byId[id]?.angle).filter(a => a != null);
+      if (!angles.length) return;
+      angles.sort((a, b) => a - b);
+
+      const startA = angles[0] - halfStep;
+      const endA   = angles[angles.length - 1] + halfStep;
+
+      // d3.arc uses 0 = 12 o'clock, CW positive.
+      // Our angles use -π/2 = 12 o'clock, CW positive → add π/2 to convert.
+      const arcGen = d3.arc()
+        .innerRadius(sceneBand.inner + 1)
+        .outerRadius(sceneBand.outer - 1)
+        .startAngle(startA + Math.PI / 2)
+        .endAngle(endA   + Math.PI / 2)
+        .padAngle(0.006)
+        .cornerRadius(3);
+
+      const color = palette[storyIdx % palette.length];
+      storyIdx++;
+
+      sectorsG.append('path')
+        .attr('transform', `translate(${CANVAS_CX},${CANVAS_CY})`)
+        .attr('d', arcGen())
+        .attr('fill',          color)
+        .attr('fill-opacity',  0.09)
+        .attr('stroke',        color)
+        .attr('stroke-width',  0.75)
+        .attr('stroke-opacity', 0.3);
+    });
+  }
+}
+
+// ── Edge path: chord-style bezier pulled toward centre ─────────────────────
+function edgePath(e) {
+  const s = byId[e.source], t = byId[e.target];
+  if (!s || !t) return '';
+
+  const ARROW_GAP = 8;
+  const sr = NODE_R[s.type] || 15;
+  const tr = (NODE_R[t.type] || 15) + ARROW_GAP;
+  const dx = t.x - s.x, dy = t.y - s.y;
+  const dist = Math.sqrt(dx*dx + dy*dy) || 1;
+
+  const spx = s.x + (dx/dist) * sr,  spy = s.y + (dy/dist) * sr;
+  const tpx = t.x - (dx/dist) * tr,  tpy = t.y - (dy/dist) * tr;
+
+  // Pull control points 55% of the way toward the canvas centre
+  const PULL = 0.55;
+  const cp1x = s.x + (CANVAS_CX - s.x) * PULL;
+  const cp1y = s.y + (CANVAS_CY - s.y) * PULL;
+  const cp2x = t.x + (CANVAS_CX - t.x) * PULL;
+  const cp2y = t.y + (CANVAS_CY - t.y) * PULL;
+
+  return `M${spx},${spy} C${cp1x},${cp1y} ${cp2x},${cp2y} ${tpx},${tpy}`;
+}
+
+// ── Draw edges (hidden; revealed on node click) ───────────────────────────
+const edgeSel = root.append('g').selectAll('path')
+  .data(EDGES).join('path')
+  .attr('class', 'edge')
+  .attr('d', edgePath)
+  .attr('stroke',           e => EDGE_COLOR[e.type] || DEFAULT_EDGE_COLOR)
+  .attr('stroke-width',     e => EDGE_WIDTH[e.type] || 1.2)
+  .attr('stroke-dasharray', e => EDGE_DASH[e.type] || null)
+  .attr('stroke-opacity',   0)
+  .attr('marker-end',       e => `url(#arr-${e.type})`);
+
+// ── Shape builder ─────────────────────────────────────────────────────────
+d3.selection.prototype.attrs = function(map) {
+  return Object.entries(map).reduce((sel, [k, v]) => sel.attr(k, v), this);
+};
+
+function sceneColor(node) {
+  const st = node.attrs && node.attrs.scene_type;
+  return SCENE_COLOR[st] || SCENE_COLOR._default;
+}
+
+function appendShape(sel, node) {
+  const isScene = node.type === 'scene';
+  const meta    = isScene
+    ? { ...TYPE.character, ...sceneColor(node), shape: 'circle' }
+    : (TYPE[node.type] || TYPE.object);
+  const r      = NODE_R[node.type] || 15;
+  const common = { fill: meta.color, stroke: meta.stroke, 'stroke-width': 2 };
+
+  switch (meta.shape) {
+    case 'circle':
+      sel.append('circle').attrs({ r, ...common }).attr('class','shape');
+      break;
+    case 'diamond': {
+      const s = r * 1.25;
+      sel.append('polygon')
+        .attr('points', `0,${-s} ${s},0 0,${s} ${-s},0`)
+        .attrs(common).attr('class','shape');
+      break;
+    }
+    case 'hex': {
+      const pts = d3.range(6).map(i => {
+        const a = Math.PI/180*(60*i-30);
+        return `${r*Math.cos(a)},${r*Math.sin(a)}`;
+      }).join(' ');
+      sel.append('polygon').attr('points', pts).attrs(common).attr('class','shape');
+      break;
+    }
+    case 'star': {
+      const outer = r, inner = r * 0.42;
+      const pts = d3.range(10).map(i => {
+        const a = Math.PI/5*i - Math.PI/2;
+        const rad = i%2===0 ? outer : inner;
+        return `${rad*Math.cos(a)},${rad*Math.sin(a)}`;
+      }).join(' ');
+      sel.append('polygon').attr('points', pts).attrs(common).attr('class','shape');
+      break;
+    }
+  }
+}
+
+// ── Emotion split ring (scene nodes) ──────────────────────────────────────
+function appendEmotionRing(sel, node) {
+  if (node.type !== 'scene' || !node.character_state) return;
+  const r    = (NODE_R['scene'] || 19) + 5;
+  const cIn  = emotionColor(node.character_state && node.character_state.emotional);
+  const cOut = emotionColor(node.character_state_after && node.character_state_after.emotional);
+  sel.append('path')
+    .attr('d', `M 0,${-r} A ${r},${r} 0 0,0 0,${r}`)
+    .attr('fill','none').attr('stroke',cIn)
+    .attr('stroke-width',3).attr('stroke-opacity',.85).attr('pointer-events','none');
+  sel.append('path')
+    .attr('d', `M 0,${-r} A ${r},${r} 0 0,1 0,${r}`)
+    .attr('fill','none').attr('stroke',cOut)
+    .attr('stroke-width',3).attr('stroke-opacity',.85).attr('pointer-events','none');
+}
+
+// ── Draw nodes ────────────────────────────────────────────────────────────
+const nodeGrps = root.append('g').selectAll('g')
+  .data(NODES, d => d.id)
+  .enter().append('g');
+
+nodeGrps.each(function(d) {
+  const sel = d3.select(this);
+  sel.attr('class','node-g').attr('transform', `translate(${d.x},${d.y})`);
+  appendShape(sel, d);
+  appendEmotionRing(sel, d);
+
+  if (d.type === 'universe') {
+    // Universe is at centre — label below
+    sel.append('text').attr('class','n-label').attr('y', NODE_R.universe + 14).text(d.label);
+    sel.append('text').attr('class','n-sub').attr('y', NODE_R.universe + 25).text(d.type);
+  } else {
+    // Radial spoke label: rotate text to lie along the radius so it reads
+    // outward from centre. Right half reads left-to-right; left half is
+    // flipped 180° so it still reads outward (never upside-down).
+    // Labels are word-wrapped to fit the radial gap before the next ring.
+    const radX     = d.x - CANVAS_CX;
+    const radY     = d.y - CANVAS_CY;
+    const dist     = Math.sqrt(radX*radX + radY*radY) || 1;
+    const nx       = radX / dist, ny = radY / dist;
+    const r        = NODE_R[d.type] || 15;
+    const off      = r + 14;
+    const ox       = nx * off, oy = ny * off;
+    const angleDeg = Math.atan2(radY, radX) * 180 / Math.PI;
+    const isRight  = radX >= 0;
+    const rotDeg   = isRight ? angleDeg : angleDeg + 180;
+    const anchor   = isRight ? 'start' : 'end';
+
+    // Available radial space = gap between label start and next ring's inner edge
+    const grp = (d.type === 'character' || d.type === 'condition') ? 'inner'
+              : (d.type === 'location'  || d.type === 'object' || d.type === 'rule') ? 'outer'
+              : d.type;
+    const bIdx      = BAND_META.findIndex(b => b.group === grp);
+    const nextInner = (bIdx >= 0 && bIdx < BAND_META.length - 1)
+      ? BAND_META[bIdx + 1].inner
+      : CANVAS_SZ / 2 - 10;
+    const available = Math.max(40, nextInner - dist - off - 4);
+
+    const lg = sel.append('g').attr('class', 'label-g')
+      .attr('transform', `translate(${ox},${oy}) rotate(${rotDeg})`);
+
+    const LH    = 13;
+    const lines = wrapLabel(d.label, available, 11, 'Georgia, serif');
+    const totalH = lines.length * LH;
+    const startY = -(totalH - LH) / 2;  // vertically centre the block around the spoke
+
+    const mainT = lg.append('text').attr('class', 'n-label');
+    lines.forEach((line, i) => {
+      mainT.append('tspan')
+        .attr('x', 0).attr('y', startY + i * LH)
+        .style('text-anchor', anchor)
+        .text(line);
+    });
+
+    lg.append('text').attr('class', 'n-sub')
+      .style('text-anchor', anchor)
+      .attr('y', startY + totalH + 3)
+      .text(d.type);
+  }
+});
+
+const nodeSel = root.selectAll('g.node-g');
+
+// ── Section title map ─────────────────────────────────────────────────────
+const SECTION_TITLES = {
+  setup:'Setup',the_interaction:'The Interaction',
+  expected_outcomes:'Expected Outcomes',when_it_goes_wrong:'When It Goes Wrong',
+  world_change:'World Change',the_journey:'The Journey',
+  how_we_know_it_worked:'How We Know It Worked',where_it_can_go_wrong:'Where It Can Go Wrong',
+  who_they_are:'Who They Are',what_they_want:'What They Want',
+  what_frustrates_them:'What Frustrates Them',how_they_think:'How They Think',
+  what_they_fear_getting_wrong:'What They Fear Getting Wrong',
+  the_anti_character:'The Anti-Character',what_this_place_is:'What This Place Is',
+  the_atmosphere:'The Atmosphere',what_is_present_here:'What Is Present Here',
+  how_you_arrive:'How You Arrive',how_you_leave:'How You Leave',
+  what_this_does:'What This Does',what_it_does_not_do:'What It Does Not Do',
+  what_it_depends_on:'What It Depends On',the_rule:'The Rule',
+  why_it_exists:'Why It Exists',when_it_fires:'When It Fires',
+  consequence:'Consequence',invariants:'Invariants',
+  narrative_structure:'Narrative Structure',
+};
+
+// ── Interaction ───────────────────────────────────────────────────────────
+let selected = null;
+
+nodeSel.on('click', (e, d) => { e.stopPropagation(); selectNode(d); });
+svg.on('click', () => { selected = null; clearSel(); hideDetail(); });
+
+function selectNode(d) {
+  selected = d;
+  const neighbours = new Set([d.id]);
+  EDGES.forEach(e => {
+    if (e.source === d.id) neighbours.add(e.target);
+    if (e.target === d.id) neighbours.add(e.source);
+  });
+  nodeSel
+    .classed('sel', n => n.id === d.id)
+    .classed('dim', n => !neighbours.has(n.id));
+  edgeSel
+    .attr('stroke-opacity', e =>
+      e.source === d.id || e.target === d.id
+        ? (SPINE.has(e.type) ? 0.85 : 0.6) : 0)
+    .attr('stroke-width', e =>
+      e.source === d.id || e.target === d.id
+        ? (EDGE_WIDTH[e.type] || 1.2) * 1.5 : EDGE_WIDTH[e.type] || 1.2);
+  showDetail(d);
+}
+
+function clearSel() {
+  nodeSel.classed('sel', false).classed('dim', false);
+  edgeSel.attr('stroke-opacity', 0);
+}
+
+// ── Sidebar ───────────────────────────────────────────────────────────────
+function hideDetail() {
+  document.getElementById('empty-state').style.display  = '';
+  document.getElementById('node-detail').style.display  = 'none';
+  document.getElementById('sb-expand').style.display    = 'none';
+}
+
+function sec(title, inner) {
+  const div = document.createElement('div');
+  div.className = 'sec';
+  div.innerHTML = `<div class="sec-title">${title}</div>${inner}`;
+  return div;
+}
+
+function pillHTML(nodeId) {
+  const n = byId[nodeId];
+  const isScene = n && n.type === 'scene';
+  const c = n
+    ? (isScene ? sceneColor(n).color : (TYPE[n.type] || TYPE.object).color)
+    : '#8b949e';
+  const label = n ? n.label : nodeId;
+  return `<span class="pill" style="background:${c}22;color:${c};border-color:${c}55"
+    data-id="${nodeId}" title="${nodeId}">${label}</span>`;
+}
+
+function showDetail(node) {
+  document.getElementById('empty-state').style.display = 'none';
+  document.getElementById('node-detail').style.display = '';
+
+  const isScene  = node.type === 'scene';
+  const typeMeta = isScene ? { color: sceneColor(node).color } : (TYPE[node.type] || TYPE.object);
+  const c        = typeMeta.color;
+
+  const badge = document.getElementById('sb-badge');
+  badge.textContent = node.type;
+  Object.assign(badge.style, {
+    background: c + '22', color: c, border: '1px solid ' + c + '66',
+  });
+  document.getElementById('sb-name').textContent         = node.label;
+  document.getElementById('sb-id').textContent           = node.id;
+  document.getElementById('sb-expand').style.display     = '';
+
+  const body = document.getElementById('sb-body');
+  body.innerHTML = '';
+
+  const hasSections = node.sections && Object.keys(node.sections).length > 0;
+  if (hasSections) {
+    for (const [key, text] of Object.entries(node.sections)) {
+      if (!text || key === 'connections') continue;
+      const title = SECTION_TITLES[key] ||
+        key.replace(/_/g,' ').replace(/\b\w/g, c => c.toUpperCase());
+      const escaped = String(text)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>');
+      body.appendChild(sec(title, `<p>${escaped}</p>`));
+    }
+  } else if (node.description) {
+    body.appendChild(sec('Description', `<p>${node.description}</p>`));
+  }
+
+  const appendIfExists = (el) => { if (el) body.appendChild(el); };
+  appendIfExists(renderPreconditions(node));
+  appendIfExists(renderEmotionalState(node));
+  appendIfExists(renderEmotionalArc(node));
+  appendIfExists(renderWorldChange(node));
+  appendIfExists(renderAttributes(node));
+  if (node.attrs && node.attrs.precondition_format) {
+    body.appendChild(sec('Precondition Format', `<p>${node.attrs.precondition_format}</p>`));
+  }
+  appendIfExists(renderConnections(node));
+
+  body.querySelectorAll('[data-id]').forEach(el => {
+    el.addEventListener('click', () => {
+      const n = byId[el.dataset.id];
+      if (n) selectNode(n);
+    });
+  });
+}
+
+// ── Full-screen modal ─────────────────────────────────────────────────────
+
+// Shared renderers — reused by both sidebar and full-screen left column
+function renderPreconditions(node) {
+  if (!node.preconditions || !node.preconditions.length) return null;
+  const rows = node.preconditions.map(pc => {
+    if (pc.source) {
+      const src = byId[pc.source], resolved = pc.resolved;
+      return `<div class="pc-row">
+        <div class="pc-src">${pc.source}</div>
+        <div>outcome: <strong>${pc.outcome || '—'}</strong></div>
+        ${resolved ? `<div style="margin-top:3px;font-size:.7rem;color:#8b949e">${resolved.description||''}</div>` : ''}
+        ${src ? `<div style="margin-top:2px">${pillHTML(pc.source)}</div>` : ''}
+      </div>`;
+    }
+    if (pc.condition) return `<div class="pc-row"><div>${pc.condition}</div></div>`;
+    return `<div class="pc-row"><div>${JSON.stringify(pc)}</div></div>`;
+  }).join('');
+  return sec('Preconditions', rows);
+}
+
+function renderWorldChange(node) {
+  if (!node.world_change || !node.world_change.length) return null;
+  const rows = node.world_change.map(wc =>
+    `<div class="cond-row">
+      <div class="cond-id">${wc.id || ''}</div>
+      <div class="cond-desc">${wc.description || ''}</div>
+    </div>`
+  ).join('');
+  return sec('World Change', rows);
+}
+
+function renderEmotionalState(node) {
+  if (!node.character_state && !node.character_state_after) return null;
+  const cs = node.character_state || {}, csa = node.character_state_after || {};
+  const inC = emotionColor(cs.emotional), outC = emotionColor(csa.emotional);
+  const chip = (label, color) =>
+    `<span style="display:inline-block;padding:2px 10px;border-radius:10px;
+      font-size:.68rem;font-family:'Courier New',monospace;font-weight:700;
+      background:${color}22;color:${color};border:1px solid ${color}66">${label}</span>`;
+  const transRow = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+    ${cs.emotional  ? chip(cs.emotional,  inC)  : ''}
+    <span style="color:#8b949e;font-size:.8rem">→</span>
+    ${csa.emotional ? chip(csa.emotional, outC) : ''}
+  </div>`;
+  const detailRows = [
+    cs.expectation ? `<div class="pc-row"><div style="color:#8b949e;font-size:.63rem;font-family:'Courier New',monospace;margin-bottom:2px">expectation</div><div>${cs.expectation}</div></div>` : '',
+    cs.fear        ? `<div class="pc-row"><div style="color:#8b949e;font-size:.63rem;font-family:'Courier New',monospace;margin-bottom:2px">fear</div><div>${cs.fear}</div></div>` : '',
+    csa.shift      ? `<div class="pc-row"><div style="color:#8b949e;font-size:.63rem;font-family:'Courier New',monospace;margin-bottom:2px">shift</div><div>${csa.shift}</div></div>` : '',
+  ].join('');
+  return sec('Emotional State', transRow + detailRows);
+}
+
+function renderEmotionalArc(node) {
+  if (!node.emotional_arc || !node.emotional_arc.length) return null;
+  const rows = node.emotional_arc.map(entry => {
+    const sn = byId[entry.scene];
+    const cs = sn && sn.character_state, csa = sn && sn.character_state_after;
+    const inC = cs ? emotionColor(cs.emotional) : '#8b949e';
+    const outC = csa ? emotionColor(csa.emotional) : '#8b949e';
+    const dot = c => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};flex-shrink:0"></span>`;
+    return `<div style="display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #21262d">
+      <div style="display:flex;gap:3px;align-items:center;padding-top:2px;flex-shrink:0">${dot(inC)}${dot(outC)}</div>
+      <div>
+        <div style="font-size:.63rem;color:#79c0ff;font-family:'Courier New',monospace;margin-bottom:2px">${entry.scene}</div>
+        <div style="font-size:.73rem;color:#c9d1d9;line-height:1.5">${entry.beat}</div>
+      </div>
+    </div>`;
+  }).join('');
+  return sec('Emotional Arc', rows);
+}
+
+function renderConnections(node) {
+  const outgoing = EDGES.filter(e => e.source === node.id);
+  const incoming = EDGES.filter(e => e.target === node.id);
+  if (!outgoing.length && !incoming.length) return null;
+  const grouped = {};
+  outgoing.forEach(e => (grouped[e.type]         ??= []).push(e.target));
+  incoming.forEach(e => (grouped['← ' + e.type] ??= []).push(e.source));
+  const inner = Object.entries(grouped).map(([type, ids]) => {
+    const pills = ids.map(pillHTML).join('');
+    return `<div style="margin-bottom:8px">
+      <div style="font-size:.6rem;color:#8b949e;font-family:'Courier New',monospace;margin-bottom:3px">${type}</div>
+      <div>${pills}</div></div>`;
+  }).join('');
+  return sec('Connections', inner);
+}
+
+function renderAttributes(node) {
+  const SKIP_ATTRS = new Set(['description','precondition_format']);
+  const attrs = Object.entries(node.attrs || {}).filter(([k]) => !SKIP_ATTRS.has(k));
+  if (!attrs.length) return null;
+  const rows = attrs.map(([k, v]) => {
+    const valStr = Array.isArray(v)
+      ? v.map(x => typeof x === 'object' ? (x.description || JSON.stringify(x)) : String(x)).join('; ')
+      : typeof v === 'object' ? JSON.stringify(v) : String(v);
+    return `<div class="attr-row"><span class="key">${k}</span><span class="val">${valStr}</span></div>`;
+  }).join('');
+  return sec('Attributes', rows);
+}
+
+function openFullScreen(node) {
+  if (!node) return;
+  const isScene  = node.type === 'scene';
+  const typeMeta = isScene ? { color: sceneColor(node).color } : (TYPE[node.type] || TYPE.object);
+  const c        = typeMeta.color;
+
+  // Header
+  const badge = document.getElementById('fs-badge');
+  badge.textContent = node.type;
+  Object.assign(badge.style, { background: c+'22', color: c, border: '1px solid '+c+'66' });
+  document.getElementById('fs-mtitle').textContent = node.label;
+  document.getElementById('fs-mid').textContent   = node.id;
+
+  // ── Left column: structural metadata ────────────────────────────────────
+  const left = document.getElementById('fs-left');
+  left.innerHTML = '';
+
+  const appendIfExists = (el) => { if (el) { left.appendChild(el); } };
+
+  appendIfExists(renderAttributes(node));
+  appendIfExists(renderPreconditions(node));
+  appendIfExists(renderWorldChange(node));
+  appendIfExists(renderEmotionalState(node));
+  appendIfExists(renderEmotionalArc(node));
+  appendIfExists(renderConnections(node));
+
+  if (node.attrs && node.attrs.precondition_format) {
+    left.appendChild(sec('Precondition Format', `<p>${node.attrs.precondition_format}</p>`));
+  }
+
+  // Wire up pills in left column
+  left.querySelectorAll('[data-id]').forEach(el => {
+    el.addEventListener('click', () => {
+      const n = byId[el.dataset.id];
+      if (n) { closeFullScreen(); selectNode(n); openFullScreen(n); }
+    });
+  });
+
+  // ── Right column: prose, large and readable ──────────────────────────────
+  const right = document.getElementById('fs-right');
+  right.innerHTML = '';
+
+  const hasSections = node.sections && Object.keys(node.sections).length > 0;
+  if (hasSections) {
+    for (const [key, text] of Object.entries(node.sections)) {
+      if (!text || key === 'connections') continue;
+      const title = SECTION_TITLES[key] ||
+        key.replace(/_/g,' ').replace(/\b\w/g, c => c.toUpperCase());
+      const escaped = String(text)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/\n\n/g,'</p><p>').replace(/\n/g,'<br>');
+      const div = document.createElement('div');
+      div.className = 'fs-prose-sec';
+      div.innerHTML = `<div class="fs-prose-title">${title}</div>
+                       <div class="fs-prose-body"><p>${escaped}</p></div>`;
+      right.appendChild(div);
+    }
+  } else if (node.description) {
+    const div = document.createElement('div');
+    div.className = 'fs-prose-sec';
+    div.innerHTML = `<div class="fs-prose-title">Description</div>
+                     <div class="fs-prose-body"><p>${node.description}</p></div>`;
+    right.appendChild(div);
+  } else {
+    right.innerHTML = '<p style="color:#484f58;font-size:.85rem;padding-top:8px">No prose content for this node.</p>';
+  }
+
+  document.getElementById('fs-overlay').classList.add('open');
+}
+
+function closeFullScreen() {
+  document.getElementById('fs-overlay').classList.remove('open');
+}
+
+// Trigger: expand button in sidebar
+document.getElementById('sb-expand').addEventListener('click', () => {
+  if (selected) openFullScreen(selected);
+});
+
+// Dismiss: × button, backdrop click, Escape / F keys
+document.getElementById('fs-close').addEventListener('click', closeFullScreen);
+document.getElementById('fs-overlay').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('fs-overlay')) closeFullScreen();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeFullScreen();
+  if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && selected) openFullScreen(selected);
+});
+
+// ── Controls ──────────────────────────────────────────────────────────────
+document.getElementById('z-in').onclick  = () => svg.transition().call(zoom.scaleBy, 1.4);
+document.getElementById('z-out').onclick = () => svg.transition().call(zoom.scaleBy, 0.72);
+document.getElementById('z-fit').onclick = fitView;
+
+fitView();
+</script>
+</body>
+</html>
