@@ -23,6 +23,12 @@
     "contrasts_with": ["scene.reading-the-dashboard"],
     "rules_in_effect": ["rule.no-personal-data"]
   },
+  "world_change": [
+    {
+      "id": "privacy-tradeoff-experienced",
+      "description": "Character has directly encountered the concrete cost of the no-personal-data rule — an unexplained traffic spike that aggregate data alone cannot resolve"
+    }
+  ],
   "character_state": {
     "emotional": "stunned",
     "expectation": "the dashboard will show them what caused the spike — a referrer, a share, something traceable — so they can understand and reproduce the moment",

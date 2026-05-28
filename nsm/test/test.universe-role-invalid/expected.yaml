@@ -1,8 +1,9 @@
 id: test.universe-role-invalid
+business_rule: [BR-S6]
 description: >
   Universe node declares universe_role "warp-drive" which is not a registered value.
   Pass 1 must block. Tests that _p1_check_universe_role rejects unknown values.
-schema_version: "1.6"
+schema_version: "1.7"
 
 pass_1_result: fail
 pass_2_result: skip

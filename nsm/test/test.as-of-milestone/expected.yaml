@@ -1,4 +1,5 @@
 as_of: v1.0
+business_rule: [BR-I17, BR-S1]
 pass_1_result: warn
 pass_2_result: pass
 pass_3_result: warn

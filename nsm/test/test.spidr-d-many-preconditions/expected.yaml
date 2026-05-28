@@ -1,4 +1,5 @@
 id: test.spidr-d-many-preconditions
+business_rule: [BR-SP3, BR-SP5]
 description: >
   Scene with 4 preconditions (> 3 threshold) triggers spidr.d-many-preconditions (inform)
   on the scene. The story has only the D dimension triggered, so spidr.story-1-dimension

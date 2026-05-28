@@ -20,14 +20,17 @@ if str(_HERE) not in _sys.path:
 
 from _node_io import Issue, NodeFile
 from _common import (
-    VALID_STATUSES,
     TYPE_PREFIXES,
-    PASS1_REQUIRED,
-    VALID_RULE_CATEGORIES,
-    VALID_REVIEW_FREQUENCIES,
-    VALID_UNIVERSE_ROLES,
+    _get_pass1_required,
+    CONNECTION_NON_GRAPH_KEYS,
     _infer_type_from_filename,
     _load_genre_profiles,
+    _get_valid_statuses,
+    _get_valid_universe_roles,
+    _get_valid_rule_categories,
+    _get_valid_review_frequencies,
+    _load_valid_scene_types,
+    _load_valid_connection_types,
 )
 
 
@@ -49,13 +52,14 @@ def _p1_check_id_prefix(node_id: str, filename: str, issues: list[Issue]) -> Non
 
 def _p1_check_status(node_id: str, h: dict, issues: list[Issue]) -> None:
     """1b/1c. Status must be in the allowed set; stub status emits a warn."""
+    valid = _get_valid_statuses()
     status = h.get("status")
-    if status is not None and status not in VALID_STATUSES:
+    if status is not None and status not in valid:
         issues.append(Issue(
             node_id=node_id, pass_num=1, field="status", severity="block",
             reason=(
                 f"status value '{status}' is not in the allowed set: "
-                f"{sorted(VALID_STATUSES)}"
+                f"{sorted(valid)}"
             ),
         ))
     if status == "stub":
@@ -82,7 +86,7 @@ def _p1_check_pass_threshold(node_id: str, h: dict, issues: list[Issue]) -> None
 
 def _p1_check_required_fields(node_id: str, ntype: str, h: dict, issues: list[Issue]) -> None:
     """1e. Required fields per node type must be present in the JSON header."""
-    for rf in PASS1_REQUIRED.get(ntype, []):
+    for rf in _get_pass1_required().get(ntype, []):
         if rf not in h:
             issues.append(Issue(
                 node_id=node_id, pass_num=1, field=rf, severity="block",
@@ -92,22 +96,24 @@ def _p1_check_required_fields(node_id: str, ntype: str, h: dict, issues: list[Is
 
 def _p1_check_rule_enums(node_id: str, h: dict, issues: list[Issue]) -> None:
     """1f. Rule-specific enum checks for category and review_frequency."""
+    valid_cats = _get_valid_rule_categories()
     cat = h.get("category")
-    if cat and cat not in VALID_RULE_CATEGORIES:
+    if cat and cat not in valid_cats:
         issues.append(Issue(
             node_id=node_id, pass_num=1, field="category", severity="block",
             reason=(
                 f"category value '{cat}' is not in the allowed set: "
-                f"{sorted(VALID_RULE_CATEGORIES)}"
+                f"{sorted(valid_cats)}"
             ),
         ))
+    valid_freqs = _get_valid_review_frequencies()
     rev = h.get("review_frequency")
-    if rev and rev not in VALID_REVIEW_FREQUENCIES:
+    if rev and rev not in valid_freqs:
         issues.append(Issue(
             node_id=node_id, pass_num=1, field="review_frequency", severity="block",
             reason=(
                 f"review_frequency value '{rev}' is not in the allowed set: "
-                f"{sorted(VALID_REVIEW_FREQUENCIES)}"
+                f"{sorted(valid_freqs)}"
             ),
         ))
 
@@ -129,15 +135,53 @@ def _p1_check_universe_genre(node_id: str, h: dict, issues: list[Issue]) -> None
 
 def _p1_check_universe_role(node_id: str, h: dict, issues: list[Issue]) -> None:
     """1h. Universe universe_role must be a recognised value."""
+    valid = _get_valid_universe_roles()
     role = h.get("universe_role")
-    if role is not None and role not in VALID_UNIVERSE_ROLES:
+    if role is not None and role not in valid:
         issues.append(Issue(
             node_id=node_id, pass_num=1, field="universe_role", severity="block",
             reason=(
                 f"universe_role '{role}' is not in the allowed set: "
-                f"{sorted(VALID_UNIVERSE_ROLES)}"
+                f"{sorted(valid)}"
             ),
         ))
+
+
+def _p1_check_scene_type(node_id: str, h: dict, issues: list[Issue]) -> None:
+    """1i. scene_type values must be registered in meta.story-taxonomy.yaml."""
+    st = h.get("scene_type")
+    if st is None:
+        return
+    values = [st] if isinstance(st, str) else list(st)
+    valid = _load_valid_scene_types()
+    if not valid:
+        return  # meta file unreadable — skip to avoid false positives
+    for v in values:
+        if v not in valid:
+            issues.append(Issue(
+                node_id=node_id, pass_num=1, field="scene_type", severity="block",
+                reason=(
+                    f"scene_type value '{v}' is not registered in "
+                    f"meta.story-taxonomy.yaml; valid types: {sorted(valid)}"
+                ),
+            ))
+
+
+def _p1_check_connection_keys(node_id: str, h: dict, issues: list[Issue]) -> None:
+    """1j. Every connections block key must be a registered type or known field."""
+    conns = h.get("connections") or {}
+    valid = _load_valid_connection_types()
+    if not valid:
+        return  # meta file unreadable — skip
+    for key in conns:
+        if key not in valid and key not in CONNECTION_NON_GRAPH_KEYS:
+            issues.append(Issue(
+                node_id=node_id, pass_num=1, field=f"connections.{key}", severity="warn",
+                reason=(
+                    f"connection key '{key}' is not registered in "
+                    f"meta.connection-types.yaml; known types: {sorted(valid)}"
+                ),
+            ))
 
 
 def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
@@ -152,7 +196,10 @@ def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
         _p1_check_status(node_id, h, issues)
         _p1_check_pass_threshold(node_id, h, issues)
         _p1_check_required_fields(node_id, ntype, h, issues)
+        _p1_check_connection_keys(node_id, h, issues)
 
+        if ntype == "scene":
+            _p1_check_scene_type(node_id, h, issues)
         if ntype == "rule":
             _p1_check_rule_enums(node_id, h, issues)
         if ntype == "universe":

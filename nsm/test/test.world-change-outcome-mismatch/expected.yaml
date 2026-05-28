@@ -1,4 +1,5 @@
 id: test.world-change-outcome-mismatch
+business_rule: [BR-I8]
 description: >
   Source scene declares world_change array containing only outcome "state-x".
   Consuming scene references { source: "scene.producing-scene", outcome: "state-y" }

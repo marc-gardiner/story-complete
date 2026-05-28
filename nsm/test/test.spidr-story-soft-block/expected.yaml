@@ -1,4 +1,5 @@
 id: test.spidr-story-soft-block
+business_rule: [BR-SP3, BR-SP4, BR-SP6, BR-C7]
 description: >
   Scene triggers both D (4 preconditions > 3 threshold) and R (3 rules_in_effect > 2
   threshold) dimensions. Story with 2 SPIDR dimensions fires spidr.story-2-dimensions

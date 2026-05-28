@@ -1,10 +1,11 @@
 id: test.golden-three-pigs
+business_rule: [BR-S1, BR-S2, BR-S3, BR-I1, BR-I2, BR-I3, BR-I4, BR-C1, BR-C2, BR-SP3, BR-SP5]
 description: >
   The Three Pigs universe is the canonical happy-path fixture — a complete,
   fully-authored universe that all three deterministic passes must pass cleanly.
   If this fixture fails, either the universe has regressed or the validator has
   introduced a false positive. Both are blocking.
-schema_version: "1.6"
+schema_version: "1.7"
 
 # This fixture validates the canonical app/ universe filtered to the three-pigs tag.
 # It does not contain inline node files — the universe lives in app/.
