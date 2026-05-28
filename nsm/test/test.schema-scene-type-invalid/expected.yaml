@@ -1,0 +1,22 @@
+id: test.schema-scene-type-invalid
+business_rule: [BR-S13]
+description: >
+  Scene with scene_type: "not-a-real-type" — a value not registered in
+  meta.story-taxonomy.yaml — triggers a Pass 1 block. Valid types are the
+  four structural types (threshold, standard, interlude, resolution) plus the
+  five legacy semantic types (happy-path, adversarial, edge-case, discovery,
+  decision). Primary test: BR-S13 - unregistered scene_type blocks at Pass 1.
+pass_1_result: fail
+pass_2_result: skip
+pass_3_result: skip
+failures:
+  - node_id: scene.bad-type-scene
+    pass: 1
+    field: scene_type
+    severity: block
+    reason: >
+      scene_type value 'not-a-real-type' is not registered in
+      meta.story-taxonomy.yaml; valid types: ['adversarial', 'decision',
+      'discovery', 'edge-case', 'happy-path', 'interlude', 'resolution',
+      'standard', 'threshold']
+warnings: []

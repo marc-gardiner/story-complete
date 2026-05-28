@@ -1,10 +1,11 @@
 id: test.propp-sequence-violation
+business_rule: [BR-N1]
 description: >
   An onboarding story (spine position 1) declares follows_from a core-journey
   story (spine position 3). The predecessor has a higher Proppian ordinal —
   the arc moves backward through the product value sequence, triggering
   propp.sequence-violation block on story.violating-story.
-schema_version: "1.6"
+schema_version: "1.7"
 
 pass_1_result: pass
 pass_2_result: pass

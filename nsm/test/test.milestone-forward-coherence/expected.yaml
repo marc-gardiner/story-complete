@@ -1,11 +1,12 @@
 id: test.milestone-forward-coherence
+business_rule: [BR-I17]
 description: >
   scene.consumer-scene (milestone v1.0) has a typed precondition sourcing from
   scene.source-scene (milestone v1.1). The source ships after the consumer, so
   the precondition cannot be satisfied when v1.0 delivers. Pass 3 must warn on
   milestone.forward-coherence. The universe node triggers the milestone boundary
   report (two INFORMs, one per milestone).
-schema_version: "1.6"
+schema_version: "1.7"
 
 pass_1_result: pass
 pass_2_result: pass

@@ -1,4 +1,5 @@
 id: test.golden-requirements-conflict
+business_rule: [BR-I5, BR-C5]
 description: >
   The requirements-conflict universe validates that the `contract` genre profile
   correctly downgrades `contradicts_unresolved` from blocking to warning. The two
@@ -6,7 +7,7 @@ description: >
   accepted design) must fire as Pass 3 warnings — not blocks. If either fires as a
   block, the genre override is broken. If either is silenced entirely, the check has
   regressed to a false negative.
-schema_version: "1.6"
+schema_version: "1.7"
 
 universe_path: "../../../universes/requirements-conflict"
 

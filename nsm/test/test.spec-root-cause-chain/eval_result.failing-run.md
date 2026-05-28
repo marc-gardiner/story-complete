@@ -2,13 +2,16 @@
 {
   "id": "eval_result.failing-run",
   "type": "eval_result",
+  "version": "1.0",
   "scene_id": "scene.failing-scene",
   "run_date": "2026-05-22",
   "pass_rate": 0.4,
   "threshold": 0.8,
   "result": "fail",
   "owned_by": "test-harness",
-  "tags": ["test-corpus"]
+  "tags": [
+    "test-corpus"
+  ]
 }
 ```
 

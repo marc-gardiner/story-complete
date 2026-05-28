@@ -1,6 +1,7 @@
 id: test.object-without-scene
+business_rule: [BR-I3]
 description: "object.isolated has no scenes exercising it — Pass 3 must warn"
-schema_version: "1.6"
+schema_version: "1.7"
 
 pass_1_result: pass
 pass_2_result: pass

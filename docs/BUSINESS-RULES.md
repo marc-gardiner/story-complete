@@ -1,0 +1,231 @@
+# Story Complete — Business Rules Catalog
+
+**Purpose:** Every enforceable rule in the Story Complete system — extracted from authoritative sources, organized by category, cross-walked to the regression test suite. This is the single place to understand what the validator enforces, where the rule is defined, and how it is tested.
+
+**Status legend:** `ACTIVE` — enforced correctly · `GAP` — defined in source, check not yet implemented or lacks a dedicated fixture
+
+**Authoritative sources** (protected files — see fence rules at bottom):
+- `nsm/meta.schema.yaml` — schema, node types, field rules, integrity rules
+- `nsm/meta.invest-gate.yaml` — INVEST quality gate specification
+- `nsm/meta.spidr-gate.yaml` — SPIDR decomposition gate specification
+- `nsm/meta.connection-types.yaml` — connection type semantics and integrity obligations
+- `nsm/meta.story-taxonomy.yaml` — story/scene type registry
+- `nsm/meta.genre-profiles.yaml` — genre-level check overrides
+- `docs/PRINCIPLES.md` — foundational governance decisions
+
+---
+
+## Category 1 — Schema Conformance (Pass 1)
+
+Rules enforced by field inspection of each node file. Pass 1 blocks on any violation.
+
+| BR ID | Validator Rule | Source | Sev | Condition | Fixture | Status |
+|---|---|---|---|---|---|---|
+| BR-S1 | required fields present | `meta.schema.yaml` § node_types | block | Any required header field absent from a node | `test.schema-missing-required-field` | ACTIVE |
+| BR-S2 | id prefix matches type | `meta.schema.yaml` § node_types | block | `id` does not start with the correct prefix for the node's declared `type` | `test.schema-wrong-id-prefix` | ACTIVE |
+| BR-S3 | status valid enum | `meta.schema.yaml` § node_types | block | `status` not in `[stub, draft, active, deprecated]` | `test.schema-unknown-status` | ACTIVE |
+| BR-S4 | rule.category valid enum | `meta.schema.yaml` § rule | block | `category` not in `[performance, security, accessibility, reliability, scalability, privacy, physics]` | `test.rule-invalid-enum` | ACTIVE |
+| BR-S5 | rule.review_frequency valid enum | `meta.schema.yaml` § rule | block | `review_frequency` not in allowed values | `test.rule-invalid-enum` | ACTIVE |
+| BR-S6 | universe.universe_role valid | `meta.schema.yaml` § universe | block | `universe_role` not in `[standard, test-fixture, self-model]` | (golden fixtures exercise all roles) | ACTIVE |
+| BR-S7 | universe.genre valid | `meta.schema.yaml` § universe | block | `genre` not registered in `meta.genre-profiles.yaml` | `test.universe-invalid-genre` | ACTIVE |
+| BR-S8 | character_gate references attribute | `meta.schema.yaml` § scene.character_gate | warn | `character_gate` value contains a character node ID instead of an attribute expression | GAP: no dedicated fixture | GAP |
+| BR-S9 | pass_threshold in range | `meta.schema.yaml` § scene.pass_threshold | block | `pass_threshold` outside `[0.0, 1.0]` | `test.scene-invalid-pass-threshold` | ACTIVE |
+| BR-S10 | character_state_after required with character_state | `meta.schema.yaml` § scene.character_state | warn | `character_state` declared but `character_state_after` absent | GAP: no dedicated fixture | GAP |
+| BR-S11 | emotional vocabulary term valid | `meta.schema.yaml` § scene.character_state.emotional | warn | `character_state.emotional` or `character_state_after.emotional` not in `meta.emotion-vocabulary.yaml` | GAP: no dedicated fixture | GAP |
+| BR-S12 | object.exposes subset of outcomes | `meta.schema.yaml` § object.exposes | block | `exposes` lists an outcome key not present in `outcomes{}` | GAP: check not implemented; validator enforces inverse (BR-N7 focalization) | GAP |
+| BR-S13 | scene_type value registered | `meta.story-taxonomy.yaml` § scene_types | block | `scene_type` is present but contains a value not registered in `meta.story-taxonomy.yaml` | `test.schema-scene-type-invalid` | ACTIVE |
+
+---
+
+## Category 2 — Reference Resolution (Pass 2)
+
+Rules enforced by resolving every node ID reference to an existing file. Pass 2 blocks when a referenced file does not exist.
+
+| BR ID | Validator Rule | Source | Sev | Condition | Fixture | Status |
+|---|---|---|---|---|---|---|
+| BR-R1 | all connection references resolve | `meta.schema.yaml` § integrity_rules | block | Any node ID in any `connections` block does not resolve to an existing `.md` file | `test.broken-character-ref`, `test.broken-location-ref`, `test.broken-connection-ref`, `test.broken-story-character-ref` | ACTIVE |
+| BR-R2 | eval_result.scene_id resolves | `meta.schema.yaml` § integrity_rules | block | `eval_result.scene_id` references a non-existent scene node | (exercised by golden fixtures) | ACTIVE |
+| BR-R3 | secondary_characters are valid nodes | `meta.schema.yaml` § integrity_rules | block | Any ID in `secondary_characters[]` does not resolve to a character node | (exercised by golden fixtures) | ACTIVE |
+| BR-R4 | stub in foreshadows — warn only | `meta.schema.yaml` § stub_semantics | warn | A stub node is referenced in `foreshadows` | `test.stub-in-foreshadows` | ACTIVE |
+| BR-R5 | stub in active story scenes — block | `meta.schema.yaml` § stub_semantics | block | A stub scene appears in `scenes[]` of an `active` story | `test.stub-in-active-scenes` | ACTIVE |
+| BR-R6 | stub in draft story scenes — warn | `meta.schema.yaml` § stub_semantics | warn | A stub scene appears in `scenes[]` of a `draft` story | `test.stub-in-draft-scenes` | ACTIVE |
+| BR-R7 | stub in follows_from of active node — block | `meta.schema.yaml` § stub_semantics | block | A stub node is referenced in `follows_from` of an `active` node | (covered by active-story stub block) | ACTIVE |
+| BR-R8 | unresolved variable token — warn | `meta.variable-injection.yaml` | warn | Prose contains `{{scope.field}}` token the source node does not declare | `test.unresolved-variable` | ACTIVE |
+
+---
+
+## Category 3 — Graph Integrity (Pass 3)
+
+Semantic rules applied to the full scene/story graph after all references resolve. Pass 3 is skipped for stub nodes.
+
+| BR ID | Validator Rule | Source | Sev | Condition | Fixture | Status |
+|---|---|---|---|---|---|---|
+| BR-I1 | scene preconditions satisfiable | `meta.schema.yaml` § integrity_rules | block | A scene's preconditions cannot be produced by any prior scene's `world_change` in any story containing this scene | `test.orphaned-precondition` | ACTIVE |
+| BR-I2 | no circular follows_from | `meta.schema.yaml` § integrity_rules | block | Any scene or story transitively follows from itself | `test.circular-follows-from` | ACTIVE |
+| BR-I3 | every object has scene | `meta.schema.yaml` § integrity_rules | block | An object node exists but no scene exercises it (exception: dependency-only objects) | `test.object-without-scene`, `test.object-dependency-exempt` | ACTIVE |
+| BR-I4 | every character has story | `meta.schema.yaml` § integrity_rules | block | A character node exists but appears in no story | `test.character-without-story` | ACTIVE |
+| BR-I5 | contradictions block merge | `meta.schema.yaml` § integrity_rules | block | Two nodes connected by `contradicts` — neither may merge until resolved | `test.unresolved-contradiction` | ACTIVE |
+| BR-I6 | every object has adversarial scene | `meta.schema.yaml` § integrity_rules | warn | An object node has no scene with adversarial content in its `## When It Goes Wrong` section | GAP: no dedicated fixture | GAP |
+| BR-I7 | every rule referenced by scene | `meta.schema.yaml` § integrity_rules | warn | A rule node is not referenced by any scene's `connections.rules_in_effect` | `test.rule-without-scene` | ACTIVE |
+| BR-I8 | typed precondition outcome resolvable | `meta.schema.yaml` § integrity_rules | block | A typed `{ source, outcome }` precondition names an outcome not declared in the source's `world_change[]` or `outcomes{}` | `test.world-change-outcome-mismatch`, `test.world-change-outcome-resolvable`, `test.object-outcomes-precondition-pass`, `test.object-outcomes-precondition-fail` | ACTIVE |
+| BR-I9 | world_change recommended on typed-precondition source | `meta.schema.yaml` § integrity_rules | warn | A scene is referenced as the `source` in a typed precondition but declares no `world_change` array | GAP: no dedicated fixture | GAP |
+| BR-I10 | story has threshold scene | `meta.schema.yaml` § integrity_rules | block | A story has no scene with `scene_type: threshold` | GAP: no dedicated fixture | GAP |
+| BR-I11 | story has resolution scene | `meta.schema.yaml` § integrity_rules | block | A story has no scene with `scene_type: resolution` | GAP: no dedicated fixture | GAP |
+| BR-I12 | interlude only at boundaries | `meta.schema.yaml` § integrity_rules | warn | A scene with `scene_type: interlude` appears in the middle of a story's `scenes[]` (not first or last) | GAP: no dedicated fixture | GAP |
+| BR-I13 | condition satisfiability traceable | `meta.schema.yaml` § integrity_rules | block | A condition node declares no `satisfied_by` scenes — it can never be true | GAP: no dedicated fixture | GAP |
+| BR-I14 | character_state_after required when state declared | `meta.schema.yaml` § integrity_rules | warn | `character_state` is declared without `character_state_after` | GAP: no dedicated fixture | GAP |
+| BR-I15 | emotional arc scenes have character_state | `meta.schema.yaml` § integrity_rules | warn | A story declares `emotional_arc` but a referenced scene lacks `character_state` | GAP: no dedicated fixture | GAP |
+| BR-I16 | emotional vocabulary term valid | `meta.schema.yaml` § integrity_rules | warn | `character_state.emotional` does not resolve to a term in `meta.emotion-vocabulary.yaml` | GAP: no dedicated fixture | GAP |
+| BR-I17 | milestone forward coherence | `meta.schema.yaml` § integrity_rules | warn | A scene in milestone M has a typed precondition sourcing from a scene in milestone > M | `test.milestone-forward-coherence` | ACTIVE |
+| BR-I18 | QUS conflict-free candidate | `meta.schema.yaml` § integrity_rules | warn | Two scenes set the same `world_change[].sets` key to different values with no `contradicts` edge | `test.qus-conflict-candidate` | ACTIVE |
+| BR-I19 | cross-story coherence — closed entry | Pass 3 cross-story checks | block | A downstream story requires a condition that a prior story's `world_change` permanently closes | `test.cross-story-closed-entry` | ACTIVE |
+| BR-I20 | cross-story coherence — unreachable | Pass 3 cross-story checks | warn | A story has sourced entry conditions but no predecessor in the graph produces them | `test.cross-story-unreachable` | ACTIVE |
+| BR-I21 | arc ordering undefined | Pass 3 arc checks | warn | An arc's stories declare no `follows_from` ordering between each other | `test.deep-p-no-ordering` | ACTIVE |
+| BR-I22 | arc scope unestimateable | Pass 3 arc checks | warn | An arc's stories all lack `world_effects` | `test.deep-e-unestimateable-arc` | ACTIVE |
+
+---
+
+## Category 4 — INVEST Quality Gate (Pass 3)
+
+Per-story checks against the INVEST criteria. Defined in `nsm/meta.invest-gate.yaml`. Genre overrides in `nsm/meta.genre-profiles.yaml`.
+
+| BR ID | Validator Rule ID | Criterion | Source | Sev | Condition | Fixture | Status |
+|---|---|---|---|---|---|---|---|
+| BR-IV1 | `invest.i-dependent-story` | I — Independent | `meta.invest-gate.yaml` | warn | `connections.follows_from` non-empty | `test.invest-i-dependent` | ACTIVE |
+| BR-IV2 | `invest.v-no-happy-path` | V — Valuable | `meta.invest-gate.yaml` | warn | No scene in story has `scene_type: happy-path` — relies on semantic scene type convention; all active universes satisfy via compound `scene_type` arrays (e.g. `["resolution", "happy-path"]`) | `test.invest-v-no-happy-path` | ACTIVE |
+| BR-IV3 | `invest.e-no-scenes` | E — Estimable | `meta.invest-gate.yaml` | block | `scenes[]` empty | `test.invest-e-no-scenes` | ACTIVE |
+| BR-IV4 | `invest.e-no-world-effects` | E — Estimable | `meta.invest-gate.yaml` | warn | `world_effects` present but empty (partial: absent case not caught) | `test.invest-e-no-scenes` (indirect) | GAP |
+| BR-IV5 | `invest.s-oversized` | S — Small | `meta.invest-gate.yaml` | warn | `len(scenes[]) > 7` | `test.invest-s-oversized` | ACTIVE |
+| BR-IV6 | `invest.t-no-adversarial` | T — Testable | `meta.invest-gate.yaml` | warn | No scene with `scene_type: adversarial` and no `contrasts_with` pointing to one — relies on semantic scene type convention; all active universes satisfy via compound `scene_type` arrays | `test.invest-t-no-adversarial` | ACTIVE |
+
+---
+
+## Category 5 — SPIDR Decomposition Gate (Pass 3)
+
+Per-scene complexity signals aggregated to story-level splitting recommendations. Defined in `nsm/meta.spidr-gate.yaml`.
+
+| BR ID | Validator Rule ID | Dimension | Source | Sev | Condition | Fixture | Status |
+|---|---|---|---|---|---|---|---|
+| BR-SP1 | `spidr.p-quantitative-rule` | P — Performance | `meta.spidr-gate.yaml` | inform | Any `rules_in_effect` entry references a rule with `escalation_threshold` declared | `test.spidr-p-quantitative` | ACTIVE |
+| BR-SP2 | `spidr.i-interface-dependency` | I — Interfaces | `meta.spidr-gate.yaml` | inform | Scene's object declares non-empty `depends_on` | `test.spidr-story-hard-block` | ACTIVE |
+| BR-SP3 | `spidr.d-many-preconditions` | D — Data | `meta.spidr-gate.yaml` | inform | `len(preconditions) > 3` | `test.spidr-d-many-preconditions` | ACTIVE |
+| BR-SP4 | `spidr.r-multi-rule` | R — Rules | `meta.spidr-gate.yaml` | inform | `len(rules_in_effect) > 2` | `test.spidr-story-soft-block`, `test.spidr-story-hard-block` | ACTIVE |
+| BR-SP5 | `spidr.story-1-dimension` | aggregate | `meta.spidr-gate.yaml` | inform | Exactly 1 of P/I/D/R triggered across story's scenes | `test.spidr-d-many-preconditions` | ACTIVE |
+| BR-SP6 | `spidr.story-2-dimensions` | aggregate | `meta.spidr-gate.yaml` | warn | Exactly 2 of P/I/D/R triggered | `test.spidr-story-soft-block` | ACTIVE |
+| BR-SP7 | `spidr.story-3plus-dimensions` | aggregate | `meta.spidr-gate.yaml` | block | 3 or more of P/I/D/R triggered | `test.spidr-story-hard-block` | ACTIVE |
+
+---
+
+## Category 6 — Narrative Integrity Framework (Pass 3)
+
+Four narrative theory frameworks each govern exactly one structural relationship. Defined in `docs/PRINCIPLES.md` § Narrative Framework Responsibility Assignment; enforced by `nsm/_pass3_narrative.py`.
+
+| BR ID | Validator Rule ID | Framework | Source | Sev | Genre scope | Condition | Fixture | Status |
+|---|---|---|---|---|---|---|---|---|
+| BR-N1 | `propp.sequence-violation` | Propp | `docs/PRINCIPLES.md` | block | all | A `follows_from` chain places a story with higher Proppian spine ordinal before one with a lower ordinal | `test.propp-sequence-violation` | ACTIVE |
+| BR-N2 | `propp.location-transition-violation` | Propp | `docs/PRINCIPLES.md` | warn | narrative only | Scene sequence visits a higher-ordinal spine location before a lower-ordinal one | `test.propp-location-transition-violation` | ACTIVE |
+| BR-N3 | `propp.acquisition-outcome-required` | Propp | `docs/PRINCIPLES.md` | warn | product-spec only | Core-journey story has no scene with `outcome_type: signal` in `world_change` | `test.propp-acquisition-outcome-required` | ACTIVE |
+| BR-N4 | `greimas.undeclared-actant-role` | Greimas | `docs/PRINCIPLES.md` | warn | all | Rule appears in a story's `rules_in_effect` without a declared `actant_roles` entry for that story | `test.greimas-undeclared-actant-role` | ACTIVE |
+| BR-N5 | `greimas.opponent-without-mitigation` | Greimas | `docs/PRINCIPLES.md` | warn | all | Rule plays `Opponent` in `actant_roles` but declares no `mitigation` field | `test.greimas-opponent-no-mitigation` | ACTIVE |
+| BR-N6 | `cov.signal-reaction-symmetry` | Dramatica | `docs/PRINCIPLES.md` | warn | product-spec only | Story contains a `signal` outcome in `world_change` but no scene declares an `explanation` outcome | `test.signal-reaction-asymmetry` | ACTIVE |
+| BR-N7 | `genette.focalization-violation` | Genette | `docs/PRINCIPLES.md` | warn | all (opt-in) | Scene precondition references an outcome absent from the object's `exposes` list | `test.genette-focalization-violation` | ACTIVE |
+
+---
+
+## Category 7 — Connection Governance
+
+Rules governing the meaning and validity of typed edges between nodes. Defined in `nsm/meta.connection-types.yaml`.
+
+| BR ID | Rule | Source | Sev | Condition | Fixture | Status |
+|---|---|---|---|---|---|---|
+| BR-C1 | follows_from chains must be satisfiable | `meta.connection-types.yaml` | block | Source's `world_change` does not cover consumer's `preconditions` | `test.orphaned-precondition` | ACTIVE |
+| BR-C2 | no circular follows_from | `meta.connection-types.yaml` | block | Transitive follows_from loop detected | `test.circular-follows-from` | ACTIVE |
+| BR-C3 | contrasts_with requires 2+ shared elements | `meta.connection-types.yaml` | warn | contrasts_with pair shares fewer than 2 of: character, location, object | GAP: no dedicated fixture | GAP |
+| BR-C4 | parallel and follows_from cannot coexist | `meta.connection-types.yaml` | warn | Same node pair has both `runs_parallel_to` and `follows_from` | GAP: no dedicated fixture | GAP |
+| BR-C5 | contradicts blocks merge | `meta.connection-types.yaml` | block | Unresolved `contradicts` edge — see `rule.contradiction-must-resolve` | `test.unresolved-contradiction` | ACTIVE |
+| BR-C6 | foreshadows targets are warnings, not errors | `meta.connection-types.yaml` | warn | `foreshadows` target does not exist | (covered by stub tests) | ACTIVE |
+| BR-C7 | rules_in_effect > 2 triggers SPIDR R | `meta.connection-types.yaml` | inform | Scene references more than 2 rules | `test.spidr-story-soft-block`, `test.spidr-story-hard-block` | ACTIVE |
+| BR-C8 | unknown connection type key | `meta.connection-types.yaml` § connection_types | warn | A key in a node's `connections` block is not registered in `meta.connection-types.yaml` and is not a known structural field | `test.schema-unknown-connection` | ACTIVE |
+
+---
+
+## Category 8 — Stub Lifecycle
+
+Rules governing stub node behavior across all validation passes. Defined in `nsm/meta.schema.yaml` § stub_semantics.
+
+| BR ID | Rule | Pass | Sev | Condition | Fixture | Status |
+|---|---|---|---|---|---|---|
+| BR-ST1 | stub passes Pass 1 with warn | 1 | warn | Any node with `status: stub` | (all stub fixtures) | ACTIVE |
+| BR-ST2 | stub in foreshadows — warn | 2 | warn | Stub referenced in `foreshadows` | `test.stub-in-foreshadows` | ACTIVE |
+| BR-ST3 | stub in follows_from of active node — block | 2 | block | Stub referenced in `follows_from` of an active node | `test.stub-in-active-scenes` (indirect) | ACTIVE |
+| BR-ST4 | stub in scenes[] of active story — block | 2 | block | Stub scene in `scenes[]` of an active story | `test.stub-in-active-scenes` | ACTIVE |
+| BR-ST5 | stub in scenes[] of draft story — warn | 2 | warn | Stub scene in `scenes[]` of a draft story | `test.stub-in-draft-scenes` | ACTIVE |
+| BR-ST6 | stubs excluded from Pass 3 | 3 | — | Stub nodes skip all semantic graph checks | (all stub fixtures) | ACTIVE |
+
+---
+
+## Category 9 — Governance Rules
+
+Process and architectural rules that cannot be machine-enforced by the validator. Authoritative source: `docs/PRINCIPLES.md` and `CLAUDE.md`.
+
+| BR ID | Rule | Source | Machine-enforced | Notes |
+|---|---|---|---|---|
+| BR-G1 | Determinism boundary — no LLM calls in Pass 1-3 | `docs/PRINCIPLES.md`, `CLAUDE.md` | Partially (dependency isolation) | See `rule.determinism-boundary` |
+| BR-G2 | Scenes are the fixtures — no separate fixture files | `docs/PRINCIPLES.md`, `CLAUDE.md` | No | Human/PR review |
+| BR-G3 | Rules govern objects — `applies_to` on rule nodes, not inline on objects | `CLAUDE.md` | No | Human/PR review |
+| BR-G4 | Contradictions must be resolved before merge | `CLAUDE.md` | Yes — BR-I5 | See also `rule.contradiction-must-resolve` |
+| BR-G5 | Meta files are the source of truth — never infer schema from examples | `CLAUDE.md` | No | Authoring discipline + file protection hook |
+| BR-G6 | World changes must be satisfiable — every precondition must be producible by some prior scene | `CLAUDE.md` | Yes — BR-I1 | |
+| BR-G7 | Graph flatness over permutative branching — use condition nodes, not path explosion | `CLAUDE.md` | No | See `rule.graph-flatness` |
+| BR-G8 | Documentation drives schema. Schema drives validator. Validator drives reference universes. | `docs/ROADMAP.md` Goal 12 | Partially (health-check protocol) | No automated cross-layer drift detection yet — ROADMAP Goal 12 |
+| BR-G9 | Any PR touching a schema layer must update all downstream layers | `docs/ROADMAP.md` Goal 12 | No | CONTRIBUTING.md checklist (to be built) |
+
+---
+
+## Gap Summary
+
+Rules defined in authoritative sources where the validator check is not yet implemented or lacks a dedicated fixture:
+
+| BR ID | Rule | Category | Blocking? | Path to Active |
+|---|---|---|---|---|
+| BR-S8 | character_gate references attribute not ID | Schema | No (warn) | Implement Pass 1 check + add fixture |
+| BR-S10 | character_state_after required with character_state | Schema | No (warn) | Implement Pass 1 check + add fixture (duplicate of BR-I14) |
+| BR-S11 | emotional vocabulary term valid | Schema | No (warn) | Implement vocabulary check + add fixture (duplicate of BR-I16) |
+| BR-S12 | object.exposes subset of outcomes | Schema | No (warn) | Decide: DEPRECATED (inverse enforced by BR-N7) or redesign |
+| BR-I6 | every object has adversarial scene | Graph | No (warn) | Redefine for structural types (no `adversarial` scene_type); implement + add fixture |
+| BR-I9 | world_change recommended on typed-precondition source | Graph | No (warn) | Implement Pass 3 warn + add fixture |
+| BR-I10 | story has threshold scene | Graph | **Yes (block)** | Backfill threshold scenes in all active stories; implement check; add fixture |
+| BR-I11 | story has resolution scene | Graph | **Yes (block)** | Backfill resolution scenes in all active stories; implement check; add fixture |
+| BR-I12 | interlude only at boundaries | Graph | No (warn) | Implement boundary check + add fixture |
+| BR-I13 | condition satisfiability traceable | Graph | **Yes (block)** | Implement condition node check + add fixture |
+| BR-I14 | character_state_after required when state declared | Graph | No (warn) | Implement Pass 3 check + add fixture (duplicate of BR-S10) |
+| BR-I15 | emotional arc scenes have character_state | Graph | No (warn) | Implement check + add fixture |
+| BR-I16 | emotional vocabulary term valid | Graph | No (warn) | Implement vocabulary check + add fixture (duplicate of BR-S11) |
+| BR-IV4 | invest.e-no-world-effects | INVEST | No (warn) | Fix `_pass3_invest.py` to catch absent case (not just present-but-empty); add dedicated fixture |
+| BR-C3 | contrasts_with requires 2+ shared elements | Connections | No (warn) | Implement check + add fixture |
+| BR-C4 | parallel and follows_from cannot coexist | Connections | No (warn) | Implement check + add fixture |
+
+**Three blocking rules (BR-I10, BR-I11, BR-I13) are the highest priority gap.** BR-I10 and BR-I11 require backfilling scene types across all active universes before the check can be added without breaking validation.
+
+---
+
+## Protected File Fence
+
+The following files are authoritative sources for the rules above. A `PreToolUse` Claude Code hook blocks any `Write` or `Edit` call targeting these files without explicit per-call approval from the project owner.
+
+```
+nsm/meta.schema.yaml              — all schema rules, node types, integrity rules
+nsm/meta.invest-gate.yaml         — INVEST gate specification
+nsm/meta.spidr-gate.yaml          — SPIDR gate specification
+nsm/meta.connection-types.yaml    — connection type semantics
+nsm/meta.story-taxonomy.yaml      — story and scene type registry
+nsm/meta.genre-profiles.yaml      — genre-level check overrides
+nsm/meta.reasoning-modules.yaml   — reasoning module registry
+nsm/meta.variable-injection.yaml  — variable injection rules
+nsm/meta.domain-vocabulary.yaml   — canonical term definitions
+nsm/meta.scalability-constraints.yaml — known risk registry
+docs/PRINCIPLES.md                — foundational governance decisions
+docs/BUSINESS-RULES.md            — this file
+```
+
+To request a change to a protected file, state the specific rule you are modifying, the before and after condition, and the test fixture that will validate the change.

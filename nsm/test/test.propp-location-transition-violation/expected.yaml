@@ -1,10 +1,11 @@
 id: test.propp-location-transition-violation
+business_rule: [BR-N2]
 description: >
   A story's scene sequence visits location.test-acquisition (spine_function:
   acquisition, ordinal 3) then location.test-departure (spine_function: departure,
   ordinal 2) — the transition moves backward through the Proppian spine, triggering
   propp.location-transition-violation warn on story.test-story.
-schema_version: "1.6"
+schema_version: "1.7"
 
 pass_1_result: pass
 pass_2_result: pass

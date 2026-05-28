@@ -1,5 +1,6 @@
-schema_version: "1.6"
+schema_version: "1.7"
 id: test.telemetry-unregistered-event
+business_rule: [BR-T2]
 description: >
   Scene whose blocking expected_outcome declares a telemetry.event that is not in
   nsm/meta.instrumentation-registry.yaml. Pass 3 T1 warns on the unregistered event.

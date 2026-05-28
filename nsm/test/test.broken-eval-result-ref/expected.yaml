@@ -1,0 +1,17 @@
+id: test.broken-eval-result-ref
+business_rule: [BR-R2]
+description: >
+  eval_result node references scene.nonexistent-scene via scene_id field.
+  No scene node with that ID exists in the fixture. Pass 2 must block with a
+  broken reference on the scene_id field.
+  Primary test: BR-R2 — eval_result.scene_id resolves to a real scene node.
+pass_1_result: pass
+pass_2_result: fail
+pass_3_result: skip
+failures:
+  - node_id: eval_result.bad-run
+    pass: 2
+    field: scene_id
+    severity: block
+    reason: "referenced node 'scene.nonexistent-scene' does not exist in the universe"
+warnings: []

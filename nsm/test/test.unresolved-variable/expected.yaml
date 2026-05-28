@@ -1,6 +1,7 @@
 id: test.unresolved-variable
+business_rule: [BR-R8]
 description: "Scene prose references {{character.no_such_field}} which the character node does not declare - Pass 2 must warn (not block)"
-schema_version: "1.6"
+schema_version: "1.7"
 
 pass_1_result: pass
 pass_2_result: warn

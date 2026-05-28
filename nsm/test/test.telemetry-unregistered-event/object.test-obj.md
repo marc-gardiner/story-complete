@@ -2,6 +2,7 @@
 {
   "id": "object.test-obj",
   "type": "object",
+  "owned_by": "test-harness",
   "version": "1.0",
   "status": "active",
   "outcomes": {

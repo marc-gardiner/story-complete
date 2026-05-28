@@ -34,8 +34,6 @@ _NSM_DIR = Path(__file__).resolve().parent
 
 # ─── Schema constants ────────────────────────────────────────────────────────
 
-VALID_STATUSES = {"stub", "draft", "active", "deprecated"}
-
 TYPE_PREFIXES = {
     "character":     "character.",
     "location":      "location.",
@@ -49,33 +47,121 @@ TYPE_PREFIXES = {
     "universe": "universe.",
 }
 
-# Required fields enforced at Pass 1 per node type.
-# Story is intentionally minimal — scenes may live in connections.scenes and
-# the character field is not enforced at Pass 1 (several minimal test fixtures
-# omit it to keep fixture scope narrow).
-PASS1_REQUIRED: dict[str, list[str]] = {
-    "scene":         ["primary_character", "location", "object", "status"],
-    "story":         ["status"],
-    "character":     ["status"],
-    "location":      ["status"],
-    "object":        ["status"],
-    "rule":          ["status", "category", "assertion", "applies_to", "review_frequency"],
-    "condition":     ["status", "assertion", "satisfied_by"],
-    "eval_result":   ["scene_id", "run_date", "pass_rate", "threshold", "result"],
-    "arc":           ["status"],
-    "universe": ["status", "genre", "universe_role"],
+# Fallback for PASS1_REQUIRED — used when meta.schema.yaml is unreadable.
+# Authoritative values live in nsm/meta.schema.yaml § pass1_required.
+# See _get_pass1_required() below for the loader.
+_FALLBACK_PASS1_REQUIRED: dict[str, list[str]] = {
+    "scene":       ["version", "owned_by", "primary_character", "location", "object", "status"],
+    "story":       ["version", "owned_by", "status"],
+    "character":   ["version", "owned_by", "status"],
+    "location":    ["version", "owned_by", "status"],
+    "object":      ["version", "owned_by", "status"],
+    "rule":        ["version", "owned_by", "status", "category", "assertion", "applies_to", "review_frequency"],
+    "condition":   ["version", "owned_by", "status", "assertion", "satisfied_by"],
+    "eval_result": ["version", "owned_by", "scene_id", "run_date", "pass_rate", "threshold", "result"],
+    "arc":         ["version", "owned_by", "status", "stories"],
+    "universe":    ["version", "owned_by", "status", "genre", "universe_role"],
 }
 
-VALID_UNIVERSE_ROLES = {"standard", "test-fixture", "self-model"}
+_pass1_required_cache: Optional[dict] = None
 
-VALID_RULE_CATEGORIES = {
+
+def _get_pass1_required() -> dict[str, list[str]]:
+    """Load pass1_required from meta.schema.yaml. Cached after first read.
+    Falls back to _FALLBACK_PASS1_REQUIRED if the section is absent or unreadable."""
+    global _pass1_required_cache
+    if _pass1_required_cache is None:
+        data = _load_yaml_sections(_NSM_DIR / "meta.schema.yaml")
+        loaded = data.get("pass1_required")
+        if loaded and isinstance(loaded, dict):
+            _pass1_required_cache = {k: list(v) for k, v in loaded.items()}
+        else:
+            _pass1_required_cache = dict(_FALLBACK_PASS1_REQUIRED)
+    return _pass1_required_cache
+
+
+
+# Hardcoded fallbacks — used when meta files are unreadable.
+# Authoritative values live in nsm/meta.schema.yaml § enum_values.
+_FALLBACK_STATUSES         = frozenset({"stub", "draft", "active", "deprecated"})
+_FALLBACK_UNIVERSE_ROLES   = frozenset({"standard", "test-fixture", "self-model"})
+_FALLBACK_RULE_CATEGORIES  = frozenset({
     "performance", "security", "accessibility",
     "reliability", "scalability", "privacy", "physics",
-}
-VALID_REVIEW_FREQUENCIES = {
+})
+_FALLBACK_REVIEW_FREQUENCIES = frozenset({
     "every-sprint", "every-release", "monthly",
     "on-architecture-change", "on-dependency-update", "on-world-change",
-}
+})
+
+# Connection block keys that are node-type-specific relationship fields,
+# not formal graph edge types registered in meta.connection-types.yaml.
+CONNECTION_NON_GRAPH_KEYS = frozenset({
+    "scenes",               # story → scene membership list
+    "depends_on",           # object dependency list
+    "appears_in",           # character → story/scene
+    "shares_scenes_with",   # character → character
+    "characters_who_visit", # location → character
+    "objects_present",      # location → object
+    "reached_from",         # location → location/story
+    "rules",                # object → rule (alias for rules_in_effect)
+})
+
+
+# ─── Meta-file enum loaders ───────────────────────────────────────────────────
+
+_schema_enums_cache:     Optional[dict]      = None
+_scene_types_cache:      Optional[frozenset] = None
+_connection_types_cache: Optional[frozenset] = None
+
+
+def _load_schema_enums() -> dict:
+    """Load enum_values section from meta.schema.yaml. Cached after first read."""
+    global _schema_enums_cache
+    if _schema_enums_cache is None:
+        data = _load_yaml_sections(_NSM_DIR / "meta.schema.yaml")
+        _schema_enums_cache = data.get("enum_values") or {}
+    return _schema_enums_cache
+
+
+def _get_valid_statuses() -> frozenset:
+    vals = _load_schema_enums().get("status")
+    return frozenset(vals) if vals else _FALLBACK_STATUSES
+
+
+def _get_valid_universe_roles() -> frozenset:
+    vals = _load_schema_enums().get("universe_role")
+    return frozenset(vals) if vals else _FALLBACK_UNIVERSE_ROLES
+
+
+def _get_valid_rule_categories() -> frozenset:
+    vals = _load_schema_enums().get("rule_category")
+    return frozenset(vals) if vals else _FALLBACK_RULE_CATEGORIES
+
+
+def _get_valid_review_frequencies() -> frozenset:
+    vals = _load_schema_enums().get("rule_review_frequency")
+    return frozenset(vals) if vals else _FALLBACK_REVIEW_FREQUENCIES
+
+
+def _load_valid_scene_types() -> frozenset:
+    """Load valid scene_type values from meta.story-taxonomy.yaml. Cached."""
+    global _scene_types_cache
+    if _scene_types_cache is None:
+        data = _load_yaml_sections(_NSM_DIR / "meta.story-taxonomy.yaml")
+        st = data.get("scene_types") or {}
+        _scene_types_cache = frozenset(st.keys()) if st else frozenset()
+    return _scene_types_cache
+
+
+def _load_valid_connection_types() -> frozenset:
+    """Load registered connection type keys from meta.connection-types.yaml. Cached."""
+    global _connection_types_cache
+    if _connection_types_cache is None:
+        data = _load_yaml_sections(_NSM_DIR / "meta.connection-types.yaml")
+        ct = data.get("connection_types") or {}
+        _connection_types_cache = frozenset(ct.keys()) if ct else frozenset()
+    return _connection_types_cache
 
 
 # ─── Header field helpers ────────────────────────────────────────────────────

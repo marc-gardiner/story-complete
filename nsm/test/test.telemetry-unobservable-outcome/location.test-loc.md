@@ -2,6 +2,7 @@
 {
   "id": "location.test-loc",
   "type": "location",
+  "owned_by": "test-harness",
   "version": "1.0",
   "status": "active"
 }

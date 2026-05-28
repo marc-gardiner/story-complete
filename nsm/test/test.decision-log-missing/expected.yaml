@@ -1,10 +1,11 @@
 id: test.decision-log-missing
+business_rule: [BR-I24]
 description: >
   Story with a scope-narrowing follows_from connection and no decision_log field.
   Pass 3 must emit a decision_log inform on story.dependent-story. The INVEST I
   check does not fire here because story_type is not declared — the isolated property
   under test is the scope-narrowing.undocumented check, not INVEST I.
-schema_version: "1.6"
+schema_version: "1.7"
 
 pass_1_result: pass
 pass_2_result: pass

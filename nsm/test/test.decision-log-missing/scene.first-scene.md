@@ -2,14 +2,21 @@
 {
   "id": "scene.first-scene",
   "type": "scene",
+  "version": "1.0",
   "status": "active",
   "primary_character": "character.test-character",
   "location": "location.test-location",
   "object": "object.test-object",
   "scene_type": "happy-path",
-  "world_change": [{"id": "first-complete"}],
+  "world_change": [
+    {
+      "id": "first-complete"
+    }
+  ],
   "owned_by": "test-harness",
-  "tags": ["test-corpus"]
+  "tags": [
+    "test-corpus"
+  ]
 }
 ```
 
