@@ -8,6 +8,13 @@
   "primary_character": "character.hero",
   "location": "location.dungeon",
   "object": "object.sword",
-  "tags": ["player"]
+  "tags": [
+    "player"
+  ],
+  "scene_type": [
+    "threshold",
+    "resolution",
+    "adversarial"
+  ]
 }
 ```

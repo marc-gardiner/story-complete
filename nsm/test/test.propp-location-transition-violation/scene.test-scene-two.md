@@ -5,11 +5,18 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "test-harness",
-  "tags": ["test-corpus"],
+  "tags": [
+    "test-corpus"
+  ],
   "primary_character": "character.test-character",
   "location": "location.test-departure",
   "object": "object.test-object",
-  "scene_type": "standard"
+  "scene_type": [
+    "standard",
+    "threshold",
+    "resolution",
+    "adversarial"
+  ]
 }
 ```
 

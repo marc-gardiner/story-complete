@@ -1,0 +1,17 @@
+id: test.condition-no-satisfied-by
+business_rule: [BR-I13]
+description: "Condition node declares satisfied_by: [] — no scene can ever satisfy it; Pass 3 must block on the unreachable condition"
+schema_version: "1.7"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: fail
+
+failures:
+  - node_id: condition.test-condition
+    pass: 3
+    field: satisfied_by
+    severity: block
+    reason: "condition.test-condition declares satisfied_by: [] — no scene produces this world state; the condition is permanently unreachable (BR-I13)"
+
+warnings: []

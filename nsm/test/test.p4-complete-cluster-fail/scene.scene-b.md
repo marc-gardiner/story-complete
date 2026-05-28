@@ -8,7 +8,12 @@
   "primary_character": "character.user",
   "location": "location.home",
   "object": "object.widget",
-  "connections": {}
+  "connections": {},
+  "scene_type": [
+    "threshold",
+    "resolution",
+    "adversarial"
+  ]
 }
 ```
 # Scene: Scene B

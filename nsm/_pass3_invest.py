@@ -25,6 +25,7 @@ def _p3_check_invest(
     nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
     override_adversarial: Optional[str], issues: list[Issue],
     override_invest_i: Optional[str] = "warn",
+    genre: str = "",
 ) -> None:
     """3.8. INVEST checks (gate: story.story_type must be declared)."""
     for story_id, story_node in stories.items():
@@ -87,15 +88,27 @@ def _p3_check_invest(
                 ),
             ))
 
-        # INVEST E: world_effects declared but empty → warn
+        # INVEST E: world_effects absent or empty → warn (BR-IV4)
         we = h.get("world_effects")
-        if "world_effects" in h and not we:
+        we_key_present = "world_effects" in h
+        if we_key_present and not we:
+            # Present-but-empty: always warn (original check)
             issues.append(Issue(
                 node_id=story_id, pass_num=3,
                 field="world_effects", severity="warn",
                 reason=(
                     "story has no world_effects — definition of done is "
                     "unspecified (INVEST E criterion)"
+                ),
+            ))
+        elif not we_key_present and genre:
+            # Key entirely absent: warn only in full universes (genre-gated, BR-IV4)
+            issues.append(Issue(
+                node_id=story_id, pass_num=3,
+                field="world_effects", severity="warn",
+                reason=(
+                    "story has no world_effects key — definition of done is "
+                    "unspecified (INVEST E criterion, BR-IV4)"
                 ),
             ))
 

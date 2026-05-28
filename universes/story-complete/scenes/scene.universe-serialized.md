@@ -9,7 +9,7 @@
   "location": "location.serialized-output",
   "object": "object.serialized-universe",
   "scene_type": "threshold",
-  "pass_threshold": 0.90,
+  "pass_threshold": 0.9,
   "prominence": "major",
   "preconditions": [
     "the universe has passed all four validation passes including Pass 4 universe assertions (scene.universe-fixture-passes outcome: universe-assertions-satisfied)"
@@ -20,7 +20,7 @@
     "fear": "The serialized file will be too large or too unstructured for the AI tool to parse effectively"
   },
   "character_state_after": {
-    "emotional": "accomplished",
+    "emotional": "proud",
     "shift": "The spec now exists in a form that machines can process as efficiently as humans can read it; the boundary between authoring and consumption has been crossed"
   },
   "world_change": [
@@ -31,15 +31,26 @@
     },
     {
       "id": "export-format-explained",
-      "description": "The serializer's output structure is documented: nodes array with id/type/status/header/prose/sections, edges array with source/target/type; the format is stable and reproducible — the same validated universe always produces the same JSON",
+      "description": "The serializer's output structure is documented: nodes array with id/type/status/header/prose/sections, edges array with source/target/type; the format is stable and reproducible \u2014 the same validated universe always produces the same JSON",
       "outcome_type": "explanation"
     }
   ],
-  "tags": ["story-complete", "product-governance", "happy-path"],
+  "tags": [
+    "story-complete",
+    "product-governance",
+    "happy-path"
+  ],
   "connections": {
-    "follows_from": ["scene.universe-fixture-passes"],
-    "leads_to": ["scene.ai-context-injected", "scene.summary-extracted"],
-    "rules_in_effect": ["rule.determinism-boundary"]
+    "follows_from": [
+      "scene.universe-fixture-passes"
+    ],
+    "leads_to": [
+      "scene.ai-context-injected",
+      "scene.summary-extracted"
+    ],
+    "rules_in_effect": [
+      "rule.determinism-boundary"
+    ]
   }
 }
 ```

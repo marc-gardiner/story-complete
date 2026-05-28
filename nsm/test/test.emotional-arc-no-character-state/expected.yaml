@@ -1,0 +1,17 @@
+id: test.emotional-arc-no-character-state
+business_rule: [BR-I15]
+description: "Story declares emotional_arc but a scene in the story lacks character_state — Pass 3 must warn that the declared arc cannot be traced through the scene"
+schema_version: "1.7"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: scene.test-scene
+    pass: 3
+    field: character_state
+    severity: warn
+    reason: "story.test-story declares an emotional_arc but scene.test-scene lacks character_state — the arc cannot be traced through this scene (BR-I15)"

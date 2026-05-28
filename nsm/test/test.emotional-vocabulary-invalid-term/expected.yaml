@@ -1,0 +1,22 @@
+id: test.emotional-vocabulary-invalid-term
+business_rule: [BR-I16]
+description: "Scene character_state.emotional uses 'ecstatic' which is not in the canonical emotion vocabulary — Pass 3 must warn"
+schema_version: "1.7"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: scene.bad-vocab-scene
+    pass: 3
+    field: character_state_after.emotional
+    severity: warn
+    reason: "scene.bad-vocab-scene.character_state_after.emotional value 'ecstatic' is not in meta.emotion-vocabulary.yaml"
+  - node_id: scene.bad-vocab-scene
+    pass: 3
+    field: character_state.emotional
+    severity: warn
+    reason: "character_state.emotional value 'ecstatic' is not in the canonical emotion vocabulary (meta.emotion-vocabulary.yaml) — use a registered term to ensure consistent arc tracking (BR-I16)"

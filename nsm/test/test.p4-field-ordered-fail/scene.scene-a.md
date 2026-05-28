@@ -9,7 +9,12 @@
   "location": "location.home",
   "object": "object.widget",
   "pass_threshold": 0.9,
-  "connections": {}
+  "connections": {},
+  "scene_type": [
+    "threshold",
+    "resolution",
+    "adversarial"
+  ]
 }
 ```
 # Scene: Scene A

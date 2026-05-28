@@ -9,18 +9,18 @@
   "location": "location.serialized-output",
   "object": "object.serialized-universe",
   "scene_type": "threshold",
-  "pass_threshold": 0.90,
+  "pass_threshold": 0.9,
   "prominence": "moderate",
   "preconditions": [
     "the serialized universe JSON exists and is current (scene.universe-serialized outcome: export-produced)"
   ],
   "character_state": {
-    "emotional": "focused",
+    "emotional": "interested",
     "expectation": "The prose sections in the serialized JSON are complete enough to stand alone as a stakeholder-readable narrative",
-    "fear": "The prose sections were authored as schema scaffolding rather than as readable narrative — they will not be legible to a non-technical stakeholder"
+    "fear": "The prose sections were authored as schema scaffolding rather than as readable narrative \u2014 they will not be legible to a non-technical stakeholder"
   },
   "character_state_after": {
-    "emotional": "prepared",
+    "emotional": "trusting",
     "shift": "The narrative summary is assembled; it tells the product story in terms a non-technical stakeholder can evaluate; the review session can proceed"
   },
   "world_change": [
@@ -31,15 +31,25 @@
     },
     {
       "id": "summary-format-explained",
-      "description": "The summary format is curated — not a raw JSON dump and not a flat markdown export, but story journeys + scene expected outcomes + rule assertions; this selection answers architecture questions without requiring knowledge of the NSM schema",
+      "description": "The summary format is curated \u2014 not a raw JSON dump and not a flat markdown export, but story journeys + scene expected outcomes + rule assertions; this selection answers architecture questions without requiring knowledge of the NSM schema",
       "outcome_type": "explanation"
     }
   ],
-  "tags": ["story-complete", "product-governance", "happy-path"],
+  "tags": [
+    "story-complete",
+    "product-governance",
+    "happy-path"
+  ],
   "connections": {
-    "follows_from": ["scene.universe-serialized"],
-    "leads_to": ["scene.narrative-reviewed"],
-    "rules_in_effect": ["rule.scene-as-fixture"]
+    "follows_from": [
+      "scene.universe-serialized"
+    ],
+    "leads_to": [
+      "scene.narrative-reviewed"
+    ],
+    "rules_in_effect": [
+      "rule.scene-as-fixture"
+    ]
   }
 }
 ```

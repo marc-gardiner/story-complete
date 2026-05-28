@@ -6,7 +6,7 @@
   "status": "active",
   "owned_by": "curse-of-strahd",
   "assertion": "The bones of Saint Andral have been returned to their proper place beneath St. Andral's Church, restoring its consecrated protection.",
-  "satisfied_by": [],
+  "satisfied_by": ["scene.bones-returned-to-church"],
   "tags": ["curse-of-strahd", "vallaki", "st-andrals-church"]
 }
 ```

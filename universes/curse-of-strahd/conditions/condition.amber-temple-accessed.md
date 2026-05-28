@@ -6,7 +6,7 @@
   "status": "active",
   "owned_by": "curse-of-strahd",
   "assertion": "The adventuring party has entered the Amber Temple and is aware of the dark vestiges imprisoned within.",
-  "satisfied_by": [],
+  "satisfied_by": ["scene.amber-temple-entry"],
   "tags": ["curse-of-strahd", "amber-temple"]
 }
 ```

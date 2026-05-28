@@ -9,7 +9,14 @@
   "location": "location.home",
   "object": "object.widget",
   "connections": {
-    "contradicts": ["scene.scene-b"]
-  }
+    "contradicts": [
+      "scene.scene-b"
+    ]
+  },
+  "scene_type": [
+    "threshold",
+    "resolution",
+    "adversarial"
+  ]
 }
 ```

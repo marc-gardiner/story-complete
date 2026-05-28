@@ -8,16 +8,26 @@
   "primary_character": "character.support-char",
   "location": "location.support-loc",
   "object": "object.support-obj",
-  "tags": ["test-corpus"],
+  "tags": [
+    "test-corpus"
+  ],
   "preconditions": [
-    { "source": "scene.scene-a", "outcome": "state-x" }
+    {
+      "source": "scene.scene-a",
+      "outcome": "state-x"
+    }
   ],
   "connections": {
     "follows_from": [],
     "leads_to": [],
     "contrasts_with": [],
     "rules_in_effect": []
-  }
+  },
+  "scene_type": [
+    "threshold",
+    "resolution",
+    "adversarial"
+  ]
 }
 ```
 

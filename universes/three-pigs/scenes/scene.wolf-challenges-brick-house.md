@@ -8,7 +8,10 @@
   "primary_character": "character.third-pig",
   "location": "location.brick-house",
   "object": "object.shelter",
-  "scene_type": ["standard", "happy-path"],
+  "scene_type": [
+    "standard",
+    "happy-path"
+  ],
   "prominence": "major",
   "pass_threshold": 1.0,
   "preconditions": [
@@ -44,10 +47,7 @@
       "scene.wolf-challenges-stick-house"
     ],
     "leads_to": [],
-    "contrasts_with": [
-      "scene.wolf-challenges-straw-house",
-      "scene.wolf-challenges-stick-house"
-    ],
+    "contrasts_with": [],
     "rules_in_effect": [
       "rule.structural-integrity"
     ]
@@ -59,12 +59,12 @@
   ],
   "character_state": {
     "emotional": "frightened",
-    "expectation": "the house will hold — the design exceeds anything the wolf has demonstrated — but the wolf has not been wrong yet",
+    "expectation": "the house will hold \u2014 the design exceeds anything the wolf has demonstrated \u2014 but the wolf has not been wrong yet",
     "fear": "if the brick house fails, there is nowhere left to run and no plan left to execute"
   },
   "character_state_after": {
     "emotional": "relieved",
-    "shift": "the house held not because of luck but because the design exceeded the threat; the third pig did not know the wolf's exact load — they only built beyond what they could imagine; that turns out to have been enough"
+    "shift": "the house held not because of luck but because the design exceeded the threat; the third pig did not know the wolf's exact load \u2014 they only built beyond what they could imagine; that turns out to have been enough"
   }
 }
 ```
@@ -130,5 +130,4 @@ After this scene:
 ## Connections
 
 - Follows from: `{{connections.follows_from.0}}`
-- Contrasts with: `{{connections.contrasts_with.0}}`, `{{connections.contrasts_with.1}}`
 - Rules in effect: `{{connections.rules_in_effect.0}}`

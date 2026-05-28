@@ -8,7 +8,7 @@
   "primary_character": "character.adventuring-party",
   "location": "location.vallaki",
   "object": "object.festival-of-blazing-sun",
-  "scene_type": ["resolution", "happy-path"],
+  "scene_type": ["threshold", "resolution", "happy-path"],
   "prominence": "major",
   "pass_threshold": 0.85,
   "preconditions": [

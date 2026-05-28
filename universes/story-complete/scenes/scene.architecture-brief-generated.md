@@ -6,23 +6,31 @@
   "status": "active",
   "owned_by": "story-complete-team",
   "primary_character": "character.engineering-lead",
-  "secondary_characters": ["character.spec-author"],
+  "secondary_characters": [
+    "character.spec-author"
+  ],
   "location": "location.review-session",
   "object": "object.llm-authoring-layer",
-  "scene_type": ["resolution", "happy-path"],
+  "scene_type": [
+    "resolution",
+    "happy-path"
+  ],
   "pass_threshold": 0.85,
   "prominence": "major",
   "preconditions": [
-    { "source": "scene.narrative-reviewed", "outcome": "narrative-accepted" }
+    {
+      "source": "scene.narrative-reviewed",
+      "outcome": "narrative-accepted"
+    }
   ],
   "character_state": {
-    "emotional": "expectant",
-    "expectation": "The generated brief will name specific bounded context candidates by object ID and trace the primary event flow from the world_change chains — not generic service boundary language",
-    "fear": "The brief will be generic architecture language that could have been written without reading the spec at all — bounded contexts named by convention, not by what the universe actually declares"
+    "emotional": "optimistic",
+    "expectation": "The generated brief will name specific bounded context candidates by object ID and trace the primary event flow from the world_change chains \u2014 not generic service boundary language",
+    "fear": "The brief will be generic architecture language that could have been written without reading the spec at all \u2014 bounded contexts named by convention, not by what the universe actually declares"
   },
   "character_state_after": {
-    "emotional": "aligned",
-    "shift": "The brief is grounded — every boundary claim cites a specific object node, every event flow traces a specific world_change chain, every NFR contract quotes a specific rule assertion; the architecture emerges from the spec, not from convention"
+    "emotional": "peaceful",
+    "shift": "The brief is grounded \u2014 every boundary claim cites a specific object node, every event flow traces a specific world_change chain, every NFR contract quotes a specific rule assertion; the architecture emerges from the spec, not from convention"
   },
   "world_change": [
     {
@@ -32,15 +40,24 @@
     },
     {
       "id": "architecture-grounded",
-      "description": "The engineering lead has confirmed that each architectural claim in the brief cites a specific node ID — the brief is a derivative of the spec, not a parallel document",
+      "description": "The engineering lead has confirmed that each architectural claim in the brief cites a specific node ID \u2014 the brief is a derivative of the spec, not a parallel document",
       "outcome_type": "verification"
     }
   ],
-  "tags": ["story-complete", "product-governance", "phase-4"],
+  "tags": [
+    "story-complete",
+    "product-governance",
+    "phase-4"
+  ],
   "connections": {
-    "follows_from": ["scene.narrative-reviewed"],
-    "contrasts_with": ["scene.contradiction-flagged"],
-    "rules_in_effect": ["rule.determinism-boundary", "rule.scene-as-fixture"]
+    "follows_from": [
+      "scene.narrative-reviewed"
+    ],
+    "contrasts_with": [],
+    "rules_in_effect": [
+      "rule.determinism-boundary",
+      "rule.scene-as-fixture"
+    ]
   }
 }
 ```

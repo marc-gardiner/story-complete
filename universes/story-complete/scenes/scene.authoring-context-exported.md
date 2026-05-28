@@ -9,19 +9,22 @@
   "location": "location.authoring-environment",
   "object": "object.authoring-context",
   "scene_type": "threshold",
-  "pass_threshold": 0.90,
+  "pass_threshold": 0.9,
   "prominence": "major",
   "preconditions": [
-    { "source": "object.nsm-validator", "outcome": "validation-passed" }
+    {
+      "source": "object.nsm-validator",
+      "outcome": "validation-passed"
+    }
   ],
   "character_state": {
-    "emotional": "focused",
-    "expectation": "The context export will show exactly where the universe stands — what character states have been established, what world states are satisfiable, and which gaps need filling next",
+    "emotional": "interested",
+    "expectation": "The context export will show exactly where the universe stands \u2014 what character states have been established, what world states are satisfiable, and which gaps need filling next",
     "fear": "The output will be too large to inject, or will miss the gaps that actually matter for the next authoring session"
   },
   "character_state_after": {
-    "emotional": "oriented",
-    "shift": "The authoring agent now has a complete picture of the universe's current state: where characters left off emotionally, which preconditions are already satisfiable, and what to author next — without having to read 30 individual node files"
+    "emotional": "content",
+    "shift": "The authoring agent now has a complete picture of the universe's current state: where characters left off emotionally, which preconditions are already satisfiable, and what to author next \u2014 without having to read 30 individual node files"
   },
   "world_change": [
     {
@@ -35,10 +38,18 @@
       "outcome_type": "explanation"
     }
   ],
-  "tags": ["story-complete", "product-governance", "happy-path"],
+  "tags": [
+    "story-complete",
+    "product-governance",
+    "happy-path"
+  ],
   "connections": {
-    "follows_from": ["scene.pass3-passed"],
-    "rules_in_effect": ["rule.determinism-boundary"]
+    "follows_from": [
+      "scene.pass3-passed"
+    ],
+    "rules_in_effect": [
+      "rule.determinism-boundary"
+    ]
   }
 }
 ```
