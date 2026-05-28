@@ -33,6 +33,7 @@ Rules enforced by field inspection of each node file. Pass 1 blocks on any viola
 | BR-S10 | character_state_after required with character_state | `meta.schema.yaml` § scene.character_state | warn | `character_state` declared but `character_state_after` absent | GAP: no dedicated fixture | GAP |
 | BR-S11 | emotional vocabulary term valid | `meta.schema.yaml` § scene.character_state.emotional | warn | `character_state.emotional` or `character_state_after.emotional` not in `meta.emotion-vocabulary.yaml` | GAP: no dedicated fixture | GAP |
 | BR-S12 | object.exposes subset of outcomes | `meta.schema.yaml` § object.exposes | block | `exposes` lists an outcome key not present in `outcomes{}` | GAP: check not implemented; validator enforces inverse (BR-N7 focalization) | GAP |
+| BR-S13 | scene_type value registered | `meta.story-taxonomy.yaml` § scene_types | block | `scene_type` is present but contains a value not registered in `meta.story-taxonomy.yaml` | `test.schema-scene-type-invalid` | ACTIVE |
 
 ---
 
@@ -144,6 +145,7 @@ Rules governing the meaning and validity of typed edges between nodes. Defined i
 | BR-C5 | contradicts blocks merge | `meta.connection-types.yaml` | block | Unresolved `contradicts` edge — see `rule.contradiction-must-resolve` | `test.unresolved-contradiction` | ACTIVE |
 | BR-C6 | foreshadows targets are warnings, not errors | `meta.connection-types.yaml` | warn | `foreshadows` target does not exist | (covered by stub tests) | ACTIVE |
 | BR-C7 | rules_in_effect > 2 triggers SPIDR R | `meta.connection-types.yaml` | inform | Scene references more than 2 rules | `test.spidr-story-soft-block`, `test.spidr-story-hard-block` | ACTIVE |
+| BR-C8 | unknown connection type key | `meta.connection-types.yaml` § connection_types | warn | A key in a node's `connections` block is not registered in `meta.connection-types.yaml` and is not a known structural field | `test.schema-unknown-connection` | ACTIVE |
 
 ---
 

@@ -34,8 +34,6 @@ _NSM_DIR = Path(__file__).resolve().parent
 
 # ─── Schema constants ────────────────────────────────────────────────────────
 
-VALID_STATUSES = {"stub", "draft", "active", "deprecated"}
-
 TYPE_PREFIXES = {
     "character":     "character.",
     "location":      "location.",
@@ -66,16 +64,87 @@ PASS1_REQUIRED: dict[str, list[str]] = {
     "universe": ["status", "genre", "universe_role"],
 }
 
-VALID_UNIVERSE_ROLES = {"standard", "test-fixture", "self-model"}
-
-VALID_RULE_CATEGORIES = {
+# Hardcoded fallbacks — used when meta files are unreadable.
+# Authoritative values live in nsm/meta.schema.yaml § enum_values.
+_FALLBACK_STATUSES         = frozenset({"stub", "draft", "active", "deprecated"})
+_FALLBACK_UNIVERSE_ROLES   = frozenset({"standard", "test-fixture", "self-model"})
+_FALLBACK_RULE_CATEGORIES  = frozenset({
     "performance", "security", "accessibility",
     "reliability", "scalability", "privacy", "physics",
-}
-VALID_REVIEW_FREQUENCIES = {
+})
+_FALLBACK_REVIEW_FREQUENCIES = frozenset({
     "every-sprint", "every-release", "monthly",
     "on-architecture-change", "on-dependency-update", "on-world-change",
-}
+})
+
+# Connection block keys that are node-type-specific relationship fields,
+# not formal graph edge types registered in meta.connection-types.yaml.
+CONNECTION_NON_GRAPH_KEYS = frozenset({
+    "scenes",               # story → scene membership list
+    "depends_on",           # object dependency list
+    "appears_in",           # character → story/scene
+    "shares_scenes_with",   # character → character
+    "characters_who_visit", # location → character
+    "objects_present",      # location → object
+    "reached_from",         # location → location/story
+    "rules",                # object → rule (alias for rules_in_effect)
+})
+
+
+# ─── Meta-file enum loaders ───────────────────────────────────────────────────
+
+_schema_enums_cache:     Optional[dict]      = None
+_scene_types_cache:      Optional[frozenset] = None
+_connection_types_cache: Optional[frozenset] = None
+
+
+def _load_schema_enums() -> dict:
+    """Load enum_values section from meta.schema.yaml. Cached after first read."""
+    global _schema_enums_cache
+    if _schema_enums_cache is None:
+        data = _load_yaml_sections(_NSM_DIR / "meta.schema.yaml")
+        _schema_enums_cache = data.get("enum_values") or {}
+    return _schema_enums_cache
+
+
+def _get_valid_statuses() -> frozenset:
+    vals = _load_schema_enums().get("status")
+    return frozenset(vals) if vals else _FALLBACK_STATUSES
+
+
+def _get_valid_universe_roles() -> frozenset:
+    vals = _load_schema_enums().get("universe_role")
+    return frozenset(vals) if vals else _FALLBACK_UNIVERSE_ROLES
+
+
+def _get_valid_rule_categories() -> frozenset:
+    vals = _load_schema_enums().get("rule_category")
+    return frozenset(vals) if vals else _FALLBACK_RULE_CATEGORIES
+
+
+def _get_valid_review_frequencies() -> frozenset:
+    vals = _load_schema_enums().get("rule_review_frequency")
+    return frozenset(vals) if vals else _FALLBACK_REVIEW_FREQUENCIES
+
+
+def _load_valid_scene_types() -> frozenset:
+    """Load valid scene_type values from meta.story-taxonomy.yaml. Cached."""
+    global _scene_types_cache
+    if _scene_types_cache is None:
+        data = _load_yaml_sections(_NSM_DIR / "meta.story-taxonomy.yaml")
+        st = data.get("scene_types") or {}
+        _scene_types_cache = frozenset(st.keys()) if st else frozenset()
+    return _scene_types_cache
+
+
+def _load_valid_connection_types() -> frozenset:
+    """Load registered connection type keys from meta.connection-types.yaml. Cached."""
+    global _connection_types_cache
+    if _connection_types_cache is None:
+        data = _load_yaml_sections(_NSM_DIR / "meta.connection-types.yaml")
+        ct = data.get("connection_types") or {}
+        _connection_types_cache = frozenset(ct.keys()) if ct else frozenset()
+    return _connection_types_cache
 
 
 # ─── Header field helpers ────────────────────────────────────────────────────
