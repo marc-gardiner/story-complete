@@ -8,7 +8,11 @@ run_pass3 partitions non-stub nodes by type and dispatches to check helpers.
 Each helper is defined in a focused sub-module:
 
   _pass3_graph.py     — 3.1 circular, 3.2 contradictions, 3.3 typed preconditions,
-                         3.4 orphaned preconditions, 3.10 cross-story coherence
+                         3.4 orphaned preconditions, 3.10 cross-story coherence,
+                         I13 condition satisfiability
+  _pass3_node_state.py — I14 character state completeness, I15 emotional arc,
+                         I16 emotional vocabulary, C3 contrasts_with shared elements,
+                         C4 parallel/follows_from coexistence
   _pass3_coverage.py  — 3.5 object, 3.6 character, 3.7 rule coverage
   _pass3_invest.py    — 3.8 INVEST gate
   _pass3_spidr.py     — 3.9 SPIDR decomposition gate
@@ -50,6 +54,8 @@ from _pass3_graph import (
     _p3_check_story_has_resolution_scene,
     _p3_check_interlude_at_boundaries,
     _p3_check_condition_satisfiability,
+)
+from _pass3_node_state import (
     _p3_check_character_state_completeness,
     _p3_check_emotional_arc_has_character_state,
     _p3_check_emotional_vocabulary,

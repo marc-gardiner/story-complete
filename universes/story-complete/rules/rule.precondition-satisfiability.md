@@ -3,7 +3,7 @@
   "id": "rule.precondition-satisfiability",
   "type": "rule",
   "version": "1.0",
-  "status": "stub",
+  "status": "active",
   "owned_by": "story-complete-team",
   "category": "reliability",
   "assertion": "Every scene precondition must be producible by the world_change of some scene appearing earlier in a story containing this scene. A precondition that no prior scene can satisfy is an orphaned scene â€” the scene is structurally unreachable.",

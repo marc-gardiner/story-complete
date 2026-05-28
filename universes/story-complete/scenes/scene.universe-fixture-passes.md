@@ -54,7 +54,8 @@
       "scene.universe-serialized"
     ],
     "rules_in_effect": [
-      "rule.determinism-boundary"
+      "rule.determinism-boundary",
+      "rule.invest-gate"
     ]
   }
 }
