@@ -82,6 +82,8 @@ flowchart TD
 | **Serialize** | Graph to JSON exporter; supports slice modes | `tools/serialize.py` |
 | **Context export** | Authoring context package for LLM injection | `tools/nsm_context.py` |
 | **MCP Server** | Exposes platform tools to AI agents via stdio | `tools/mcp_server.py` |
+| **Radial visualizer** | Interactive HTML radial graph from serialized universe | `tools/visualize_radial.py` |
+| **Mermaid graph** | Mermaid diagram export from serialized universe | `tools/mermaid_graph.py` |
 | **Marionette** | Validates implementation artifacts against the spec | `tools/{test,architecture,ui}-validator.py` (planned) |
 
 ---
