@@ -6,23 +6,31 @@
   "status": "active",
   "owned_by": "story-complete-team",
   "primary_character": "character.engineering-lead",
-  "secondary_characters": ["character.spec-author"],
+  "secondary_characters": [
+    "character.spec-author"
+  ],
   "location": "location.review-session",
   "object": "object.serialized-universe",
-  "scene_type": ["standard", "happy-path"],
+  "scene_type": [
+    "standard",
+    "happy-path"
+  ],
   "pass_threshold": 0.85,
   "prominence": "major",
   "preconditions": [
-    { "source": "scene.summary-extracted", "outcome": "summary-ready" }
+    {
+      "source": "scene.summary-extracted",
+      "outcome": "summary-ready"
+    }
   ],
   "character_state": {
     "emotional": "skeptical",
-    "expectation": "The narrative summary will describe what the product does without describing how it will be built — useful for stakeholders, insufficient for architecture",
+    "expectation": "The narrative summary will describe what the product does without describing how it will be built \u2014 useful for stakeholders, insufficient for architecture",
     "fear": "The spec will be legible as a story but will not answer the architecture questions: what are the bounded contexts, what are the event flows, what are the NFR contracts"
   },
   "character_state_after": {
-    "emotional": "aligned",
-    "shift": "The spec is architecturally grounded — the object nodes name the bounded context candidates, the world_change chains describe the event flows, and the rule nodes are the NFR contracts; the review session has produced a clear basis for architecture"
+    "emotional": "peaceful",
+    "shift": "The spec is architecturally grounded \u2014 the object nodes name the bounded context candidates, the world_change chains describe the event flows, and the rule nodes are the NFR contracts; the review session has produced a clear basis for architecture"
   },
   "world_change": [
     {
@@ -32,16 +40,26 @@
     },
     {
       "id": "architecture-basis-confirmed",
-      "description": "The engineering lead can name the bounded context candidates, trace the primary event flow, and state every rule assertion as a measurable NFR contract — the spec has crossed the handoff threshold",
+      "description": "The engineering lead can name the bounded context candidates, trace the primary event flow, and state every rule assertion as a measurable NFR contract \u2014 the spec has crossed the handoff threshold",
       "outcome_type": "signal"
     }
   ],
-  "tags": ["story-complete", "product-governance", "happy-path"],
+  "tags": [
+    "story-complete",
+    "product-governance",
+    "happy-path"
+  ],
   "connections": {
-    "follows_from": ["scene.summary-extracted"],
-    "contrasts_with": ["scene.contradiction-flagged"],
-    "rules_in_effect": ["rule.scene-as-fixture"],
-    "leads_to": ["scene.architecture-brief-generated"]
+    "follows_from": [
+      "scene.summary-extracted"
+    ],
+    "contrasts_with": [],
+    "rules_in_effect": [
+      "rule.scene-as-fixture"
+    ],
+    "leads_to": [
+      "scene.architecture-brief-generated"
+    ]
   }
 }
 ```

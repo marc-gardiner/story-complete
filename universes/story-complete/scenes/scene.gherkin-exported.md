@@ -8,20 +8,24 @@
   "primary_character": "character.engineering-lead",
   "location": "location.serialized-output",
   "object": "object.execution-connectors",
-  "scene_type": ["threshold", "happy-path"],
+  "scene_type": [
+    "threshold",
+    "happy-path",
+    "resolution"
+  ],
   "pass_threshold": 0.85,
   "prominence": "moderate",
   "preconditions": [
     "export-produced: the universe has been serialized and universes/{name}/{name}.json exists and is current (scene.universe-serialized outcome)"
   ],
   "character_state": {
-    "emotional": "purposeful",
-    "expectation": "The Gherkin export will produce readable, test-runnable .feature files that a test engineer can execute without additional translation — the scene is the test, the connector makes it runnable",
-    "fear": "The Given/When/Then mapping will be too mechanical to be useful — precondition strings that are too abstract to set up, interaction summaries that are too vague to implement as test steps"
+    "emotional": "powerful",
+    "expectation": "The Gherkin export will produce readable, test-runnable .feature files that a test engineer can execute without additional translation \u2014 the scene is the test, the connector makes it runnable",
+    "fear": "The Given/When/Then mapping will be too mechanical to be useful \u2014 precondition strings that are too abstract to set up, interaction summaries that are too vague to implement as test steps"
   },
   "character_state_after": {
     "emotional": "satisfied",
-    "shift": "The spec-to-test translation is complete and deterministic — the .feature files can be handed to a test engineer without further editing; the spec's expected outcomes are now executable assertions that will fail when the product drifts from the spec"
+    "shift": "The spec-to-test translation is complete and deterministic \u2014 the .feature files can be handed to a test engineer without further editing; the spec's expected outcomes are now executable assertions that will fail when the product drifts from the spec"
   },
   "world_change": [
     {
@@ -40,11 +44,19 @@
       "outcome_type": "explanation"
     }
   ],
-  "tags": ["story-complete", "product-governance", "phase-6"],
+  "tags": [
+    "story-complete",
+    "product-governance",
+    "phase-6"
+  ],
   "connections": {
-    "follows_from": ["scene.universe-serialized"],
-    "contrasts_with": ["scene.contradiction-flagged"],
-    "rules_in_effect": ["rule.determinism-boundary"]
+    "follows_from": [
+      "scene.universe-serialized"
+    ],
+    "contrasts_with": [],
+    "rules_in_effect": [
+      "rule.determinism-boundary"
+    ]
   }
 }
 ```

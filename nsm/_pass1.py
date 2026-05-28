@@ -167,6 +167,22 @@ def _p1_check_scene_type(node_id: str, h: dict, issues: list[Issue]) -> None:
             ))
 
 
+def _p1_check_character_gate(node_id: str, h: dict, issues: list[Issue]) -> None:
+    """1k. character_gate must be an attribute expression, not a character node ID (BR-S8)."""
+    gate = h.get("character_gate")
+    if gate is None:
+        return
+    if isinstance(gate, str) and gate.startswith("character."):
+        issues.append(Issue(
+            node_id=node_id, pass_num=1, field="character_gate", severity="warn",
+            reason=(
+                f"character_gate value '{gate}' looks like a character node ID; "
+                f"character_gate must reference a character attribute expression, "
+                f"not a node ID (e.g. 'character.experience_level == \"senior\"')"
+            ),
+        ))
+
+
 def _p1_check_connection_keys(node_id: str, h: dict, issues: list[Issue]) -> None:
     """1j. Every connections block key must be a registered type or known field."""
     conns = h.get("connections") or {}
@@ -200,6 +216,7 @@ def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
 
         if ntype == "scene":
             _p1_check_scene_type(node_id, h, issues)
+            _p1_check_character_gate(node_id, h, issues)
         if ntype == "rule":
             _p1_check_rule_enums(node_id, h, issues)
         if ntype == "universe":

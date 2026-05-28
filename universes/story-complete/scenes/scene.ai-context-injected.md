@@ -8,20 +8,26 @@
   "primary_character": "character.spec-author",
   "location": "location.serialized-output",
   "object": "object.serialized-universe",
-  "scene_type": ["resolution", "happy-path"],
+  "scene_type": [
+    "resolution",
+    "happy-path"
+  ],
   "pass_threshold": 0.85,
   "prominence": "major",
   "preconditions": [
-    { "source": "scene.universe-serialized", "outcome": "export-produced" }
+    {
+      "source": "scene.universe-serialized",
+      "outcome": "export-produced"
+    }
   ],
   "character_state": {
     "emotional": "curious",
     "expectation": "The AI tool will read the universe JSON and produce output grounded in the spec rather than in its general knowledge of similar products",
-    "fear": "The AI tool will produce generic output despite having the universe in context — treating the JSON as background noise rather than authoritative input"
+    "fear": "The AI tool will produce generic output despite having the universe in context \u2014 treating the JSON as background noise rather than authoritative input"
   },
   "character_state_after": {
     "emotional": "excited",
-    "shift": "The AI output is grounded — it names specific scenes, references specific world_change outcomes, and produces artifacts that could only have been derived from this universe; the spec has become an input to machine reasoning"
+    "shift": "The AI output is grounded \u2014 it names specific scenes, references specific world_change outcomes, and produces artifacts that could only have been derived from this universe; the spec has become an input to machine reasoning"
   },
   "world_change": [
     {
@@ -31,15 +37,23 @@
     },
     {
       "id": "spec-grounding-demonstrated",
-      "description": "The AI tool's response cites specific node IDs and outcome IDs from the universe — the spec-as-contract approach is confirmed; the graph that the validator enforced is now the input that constrains machine reasoning",
+      "description": "The AI tool's response cites specific node IDs and outcome IDs from the universe \u2014 the spec-as-contract approach is confirmed; the graph that the validator enforced is now the input that constrains machine reasoning",
       "outcome_type": "signal"
     }
   ],
-  "tags": ["story-complete", "product-governance", "happy-path"],
+  "tags": [
+    "story-complete",
+    "product-governance",
+    "happy-path"
+  ],
   "connections": {
-    "follows_from": ["scene.universe-serialized"],
-    "contrasts_with": ["scene.contradiction-flagged"],
-    "rules_in_effect": ["rule.determinism-boundary"]
+    "follows_from": [
+      "scene.universe-serialized"
+    ],
+    "contrasts_with": [],
+    "rules_in_effect": [
+      "rule.determinism-boundary"
+    ]
   }
 }
 ```

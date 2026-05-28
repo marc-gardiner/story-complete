@@ -1,0 +1,19 @@
+```json
+{
+  "id": "object.test-obj",
+  "type": "object",
+  "version": "1.0",
+  "status": "active",
+  "owned_by": "test-harness",
+  "tags": ["test-corpus"]
+}
+```
+# Object: Test Object (Test Fixture)
+## What This Does
+Test fixture — not evaluated for prose quality.
+## What It Does Not Do
+Test fixture.
+## What It Depends On
+Test fixture.
+## Connections
+Test fixture.

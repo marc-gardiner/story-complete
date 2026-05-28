@@ -45,11 +45,22 @@ from _pass3_graph import (
     _p3_check_milestone_forward_coherence,
     _p3_check_milestone_boundary_report,
     _p3_check_qus_conflict_free_candidate,
+    _p3_check_world_change_on_typed_source,
+    _p3_check_story_has_threshold_scene,
+    _p3_check_story_has_resolution_scene,
+    _p3_check_interlude_at_boundaries,
+    _p3_check_condition_satisfiability,
+    _p3_check_character_state_completeness,
+    _p3_check_emotional_arc_has_character_state,
+    _p3_check_emotional_vocabulary,
+    _p3_check_contrasts_with_shared_elements,
+    _p3_check_parallel_follows_from_coexist,
 )
 from _pass3_coverage import (
     _p3_check_object_coverage,
     _p3_check_character_coverage,
     _p3_check_rule_coverage,
+    _p3_check_object_adversarial_coverage,
 )
 from _pass3_invest import _p3_check_invest
 from _pass3_spidr import _p3_check_spidr
@@ -113,6 +124,7 @@ def run_pass3(
     characters = {nid: n for nid, n in nodes.items() if n.node_type == "character" and active(n)}
     rules      = {nid: n for nid, n in nodes.items() if n.node_type == "rule"      and active(n)}
     arcs       = {nid: n for nid, n in nodes.items() if n.node_type == "arc"       and active(n)}
+    conditions = {nid: n for nid, n in nodes.items() if n.node_type == "condition" and active(n)}
 
     has_active_stories = bool(stories)
 
@@ -138,7 +150,7 @@ def run_pass3(
     _p3_check_object_coverage(scenes, objects, has_active_stories, issues)
     _p3_check_character_coverage(scenes, stories, characters, issues)
     _p3_check_rule_coverage(scenes, rules, genre_rule_ids, issues)
-    _p3_check_invest(nodes, stories, _override_adversarial, issues, _override_invest_i)
+    _p3_check_invest(nodes, stories, _override_adversarial, issues, _override_invest_i, genre)
     _p3_check_spidr(nodes, stories, issues)
     _p3_check_cross_story_coherence(nodes, stories, coherence_model, issues)
     _p3_check_propp_sequence(stories, _override_propp, issues)
@@ -159,5 +171,21 @@ def run_pass3(
     _p3_check_milestone_forward_coherence(nodes, scenes, issues)
     _p3_check_milestone_boundary_report(nodes, scenes, issues)
     _p3_check_qus_conflict_free_candidate(scenes, issues)
+    _p3_check_world_change_on_typed_source(nodes, scenes, issues)
+    _p3_check_interlude_at_boundaries(nodes, stories, issues)
+    _p3_check_condition_satisfiability(conditions, issues)
+    _p3_check_character_state_completeness(scenes, issues)
+    _p3_check_emotional_arc_has_character_state(nodes, stories, issues)
+    _p3_check_emotional_vocabulary(scenes, issues)
+    _p3_check_contrasts_with_shared_elements(scenes, issues)
+    _p3_check_parallel_follows_from_coexist(scenes, issues)
+    # Genre-gated checks: only meaningful in full universes with a declared genre.
+    # Inline test fixtures (no universe node → genre="") are excluded to avoid
+    # false positives on test-harness scaffolding that lacks threshold/resolution/
+    # adversarial scenes as a structural concern.
+    if genre:
+        _p3_check_story_has_threshold_scene(nodes, stories, issues)
+        _p3_check_story_has_resolution_scene(nodes, stories, issues)
+        _p3_check_object_adversarial_coverage(scenes, objects, issues)
 
     return issues

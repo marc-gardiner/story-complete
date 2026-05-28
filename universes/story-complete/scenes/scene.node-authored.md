@@ -9,18 +9,21 @@
   "location": "location.authoring-environment",
   "object": "object.universe-graph",
   "scene_type": "standard",
-  "pass_threshold": 0.90,
+  "pass_threshold": 0.9,
   "prominence": "major",
   "preconditions": [
-    { "source": "scene.schema-consulted", "outcome": "authoring-schema-reviewed" }
+    {
+      "source": "scene.schema-consulted",
+      "outcome": "authoring-schema-reviewed"
+    }
   ],
   "character_state": {
-    "emotional": "focused",
+    "emotional": "interested",
     "expectation": "The node file will be structurally complete and will pass Pass 1 on the first run",
     "fear": "Missing a required field or using an invalid value for a field whose allowed set is non-obvious"
   },
   "character_state_after": {
-    "emotional": "cautiously optimistic",
+    "emotional": "optimistic",
     "shift": "The node file exists and is complete according to the schema consulted; whether it passes validation is the next question"
   },
   "world_change": [
@@ -30,11 +33,21 @@
       "outcome_type": "state-change"
     }
   ],
-  "tags": ["story-complete", "product-governance", "happy-path"],
+  "tags": [
+    "story-complete",
+    "product-governance",
+    "happy-path"
+  ],
   "connections": {
-    "follows_from": ["scene.schema-consulted"],
-    "leads_to": ["scene.pass1-passed"],
-    "rules_in_effect": ["rule.scene-as-fixture"]
+    "follows_from": [
+      "scene.schema-consulted"
+    ],
+    "leads_to": [
+      "scene.pass1-passed"
+    ],
+    "rules_in_effect": [
+      "rule.scene-as-fixture"
+    ]
   }
 }
 ```

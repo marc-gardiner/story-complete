@@ -8,20 +8,26 @@
   "primary_character": "character.spec-author",
   "location": "location.authoring-environment",
   "object": "object.universe-graph",
-  "scene_type": ["resolution", "happy-path"],
-  "pass_threshold": 0.90,
+  "scene_type": [
+    "resolution",
+    "happy-path"
+  ],
+  "pass_threshold": 0.9,
   "prominence": "major",
   "preconditions": [
-    { "source": "scene.contradiction-flagged", "outcome": "contradiction-detected" }
+    {
+      "source": "scene.contradiction-flagged",
+      "outcome": "contradiction-detected"
+    }
   ],
   "character_state": {
-    "emotional": "determined",
+    "emotional": "powerful",
     "expectation": "The design decision can be made and documented; both scenes can be updated; the contradiction can be removed cleanly",
-    "fear": "The resolution will require changes to more scenes than anticipated — a cascade of precondition chain updates"
+    "fear": "The resolution will require changes to more scenes than anticipated \u2014 a cascade of precondition chain updates"
   },
   "character_state_after": {
-    "emotional": "resolved",
-    "shift": "The design decision is documented; the graph is coherent; the process worked — the contradiction was caught before it could ship as an implicit conflict in the implementation"
+    "emotional": "peaceful",
+    "shift": "The design decision is documented; the graph is coherent; the process worked \u2014 the contradiction was caught before it could ship as an implicit conflict in the implementation"
   },
   "world_change": [
     {
@@ -30,10 +36,19 @@
       "outcome_type": "state-change"
     }
   ],
-  "tags": ["story-complete", "product-governance", "happy-path"],
+  "tags": [
+    "story-complete",
+    "product-governance",
+    "happy-path"
+  ],
   "connections": {
-    "follows_from": ["scene.contradiction-flagged"],
-    "rules_in_effect": ["rule.contradiction-must-resolve", "rule.scene-as-fixture"]
+    "follows_from": [
+      "scene.contradiction-flagged"
+    ],
+    "rules_in_effect": [
+      "rule.contradiction-must-resolve",
+      "rule.scene-as-fixture"
+    ]
   }
 }
 ```

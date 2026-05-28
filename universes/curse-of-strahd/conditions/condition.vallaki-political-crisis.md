@@ -6,7 +6,7 @@
   "status": "active",
   "owned_by": "curse-of-strahd",
   "assertion": "The Vallaki political situation has become unstable — either the Baron has been deposed, Lady Wachter has taken power, or open conflict has erupted in the town.",
-  "satisfied_by": [],
+  "satisfied_by": ["scene.festival-of-blazing-sun"],
   "tags": ["curse-of-strahd", "vallaki", "political"]
 }
 ```

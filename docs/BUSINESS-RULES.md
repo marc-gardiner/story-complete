@@ -28,11 +28,11 @@ Rules enforced by field inspection of each node file. Pass 1 blocks on any viola
 | BR-S5 | rule.review_frequency valid enum | `meta.schema.yaml` § rule | block | `review_frequency` not in allowed values | `test.rule-invalid-enum` | ACTIVE |
 | BR-S6 | universe.universe_role valid | `meta.schema.yaml` § universe | block | `universe_role` not in `[standard, test-fixture, self-model]` | (golden fixtures exercise all roles) | ACTIVE |
 | BR-S7 | universe.genre valid | `meta.schema.yaml` § universe | block | `genre` not registered in `meta.genre-profiles.yaml` | `test.universe-invalid-genre` | ACTIVE |
-| BR-S8 | character_gate references attribute | `meta.schema.yaml` § scene.character_gate | warn | `character_gate` value contains a character node ID instead of an attribute expression | GAP: no dedicated fixture | GAP |
+| BR-S8 | character_gate references attribute | `meta.schema.yaml` § scene.character_gate | warn | `character_gate` value contains a character node ID instead of an attribute expression | `test.character-gate-id-reference` | ACTIVE |
 | BR-S9 | pass_threshold in range | `meta.schema.yaml` § scene.pass_threshold | block | `pass_threshold` outside `[0.0, 1.0]` | `test.scene-invalid-pass-threshold` | ACTIVE |
 | BR-S10 | character_state_after required with character_state | `meta.schema.yaml` § scene.character_state | warn | `character_state` declared but `character_state_after` absent | GAP: no dedicated fixture | GAP |
 | BR-S11 | emotional vocabulary term valid | `meta.schema.yaml` § scene.character_state.emotional | warn | `character_state.emotional` or `character_state_after.emotional` not in `meta.emotion-vocabulary.yaml` | GAP: no dedicated fixture | GAP |
-| BR-S12 | object.exposes subset of outcomes | `meta.schema.yaml` § object.exposes | block | `exposes` lists an outcome key not present in `outcomes{}` | GAP: check not implemented; validator enforces inverse (BR-N7 focalization) | GAP |
+| BR-S12 | object.exposes subset of outcomes | `meta.schema.yaml` § object.exposes | block | `exposes` lists an outcome key not present in `outcomes{}` | DEPRECATED: inverse direction enforced by BR-N7 (Genette focalization); forward direction duplicates the guarantee with false-positive risk | DEPRECATED |
 | BR-S13 | scene_type value registered | `meta.story-taxonomy.yaml` § scene_types | block | `scene_type` is present but contains a value not registered in `meta.story-taxonomy.yaml` | `test.schema-scene-type-invalid` | ACTIVE |
 
 ---
@@ -65,17 +65,17 @@ Semantic rules applied to the full scene/story graph after all references resolv
 | BR-I3 | every object has scene | `meta.schema.yaml` § integrity_rules | block | An object node exists but no scene exercises it (exception: dependency-only objects) | `test.object-without-scene`, `test.object-dependency-exempt` | ACTIVE |
 | BR-I4 | every character has story | `meta.schema.yaml` § integrity_rules | block | A character node exists but appears in no story | `test.character-without-story` | ACTIVE |
 | BR-I5 | contradictions block merge | `meta.schema.yaml` § integrity_rules | block | Two nodes connected by `contradicts` — neither may merge until resolved | `test.unresolved-contradiction` | ACTIVE |
-| BR-I6 | every object has adversarial scene | `meta.schema.yaml` § integrity_rules | warn | An object node has no scene with adversarial content in its `## When It Goes Wrong` section | GAP: no dedicated fixture | GAP |
+| BR-I6 | every object has adversarial scene | `meta.schema.yaml` § integrity_rules | warn | An object node has no scene with `scene_type: adversarial` (genre-gated: only fires when universe declares a genre) | `test.object-no-adversarial-scene` | ACTIVE |
 | BR-I7 | every rule referenced by scene | `meta.schema.yaml` § integrity_rules | warn | A rule node is not referenced by any scene's `connections.rules_in_effect` | `test.rule-without-scene` | ACTIVE |
 | BR-I8 | typed precondition outcome resolvable | `meta.schema.yaml` § integrity_rules | block | A typed `{ source, outcome }` precondition names an outcome not declared in the source's `world_change[]` or `outcomes{}` | `test.world-change-outcome-mismatch`, `test.world-change-outcome-resolvable`, `test.object-outcomes-precondition-pass`, `test.object-outcomes-precondition-fail` | ACTIVE |
-| BR-I9 | world_change recommended on typed-precondition source | `meta.schema.yaml` § integrity_rules | warn | A scene is referenced as the `source` in a typed precondition but declares no `world_change` array | GAP: no dedicated fixture | GAP |
-| BR-I10 | story has threshold scene | `meta.schema.yaml` § integrity_rules | block | A story has no scene with `scene_type: threshold` | GAP: no dedicated fixture | GAP |
-| BR-I11 | story has resolution scene | `meta.schema.yaml` § integrity_rules | block | A story has no scene with `scene_type: resolution` | GAP: no dedicated fixture | GAP |
-| BR-I12 | interlude only at boundaries | `meta.schema.yaml` § integrity_rules | warn | A scene with `scene_type: interlude` appears in the middle of a story's `scenes[]` (not first or last) | GAP: no dedicated fixture | GAP |
-| BR-I13 | condition satisfiability traceable | `meta.schema.yaml` § integrity_rules | block | A condition node declares no `satisfied_by` scenes — it can never be true | GAP: no dedicated fixture | GAP |
-| BR-I14 | character_state_after required when state declared | `meta.schema.yaml` § integrity_rules | warn | `character_state` is declared without `character_state_after` | GAP: no dedicated fixture | GAP |
-| BR-I15 | emotional arc scenes have character_state | `meta.schema.yaml` § integrity_rules | warn | A story declares `emotional_arc` but a referenced scene lacks `character_state` | GAP: no dedicated fixture | GAP |
-| BR-I16 | emotional vocabulary term valid | `meta.schema.yaml` § integrity_rules | warn | `character_state.emotional` does not resolve to a term in `meta.emotion-vocabulary.yaml` | GAP: no dedicated fixture | GAP |
+| BR-I9 | world_change recommended on typed-precondition source | `meta.schema.yaml` § integrity_rules | warn | A scene is referenced as the `source` in a typed precondition but declares no `world_change` array | `test.world-change-missing-on-source` | ACTIVE |
+| BR-I10 | story has threshold scene | `meta.schema.yaml` § integrity_rules | block | A story has no scene with `scene_type: threshold` (genre-gated) | `test.story-no-threshold-scene` | ACTIVE |
+| BR-I11 | story has resolution scene | `meta.schema.yaml` § integrity_rules | block | A story has no scene with `scene_type: resolution` (genre-gated) | `test.story-no-resolution-scene` | ACTIVE |
+| BR-I12 | interlude only at boundaries | `meta.schema.yaml` § integrity_rules | warn | A scene with `scene_type: interlude` appears in the middle of a story's `scenes[]` (not first or last) | `test.interlude-at-middle` | ACTIVE |
+| BR-I13 | condition satisfiability traceable | `meta.schema.yaml` § integrity_rules | block | A condition node declares no `satisfied_by` scenes — it can never be true | `test.condition-no-satisfied-by` | ACTIVE |
+| BR-I14 | character_state_after required when state declared | `meta.schema.yaml` § integrity_rules | warn | `character_state` is declared without `character_state_after` | `test.character-state-missing-after` | ACTIVE |
+| BR-I15 | emotional arc scenes have character_state | `meta.schema.yaml` § integrity_rules | warn | A story declares `emotional_arc` but a referenced scene lacks `character_state` | `test.emotional-arc-no-character-state` | ACTIVE |
+| BR-I16 | emotional vocabulary term valid | `meta.schema.yaml` § integrity_rules | warn | `character_state.emotional` or `character_state_after.emotional` does not resolve to a term in `meta.emotion-vocabulary.yaml` | `test.emotional-vocabulary-invalid-term` | ACTIVE |
 | BR-I17 | milestone forward coherence | `meta.schema.yaml` § integrity_rules | warn | A scene in milestone M has a typed precondition sourcing from a scene in milestone > M | `test.milestone-forward-coherence` | ACTIVE |
 | BR-I18 | QUS conflict-free candidate | `meta.schema.yaml` § integrity_rules | warn | Two scenes set the same `world_change[].sets` key to different values with no `contradicts` edge | `test.qus-conflict-candidate` | ACTIVE |
 | BR-I19 | cross-story coherence — closed entry | Pass 3 cross-story checks | block | A downstream story requires a condition that a prior story's `world_change` permanently closes | `test.cross-story-closed-entry` | ACTIVE |
@@ -94,7 +94,7 @@ Per-story checks against the INVEST criteria. Defined in `nsm/meta.invest-gate.y
 | BR-IV1 | `invest.i-dependent-story` | I — Independent | `meta.invest-gate.yaml` | warn | `connections.follows_from` non-empty | `test.invest-i-dependent` | ACTIVE |
 | BR-IV2 | `invest.v-no-happy-path` | V — Valuable | `meta.invest-gate.yaml` | warn | No scene in story has `scene_type: happy-path` — relies on semantic scene type convention; all active universes satisfy via compound `scene_type` arrays (e.g. `["resolution", "happy-path"]`) | `test.invest-v-no-happy-path` | ACTIVE |
 | BR-IV3 | `invest.e-no-scenes` | E — Estimable | `meta.invest-gate.yaml` | block | `scenes[]` empty | `test.invest-e-no-scenes` | ACTIVE |
-| BR-IV4 | `invest.e-no-world-effects` | E — Estimable | `meta.invest-gate.yaml` | warn | `world_effects` present but empty (partial: absent case not caught) | `test.invest-e-no-scenes` (indirect) | GAP |
+| BR-IV4 | `invest.e-no-world-effects` | E — Estimable | `meta.invest-gate.yaml` | warn | `world_effects` present-but-empty or absent (genre-gated for absent case) | `test.invest-e-no-world-effects-absent` | ACTIVE |
 | BR-IV5 | `invest.s-oversized` | S — Small | `meta.invest-gate.yaml` | warn | `len(scenes[]) > 7` | `test.invest-s-oversized` | ACTIVE |
 | BR-IV6 | `invest.t-no-adversarial` | T — Testable | `meta.invest-gate.yaml` | warn | No scene with `scene_type: adversarial` and no `contrasts_with` pointing to one — relies on semantic scene type convention; all active universes satisfy via compound `scene_type` arrays | `test.invest-t-no-adversarial` | ACTIVE |
 
@@ -140,8 +140,8 @@ Rules governing the meaning and validity of typed edges between nodes. Defined i
 |---|---|---|---|---|---|---|
 | BR-C1 | follows_from chains must be satisfiable | `meta.connection-types.yaml` | block | Source's `world_change` does not cover consumer's `preconditions` | `test.orphaned-precondition` | ACTIVE |
 | BR-C2 | no circular follows_from | `meta.connection-types.yaml` | block | Transitive follows_from loop detected | `test.circular-follows-from` | ACTIVE |
-| BR-C3 | contrasts_with requires 2+ shared elements | `meta.connection-types.yaml` | warn | contrasts_with pair shares fewer than 2 of: character, location, object | GAP: no dedicated fixture | GAP |
-| BR-C4 | parallel and follows_from cannot coexist | `meta.connection-types.yaml` | warn | Same node pair has both `runs_parallel_to` and `follows_from` | GAP: no dedicated fixture | GAP |
+| BR-C3 | contrasts_with requires 2+ shared elements | `meta.connection-types.yaml` | warn | contrasts_with pair shares fewer than 2 of: character, location, object | `test.contrasts-with-insufficient-shared` | ACTIVE |
+| BR-C4 | parallel and follows_from cannot coexist | `meta.connection-types.yaml` | warn | Same node pair has both `runs_parallel_to` and `follows_from` | `test.parallel-follows-from-coexist` | ACTIVE |
 | BR-C5 | contradicts blocks merge | `meta.connection-types.yaml` | block | Unresolved `contradicts` edge — see `rule.contradiction-must-resolve` | `test.unresolved-contradiction` | ACTIVE |
 | BR-C6 | foreshadows targets are warnings, not errors | `meta.connection-types.yaml` | warn | `foreshadows` target does not exist | (covered by stub tests) | ACTIVE |
 | BR-C7 | rules_in_effect > 2 triggers SPIDR R | `meta.connection-types.yaml` | inform | Scene references more than 2 rules | `test.spidr-story-soft-block`, `test.spidr-story-hard-block` | ACTIVE |
@@ -188,24 +188,10 @@ Rules defined in authoritative sources where the validator check is not yet impl
 
 | BR ID | Rule | Category | Blocking? | Path to Active |
 |---|---|---|---|---|
-| BR-S8 | character_gate references attribute not ID | Schema | No (warn) | Implement Pass 1 check + add fixture |
-| BR-S10 | character_state_after required with character_state | Schema | No (warn) | Implement Pass 1 check + add fixture (duplicate of BR-I14) |
-| BR-S11 | emotional vocabulary term valid | Schema | No (warn) | Implement vocabulary check + add fixture (duplicate of BR-I16) |
-| BR-S12 | object.exposes subset of outcomes | Schema | No (warn) | Decide: DEPRECATED (inverse enforced by BR-N7) or redesign |
-| BR-I6 | every object has adversarial scene | Graph | No (warn) | Redefine for structural types (no `adversarial` scene_type); implement + add fixture |
-| BR-I9 | world_change recommended on typed-precondition source | Graph | No (warn) | Implement Pass 3 warn + add fixture |
-| BR-I10 | story has threshold scene | Graph | **Yes (block)** | Backfill threshold scenes in all active stories; implement check; add fixture |
-| BR-I11 | story has resolution scene | Graph | **Yes (block)** | Backfill resolution scenes in all active stories; implement check; add fixture |
-| BR-I12 | interlude only at boundaries | Graph | No (warn) | Implement boundary check + add fixture |
-| BR-I13 | condition satisfiability traceable | Graph | **Yes (block)** | Implement condition node check + add fixture |
-| BR-I14 | character_state_after required when state declared | Graph | No (warn) | Implement Pass 3 check + add fixture (duplicate of BR-S10) |
-| BR-I15 | emotional arc scenes have character_state | Graph | No (warn) | Implement check + add fixture |
-| BR-I16 | emotional vocabulary term valid | Graph | No (warn) | Implement vocabulary check + add fixture (duplicate of BR-S11) |
-| BR-IV4 | invest.e-no-world-effects | INVEST | No (warn) | Fix `_pass3_invest.py` to catch absent case (not just present-but-empty); add dedicated fixture |
-| BR-C3 | contrasts_with requires 2+ shared elements | Connections | No (warn) | Implement check + add fixture |
-| BR-C4 | parallel and follows_from cannot coexist | Connections | No (warn) | Implement check + add fixture |
+| BR-S10 | character_state_after required with character_state | Schema | No (warn) | Pass 3 equivalent (BR-I14) is ACTIVE; Pass 1 check not yet implemented |
+| BR-S11 | emotional vocabulary term valid | Schema | No (warn) | Pass 3 equivalent (BR-I16) is ACTIVE; Pass 1 check not yet implemented |
 
-**Three blocking rules (BR-I10, BR-I11, BR-I13) are the highest priority gap.** BR-I10 and BR-I11 require backfilling scene types across all active universes before the check can be added without breaking validation.
+**No blocking gaps remain.** All 13 previously-GAP rules (BR-S8, BR-I6, BR-I9, BR-I10, BR-I11, BR-I12, BR-I13, BR-I14, BR-I15, BR-I16, BR-IV4, BR-C3, BR-C4) were promoted to ACTIVE in the Goal #0 push. BR-S12 was DEPRECATED. Only BR-S10 and BR-S11 remain as GAP — their Pass 3 equivalents (BR-I14 and BR-I16) are fully implemented; the remaining gap is the Pass 1 schema-level duplicate check.
 
 ---
 

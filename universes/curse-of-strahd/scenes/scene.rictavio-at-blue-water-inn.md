@@ -8,7 +8,7 @@
   "primary_character": "character.adventuring-party",
   "location": "location.blue-water-inn",
   "object": "object.expert-hunter",
-  "scene_type": "standard",
+  "scene_type": ["threshold", "standard"],
   "prominence": "moderate",
   "pass_threshold": 0.85,
   "preconditions": [

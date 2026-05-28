@@ -6,7 +6,7 @@
   "status": "active",
   "owned_by": "curse-of-strahd",
   "assertion": "The bones of Saint Andral have been removed from St. Andral's Church, destroying its consecrated sanctuary status.",
-  "satisfied_by": [],
+  "satisfied_by": ["scene.bones-of-st-andral-stolen"],
   "tags": ["curse-of-strahd", "vallaki", "st-andrals-church"]
 }
 ```

@@ -9,19 +9,19 @@
   "location": "location.validation-pipeline",
   "object": "object.nsm-validator",
   "scene_type": "threshold",
-  "pass_threshold": 0.90,
+  "pass_threshold": 0.9,
   "prominence": "major",
   "preconditions": [
     "all nodes in the universe pass Pass 1 schema conformance (scene.pass1-passed outcome: schema-conformant)"
   ],
   "character_state": {
-    "emotional": "focused",
-    "expectation": "The references are correct — every connection ID points to a node that exists",
+    "emotional": "interested",
+    "expectation": "The references are correct \u2014 every connection ID points to a node that exists",
     "fear": "A broken reference to a node that was renamed or not yet authored, cascading into multiple Pass 2 failures"
   },
   "character_state_after": {
     "emotional": "trusting",
-    "shift": "The graph is connected — every reference resolves, every typed precondition points to a real outcome; the universe is a graph, not just a collection of files"
+    "shift": "The graph is connected \u2014 every reference resolves, every typed precondition points to a real outcome; the universe is a graph, not just a collection of files"
   },
   "world_change": [
     {
@@ -30,11 +30,21 @@
       "outcome_type": "verification"
     }
   ],
-  "tags": ["story-complete", "product-governance", "happy-path"],
+  "tags": [
+    "story-complete",
+    "product-governance",
+    "happy-path"
+  ],
   "connections": {
-    "follows_from": ["scene.pass1-passed"],
-    "leads_to": ["scene.pass3-passed"],
-    "rules_in_effect": ["rule.determinism-boundary"]
+    "follows_from": [
+      "scene.pass1-passed"
+    ],
+    "leads_to": [
+      "scene.pass3-passed"
+    ],
+    "rules_in_effect": [
+      "rule.determinism-boundary"
+    ]
   }
 }
 ```

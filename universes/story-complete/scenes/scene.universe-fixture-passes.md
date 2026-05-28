@@ -8,20 +8,26 @@
   "primary_character": "character.spec-author",
   "location": "location.validation-pipeline",
   "object": "object.nsm-validator",
-  "scene_type": ["resolution", "happy-path"],
-  "pass_threshold": 0.90,
+  "scene_type": [
+    "resolution",
+    "happy-path"
+  ],
+  "pass_threshold": 0.9,
   "prominence": "major",
   "preconditions": [
-    { "source": "scene.pass3-passed", "outcome": "semantic-graph-valid" }
+    {
+      "source": "scene.pass3-passed",
+      "outcome": "semantic-graph-valid"
+    }
   ],
   "character_state": {
     "emotional": "confident",
-    "expectation": "The universe-level assertions will pass — they were designed to match the invariants that are actually present in the universe",
+    "expectation": "The universe-level assertions will pass \u2014 they were designed to match the invariants that are actually present in the universe",
     "fear": "A universe assertion that was authored incorrectly or that references an outcome that was renamed"
   },
   "character_state_after": {
-    "emotional": "accomplished",
-    "shift": "The universe is fully validated — structural, referential, semantic, and domain-invariant checks all passed; the spec is ready to export"
+    "emotional": "proud",
+    "shift": "The universe is fully validated \u2014 structural, referential, semantic, and domain-invariant checks all passed; the spec is ready to export"
   },
   "world_change": [
     {
@@ -35,11 +41,21 @@
       "outcome_type": "signal"
     }
   ],
-  "tags": ["story-complete", "product-governance", "happy-path"],
+  "tags": [
+    "story-complete",
+    "product-governance",
+    "happy-path"
+  ],
   "connections": {
-    "follows_from": ["scene.pass3-passed"],
-    "leads_to": ["scene.universe-serialized"],
-    "rules_in_effect": ["rule.determinism-boundary"]
+    "follows_from": [
+      "scene.pass3-passed"
+    ],
+    "leads_to": [
+      "scene.universe-serialized"
+    ],
+    "rules_in_effect": [
+      "rule.determinism-boundary"
+    ]
   }
 }
 ```

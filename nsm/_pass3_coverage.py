@@ -18,7 +18,7 @@ if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
 from _node_io import Issue, NodeFile
-from _common import _get_connections, _get_depends_on, _get_rules_in_effect
+from _common import _get_connections, _get_depends_on, _get_rules_in_effect, _get_scene_types
 
 
 def _p3_check_object_coverage(
@@ -108,5 +108,34 @@ def _p3_check_rule_coverage(
                     f"{rule_id} does not appear in the 'connections.rules_in_effect' "
                     f"of any scene — rule is declared but never exercised; "
                     f"it cannot be empirically validated"
+                ),
+            ))
+
+
+def _p3_check_object_adversarial_coverage(
+    scenes: dict[str, "NodeFile"], objects: dict[str, "NodeFile"],
+    issues: list["Issue"]
+) -> None:
+    """BR-I6. Warn if an object has no adversarial scene exercising it."""
+    dependency_objects: set[str] = set()
+    for obj_node in objects.values():
+        dependency_objects.update(_get_depends_on(obj_node.header))
+    adversarial_objects: set[str] = set()
+    for scene_node in scenes.values():
+        if "adversarial" in _get_scene_types(scene_node.header):
+            obj = scene_node.header.get("object")
+            if obj:
+                adversarial_objects.add(obj)
+    for obj_id in objects:
+        if obj_id in dependency_objects:
+            continue
+        if obj_id not in adversarial_objects:
+            issues.append(Issue(
+                node_id=obj_id, pass_num=3,
+                field="connections.scenes", severity="warn",
+                reason=(
+                    f"{obj_id} has no adversarial scene — failure modes for this "
+                    f"capability are untested; add a scene with scene_type: adversarial "
+                    f"that exercises {obj_id} (BR-I6)"
                 ),
             ))
