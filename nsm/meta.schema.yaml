@@ -1219,3 +1219,11 @@ integrity_rules:
       Only fires when at least one scene uses world_change[].sets.
     severity: warning
     pass: 3
+
+---
+
+enum_values:
+  status: [stub, draft, active, deprecated]
+  universe_role: [standard, test-fixture, self-model]
+  rule_category: [performance, security, accessibility, reliability, scalability, privacy, physics]
+  rule_review_frequency: [every-sprint, every-release, monthly, on-architecture-change, on-dependency-update, on-world-change]

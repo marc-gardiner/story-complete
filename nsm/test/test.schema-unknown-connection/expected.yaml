@@ -1,0 +1,22 @@
+id: test.schema-unknown-connection
+business_rule: [BR-C8]
+description: >
+  Scene with connections.invented_connection_type — a key not registered in
+  meta.connection-types.yaml — triggers a Pass 1 warn. Known structural keys
+  (scenes, depends_on, appears_in, etc.) are exempt. Primary test: BR-C8 -
+  unregistered connection type key warns at Pass 1.
+pass_1_result: warn
+pass_2_result: pass
+pass_3_result: pass
+failures: []
+warnings:
+  - node_id: scene.unknown-conn-scene
+    pass: 1
+    field: connections.invented_connection_type
+    severity: warn
+    reason: >
+      connection key 'invented_connection_type' is not registered in
+      meta.connection-types.yaml; known types: ['contradicts', 'contrasts_with',
+      'follows_from', 'foreshadows', 'leads_to', 'required_by', 'rules_in_effect',
+      'runs_parallel_to', 'satisfied_by', 'shares_character', 'shares_location',
+      'shares_object', 'violated_by']

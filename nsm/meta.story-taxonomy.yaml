@@ -304,6 +304,40 @@ scene_types:
       - scene.strahd-redeemed (compromise)
       - scene.job-offer-accepted
 
+  # Legacy semantic types — recognised by the validator but superseded.
+  # Use coverage_role: <value> instead (see ROADMAP Goal 5).
+  # These remain here so that existing nodes authored before schema v1.2
+  # pass the scene_type enum check without requiring immediate migration.
+
+  happy-path:
+    status: legacy
+    description: >
+      Superseded by coverage_role: happy-path. Marks the success path of a scene.
+      Existing nodes may retain this value; new nodes should use coverage_role.
+    framework: pre-v1.2 semantic classification
+
+  adversarial:
+    status: legacy
+    description: >
+      Superseded by coverage_role: adversarial. Marks failure-mode and edge-case
+      content. Existing nodes may retain this value; new nodes should use coverage_role.
+    framework: pre-v1.2 semantic classification
+
+  edge-case:
+    status: legacy
+    description: "Superseded by coverage_role: edge-case."
+    framework: pre-v1.2 semantic classification
+
+  discovery:
+    status: legacy
+    description: "Superseded by coverage_role: discovery."
+    framework: pre-v1.2 semantic classification
+
+  decision:
+    status: legacy
+    description: "Superseded by coverage_role: decision."
+    framework: pre-v1.2 semantic classification
+
 ---
 
 coverage_rules:
