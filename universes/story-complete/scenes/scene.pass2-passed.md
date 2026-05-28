@@ -43,7 +43,8 @@
       "scene.pass3-passed"
     ],
     "rules_in_effect": [
-      "rule.determinism-boundary"
+      "rule.determinism-boundary",
+      "rule.meta-file-authority"
     ]
   }
 }

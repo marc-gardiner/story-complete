@@ -3,12 +3,13 @@
   "id": "rule.narrative-integrity-framework",
   "type": "rule",
   "version": "1.0",
-  "status": "stub",
+  "status": "active",
   "owned_by": "story-complete-team",
   "category": "reliability",
   "assertion": "Four narrative theory frameworks each govern exactly one structural relationship in the spec graph. Propp governs Rule x Location (spine transitions). Greimas governs Story x Rule integrity (actant role consistency). Dramatica governs Signal x Reaction symmetry. Genette governs Scene x Object knowledge boundaries. Each framework's rules fire only for the genres where they apply.",
   "applies_to": ["object.nsm-validator"],
   "review_frequency": "on-architecture-change",
+  "mitigation": "Narrative integrity violations are warnings, not blocks (except propp.sequence-violation, which is blocking for all genres). Violations signal design decisions that require documentation — either correct the structure or document why the violation is intentional in the story's decision_log.",
   "tags": ["story-complete", "product-governance"]
 }
 ```

@@ -55,7 +55,8 @@
     ],
     "contrasts_with": [],
     "rules_in_effect": [
-      "rule.scene-as-fixture"
+      "rule.scene-as-fixture",
+      "rule.narrative-integrity-framework"
     ],
     "leads_to": [
       "scene.architecture-brief-generated"

@@ -129,6 +129,62 @@ Connections are typed claims, not metadata. Each carries a specific meaning enfo
 
 ---
 
+## Development Workflow
+
+Story Complete governs itself with its own framework. Every capability change must follow the same documentation-first discipline that the framework imposes on all other products. The authoritative principle is:
+
+> **Documentation drives schema. Schema drives validator. Validator drives reference universes.**
+
+### The required sequence for any validator capability change
+
+```
+1. docs/BUSINESS-RULES.md
+   Define or update the BR ID: rule text, severity, source, condition, fixture name.
+   If promoting GAP → ACTIVE, update the status column and fixture reference.
+   If adding a new rule, assign the next BR ID and set status to GAP until the fixture exists.
+
+2. universes/story-complete/  (self-model)
+   Update the scene, object, or rule nodes that describe the capability you are adding.
+   If the self-model does not declare the capability, it is unspecced — author the node first.
+   Run `python nsm/validate.py --universe story-complete` before touching any other file.
+
+3. nsm/meta.*.yaml  (only if a schema or taxonomy change is involved)
+   New field → meta.schema.yaml + version bump + backfill across all active universes.
+   New scene type → meta.story-taxonomy.yaml.
+   New connection type → meta.connection-types.yaml.
+
+4. nsm/test/{fixture}/  (fixture before code)
+   Write the regression fixture that defines the expected pass/fail behaviour.
+   The fixture is the spec for the check. The check must make this fixture pass — not the reverse.
+
+5. nsm/_pass*.py  (implementation last)
+   Implement the check. It must make the new fixture pass without breaking any existing fixture.
+   Run `python nsm/validate.py --test` — all fixtures must pass before commit.
+```
+
+### What this means in practice
+
+- If you are tempted to write validator code before updating `docs/BUSINESS-RULES.md`, stop. The rule does not exist until it is catalogued.
+- If `universes/story-complete/` does not describe the check you are about to implement, the check is unspecced. Author the scene or object node first.
+- If you write a fixture and the check makes it pass but the self-model is not updated, the PR is incomplete — the self-model and the implementation have drifted.
+- Stub nodes in `universes/story-complete/` are a lagging indicator: they signal that the self-model has not caught up to the implementation. Every stub rule in the self-model is a governance debt.
+
+### Scope of this rule
+
+This sequence applies to:
+- New validator checks (any pass)
+- Changes to existing check severity or conditions
+- New schema fields or node types
+- New connection types
+- New reasoning modules
+
+It does not apply to:
+- Pure authoring tasks within a non-self-model universe
+- Prose-only changes to existing node files
+- Tooling changes that have no effect on validation output
+
+---
+
 ## Before Starting Any Task
 
 ### Story-scoped authoring session
