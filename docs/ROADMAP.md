@@ -150,19 +150,16 @@ Model Chronium as a complete Story Complete universe. Source material and univer
 
 ---
 
-### 5. Scene Type Coverage Role — Taxonomy Debt `[SEV-1 — fix before any external user exposure]`
+### 5. Scene Type Coverage Role — Schema Compliance Improvement
 
-The `scene_type` taxonomy was changed in schema v1.2 (commit `dadeb15`, May 12 2026) to remove semantic coverage labels (`happy-path`, `adversarial`, `edge-case`, `discovery`, `decision`) in favour of structural position labels (`threshold`, `standard`, `interlude`, `resolution`). The change was correct for structural labelling but was executed as substitution rather than addition. Three components were left in inconsistent states with no automated detection:
+The `scene_type` taxonomy was changed in schema v1.2 (commit `dadeb15`, May 12 2026) to introduce structural position labels (`threshold`, `standard`, `interlude`, `resolution`). All active universes satisfy INVEST V and T today via compound `scene_type` arrays (e.g. `["resolution", "happy-path"]`), so the checks are not broken. However, the convention is undocumented and unsupported by schema: the INVEST checks rely on semantic labels (`happy-path`, `adversarial`) that are no longer in the taxonomy spec. The proper long-term fix is to add an explicit `coverage_role` field so INVEST checks are schema-compliant and not convention-dependent.
 
-| Component | State |
+| Component | Current State |
 |---|---|
-| `nsm/meta.story-taxonomy.yaml` v1.2+ | Structural labels only — **correct** |
-| `nsm/_pass3_invest.py` | Still checks `happy-path` and `adversarial` — **perpetually unsatisfiable** |
-| `nsm/meta.invest-gate.yaml` | Never updated; conditions reference removed `scene_type` values |
-| `docs/AUTHORING.md` lines 102–103 | Lists structural labels, then says "Missing adversarial coverage" — **self-contradictory** |
-| `docs/README.md` line 375 / 378 | INVEST V partially updated ("resolution path"); INVEST T not updated |
-
-The genre profile system (`meta.genre-profiles.yaml`) correctly modulates severity but cannot make unsatisfiable conditions satisfiable. Career Compass passes the INVEST checks today only because its scenes carry stale `happy-path` / `adversarial` `scene_type` labels authored before v1.2. Chronium was authored correctly under the current schema and fails perpetually as a result.
+| `nsm/meta.story-taxonomy.yaml` v1.2+ | Structural labels only — correct; semantic labels used as compound values by convention |
+| `nsm/_pass3_invest.py` | Checks `happy-path` / `adversarial` in scene_type — works via convention; not schema-compliant |
+| `nsm/meta.invest-gate.yaml` | Conditions reference semantic `scene_type` values; accurate in practice, not schema-compliant |
+| `docs/AUTHORING.md` lines 102–103 | Lists structural labels, then says "Missing adversarial coverage" — self-contradictory |
 
 **Forward fix — add `coverage_role` as an optional additive field:**
 
@@ -174,7 +171,7 @@ The genre profile system (`meta.genre-profiles.yaml`) correctly modulates severi
 - [ ] Update `docs/AUTHORING.md` and `docs/README.md` to document `coverage_role` and remove contradictions
 - [ ] Add regression fixtures: one passing (scene with `coverage_role: adversarial` satisfies INVEST T) and one failing (no `coverage_role` in story, genre requires it)
 
-**Dependency:** Chronium roadmap Phase 4 (scene type completeness) blocks on this fix being in place first — otherwise INVEST checks in Chronium are unsatisfiable by design regardless of scenes authored.
+**Note:** BR-IV2 and BR-IV6 are now classified ACTIVE (not SEV-1). This goal upgrades them from convention-based to schema-compliant, which is required before any universe authored strictly with structural-only `scene_type` values can satisfy INVEST checks.
 
 ---
 

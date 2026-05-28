@@ -24,10 +24,7 @@ except ImportError:
 # so they cannot have fixture coverage and are excluded from the gap check.
 MANUAL_ONLY_PREFIXES = ("BR-G",)
 
-# BR IDs that are intentionally SEV-1 broken (checks unsatisfiable) —
-# they HAVE fixtures (which test the broken behaviour), so they ARE covered.
-# Listed here only for documentation; not excluded from coverage checks.
-SEV1_BROKEN = {"BR-IV2", "BR-IV6"}
+SEV1_BROKEN: set[str] = set()  # No rules currently classified SEV-1
 
 
 def _is_manual(br_id: str) -> bool:
@@ -177,8 +174,7 @@ def check_coverage(
             f"no covering fixture:"
         )
         for bid in uncovered:
-            sev1 = " [SEV-1 BROKEN]" if bid in SEV1_BROKEN else ""
-            messages.append(f"  {bid}{sev1}")
+            messages.append(f"  {bid}")
         messages.append(
             "  → Add a fixture for each uncovered rule, or mark it "
             "'GAP' in the Status column of docs/BUSINESS-RULES.md "
