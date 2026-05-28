@@ -3,60 +3,22 @@ business_rule: [BR-S1, BR-S2, BR-S3, BR-I1, BR-IV1]
 description: >
   The story-complete universe is the canonical golden fixture for the `product-spec`
   genre — the product modelling itself with its own tool. This fixture confirms that
-  the full universe (8 stories, 15 active scenes, 7 active objects, 4 rules) passes
+  the full universe (8 stories, 15 active scenes, 7 active objects, 10 rules) passes
   all four validation passes with no blocking failures. Pass 1 and Pass 2 are clean
   — no stub nodes remain. The only permitted warnings are: INVEST I warns for
-  intentionally chained stories, and SPIDR advisory informs. Any blocking failure
-  in this fixture means the product spec has drifted from its own validator.
+  intentionally chained stories, and SPIDR advisory informs/soft-blocks. Any blocking
+  failure in this fixture means the product spec has drifted from its own validator.
 schema_version: "1.7"
 
 universe_path: "../../../universes/story-complete"
 
-pass_1_result: warn
+pass_1_result: pass
 pass_2_result: pass
 pass_3_result: warn
 pass_4_result: pass
 
 failures: []
 warnings:
-  # Pass 1 — governance rule nodes are stub (documentation nodes; wiring to scenes deferred)
-  - node_id: rule.invest-gate
-    pass: 1
-    field: status
-    severity: warn
-    reason: >
-      node rule.invest-gate has status: stub — content not yet authored
-  - node_id: rule.meta-file-authority
-    pass: 1
-    field: status
-    severity: warn
-    reason: >
-      node rule.meta-file-authority has status: stub — content not yet authored
-  - node_id: rule.narrative-integrity-framework
-    pass: 1
-    field: status
-    severity: warn
-    reason: >
-      node rule.narrative-integrity-framework has status: stub — content not yet authored
-  - node_id: rule.precondition-satisfiability
-    pass: 1
-    field: status
-    severity: warn
-    reason: >
-      node rule.precondition-satisfiability has status: stub — content not yet authored
-  - node_id: rule.schema-conformance
-    pass: 1
-    field: status
-    severity: warn
-    reason: >
-      node rule.schema-conformance has status: stub — content not yet authored
-  - node_id: rule.spidr-gate
-    pass: 1
-    field: status
-    severity: warn
-    reason: >
-      node rule.spidr-gate has status: stub — content not yet authored
-
   # Pass 3 — universe_role self-model INFORM (expected; maintenance reminder)
   - node_id: universe.story-complete
     pass: 3
@@ -344,13 +306,20 @@ warnings:
       scene references quantitative rule rule.graph-flatness (escalation_threshold
       declared) — P dimension triggered; verify that performance and functional outcomes
       are specified in separate expected outcomes or separate scenes (SPIDR P dimension)
+  - node_id: scene.pass3-passed
+    pass: 3
+    field: connections.rules_in_effect
+    severity: inform
+    reason: >
+      scene references 4 rules_in_effect — R dimension triggered; scenes with more than
+      2 active rules may be covering a rules/policy split scenario (SPIDR R dimension)
   - node_id: story.validation-driven-iteration
     pass: 3
     field: scenes
-    severity: inform
+    severity: warn
     reason: >
-      story triggers 1 SPIDR dimension (P) — splitting opportunity; no action required
-      but splitting may improve delivery granularity (SPIDR 1-dimension inform)
+      story triggers 2 SPIDR dimensions (P, R) — soft split signal; consider splitting
+      this story by dimension before merge (SPIDR 2-dimension warn)
 
 # Nodes in the story-complete universe:
 nodes:
@@ -374,7 +343,13 @@ nodes:
     - rule.contradiction-must-resolve
     - rule.determinism-boundary
     - rule.graph-flatness
+    - rule.invest-gate
+    - rule.meta-file-authority
+    - rule.narrative-integrity-framework
+    - rule.precondition-satisfiability
     - rule.scene-as-fixture
+    - rule.schema-conformance
+    - rule.spidr-gate
   scenes:
     - scene.ai-context-injected
     - scene.architecture-brief-generated

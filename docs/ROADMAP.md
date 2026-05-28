@@ -69,115 +69,49 @@ Story Complete is a **validation service**. It does not provide an authoring too
 
 *Goals are numbered as stable identifiers, not priority ranks. Current sequencing is in the Active Priority Stack above. Goals 10–12 are the immediate Phase 4 work; all others are subsequent.*
 
-### 0. Promote All 16 GAP Rules to ACTIVE `[next immediate priority]`
+### 0. Repository & Codebase Health
 
-16 business rules in `docs/BUSINESS-RULES.md` have Status: GAP — each is defined in an authoritative source but lacks a validator check, a dedicated fixture, or both. This goal promotes all of them to ACTIVE.
+*Source: project health check run 2026-05-28. 13 findings: 0 Critical, 4 High, 5 Medium, 4 Low.*
 
-**Pre-work completed (this session):**
-- Full audit of all 16 GAP rules, their categories, and universe impact
-- Identified 15 active stories missing `threshold` or `resolution` scene types
-- Identified 14 `condition.*` nodes in `curse-of-strahd` with empty `satisfied_by`
-- Identified 63 emotional terms in use that are absent from `meta.emotion-vocabulary.yaml`
-- Confirmed 0 stories missing `world_effects` (BR-IV4 is a code-only fix)
-- Confirmed no current universe has `interlude` in a middle position (BR-I12 is a new safeguard)
-- **BR-S12 decision:** DEPRECATED — inverse direction already enforced by BR-N7 (Genette focalization)
-- **BR-S10/BR-I14 and BR-S11/BR-I16:** consolidate each duplicate pair into a single check
+#### A. High — act this sprint
 
-**Work items:**
+- [ ] **Commit or gitignore `tools/visualize_radial.py` + `tools/visualize_radial_template.html`** (400 + 980 lines, untracked). Finished work product at risk of loss if working tree is cleaned. Commit on current branch or add to `.gitignore` if intentionally local.
 
-#### A. Validator implementation (new checks in `nsm/`)
+- [ ] **Split `nsm/_pass3_graph.py`** (791 lines, 21 functions) into two modules:
+  - `nsm/_pass3_graph.py` — graph integrity checks (circular follows_from, orphaned preconditions, typed outcomes, cross-story coherence, milestone, QUS, world_change, condition satisfiability, threshold/resolution/interlude)
+  - `nsm/_pass3_node_state.py` — node-state checks (character state completeness, emotional arc, emotional vocabulary, contrasts_with shared elements, parallel/follows_from coexist)
+  - Update `_pass3.py` imports accordingly. No behaviour change; pure extraction.
 
-| Check | File | Rule(s) |
-|---|---|---|
-| `_p1_check_character_gate` — warn if `character_gate` contains a node ID | `_pass1.py` | BR-S8 |
-| `_p3_check_character_state_completeness` — warn if `character_state` declared but `character_state_after` absent | `_pass3_graph.py` | BR-I14 (consolidates BR-S10) |
-| `_p3_check_emotional_vocabulary` — warn if `character_state.emotional` not in `meta.emotion-vocabulary.yaml` | `_pass3_graph.py` or `_pass1.py` | BR-I16 (consolidates BR-S11) |
-| `_p3_check_object_adversarial_coverage` — warn if object has no adversarial scene | `_pass3_coverage.py` | BR-I6 |
-| `_p3_check_world_change_on_typed_source` — warn if scene is typed-precondition source but declares no `world_change` | `_pass3_graph.py` | BR-I9 |
-| `_p3_check_story_has_threshold_scene` — block if story has no scene with `scene_type: threshold` | `_pass3_graph.py` | BR-I10 |
-| `_p3_check_story_has_resolution_scene` — block if story has no scene with `scene_type: resolution` | `_pass3_graph.py` | BR-I11 |
-| `_p3_check_interlude_at_boundaries` — warn if interlude scene appears in middle of story's `scenes[]` | `_pass3_graph.py` | BR-I12 |
-| `_p3_check_condition_satisfiability` — block if condition node declares no `satisfied_by` scenes | `_pass3_graph.py` | BR-I13 |
-| `_p3_check_emotional_arc_has_character_state` — warn if story declares `emotional_arc` but a scene lacks `character_state` | `_pass3_graph.py` | BR-I15 |
-| Fix `_p3_check_invest` — also warn when `world_effects` is completely absent (not just present-but-empty) | `_pass3_invest.py` | BR-IV4 |
-| `_p3_check_contrasts_with_shared_elements` — warn if `contrasts_with` pair shares fewer than 2 of character/location/object | `_pass3_graph.py` | BR-C3 |
-| `_p3_check_parallel_follows_from_coexist` — warn if same pair has both `runs_parallel_to` and `follows_from` | `_pass3_graph.py` | BR-C4 |
-| Wire all new checks into `run_pass3()` | `_pass3.py` | — |
+- [ ] **Add unit test files for 8 untested Pass 3 modules.** The 88 NSM fixtures cover behaviour end-to-end but unit-level regression does not exist for these modules. A breaking refactor of any one would only be caught if a fixture happens to exercise that path.
 
-#### B. Test fixtures (one per new check)
+  | Module | Test file to create |
+  |---|---|
+  | `nsm/_pass3_arc.py` | `tests/test_pass3_arc.py` |
+  | `nsm/_pass3_coverage.py` | `tests/test_pass3_coverage.py` |
+  | `nsm/_pass3_invest.py` | `tests/test_pass3_invest.py` |
+  | `nsm/_pass3_narrative.py` | `tests/test_pass3_narrative.py` |
+  | `nsm/_pass3_propp.py` | `tests/test_pass3_propp.py` |
+  | `nsm/_pass3_spidr.py` | `tests/test_pass3_spidr.py` |
+  | `nsm/_pass3_telemetry.py` | `tests/test_pass3_telemetry.py` |
+  | `nsm/_pass3_universe_role.py` | `tests/test_pass3_universe_role.py` |
 
-| Fixture | Rule(s) |
-|---|---|
-| `test.character-gate-id-ref` | BR-S8 |
-| `test.character-state-missing-after` | BR-I14 |
-| `test.emotional-vocabulary-invalid-term` | BR-I16 |
-| `test.object-no-adversarial-scene` | BR-I6 |
-| `test.world-change-missing-on-source` | BR-I9 |
-| `test.story-no-threshold-scene` | BR-I10 |
-| `test.story-no-resolution-scene` | BR-I11 |
-| `test.interlude-at-middle` | BR-I12 |
-| `test.condition-no-satisfied-by` | BR-I13 |
-| `test.emotional-arc-no-character-state` | BR-I15 |
-| `test.invest-e-no-world-effects-absent` | BR-IV4 |
-| `test.contrasts-with-insufficient-shared` | BR-C3 |
-| `test.parallel-and-follows-from-coexist` | BR-C4 |
+#### B. Medium — address this quarter
 
-#### C. Expand emotion vocabulary (`nsm/meta.emotion-vocabulary.yaml`)
+- [ ] **`docs/BUSINESS-RULES.md:121` — remove hardcoded `_pass3_narrative.py` filename.** Replace with `nsm/` (the module layer). Governance files must not embed implementation filenames that become stale on module rename.
 
-63 terms currently in use across all universes are absent from the vocabulary. Add them before implementing the vocabulary check, or the check will emit 264 warnings on day one. Terms include: `accomplished`, `alarmed`, `alert`, `aligned`, `apprehensive`, `attentive`, `awed`, `calculating`, `calibrated`, `cautious`, `cautiously-committed`, `cautiously-hopeful`, `cautiously optimistic`, `committed`, `conflicted`, `desperate`, `determined`, `disturbed`, `drained`, `dread`, `engaged`, `exhausted`, `expanded`, `expectant`, `focused`, `grim`, `grim-satisfaction`, `grounded`, `heavy`, `horror`, `impatient`, `intrigued`, `measuring`, `neutral`, `oriented`, `panicked`, `prepared`, `purposeful`, `reassured`, `resigned`, `resolute`, `resolved`, `reverent`, `shaken`, `sobered`, `somber`, `spent`, `surprised`, `suspicious`, `sympathetic`, `tempted`, `tense`, `triumphant`, `uncertain`, `uneasy`, `unsettled`, `urgent`, `waiting`, `wary`, `watchful`, `weary`.
+- [ ] **Reconcile `CHANGELOG.md` location** — file lives at repo root; all other docs live in `docs/`. Either move `CHANGELOG.md` into `docs/` or add a redirect note in `docs/README.md` so contributors find it.
 
-#### D. Backfill `threshold` / `resolution` scene types in 15 active stories
+- [ ] **Verify `universes/curse-of-strahd/*.json` and `universes/three-pigs/*.json` are not tracked on `main`** — `.gitignore` pattern `universes/**/*.json` is correct but a `git ls-files` check on main should confirm clean. Run: `git ls-files 'universes/**/*.json'`.
 
-**career-compass (6 stories):**
+- [ ] **`nsm/check_rule_coverage.py` has no unit test file.** Add `tests/test_check_rule_coverage.py` alongside the Pass 3 unit tests above.
 
-| Story | Scene | Change |
-|---|---|---|
-| `story.account-creation` | `scene.initial-landing` | `happy-path` → `["resolution", "happy-path"]` |
-| `story.applying-to-a-match` | `scene.saving-a-result` | `resolution` → `["threshold", "resolution"]` |
-| `story.career-path-exploration` | `scene.match-explanation-review` | `happy-path` → `["threshold", "happy-path"]` |
-| `story.career-path-exploration` | `scene.career-path-discovery` | `happy-path` → `["resolution", "happy-path"]` |
-| `story.return-visit-job-search` | `scene.return-visit-search` | `happy-path` → `["threshold", "happy-path", "resolution"]` |
-| `story.skills-gap-exploration` | `scene.match-explanation-review` | already handled above |
-| `story.skills-gap-exploration` | `scene.profile-improvement-prompt` | `happy-path` → `["resolution", "happy-path"]` |
-| `story.sparse-profile-journey` | `scene.profile-improvement-prompt` | already handled above |
+#### C. Low — good-to-have
 
-Note: `scene.match-explanation-review` and `scene.profile-improvement-prompt` appear in multiple stories — one edit fixes multiple stories.
+- [ ] **Add `pip-audit` to pre-PR gate or CI.** Already in `requirements-dev.txt`; not yet wired into any automation. Runtime dependencies are minimal but unpinned (minimum-version constraints only, no lock file).
 
-**curse-of-strahd (4 stories):**
+- [ ] **Add `tools/visualize_radial.py` and `tools/mermaid_graph.py` to `docs/ARCHITECTURE.md` tool table.** Neither tool appears in any documentation. New contributors cannot discover them.
 
-| Story | Scene | Change |
-|---|---|---|
-| `story.arrival-in-barovia` | `scene.departure-to-vallaki` | `["interlude", "happy-path"]` → `["interlude", "happy-path", "resolution"]` |
-| `story.festival-of-the-blazing-sun` | `scene.festival-of-blazing-sun` | `["resolution", "happy-path"]` → `["threshold", "resolution", "happy-path"]` |
-| `story.van-richten-unmasked` | `scene.rictavio-at-blue-water-inn` | `standard` → `["threshold", "standard"]` |
-| `story.werewolf-den` | `scene.lake-zarovich-crossing` | `interlude` → `["threshold", "interlude"]` |
-
-**plausible (1 story):**
-
-| Story | Scene | Change |
-|---|---|---|
-| `story.first-week-with-plausible` | `scene.reading-the-dashboard` | `happy-path` → `["resolution", "happy-path"]` |
-
-**story-complete (4 stories):**
-
-| Story | Scene | Change |
-|---|---|---|
-| `story.ai-assisted-authoring` | `scene.node-drafted-with-ai` | `["threshold", "happy-path"]` → `["threshold", "happy-path", "resolution"]` |
-| `story.contradiction-resolution` | `scene.contradiction-flagged` | `["standard", "adversarial"]` → `["threshold", "standard", "adversarial"]` |
-| `story.delivery-export` | `scene.gherkin-exported` | `["threshold", "happy-path"]` → `["threshold", "happy-path", "resolution"]` |
-| `story.plugin-assisted-authoring` | `scene.spec-validated-in-obsidian` | `["threshold", "happy-path"]` → `["threshold", "happy-path", "resolution"]` |
-
-#### E. Add `satisfied_by` connections to 14 `curse-of-strahd` condition nodes
-
-BR-I13 blocks any condition node with empty `satisfied_by`. All 14 condition nodes in `curse-of-strahd` currently have `satisfied_by: []`. Read each condition node and the scene graph to identify the producing scene, then add the connection. Conditions: `condition.all-artifacts-held`, `condition.amber-temple-accessed`, `condition.bones-returned`, `condition.bones-stolen`, `condition.dragon-skull-restored`, `condition.holy-symbol-location-known`, `condition.ireena-escorted-safely`, `condition.key-ally-identified`, `condition.strahd-invitation-received`, `condition.sunsword-location-known`, `condition.tome-location-known`, `condition.vallaki-journey-begun`, `condition.vallaki-political-crisis`, `condition.winery-restored`.
-
-#### F. Mark BR-S12 DEPRECATED in `docs/BUSINESS-RULES.md`
-
-Change Status from `GAP` to `DEPRECATED`. Reason: the inverse direction (scene precondition references outcome not in `object.exposes`) is already enforced by BR-N7 (Genette focalization). Implementing the forward direction (object.exposes must be a subset of outcomes{}) duplicates the same integrity guarantee with additional false-positive risk.
-
-#### G. Update `docs/BUSINESS-RULES.md`
-
-Update Status column for all 15 promoted rules (BR-S8, BR-I14, BR-I16, BR-I6, BR-I9, BR-I10, BR-I11, BR-I12, BR-I13, BR-I15, BR-IV4, BR-C3, BR-C4) from `GAP` → `ACTIVE`. Update Fixture column for each. Update Gap Summary table: remove the 15 promoted rules, update the note about BR-I10/I11/I13 blocking rules. Add BR-S12 as `DEPRECATED`. Consolidate BR-S10→BR-I14 and BR-S11→BR-I16 in catalog text.
+- [ ] **Consider a lock file (`pip-compile` or `uv lock`).** All four runtime dependencies are pinned to minimum versions only. A lock file would make builds reproducible and make `pip-audit` results deterministic.
 
 ---
 
@@ -628,8 +562,6 @@ Story Complete produces the validated graph. Ecosystem integrations are the surf
 
 ### Implementation Project Templates
 
-- [x] `templates/CLAUDE.md` — Claude Code context file for implementation projects; instructs Claude on graph literacy, node type semantics, connection meanings, task patterns, invariants, and the upstream reporting protocol
-- [x] `docs/SETUP.md` — "Starting an Implementation Project" section documenting the `story-spec/` convention
 - [ ] `tools/init-impl-project.py` — scaffolding script: accepts `--universe <name>` and `--output <dir>`; runs `nsm-context export`, copies `templates/CLAUDE.md`, creates `story-spec/`
 
 ---

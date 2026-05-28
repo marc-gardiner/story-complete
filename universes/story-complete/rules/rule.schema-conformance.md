@@ -3,12 +3,13 @@
   "id": "rule.schema-conformance",
   "type": "rule",
   "version": "1.0",
-  "status": "stub",
+  "status": "active",
   "owned_by": "story-complete-team",
   "category": "reliability",
   "assertion": "Every node file must declare a valid id matching its type prefix, a status in the allowed enum, and all required fields for its node type. Violation blocks the node from passing Pass 1.",
   "applies_to": ["object.nsm-validator"],
   "review_frequency": "on-architecture-change",
+  "mitigation": "Pass 1 reports the specific node, field, and invalid or missing value. The fix is always local to the failing file — correct the field and re-run. No graph restructuring required.",
   "tags": ["story-complete", "product-governance"]
 }
 ```

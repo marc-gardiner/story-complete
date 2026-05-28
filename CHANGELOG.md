@@ -5,6 +5,37 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Implementation Project Templates] — 2026-05-28
+
+### Added
+- `templates/CLAUDE.md` — Claude Code context file for implementation projects; instructs Claude on graph literacy, node type semantics, connection meanings, task patterns, invariants, and the upstream reporting protocol
+- `docs/SETUP.md` — "Starting an Implementation Project" section documenting the `story-spec/` convention
+
+---
+
+## [Goal #0 — Promote all GAP business rules to ACTIVE] — 2026-05-28
+
+### Added
+- 13 new Pass 3 validator checks: `_p3_check_character_state_completeness`, `_p3_check_emotional_vocabulary`, `_p3_check_object_adversarial_coverage`, `_p3_check_world_change_on_typed_source`, `_p3_check_story_has_threshold_scene`, `_p3_check_story_has_resolution_scene`, `_p3_check_interlude_at_boundaries`, `_p3_check_condition_satisfiability`, `_p3_check_emotional_arc_has_character_state`, `_p3_check_contrasts_with_shared_elements`, `_p3_check_parallel_follows_from_coexist`, `_p3_check_object_adversarial_coverage`; Pass 1 check `_p1_check_character_gate_id_ref`
+- 13 regression fixtures (one per new check); 88 total fixtures, all passing
+- `docs/BUSINESS-RULES.md` — full business rule catalog with BR IDs, sources, severities, conditions, fixture references, and status tracking
+- BR-ID coverage enforcement: `check_rule_coverage.py` verifies every machine-enforced BR ID is covered by at least one fixture reference
+- 6 self-model governance rule nodes in `universes/story-complete/rules/` promoted from `stub` → `active`, with content fixes and scene wiring (`rule.schema-conformance`, `rule.meta-file-authority`, `rule.precondition-satisfiability`, `rule.spidr-gate`, `rule.invest-gate`, `rule.narrative-integrity-framework`)
+- `CLAUDE.md § Development Workflow` — explicit 5-step docs-first sequence for all validator capability changes
+
+### Changed
+- 15 scene nodes across 4 universes backfilled with compound `scene_type` arrays to satisfy BR-I10/I11 (threshold + resolution required per story)
+- 6 Curse of Strahd condition nodes: `satisfied_by` wired to producing scenes to satisfy BR-I13
+- `nsm/meta.emotion-vocabulary.yaml` extended with Junto wheel terms; 63 non-standard terms removed from universe scenes
+- `_pass3_invest.py` — BR-IV4 now also fires when `world_effects` is completely absent (not just present-but-empty); genre-gated
+- `rule.invest-gate` prose updated: removed stale SEV-1 language about INVEST V/T checks being broken (they are now active via compound scene_type arrays)
+
+### Removed
+- BR-S12 (`object.exposes` forward subset check) — DEPRECATED; inverse direction enforced by BR-N7 (Genette focalization); forward direction duplicates the guarantee with false-positive risk
+- 9 invalid `contrasts_with` connections across story-complete and three-pigs universes (violated BR-C3; fewer than 2 shared elements)
+
+---
+
 ## [Phase 4 — API key auth middleware] — 2026-05-26
 
 ### Added
