@@ -1,4 +1,5 @@
 id: test.signal-reaction-asymmetry
+business_rule: [BR-N6]
 description: >
   Story contains a scene with a signal world_change outcome but no scene in the
   story declares an explanation outcome — triggers cov.signal-reaction-symmetry

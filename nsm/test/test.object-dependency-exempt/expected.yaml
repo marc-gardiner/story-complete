@@ -1,4 +1,5 @@
 id: test.object-dependency-exempt
+business_rule: [BR-I3]
 description: >
   object.support has no scenes but is listed in object.primary's depends_on.
   Dependency objects are exempt from the scene coverage check — Pass 3 must pass

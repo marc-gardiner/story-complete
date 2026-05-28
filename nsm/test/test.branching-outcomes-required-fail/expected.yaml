@@ -1,4 +1,5 @@
 id: test.branching-outcomes-required-fail
+business_rule: [BR-G10]
 description: >
   A maintenance-service universe where scene.fork-scene leads_to two terminals
   (scene.resolved and scene.unresolved) but declares only one world_change outcome.

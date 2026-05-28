@@ -1,4 +1,5 @@
 id: test.scoped-overlay-perspective
+business_rule: [BR-S13]
 description: >
   scoped_overlay: true + perspective: player filters out dm-only nodes.
   Without filtering, character.dm-boss (tagged dm-only) has no scene coverage

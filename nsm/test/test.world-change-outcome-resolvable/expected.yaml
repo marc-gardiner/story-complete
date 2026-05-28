@@ -1,4 +1,5 @@
 id: test.world-change-outcome-resolvable
+business_rule: [BR-I8]
 description: >
   Source scene declares world_change array containing outcome "state-x".
   Consuming scene references { source: "scene.producing-scene", outcome: "state-x" }

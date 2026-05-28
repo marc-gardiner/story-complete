@@ -1,4 +1,5 @@
 id: test.object-outcomes-precondition-pass
+business_rule: [BR-I8]
 description: >
   scene.consuming-scene has a typed precondition sourced from object.prereq which
   declares outcomes{} (no world_change). "profile-saved" is present in outcomes{} —

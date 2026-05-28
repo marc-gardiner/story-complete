@@ -1,4 +1,5 @@
 id: test.p4-all-reference-fail
+business_rule: [BR-P1]
 description: "universe.test-product declares all_reference assertion; scene.scene-b is missing rule.test-rule in rules_in_effect — Pass 4 must block"
 
 pass_1_result: pass

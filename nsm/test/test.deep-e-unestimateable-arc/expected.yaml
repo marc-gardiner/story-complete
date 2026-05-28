@@ -1,4 +1,5 @@
 id: test.deep-e-unestimateable-arc
+business_rule: [BR-I22]
 description: >
   Arc whose stories all lack world_effects — deep.e-unestimateable-arc warns.
   No follows_from ordering between arc stories — deep.p-no-ordering also warns.

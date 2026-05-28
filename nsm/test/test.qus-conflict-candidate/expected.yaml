@@ -1,4 +1,5 @@
 id: test.qus-conflict-candidate
+business_rule: [BR-I18]
 description: >
   Two scenes each declare world_change[].sets with the same world-state key
   (profile-status) but conflicting values (complete vs incomplete). No contradicts

@@ -1,4 +1,5 @@
 id: test.stub-in-foreshadows
+business_rule: [BR-R4, BR-ST2, BR-C6, BR-ST1]
 description: "Active story foreshadows a stub story — Pass 2 must warn but not block"
 schema_version: "1.6"
 

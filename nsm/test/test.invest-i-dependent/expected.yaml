@@ -1,4 +1,5 @@
 id: test.invest-i-dependent
+business_rule: [BR-IV1]
 description: >
   Story with a non-empty follows_from[] connection (story.prior-story exists as a valid
   node). Pass 2 passes — the reference resolves. Pass 3 warns on invest.i-dependent-story

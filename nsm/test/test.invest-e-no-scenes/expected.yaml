@@ -1,4 +1,5 @@
 id: test.invest-e-no-scenes
+business_rule: [BR-IV3, BR-IV4, BR-IV2, BR-IV6]
 description: >
   Active story with scenes: [] triggers invest.e-no-scenes (block). Also triggers
   invest.e-no-world-effects (warn), invest.v-no-happy-path (warn), invest.t-no-adversarial

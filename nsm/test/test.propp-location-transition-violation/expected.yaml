@@ -1,4 +1,5 @@
 id: test.propp-location-transition-violation
+business_rule: [BR-N2]
 description: >
   A story's scene sequence visits location.test-acquisition (spine_function:
   acquisition, ordinal 3) then location.test-departure (spine_function: departure,

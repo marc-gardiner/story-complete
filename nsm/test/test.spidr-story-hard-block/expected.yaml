@@ -1,4 +1,5 @@
 id: test.spidr-story-hard-block
+business_rule: [BR-SP2, BR-SP3, BR-SP4, BR-SP7, BR-C7]
 description: >
   Scene's object has depends_on (I dimension), scene has 4 preconditions (D dimension),
   and scene has 3 rules_in_effect (R dimension). Story with 3 SPIDR dimensions fires

@@ -1,4 +1,5 @@
 id: test.p4-outcome-absent-fail
+business_rule: [BR-P6]
 description: "scene.scene-a declares world_change 'forbidden-outcome' — outcome_absent assertion must block"
 schema_version: "1.6"
 

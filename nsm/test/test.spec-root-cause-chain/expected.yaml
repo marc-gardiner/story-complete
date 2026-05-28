@@ -1,4 +1,5 @@
 id: test.spec-root-cause-chain
+business_rule: [BR-I23]
 description: >
   An eval_result node with result: fail references scene.failing-scene, which
   declares follows_from scene.root-scene. Pass 3 must emit a spec.root-cause inform

@@ -1,4 +1,5 @@
 id: test.p4-outcome-exists-fail
+business_rule: [BR-P7]
 description: "scene.scene-a has no world_change — outcome_exists assertion requiring 'required-outcome' must block"
 schema_version: "1.6"
 

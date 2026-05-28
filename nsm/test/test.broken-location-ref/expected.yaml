@@ -1,4 +1,5 @@
 id: test.broken-location-ref
+business_rule: [BR-R1]
 description: "Scene references location.nonexistent which has no node file — Pass 2 must block"
 schema_version: "1.6"
 

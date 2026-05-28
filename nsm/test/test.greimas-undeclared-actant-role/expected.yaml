@@ -1,4 +1,5 @@
 id: test.greimas-undeclared-actant-role
+business_rule: [BR-N4]
 description: >
   Rule declares actant_roles for story.story-a only; a scene in story.story-b
   references that rule via rules_in_effect — story.story-b is absent from

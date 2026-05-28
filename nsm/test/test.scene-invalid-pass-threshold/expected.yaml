@@ -1,4 +1,5 @@
 id: test.scene-invalid-pass-threshold
+business_rule: [BR-S9]
 description: "scene.test-scene has pass_threshold: 1.5 which is outside [0.0, 1.0] — Pass 1 must block"
 schema_version: "1.6"
 

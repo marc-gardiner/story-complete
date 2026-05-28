@@ -1,4 +1,5 @@
 id: test.invest-s-oversized
+business_rule: [BR-IV5]
 description: >
   Story with 8 scenes — one above the invest.s-oversized threshold of 7.
   All other INVEST structural checks pass: T (adversarial scene 8), V (happy-path

@@ -1,4 +1,5 @@
 id: test.invest-v-no-happy-path
+business_rule: [BR-IV2]
 description: >
   Story whose only scene has scene_type "adversarial" — no happy-path scene exists.
   invest.v-no-happy-path warns: the moment of value delivery is unspecified.

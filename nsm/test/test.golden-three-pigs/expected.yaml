@@ -1,4 +1,5 @@
 id: test.golden-three-pigs
+business_rule: [BR-S1, BR-S2, BR-S3, BR-I1, BR-I2, BR-I3, BR-I4, BR-C1, BR-C2, BR-SP3, BR-SP5]
 description: >
   The Three Pigs universe is the canonical happy-path fixture — a complete,
   fully-authored universe that all three deterministic passes must pass cleanly.
