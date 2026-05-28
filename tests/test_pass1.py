@@ -144,7 +144,8 @@ def test_pass_threshold_absent_no_issue():
 
 def test_required_fields_scene_all_present():
     issues = []
-    h = {"primary_character": "character.x", "location": "location.y",
+    h = {"version": "1.7", "owned_by": "team-x",
+         "primary_character": "character.x", "location": "location.y",
          "object": "object.z", "status": "active"}
     _p1_check_required_fields("scene.x", "scene", h, issues)
     assert issues == []
@@ -295,7 +296,8 @@ def test_universe_role_absent_no_issue():
 def test_run_pass1_clean_scene():
     nodes = {
         "scene.foo": _make_node("scene.foo", "scene", {
-            "id": "scene.foo", "type": "scene", "version": "1.0", "status": "active",
+            "id": "scene.foo", "type": "scene", "version": "1.0", "owned_by": "team-x",
+            "status": "active",
             "primary_character": "character.x", "location": "location.y", "object": "object.z",
         }, "scene.foo.md"),
     }
@@ -319,7 +321,8 @@ def test_run_pass1_wrong_prefix_and_missing_field():
 def test_run_pass1_stub_node_warns():
     nodes = {
         "scene.stub": _make_node("scene.stub", "scene", {
-            "id": "scene.stub", "type": "scene", "version": "1.0", "status": "stub",
+            "id": "scene.stub", "type": "scene", "version": "1.0", "owned_by": "team-x",
+            "status": "stub",
             "primary_character": "character.x", "location": "location.y", "object": "object.z",
         }, "scene.stub.md"),
     }
