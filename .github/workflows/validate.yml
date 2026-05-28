@@ -21,10 +21,10 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
-        run: pip install pyyaml mcp httpx uvicorn pip-audit pytest
+        run: pip install -r requirements-dev.lock
 
       - name: Supply-chain audit
-        run: pip-audit -r tools/requirements.txt
+        run: pip-audit -r requirements.lock
 
       - name: Unit tests
         run: python -m pytest tests/ -q
