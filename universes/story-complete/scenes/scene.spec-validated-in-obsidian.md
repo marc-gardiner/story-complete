@@ -8,20 +8,24 @@
   "primary_character": "character.spec-author",
   "location": "location.authoring-environment",
   "object": "object.obsidian-plugin",
-  "scene_type": ["threshold", "happy-path"],
+  "scene_type": [
+    "threshold",
+    "happy-path",
+    "resolution"
+  ],
   "pass_threshold": 0.85,
   "prominence": "moderate",
   "preconditions": [
     "node-authored: at least one node file exists in the universe directory with a complete JSON header and required prose sections (scene.node-authored outcome)"
   ],
   "character_state": {
-    "emotional": "focused",
+    "emotional": "interested",
     "expectation": "The plugin will surface Pass 1 failures inline without requiring a terminal context switch, collapsing the feedback loop to the current editing session",
-    "fear": "The plugin's validation feedback will be slower or less precise than running the validator from the terminal — producing a degraded experience that makes the context switch preferable"
+    "fear": "The plugin's validation feedback will be slower or less precise than running the validator from the terminal \u2014 producing a degraded experience that makes the context switch preferable"
   },
   "character_state_after": {
     "emotional": "satisfied",
-    "shift": "The feedback loop has compressed from minutes to seconds — schema conformance is visible in the editor without leaving the authoring surface; the iteration cycle is now measured in keystrokes, not context switches"
+    "shift": "The feedback loop has compressed from minutes to seconds \u2014 schema conformance is visible in the editor without leaving the authoring surface; the iteration cycle is now measured in keystrokes, not context switches"
   },
   "world_change": [
     {
@@ -31,7 +35,7 @@
     },
     {
       "id": "validation-explained",
-      "description": "The spec-author has read the inline annotations and can identify the specific field causing each failure — the annotations are actionable, not just indicative; the spec-author knows what to correct without consulting external documentation",
+      "description": "The spec-author has read the inline annotations and can identify the specific field causing each failure \u2014 the annotations are actionable, not just indicative; the spec-author knows what to correct without consulting external documentation",
       "outcome_type": "explanation"
     },
     {
@@ -40,11 +44,20 @@
       "outcome_type": "state-change"
     }
   ],
-  "tags": ["story-complete", "product-governance", "phase-5"],
+  "tags": [
+    "story-complete",
+    "product-governance",
+    "phase-5"
+  ],
   "connections": {
-    "follows_from": ["scene.node-authored"],
-    "contrasts_with": ["scene.contradiction-flagged"],
-    "rules_in_effect": ["rule.determinism-boundary", "rule.scene-as-fixture"]
+    "follows_from": [
+      "scene.node-authored"
+    ],
+    "contrasts_with": [],
+    "rules_in_effect": [
+      "rule.determinism-boundary",
+      "rule.scene-as-fixture"
+    ]
   }
 }
 ```

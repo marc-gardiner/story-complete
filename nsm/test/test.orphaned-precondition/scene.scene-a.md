@@ -8,13 +8,26 @@
   "primary_character": "character.support-char",
   "location": "location.support-loc",
   "object": "object.support-obj",
-  "tags": ["test-corpus"],
+  "tags": [
+    "test-corpus"
+  ],
   "connections": {
     "follows_from": [],
     "leads_to": [],
     "contrasts_with": [],
     "rules_in_effect": []
-  }
+  },
+  "scene_type": [
+    "threshold",
+    "resolution",
+    "adversarial"
+  ],
+  "world_change": [
+    {
+      "id": "state-x",
+      "description": "Scene A produces state-x — the outcome referenced by scene.scene-b's typed precondition"
+    }
+  ]
 }
 ```
 

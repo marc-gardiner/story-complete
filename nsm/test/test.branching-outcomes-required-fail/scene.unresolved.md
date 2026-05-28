@@ -8,10 +8,17 @@
   "primary_character": "character.test-character",
   "location": "location.test-location",
   "object": "object.test-object",
-  "scene_type": ["resolution", "adversarial"],
+  "scene_type": [
+    "resolution",
+    "adversarial",
+    "threshold"
+  ],
   "pass_threshold": 0.8,
   "preconditions": [
-    { "source": "scene.fork-scene", "outcome": "fork-attempted" }
+    {
+      "source": "scene.fork-scene",
+      "outcome": "fork-attempted"
+    }
   ],
   "world_change": [
     {
@@ -21,7 +28,9 @@
     }
   ],
   "connections": {
-    "follows_from": ["scene.fork-scene"]
+    "follows_from": [
+      "scene.fork-scene"
+    ]
   }
 }
 ```

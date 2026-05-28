@@ -9,7 +9,14 @@
   "location": "location.home",
   "object": "object.widget",
   "connections": {
-    "rules_in_effect": ["rule.test-rule"]
-  }
+    "rules_in_effect": [
+      "rule.test-rule"
+    ]
+  },
+  "scene_type": [
+    "threshold",
+    "resolution",
+    "adversarial"
+  ]
 }
 ```

@@ -8,19 +8,25 @@
   "primary_character": "character.spec-author",
   "location": "location.validation-pipeline",
   "object": "object.nsm-validator",
-  "scene_type": ["resolution", "happy-path"],
-  "pass_threshold": 0.90,
+  "scene_type": [
+    "resolution",
+    "happy-path"
+  ],
+  "pass_threshold": 0.9,
   "prominence": "major",
   "preconditions": [
-    { "source": "scene.node-authored", "outcome": "node-authored" }
+    {
+      "source": "scene.node-authored",
+      "outcome": "node-authored"
+    }
   ],
   "character_state": {
-    "emotional": "apprehensive",
-    "expectation": "The validator will find at least one issue — a missing field, a wrong value, something overlooked",
+    "emotional": "anxious",
+    "expectation": "The validator will find at least one issue \u2014 a missing field, a wrong value, something overlooked",
     "fear": "A cascade of Pass 1 failures requiring significant rework of nodes that seemed correct"
   },
   "character_state_after": {
-    "emotional": "reassured",
+    "emotional": "trusting",
     "shift": "Pass 1 green means the structural contract has been met; the schema was followed correctly; the foundation is sound"
   },
   "world_change": [
@@ -30,12 +36,25 @@
       "outcome_type": "verification"
     }
   ],
-  "tags": ["story-complete", "product-governance", "happy-path"],
+  "tags": [
+    "story-complete",
+    "product-governance",
+    "happy-path"
+  ],
   "connections": {
-    "follows_from": ["scene.node-authored"],
-    "leads_to": ["scene.pass2-passed"],
-    "contrasts_with": ["scene.contradiction-flagged"],
-    "rules_in_effect": ["rule.determinism-boundary", "rule.scene-as-fixture"]
+    "follows_from": [
+      "scene.node-authored"
+    ],
+    "leads_to": [
+      "scene.pass2-passed"
+    ],
+    "contrasts_with": [
+      "scene.contradiction-flagged"
+    ],
+    "rules_in_effect": [
+      "rule.determinism-boundary",
+      "rule.scene-as-fixture"
+    ]
   }
 }
 ```

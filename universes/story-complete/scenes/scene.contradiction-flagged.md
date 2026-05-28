@@ -8,21 +8,25 @@
   "primary_character": "character.spec-author",
   "location": "location.validation-pipeline",
   "object": "object.nsm-validator",
-  "scene_type": ["standard", "adversarial"],
-  "pass_threshold": 0.80,
+  "scene_type": [
+    "threshold",
+    "standard",
+    "adversarial"
+  ],
+  "pass_threshold": 0.8,
   "prominence": "major",
   "preconditions": [
     "at least one node has been authored and committed to the universe (scene.node-authored outcome: node-authored)",
     "at least one scene in the universe has a connections.contradicts entry"
   ],
   "character_state": {
-    "emotional": "surprised",
+    "emotional": "stunned",
     "expectation": "The validator would find structural or reference errors, not a semantic contradiction",
     "fear": "The contradiction reveals a fundamental design disagreement that will require significant rework"
   },
   "character_state_after": {
-    "emotional": "determined",
-    "shift": "The contradiction is named and visible — it is no longer a latent design disagreement but an explicit problem with a clear path to resolution"
+    "emotional": "powerful",
+    "shift": "The contradiction is named and visible \u2014 it is no longer a latent design disagreement but an explicit problem with a clear path to resolution"
   },
   "world_change": [
     {
@@ -31,11 +35,22 @@
       "outcome_type": "state-change"
     }
   ],
-  "tags": ["story-complete", "product-governance", "adversarial"],
+  "tags": [
+    "story-complete",
+    "product-governance",
+    "adversarial"
+  ],
   "connections": {
-    "leads_to": ["scene.contradiction-resolved"],
-    "contrasts_with": ["scene.pass3-passed"],
-    "rules_in_effect": ["rule.contradiction-must-resolve", "rule.determinism-boundary"]
+    "leads_to": [
+      "scene.contradiction-resolved"
+    ],
+    "contrasts_with": [
+      "scene.pass3-passed"
+    ],
+    "rules_in_effect": [
+      "rule.contradiction-must-resolve",
+      "rule.determinism-boundary"
+    ]
   }
 }
 ```

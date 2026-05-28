@@ -5,13 +5,23 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "test-harness",
-  "tags": ["test-corpus"],
+  "tags": [
+    "test-corpus"
+  ],
   "primary_character": "character.test-char",
   "location": "location.test-loc",
   "object": "object.test-obj",
   "milestone": "v1.1",
   "world_change": [
-    { "id": "output-a", "description": "source scene produced this outcome" }
+    {
+      "id": "output-a",
+      "description": "source scene produced this outcome"
+    }
+  ],
+  "scene_type": [
+    "threshold",
+    "resolution",
+    "adversarial"
   ]
 }
 ```

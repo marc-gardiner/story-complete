@@ -1,0 +1,17 @@
+id: test.story-no-threshold-scene
+business_rule: [BR-I10]
+description: "Story has scenes but none have scene_type 'threshold' — Pass 3 must block; the story's entry condition is unspecified"
+schema_version: "1.7"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: fail
+
+failures:
+  - node_id: story.test-story
+    pass: 3
+    field: scenes[*].scene_type
+    severity: block
+    reason: "story has no threshold scene — the precondition under which the story begins is unspecified; add a scene with scene_type: threshold (BR-I10)"
+
+warnings: []

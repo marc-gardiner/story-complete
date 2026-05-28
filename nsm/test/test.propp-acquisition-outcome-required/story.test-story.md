@@ -8,7 +8,8 @@
   "owned_by": "test-harness",
   "tags": ["test-corpus"],
   "character": "character.test-character",
-  "scenes": ["scene.test-happy", "scene.test-adversarial"]
+  "scenes": ["scene.test-happy", "scene.test-adversarial"],
+  "world_effects": ["character has experienced the core journey"]
 }
 ```
 

@@ -14,7 +14,12 @@
       "description": "An outcome the universe asserts must be absent from this scene."
     }
   ],
-  "connections": {}
+  "connections": {},
+  "scene_type": [
+    "threshold",
+    "resolution",
+    "adversarial"
+  ]
 }
 ```
 # Scene: Scene A

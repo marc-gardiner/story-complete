@@ -8,7 +8,11 @@
   "primary_character": "character.spec-author",
   "location": "location.authoring-environment",
   "object": "object.llm-authoring-layer",
-  "scene_type": ["threshold", "happy-path"],
+  "scene_type": [
+    "threshold",
+    "happy-path",
+    "resolution"
+  ],
   "pass_threshold": 0.85,
   "prominence": "major",
   "preconditions": [
@@ -16,12 +20,12 @@
   ],
   "character_state": {
     "emotional": "curious",
-    "expectation": "The AI assistant will produce a node draft that is structurally correct and requires only prose refinement — the header fields will be right, the section stubs will be in the right order",
-    "fear": "The generated draft will be generically correct but contextually thin — valid structure, placeholder meaning, and prose that could apply to any product rather than this specific universe"
+    "expectation": "The AI assistant will produce a node draft that is structurally correct and requires only prose refinement \u2014 the header fields will be right, the section stubs will be in the right order",
+    "fear": "The generated draft will be generically correct but contextually thin \u2014 valid structure, placeholder meaning, and prose that could apply to any product rather than this specific universe"
   },
   "character_state_after": {
-    "emotional": "engaged",
-    "shift": "The draft is a starting point, not a finished node — the AI saved the structural scaffolding work; the spec-author still owns the meaning, the specificity, and the narrative weight"
+    "emotional": "interested",
+    "shift": "The draft is a starting point, not a finished node \u2014 the AI saved the structural scaffolding work; the spec-author still owns the meaning, the specificity, and the narrative weight"
   },
   "world_change": [
     {
@@ -31,16 +35,27 @@
     },
     {
       "id": "authoring-delegation-understood",
-      "description": "The spec-author has identified at least one prose section in the AI-generated draft that requires substantive rewriting — confirming that the draft is a starting point and the spec-author remains the author of meaning",
+      "description": "The spec-author has identified at least one prose section in the AI-generated draft that requires substantive rewriting \u2014 confirming that the draft is a starting point and the spec-author remains the author of meaning",
       "outcome_type": "explanation"
     }
   ],
-  "tags": ["story-complete", "product-governance", "phase-4"],
+  "tags": [
+    "story-complete",
+    "product-governance",
+    "phase-4"
+  ],
   "connections": {
-    "follows_from": ["scene.schema-consulted"],
-    "leads_to": ["scene.pass1-passed"],
-    "contrasts_with": ["scene.contradiction-flagged"],
-    "rules_in_effect": ["rule.determinism-boundary", "rule.scene-as-fixture"]
+    "follows_from": [
+      "scene.schema-consulted"
+    ],
+    "leads_to": [
+      "scene.pass1-passed"
+    ],
+    "contrasts_with": [],
+    "rules_in_effect": [
+      "rule.determinism-boundary",
+      "rule.scene-as-fixture"
+    ]
   }
 }
 ```

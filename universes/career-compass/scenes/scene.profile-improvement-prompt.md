@@ -4,7 +4,7 @@
   "type": "scene",
   "version": "1.0",
   "status": "active",
-  "scene_type": "happy-path",
+  "scene_type": ["resolution", "happy-path"],
   "owned_by": "product-team",
   "primary_character": "character.returning-student",
   "location": "location.job-results-page",

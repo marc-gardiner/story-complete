@@ -110,9 +110,10 @@ CONNECTION_NON_GRAPH_KEYS = frozenset({
 
 # ─── Meta-file enum loaders ───────────────────────────────────────────────────
 
-_schema_enums_cache:     Optional[dict]      = None
-_scene_types_cache:      Optional[frozenset] = None
-_connection_types_cache: Optional[frozenset] = None
+_schema_enums_cache:        Optional[dict]      = None
+_scene_types_cache:         Optional[frozenset] = None
+_connection_types_cache:    Optional[frozenset] = None
+_emotion_vocabulary_cache:  Optional[frozenset] = None
 
 
 def _load_schema_enums() -> dict:
@@ -162,6 +163,30 @@ def _load_valid_connection_types() -> frozenset:
         ct = data.get("connection_types") or {}
         _connection_types_cache = frozenset(ct.keys()) if ct else frozenset()
     return _connection_types_cache
+
+
+def _load_emotion_vocabulary() -> frozenset:
+    """Load all valid emotional terms from meta.emotion-vocabulary.yaml. Cached.
+
+    Collects primaries, all secondary keys, all tertiary values, and
+    extended_terms into a single case-normalised frozenset.
+    """
+    global _emotion_vocabulary_cache
+    if _emotion_vocabulary_cache is not None:
+        return _emotion_vocabulary_cache
+    data = _load_yaml_sections(_NSM_DIR / "meta.emotion-vocabulary.yaml")
+    terms: set[str] = set()
+    for p in (data.get("primaries") or []):
+        terms.add(str(p).lower())
+    for _primary, pdata in (data.get("emotions") or {}).items():
+        for sec_key, sec_data in (pdata.get("secondaries") or {}).items():
+            terms.add(str(sec_key).lower().replace("_", "-"))
+            for t in (sec_data.get("tertiaries") or []):
+                terms.add(str(t).lower())
+    for t in (data.get("extended_terms") or []):
+        terms.add(str(t).lower())
+    _emotion_vocabulary_cache = frozenset(terms)
+    return _emotion_vocabulary_cache
 
 
 # ─── Header field helpers ────────────────────────────────────────────────────

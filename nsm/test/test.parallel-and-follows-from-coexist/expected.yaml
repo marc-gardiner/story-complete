@@ -1,0 +1,17 @@
+id: test.parallel-and-follows-from-coexist
+business_rule: [BR-C4]
+description: "scene.scene-a declares both runs_parallel_to and follows_from for scene.scene-b — a node cannot both follow from and run parallel to the same node; Pass 3 must warn"
+schema_version: "1.7"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: scene.scene-a
+    pass: 3
+    field: connections.runs_parallel_to
+    severity: warn
+    reason: "scene.scene-a declares runs_parallel_to scene.scene-b and also follows_from scene.scene-b — these are semantically contradictory; a node cannot be both causally dependent on and simultaneous with the same node (BR-C4)"

@@ -9,10 +9,10 @@
   "location": "location.authoring-environment",
   "object": "object.node-schema",
   "scene_type": "threshold",
-  "pass_threshold": 0.90,
+  "pass_threshold": 0.9,
   "prominence": "major",
   "character_state": {
-    "emotional": "uncertain",
+    "emotional": "anxious",
     "expectation": "The schema will be complex and the required fields will be non-obvious",
     "fear": "Authoring nodes that seem correct but fail Pass 1 because an obscure required field was missed"
   },
@@ -27,10 +27,19 @@
       "outcome_type": "state-change"
     }
   ],
-  "tags": ["story-complete", "product-governance", "happy-path"],
+  "tags": [
+    "story-complete",
+    "product-governance",
+    "happy-path"
+  ],
   "connections": {
-    "leads_to": ["scene.node-authored"],
-    "rules_in_effect": ["rule.scene-as-fixture", "rule.determinism-boundary"]
+    "leads_to": [
+      "scene.node-authored"
+    ],
+    "rules_in_effect": [
+      "rule.scene-as-fixture",
+      "rule.determinism-boundary"
+    ]
   }
 }
 ```

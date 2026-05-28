@@ -7,7 +7,12 @@
   "primary_character": "character.test-character",
   "location": "location.test-location",
   "object": "object.test-object",
-  "scene_type": "happy-path",
+  "scene_type": [
+    "happy-path",
+    "threshold",
+    "resolution",
+    "adversarial"
+  ],
   "world_change": [
     {
       "id": "failing-outcome"

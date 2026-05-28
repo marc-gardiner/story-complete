@@ -8,7 +8,12 @@
   "primary_character": "character.user",
   "location": "location.home",
   "object": "object.widget",
-  "scene_type": "happy-path",
+  "scene_type": [
+    "happy-path",
+    "threshold",
+    "resolution",
+    "adversarial"
+  ],
   "pass_threshold": 0.8,
   "world_change": [
     {

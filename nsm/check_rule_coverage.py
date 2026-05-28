@@ -49,8 +49,8 @@ def extract_br_ids_from_catalog(
     Parse docs/BUSINESS-RULES.md and return (all_ids, machine_enforced_ids, gap_ids).
 
     Extracts BR IDs from table rows: cells matching | BR-XX |
-    Identifies GAP rules by checking whether the table row ends with '| GAP |'.
-    machine_enforced_ids excludes: BR-G* (governance/manual) and GAP rules.
+    Identifies GAP and DEPRECATED rules by checking the last cell in the row.
+    machine_enforced_ids excludes: BR-G* (governance/manual), GAP rules, and DEPRECATED rules.
     gap_ids: rules documented but not yet implemented in the validator.
     """
     text = catalog_path.read_text(encoding="utf-8")
@@ -65,8 +65,8 @@ def extract_br_ids_from_catalog(
         br_id = m.group(1)
         rest = m.group(2)
         all_ids.add(br_id)
-        # Check for GAP status: last cell in the row is 'GAP'
-        if re.search(r"\|\s*GAP\s*\|?\s*$", rest):
+        # Exclude GAP rules (not yet implemented) and DEPRECATED rules (retired)
+        if re.search(r"\|\s*(GAP|DEPRECATED)\s*\|?\s*$", rest):
             gap_ids.add(br_id)
 
     machine_ids: set[str] = {

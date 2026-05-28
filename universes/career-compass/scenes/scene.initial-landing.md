@@ -8,7 +8,7 @@
   "primary_character": "character.returning-student",
   "location": "location.profile-setup",
   "object": "object.onboarding",
-  "scene_type": "happy-path",
+  "scene_type": ["resolution", "happy-path"],
   "prominence": "major",
   "pass_threshold": 0.90,
   "preconditions": [

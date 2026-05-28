@@ -5,17 +5,29 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "test-harness",
-  "tags": ["test-corpus"],
+  "tags": [
+    "test-corpus"
+  ],
   "primary_character": "character.test-char",
   "location": "location.test-loc",
   "object": "object.test-obj",
   "milestone": "v1.0",
   "preconditions": [
-    { "source": "scene.source-scene", "outcome": "output-a" }
+    {
+      "source": "scene.source-scene",
+      "outcome": "output-a"
+    }
   ],
   "connections": {
-    "follows_from": ["scene.source-scene"]
-  }
+    "follows_from": [
+      "scene.source-scene"
+    ]
+  },
+  "scene_type": [
+    "threshold",
+    "resolution",
+    "adversarial"
+  ]
 }
 ```
 
