@@ -10,6 +10,8 @@
   "character": "character.adventuring-party",
   "scenes": [
     "scene.vallaki-arrival",
+    "scene.blinsky-toy-shop",
+    "scene.izek-confronts-ireena",
     "scene.meeting-baron-vallakovich",
     "scene.festival-preparations",
     "scene.meeting-lady-wachter",
@@ -32,6 +34,8 @@
   },
   "emotional_arc": [
     { "scene": "scene.vallaki-arrival", "beat": "The party arrives expecting shelter and finds instead a different kind of oppression — Vallaki's gates are guarded, its streets tense, its people performing mandatory happiness under threat of the stocks" },
+    { "scene": "scene.blinsky-toy-shop", "beat": "The dolls make Strahd's obsession with Ireena feel documented and physical — someone has been cataloguing her face for decades, long enough to span her lifetime, and the Vistani delivery arrangement names the network" },
+    { "scene": "scene.izek-confronts-ireena", "beat": "Izek's reaction to Ireena rewrites everything the party thought they understood about the dolls — this is not Strahd's obsession, it is something older and stranger, and the danger it represents does not come from above" },
     { "scene": "scene.meeting-baron-vallakovich", "beat": "The Baron is not a monster; he is a frightened man who has constructed an elaborate lie that happiness can ward off Strahd — his delusion is sympathetic right up to the moment it becomes dangerous" },
     { "scene": "scene.festival-preparations", "beat": "The party is pressed into the machinery of the Baron's festivals and forced to decide how much they will cooperate with a system that is wrong but not quite wrong enough to be worth destroying immediately" },
     { "scene": "scene.meeting-lady-wachter", "beat": "Lady Wachter is everything the Baron is not — clear-eyed, pragmatic, willing to say the hard things — and her willingness to deal with a devil undermines the comfort her clarity provides" },

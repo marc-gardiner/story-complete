@@ -5,7 +5,7 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["The Seer", "Madam Eva the Mystic"],
+  "aliases": ["The Seer", "Madam Eva the Mystic", "Katarina"],
   "tags": ["curse-of-strahd", "ally", "mystic"]
 }
 ```
@@ -14,11 +14,13 @@
 
 ## Who They Are
 
-An ancient fortune teller and member of the Vistani people who travel through the lands of Barovia. Madam Eva possesses genuine magical insight—her tarokka card readings genuinely reveal truths and guide fate, though whether she shapes them or merely reads them is unclear. She appears ageless and patient, with eyes that suggest she has seen far more than should be possible in one lifetime.
+Madam Eva's true name is Katarina. She is Strahd von Zarovich's half-sister — the daughter of King Barov and a Vistani woman — and none of her Vistani kin know her true identity or lineage. Centuries ago she traded her youth to Mother Night in exchange for the gift of foresight, which is why she appears as an ancient crone rather than the woman she would otherwise be. She possesses genuine magical insight; her tarokka card readings genuinely reveal truths and guide fate. She appears ageless and patient, with eyes that suggest she has seen far more than should be possible in one lifetime.
+
+She has been luring adventurers into Barovia for more than four hundred years, guiding them toward Strahd's destruction — not purely out of altruism but because destroying Strahd is the condition of her own freedom. She is the architect of the cycle, the one who sets the board. This is not manipulation in the sense of malice; it is the long, patient work of someone who has been trapped alongside the monster she needs others to kill.
 
 ## What They Want
 
-To see the curse of Barovia lifted and Strahd's tyranny ended—though whether this is because it benefits the land or because she sees it written in the cards is never made clear. To guide those she believes are worthy to use her knowledge. To maintain balance and ensure that destiny unfolds as it is fated to.
+Her own freedom — and Strahd's destruction is the price of it. She has spent four centuries engineering encounters between adventurers and Strahd, guiding chosen parties toward the tools and knowledge required to kill him. She guides those she believes are worthy, not out of pure generosity but because their success is her liberation. She maintains the appearance of a neutral seer to preserve her access and usefulness; no adventurer would trust the instrument of their manipulation if they understood the full picture.
 
 ## What Frustrates Them
 
@@ -34,7 +36,7 @@ That the cards might be lying—that her gift of sight might be corrupted or mis
 
 ## The Anti-Character
 
-Madam Eva is not a hack using cold reading and psychology to trick people. She is not indifferent to suffering. She is not secretly manipulating events for her own gain. She is not powerless in any meaningful sense—her knowledge and foresight are genuine power.
+Madam Eva is not a hack using cold reading and psychology to trick people. She is not indifferent to suffering — the suffering of Barovia's people is real to her, even if ending it is also in her interest. She is not powerless in any meaningful sense — her knowledge and foresight are genuine power. She is not a passive seer who merely reads what fate has written; she actively shapes which adventurers enter Barovia and what knowledge they receive.
 
 ## Connections
 

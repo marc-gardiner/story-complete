@@ -14,7 +14,7 @@
 
 ## Who They Are
 
-Kasimir Velikov is an elderly dusk elf who survived the near-extinction of his people—carried out by Rahadin, at Strahd's order—and has spent the centuries since in a kind of patient, scholarly grief. He lives in the Vistani camp outside Vallaki because the dusk elves have no home of their own anymore, and he studies, and he waits. His sister Patrina was killed by their own people centuries ago after she attempted to seduce Strahd and was stoned to death for the transgression. Strahd, in revenge, ordered the near-extinction of all dusk elf women. Kasimir has spent a very long time cataloguing his losses and working out how to undo the one loss he cannot accept: he believes the Amber Temple holds the knowledge to resurrect Patrina, and he needs the adventurers to get him there.
+Kasimir Velikov is an elderly dusk elf who survived the near-extinction of his people — carried out personally by Rahadin, Strahd's chamberlain, on Strahd's explicit order. Kasimir bears the lasting mark of that day: his ears were mutilated and he wears a cowl to conceal the scarring. He has spent the centuries since in a kind of patient, scholarly grief. He lives in the Vistani camp outside Vallaki because the dusk elves have no home of their own anymore, and he studies, and he waits. His sister Patrina was killed by their own people centuries ago after she attempted to seduce Strahd and was stoned to death for the transgression. Strahd, in revenge, ordered the near-extinction of all dusk elf women. Kasimir has spent a very long time cataloguing his losses and working out how to undo the one loss he cannot accept: he believes the Amber Temple holds the knowledge to resurrect Patrina, and he needs the adventurers to get him there.
 
 ## What They Want
 

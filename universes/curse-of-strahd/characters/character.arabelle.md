@@ -5,7 +5,7 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Arabelle", "granddaughter of Madam Eva"],
+  "aliases": ["Arabelle", "Arrigal's niece"],
   "tags": ["curse-of-strahd", "vistani", "arabelle"]
 }
 ```
@@ -14,7 +14,7 @@
 
 ## Who They Are
 
-Arabelle is a young Vistani girl, perhaps seven or eight years old, with dark eyes that hold a disconcerting quality of attentiveness—she watches things the way old people do, processing more than she should at her age. She is the daughter of Luvash and the granddaughter of Madam Eva, which places her at the intersection of two significant lines of Vistani power. She was found hiding at Van Richten's Tower after being taken from the camp, her abductor having met an unpleasant fate. She has handled the experience with a composure that is either extraordinary resilience or something weirder. She moves through the world with the quality of someone who has been told a great deal about it in advance.
+Arabelle is a young Vistani girl, perhaps seven or eight years old, with dark eyes that hold a disconcerting quality of attentiveness—she watches things the way old people do, processing more than she should at her age. She is the daughter of Luvash and the niece of Arrigal, the spy who secretly serves Strahd. She was found hiding at Van Richten's Tower after being taken from the camp, her abductor having met an unpleasant fate. She has handled the experience with a composure that is either extraordinary resilience or something weirder. She moves through the world with the quality of someone who has been told a great deal about it in advance.
 
 ## What They Want
 
