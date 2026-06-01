@@ -3,11 +3,11 @@
   "id": "condition.heart-of-sorrow-destroyed",
   "type": "condition",
   "version": "1.0",
-  "status": "stub",
+  "status": "active",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "castle-ravenloft", "strahd-mechanic", "assault-precondition"],
   "assertion": "The Heart of Sorrow has been destroyed; Strahd is now vulnerable to permanent defeat inside Castle Ravenloft",
-  "satisfied_by": [],
+  "satisfied_by": ["scene.heart-of-sorrow-confrontation"],
   "violated_by": []
 }
 ```

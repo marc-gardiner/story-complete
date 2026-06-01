@@ -3,11 +3,11 @@
   "id": "condition.izek-ireena-connection-revealed",
   "type": "condition",
   "version": "1.0",
-  "status": "stub",
+  "status": "active",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "vallaki", "character-revelation"],
   "assertion": "The party has discovered that Izek Strazni and Ireena Kolyana are biological siblings, separated in childhood",
-  "satisfied_by": [],
+  "satisfied_by": ["scene.izek-confronts-ireena"],
   "violated_by": []
 }
 ```

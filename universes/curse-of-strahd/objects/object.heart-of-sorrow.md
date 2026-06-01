@@ -3,7 +3,7 @@
   "id": "object.heart-of-sorrow",
   "type": "object",
   "version": "1.0",
-  "status": "stub",
+  "status": "active",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "castle-ravenloft", "strahd-mechanic", "required-for-victory"],
   "power_description": "A giant crystal heart in the heart of Castle Ravenloft (area K20). It absorbs damage dealt to Strahd, resetting to 50 HP at each dawn. While it stands, Strahd cannot be permanently reduced to 0 HP.",
@@ -11,7 +11,7 @@
     "heart-of-sorrow-destroyed": "The Heart of Sorrow has been destroyed; Strahd is now vulnerable to permanent defeat"
   },
   "connections": {
-    "scenes": [],
+    "scenes": ["scene.heart-of-sorrow-confrontation"],
     "rules": ["rule.eternal-curse"]
   }
 }
