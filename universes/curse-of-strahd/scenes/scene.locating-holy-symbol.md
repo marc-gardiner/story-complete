@@ -7,7 +7,7 @@
   "owned_by": "curse-of-strahd",
   "primary_character": "character.adventuring-party",
   "location": "location.barovia-realm",
-  "object": "object.holy-symbol-of-ravenloft",
+  "object": "object.holy-symbol-of-ravenkind",
   "scene_type": "threshold",
   "prominence": "major",
   "pass_threshold": 1.0,

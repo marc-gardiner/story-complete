@@ -14,7 +14,9 @@
 
 ## Who They Are
 
-A young woman of courage and quiet determination, protected by the people of Barovia but hunted by Strahd. She bears an uncanny resemblance to Tatyana, Strahd's lost love, which has made her the focus of centuries of obsession. She is neither helpless nor naive—she knows the danger she represents and has learned to move carefully through a land ruled by a monster who desires her.
+A young woman of courage and quiet determination, protected by the people of Barovia but hunted by Strahd. She bears an uncanny resemblance to Tatyana, Strahd's lost love, which has made her the focus of centuries of obsession. She is neither helpless nor naive — she knows the danger she represents and has learned to move carefully through a land ruled by a monster who desires her.
+
+Ireena is, without knowing it, the biological sister of Izek Strazni, the Baron's enforcer in Vallaki. They were separated as children and raised by different households. Izek does not know her name; Ireena does not know he exists. The compulsion that drives Izek to commission dolls of her face is the only evidence of the connection — unexplained to either of them.
 
 ## What They Want
 

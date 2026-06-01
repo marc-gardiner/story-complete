@@ -6,7 +6,7 @@
   "status": "active",
   "owned_by": "curse-of-strahd",
   "tags": ["curse-of-strahd", "tarokka-outcome", "artifact-location"],
-  "assertion": "The party has consulted the Tarokka reading and knows where the holy symbol of Ravenloft rests",
+  "assertion": "The party has consulted the Tarokka reading and knows where the Holy Symbol of Ravenkind rests",
   "satisfied_by": ["scene.tarokka-reading"]
 }
 ```
