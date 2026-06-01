@@ -107,7 +107,7 @@ universes/curse-of-strahd/
 │   └── location.svalich-woods.md (stub)
 ├── objects/ (4 files)
 │   ├── object.tarokka-deck.md (active)
-│   ├── object.holy-symbol-of-ravenloft.md (active)
+│   ├── object.holy-symbol-of-ravenkind.md (active)
 │   ├── object.sunsword.md (active)
 │   └── object.tome-of-strahd.md (active)
 ├── conditions/ (4 files)

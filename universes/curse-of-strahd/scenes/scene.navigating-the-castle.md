@@ -33,7 +33,7 @@
       "scene.entering-castle-ravenloft"
     ],
     "leads_to": [
-      "scene.confronting-strahd"
+      "scene.heart-of-sorrow-confrontation"
     ],
     "rules_in_effect": [
       "rule.strahd-dominion"

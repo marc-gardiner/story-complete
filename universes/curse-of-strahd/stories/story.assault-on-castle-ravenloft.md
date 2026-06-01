@@ -12,6 +12,7 @@
     "scene.approaching-castle-ravenloft",
     "scene.entering-castle-ravenloft",
     "scene.navigating-the-castle",
+    "scene.heart-of-sorrow-confrontation",
     "scene.confronting-strahd",
     "scene.strahd-defeated",
     "scene.party-consumed-by-darkness",
@@ -36,6 +37,7 @@
     { "scene": "scene.approaching-castle-ravenloft", "beat": "The castle does not need to speak — its presence on the cliff communicates that everything the party has prepared for is about to be weighed against what Strahd has spent centuries becoming" },
     { "scene": "scene.entering-castle-ravenloft", "beat": "The open gates reveal Strahd's confidence — the party has not broken into his home, they have been admitted, and the distinction strips away the agency they thought they carried" },
     { "scene": "scene.navigating-the-castle", "beat": "The castle's malice is personal — shifting corridors and living architecture confirm that Strahd is not waiting for them, he is playing with them, and surviving the maze is the first test of whether they can outlast his contempt" },
+    { "scene": "scene.heart-of-sorrow-confrontation", "beat": "Reaching the Heart of Sorrow is the moment the party understands the architecture of Strahd's invulnerability — they have not been failing, they have been absorbed, and destroying the Heart is proof that the castle can be dismantled if you know where to cut" },
     { "scene": "scene.confronting-strahd", "beat": "Standing before Strahd, the party confronts the gap between everything they believe they have become and what defeating a centuries-old vampire lord actually requires — the outcome is uncertain and the uncertainty is the point" },
     { "scene": "scene.strahd-defeated", "beat": "Victory feels like exhaling — the party does not celebrate but absorbs the silence of a curse lifting, understanding that the cost of this moment runs backward through every choice, every loss, every person they could not save" },
     { "scene": "scene.party-consumed-by-darkness", "beat": "The tragedy ending does not feel like failure in the moment — it feels like running out of options one by one until the last one is gone, and what remains for Barovia is the knowledge that even the best they had was not enough" },
@@ -53,9 +55,10 @@ The final confrontation. The party, armed with the artifacts and accompanied by 
 1. `scene.approaching-castle-ravenloft` — The party journeys to the castle's gates
 2. `scene.entering-castle-ravenloft` — The party breaches the castle's defenses
 3. `scene.navigating-the-castle` — The party penetrates deeper into Strahd's domain
-4. `scene.confronting-strahd` — The final confrontation with the vampire lord
-5. `scene.strahd-defeated` — Victory—Strahd is destroyed and the curse broken
-6. `scene.party-consumed-by-darkness` — Tragedy—Strahd triumphs and the party falls
+4. `scene.heart-of-sorrow-confrontation` — The party climbs to the castle's highest spire and destroys the Heart of Sorrow
+5. `scene.confronting-strahd` — The final confrontation with the vampire lord
+6. `scene.strahd-defeated` — Victory—Strahd is destroyed and the curse broken
+7. `scene.party-consumed-by-darkness` — Tragedy—Strahd triumphs and the party falls
 
 *(Redemption ending via `scene.strahd-redeemed` if Ireena's path is taken)*
 

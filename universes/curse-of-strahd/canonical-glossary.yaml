@@ -1,0 +1,173 @@
+# Canonical Glossary — Curse of Strahd
+# Authoritative proper-noun registry sourced from WotC 2016 first printing.
+# Before authoring any node, verify all proper nouns against this file.
+# Do not infer spelling from memory.
+
+_source: "Curse of Strahd, Wizards of the Coast, 2016 (first printing)"
+
+artifacts:
+  - Holy Symbol of Ravenkind
+  - Sunsword
+  - Tome of Strahd
+
+locations:
+  - Barovia
+  - Castle Ravenloft
+  - Village of Barovia
+  - Vallaki
+  - Krezk
+  - Berez
+  - Argynvostholt
+  - Amber Temple
+  - Tser Pool
+  - Old Bonegrinder
+  - Yester Hill
+  - Lake Zarovich
+  - Lake Baratok
+  - Tsolenka Pass
+  - Werewolf Den
+  - Wizard of Wines
+  - Van Richten's Tower
+  - Blue Water Inn
+  - St. Andral's Church
+  - Death House
+  - Wachterhaus
+  - Coffin Maker's Shop
+  - Abbey of Saint Markovia
+
+characters:
+  - Strahd von Zarovich
+  - Ireena Kolyana
+  - Ismark Kolyanovich
+  - Madam Eva
+  - Katarina
+  - Rudolph van Richten
+  - Ezmerelda d'Avenir
+  - Arrigal
+  - Luvash
+  - Arabelle
+  - Rahadin
+  - Kasimir Velikov
+  - Patrina Velikovna
+  - Baba Lysaga
+  - Morgantha
+  - Izek Strazni
+  - Baron Vargas Vallakovich
+  - Lady Fiona Wachter
+  - Father Lucian Petrovich
+  - Father Donavich
+  - Doru
+  - The Abbot
+  - Vasilka
+  - Cyrus Belview
+  - Dmitri Krezkov
+  - Vladimir Horngaard
+  - Sir Godfrey Gwilym
+  - Davian Martikov
+  - Gadof Blinsky
+  - Exethanter
+  - Emil Toranescu
+  - Kiril Stoyanovich
+  - Anastrasya Karelova
+  - Ludmilla Vilisevic
+  - Volenta Popofsky
+  - Escher
+  - Milivoj
+  - Baron Metus
+
+factions:
+  - Vistani
+  - Order of the Silver Dragon
+  - Keepers of the Feather
+  - Forest Folk
+  - Mountain Folk
+  - Dark Powers
+
+creature_type_tags:
+  - wereraven
+  - werewolf
+  - vampire
+  - vampire-spawn
+  - revenant
+  - night-hag
+  - dusk-elf
+  - mongrelfolk
+  - blight
+  - druid
+  - lich
+  - fallen-deva
+  - flesh-golem
+
+# Names with plausible wrong forms. Check authored prose against these
+# before committing any node. Any instance of a wrong-column value is an error.
+commonly_confused:
+  "Holy Symbol of Ravenkind":
+    correct: Holy Symbol of Ravenkind
+    wrong_forms:
+      - Holy Symbol of Ravenloft
+      - Symbol of Ravenloft
+  wereraven:
+    correct: wereraven
+    wrong_forms:
+      - werevaven
+      - were-raven
+  "Madam Eva":
+    correct: Madam Eva
+    wrong_forms:
+      - Madame Eva
+  "Ezmerelda d'Avenir":
+    correct: "Ezmerelda d'Avenir"
+    wrong_forms:
+      - Esmeralda
+      - Esmerelda
+      - Ezmerelda Davenir
+  "Kasimir Velikov":
+    correct: Kasimir Velikov
+    note: "His sister is Patrina Velikovna. Velikov is his borrowed name."
+    wrong_forms:
+      - Kasimir Velikovna
+  "Patrina Velikovna":
+    correct: Patrina Velikovna
+    wrong_forms:
+      - Patrina Velikov
+  "Baron Metus":
+    correct: Baron Metus
+    wrong_forms:
+      - Baron Metrius
+      - Baron Mestus
+  Argynvostholt:
+    correct: Argynvostholt
+    wrong_forms:
+      - Argynvosthold
+      - Argynvolt
+  "Tsolenka Pass":
+    correct: Tsolenka Pass
+    wrong_forms:
+      - Tolenka Pass
+
+# Canonical relationships that are commonly misattributed.
+# Verify these before authoring any character node that touches family or kinship.
+key_relationships:
+  Arabelle: >
+    Daughter of Luvash; niece of Arrigal.
+    NOT related to Madam Eva by blood.
+  "Madam Eva / Katarina": >
+    Half-sister of Strahd von Zarovich (daughter of King Barov and a Vistani woman).
+    Traded her youth to Mother Night for foresight. Not Strahd's mother.
+    None of her Vistani kin know her true identity.
+  "Izek Strazni / Ireena Kolyana": >
+    Biological siblings, separated in childhood after a dire wolf attack.
+    Neither is aware of the connection.
+  "Rudolph van Richten / Baron Metus": >
+    Van Richten's son Erasmus was sold to Baron Metus by Vistani.
+    Van Richten staked his own son (who had been turned).
+    Metus killed Van Richten's wife in revenge.
+    The Vistani placed a curse on Van Richten.
+    His losses are attributed to Baron Metus and the Vistani curse — NOT to Strahd.
+  "Rahadin / dusk elf massacre": >
+    Rahadin personally carried out the near-extinction of the dusk elf women
+    on Strahd's explicit order. Strahd commanded it; Rahadin executed it personally.
+  "Baba Lysaga / Berez flooding": >
+    Strahd flooded Berez after the death of Marina (a reincarnation of Tatyana who lived there).
+    Baba Lysaga moved into the ruins afterward.
+    She did not cause or encourage the flooding.

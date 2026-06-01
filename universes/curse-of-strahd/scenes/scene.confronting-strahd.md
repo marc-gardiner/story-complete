@@ -13,8 +13,8 @@
   "pass_threshold": 1.0,
   "preconditions": [
     {
-      "source": "scene.navigating-the-castle",
-      "outcome": "strahd-engaged"
+      "source": "scene.heart-of-sorrow-confrontation",
+      "outcome": "heart-of-sorrow-destroyed"
     }
   ],
   "world_change": [
@@ -38,7 +38,7 @@
   ],
   "connections": {
     "follows_from": [
-      "scene.navigating-the-castle"
+      "scene.heart-of-sorrow-confrontation"
     ],
     "leads_to": [
       "scene.strahd-defeated",
