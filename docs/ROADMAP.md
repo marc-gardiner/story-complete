@@ -539,6 +539,30 @@ Story Complete produces the validated graph. Ecosystem integrations are the surf
 - [ ] Gherkin import utility: parse `.feature` files and scaffold scene nodes from Given/When/Then; output is draft scenes for author review
 - [ ] Story Complete vs. BDD comparison guide: target: teams that tried Cucumber and found it brittle
 
+### Brownfield Test Suite Audit `[far future — post Phase 6]`
+
+**The thesis:** An existing test suite implicitly encodes a narrative state machine. Given/When/Then maps directly to `preconditions` / interaction / `expected_outcomes`. The `world_change` array is what BDD scenarios never declare explicitly but do implicitly assert. Extracting this hidden graph and running it through the validator surfaces structural problems the team cannot see by reading tests in isolation.
+
+**What the audit produces:**
+
+| Finding type | How it surfaces |
+|---|---|
+| Orphaned tests | Scenes whose preconditions no state-changing test produces — unsatisfiable in sequence |
+| Redundant tests | Scene pairs sharing character + location + object with identical expected outcomes — `contrasts_with` violation |
+| Contradictory tests | Two expected outcomes that cannot both be true — merge-blocked `contradicts` pairs |
+| Coverage gaps | Story journeys with no scene coverage; objects exercised by no test |
+| Spec drift | Tests that exist but belong to no authored story — test value is unmeasurable |
+
+**Phases:**
+
+- [ ] Extraction pass — parse test runner output (Cucumber JSON, Jest, RSpec) and scaffold draft scene nodes; `object` = capability under test, `primary_character` = actor/persona; `world_change` left as `stub` for human authoring
+- [ ] Graph construction — infer `follows_from` edges from shared precondition state; flag edges that require human confirmation
+- [ ] Spec overlay — if a Story Complete universe exists for the product, run Pass 3 coverage against it; emit gap report: which spec stories have no test coverage, which tests belong to no story
+- [ ] `world_change` authoring pass — the only step requiring human judgement; a structured prompt assists the author in declaring what state each test scenario produces for downstream tests
+- [ ] Case study — apply the full audit to one real test suite; publish: "We ingested the test suite for X. The graph found Y orphaned tests, Z contradictions, and W coverage gaps. Here is the product defect that shipped downstream."
+
+**Note:** The `world_change` extraction is the hard part. Most test suites assert outcomes but do not declare the state transitions they produce. The extraction pass scaffolds the graph mechanically; the `world_change` authoring pass is the value-add layer that makes the graph analytically useful rather than just structurally present. This is the brownfield application of the Marionette concept — the implementation is already the marionette; this tool reads the strings.
+
 ### Graph Delta Analysis (`--diff` mode) `[priority]`
 
 *Directly addresses the brownfield change-communication gap; closes Story Complete's clearest disadvantage relative to delta-first SDD tools.*
