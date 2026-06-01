@@ -5,7 +5,7 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Dr. Van Richten", "The Vampire Hunter"],
+  "aliases": ["Dr. Van Richten", "The Vampire Hunter", "Rictavio", "the carnival ringmaster"],
   "tags": ["curse-of-strahd", "ally", "expert"]
 }
 ```
@@ -14,7 +14,7 @@
 
 ## Who They Are
 
-An elderly man of knowledge and hard-won experience, a hunter of monsters who has spent decades studying Strahd and the curse of Barovia. Van Richten lost everything to Strahd—his peace, his reputation, his loved ones—and has made it his life's work to understand and ultimately defeat the vampire. He is cautious, meticulous, and carries the weight of failures and losses accumulated over a very long life.
+An elderly man of knowledge and hard-won experience, a hunter of monsters who has spent decades studying Strahd and the curse of Barovia. Van Richten's losses did not come from Strahd directly: his son Erasmus was sold to the vampire Baron Metus by Vistani who blamed Van Richten for bringing darkness upon them. Van Richten tracked Metus down and staked his own son, who had been turned. Metus, in revenge, killed Van Richten's wife. The Vistani then placed a curse upon Van Richten: that any he held close would die by violence. He has lived with that curse ever since, and it is why he keeps his distance from allies even when they prove worthy of trust. He is cautious, meticulous, and carries the weight of failures and losses accumulated over a very long life. Currently he travels Barovia in disguise as "Rictavio," a flamboyant carnival ringmaster, armed with a hat of disguise and a ring of mind shielding to prevent magical detection of his true identity.
 
 ## What They Want
 

@@ -10,7 +10,7 @@
     "artifact",
     "assault-precondition"
   ],
-  "assertion": "The party holds all three Tarokka-named artifacts: the holy symbol of Ravenloft, the Sunsword, and the Tome of Strahd",
+  "assertion": "The party holds all three Tarokka-named artifacts: the Holy Symbol of Ravenkind, the Sunsword, and the Tome of Strahd",
   "satisfied_by": [
     "scene.artifacts-assembled"
   ],
@@ -24,7 +24,7 @@
 
 ## What This State Means
 
-The party has gathered all three artifacts named by the Tarokka reading: the holy symbol of Ravenloft, the Sunsword, and the Tome of Strahd. This condition becomes true after `scene.artifacts-assembled` completes—the party is now materially prepared for the assault on Castle Ravenloft.
+The party has gathered all three artifacts named by the Tarokka reading: the Holy Symbol of Ravenkind, the Sunsword, and the Tome of Strahd. This condition becomes true after `scene.artifacts-assembled` completes—the party is now materially prepared for the assault on Castle Ravenloft.
 
 ## How It Is Reached
 

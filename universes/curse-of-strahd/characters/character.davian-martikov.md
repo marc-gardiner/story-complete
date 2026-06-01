@@ -6,7 +6,7 @@
   "status": "active",
   "owned_by": "curse-of-strahd",
   "aliases": ["Davian Martikov", "patriarch of the Martikovs"],
-  "tags": ["curse-of-strahd", "winery", "ally", "werevaven"]
+  "tags": ["curse-of-strahd", "winery", "ally", "wereraven"]
 }
 ```
 

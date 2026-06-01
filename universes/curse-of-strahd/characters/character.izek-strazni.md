@@ -14,7 +14,9 @@
 
 ## Who They Are
 
-Izek Strazni is the Baron Vallakovich's guard captain, enforcer, and the instrument by which the Baron's edicts become reality in the streets of Vallaki. He is a large, asymmetric man — one arm ends in a clawed, fiendish appendage, a mutation whose origin is never clearly explained and which Izek himself does not discuss. His face is hard, his manner direct, and his tolerance for challenges to the Baron's authority is precisely zero. He has been at this work for long enough that cruelty has become routine, and routine has made it invisible to him.
+Izek Strazni is the Baron Vallakovich's guard captain, enforcer, and the instrument by which the Baron's edicts become reality in the streets of Vallaki. He is a large, asymmetric man — one arm ends in a clawed, fiendish appendage that grew spontaneously after a dire wolf attack in his childhood, the result of a dark-powers bargain made in the moment of near-death. He does not discuss it.
+
+Izek is, without knowing it, Ireena Kolyana's biological brother. They were separated as children after the wolf attack and Izek was taken in by the Baron's household. Neither is aware of the connection. The face that appears in every Blinsky doll is his sister's face — an inexplicable compulsion whose source he cannot name. His face is hard, his manner direct, and his tolerance for challenges to the Baron's authority is precisely zero. He has been at this work for long enough that cruelty has become routine, and routine has made it invisible to him.
 
 Izek commissions strange things from Blinsky, the town toymaker. The dolls Blinsky builds on Izek's order all share the same face: a young woman's face, striking and specific. Izek himself does not appear to understand why he keeps ordering them. The dolls are not trophies. They are something closer to a compulsion — a recurring need to hold, in miniature, the image of someone he has never met but feels he should recognize.
 

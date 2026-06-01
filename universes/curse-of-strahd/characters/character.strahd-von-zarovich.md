@@ -5,7 +5,7 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Count Strahd", "The Dark Lord", "Master of Ravenloft"],
+  "aliases": ["Count Strahd", "The Dark Lord", "Master of Ravenloft", "Vasili von Holtz"],
   "tags": ["curse-of-strahd", "antagonist", "primary"]
 }
 ```
