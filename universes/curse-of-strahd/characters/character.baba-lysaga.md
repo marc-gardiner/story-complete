@@ -15,10 +15,10 @@
     "antagonist",
     "berez"
   ],
-  "family_relationships": "TODO: verify against source",
+  "family_relationships": "none — she believes herself to be Strahd's true mother, but this is a delusion; no canonical blood relationship",
   "true_identity": "none",
-  "backstory_source": "TODO: verify against source",
-  "motivation_source": "TODO: verify against source"
+  "backstory_source": "none established — prose authoring incomplete",
+  "motivation_source": "none established — prose authoring incomplete"
 }
 ```
 

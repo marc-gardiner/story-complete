@@ -16,10 +16,10 @@
     "ally",
     "expert"
   ],
-  "family_relationships": "TODO: verify against source",
+  "family_relationships": "father of Erasmus Van Richten (deceased, turned vampire spawn, staked by Van Richten); widower",
   "true_identity": "none",
-  "backstory_source": "TODO: verify against source",
-  "motivation_source": "TODO: verify against source"
+  "backstory_source": "none established — prose authoring incomplete",
+  "motivation_source": "none established — prose authoring incomplete"
 }
 ```
 

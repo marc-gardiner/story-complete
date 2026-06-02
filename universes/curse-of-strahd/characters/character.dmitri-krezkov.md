@@ -14,10 +14,10 @@
     "krezk",
     "neutral"
   ],
-  "family_relationships": "TODO: verify against source",
+  "family_relationships": "father of Ilya Krezkov",
   "true_identity": "none",
-  "backstory_source": "TODO: verify against source",
-  "motivation_source": "TODO: verify against source"
+  "backstory_source": "none established — prose authoring incomplete",
+  "motivation_source": "none established — prose authoring incomplete"
 }
 ```
 
