@@ -18,7 +18,7 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 - `nsm/_pass3.py` — imports split across `_pass3_graph` and `_pass3_node_state`
 - `.github/workflows/validate.yml` — CI now installs from `requirements-dev.lock`; `pip-audit` runs against `requirements.lock`
 - `docs/BUSINESS-RULES.md:121` — removed hardcoded `_pass3_narrative.py` filename; replaced with module-layer reference
-- `docs/README.md` — added `CHANGELOG.md` location redirect note
+- `docs/README.md` — updated `CHANGELOG.md` link (moved from repo root to `docs/`)
 - `docs/ARCHITECTURE.md` — added `visualize_radial.py` and `mermaid_graph.py` to tool table
 
 ### Fixed

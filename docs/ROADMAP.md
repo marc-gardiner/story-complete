@@ -211,7 +211,7 @@ This is testable. After any new universe is published, select a scene a first-ti
 
 ### 7. Narrative Integrity Framework ✅ Complete
 
-Four deterministic structural checks derived from narrative theory frameworks (Greimas, Propp, Dramatica, Genette), applied as Pass 3 rules. Schema additions (A1–A4), integrity rules (B1–B7), node backfill (C1–C5), and test fixtures (D1–D7) all shipped in Phase 3. See CHANGELOG.md for details.
+Four deterministic structural checks derived from narrative theory frameworks (Greimas, Propp, Dramatica, Genette), applied as Pass 3 rules. Schema additions (A1–A4), integrity rules (B1–B7), node backfill (C1–C5), and test fixtures (D1–D7) all shipped in Phase 3. See [CHANGELOG.md](CHANGELOG.md) for details.
 
 ---
 
