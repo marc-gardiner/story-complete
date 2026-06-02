@@ -21,6 +21,7 @@
     "character has initiated an application to at least one external job posting",
     "the product has delivered its terminal conversion value: a confident application action"
   ],
+  "decision_log": "follows_from story.job-search-journey: conversion requires the character to have seen at least one ranked result; saving and applying presuppose a result exists to act on. This is a state dependency — the story's entry_conditions make it unreachable without a prior search — not a sequencing preference.",
   "connections": {
     "follows_from": ["story.job-search-journey"],
     "leads_to": [],

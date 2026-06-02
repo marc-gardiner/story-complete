@@ -34,7 +34,7 @@
     "fear": "That the first screen will ask her to categorise herself in a way that erases the complexity she actually brings"
   },
   "character_state_after": {
-    "emotional": "cautiously-committed",
+    "emotional": "hopeful",
     "shift": "Something in the product's framing — the way it describes matching, or the absence of a role-filter dropdown — gave her enough reason to proceed; she has not extended trust, only attention"
   }
 }
