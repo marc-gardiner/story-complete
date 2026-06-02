@@ -12,7 +12,7 @@ pip install pyyaml
 # Validate a universe
 python nsm/validate.py --universe career-compass
 
-# Run the full regression suite (59 fixtures)
+# Run the full regression suite
 python nsm/validate.py --test
 
 # Validate all universes
@@ -59,9 +59,10 @@ Node schemas and meta-files live in `nsm/`. Always read `nsm/meta.schema.yaml` a
 ## Documentation
 
 - [SETUP](docs/SETUP.md) — installation and environment setup
-- [AUTHORING](docs/AUTHORING.md) — templates and session tasks for authoring nodes
+- [AUTHORING](docs/AUTHORING.md) — field reference, variable injection, and session task templates
 - [CONTRIBUTING](docs/CONTRIBUTING.md) — maintenance triggers and schema version change checklist
 - [ROADMAP](docs/ROADMAP.md) — active phase and open work
+- [CHANGELOG](docs/CHANGELOG.md) — version history and completed work
 - [PRINCIPLES](docs/PRINCIPLES.md) — closed design decisions and governance rules
 - [VISION](docs/VISION.md) — long-term strategy and Phases 4–6
 
