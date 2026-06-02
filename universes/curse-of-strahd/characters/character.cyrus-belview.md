@@ -5,8 +5,19 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Cyrus Belview", "the mongrelfolk"],
-  "tags": ["curse-of-strahd", "abbey", "krezk"]
+  "aliases": [
+    "Cyrus Belview",
+    "the mongrelfolk"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "abbey",
+    "krezk"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

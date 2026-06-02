@@ -4,7 +4,7 @@ description: >
   scene.consuming-scene requests outcome "nonexistent-outcome" from object.prereq,
   which only declares "profile-saved" in outcomes{}. Pass 3 must block via the
   object.outcomes resolution path (not the world_change path).
-schema_version: "1.7"
+schema_version: "1.8"
 
 pass_1_result: pass
 pass_2_result: pass

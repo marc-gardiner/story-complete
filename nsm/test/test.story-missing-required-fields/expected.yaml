@@ -1,0 +1,22 @@
+id: test.story-missing-required-fields
+business_rule: [BR-S15]
+description: "Story node missing structural fields (character, scenes) — Pass 1 blocks on both"
+schema_version: "1.8"
+
+pass_1_result: fail
+pass_2_result: skip
+pass_3_result: skip
+
+failures:
+  - node_id: story.incomplete-story
+    pass: 1
+    field: character
+    severity: block
+    reason: "required field 'character' is absent from JSON header"
+  - node_id: story.incomplete-story
+    pass: 1
+    field: scenes
+    severity: block
+    reason: "required field 'scenes' is absent from JSON header"
+
+warnings: []

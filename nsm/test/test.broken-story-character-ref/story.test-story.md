@@ -6,7 +6,9 @@
   "status": "active",
   "owned_by": "test",
   "character": "character.nonexistent",
-  "connections": {}
+  "connections": {},
+  "story_type": "core-journey",
+  "scenes": []
 }
 ```
 

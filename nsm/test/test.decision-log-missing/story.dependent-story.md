@@ -18,7 +18,8 @@
   "owned_by": "test-harness",
   "tags": [
     "test-corpus"
-  ]
+  ],
+  "character": "character.test-character"
 }
 ```
 

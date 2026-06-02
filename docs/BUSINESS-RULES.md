@@ -34,6 +34,8 @@ Rules enforced by field inspection of each node file. Pass 1 blocks on any viola
 | BR-S11 | emotional vocabulary term valid | `meta.schema.yaml` § scene.character_state.emotional | warn | `character_state.emotional` or `character_state_after.emotional` not in `meta.emotion-vocabulary.yaml` | GAP: no dedicated fixture | GAP |
 | BR-S12 | object.exposes subset of outcomes | `meta.schema.yaml` § object.exposes | block | `exposes` lists an outcome key not present in `outcomes{}` | DEPRECATED: inverse direction enforced by BR-N7 (Genette focalization); forward direction duplicates the guarantee with false-positive risk | DEPRECATED |
 | BR-S13 | scene_type value registered | `meta.story-taxonomy.yaml` § scene_types | block | `scene_type` is present but contains a value not registered in `meta.story-taxonomy.yaml` | `test.schema-scene-type-invalid` | ACTIVE |
+| BR-S14 | character provenance fields present | `meta.schema.yaml` § character.pass1_warn_required | warn | Any of `aliases`, `family_relationships`, `true_identity`, `backstory_source`, `motivation_source` absent from a character node | `test.character-missing-required-fields` | ACTIVE |
+| BR-S15 | story structural fields present | `meta.schema.yaml` § story.pass1_required | block | `character` or `scenes` absent from a story node (`story_type` is authoring guidance, not enforced at Pass 1) | `test.story-missing-required-fields` | ACTIVE |
 
 ---
 
@@ -191,7 +193,7 @@ Rules defined in authoritative sources where the validator check is not yet impl
 | BR-S10 | character_state_after required with character_state | Schema | No (warn) | Pass 3 equivalent (BR-I14) is ACTIVE; Pass 1 check not yet implemented |
 | BR-S11 | emotional vocabulary term valid | Schema | No (warn) | Pass 3 equivalent (BR-I16) is ACTIVE; Pass 1 check not yet implemented |
 
-**No blocking gaps remain.** All 13 previously-GAP rules (BR-S8, BR-I6, BR-I9, BR-I10, BR-I11, BR-I12, BR-I13, BR-I14, BR-I15, BR-I16, BR-IV4, BR-C3, BR-C4) were promoted to ACTIVE in the Goal #0 push. BR-S12 was DEPRECATED. Only BR-S10 and BR-S11 remain as GAP — their Pass 3 equivalents (BR-I14 and BR-I16) are fully implemented; the remaining gap is the Pass 1 schema-level duplicate check.
+**No blocking gaps remain.** All 13 previously-GAP rules (BR-S8, BR-I6, BR-I9, BR-I10, BR-I11, BR-I12, BR-I13, BR-I14, BR-I15, BR-I16, BR-IV4, BR-C3, BR-C4) were promoted to ACTIVE in the Goal #0 push. BR-S12 was DEPRECATED. BR-S14 and BR-S15 were added to enforce the character provenance fields and story structural fields respectively, closing the schema enforcement gap opened by commit 3adfff4 (which added authoring requirements without validator changes). BR-S15 enforces `character` and `scenes` as blocking; `story_type` is authoring guidance (its absence prevents INVEST checks but does not block Pass 1). Only BR-S10 and BR-S11 remain as GAP — their Pass 3 equivalents (BR-I14 and BR-I16) are fully implemented; the remaining gap is the Pass 1 schema-level duplicate check.
 
 ---
 

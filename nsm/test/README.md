@@ -66,6 +66,8 @@ warnings:
 | `test.schema-missing-required-field` | 1 | Scene missing its `location` field | Pass 1 block |
 | `test.schema-wrong-id-prefix` | 1 | Character file whose `id` starts with `scene.` instead of `character.` | Pass 1 block |
 | `test.schema-unknown-status` | 1 | Node whose `status` value is not in the allowed list | Pass 1 block |
+| `test.character-missing-required-fields` | 1 | Character missing provenance fields (aliases, family_relationships, etc.) — BR-S14 | Pass 1 warn; Pass 3 warn (no story coverage) |
+| `test.story-missing-required-fields` | 1 | Story missing structural fields (character, scenes) — BR-S15 | Pass 1 block |
 | `test.broken-character-ref` | 2 | Scene that names a character file which does not exist | Pass 2 block |
 | `test.broken-location-ref` | 2 | Scene that names a location file which does not exist | Pass 2 block |
 | `test.stub-in-foreshadows` | 2 | A stub node is referenced in `foreshadows` — allowed with a warning | Pass 2 warn only |

@@ -5,11 +5,22 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "product-team",
-  "tags": ["oss-product-brief", "poc", "product-spec"],
+  "tags": [
+    "oss-product-brief",
+    "poc",
+    "product-spec"
+  ],
   "connections": {
-    "appears_in": ["story.first-week-with-plausible"],
+    "appears_in": [
+      "story.first-week-with-plausible"
+    ],
     "shares_scenes_with": []
-  }
+  },
+  "aliases": [],
+  "family_relationships": "none",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

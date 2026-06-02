@@ -5,8 +5,21 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Dr. Van Richten", "The Vampire Hunter", "Rictavio", "the carnival ringmaster"],
-  "tags": ["curse-of-strahd", "ally", "expert"]
+  "aliases": [
+    "Dr. Van Richten",
+    "The Vampire Hunter",
+    "Rictavio",
+    "the carnival ringmaster"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "ally",
+    "expert"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

@@ -6,13 +6,20 @@
   "status": "active",
   "owned_by": "test-harness",
   "story_type": "feature",
-  "tags": ["test-corpus"],
-  "scenes": ["scene.perf-scene"],
-  "world_effects": ["performance boundary established"],
+  "tags": [
+    "test-corpus"
+  ],
+  "scenes": [
+    "scene.perf-scene"
+  ],
+  "world_effects": [
+    "performance boundary established"
+  ],
   "connections": {
     "follows_from": [],
     "leads_to": []
-  }
+  },
+  "character": "character.test-character"
 }
 ```
 

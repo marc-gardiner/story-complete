@@ -1,4 +1,4 @@
-schema_version: "1.7"
+schema_version: "1.8"
 id: test.telemetry-unobservable-outcome
 business_rule: [BR-T1]
 description: >

@@ -6,7 +6,9 @@
   "status": "active",
   "owned_by": "test",
   "character": "character.user",
-  "scenes": ["scene.step-one"],
+  "scenes": [
+    "scene.step-one"
+  ],
   "connections": {
     "leads_to": [],
     "follows_from": []

@@ -6,7 +6,7 @@ description: >
   on eval_result.failing-run identifying the causal chain
   (scene.failing-scene <- scene.root-scene). An eval_result with result: pass,
   or a failing scene with no follows_from ancestors, would not trigger the inform.
-schema_version: "1.7"
+schema_version: "1.8"
 
 pass_1_result: pass
 pass_2_result: pass

@@ -22,6 +22,7 @@ from _node_io import Issue, NodeFile
 from _common import (
     TYPE_PREFIXES,
     _get_pass1_required,
+    _get_pass1_warn_required,
     CONNECTION_NON_GRAPH_KEYS,
     _infer_type_from_filename,
     _load_genre_profiles,
@@ -91,6 +92,16 @@ def _p1_check_required_fields(node_id: str, ntype: str, h: dict, issues: list[Is
             issues.append(Issue(
                 node_id=node_id, pass_num=1, field=rf, severity="block",
                 reason=f"required field '{rf}' is absent from JSON header",
+            ))
+
+
+def _p1_check_warn_fields(node_id: str, ntype: str, h: dict, issues: list[Issue]) -> None:
+    """1e-warn. Warning-severity required fields per node type (BR-S14)."""
+    for rf in _get_pass1_warn_required().get(ntype, []):
+        if rf not in h:
+            issues.append(Issue(
+                node_id=node_id, pass_num=1, field=rf, severity="warn",
+                reason=f"recommended field '{rf}' is absent from JSON header",
             ))
 
 
@@ -212,6 +223,7 @@ def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
         _p1_check_status(node_id, h, issues)
         _p1_check_pass_threshold(node_id, h, issues)
         _p1_check_required_fields(node_id, ntype, h, issues)
+        _p1_check_warn_fields(node_id, ntype, h, issues)
         _p1_check_connection_keys(node_id, h, issues)
 
         if ntype == "scene":

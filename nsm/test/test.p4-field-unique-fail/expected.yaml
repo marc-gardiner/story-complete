@@ -1,7 +1,7 @@
 id: test.p4-field-unique-fail
 business_rule: [BR-P5]
 description: "scene.scene-a and scene.scene-b share pass_threshold 0.8 — field_unique assertion must block on scene.scene-b (the duplicate)"
-schema_version: "1.7"
+schema_version: "1.8"
 
 pass_1_result: pass
 pass_2_result: pass

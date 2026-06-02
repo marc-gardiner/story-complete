@@ -14,11 +14,23 @@
     "technical_comfort": "very high — architects systems, reads code at any level",
     "relationship_to_spec_author": "receives Jordan's outputs; does not author Story Complete nodes"
   },
-  "tags": ["story-complete", "product-governance"],
+  "tags": [
+    "story-complete",
+    "product-governance"
+  ],
   "connections": {
-    "appears_in": ["story.stakeholder-handoff"],
-    "shares_scenes_with": ["character.spec-author"]
-  }
+    "appears_in": [
+      "story.stakeholder-handoff"
+    ],
+    "shares_scenes_with": [
+      "character.spec-author"
+    ]
+  },
+  "aliases": [],
+  "family_relationships": "none",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 
