@@ -65,6 +65,14 @@ _FALLBACK_PASS1_REQUIRED: dict[str, list[str]] = {
 
 _pass1_required_cache: Optional[dict] = None
 
+# Fallback for PASS1_WARN_REQUIRED — used when meta.schema.yaml is unreadable.
+# Authoritative values live in nsm/meta.schema.yaml § pass1_warn_required.
+_FALLBACK_PASS1_WARN_REQUIRED: dict[str, list[str]] = {
+    "character": ["aliases", "family_relationships", "true_identity", "backstory_source", "motivation_source"],
+}
+
+_pass1_warn_required_cache: Optional[dict] = None
+
 
 def _get_pass1_required() -> dict[str, list[str]]:
     """Load pass1_required from meta.schema.yaml. Cached after first read.
@@ -78,6 +86,20 @@ def _get_pass1_required() -> dict[str, list[str]]:
         else:
             _pass1_required_cache = dict(_FALLBACK_PASS1_REQUIRED)
     return _pass1_required_cache
+
+
+def _get_pass1_warn_required() -> dict[str, list[str]]:
+    """Load pass1_warn_required from meta.schema.yaml. Cached after first read.
+    Falls back to _FALLBACK_PASS1_WARN_REQUIRED if the section is absent or unreadable."""
+    global _pass1_warn_required_cache
+    if _pass1_warn_required_cache is None:
+        data = _load_yaml_sections(_NSM_DIR / "meta.schema.yaml")
+        loaded = data.get("pass1_warn_required")
+        if loaded and isinstance(loaded, dict):
+            _pass1_warn_required_cache = {k: list(v) for k, v in loaded.items()}
+        else:
+            _pass1_warn_required_cache = dict(_FALLBACK_PASS1_WARN_REQUIRED)
+    return _pass1_warn_required_cache
 
 
 

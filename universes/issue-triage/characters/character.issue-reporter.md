@@ -5,15 +5,24 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "issue-triage",
-  "tags": ["issue-triage"],
+  "tags": [
+    "issue-triage"
+  ],
   "connections": {
     "appears_in": [
       "story.issue-triage-journey",
       "story.cannot-reproduce-journey",
       "scene.issue-intake"
     ],
-    "shares_scenes_with": ["character.support-engineer"]
-  }
+    "shares_scenes_with": [
+      "character.support-engineer"
+    ]
+  },
+  "aliases": [],
+  "family_relationships": "none",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

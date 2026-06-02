@@ -5,8 +5,19 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["The Chamberlain", "Strahd's Shadow"],
-  "tags": ["curse-of-strahd", "antagonist", "servant"]
+  "aliases": [
+    "The Chamberlain",
+    "Strahd's Shadow"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "antagonist",
+    "servant"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

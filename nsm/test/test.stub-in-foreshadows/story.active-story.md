@@ -7,12 +7,16 @@
   "owned_by": "test-harness",
   "character": "character.support-char",
   "scenes": [],
-  "tags": ["test-corpus"],
+  "tags": [
+    "test-corpus"
+  ],
   "connections": {
     "follows_from": [],
     "leads_to": [],
     "contrasts_with": [],
-    "foreshadows": ["story.future-story"]
+    "foreshadows": [
+      "story.future-story"
+    ]
   }
 }
 ```

@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.7"
+version: "1.8"
 description: >
   Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,20 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.8": >
+    Added pass1_warn_required section — a WARNING-severity counterpart to pass1_required.
+    Fields listed here are required by the authoring workflow but produce a warn (not a
+    block) when absent. Character node: aliases, family_relationships, true_identity,
+    backstory_source, motivation_source are now enforced at Pass 1 as warnings (BR-S14).
+    These five fields were added to the /new-universe authoring skill in commit 3adfff4
+    without corresponding schema or validator enforcement; this version closes that gap.
+    family_relationships, true_identity, backstory_source, motivation_source are also
+    added to character optional_header_fields so they appear in the schema documentation.
+    Story node: character and scenes are now enforced at Pass 1 as blocking (BR-S15).
+    story_type is authoring guidance — its absence prevents INVEST checks from running but
+    does not block Pass 1. These fields were declared in story required_header_fields but
+    were omitted from pass1_required when pass1_required was introduced in v1.7 (fd553d2).
+    All active universes backfilled; test fixture character nodes backfilled.
   "1.7": >
     Added pass1_required section — the authoritative list of fields checked at Pass 1
     per node type. Previously this list was a hardcoded dict in nsm/_common.py
@@ -198,6 +212,38 @@ node_types:
     optional_header_fields:
       aliases:
         description: Alternative names used in conversation (e.g., "the returner")
+        type: list
+        example: ["Big Bad Wolf", "The Wolf"]
+      family_relationships:
+        description: >
+          Biological or adopted relationships (e.g., "sister of X, father of Y"), or "none"
+          if the character has no significant family relationships in the narrative, or
+          "TODO: verify against source" if the relationship is unknown.
+        type: string
+        example: "adopted daughter of Kolyan Indirovich"
+      true_identity:
+        description: >
+          If the character operates under a false identity — who they really are, what they
+          conceal, and what names or roles they use as cover. Use "none" if the character has
+          no hidden identity.
+        type: string
+        example: "none"
+      backstory_source:
+        description: >
+          Page or section reference confirming the source of backstory facts declared in this
+          node. Use a direct citation when the universe has a published source (e.g.,
+          "Curse of Strahd, Chapter 12, p. 231"). Use "none — original universe character"
+          when the character was authored for this project with no external source.
+          Use "TODO: verify against source" when the source exists but has not yet been
+          confirmed against this node's content.
+        type: string
+        example: "Curse of Strahd, p. 231"
+      motivation_source:
+        description: >
+          Page or section reference confirming the source of motivation facts declared in this
+          node. Same citation rules as backstory_source.
+        type: string
+        example: "Curse of Strahd, p. 231"
       tags:
         type: list
         description: >
@@ -1240,14 +1286,18 @@ enum_values:
 
 ---
 
-# Fields enforced at Pass 1 per node type.
+# Fields enforced at Pass 1 per node type — BLOCKING severity.
 # This is the machine-checked subset of required_header_fields from the node_types section.
-# story is intentionally minimal here: character, scenes, and story_type are declared required
-# in node_types.story.required_header_fields but many test fixtures omit them to keep fixture
-# scope narrow. Only fields universal to all authored nodes are enforced at Pass 1.
+# Added in v1.8: story now enforces character and scenes at Pass 1 (BR-S15).
+# story_type is NOT enforced at Pass 1 — its absence silently skips INVEST checks but
+# does not block Pass 1/2/3. character and scenes are structural: a story without them
+# is unrunnable by Pass 3.
+# These were declared required in node_types.story.required_header_fields but were omitted
+# from this block in v1.7 when pass1_required was first introduced (fd553d2).
+# All active universe story nodes have been backfilled with character and scenes.
 pass1_required:
   scene:       [version, owned_by, primary_character, location, object, status]
-  story:       [version, owned_by, status]
+  story:       [version, owned_by, status, character, scenes]
   character:   [version, owned_by, status]
   location:    [version, owned_by, status]
   object:      [version, owned_by, status]
@@ -1256,3 +1306,11 @@ pass1_required:
   eval_result: [version, owned_by, scene_id, run_date, pass_rate, threshold, result]
   arc:         [version, owned_by, status, stories]
   universe:    [version, owned_by, status, genre, universe_role]
+
+# Fields enforced at Pass 1 per node type — WARNING severity.
+# Fields listed here are required by the authoring workflow but emit a warn rather than a
+# block when absent, allowing the author to ship a valid (if incomplete) node and return
+# to fill in provenance details later. A node missing one of these fields is structurally
+# valid but flagged for follow-up. Added in v1.8 (BR-S14).
+pass1_warn_required:
+  character:   [aliases, family_relationships, true_identity, backstory_source, motivation_source]

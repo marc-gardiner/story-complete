@@ -6,9 +6,14 @@
   "status": "active",
   "owned_by": "test",
   "character": "character.user",
-  "scenes": ["scene.step-two"],
+  "scenes": [
+    "scene.step-two"
+  ],
   "entry_conditions": [
-    { "source": "object.widget", "condition": "user has completed step one" }
+    {
+      "source": "object.widget",
+      "condition": "user has completed step one"
+    }
   ],
   "connections": {
     "leads_to": [],

@@ -5,8 +5,19 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Lady Fiona Wachter", "Fiona Wachter"],
-  "tags": ["curse-of-strahd", "vallaki", "antagonist"]
+  "aliases": [
+    "Lady Fiona Wachter",
+    "Fiona Wachter"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "vallaki",
+    "antagonist"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

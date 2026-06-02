@@ -6,9 +6,13 @@
   "status": "active",
   "owned_by": "test",
   "character": "character.user",
-  "scenes": ["scene.closing-scene"],
+  "scenes": [
+    "scene.closing-scene"
+  ],
   "connections": {
-    "leads_to": ["story.story-b"],
+    "leads_to": [
+      "story.story-b"
+    ],
     "follows_from": []
   }
 }

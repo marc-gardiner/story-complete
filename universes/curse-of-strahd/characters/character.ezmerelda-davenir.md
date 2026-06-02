@@ -5,8 +5,19 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Ezmerelda", "The Vistani Hunter"],
-  "tags": ["curse-of-strahd", "ally", "hunter"]
+  "aliases": [
+    "Ezmerelda",
+    "The Vistani Hunter"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "ally",
+    "hunter"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

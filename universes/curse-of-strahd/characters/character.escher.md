@@ -5,8 +5,19 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Escher", "Strahd's consort"],
-  "tags": ["curse-of-strahd", "castle-ravenloft", "vampire-spawn"]
+  "aliases": [
+    "Escher",
+    "Strahd's consort"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "castle-ravenloft",
+    "vampire-spawn"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

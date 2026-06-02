@@ -5,8 +5,19 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Luvash", "leader of the Vallaki Vistani camp"],
-  "tags": ["curse-of-strahd", "vistani", "ally"]
+  "aliases": [
+    "Luvash",
+    "leader of the Vallaki Vistani camp"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "vistani",
+    "ally"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

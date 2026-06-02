@@ -2,7 +2,7 @@
 
 A specification system where the graph emerges from the narrative.
 
-> **Change history:** [`CHANGELOG.md`](../CHANGELOG.md) lives at the repository root (not in `docs/`).
+> **Change history:** [`CHANGELOG.md`](CHANGELOG.md)
 
 ---
 

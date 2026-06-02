@@ -1,0 +1,42 @@
+id: test.character-missing-required-fields
+business_rule: [BR-S14]
+description: "Character node missing all five provenance fields — Pass 1 warns; Pass 2 passes; Pass 3 warns (no story coverage)"
+schema_version: "1.8"
+
+pass_1_result: warn
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: character.incomplete-char
+    pass: 1
+    field: aliases
+    severity: warn
+    reason: "recommended field 'aliases' is absent from JSON header"
+  - node_id: character.incomplete-char
+    pass: 1
+    field: family_relationships
+    severity: warn
+    reason: "recommended field 'family_relationships' is absent from JSON header"
+  - node_id: character.incomplete-char
+    pass: 1
+    field: true_identity
+    severity: warn
+    reason: "recommended field 'true_identity' is absent from JSON header"
+  - node_id: character.incomplete-char
+    pass: 1
+    field: backstory_source
+    severity: warn
+    reason: "recommended field 'backstory_source' is absent from JSON header"
+  - node_id: character.incomplete-char
+    pass: 1
+    field: motivation_source
+    severity: warn
+    reason: "recommended field 'motivation_source' is absent from JSON header"
+  - node_id: character.incomplete-char
+    pass: 3
+    field: connections.appears_in
+    severity: warn
+    reason: "character.incomplete-char does not appear as 'character' in any story or as 'primary_character'/'secondary_characters' in any scene — no narrative coverage"

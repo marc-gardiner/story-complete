@@ -5,8 +5,20 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Blinsky", "Gadof Blinsky", "the toymaker"],
-  "tags": ["curse-of-strahd", "vallaki", "neutral"]
+  "aliases": [
+    "Blinsky",
+    "Gadof Blinsky",
+    "the toymaker"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "vallaki",
+    "neutral"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

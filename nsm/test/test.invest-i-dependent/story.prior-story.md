@@ -6,8 +6,12 @@
   "status": "active",
   "owned_by": "test",
   "character": "character.test-character",
-  "scenes": ["scene.happy-path-scene"],
-  "world_effects": ["prior story completed"],
+  "scenes": [
+    "scene.happy-path-scene"
+  ],
+  "world_effects": [
+    "prior story completed"
+  ],
   "connections": {
     "follows_from": [],
     "leads_to": [],

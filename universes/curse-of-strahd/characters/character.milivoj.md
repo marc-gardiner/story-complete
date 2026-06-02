@@ -5,8 +5,18 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["The Gravedigger"],
-  "tags": ["curse-of-strahd", "vallaki", "minor-npc"]
+  "aliases": [
+    "The Gravedigger"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "vallaki",
+    "minor-npc"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 
