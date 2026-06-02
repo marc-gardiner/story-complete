@@ -210,6 +210,7 @@ The graph in Story Complete is not defined by a schema of reference fields. It e
 | Connection Type | Meaning | Example |
 |---|---|---|
 | `follows_from` | This scene/story is caused by another | Scene B follows from Scene A |
+| `leads_to` | Informational inverse of `follows_from`, declared from the enabling side | Scene A leads to Scene B |
 | `contrasts_with` | Same situation, different character or outcome | Sparse-profile scene contrasts with full-profile scene |
 | `runs_parallel_to` | These stories happen simultaneously | Onboarding and data ingestion run in parallel |
 | `shares_character` | Same character appears in another story | The returning student appears in both search and explanation stories |
@@ -217,6 +218,9 @@ The graph in Story Complete is not defined by a schema of reference fields. It e
 | `shares_object` | Same object appears in another story | The job-matching object is central to three stories |
 | `contradicts` | These two scenes cannot both be true | Triggers mandatory review — this is a spec conflict |
 | `foreshadows` | This node sets up a planned future node | Onboarding foreshadows career-path exploration |
+| `satisfied_by` | Which scenes make this `condition.` node true | `condition.all-artifacts-held` satisfied by `scene.artifacts-assembled` |
+| `violated_by` | Which scenes invalidate this `condition.` node | Optional — a condition never invalidated declares none |
+| `rules_in_effect` | Which world rules govern this scene | Scene declares `rule.response-latency` governs it |
 
 Connections of type `contradicts` are the most valuable. A contradiction between two scenes is not a bug in the spec system — it is the spec system working. A contradiction reveals a design decision that has not been made. Making it visible forces the decision.
 
@@ -229,10 +233,15 @@ The folder structure is the ontology. Each subfolder corresponds to one node typ
 ```
 docs/                                ← documentation
   README.md                          ← this file
-  SETUP.md
-  ROADMAP.md
-  PRINCIPLES.md
-  VISION.md
+  AUTHORING.md                       ← field reference and session task templates
+  SETUP.md                           ← installation and environment setup
+  CONTRIBUTING.md                    ← maintenance triggers and version change checklist
+  ROADMAP.md                         ← active phase and open work
+  CHANGELOG.md                       ← version history and completed work
+  PRINCIPLES.md                      ← closed design decisions and governance rules
+  VISION.md                          ← long-term strategy
+  BUSINESS-RULES.md                  ← machine-enforced BR catalogue (Pass 1–4)
+  ARCHITECTURE.md                    ← system architecture and component map
 
 nsm/                                 ← the governance framework (meta layer)
   meta.schema.yaml                   ← node type definitions and required fields
@@ -245,6 +254,7 @@ nsm/                                 ← the governance framework (meta layer)
   meta.genre-profiles.yaml           ← genre profile configurations
   meta.variable-injection.yaml       ← variable injection scope and resolver spec
   meta.reasoning-modules.yaml        ← bounded LLM call registry
+  meta.instrumentation-registry.yaml ← telemetry event and outcome registry
   meta.scalability-constraints.yaml  ← honest risk tracking
   validate.py                        ← the deterministic validation CLI
   test/                              ← regression fixture corpus
@@ -286,14 +296,29 @@ universes/                           ← one subdirectory per universe (story la
   curriculum-unit/                   ← serialized-drama universe (prerequisite chains POC)
     universe.curriculum-unit.md
     characters/  locations/  objects/  scenes/  stories/  rules/
+
+  story-complete/                    ← self-model universe (the product spec'd with itself)
+    universe.story-complete.md
+    characters/  locations/  objects/  scenes/  stories/  rules/
+
+  requirements-conflict/             ← contract genre POC (contradicts-as-warning)
+    universe.requirements-conflict.md
+    characters/  locations/  objects/  scenes/  stories/
+
+  issue-triage/                      ← maintenance-service genre POC (branching outcomes)
+    universe.issue-triage.md
+    characters/  locations/  objects/  scenes/  stories/
 ```
 
-Five universes live in `universes/`:
-- **Career Compass** — an AI-powered career guidance product (primary universe; tags: `career-compass`)
-- **Curse of Strahd** — a game-campaign universe; canonical example of rule #7 (the Tarokka condition pattern); largest universe (tags: `curse-of-strahd`)
-- **Three Pigs** — a POC/demo universe; the golden fixture for the regression test corpus (tags: `three-little-pigs`)
-- **Plausible Analytics** — an open source product brief POC (tags: `oss-product-brief`)
-- **Curriculum Unit** — a serialized-drama universe validating prerequisite chains and serialized character development (tags: `curriculum-unit`)
+Eight universes live in `universes/`:
+- **Career Compass** — AI-powered career guidance product; primary product-spec example (tags: `career-compass`)
+- **Curse of Strahd** — game-campaign universe; canonical example of rule #7 (the Tarokka condition pattern); largest universe (tags: `curse-of-strahd`)
+- **Three Pigs** — POC/demo universe; golden fixture for the regression test corpus (tags: `three-little-pigs`)
+- **Plausible Analytics** — minimal viable product-spec; OSS brief POC (tags: `oss-product-brief`)
+- **Curriculum Unit** — serialized-drama universe validating prerequisite chains and serialized character development (tags: `curriculum-unit`)
+- **Story Complete** — self-model universe; the product spec'd with itself; must stay current with the tool (tags: `story-complete`)
+- **Requirements Conflict** — contract genre POC demonstrating `contradicts`-as-warning for conflicting requirements
+- **Issue Triage** — maintenance-service genre POC demonstrating `branching_outcomes_required` for diagnostic workflows
 
 ---
 
@@ -358,7 +383,7 @@ Scenes with a `contradicts` connection trigger mandatory review before merge. Th
 
 ## Automated Validation Pipeline
 
-Story nodes and their connected scenes are validated across five passes: 1, 2, 3, Pass 4, and 4. Passes 1 through Pass 4 are fully deterministic and run in the standard pipeline. Pass 4 is LLM-powered and on-demand only — it is never a pipeline blocker.
+Story nodes are validated across four deterministic passes (1–4) plus on-demand LLM reasoning modules. Passes 1–4 always run in the pipeline and are fully deterministic. LLM reasoning modules are triggered explicitly and never block the pipeline.
 
 ### Pass 1 — Schema Integrity
 JSON front-matter is valid. Required fields are present. Node IDs match the declared `type` prefix. Status values are from the allowed set. Errors here block all downstream passes.
@@ -393,8 +418,8 @@ types: `all_reference`, `field_unique`, `field_ordered`, `outcome_exists`,
 with no `universe.*` node, or an empty `assertions[]`, pass this stage silently.
 Pass 4 runs whenever Pass 2 did not fail — it is independent of Pass 3.
 
-### Pass 4 — LLM Reasoning (on-demand)
-Triggered explicitly via `nsm assess --invest story.X` or `nsm assess --spidr story.X`. Never a pipeline requirement. Modules are registered in `nsm/meta.reasoning-modules.yaml`. Each module is bounded: fixed input schema, temperature 0, declared max token budget, versioned prompt.
+### LLM Reasoning Modules (on-demand, not a numbered pass)
+Triggered explicitly via `nsm assess --invest story.X` or `nsm assess --spidr story.X`. Never a pipeline requirement and never a blocker. Modules are registered in `nsm/meta.reasoning-modules.yaml`. Each module is bounded: fixed input schema, temperature 0, declared max token budget, versioned prompt.
 
 - `module.invest-gate` — assesses all 6 INVEST criteria including N (Negotiable); uses scene headers only for token efficiency
 - `module.spidr-gate` — assesses all 5 SPIDR dimensions including S (Split candidate); uses full scene prose
@@ -465,7 +490,7 @@ Flag as potential contradictions for review.
 | All connection references resolve to existing node files | blocking |
 | No circular `follows_from` chains | blocking |
 | Every `object.` node has at least one scene | blocking |
-| Every `character.` node appears in at least one story | blocking |
+| Every `character.` node appears in at least one story | warning |
 | Every `rule.` is referenced by at least one scene | warning |
 | Every object has at least one adversarial scene | warning |
 | Unresolved `contradicts` connections reviewed before merge | blocking |

@@ -21,6 +21,7 @@
     "character has identified at least one specific skills gap between her profile and her target match",
     "character has decided whether to act on the gap"
   ],
+  "decision_log": "follows_from story.job-search-journey: skills gap exploration analyses a specific match result — both scenes require an existing result the character cares about. The explanation and gap prompt derive their credibility from the same ranked result; neither has meaning without one. State dependency.",
   "connections": {
     "follows_from": ["story.job-search-journey"],
     "leads_to": [],

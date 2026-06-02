@@ -21,6 +21,7 @@
     "character has identified at least one adjacent career path she had not previously considered",
     "character has an expanded mental model of her reachable opportunity space"
   ],
+  "decision_log": "follows_from story.job-search-journey: career path exploration requires an existing match result to explain and to derive adjacent paths from. The first scene (match-explanation-review) is the credibility foundation for the second — neither scene is reachable without a prior result to examine. State dependency, not sequencing preference.",
   "connections": {
     "follows_from": ["story.job-search-journey"],
     "leads_to": [],

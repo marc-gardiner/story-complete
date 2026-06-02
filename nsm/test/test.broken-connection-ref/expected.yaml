@@ -1,7 +1,7 @@
 id: test.broken-connection-ref
 business_rule: [BR-R1]
 description: "scene.scene-a.connections.follows_from references 'scene.nonexistent' which does not exist — Pass 2 must block"
-schema_version: "1.8"
+schema_version: "1.9"
 
 pass_1_result: pass
 pass_2_result: fail

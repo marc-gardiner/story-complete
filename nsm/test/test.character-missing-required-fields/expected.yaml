@@ -1,7 +1,7 @@
 id: test.character-missing-required-fields
 business_rule: [BR-S14]
 description: "Character node missing all five provenance fields — Pass 1 warns; Pass 2 passes; Pass 3 warns (no story coverage)"
-schema_version: "1.8"
+schema_version: "1.9"
 
 pass_1_result: warn
 pass_2_result: pass

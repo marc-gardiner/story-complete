@@ -33,7 +33,7 @@
     "fear": "The verification email does not arrive, the link expires, or she is forced to open a new browser tab and loses the session context"
   },
   "character_state_after": {
-    "emotional": "neutral",
+    "emotional": "relieved",
     "shift": "The verification worked. It is not a moment of delight — it is a moment of not being failed. She clicked a link and arrived where she needed to be. The system did what it said it would do."
   }
 }
