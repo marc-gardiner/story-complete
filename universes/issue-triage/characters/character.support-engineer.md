@@ -5,7 +5,9 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "issue-triage",
-  "tags": ["issue-triage"],
+  "tags": [
+    "issue-triage"
+  ],
   "connections": {
     "appears_in": [
       "story.issue-triage-journey",
@@ -17,8 +19,15 @@
       "scene.issue-resolved",
       "scene.cannot-reproduce-closed"
     ],
-    "shares_scenes_with": ["character.issue-reporter"]
-  }
+    "shares_scenes_with": [
+      "character.issue-reporter"
+    ]
+  },
+  "aliases": [],
+  "family_relationships": "none",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

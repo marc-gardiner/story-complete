@@ -5,8 +5,21 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Rose Durst", "Thorn Durst", "the ghost children", "Rose and Thorn"],
-  "tags": ["curse-of-strahd", "death-house", "ghost"]
+  "aliases": [
+    "Rose Durst",
+    "Thorn Durst",
+    "the ghost children",
+    "Rose and Thorn"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "death-house",
+    "ghost"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

@@ -5,8 +5,21 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["The Abbot", "the Healer of Krezk", "the deva"],
-  "tags": ["curse-of-strahd", "krezk", "abbey", "ally-or-antagonist"]
+  "aliases": [
+    "The Abbot",
+    "the Healer of Krezk",
+    "the deva"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "krezk",
+    "abbey",
+    "ally-or-antagonist"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

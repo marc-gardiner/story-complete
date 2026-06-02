@@ -5,8 +5,20 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Baba Lysaga", "the Swamp Witch", "the Mother of Strahd"],
-  "tags": ["curse-of-strahd", "antagonist", "berez"]
+  "aliases": [
+    "Baba Lysaga",
+    "the Swamp Witch",
+    "the Mother of Strahd"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "antagonist",
+    "berez"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

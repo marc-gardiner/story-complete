@@ -5,8 +5,20 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Vladimir Horngaard", "the revenant knight", "Commander Horngaard"],
-  "tags": ["curse-of-strahd", "argynvostholt", "antagonist-or-ally"]
+  "aliases": [
+    "Vladimir Horngaard",
+    "the revenant knight",
+    "Commander Horngaard"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "argynvostholt",
+    "antagonist-or-ally"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

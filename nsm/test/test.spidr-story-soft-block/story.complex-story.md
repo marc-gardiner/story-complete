@@ -7,8 +7,12 @@
   "owned_by": "test",
   "story_type": "core-flow",
   "connections": {
-    "scenes": ["scene.complex-scene"]
-  }
+    "scenes": [
+      "scene.complex-scene"
+    ]
+  },
+  "character": "character.test-character",
+  "scenes": []
 }
 ```
 # Story: Complex Story

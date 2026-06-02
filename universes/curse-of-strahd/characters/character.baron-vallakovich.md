@@ -5,8 +5,20 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Baron Vargas Vallakovich", "The Baron", "Burgomaster of Vallaki"],
-  "tags": ["curse-of-strahd", "vallaki", "antagonist"]
+  "aliases": [
+    "Baron Vargas Vallakovich",
+    "The Baron",
+    "Burgomaster of Vallaki"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "vallaki",
+    "antagonist"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

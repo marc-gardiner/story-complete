@@ -6,14 +6,19 @@
   "status": "draft",
   "owned_by": "test-harness",
   "character": "character.support-char",
-  "scenes": ["scene.stub-scene"],
-  "tags": ["test-corpus"],
+  "scenes": [
+    "scene.stub-scene"
+  ],
+  "tags": [
+    "test-corpus"
+  ],
   "connections": {
     "follows_from": [],
     "leads_to": [],
     "contrasts_with": [],
     "foreshadows": []
-  }
+  },
+  "story_type": "core-journey"
 }
 ```
 

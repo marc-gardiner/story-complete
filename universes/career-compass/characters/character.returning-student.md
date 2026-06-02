@@ -15,8 +15,16 @@
     "data_sparsity_risk": "profile may be sparse on recent experience relevant to target field"
   },
   "connections": {
-    "appears_in": ["story.job-search-journey", "story.sparse-profile-journey"]
-  }
+    "appears_in": [
+      "story.job-search-journey",
+      "story.sparse-profile-journey"
+    ]
+  },
+  "aliases": [],
+  "family_relationships": "none",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

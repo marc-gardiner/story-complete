@@ -5,14 +5,22 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curriculum-unit",
-  "tags": ["curriculum-unit", "learner"],
+  "tags": [
+    "curriculum-unit",
+    "learner"
+  ],
   "connections": {
     "appears_in": [
       "story.data-foundations-lesson",
       "story.data-interpretation-lesson",
       "story.lesson-remediation"
     ]
-  }
+  },
+  "aliases": [],
+  "family_relationships": "none",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

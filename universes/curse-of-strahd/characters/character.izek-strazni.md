@@ -5,8 +5,20 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Izek", "The Baron's Enforcer", "The Guard Captain"],
-  "tags": ["curse-of-strahd", "vallaki", "antagonist"]
+  "aliases": [
+    "Izek",
+    "The Baron's Enforcer",
+    "The Guard Captain"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "vallaki",
+    "antagonist"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

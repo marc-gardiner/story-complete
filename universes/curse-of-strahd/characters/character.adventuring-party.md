@@ -5,8 +5,20 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["The Party", "The Returning Student", "The Adventurers"],
-  "tags": ["curse-of-strahd", "protagonist", "player-character"]
+  "aliases": [
+    "The Party",
+    "The Returning Student",
+    "The Adventurers"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "protagonist",
+    "player-character"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

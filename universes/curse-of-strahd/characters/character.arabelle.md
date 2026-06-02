@@ -5,8 +5,19 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Arabelle", "Arrigal's niece"],
-  "tags": ["curse-of-strahd", "vistani", "arabelle"]
+  "aliases": [
+    "Arabelle",
+    "Arrigal's niece"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "vistani",
+    "arabelle"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

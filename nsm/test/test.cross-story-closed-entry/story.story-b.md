@@ -6,7 +6,9 @@
   "status": "active",
   "owned_by": "test",
   "character": "character.user",
-  "scenes": ["scene.blocked-scene"],
+  "scenes": [
+    "scene.blocked-scene"
+  ],
   "entry_conditions": [
     {
       "condition_id": "condition.trial-active",
@@ -15,7 +17,9 @@
   ],
   "connections": {
     "leads_to": [],
-    "follows_from": ["story.story-a"]
+    "follows_from": [
+      "story.story-a"
+    ]
   }
 }
 ```

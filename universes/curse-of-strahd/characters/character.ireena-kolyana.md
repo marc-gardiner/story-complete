@@ -5,8 +5,19 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Ireena", "The Protected One"],
-  "tags": ["curse-of-strahd", "protected", "love-interest"]
+  "aliases": [
+    "Ireena",
+    "The Protected One"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "protected",
+    "love-interest"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

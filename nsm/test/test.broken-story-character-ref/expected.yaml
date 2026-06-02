@@ -1,7 +1,7 @@
 id: test.broken-story-character-ref
 business_rule: [BR-R1]
 description: "story.test-story.character references 'character.nonexistent' which does not exist — Pass 2 must block"
-schema_version: "1.7"
+schema_version: "1.8"
 
 pass_1_result: pass
 pass_2_result: fail

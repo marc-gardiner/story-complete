@@ -5,8 +5,19 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Kasimir Velikov", "the dusk elf scholar"],
-  "tags": ["curse-of-strahd", "dusk-elf", "ally-or-antagonist"]
+  "aliases": [
+    "Kasimir Velikov",
+    "the dusk elf scholar"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "dusk-elf",
+    "ally-or-antagonist"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

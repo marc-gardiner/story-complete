@@ -5,8 +5,19 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Ismark the Lesser", "The Burgomaster's Son"],
-  "tags": ["curse-of-strahd", "ally", "warrior"]
+  "aliases": [
+    "Ismark the Lesser",
+    "The Burgomaster's Son"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "ally",
+    "warrior"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 
