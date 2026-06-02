@@ -1,0 +1,61 @@
+# Canonical Glossary — Curriculum Unit
+#
+# Source: internally authored universe — serialized-drama learning design fixture.
+# No external source material. All terms defined by the Story Complete authoring team.
+#
+# Curriculum Unit is a universe that validates prerequisite chains and serialized
+# character development in a structured learning context.
+
+source: "Curriculum Unit — internally authored learning-design fixture"
+version: "universe-model-v1.0"
+
+characters:
+  - canonical: "Novice Learner"
+    universe_id: "character.novice-learner"
+    note: "Universe archetype: a mid-career professional with no formal data training seeking practical data literacy. Not a student in the traditional sense."
+
+roles:
+  - canonical: "novice learner"
+    note: "The canonical archetype for this universe. Competent in their own professional domain; intimidated by formal data concepts. Not a beginner who is comfortable asking basic questions publicly."
+
+domain_terms:
+  - canonical: "concept lesson"
+    universe_id: "object.concept-lesson"
+    note: "A lesson module delivering foundational conceptual content."
+
+  - canonical: "mastery check"
+    universe_id: "object.mastery-check"
+    note: "An assessment that gates progression to the next lesson."
+
+  - canonical: "practice exercise"
+    universe_id: "object.practice-exercise"
+    note: "Applied practice following a concept lesson."
+
+  - canonical: "prerequisite gate"
+    universe_id: "rule.prerequisite-gate"
+    note: "The rule enforcing that a learner must satisfy prerequisite conditions before accessing a lesson."
+
+  - canonical: "remediation"
+    note: "A recovery path for learners who do not pass a mastery check. See story.lesson-remediation."
+
+locations:
+  - canonical: "lesson module"
+    universe_id: "location.lesson-module"
+    note: "The in-lesson content surface."
+
+  - canonical: "assessment space"
+    universe_id: "location.assessment-space"
+    note: "The location where mastery checks and assessments are completed."
+
+commonly_confused:
+  - correct: "novice learner"
+    wrong: "student"
+    note: "This universe uses 'novice learner' as the archetype term. The character is a mid-career professional, not a student in an academic sense."
+
+  - correct: "mastery check"
+    wrong: "quiz"
+    note: "Use 'mastery check' in node prose and frontmatter. 'Quiz' is informal and does not match the universe object ID."
+
+  - correct: "prerequisite gate"
+    wrong: "prerequisite"
+    note: "The full term for the rule is 'prerequisite gate' — use the full form to avoid ambiguity with general usage of 'prerequisite.'"

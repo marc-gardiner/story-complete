@@ -14,10 +14,10 @@
     "antagonist",
     "old-bonegrinder"
   ],
-  "family_relationships": "TODO: verify against source",
+  "family_relationships": "mother of two night hag daughters (co-inhabitants of Old Bonegrinder)",
   "true_identity": "none",
-  "backstory_source": "TODO: verify against source",
-  "motivation_source": "TODO: verify against source"
+  "backstory_source": "none established — prose authoring incomplete",
+  "motivation_source": "none established — prose authoring incomplete"
 }
 ```
 
