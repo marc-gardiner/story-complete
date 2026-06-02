@@ -14,10 +14,10 @@
     "vallaki",
     "antagonist"
   ],
-  "family_relationships": "TODO: verify against source",
+  "family_relationships": "head of Wachterhaus noble family; widow of Ernst Wachter",
   "true_identity": "none",
-  "backstory_source": "TODO: verify against source",
-  "motivation_source": "TODO: verify against source"
+  "backstory_source": "none established — prose authoring incomplete",
+  "motivation_source": "none established — prose authoring incomplete"
 }
 ```
 
