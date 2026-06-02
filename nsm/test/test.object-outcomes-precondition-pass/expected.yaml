@@ -4,7 +4,7 @@ description: >
   scene.consuming-scene has a typed precondition sourced from object.prereq which
   declares outcomes{} (no world_change). "profile-saved" is present in outcomes{} —
   Pass 3 must resolve it without any failure or warning.
-schema_version: "1.8"
+schema_version: "1.9"
 
 pass_1_result: pass
 pass_2_result: pass

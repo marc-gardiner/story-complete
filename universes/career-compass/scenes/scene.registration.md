@@ -33,7 +33,7 @@
     "fear": "That the registration form is actually a profile form in disguise — that 'create account' means 'tell us everything about yourself before we let you in'"
   },
   "character_state_after": {
-    "emotional": "waiting",
+    "emotional": "hopeful",
     "shift": "The form was short. She gave her email and a password. Nothing else was required. The product respected her willingness to start before committing — a small act of product integrity that she will notice even if she cannot name it"
   }
 }

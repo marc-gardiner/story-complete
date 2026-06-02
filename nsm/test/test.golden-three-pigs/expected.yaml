@@ -5,7 +5,7 @@ description: >
   fully-authored universe that all three deterministic passes must pass cleanly.
   If this fixture fails, either the universe has regressed or the validator has
   introduced a false positive. Both are blocking.
-schema_version: "1.8"
+schema_version: "1.9"
 
 # This fixture validates the canonical app/ universe filtered to the three-pigs tag.
 # It does not contain inline node files — the universe lives in app/.

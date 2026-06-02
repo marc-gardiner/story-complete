@@ -1,7 +1,7 @@
 id: test.universe-invalid-genre
 business_rule: [BR-S7]
 description: "universe.test declares genre 'nonexistent-genre' which is not registered in meta.genre-profiles.yaml — Pass 1 must block"
-schema_version: "1.8"
+schema_version: "1.9"
 
 pass_1_result: fail
 pass_2_result: skip
