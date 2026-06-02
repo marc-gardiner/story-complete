@@ -5,8 +5,13 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "test-harness",
-  "tags": ["test-corpus"],
-  "scenes": ["scene.signal-scene"]
+  "tags": [
+    "test-corpus"
+  ],
+  "scenes": [
+    "scene.signal-scene"
+  ],
+  "character": "character.test-character"
 }
 ```
 # Story: Test Story

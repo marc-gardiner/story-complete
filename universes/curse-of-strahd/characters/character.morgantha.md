@@ -5,8 +5,19 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "curse-of-strahd",
-  "aliases": ["Morgantha", "the Dream Pastry Vendor"],
-  "tags": ["curse-of-strahd", "antagonist", "old-bonegrinder"]
+  "aliases": [
+    "Morgantha",
+    "the Dream Pastry Vendor"
+  ],
+  "tags": [
+    "curse-of-strahd",
+    "antagonist",
+    "old-bonegrinder"
+  ],
+  "family_relationships": "TODO: verify against source",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

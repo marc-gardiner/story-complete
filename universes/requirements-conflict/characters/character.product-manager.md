@@ -5,14 +5,22 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "product-team",
-  "tags": ["requirements-conflict", "product-governance"],
+  "tags": [
+    "requirements-conflict",
+    "product-governance"
+  ],
   "connections": {
     "appears_in": [
       "story.requirements-conflict-detection",
       "story.design-validation"
     ],
     "shares_scenes_with": []
-  }
+  },
+  "aliases": [],
+  "family_relationships": "none",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

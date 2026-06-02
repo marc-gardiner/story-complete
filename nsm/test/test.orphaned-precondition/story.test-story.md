@@ -6,8 +6,12 @@
   "status": "active",
   "owned_by": "test-harness",
   "character": "character.support-char",
-  "scenes": ["scene.scene-b"],
-  "tags": ["test-corpus"],
+  "scenes": [
+    "scene.scene-b"
+  ],
+  "tags": [
+    "test-corpus"
+  ],
   "connections": {
     "follows_from": [],
     "leads_to": [],

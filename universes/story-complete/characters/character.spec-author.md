@@ -14,7 +14,10 @@
     "technical_comfort": "high — reads code, runs CLI tools, comfortable with YAML and JSON",
     "stakes": "one shipped feature that contradicted the spec per quarter, on average, over the last two years"
   },
-  "tags": ["story-complete", "product-governance"],
+  "tags": [
+    "story-complete",
+    "product-governance"
+  ],
   "connections": {
     "appears_in": [
       "story.spec-authoring",
@@ -22,7 +25,12 @@
       "story.contradiction-resolution",
       "story.export-and-consume"
     ]
-  }
+  },
+  "aliases": [],
+  "family_relationships": "none",
+  "true_identity": "none",
+  "backstory_source": "TODO: verify against source",
+  "motivation_source": "TODO: verify against source"
 }
 ```
 

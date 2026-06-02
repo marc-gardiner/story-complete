@@ -6,7 +6,9 @@
   "status": "active",
   "owned_by": "test",
   "character": "character.user",
-  "scenes": ["scene.scene-a"],
+  "scenes": [
+    "scene.scene-a"
+  ],
   "connections": {}
 }
 ```

@@ -73,7 +73,7 @@ Pass 1 is the first judgment. {{character.name}} knows from experience that the 
 
 The validator runs `python nsm/validate.py`. It discovers all `.md` files in the universe directory, parses each JSON header, and checks every field against the schema for that node type.
 
-For each node, Pass 1 checks: does the id match the type prefix? Are all required fields present? Are enum fields set to allowed values? Is `pass_threshold` between 0.0 and 1.0? Is `eval_result` immutable (no edit history after creation)?
+For each node, Pass 1 checks: does the id match the type prefix? Are all required fields present? Are enum fields set to allowed values? Is `pass_threshold` between 0.0 and 1.0? Is `eval_result` immutable (no edit history after creation)? Are the `pass1_warn_required` fields present (BR-S14 — character provenance fields emit a WARNING when absent, not a block)?
 
 Pass 1 completes. The output reads:
 
@@ -82,7 +82,7 @@ Pass 1 completes. The output reads:
 Pass 1: PASS
 ```
 
-No failures. No warnings. Every node's structure conforms to the schema.
+No failures. Every node's structure conforms to the schema. If any character node is missing a provenance field (`aliases`, `family_relationships`, `true_identity`, `backstory_source`, `motivation_source`), Pass 1 emits a warning but still reports PASS — these fields are encouraged but not required for structural validity (BR-S14).
 
 ## Expected Outcomes
 

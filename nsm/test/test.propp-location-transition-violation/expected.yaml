@@ -5,7 +5,7 @@ description: >
   acquisition, ordinal 3) then location.test-departure (spine_function: departure,
   ordinal 2) — the transition moves backward through the Proppian spine, triggering
   propp.location-transition-violation warn on story.test-story.
-schema_version: "1.7"
+schema_version: "1.8"
 
 pass_1_result: pass
 pass_2_result: pass
