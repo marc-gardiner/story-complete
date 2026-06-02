@@ -1,0 +1,131 @@
+# Canonical Glossary — Three Little Pigs
+#
+# Source: "The Three Little Pigs" — traditional folk tale, public domain.
+# No single authoritative edition. All entries derived from the canonical folk
+# version: three pig siblings build shelters of straw, sticks, and bricks; a
+# wolf destroys the first two; the third holds.
+#
+# IMPORTANT: This folk tale does not name the three pigs. The names Pip, Reed,
+# and Brix are universe-assigned by the Story Complete authoring team and are
+# NOT derived from any version of the source material. Treat them as
+# universe-specific identifiers, not folk-canon terms.
+#
+# Numeric constants (breath_load: 3, material_strength values) are a universe
+# model abstraction. The source implies relative material strengths by
+# narrative outcome; the numeric scale is not stated in the source.
+
+source: "The Three Little Pigs — traditional folk tale, public domain"
+version: "universe-model-v1.0"
+
+characters:
+  # Characters referenced by canonical folk-tale role.
+  # Names in parentheses are universe-assigned; not present in the source.
+  - canonical: "the wolf"
+    also_known_as: ["Big Bad Wolf", "the Wolf"]
+    note: "Unnamed in the source. Referred to as 'the wolf' throughout. 'Big Bad Wolf' is a colloquial title that appears in many retellings but not in all versions of the source."
+    universe_id: "character.big-bad-wolf"
+
+  - canonical: "the first pig"
+    also_known_as: ["Pip"]
+    note: "Unnamed in the source. 'Pip' is a universe-assigned name — not from any folk version."
+    universe_id: "character.first-pig"
+
+  - canonical: "the second pig"
+    also_known_as: ["Reed"]
+    note: "Unnamed in the source. 'Reed' is a universe-assigned name — not from any folk version."
+    universe_id: "character.second-pig"
+
+  - canonical: "the third pig"
+    also_known_as: ["Brix"]
+    note: "Unnamed in the source. 'Brix' is a universe-assigned name — not from any folk version."
+    universe_id: "character.third-pig"
+
+materials:
+  # Building materials named in the folk tale. Correct forms for this universe.
+  - canonical: "straw"
+    wrong_forms: ["hay", "thatch"]
+    note: "Source uses 'straw.' Do not substitute 'hay' or 'thatch.'"
+
+  - canonical: "sticks"
+    wrong_forms: ["twigs", "wood", "branches", "timber"]
+    note: "Source varies by version ('sticks' or 'twigs'). This universe standardises on 'sticks.' Do not use 'twigs,' 'wood,' or 'branches' in node prose."
+
+  - canonical: "bricks"
+    wrong_forms: ["stone", "mortar", "concrete", "blocks"]
+    note: "Source uses 'bricks.' Do not substitute 'stone' or 'concrete.'"
+
+locations:
+  - canonical: "the straw house"
+    universe_id: "location.straw-house"
+    note: "The first pig's shelter. Referred to as 'house of straw' in the source."
+
+  - canonical: "the stick house"
+    universe_id: "location.stick-house"
+    note: "The second pig's shelter. Referred to as 'house of sticks' in the source."
+
+  - canonical: "the brick house"
+    universe_id: "location.brick-house"
+    note: "The third pig's shelter. Referred to as 'house of bricks' in the source. Terminal location."
+
+key_phrases:
+  # Dialogue that appears in canonical retellings. Canonical form for this universe.
+  - canonical: "Little pig, little pig, let me come in."
+    note: "The wolf's standard demand. Some versions use 'let me in' — this universe uses 'let me come in' as the canonical form."
+
+  - canonical: "I'll huff and I'll puff and I'll blow your house down."
+    note: "The wolf's canonical threat. Do not shorten or paraphrase in scene prose."
+
+commonly_confused:
+  # Entries here are mistake patterns caught in prior authoring passes.
+  # If you find one of these wrong forms in a node, correct it before commit.
+
+  - correct: "sticks"
+    wrong: "twigs"
+    note: "Both appear in folk versions; this universe standardises on 'sticks.'"
+
+  - correct: "bricks"
+    wrong: "stone"
+    note: "'Stone' appears in some illustrated editions but not the canonical folk text this universe derives from."
+
+  - correct: "the wolf"
+    wrong: "The Wolf" # as a proper name capitalised mid-sentence
+    note: "In prose narrative use lowercase 'the wolf' unless starting a sentence. The universe character ID is 'character.big-bad-wolf'; the displayed name is 'the Wolf' only in the character node's name field."
+
+  - correct: "Pip"
+    wrong: "pip"
+    note: "Universe-assigned name — capitalise as a proper noun."
+
+  - correct: "Reed"
+    wrong: "reed"
+    note: "Universe-assigned name — capitalise as a proper noun."
+
+  - correct: "Brix"
+    wrong: "Bricks" # confusable with the building material
+    note: "Universe-assigned name. Do not confuse with the building material 'bricks' (lowercase)."
+
+key_relationships:
+  # Canonical kinship and structural facts directly stated in the source.
+  - fact: "The three pigs are siblings."
+    source: "The Three Little Pigs, traditional folk tale — the pigs are presented as a family unit leaving a shared home."
+
+  - fact: "The wolf attacks each house sequentially, moving to the next only after the previous collapses."
+    source: "The Three Little Pigs, traditional folk tale — sequential challenge structure is the spine of the narrative."
+
+  - fact: "The first pig escapes to the second pig's house after the straw house collapses."
+    source: "The Three Little Pigs, traditional folk tale."
+
+  - fact: "Both the first and second pigs escape to the third pig's house after the stick house collapses."
+    source: "The Three Little Pigs, traditional folk tale."
+
+  - fact: "The wolf is unable to blow down the brick house and eventually gives up."
+    source: "The Three Little Pigs, traditional folk tale — wolf stops after the brick house holds."
+
+universe_model_constants:
+  # These values are NOT stated in the source. They are numeric abstractions
+  # used by rule.structural-integrity to make the folk tale's outcomes
+  # deterministic within the Story Complete model. Do not cite these as
+  # source-derived facts.
+  - constant: "breath_load: 3"
+    note: "Universe model only. Derived by assigning brick a strength that exceeds what straw and sticks cannot match."
+  - constant: "material_strength — straw: 1, sticks: 2, brick: 5"
+    note: "Universe model only. Scale chosen so straw (1) and sticks (2) are both <= breath_load (3), and brick (5) exceeds it with a margin of 2."
