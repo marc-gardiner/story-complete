@@ -15,10 +15,10 @@
     "vallaki",
     "antagonist"
   ],
-  "family_relationships": "TODO: verify against source",
+  "family_relationships": "biological brother of Ireena Kolyana (neither is aware); raised in the Baron Vallakovich household",
   "true_identity": "none",
-  "backstory_source": "TODO: verify against source",
-  "motivation_source": "TODO: verify against source"
+  "backstory_source": "none established — prose authoring incomplete",
+  "motivation_source": "none established — prose authoring incomplete"
 }
 ```
 

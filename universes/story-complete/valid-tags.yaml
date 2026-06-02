@@ -1,0 +1,21 @@
+# Valid Tags — Story Complete Universe (Self-Model)
+#
+# Controlled vocabulary for all tag values used in this universe's nodes.
+# Before adding a new tag to any node, add it here first.
+# A tag not in this file used in a node is a Phase 1 gate failure.
+#
+# Derived from: audit of all authored nodes as of 2026-06-02.
+
+# Universe identity
+- story-complete     # primary universe tag; all nodes in this universe carry this
+
+# Domain category
+- product-governance # governance domain: spec authoring, validation, and delivery workflow
+
+# Phase markers — used to track which development phase a capability belongs to
+- phase-4            # Pass 4 reasoning module capabilities
+- phase-5            # delivery and export capabilities
+- phase-6            # stakeholder handoff and consumption capabilities
+
+# Scene classification
+- happy-path         # scenes where the expected outcome is successful progression

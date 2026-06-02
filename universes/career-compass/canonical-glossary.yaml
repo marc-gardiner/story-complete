@@ -1,0 +1,91 @@
+# Canonical Glossary — Career Compass
+#
+# Source: internally authored product specification. No external source material.
+# All terms defined by the Story Complete authoring team for this universe.
+#
+# Career Compass is an AI-powered job-matching and career-guidance product.
+# Characters, roles, and domain vocabulary defined below are universe-assigned.
+
+source: "Career Compass — internally authored product specification"
+version: "universe-model-v1.0"
+
+characters:
+  - canonical: "Maria"
+    universe_id: "character.returning-student"
+    note: "Universe-assigned name for the returning-student archetype. 41-year-old career-pivoting professional with a background in dental hygiene."
+
+roles:
+  - canonical: "returning student"
+    also_known_as: ["career changer", "career pivoter"]
+    universe_id: "character.returning-student"
+    note: "A professional with substantial prior-field experience who has completed a credential in a new field and is now job-searching."
+
+  - canonical: "recent graduate"
+    note: "The anti-archetype for this universe. Sparse work history, broad exploration mode. See character.returning-student prose for the distinction. A separate character node if authored."
+
+domain_terms:
+  - canonical: "job matching"
+    universe_id: "object.job-matching"
+    note: "The core capability: surfacing ranked job listings based on profile relevance."
+
+  - canonical: "match explanation"
+    universe_id: "object.match-explanation"
+    note: "The feature that shows why a job was ranked at its relevance score. Distinct from job matching."
+
+  - canonical: "onboarding"
+    universe_id: "object.onboarding"
+    note: "The profile-setup flow a new user completes before seeing results."
+
+  - canonical: "relevance score"
+    also_known_as: ["match score", "relevance"]
+    note: "The numeric signal Career Compass returns for each job. Users interpret scores relative to each other, not in absolute terms."
+
+  - canonical: "sparse profile"
+    note: "A user profile with thin data in the target field — typically a career pivoter whose prior-field experience is rich but target-field experience is new. See story.sparse-profile-journey."
+
+locations:
+  - canonical: "profile setup"
+    universe_id: "location.profile-setup"
+    note: "The onboarding location where a user enters their background."
+
+  - canonical: "job results page"
+    universe_id: "location.job-results-page"
+    note: "The primary results surface showing ranked job matches."
+
+  - canonical: "match explanation panel"
+    universe_id: "location.match-explanation-panel"
+    note: "The expanded view showing why a job received its score."
+
+  - canonical: "saved jobs"
+    universe_id: "location.saved-jobs"
+    note: "The user's saved/bookmarked job list."
+
+  - canonical: "search refinement"
+    universe_id: "location.search-refinement"
+    note: "Filters and criteria the user can adjust to narrow results."
+
+  - canonical: "no results"
+    universe_id: "location.no-results"
+    note: "The empty-state location — no jobs matched the profile as submitted."
+
+rules:
+  - canonical: "data privacy"
+    universe_id: "rule.data-privacy"
+    note: "Governs what profile data can be used, stored, and shared."
+
+  - canonical: "response latency"
+    universe_id: "rule.response-latency"
+    note: "NFR: time-to-first-result and time-to-full-results constraints."
+
+commonly_confused:
+  - correct: "returning student"
+    wrong: "career changer"
+    note: "Both terms appear in product discussions. This universe uses 'returning student' as the canonical archetype name (matching the character ID). 'Career changer' is acceptable in prose but 'returning student' is the authoritative term."
+
+  - correct: "relevance score"
+    wrong: "match percentage"
+    note: "The score is not displayed as a percentage in product specs. Use 'relevance score' or 'score' — not 'percentage' or 'match rate.'"
+
+  - correct: "sparse profile"
+    wrong: "incomplete profile"
+    note: "'Incomplete' implies the user failed to fill in required fields. 'Sparse' means the filled-in data is thin in the target domain. These are distinct product states."

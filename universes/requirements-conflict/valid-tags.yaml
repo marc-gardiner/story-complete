@@ -1,0 +1,17 @@
+# Valid Tags — Requirements Conflict Universe
+#
+# Controlled vocabulary for all tag values used in this universe's nodes.
+# Before adding a new tag to any node, add it here first.
+# A tag not in this file used in a node is a Phase 1 gate failure.
+#
+# Derived from: audit of all authored nodes as of 2026-06-02.
+
+# Universe identity
+- requirements-conflict  # primary universe tag; all nodes in this universe carry this
+
+# Domain category
+- product-governance     # governance domain: product requirements and design review process
+
+# Scene classification
+- happy-path             # scenes where requirements pass validation and design proceeds
+- contract               # scenes involving formal acceptance or rejection at a governance gate

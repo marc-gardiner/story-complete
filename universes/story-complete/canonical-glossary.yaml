@@ -1,0 +1,126 @@
+# Canonical Glossary — Story Complete (Self-Model)
+#
+# Source: internally authored self-model universe. Story Complete governs itself
+# using its own framework. All terms are defined by the Story Complete authoring
+# team and are authoritative for the project's own development vocabulary.
+#
+# This universe describes Story Complete's own capabilities: the NSM architecture,
+# the validator, the authoring tool, and the spec-authoring workflow.
+#
+# IMPORTANT: This universe is the governing specification for Story Complete itself.
+# Term definitions here are authoritative for prose in all project documentation.
+# When CLAUDE.md and this glossary conflict, update CLAUDE.md to match this file.
+
+source: "Story Complete — internally authored self-model universe"
+version: "universe-model-v1.0"
+
+characters:
+  - canonical: "Jordan"
+    universe_id: "character.spec-author"
+    note: "Universe-assigned name for the spec-author archetype. Senior PM who authors Story Complete universes. Primary user of the authoring surface."
+
+  - canonical: "Priya"
+    universe_id: "character.engineering-lead"
+    note: "Universe-assigned name for the engineering-lead archetype. Receives Story Complete outputs; does not author nodes. Primary consumer of serialized universe artifacts."
+
+roles:
+  - canonical: "spec author"
+    also_known_as: ["universe author"]
+    note: "The person who creates and maintains Story Complete universe nodes. Technically comfortable; treats the validator as authority."
+
+  - canonical: "engineering lead"
+    note: "The consumer of Story Complete outputs. Reads the serialized universe as an architectural input. Does not author nodes."
+
+domain_terms:
+  - canonical: "Narrative State Machine"
+    also_known_as: ["NSM"]
+    note: "The architectural pattern underlying Story Complete. Specifications are a graph of narrative nodes connected by typed edges. Scenes are state transitions."
+
+  - canonical: "universe"
+    note: "A self-contained narrative model. Contains characters, locations, objects, scenes, stories, rules, and optionally arcs and conditions."
+
+  - canonical: "node"
+    note: "An atomic unit of a Story Complete universe. Each node is a markdown file with a JSON frontmatter block."
+
+  - canonical: "scene"
+    note: "An atomic interaction — the primary eval fixture. Corresponds to a state transition in the NSM."
+
+  - canonical: "story"
+    note: "A user journey composed of scenes. Corresponds to a path through the state machine."
+
+  - canonical: "arc"
+    note: "An epic grouping of stories. Optional structure for large universes."
+
+  - canonical: "world change"
+    also_known_as: ["world_change"]
+    note: "The output of a scene transition — what is different in the world after the scene completes."
+
+  - canonical: "precondition"
+    also_known_as: ["preconditions"]
+    note: "The guard condition that must be satisfied for a scene to occur. Must be producible by some earlier scene's world change."
+
+  - canonical: "NSM validator"
+    universe_id: "object.nsm-validator"
+    note: "The deterministic validator that checks schema conformance (Pass 1), reference resolution (Pass 2), semantic graph integrity (Pass 3), and universe assertions (Pass 4)."
+
+  - canonical: "authoring context"
+    universe_id: "object.authoring-context"
+    note: "The capability that surfaces relevant node content to an LLM authoring session."
+
+  - canonical: "serialized universe"
+    universe_id: "object.serialized-universe"
+    note: "The exported JSON artifact produced by the serializer. The architectural input for engineering-lead consumers."
+
+  - canonical: "universe graph"
+    universe_id: "object.universe-graph"
+    note: "The in-memory representation of a universe as a directed graph of typed edges."
+
+  - canonical: "LLM authoring layer"
+    universe_id: "object.llm-authoring-layer"
+    note: "The capability that invokes registered reasoning modules. Bounded by the determinism boundary."
+
+  - canonical: "node schema"
+    universe_id: "object.node-schema"
+    note: "The field definitions and validation rules for each node type. Governed by meta.schema.yaml."
+
+  - canonical: "determinism boundary"
+    universe_id: "rule.determinism-boundary"
+    note: "The rule that all Claude API calls occur only within registered reasoning modules. The graph parser and validator are always deterministic."
+
+locations:
+  - canonical: "authoring environment"
+    universe_id: "location.authoring-environment"
+    note: "The local file system and editor where universe nodes are authored."
+
+  - canonical: "validation pipeline"
+    universe_id: "location.validation-pipeline"
+    note: "The CI/validator execution context."
+
+  - canonical: "review session"
+    universe_id: "location.review-session"
+    note: "The context in which an engineering lead reviews a serialized universe artifact."
+
+  - canonical: "serialized output"
+    universe_id: "location.serialized-output"
+    note: "The file system location of the exported serialized universe JSON."
+
+commonly_confused:
+  - correct: "Narrative State Machine"
+    wrong: "state machine"
+    note: "Use the full term 'Narrative State Machine' or the abbreviation 'NSM' in prose. 'State machine' alone is too generic."
+
+  - correct: "world change"
+    wrong: "outcome"
+    note: "In Story Complete authoring, the term for what changes after a scene is 'world change'. 'Outcome' is acceptable in general prose but 'world change' is the canonical schema field."
+
+  - correct: "spec author"
+    wrong: "user"
+    note: "The primary authoring character is 'spec author' (or 'universe author'). 'User' is too generic. Use 'spec author' in node prose when referring to this character archetype."
+
+  - correct: "Jordan"
+    wrong: "jordan"
+    note: "Universe-assigned name — capitalise as a proper noun."
+
+  - correct: "Priya"
+    wrong: "priya"
+    note: "Universe-assigned name — capitalise as a proper noun."
