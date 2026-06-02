@@ -23,8 +23,8 @@
   "aliases": [],
   "family_relationships": "none",
   "true_identity": "none",
-  "backstory_source": "TODO: verify against source",
-  "motivation_source": "TODO: verify against source"
+  "backstory_source": "defined in universe authoring — no external source",
+  "motivation_source": "defined in universe authoring — no external source"
 }
 ```
 
