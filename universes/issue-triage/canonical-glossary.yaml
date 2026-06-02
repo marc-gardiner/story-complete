@@ -1,0 +1,80 @@
+# Canonical Glossary — Issue Triage
+#
+# Source: internally authored product specification / process model.
+# No external source material. All terms defined by the Story Complete authoring team.
+#
+# Issue Triage is a universe modelling the support engineering workflow:
+# intake, classification, reproduction, resolution, and cannot-reproduce handling.
+
+source: "Issue Triage — internally authored process-model universe"
+version: "universe-model-v1.0"
+
+characters:
+  - canonical: "Issue Reporter"
+    universe_id: "character.issue-reporter"
+    note: "A user (customer or internal colleague) who filed a bug report. Not a developer; not a tester. Communicates in behavioural terms."
+
+  - canonical: "Support Engineer"
+    universe_id: "character.support-engineer"
+    note: "A mid-to-senior developer on support rotation. Works hypothesis-driven; documents before closing; does not speculate without evidence."
+
+roles:
+  - canonical: "issue reporter"
+    note: "The reporter archetype. Non-technical; reports observable failure; expects acknowledgement and status updates."
+
+  - canonical: "support engineer"
+    note: "The engineer archetype. Reproduces before theorising; produces a clean traceable record; escalates when warranted."
+
+domain_terms:
+  - canonical: "issue classifier"
+    universe_id: "object.issue-classifier"
+    note: "The capability that assigns severity and category to an incoming report."
+
+  - canonical: "reproduction environment"
+    universe_id: "object.reproduction-environment"
+    note: "The tooling or environment used to reproduce a reported failure."
+
+  - canonical: "resolution tracker"
+    universe_id: "object.resolution-tracker"
+    note: "The capability that records resolution status, notes, and outcome."
+
+  - canonical: "cannot reproduce"
+    note: "An outcome where the engineer cannot observe the reported failure in the reproduction environment. Canonical abbreviation: 'Cannot Reproduce'. Not 'CNR' or 'NR'."
+
+  - canonical: "severity"
+    note: "The classification of an issue's urgency and impact. Governed by rule.severity-classification."
+
+locations:
+  - canonical: "issue queue"
+    universe_id: "location.issue-queue"
+    note: "The incoming work queue where new reports arrive."
+
+  - canonical: "investigation workspace"
+    universe_id: "location.investigation-workspace"
+    note: "The engineer's active investigation context for a specific issue."
+
+  - canonical: "issue closed"
+    universe_id: "location.issue-closed"
+    note: "The terminal state — issue resolved or formally closed as Cannot Reproduce."
+
+rules:
+  - canonical: "reproduction required"
+    universe_id: "rule.reproduction-required"
+    note: "An issue must be reproducible before a fix is applied or a root cause is declared."
+
+  - canonical: "severity classification"
+    universe_id: "rule.severity-classification"
+    note: "Governs how issues are classified by urgency. Incorrect classification is a governance failure."
+
+commonly_confused:
+  - correct: "Cannot Reproduce"
+    wrong: "CNR"
+    note: "Spell out the outcome in prose. 'CNR' is informal shorthand not used in this universe's node identifiers or resolution notes."
+
+  - correct: "support engineer"
+    wrong: "developer"
+    note: "The character is specifically on support rotation. Use 'support engineer' to preserve the role distinction from a feature developer."
+
+  - correct: "issue reporter"
+    wrong: "user"
+    note: "'User' is too broad. The reporter is specifically a person who has filed a bug report. Use 'issue reporter' in prose references to this character."
