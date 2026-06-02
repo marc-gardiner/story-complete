@@ -23,6 +23,7 @@
     "character has been prompted to improve her profile",
     "character has decided whether to invest in a full profile"
   ],
+  "decision_log": "follows_from story.account-creation: the sparse profile journey begins from a live account — a character who has registered but not yet committed to a complete profile. Without account-creation world state, the entry_condition (character.account_created == true) is unsatisfiable. State dependency.",
   "connections": {
     "follows_from": ["story.account-creation"],
     "leads_to": [],

@@ -84,11 +84,11 @@ emotions:
       aggressive:
         tertiaries: [provoked, hostile]
       frustrated:
-        tertiaries: [infuriated, annoyed]
+        tertiaries: [infuriated, annoyed, impatient]
       distant:
         tertiaries: [withdrawn, numb]
       critical:
-        tertiaries: [skeptical, dismissive]
+        tertiaries: [skeptical, dismissive, measuring]
 
   disgust:
     secondaries:
@@ -114,7 +114,7 @@ emotions:
       lonely:
         tertiaries: [isolated, abandoned]
       bored:
-        tertiaries: [apathetic, indifferent]
+        tertiaries: [apathetic, indifferent, resigned]
 
   surprise:
     secondaries:
@@ -132,21 +132,21 @@ emotions:
   joy:
     secondaries:
       optimistic:
-        tertiaries: [hopeful, inspired]
+        tertiaries: [hopeful, inspired, expanded]
       trusting:
         tertiaries: [open, thankful]
       peaceful:
         tertiaries: [loving, fulfilled]
       powerful:
-        tertiaries: [courageous, creative]
+        tertiaries: [courageous, creative, focused, purposeful, resolved, committed]
       accepted:
         tertiaries: [respected, valued]
       proud:
         tertiaries: [successful, confident]
       interested:
-        tertiaries: [curious, inquisitive]
+        tertiaries: [curious, inquisitive, attentive]
       content:
-        tertiaries: [free, joyful]
+        tertiaries: [free, joyful, calibrated]
       playful:
         tertiaries: [aroused, cheeky]
       cheerful:

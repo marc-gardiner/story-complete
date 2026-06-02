@@ -5,7 +5,7 @@ description: >
   but that outcome is absent from object.source-object.exposes — the character
   cannot observe it from their narrative position, triggering
   genette.focalization-violation warn on the scene.
-schema_version: "1.8"
+schema_version: "1.9"
 
 pass_1_result: pass
 pass_2_result: pass

@@ -20,6 +20,7 @@
     "character has a current view of her market position",
     "character.search_count has incremented"
   ],
+  "decision_log": "follows_from story.job-search-journey: a return visit is semantically impossible without a prior visit. The story's entry_conditions require character.search_count >= 1 and a prior session; both are world state produced by story.job-search-journey. This is not a scope narrowing — it is the definition of a return visit.",
   "connections": {
     "follows_from": ["story.job-search-journey"],
     "leads_to": [],
