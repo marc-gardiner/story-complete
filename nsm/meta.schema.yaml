@@ -1289,12 +1289,12 @@ enum_values:
 # Fields enforced at Pass 1 per node type — BLOCKING severity.
 # This is the machine-checked subset of required_header_fields from the node_types section.
 # Added in v1.8: story now enforces character and scenes at Pass 1 (BR-S15).
-# story_type is enforced as a WARNING (pass1_warn_required) rather than a block,
-# because its absence prevents INVEST checks but does not prevent Pass 2/3 execution.
-# character and scenes are structural: a story without them is unrunnable by Pass 3.
+# story_type is NOT enforced at Pass 1 — its absence silently skips INVEST checks but
+# does not block Pass 1/2/3. character and scenes are structural: a story without them
+# is unrunnable by Pass 3.
 # These were declared required in node_types.story.required_header_fields but were omitted
 # from this block in v1.7 when pass1_required was first introduced (fd553d2).
-# All test fixture story nodes and live universe story nodes have been backfilled.
+# All active universe story nodes have been backfilled with character and scenes.
 pass1_required:
   scene:       [version, owned_by, primary_character, location, object, status]
   story:       [version, owned_by, status, character, scenes]
