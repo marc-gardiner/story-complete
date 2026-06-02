@@ -1,0 +1,67 @@
+# Canonical Glossary — Requirements Conflict
+#
+# Source: internally authored product governance process model.
+# No external source material. All terms defined by the Story Complete authoring team.
+#
+# Requirements Conflict is a universe modelling the product requirements lifecycle:
+# specification authoring, conflict detection, design review, and NFR enforcement.
+
+source: "Requirements Conflict — internally authored product governance universe"
+version: "universe-model-v1.0"
+
+characters:
+  - canonical: "The Product Manager"
+    universe_id: "character.product-manager"
+    note: "Universe archetype: a mid-level PM specifying a new AI-powered feature. Methodical; prone to missing tension between functional requirements and system constraints."
+
+roles:
+  - canonical: "product manager"
+    also_known_as: ["PM"]
+    note: "The canonical archetype for this universe. Owns the spec; escalates when contradictions are found; does not own implementation decisions."
+
+domain_terms:
+  - canonical: "requirements registry"
+    universe_id: "object.requirements-registry"
+    note: "The canonical store of approved and proposed requirements."
+
+  - canonical: "design proposal"
+    universe_id: "object.design-proposal"
+    note: "An architecture or design artifact produced in response to a requirements set."
+
+  - canonical: "NFR"
+    also_known_as: ["non-functional requirement"]
+    note: "A system constraint (performance, security, availability) that governs how a feature must behave, not what it must do. See rule.nfr-precedence."
+
+  - canonical: "requirement conflict"
+    note: "The state where two requirements cannot both be satisfied simultaneously. Governed by rule.requirement-non-contradiction. Must be resolved before design begins."
+
+locations:
+  - canonical: "requirements backlog"
+    universe_id: "location.requirements-backlog"
+    note: "The queue of proposed and accepted requirements awaiting design."
+
+  - canonical: "design review board"
+    universe_id: "location.design-review-board"
+    note: "The governance surface where proposed designs are evaluated against requirements."
+
+rules:
+  - canonical: "NFR precedence"
+    universe_id: "rule.nfr-precedence"
+    note: "When a functional requirement conflicts with an NFR, the NFR governs unless explicitly waived with documentation."
+
+  - canonical: "requirement non-contradiction"
+    universe_id: "rule.requirement-non-contradiction"
+    note: "No two approved requirements in the same scope may be mutually exclusive."
+
+commonly_confused:
+  - correct: "NFR"
+    wrong: "non-functional requirement"
+    note: "Both forms are acceptable in prose. In frontmatter and node IDs, 'NFR' is the canonical abbreviation."
+
+  - correct: "requirement conflict"
+    wrong: "contradiction"
+    note: "In the requirements-conflict universe, the term is 'requirement conflict' (two requirements that cannot both be satisfied). The NSM validator uses 'contradicts' as a connection type — these are distinct layers. Do not conflate them in prose."
+
+  - correct: "design review board"
+    wrong: "review board"
+    note: "Use the full term to match the location ID."
