@@ -67,9 +67,18 @@
   "strahd-outcome.defeated": [],
   "strahd-outcome.consumed": [],
   "strahd-outcome.redeemed": [],
+  "festival.baron-wins": [
+    "scene.party-imprisoned-in-vallaki"
+  ],
+  "festival.wachter-wins": [],
+  "winery-quest.accept": [
+    "scene.winery-cleared",
+    "scene.yester-hill-ritual"
+  ],
+  "winery-quest.refuse": [],
   "doru-fate.slay": [],
   "doru-fate.spare": [],
-  "doru-fate.mercy": [],
+  "doru-fate.release": [],
   "arrigal-spy.expose": [],
   "arrigal-spy.ignore": []
 }
