@@ -1,0 +1,66 @@
+{
+  "_comment": "Maps butterfly-effect scenario IDs to path-specific scene IDs. Case A scenarios have contrasts_with already established in the graph. Case B scenarios (single scene, no path split yet) are included as stubs — all paths point to the same scene until upstream graph work adds path-level world_change outcome IDs.",
+  "_stage": "1 — Case A scenarios wired; Case B stubs present for pipeline completeness",
+
+  "van-richten": {
+    "_case": "A",
+    "_note": "contrasts_with links scene.van-richten-refuses <-> scene.convincing-van-richten",
+    "convince": ["scene.convincing-van-richten"],
+    "refuses": ["scene.van-richten-refuses"]
+  },
+
+  "vallaki-alignment": {
+    "_case": "A",
+    "_note": "contrasts_with links scene.meeting-baron-vallakovich <-> scene.meeting-lady-wachter",
+    "baron": ["scene.meeting-baron-vallakovich"],
+    "wachter": ["scene.meeting-lady-wachter"]
+  },
+
+  "barovia-entry": {
+    "_case": "A",
+    "_note": "contrasts_with links scene.svalich-woods-exhausted <-> scene.entering-svalich-woods",
+    "normal": ["scene.entering-svalich-woods"],
+    "exhausted": ["scene.svalich-woods-exhausted"]
+  },
+
+  "castle-timing": {
+    "_case": "A",
+    "_note": "contrasts_with links scene.premature-castle-assault <-> scene.entering-castle-ravenloft",
+    "prepared": ["scene.entering-castle-ravenloft"],
+    "premature": ["scene.premature-castle-assault"]
+  },
+
+  "artifact-fate": {
+    "_case": "A",
+    "_note": "contrasts_with links scene.artifact-lost-to-strahd against the three retrieval scenes",
+    "retrieved": [
+      "scene.locating-holy-symbol",
+      "scene.retrieving-sunsword",
+      "scene.retrieving-tome-of-strahd"
+    ],
+    "lost": ["scene.artifact-lost-to-strahd"]
+  },
+
+  "strahd-outcome": {
+    "_case": "A",
+    "_note": "contrasts_with links scene.strahd-defeated, scene.party-consumed-by-darkness, scene.strahd-redeemed in a three-way contrast cluster",
+    "defeated": ["scene.strahd-defeated"],
+    "consumed": ["scene.party-consumed-by-darkness"],
+    "redeemed": ["scene.strahd-redeemed"]
+  },
+
+  "doru-fate": {
+    "_case": "B",
+    "_note": "Single scene covers all paths; stub until path-level world_change IDs are added upstream",
+    "slay": ["scene.doru-fate-resolved"],
+    "spare": ["scene.doru-fate-resolved"],
+    "mercy": ["scene.doru-fate-resolved"]
+  },
+
+  "arrigal-spy": {
+    "_case": "B",
+    "_note": "No sceneRef in graph yet; stub until scene is authored",
+    "expose": [],
+    "ignore": []
+  }
+}
