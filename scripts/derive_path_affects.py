@@ -19,6 +19,10 @@ Output format:
 
 Stage 1 outputs raw scene IDs. Stage 2+ will map these to butterfly-effect
 scenario IDs via inject_metadata.py once the full scenario list exists.
+
+NOTE: universes/curse-of-strahd/curse-of-strahd.json is a generated artifact
+(gitignored). Run `python tools/serialize.py --universe curse-of-strahd` first
+so the graph reflects the current markdown source before deriving.
 """
 
 import json
@@ -62,18 +66,53 @@ def build_indexes(graph_data):
     return outcome_consumers, scene_world_change
 
 
-def get_all_downstream_scenes(seed_scene_ids, outcome_consumers, scene_world_change):
+def normalize_path_entry(entry):
+    """
+    A path value in path-scene-map.json takes one of two forms:
+
+      Case A (contrasts_with split already in graph):
+        ["scene.x", "scene.y"]            — seed scenes; walk ALL their outcomes
+
+      Case B-split (single shared scene, path-specific outcome IDs):
+        {"scenes": ["scene.x"], "outcomes": ["outcome-a"]}
+                                          — seed scene; walk ONLY these outcomes
+
+    Returns (scene_ids, outcome_filter) where outcome_filter is None for Case A
+    (use every outcome) or a set of outcome IDs for Case B-split.
+    """
+    if isinstance(entry, list):
+        return list(entry), None
+    if isinstance(entry, dict):
+        scenes = list(entry.get("scenes", []))
+        outcomes = entry.get("outcomes")
+        return scenes, (set(outcomes) if outcomes is not None else None)
+    raise ValueError(f"Unrecognized path entry form: {entry!r}")
+
+
+def get_all_downstream_scenes(
+    seed_scene_ids, outcome_consumers, scene_world_change, seed_outcome_filter=None
+):
     """
     BFS from seed_scene_ids through world_change → precondition edges.
+
+    seed_outcome_filter, if provided, restricts the FIRST hop to only the
+    named outcomes of the seed scenes — this is what makes a path-level split
+    (Case B) diverge: only consumers of that path's specific outcome are
+    reached. Transitive hops beyond the seeds always use all outcomes.
+
     Returns the set of all reachable downstream scene IDs (seeds excluded).
     """
     visited = set(seed_scene_ids)
+    seeds = set(seed_scene_ids)
     queue = list(seed_scene_ids)
     downstream = set()
 
     while queue:
         sid = queue.pop(0)
-        for outcome in scene_world_change.get(sid, []):
+        outcomes = scene_world_change.get(sid, [])
+        if sid in seeds and seed_outcome_filter is not None:
+            outcomes = [o for o in outcomes if o in seed_outcome_filter]
+        for outcome in outcomes:
             for consumer in outcome_consumers.get(outcome, []):
                 if consumer not in visited:
                     visited.add(consumer)
@@ -93,9 +132,10 @@ def build_scene_to_path_key(path_map):
     for scenario_id, paths in path_map.items():
         if scenario_id.startswith("_"):
             continue
-        for path_id, scene_ids in paths.items():
+        for path_id, entry in paths.items():
             if path_id.startswith("_"):
                 continue
+            scene_ids, _ = normalize_path_entry(entry)
             for sid in scene_ids:
                 index.setdefault(sid, []).append(f"{scenario_id}.{path_id}")
     return index
@@ -109,12 +149,16 @@ def derive(path_map, outcome_consumers, scene_world_change):
     for scenario_id, paths in path_map.items():
         if scenario_id.startswith("_"):
             continue
-        for path_id, scene_ids in paths.items():
+        for path_id, entry in paths.items():
             if path_id.startswith("_"):
                 continue
             key = f"{scenario_id}.{path_id}"
+            scene_ids, outcome_filter = normalize_path_entry(entry)
             downstream = get_all_downstream_scenes(
-                scene_ids, outcome_consumers, scene_world_change
+                scene_ids,
+                outcome_consumers,
+                scene_world_change,
+                seed_outcome_filter=outcome_filter,
             )
             results[key] = sorted(downstream)
     return results

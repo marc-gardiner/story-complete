@@ -133,3 +133,56 @@ The LLM produces drafts; the human reviews every connection before it enters Sto
 - Run `derive_path_affects.py` and confirm output for Case A scenarios is non-empty and matches the explicit `contrasts_with` relationships in the graph
 - Open `docs/butterfly-effect.html` in browser; expand a van-richten card; select "convince" path; confirm only downstream scenarios connected via `van-richten-allied` light up; select "refuses" path; confirm a different (sparser) set lights up
 - Confirm no scenario lights up that is not reachable via an explicit graph precondition chain
+
+---
+
+## Stage 2 — Implementation Notes & Findings (2026-06-03)
+
+### What was built
+
+The derivation pipeline (`scripts/derive_path_affects.py`) was extended to support
+**per-path outcome filtering**. A path entry in `data/path-scene-map.json` is now either:
+
+- `["scene.x", ...]` — **Case A**: a contrasts_with split already in the graph; the BFS
+  walks all of the seed scenes' `world_change` outcomes.
+- `{"scenes": ["scene.x"], "outcomes": ["outcome-a"]}` — **Case B-split**: one shared
+  scene carrying path-specific outcome IDs; the first BFS hop is restricted to the named
+  outcomes, so each path diverges to only the consumers of *its* outcome.
+
+Three Case B scenes were split with prose-grounded `world_change` outcome IDs
+(`outcome_type: state-change`):
+
+| Scene | Path outcomes | Prose grounding |
+|---|---|---|
+| `scene.festival-of-blazing-sun` | `baron-authority-intact`, `baron-deposed-wachter-rules` | "proceeds in one of two ways"; "the Baron … declares the festival a success" vs "Her people take the Baron into custody … Lady Wachter rules" |
+| `scene.winery-quest-start` | `winery-quest-accepted` (existing), `winery-quest-declined` | "If the party refuses the quest … the winery remains closed" |
+| `scene.doru-fate-resolved` | `doru-slain`, `doru-spared`, `doru-released` | "destroy him"; "leave him to continue starving … still imprisoned"; "release Doru and he escaped into the village" |
+
+One downstream precondition was repointed where prose provably gates it:
+`scene.party-imprisoned-in-vallaki` now preconditions on `baron-authority-intact`
+(the stockade is the Baron's instrument; reachable only on the Baron-wins path).
+
+### Derivation result
+
+`8 of 22 paths` derive a non-empty `affects` set:
+
+- **Divergent Case B-split (new in Stage 2):**
+  `festival.baron-wins → [party-imprisoned-in-vallaki]` vs `festival.wachter-wins → []`;
+  `winery-quest.accept → [winery-cleared, yester-hill-ritual]` vs `winery-quest.refuse → []`
+- **Case A (Stage 1):** van-richten, vallaki-alignment, barovia-entry, castle-timing,
+  artifact-fate, strahd-outcome
+- **Empty by design:** `doru-fate.*` (the scene is a graph leaf — authored outcome IDs
+  await downstream scenes that gate on them)
+
+### The honest coverage finding (UI-ship gate NOT met)
+
+The plan anticipated ~49 path-bearing scenarios and a ≥20-scenario gate for shipping the UI.
+The actual Curse of Strahd graph supports genuine path-divergence at only **~8 decision points**.
+This is not a pipeline gap — it is **rule #7 working as intended**: the graph deliberately
+prefers flat world-state conditions over permutative branching, so most "choices" reconverge
+(both Doru paths still lead to Tser Pool; both Death House escape paths still exit to the village).
+
+**Conclusion:** the ≥20 gate is not met from graph prose alone. Per the plan's own staging,
+the butterfly-effect UI does **not** ship at Stage 2. Reaching the gate would require either
+(a) authoring genuinely divergent downstream scenes (new narrative content, not derivation),
+or (b) lowering the gate to reflect the graph's intentional flatness.

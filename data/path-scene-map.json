@@ -1,6 +1,6 @@
 {
-  "_comment": "Maps butterfly-effect scenario IDs to path-specific scene IDs. Case A scenarios have contrasts_with already established in the graph. Case B scenarios (single scene, no path split yet) are included as stubs — all paths point to the same scene until upstream graph work adds path-level world_change outcome IDs.",
-  "_stage": "1 — Case A scenarios wired; Case B stubs present for pipeline completeness",
+  "_comment": "Maps butterfly-effect scenario IDs to path-specific scene IDs. Two path-entry forms are supported: a plain list of scene IDs (Case A — contrasts_with split already in the graph; all of the scenes' outcomes are walked), or {\"scenes\": [...], \"outcomes\": [...]} (Case B-split — one shared scene carrying path-specific world_change outcome IDs; only the named outcomes are walked for that path). Underscore-prefixed keys are comments and ignored by the derivation.",
+  "_stage": "2 — Case A wired (Stage 1); Case B-split scenes (festival, winery-quest, doru-fate) carry path-specific world_change outcome IDs grounded in scene prose",
 
   "van-richten": {
     "_case": "A",
@@ -49,12 +49,47 @@
     "redeemed": ["scene.strahd-redeemed"]
   },
 
+  "festival": {
+    "_case": "B-split",
+    "_note": "scene.festival-of-blazing-sun prose: 'proceeds in one of two ways' — Baron's authority holds vs Lady Wachter rules. party-imprisoned-in-vallaki is gated on the baron-wins path.",
+    "baron-wins": {
+      "scenes": ["scene.festival-of-blazing-sun"],
+      "outcomes": ["baron-authority-intact"]
+    },
+    "wachter-wins": {
+      "scenes": ["scene.festival-of-blazing-sun"],
+      "outcomes": ["baron-deposed-wachter-rules"]
+    }
+  },
+
+  "winery-quest": {
+    "_case": "B-split",
+    "_note": "scene.winery-quest-start: accept opens the winery questline (Yester Hill, Berez); refuse leaves the winery closed with no downstream scenes.",
+    "accept": {
+      "scenes": ["scene.winery-quest-start"],
+      "outcomes": ["winery-quest-accepted"]
+    },
+    "refuse": {
+      "scenes": ["scene.winery-quest-start"],
+      "outcomes": ["winery-quest-declined"]
+    }
+  },
+
   "doru-fate": {
-    "_case": "B",
-    "_note": "Single scene covers all paths; stub until path-level world_change IDs are added upstream",
-    "slay": ["scene.doru-fate-resolved"],
-    "spare": ["scene.doru-fate-resolved"],
-    "mercy": ["scene.doru-fate-resolved"]
+    "_case": "B-split",
+    "_note": "scene.doru-fate-resolved prose grounds three paths (slay / spare-imprisoned / release-escaped). The scene is a graph leaf, so all three paths currently derive empty affects — this is the rule-#7 flatness of the village arc, not a pipeline gap. Outcome IDs are authored so downstream scenes can gate on them when added.",
+    "slay": {
+      "scenes": ["scene.doru-fate-resolved"],
+      "outcomes": ["doru-slain"]
+    },
+    "spare": {
+      "scenes": ["scene.doru-fate-resolved"],
+      "outcomes": ["doru-spared"]
+    },
+    "release": {
+      "scenes": ["scene.doru-fate-resolved"],
+      "outcomes": ["doru-released"]
+    }
   },
 
   "arrigal-spy": {

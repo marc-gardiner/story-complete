@@ -14,7 +14,7 @@
   "preconditions": [
     {
       "source": "scene.festival-of-blazing-sun",
-      "outcome": "festival-outcome"
+      "outcome": "baron-authority-intact"
     }
   ],
   "world_change": [
