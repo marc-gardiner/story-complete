@@ -142,7 +142,7 @@ Validates that structured telemetry references resolve to events declared in `ns
 |---|---|---|---|---|---|---|
 | BR-T1 | `telemetry.unobservable-outcome` | `nsm/_pass3_telemetry.py` | warn | A `blocking` `expected_outcomes[i]` declares no `telemetry` binding — the outcome cannot be observed in production | `test.telemetry-unobservable-outcome` | ACTIVE |
 | BR-T2 | `telemetry.unregistered-event` | `nsm/_pass3_telemetry.py` | warn | A scene's `expected_outcomes[i].telemetry.event` value is not present in `meta.instrumentation-registry.yaml` | `test.telemetry-unregistered-event` | ACTIVE |
-| BR-T3 | `telemetry.success-criteria-unregistered` | `nsm/_pass3_telemetry.py` | warn | A story's `success_criteria[i].event` (where `measurement: telemetry`) is not present in the instrumentation registry | (no dedicated fixture) | GAP |
+| BR-T3 | `telemetry.success-criteria-unregistered` | `nsm/_pass3_telemetry.py` | warn | A story's `success_criteria[i].event` (where `measurement: telemetry`) is not present in the instrumentation registry | `test.telemetry-success-criteria-unregistered` | ACTIVE |
 | BR-T4 | `telemetry.coverage-report` | `nsm/_pass3_telemetry.py` | inform | Universe-level summary: proportion of blocking `expected_outcomes` carrying a telemetry binding; emitted only when at least one structured blocking outcome is present | `test.telemetry-unobservable-outcome`, `test.telemetry-unregistered-event` (instrumentation inform line) | ACTIVE |
 
 ---
@@ -205,9 +205,8 @@ Rules defined in authoritative sources where the validator check is not yet impl
 |---|---|---|---|---|
 | BR-S10 | character_state_after required with character_state | Schema | No (warn) | Pass 3 equivalent (BR-I14) is ACTIVE; Pass 1 check not yet implemented |
 | BR-S11 | emotional vocabulary term valid | Schema | No (warn) | Pass 3 equivalent (BR-I16) is ACTIVE; Pass 1 check not yet implemented |
-| BR-T3 | telemetry success_criteria event registered | Telemetry | No (warn) | Check is implemented and enforced in `_pass3_telemetry.py`; lacks a dedicated regression fixture exercising a story `success_criteria` telemetry reference |
 
-**No blocking gaps remain.** All 13 previously-GAP rules (BR-S8, BR-I6, BR-I9, BR-I10, BR-I11, BR-I12, BR-I13, BR-I14, BR-I15, BR-I16, BR-IV4, BR-C3, BR-C4) were promoted to ACTIVE in the Goal #0 push. BR-S12 was DEPRECATED. BR-S14 and BR-S15 were added to enforce the character provenance fields and story structural fields respectively, closing the schema enforcement gap opened by commit 3adfff4 (which added authoring requirements without validator changes). BR-S15 enforces `character` and `scenes` as blocking; `story_type` is authoring guidance (its absence prevents INVEST checks but does not block Pass 1). BR-S10 and BR-S11 remain as GAP — their Pass 3 equivalents (BR-I14 and BR-I16) are fully implemented; the remaining gap is the Pass 1 schema-level duplicate check. BR-T3 is a non-blocking GAP of a different kind: the check is implemented and enforced, but no dedicated regression fixture yet exercises the story `success_criteria` telemetry path.
+**No blocking gaps remain.** All 13 previously-GAP rules (BR-S8, BR-I6, BR-I9, BR-I10, BR-I11, BR-I12, BR-I13, BR-I14, BR-I15, BR-I16, BR-IV4, BR-C3, BR-C4) were promoted to ACTIVE in the Goal #0 push. BR-S12 was DEPRECATED. BR-S14 and BR-S15 were added to enforce the character provenance fields and story structural fields respectively, closing the schema enforcement gap opened by commit 3adfff4 (which added authoring requirements without validator changes). BR-S15 enforces `character` and `scenes` as blocking; `story_type` is authoring guidance (its absence prevents INVEST checks but does not block Pass 1). Only BR-S10 and BR-S11 remain as GAP — their Pass 3 equivalents (BR-I14 and BR-I16) are fully implemented; the remaining gap is the Pass 1 schema-level duplicate check.
 
 ---
 

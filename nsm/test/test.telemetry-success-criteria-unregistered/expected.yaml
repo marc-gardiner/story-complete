@@ -1,0 +1,18 @@
+schema_version: "1.9"
+id: test.telemetry-success-criteria-unregistered
+business_rule: [BR-T3]
+description: >
+  Story whose success_criteria declares a telemetry measurement whose event is not in
+  nsm/meta.instrumentation-registry.yaml. Pass 3 T2 (BR-T3) warns on the unregistered
+  success-criteria event. The scene declares its expected outcomes in prose only, so no
+  structured blocking outcomes exist — T1/T3/T4 emit nothing and the success-criteria
+  warning is isolated.
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+failures: []
+warnings:
+  - node_id: story.test-story
+    pass: 3
+    field: success_criteria[0].event
+    severity: warn
