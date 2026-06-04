@@ -3,7 +3,7 @@ business_rule: [BR-S1, BR-S2, BR-S3, BR-I1, BR-IV1]
 description: >
   The story-complete universe is the canonical golden fixture for the `product-spec`
   genre — the product modelling itself with its own tool. This fixture confirms that
-  the full universe (8 stories, 15 active scenes, 7 active objects, 10 rules) passes
+  the full universe (8 stories, 18 active scenes, 8 active objects, 10 rules) passes
   all four validation passes with no blocking failures. Pass 1 and Pass 2 are clean
   — no stub nodes remain. The only permitted warnings are: INVEST I warns for
   intentionally chained stories, and SPIDR advisory informs/soft-blocks. Any blocking

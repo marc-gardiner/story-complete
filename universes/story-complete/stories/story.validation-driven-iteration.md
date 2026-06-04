@@ -10,6 +10,7 @@
   "scenes": [
     "scene.pass2-passed",
     "scene.pass3-passed",
+    "scene.telemetry-validated",
     "scene.universe-fixture-passes"
   ],
   "entry_conditions": [
@@ -28,6 +29,10 @@
     {
       "scene": "scene.pass3-passed",
       "beat": "reckoning — the semantic graph is either coherent or it reveals a design gap; warnings are the validator being honest about real decisions the spec-author has made"
+    },
+    {
+      "scene": "scene.telemetry-validated",
+      "beat": "accountability — a coherent spec is not enough; the validator confirms the blocking outcomes are bound to registered telemetry, so the running product can be measured against what was promised"
     },
     {
       "scene": "scene.universe-fixture-passes",
