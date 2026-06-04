@@ -134,7 +134,20 @@ Four narrative theory frameworks each govern exactly one structural relationship
 
 ---
 
-## Category 7 — Connection Governance
+## Category 7 — Telemetry / Instrumentation Registry (Pass 3)
+
+Validates that structured telemetry references resolve to events declared in `nsm/meta.instrumentation-registry.yaml`, and that blocking outcomes are observable in production. Enforced by `nsm/_pass3_telemetry.py`. All checks are suppressed when no instrumentation registry exists for the universe; checks apply only to nodes that declare structured (non-prose) `expected_outcomes` or `success_criteria`. Severities are code-default — there are no telemetry override keys in `meta.genre-profiles.yaml`.
+
+| BR ID | Validator Rule ID | Source | Sev | Condition | Fixture | Status |
+|---|---|---|---|---|---|---|
+| BR-T1 | `telemetry.unobservable-outcome` | `nsm/_pass3_telemetry.py` | warn | A `blocking` `expected_outcomes[i]` declares no `telemetry` binding — the outcome cannot be observed in production | `test.telemetry-unobservable-outcome` | ACTIVE |
+| BR-T2 | `telemetry.unregistered-event` | `nsm/_pass3_telemetry.py` | warn | A scene's `expected_outcomes[i].telemetry.event` value is not present in `meta.instrumentation-registry.yaml` | `test.telemetry-unregistered-event` | ACTIVE |
+| BR-T3 | `telemetry.success-criteria-unregistered` | `nsm/_pass3_telemetry.py` | warn | A story's `success_criteria[i].event` (where `measurement: telemetry`) is not present in the instrumentation registry | `test.telemetry-success-criteria-unregistered` | ACTIVE |
+| BR-T4 | `telemetry.coverage-report` | `nsm/_pass3_telemetry.py` | inform | Universe-level summary: proportion of blocking `expected_outcomes` carrying a telemetry binding; emitted only when at least one structured blocking outcome is present | `test.telemetry-unobservable-outcome`, `test.telemetry-unregistered-event` (instrumentation inform line) | ACTIVE |
+
+---
+
+## Category 8 — Connection Governance
 
 Rules governing the meaning and validity of typed edges between nodes. Defined in `nsm/meta.connection-types.yaml`.
 
@@ -151,7 +164,7 @@ Rules governing the meaning and validity of typed edges between nodes. Defined i
 
 ---
 
-## Category 8 — Stub Lifecycle
+## Category 9 — Stub Lifecycle
 
 Rules governing stub node behavior across all validation passes. Defined in `nsm/meta.schema.yaml` § stub_semantics.
 
@@ -166,7 +179,7 @@ Rules governing stub node behavior across all validation passes. Defined in `nsm
 
 ---
 
-## Category 9 — Governance Rules
+## Category 10 — Governance Rules
 
 Process and architectural rules that cannot be machine-enforced by the validator. Authoritative source: `docs/PRINCIPLES.md` and `CLAUDE.md`.
 
