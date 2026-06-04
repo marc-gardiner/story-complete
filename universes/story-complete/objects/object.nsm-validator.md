@@ -2,7 +2,7 @@
 {
   "id": "object.nsm-validator",
   "type": "object",
-  "version": "1.1",
+  "version": "1.2",
   "status": "active",
   "owned_by": "story-complete-team",
   "outcomes": {
@@ -18,6 +18,7 @@
       "scene.pass1-passed",
       "scene.pass2-passed",
       "scene.pass3-passed",
+      "scene.telemetry-validated",
       "scene.universe-fixture-passes",
       "scene.contradiction-flagged"
     ],
@@ -36,7 +37,7 @@ The NSM validator is `nsm/validate.py`. It reads all `.md` node files from a uni
 
 **Pass 2 — Reference Resolution.** Every string ID in every `connections` block must resolve to an existing node file. Typed preconditions (`{ source, outcome }`) must resolve — the source node must exist and must declare the named outcome in its `world_change[]` or `outcomes{}` map. Failure is blocking. **Draft node suppression:** nodes with `status: draft` skip all outgoing reference checks in Pass 2 — broken references and incomplete connections are expected while content is in progress. Active stories may reference draft scenes silently (normal working state). Draft stories still have their `scenes[]` checked for stub-target policy.
 
-**Pass 3 — Semantic Graph.** Precondition satisfiability, coverage checks (objects with no scenes, characters in no story, rules unreferenced), INVEST and SPIDR quality gates, cross-story coherence, genre-specific narrative integrity checks (Greimas, Propp, Dramatica, Genette), arc health checks (DEEP framework: stub foundational stories, unestimateable scope, undefined execution sequence), and the `contradicts` connection check. Severity per check is defined by the universe's genre profile. **Draft node suppression:** nodes with `status: draft` are excluded from the active partition in Pass 3 — they do not participate in coverage checks, precondition satisfiability, or any semantic check. Stories whose `scenes[]` contains a draft scene are deferred from Pass 3 (per-story deferral, not a universe-wide skip).
+**Pass 3 — Semantic Graph.** Precondition satisfiability, coverage checks (objects with no scenes, characters in no story, rules unreferenced), INVEST and SPIDR quality gates, cross-story coherence, genre-specific narrative integrity checks (Greimas, Propp, Dramatica, Genette), arc health checks (DEEP framework: stub foundational stories, unestimateable scope, undefined execution sequence), telemetry/instrumentation checks (every `telemetry.event` referenced in a structured `expected_outcomes` or story `success_criteria` resolves to `nsm/meta.instrumentation-registry.yaml`; blocking outcomes without a telemetry binding are unobservable; a universe-level coverage summary is emitted), and the `contradicts` connection check. Severity per check is defined by the universe's genre profile. **Draft node suppression:** nodes with `status: draft` are excluded from the active partition in Pass 3 — they do not participate in coverage checks, precondition satisfiability, or any semantic check. Stories whose `scenes[]` contains a draft scene are deferred from Pass 3 (per-story deferral, not a universe-wide skip).
 
 **Pass 4 — Universe Fixture Assertions.** Universe-level invariants declared in the `universe.` node are evaluated against live node files. Assertions are deterministic field-level checks: `outcome_exists`, `all_reference`, `field_ordered`, `field_unique`, `mutual_exclusion`, `complete_cluster`, `outcome_absent`.
 

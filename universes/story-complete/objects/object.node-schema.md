@@ -26,7 +26,7 @@ The node schema is the authoring contract. It defines every valid node type in S
 
 The schema is not a style guide. It is a machine-parseable definition of what a valid node looks like. When the spec-author creates a scene node without a `location` field, Pass 1 fails with a specific error. When an object node uses a status value not in the allowed list, Pass 1 fails. The schema is the physics of the authoring surface.
 
-In practice, the node schema is `nsm/meta.schema.yaml`, accompanied by `nsm/meta.connection-types.yaml` (edge type definitions), `nsm/meta.genre-profiles.yaml` (genre override rules), and `nsm/meta.domain-vocabulary.yaml` (controlled vocabulary terms). These files together constitute the schema object.
+In practice, the node schema is `nsm/meta.schema.yaml`, accompanied by `nsm/meta.connection-types.yaml` (edge type definitions), `nsm/meta.genre-profiles.yaml` (genre override rules), `nsm/meta.domain-vocabulary.yaml` (controlled vocabulary terms), and `nsm/meta.emotion-vocabulary.yaml` (the canonical emotional-state terms validated by BR-I16). These files together constitute the schema object. Telemetry references are validated against a separate per-universe registry, `nsm/meta.instrumentation-registry.yaml`, which is read by the validator's telemetry pass rather than being part of the schema definition itself.
 
 ## What It Does Not Do
 
