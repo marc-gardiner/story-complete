@@ -24,7 +24,7 @@ cffi==2.0.0
     # via cryptography
 click==8.4.1
     # via uvicorn
-colorama==0.4.6
+colorama==0.4.6 ; platform_system == "Windows"
     # via click
 cryptography==49.0.0
     # via pyjwt
@@ -66,7 +66,7 @@ python-dotenv==1.2.2
     # via pydantic-settings
 python-multipart==0.0.32
     # via mcp
-pywin32==311
+pywin32==311 ; sys_platform == "win32"
     # via mcp
 pyyaml==6.0.3
     # via -r requirements.txt
