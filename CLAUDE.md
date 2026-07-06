@@ -39,6 +39,14 @@ The folder structure is the ontology. Each subfolder corresponds to one node typ
 
 ---
 
+## The Enforcement Principle
+
+Stop thinking of the spine as something the model should respect. Start thinking of it as something the model cannot violate without being caught. Make every override a deterministic, catchable graph violation — that is what the Marionette conformance check is for, and it is the thing only a graph can give you. **Persuasion → enforcement.**
+
+This is the load-bearing idea behind the architecture. An LLM will reliably revert to its training priors over any context you give it — the "knowledge conflict" failure mode is documented and universal, and it is the central unsolved problem of every spec-driven tool in the field. Story Complete does not try to win that fight by prompting harder. It wins by making the typed graph the authority: when generated output overrides the spine, the deterministic validator catches the resulting violation (unsatisfiable precondition, contradicted outcome, orphaned scene) and rejects it. The determinism boundary (Rule #1) is not a performance optimisation — it is what makes the spine non-overridable.
+
+---
+
 ## Non-Negotiable Rules
 
 ### 1. Determinism boundary
