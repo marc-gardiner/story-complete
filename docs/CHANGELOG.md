@@ -5,7 +5,14 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
-## [Repository Health — 2026-05-28 findings] — 2026-05-28
+## [Chronium draft archived] — 2026-07-06
+
+### Added
+- `README.md` — footnote under the Universes table registering `chronium` (product-spec, private) as validated via `--path`/`--path` on `validate.py`/`visualize.py` without living under this repo's `universes/`
+
+### Removed
+- `.untracked/chronium/` — stale pre-rebrand draft of the Chronium universe (park/lottery-era vocabulary: `park-administrator`, `lottery-draw`, `reservation-agent`), superseded by the canonical universe actively maintained in the Chronium product repo at `universe/chronium/`. Moved (not deleted) to `C:\Users\marca\Projects\Archive\story-complete\chronium\` — 228 files intact, out of the workspace so `validate.py --path` / `visualize.py --path` can't be pointed at it by mistake.
+- `.untracked/chronium.json`, `chronium-frontier.json`, `chronium-radial.html`, `chronium-universe.html`, `chronium-viz.html`, `chronium-visualization.html`, `populate_chronium.py` — scratch exports/visualizations generated from the same stale draft; unreferenced by any tracked doc or content-pipeline piece. Moved alongside it to `C:\Users\marca\Projects\Archive\story-complete\chronium-scratch\`.
 
 ### Added
 - `nsm/_pass3_node_state.py` — extracted 5 node-state checks from `_pass3_graph.py` (I14–I16, C3–C4); pure extraction, no behaviour change
