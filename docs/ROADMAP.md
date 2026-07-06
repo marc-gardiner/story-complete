@@ -168,9 +168,9 @@ Running the harness only against Three Pigs and Career Compass is insufficient t
 
 ### 4. Chronium
 
-Model Chronium as a complete Story Complete universe. Source material and universe files live in `.untracked/` and are excluded from the public repository.
+Model Chronium as a complete Story Complete universe. **Correction (2026-07-06):** the canonical universe no longer lives in this repo's `.untracked/` — it was built out directly in the Chronium product repo at `chronium/universe/chronium/` (77 scenes, 67 objects, 24 stories, 6 characters, 13 locations, 17 rules, 11 conditions, 4 arcs) and is actively maintained there as the primary context input for Chronium's own port-session harness. The `.untracked/chronium/` copy in this repo is a stale pre-rebrand draft (park/lottery-era vocabulary, superseded by Chronium's own de-verticalization work) — archived, not canonical.
 
-**Why this matters:** First private, large-scale product-spec universe. Validates that Story Complete scales from POC to production scale, and exercises `--path` on both `validate.py` and `visualize.py` for untracked universe material.
+**Why this matters:** First private, large-scale product-spec universe. Validates that Story Complete scales from POC to production scale, and exercises `--path` on both `validate.py` and `visualize.py` against externally-hosted universe material — proven working 2026-07-06 (`validate.py --path <chronium-repo>/universe/chronium`: Pass 1 FAIL on 4 unregistered `genre`/`scene_type` values, Pass 3 FAIL on 19 structural findings, Pass 2/4 clean once Pass 1 is fixed; remediation tracked in the Chronium repo's own `ROADMAP.md` § Phase 3 Universe reconciliation).
 
 - Phase 3 — Full Scene Coverage (planned)
 

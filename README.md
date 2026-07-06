@@ -78,3 +78,5 @@ Node schemas and meta-files live in `nsm/`. Always read `nsm/meta.schema.yaml` a
 | `curriculum-unit` | serialized-drama | Prerequisite chains and serialized character development |
 | `requirements-conflict` | contract | `contradicts`-as-warning for conflicting requirements |
 | `issue-triage` | maintenance-service | `branching_outcomes_required` for diagnostic workflows |
+
+One universe is validated but not present in this repo: `chronium` (product-spec, private) — lives in the separate Chronium product repo at `universe/chronium/` and is checked via `validate.py --path` / `visualize.py --path`, never copied here (see `docs/ROADMAP.md` § 4, Chronium).
