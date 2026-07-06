@@ -1,0 +1,84 @@
+{
+  "van-richten.convince": [
+    "scene.ezmerelda-joins"
+  ],
+  "van-richten.refuses": [],
+  "vallaki-alignment.baron": [
+    "scene.festival-preparations",
+    "scene.meeting-lady-wachter",
+    "scene.vallaki-political-resolution",
+    "scene.wachter-offers-alliance"
+  ],
+  "vallaki-alignment.wachter": [
+    "scene.vallaki-political-resolution",
+    "scene.wachter-offers-alliance"
+  ],
+  "barovia-entry.normal": [
+    "scene.approaching-castle-ravenloft",
+    "scene.artifact-lost-to-strahd",
+    "scene.artifacts-assembled",
+    "scene.confronting-strahd",
+    "scene.convincing-van-richten",
+    "scene.departure-to-vallaki",
+    "scene.entering-castle-ravenloft",
+    "scene.ezmerelda-joins",
+    "scene.finding-madam-eva",
+    "scene.heart-of-sorrow-confrontation",
+    "scene.interpreting-the-reading",
+    "scene.locating-holy-symbol",
+    "scene.meeting-ireena-and-ismark",
+    "scene.navigating-the-castle",
+    "scene.party-consumed-by-darkness",
+    "scene.premature-castle-assault",
+    "scene.retrieving-sunsword",
+    "scene.retrieving-tome-of-strahd",
+    "scene.searching-for-van-richten",
+    "scene.strahd-defeated",
+    "scene.strahd-first-invitation",
+    "scene.strahd-redeemed",
+    "scene.tarokka-reading",
+    "scene.van-richten-first-contact",
+    "scene.van-richten-refuses",
+    "scene.village-of-barovia-arrival"
+  ],
+  "barovia-entry.exhausted": [],
+  "castle-timing.prepared": [
+    "scene.confronting-strahd",
+    "scene.heart-of-sorrow-confrontation",
+    "scene.navigating-the-castle",
+    "scene.party-consumed-by-darkness",
+    "scene.strahd-defeated",
+    "scene.strahd-redeemed"
+  ],
+  "castle-timing.premature": [],
+  "artifact-fate.retrieved": [
+    "scene.approaching-castle-ravenloft",
+    "scene.artifacts-assembled",
+    "scene.confronting-strahd",
+    "scene.entering-castle-ravenloft",
+    "scene.heart-of-sorrow-confrontation",
+    "scene.navigating-the-castle",
+    "scene.party-consumed-by-darkness",
+    "scene.premature-castle-assault",
+    "scene.strahd-defeated",
+    "scene.strahd-redeemed"
+  ],
+  "artifact-fate.lost": [],
+  "strahd-outcome.defeated": [],
+  "strahd-outcome.consumed": [],
+  "strahd-outcome.redeemed": [],
+  "festival.baron-wins": [
+    "scene.party-imprisoned-in-vallaki"
+  ],
+  "festival.wachter-wins": [],
+  "winery-quest.accept": [
+    "scene.winery-cleared",
+    "scene.yester-hill-ritual"
+  ],
+  "winery-quest.refuse": [],
+  "doru-fate.slay": [],
+  "doru-fate.spare": [],
+  "doru-fate.release": [],
+  "arrigal-spy.expose": [],
+  "arrigal-spy.ignore": []
+}

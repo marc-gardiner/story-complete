@@ -24,6 +24,21 @@
       "outcome_type": "signal"
     },
     {
+      "id": "doru-slain",
+      "description": "The party destroyed Doru in the church basement (grounds: prose — 'They can destroy him, which may be mercy or may be murder depending on how much of him is still in there')",
+      "outcome_type": "state-change"
+    },
+    {
+      "id": "doru-spared",
+      "description": "The party left Doru imprisoned and starving rather than destroying him (grounds: prose — 'They can leave him to continue starving, which is what his father has been doing'; 'the party departs with him still imprisoned')",
+      "outcome_type": "state-change"
+    },
+    {
+      "id": "doru-released",
+      "description": "The party released Doru and he escaped into the village as a running threat (grounds: When It Goes Wrong — 'The party chose to release Doru and he escaped into the village — a running threat that follows the party')",
+      "outcome_type": "state-change"
+    },
+    {
       "id": "donavich-arc-closed",
       "description": "Father Donavich's arc reaches its end: grief acknowledged, prayer resumed or abandoned, the church no longer a prison",
       "outcome_type": "state"

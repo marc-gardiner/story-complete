@@ -1,0 +1,101 @@
+{
+  "_comment": "Maps butterfly-effect scenario IDs to path-specific scene IDs. Two path-entry forms are supported: a plain list of scene IDs (Case A — contrasts_with split already in the graph; all of the scenes' outcomes are walked), or {\"scenes\": [...], \"outcomes\": [...]} (Case B-split — one shared scene carrying path-specific world_change outcome IDs; only the named outcomes are walked for that path). Underscore-prefixed keys are comments and ignored by the derivation.",
+  "_stage": "2 — Case A wired (Stage 1); Case B-split scenes (festival, winery-quest, doru-fate) carry path-specific world_change outcome IDs grounded in scene prose",
+
+  "van-richten": {
+    "_case": "A",
+    "_note": "contrasts_with links scene.van-richten-refuses <-> scene.convincing-van-richten",
+    "convince": ["scene.convincing-van-richten"],
+    "refuses": ["scene.van-richten-refuses"]
+  },
+
+  "vallaki-alignment": {
+    "_case": "A",
+    "_note": "contrasts_with links scene.meeting-baron-vallakovich <-> scene.meeting-lady-wachter",
+    "baron": ["scene.meeting-baron-vallakovich"],
+    "wachter": ["scene.meeting-lady-wachter"]
+  },
+
+  "barovia-entry": {
+    "_case": "A",
+    "_note": "contrasts_with links scene.svalich-woods-exhausted <-> scene.entering-svalich-woods",
+    "normal": ["scene.entering-svalich-woods"],
+    "exhausted": ["scene.svalich-woods-exhausted"]
+  },
+
+  "castle-timing": {
+    "_case": "A",
+    "_note": "contrasts_with links scene.premature-castle-assault <-> scene.entering-castle-ravenloft",
+    "prepared": ["scene.entering-castle-ravenloft"],
+    "premature": ["scene.premature-castle-assault"]
+  },
+
+  "artifact-fate": {
+    "_case": "A",
+    "_note": "contrasts_with links scene.artifact-lost-to-strahd against the three retrieval scenes",
+    "retrieved": [
+      "scene.locating-holy-symbol",
+      "scene.retrieving-sunsword",
+      "scene.retrieving-tome-of-strahd"
+    ],
+    "lost": ["scene.artifact-lost-to-strahd"]
+  },
+
+  "strahd-outcome": {
+    "_case": "A",
+    "_note": "contrasts_with links scene.strahd-defeated, scene.party-consumed-by-darkness, scene.strahd-redeemed in a three-way contrast cluster",
+    "defeated": ["scene.strahd-defeated"],
+    "consumed": ["scene.party-consumed-by-darkness"],
+    "redeemed": ["scene.strahd-redeemed"]
+  },
+
+  "festival": {
+    "_case": "B-split",
+    "_note": "scene.festival-of-blazing-sun prose: 'proceeds in one of two ways' — Baron's authority holds vs Lady Wachter rules. party-imprisoned-in-vallaki is gated on the baron-wins path.",
+    "baron-wins": {
+      "scenes": ["scene.festival-of-blazing-sun"],
+      "outcomes": ["baron-authority-intact"]
+    },
+    "wachter-wins": {
+      "scenes": ["scene.festival-of-blazing-sun"],
+      "outcomes": ["baron-deposed-wachter-rules"]
+    }
+  },
+
+  "winery-quest": {
+    "_case": "B-split",
+    "_note": "scene.winery-quest-start: accept opens the winery questline (Yester Hill, Berez); refuse leaves the winery closed with no downstream scenes.",
+    "accept": {
+      "scenes": ["scene.winery-quest-start"],
+      "outcomes": ["winery-quest-accepted"]
+    },
+    "refuse": {
+      "scenes": ["scene.winery-quest-start"],
+      "outcomes": ["winery-quest-declined"]
+    }
+  },
+
+  "doru-fate": {
+    "_case": "B-split",
+    "_note": "scene.doru-fate-resolved prose grounds three paths (slay / spare-imprisoned / release-escaped). The scene is a graph leaf, so all three paths currently derive empty affects — this is the rule-#7 flatness of the village arc, not a pipeline gap. Outcome IDs are authored so downstream scenes can gate on them when added.",
+    "slay": {
+      "scenes": ["scene.doru-fate-resolved"],
+      "outcomes": ["doru-slain"]
+    },
+    "spare": {
+      "scenes": ["scene.doru-fate-resolved"],
+      "outcomes": ["doru-spared"]
+    },
+    "release": {
+      "scenes": ["scene.doru-fate-resolved"],
+      "outcomes": ["doru-released"]
+    }
+  },
+
+  "arrigal-spy": {
+    "_case": "B",
+    "_note": "No sceneRef in graph yet; stub until scene is authored",
+    "expose": [],
+    "ignore": []
+  }
+}

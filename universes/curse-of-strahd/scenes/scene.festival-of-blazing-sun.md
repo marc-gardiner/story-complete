@@ -18,6 +18,16 @@
     {
       "id": "festival-outcome",
       "description": "The festival has concluded \u2014 either reinforcing the Baron's authority or collapsing into disruption that opens the door to political change"
+    },
+    {
+      "id": "baron-authority-intact",
+      "description": "The festival proceeded as planned and the Baron's rule over Vallaki holds (grounds: prose \u2014 'the Baron surveys the turnout and declares the festival a success... Life in Vallaki continues')",
+      "outcome_type": "state-change"
+    },
+    {
+      "id": "baron-deposed-wachter-rules",
+      "description": "The festival fractured, the Baron was taken into custody, and Lady Wachter assumed control of Vallaki (grounds: prose \u2014 'Her people take the Baron into custody before he can escalate... Lady Wachter rules')",
+      "outcome_type": "state-change"
     }
   ],
   "secondary_characters": [
