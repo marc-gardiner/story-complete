@@ -18,6 +18,11 @@
     {
       "id": "winery-quest-accepted",
       "description": "The party has agreed to help the Martikovs clear the winery of druids and blights"
+    },
+    {
+      "id": "winery-quest-declined",
+      "description": "The party refused the quest; the winery stays closed and the wine shipments remain disrupted (grounds: prose — 'If the party refuses the quest, Davian accepts the refusal without argument. But the winery remains closed')",
+      "outcome_type": "state-change"
     }
   ],
   "secondary_characters": [

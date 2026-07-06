@@ -14,6 +14,42 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 - `.untracked/chronium/` — stale pre-rebrand draft of the Chronium universe (park/lottery-era vocabulary: `park-administrator`, `lottery-draw`, `reservation-agent`), superseded by the canonical universe actively maintained in the Chronium product repo at `universe/chronium/`. Moved (not deleted) to `C:\Users\marca\Projects\Archive\story-complete\chronium\` — 228 files intact, out of the workspace so `validate.py --path` / `visualize.py --path` can't be pointed at it by mistake.
 - `.untracked/chronium.json`, `chronium-frontier.json`, `chronium-radial.html`, `chronium-universe.html`, `chronium-viz.html`, `chronium-visualization.html`, `populate_chronium.py` — scratch exports/visualizations generated from the same stale draft; unreferenced by any tracked doc or content-pipeline piece. Moved alongside it to `C:\Users\marca\Projects\Archive\story-complete\chronium-scratch\`.
 
+---
+
+## [Butterfly Effect path-level derivation — Stage 2] — 2026-06-03
+
+### Added
+- `scripts/derive_path_affects.py` (Stage 1) — derivation pipeline that walks the
+  Curse of Strahd graph's `world_change → precondition` edges to compute the set of
+  downstream scenes affected by each butterfly-effect path; outputs `data/path-affects.json`
+- `data/path-scene-map.json` — scenario→path→scene mapping; supports two path-entry
+  forms: a plain scene-ID list (Case A, contrasts_with split already in graph) or
+  `{"scenes": [...], "outcomes": [...]}` (Case B-split, path-specific outcome filtering)
+- `docs/plans/butterfly-effect-path-graph-extension.md` — staged delivery plan + Stage 2 findings appendix
+- Path-specific `world_change` outcome IDs (all `outcome_type: state-change`, each cited to scene prose):
+  - `scene.festival-of-blazing-sun`: `baron-authority-intact`, `baron-deposed-wachter-rules`
+  - `scene.winery-quest-start`: `winery-quest-declined`
+  - `scene.doru-fate-resolved`: `doru-slain`, `doru-spared`, `doru-released`
+
+### Changed
+- `scripts/derive_path_affects.py` — Stage 2: per-path outcome filtering so Case B-split
+  scenes diverge (only the consumers of a path's specific outcome are reached on the first hop)
+- `scene.party-imprisoned-in-vallaki` — precondition repointed from `festival-outcome` to
+  `baron-authority-intact`; the stockade is the Baron's instrument and is reachable only on the
+  Baron-wins path (grounds: scene prose "Leads to party-imprisoned-in-vallaki (if the Baron wins)")
+
+### Findings
+- After graph extension, only **8 of 22 paths** derive a non-empty `affects` set. Path-level
+  divergence occurs at ~8 decision points; the rest of the graph is intentionally flat per
+  **rule #7** (world-state conditions over permutative branching). The plan's ≥20-scenario
+  UI-ship gate is therefore **not met from graph prose alone** — the UI does not ship at Stage 2.
+  `doru-fate.{slay,spare,release}` correctly derive empty: the scene is a graph leaf, so the
+  authored outcome IDs await downstream scenes that gate on them.
+
+---
+
+## [Repository Health — 2026-05-28 findings] — 2026-05-28
+
 ### Added
 - `nsm/_pass3_node_state.py` — extracted 5 node-state checks from `_pass3_graph.py` (I14–I16, C3–C4); pure extraction, no behaviour change
 - `tests/test_pass3_arc.py`, `test_pass3_coverage.py`, `test_pass3_invest.py`, `test_pass3_narrative.py`, `test_pass3_propp.py`, `test_pass3_spidr.py`, `test_pass3_telemetry.py`, `test_pass3_universe_role.py` — 71 unit tests for 8 previously-untested Pass 3 modules
