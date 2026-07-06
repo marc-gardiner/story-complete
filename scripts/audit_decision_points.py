@@ -29,14 +29,27 @@ upstream-broad. They are ranked by average pairwise divergence.
 
 Candidate decision points are discovered from:
   - contrasts_with clusters in the graph (Case A — auto-discovered, so this is a
-    census independent of the hand-built path-scene-map)
-  - Case B-split entries in data/path-scene-map.json (outcome-filtered paths)
+    census independent of the hand-built path-scene-map). This source is
+    universe-agnostic: it works on any universe's graph with no hand map.
+  - Case B-split entries in a path-scene-map (outcome-filtered paths). This source
+    is opt-in: it only runs when a map is supplied for the universe.
+
+The contrasts census makes this a general graph-topology diagnostic — "how much
+genuine branching does this universe contain, and where does it reconverge?" —
+not just a butterfly-effect/Curse-of-Strahd tool. Run it on any universe:
+    python scripts/audit_decision_points.py --universe <name>
+
+Map resolution (for Case B-split discovery), when --map is not given:
+    1. data/path-scene-map.<universe>.json   (per-universe map, if present)
+    2. data/path-scene-map.json              (legacy, curse-of-strahd only)
+    3. none                                   (contrasts-only census)
 
 Read-only. The graph JSON is a generated artifact — regenerate it first:
-    python tools/serialize.py --universe curse-of-strahd
-    python scripts/audit_decision_points.py
+    python tools/serialize.py --universe <name>
+    python scripts/audit_decision_points.py --universe <name>
 """
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -257,9 +270,51 @@ CATEGORY_ORDER = [
 ]
 
 
+def resolve_paths(universe, map_arg):
+    """
+    Returns (graph_path, map_path_or_None).
+
+    graph_path is universes/<universe>/<universe>.json (the gitignored serialized
+    artifact). map_path is resolved per the docstring's precedence; it is optional
+    — without it the audit still runs the universe-agnostic contrasts census.
+    """
+    graph_path = dpa.ROOT / "universes" / universe / f"{universe}.json"
+    if map_arg:
+        return graph_path, Path(map_arg)
+    per_universe = dpa.ROOT / "data" / f"path-scene-map.{universe}.json"
+    legacy = dpa.ROOT / "data" / "path-scene-map.json"
+    if per_universe.exists():
+        return graph_path, per_universe
+    if universe == "curse-of-strahd" and legacy.exists():
+        return graph_path, legacy
+    return graph_path, None
+
+
 def main():
-    graph = dpa.load_json(dpa.GRAPH_PATH)
-    path_map = dpa.load_json(dpa.MAP_PATH)
+    ap = argparse.ArgumentParser(description="Classify candidate decision points in a universe graph.")
+    ap.add_argument(
+        "--universe",
+        default="curse-of-strahd",
+        help="universe to audit (default: curse-of-strahd)",
+    )
+    ap.add_argument(
+        "--map",
+        default=None,
+        help="path-scene-map JSON enabling Case B-split discovery (optional; "
+        "auto-resolved per universe when omitted)",
+    )
+    args = ap.parse_args()
+
+    graph_path, map_path = resolve_paths(args.universe, args.map)
+    if not graph_path.exists():
+        sys.exit(
+            f"Graph not found: {graph_path}\n"
+            f"Regenerate it first: python tools/serialize.py --universe {args.universe}"
+        )
+    graph = dpa.load_json(graph_path)
+    has_map = map_path is not None and map_path.exists()
+    path_map = dpa.load_json(map_path) if has_map else {}
+
     oc, swc = dpa.build_indexes(graph)
     scenes = scene_index(graph)
     total_scenes = len(scenes)
@@ -270,7 +325,15 @@ def main():
         cat, score, ev = classify(p, scenes, oc, swc, total_scenes)
         results.append((cat, score, p, ev))
 
-    print(f"Decision-point audit - {total_scenes} scenes, {len(points)} candidate points")
+    map_note = (
+        f"map {map_path.relative_to(dpa.ROOT)}"
+        if has_map
+        else "no map (contrasts census only)"
+    )
+    print(
+        f"Decision-point audit - universe '{args.universe}' - "
+        f"{total_scenes} scenes, {len(points)} candidate points - {map_note}"
+    )
     print(
         f"Thresholds: upstream >= {UPSTREAM_FRACTION:.0%} of scenes, "
         f"true-fork divergence >= {DIVERGENCE_MIN:.2f} (Jaccard)\n"
@@ -300,11 +363,19 @@ def main():
     tool_worthy = len(by_cat["A_TRUE_FORK"]) + len(by_cat["B_GATE"]) + len(
         by_cat["B_WEAK_FORK"]
     )
+    true_forks = len(by_cat["A_TRUE_FORK"])
     print(
-        f"Tool-worthy (TRUE FORK + GATE + WEAK FORK): {tool_worthy}.  "
-        f"Plan UI-ship gate: >=20 scenarios.  "
-        f"{'MET' if tool_worthy >= 20 else 'NOT MET'}."
+        f"Tool-worthy (TRUE FORK + GATE + WEAK FORK): {tool_worthy}  "
+        f"(of which TRUE FORK: {true_forks}).  "
+        f"Path-divergence ceiling for this universe: {true_forks} genuine fork(s)."
     )
+    # The >=20 UI-ship gate is specific to the butterfly-effect tool, which only
+    # consumes curse-of-strahd. For other universes this is a pure topology census.
+    if args.universe == "curse-of-strahd":
+        print(
+            f"Butterfly-effect UI-ship gate: >=20 scenarios.  "
+            f"{'MET' if tool_worthy >= 20 else 'NOT MET'}."
+        )
 
 
 if __name__ == "__main__":
