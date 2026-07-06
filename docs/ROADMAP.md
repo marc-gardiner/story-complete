@@ -473,6 +473,21 @@ These four layers must be in sync at all times. Today there is no mechanism to d
 
 ---
 
+### 14. Spine Enforcement at Generation Time — Closing the Knowledge-Conflict Gap `[from SDD landscape research, 2026-06]`
+
+Source: `docs/research/spec-harness-state-of-the-art.md` — an external survey of the spec-driven-development field (GitHub Spec Kit, AWS Kiro, Tessl, OpenSpec, BMAD, Google Antigravity, formal methods). Verdict: Story Complete's typed-graph approach is genuinely differentiated — no competitor models world-state or preconditions as first-class objects, or implements spec↔code conformance testing — but the core bet is not yet *cashed*. `CLAUDE.md § The Enforcement Principle` codifies the reframe this research produced: stop trying to get the model to *respect* the spine via prompting; make every override a deterministic, catchable graph violation instead.
+
+The memo's priority-ordered gap list (§5.4), reconciled against what's already designed elsewhere so nothing here duplicates existing work:
+
+- [ ] **Prioritize Marionette (Goal #9) as the enforcement mechanism, not just a paid-tier feature.** A conformance check that runs after generation and fails loudly is "the antidote to stubbornness" — the deterministic catch is what makes the spine non-overridable. Currently sequenced at Phase 5; the memo argues this is existential, not a monetization nice-to-have, and should be resequenced accordingly.
+- [ ] **Design closed-loop regeneration** — when a Marionette/validator check fails, feed the *specific* violation back as the next instruction (e.g. "`scene.X` precondition `Y` is no longer satisfiable; revise") rather than a generic "follow the spec." Not yet designed anywhere in `VISION.md` or elsewhere in this roadmap — the one genuinely new item from the research, not a re-prioritization of existing work.
+- [ ] **Build stability detection** — already designed in `docs/VISION.md` (Pass 4 audit logging: diff a node's Pass 4 output across two consecutive runs on an unchanged file; significant divergence flags an underspecified prompt or genuinely ambiguous prose). Designed, not built or scheduled.
+- [ ] **Push schema-constrained generation as far up the authoring loop as possible** — already part of the Scaffolding tool design (`docs/VISION.md`: JSON-constrained generation for node authoring). Not yet scheduled as a standalone milestone.
+
+**Not yet decided:** whether this becomes its own phase or folds into Goal #9 / Phase 5 — flagged here so the four items aren't lost track of, not to force a sequencing decision today.
+
+---
+
 ## Phase 3 — Validation Pipeline ✅ Complete
 
 Pass 1 (structural), Pass 2 (reference resolution), Pass 3 (semantic graph: satisfiability, reachability, world change closure, circular `follows_from`, coverage, INVEST, SPIDR, cross-story coherence, arc health, decision_log, milestone coherence, QUS conflict detection), Pass 4 (universe fixture assertions), genre-aware pass execution, variable resolver, instrumentation registry validation, Python tooling unit tests, GitHub Actions CI — all complete at schema v1.6.
