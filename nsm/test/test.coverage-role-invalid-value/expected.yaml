@@ -1,0 +1,21 @@
+id: test.coverage-role-invalid-value
+business_rule: [BR-S16]
+description: >
+  Scene declares coverage_role: 'sunny-path', which is not in the schema enum
+  (happy-path, adversarial, edge-case, discovery, decision) — Pass 1 must block.
+schema_version: "1.10"
+
+pass_1_result: fail
+pass_2_result: skip
+pass_3_result: skip
+
+failures:
+  - node_id: scene.bad-coverage-role
+    pass: 1
+    field: coverage_role
+    severity: block
+    reason: >
+      coverage_role value 'sunny-path' is not in the allowed set:
+      [adversarial, decision, discovery, edge-case, happy-path]
+
+warnings: []

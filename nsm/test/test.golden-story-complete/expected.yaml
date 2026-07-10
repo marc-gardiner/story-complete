@@ -8,7 +8,7 @@ description: >
   — no stub nodes remain. The only permitted warnings are: INVEST I warns for
   intentionally chained stories, and SPIDR advisory informs/soft-blocks. Any blocking
   failure in this fixture means the product spec has drifted from its own validator.
-schema_version: "1.9"
+schema_version: "1.10"
 
 universe_path: "../../../universes/story-complete"
 
@@ -107,35 +107,35 @@ warnings:
   # but those connections violated BR-C3 (only 1 shared element). Removing them exposes the gap.
   - node_id: story.ai-assisted-authoring
     pass: 3
-    field: scenes[*].scene_type
+    field: scenes[*].coverage_role
     severity: warn
     reason: >
       story has no adversarial scene and no contrasts_with reference to one — failure modes
       are unspecified; story cannot be confirmed testable (INVEST T criterion)
   - node_id: story.delivery-export
     pass: 3
-    field: scenes[*].scene_type
+    field: scenes[*].coverage_role
     severity: warn
     reason: >
       story has no adversarial scene and no contrasts_with reference to one — failure modes
       are unspecified; story cannot be confirmed testable (INVEST T criterion)
   - node_id: story.export-and-consume
     pass: 3
-    field: scenes[*].scene_type
+    field: scenes[*].coverage_role
     severity: warn
     reason: >
       story has no adversarial scene and no contrasts_with reference to one — failure modes
       are unspecified; story cannot be confirmed testable (INVEST T criterion)
   - node_id: story.plugin-assisted-authoring
     pass: 3
-    field: scenes[*].scene_type
+    field: scenes[*].coverage_role
     severity: warn
     reason: >
       story has no adversarial scene and no contrasts_with reference to one — failure modes
       are unspecified; story cannot be confirmed testable (INVEST T criterion)
   - node_id: story.stakeholder-handoff
     pass: 3
-    field: scenes[*].scene_type
+    field: scenes[*].coverage_role
     severity: warn
     reason: >
       story has no adversarial scene and no contrasts_with reference to one — failure modes

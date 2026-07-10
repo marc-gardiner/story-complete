@@ -148,6 +148,7 @@ def run_pass3(
     _branching_raw         = _go.get("branching_outcomes_required", "suppressed")
     _override_branching    = _apply_genre_override("block", _branching_raw) if _has_genre else None
     _override_invest_i     = _apply_genre_override("warn",  _go.get("invest_i_check"))
+    _override_happy_path   = _apply_genre_override("warn",  _go.get("happy_path_required"))
 
     _p3_check_circular_follows_from(scenes, issues)
     _p3_check_unresolved_contradictions(scenes, _override_contradicts, issues)
@@ -156,7 +157,8 @@ def run_pass3(
     _p3_check_object_coverage(scenes, objects, has_active_stories, issues)
     _p3_check_character_coverage(scenes, stories, characters, issues)
     _p3_check_rule_coverage(scenes, rules, genre_rule_ids, issues)
-    _p3_check_invest(nodes, stories, _override_adversarial, issues, _override_invest_i, genre)
+    _p3_check_invest(nodes, stories, _override_adversarial, issues, _override_invest_i, genre,
+                     override_happy_path=_override_happy_path)
     _p3_check_spidr(nodes, stories, issues)
     _p3_check_cross_story_coherence(nodes, stories, coherence_model, issues)
     _p3_check_propp_sequence(stories, _override_propp, issues)

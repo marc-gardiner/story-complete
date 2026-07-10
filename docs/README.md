@@ -399,10 +399,10 @@ Cross-file structural rules that require reading multiple nodes:
 - **Coverage** — every object has at least one scene; every character appears in at least one story; every rule is referenced by at least one scene.
 - **INVEST gate** — structural proxies for 5 of 6 INVEST criteria (N has no structural proxy):
   - `invest.i-dependent-story` — warn if story has non-empty `follows_from[]`
-  - `invest.v-no-happy-path` — warn if story contains no scene with a resolution path
+  - `invest.v-no-happy-path` — warn if story contains no scene with `coverage_role: happy-path` (legacy `scene_type` fallback honoured; genre-overridable via `happy_path_required`)
   - `invest.e-no-scenes` — block if `scenes[]` is empty
   - `invest.s-oversized` — warn if story has more than 7 scenes
-  - `invest.t-no-adversarial` — warn if story has no adversarial scene and no `contrasts_with` reference
+  - `invest.t-no-adversarial` — warn if story has no scene with `coverage_role: adversarial` and no `contrasts_with` reference to one (legacy `scene_type` fallback honoured; genre-overridable via `adversarial_scene_required`)
 - **SPIDR gate** — structural proxies for 4 of 5 SPIDR dimensions (S requires prose analysis, Pass 4 only):
   - `spidr.p-quantitative-rule` — inform if scene's `rules_in_effect` includes a rule with `escalation_threshold`
   - `spidr.i-interface-dependency` — inform if scene's object has `connections.depends_on` non-empty

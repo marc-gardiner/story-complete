@@ -36,6 +36,7 @@ Rules enforced by field inspection of each node file. Pass 1 blocks on any viola
 | BR-S13 | scene_type value registered | `meta.story-taxonomy.yaml` § scene_types | block | `scene_type` is present but contains a value not registered in `meta.story-taxonomy.yaml` | `test.schema-scene-type-invalid` | ACTIVE |
 | BR-S14 | character provenance fields present | `meta.schema.yaml` § character.pass1_warn_required | warn | Any of `aliases`, `family_relationships`, `true_identity`, `backstory_source`, `motivation_source` absent from a character node | `test.character-missing-required-fields` | ACTIVE |
 | BR-S15 | story structural fields present | `meta.schema.yaml` § story.pass1_required | block | `character` or `scenes` absent from a story node (`story_type` is authoring guidance, not enforced at Pass 1) | `test.story-missing-required-fields` | ACTIVE |
+| BR-S16 | coverage_role value valid | `meta.schema.yaml` § scene.coverage_role | block | `coverage_role` is present but contains a value not in the schema enum (`happy-path`, `adversarial`, `edge-case`, `discovery`, `decision`) | `test.coverage-role-invalid-value` | ACTIVE |
 
 ---
 
@@ -67,7 +68,7 @@ Semantic rules applied to the full scene/story graph after all references resolv
 | BR-I3 | every object has scene | `meta.schema.yaml` § integrity_rules | block | An object node exists but no scene exercises it (exception: dependency-only objects) | `test.object-without-scene`, `test.object-dependency-exempt` | ACTIVE |
 | BR-I4 | every character has story | `meta.schema.yaml` § integrity_rules | block | A character node exists but appears in no story | `test.character-without-story` | ACTIVE |
 | BR-I5 | contradictions block merge | `meta.schema.yaml` § integrity_rules | block | Two nodes connected by `contradicts` — neither may merge until resolved | `test.unresolved-contradiction` | ACTIVE |
-| BR-I6 | every object has adversarial scene | `meta.schema.yaml` § integrity_rules | warn | An object node has no scene with `scene_type: adversarial` (genre-gated: only fires when universe declares a genre) | `test.object-no-adversarial-scene` | ACTIVE |
+| BR-I6 | every object has adversarial scene | `meta.schema.yaml` § integrity_rules | warn | An object node has no scene with `coverage_role: adversarial` (legacy fallback: `scene_type: adversarial`; genre-gated: only fires when universe declares a genre) | `test.object-no-adversarial-scene` | ACTIVE |
 | BR-I7 | every rule referenced by scene | `meta.schema.yaml` § integrity_rules | warn | A rule node is not referenced by any scene's `connections.rules_in_effect` | `test.rule-without-scene` | ACTIVE |
 | BR-I8 | typed precondition outcome resolvable | `meta.schema.yaml` § integrity_rules | block | A typed `{ source, outcome }` precondition names an outcome not declared in the source's `world_change[]` or `outcomes{}` | `test.world-change-outcome-mismatch`, `test.world-change-outcome-resolvable`, `test.object-outcomes-precondition-pass`, `test.object-outcomes-precondition-fail` | ACTIVE |
 | BR-I9 | world_change recommended on typed-precondition source | `meta.schema.yaml` § integrity_rules | warn | A scene is referenced as the `source` in a typed precondition but declares no `world_change` array | `test.world-change-missing-on-source` | ACTIVE |
@@ -94,11 +95,11 @@ Per-story checks against the INVEST criteria. Defined in `nsm/meta.invest-gate.y
 | BR ID | Validator Rule ID | Criterion | Source | Sev | Condition | Fixture | Status |
 |---|---|---|---|---|---|---|---|
 | BR-IV1 | `invest.i-dependent-story` | I — Independent | `meta.invest-gate.yaml` | warn | `connections.follows_from` non-empty | `test.invest-i-dependent` | ACTIVE |
-| BR-IV2 | `invest.v-no-happy-path` | V — Valuable | `meta.invest-gate.yaml` | warn | No scene in story has `scene_type: happy-path` — relies on semantic scene type convention; all active universes satisfy via compound `scene_type` arrays (e.g. `["resolution", "happy-path"]`) | `test.invest-v-no-happy-path` | ACTIVE |
+| BR-IV2 | `invest.v-no-happy-path` | V — Valuable | `meta.invest-gate.yaml` | warn (genre-overridable via `happy_path_required`) | No scene in story has `coverage_role: happy-path` (legacy fallback: `scene_type` containing `happy-path` — deprecated compound convention, retained for pre-v1.10 nodes) | `test.invest-v-no-happy-path`, `test.coverage-role-invest` | ACTIVE |
 | BR-IV3 | `invest.e-no-scenes` | E — Estimable | `meta.invest-gate.yaml` | block | `scenes[]` empty | `test.invest-e-no-scenes` | ACTIVE |
 | BR-IV4 | `invest.e-no-world-effects` | E — Estimable | `meta.invest-gate.yaml` | warn | `world_effects` present-but-empty or absent (genre-gated for absent case) | `test.invest-e-no-world-effects-absent` | ACTIVE |
 | BR-IV5 | `invest.s-oversized` | S — Small | `meta.invest-gate.yaml` | warn | `len(scenes[]) > 7` | `test.invest-s-oversized` | ACTIVE |
-| BR-IV6 | `invest.t-no-adversarial` | T — Testable | `meta.invest-gate.yaml` | warn | No scene with `scene_type: adversarial` and no `contrasts_with` pointing to one — relies on semantic scene type convention; all active universes satisfy via compound `scene_type` arrays | `test.invest-t-no-adversarial` | ACTIVE |
+| BR-IV6 | `invest.t-no-adversarial` | T — Testable | `meta.invest-gate.yaml` | warn (genre-overridable via `adversarial_scene_required`) | No scene with `coverage_role: adversarial` and no `contrasts_with` pointing to one (legacy fallback: `scene_type` containing `adversarial` — deprecated compound convention, retained for pre-v1.10 nodes) | `test.invest-t-no-adversarial`, `test.coverage-role-invest` | ACTIVE |
 
 ---
 

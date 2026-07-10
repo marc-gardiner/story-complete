@@ -1,0 +1,16 @@
+id: test.coverage-role-invest
+business_rule: [BR-IV2, BR-IV6]
+description: >
+  Story whose scenes carry only structural scene_type values (standard) with the
+  coverage classification in the coverage_role field (schema v1.10): one scene
+  coverage_role: happy-path, one coverage_role: adversarial. INVEST V and T must
+  both pass without any semantic value in scene_type — coverage_role is the
+  schema-compliant path.
+schema_version: "1.10"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: pass
+
+failures: []
+warnings: []

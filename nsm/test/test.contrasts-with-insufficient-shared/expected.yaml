@@ -1,7 +1,7 @@
 id: test.contrasts-with-insufficient-shared
 business_rule: [BR-C3]
 description: "scene.scene-a declares contrasts_with scene.scene-b but they share only 1 of {primary_character, location, object} (character only) — the integrity rule requires 2+ shared; Pass 3 must warn"
-schema_version: "1.9"
+schema_version: "1.10"
 
 pass_1_result: pass
 pass_2_result: pass

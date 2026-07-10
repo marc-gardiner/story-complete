@@ -32,14 +32,14 @@ warnings:
       story has no world_effects — definition of done is unspecified (INVEST E criterion)
   - node_id: story.empty-scenes-story
     pass: 3
-    field: scenes[*].scene_type
+    field: scenes[*].coverage_role
     severity: warn
     reason: >
       story has no happy-path scene — the moment of value delivery is unspecified
       (INVEST V criterion)
   - node_id: story.empty-scenes-story
     pass: 3
-    field: scenes[*].scene_type
+    field: scenes[*].coverage_role
     severity: warn
     reason: >
       story has no adversarial scene and no contrasts_with reference to one

@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.9"
+version: "1.10"
 description: >
   Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,17 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.10": >
+    Added scene.coverage_role — optional test-coverage classification (happy-path,
+    adversarial, edge-case, discovery, decision), replacing the undocumented compound
+    scene_type convention (ROADMAP Goal #5). INVEST V (BR-IV2) and T (BR-IV6) and
+    object adversarial coverage (BR-I6) now read coverage_role first, with the legacy
+    semantic-values-in-scene_type convention retained as a deprecated fallback so
+    pre-v1.10 nodes validate unchanged. New Pass 1 check BR-S16 validates coverage_role
+    values against enum_values.coverage_role (block). New genre override key
+    happy_path_required governs INVEST V severity (parity with adversarial_scene_required).
+    Additive: no existing nodes require changes; career-compass migrated to
+    coverage_role in the same PR as the reference implementation.
   "1.9": >
     Documentation debt resolution. Added story.decision_log to optional_header_fields —
     this field was already used by the Pass 3 scope-narrowing check
@@ -503,6 +514,22 @@ node_types:
           standard (narrative beat), interlude (bridge between stories), resolution (ending).
         type: string
         example: "threshold"
+      coverage_role:
+        description: >
+          The test-coverage classification of this scene, read by the INVEST V/T
+          checks (BR-IV2, BR-IV6) and object adversarial coverage (BR-I6).
+          Orthogonal to scene_type: scene_type declares the structural narrative
+          role (where the scene sits); coverage_role declares what the scene proves
+          (success path, failure mode, boundary, exploration, branch point).
+          Optional. Values validated at Pass 1 (BR-S16, block). Before schema v1.10
+          this classification was carried as semantic values inside compound
+          scene_type arrays (e.g. ["resolution", "happy-path"]) — that convention
+          is deprecated but still honoured by the INVEST checks as a fallback;
+          new nodes must use coverage_role. May be a string or a list of strings
+          when a scene serves multiple coverage purposes.
+        type: string or list of strings
+        values: [happy-path, adversarial, edge-case, discovery, decision]
+        example: "happy-path"
       world_change:
         description: >
           Structured array declaring the named outcomes produced by this scene.
@@ -1308,6 +1335,7 @@ enum_values:
   universe_role: [standard, test-fixture, self-model]
   rule_category: [performance, security, accessibility, reliability, scalability, privacy, physics]
   rule_review_frequency: [every-sprint, every-release, monthly, on-architecture-change, on-dependency-update, on-world-change]
+  coverage_role: [happy-path, adversarial, edge-case, discovery, decision]
 
 ---
 
