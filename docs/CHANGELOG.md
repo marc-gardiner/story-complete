@@ -5,6 +5,17 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Internal deployment track — roadmap resequencing] — 2026-07-10
+
+### Added
+- `docs/ROADMAP.md` — Goal #15 (Team Enablement — Internal Deployment Track): authoring-instructions layer (spec-repo CLAUDE.md template, Cowork project-instructions template, schema-generated authoring guide with drift fixture), engine packaging (`pyproject.toml` + pinned-tag installs), PostToolUse/pre-commit hook generalization for spec repos, in-runner GitHub Action merge gate, pilot universe program, Cowork connector decision, license-grant prerequisite
+
+### Changed
+- `docs/ROADMAP.md` — Active Priority Stack resequenced for the internal-team deployment track (authoring surfaces: Claude Code + Claude Cowork): `coverage_role` (Goal #5) promoted to Priority 1; Marionette Test Suite Validator + closed-loop regeneration promoted to Priority 7 (resolving Goal #14 items 1–2 sequencing); Supabase/Fly.io provisioning made conditional on the Cowork connector decision; Portal (Goal #11) deferred; Product Pass ROI gate (Goal #12) dissolved under company procurement; public presence deferred
+- `docs/ROADMAP.md` — Product Direction: documented the three-tier validation topology (local hooks / in-runner PR gate / remote connector); pre-commit hook retirement annotated as SaaS-track-only and reinstated for the internal track
+
+---
+
 ## [Chronium draft archived] — 2026-07-06
 
 ### Added
