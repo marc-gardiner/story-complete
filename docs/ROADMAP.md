@@ -13,11 +13,13 @@ Story Complete is a **validation service**. It does not provide an authoring too
 - Validator passes are server-side — the business logic; the moat
 - MCP server is the only external interface — local (free) for development, hosted (paid) for teams and CI
 
+**Deployment track (added 2026-07-10):** the near-term deployment context is an internal product & software engineering team (authoring surfaces: Claude Code and Claude Cowork), not a public SaaS launch. Validation runs at three tiers: **local** (PostToolUse hook + pre-commit hook + `validate.py --path` — nothing transmitted), **PR gate** (GitHub Action running the engine in-runner — no hosted dependency), and a **remote connector** for Cowork only (the sole tier that transmits universe content; may be eliminated if the Cowork sandbox runs the validator directly). The server-side moat architecture above is retained as the long-term SaaS direction but does not govern near-term sequencing. Whole-graph evaluation (Pass 2–3) is intrinsic; whole-graph *transmission* is an artifact of the SaaS topology only.
+
 **Retired:**
 - Obsidian Plugin — users have authoring tools; building another one is the wrong bet
 - Web CMS — same reason
 - Community Plugin — same reason
-- Pre-commit hook — ships the validator logic to the user's machine; conflicts with server-side moat
+- Pre-commit hook — *SaaS track only* (ships validator logic to the user's machine; conflicts with the server-side moat). Reinstated on the internal track, where the moat constraint does not apply — see Goal #15
 - Authoring Change Set Model — scaffold.py and the proposal loop are the user's harness's responsibility, not Story Complete's
 
 ---
@@ -38,17 +40,20 @@ Story Complete is a **validation service**. It does not provide an authoring too
 
 ## Active Priority Stack
 
-*Decision dependencies — top to bottom. Each item must be resolved before the next can be fully unblocked.*
+*Resequenced 2026-07-10 for the internal-team deployment track. Decision dependencies — top to bottom.*
 
 | Priority | Item | Type | Dependency |
 |---|---|---|---|
-| **1** | Product Pass ROI gate (Goal #12) | **Decide** | First cash-out is Supabase provisioning; this decision must precede it |
-| **2** | Supabase provisioning (Goal #10) | **Provision** | Unblocks deploy pipeline and first hosted E2E test |
-| **3** | Fly.io provisioning + GitHub Actions deploy pipeline (Goal #10) | **Build** | Requires Supabase operational |
-| **4** | Story Complete GitHub Action — primary distribution channel (Goal #10) | **Build** | Requires hosted service live |
-| **5** | Universe Management Portal (Goal #11) | **Build** | Requires hosted service live; enables self-service signup |
-| **6** | Public presence: domain + landing page | **Build** | Gate before external users; see Production Infrastructure section |
-| **7** | Marionette arms (Goal #9) | **Build** | Requires portal + paid tier gate wired up |
+| **1** | `coverage_role` schema compliance (Goal #5) | **Fix** | Blocks every new team-authored universe; INVEST currently depends on an undocumented convention |
+| **2** | Authoring instructions: spec-repo kit + generated authoring guide (Goal #15) | **Build** | Requires #1 — the guide is generated from the corrected schema |
+| **3** | Engine packaging + hook templates (Goal #15) | **Build** | `pyproject.toml` + console entrypoint; PostToolUse/pre-commit hooks generalized to spec repos that don't vendor the engine |
+| **4** | GitHub Action merge gate — in-runner (Goal #10, internal variant) | **Build** | Requires #3 (pinned engine install); no hosted dependency |
+| **5** | Drift-detection minimum (Goal #13, first item) | **Build** | Before multi-contributor authoring begins |
+| **6** | Pilot universe + team onboarding (Goal #15) | **Author** | Requires #2–#4 |
+| **7** | Marionette Test Suite Validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #6 for a live target |
+| **8** | Cowork connector (Goal #10): hosted MCP vs sandbox-local | **Decide → Build** | The only tier that transmits universe content; Supabase + Fly.io provisioning are conditional on this decision |
+
+*Removed from the stack (2026-07-10):* Product Pass ROI gate (Goal #12 — dissolved under company procurement), Universe Management Portal (Goal #11 — deferred; a key-issuance script suffices for one team), public presence (deferred — no external users on this track).
 
 ---
 
@@ -67,7 +72,7 @@ Story Complete is a **validation service**. It does not provide an authoring too
 
 ## Near-Term Goals
 
-*Goals are numbered as stable identifiers, not priority ranks. Current sequencing is in the Active Priority Stack above. Goals 10–12 are the immediate Phase 4 work; all others are subsequent.*
+*Goals are numbered as stable identifiers, not priority ranks. Current sequencing is in the Active Priority Stack above. Goals 5, 9, 13, 14, and 15 carry the immediate internal-track work; Goal 10 is conditional on the Cowork connector decision; all others are subsequent.*
 
 ### 0. Repository & Codebase Health
 
@@ -176,7 +181,7 @@ Model Chronium as a complete Story Complete universe. **Correction (2026-07-06):
 
 ---
 
-### 5. Scene Type Coverage Role — Schema Compliance Improvement
+### 5. Scene Type Coverage Role — Schema Compliance Improvement `[Priority 1 — promoted 2026-07-10]`
 
 The `scene_type` taxonomy was changed in schema v1.2 (commit `dadeb15`, May 12 2026) to introduce structural position labels (`threshold`, `standard`, `interlude`, `resolution`). All active universes satisfy INVEST V and T today via compound `scene_type` arrays (e.g. `["resolution", "happy-path"]`), so the checks are not broken. However, the convention is undocumented and unsupported by schema: the INVEST checks rely on semantic labels (`happy-path`, `adversarial`) that are no longer in the taxonomy spec. The proper long-term fix is to add an explicit `coverage_role` field so INVEST checks are schema-compliant and not convention-dependent.
 
@@ -230,6 +235,8 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 ### 9. Marionette — The Spec-Driven Validation Triad
 
+**Resequenced (2026-07-10):** the Test Suite Validator arm is promoted to the Active Priority Stack (Priority 7) as the enforcement mechanism, per Goal #14's argument that conformance checking is existential rather than a paid-tier feature. It ships with closed-loop regeneration (violation → precise next instruction). The Architecture and UI arms remain Phase 5.
+
 **The thesis:** The Story Complete universe is the single source of truth for what an implementation must do, how it must be structured, and how it must be experienced. Marionette is the name for the three conformance validators that check generated artifacts against that source of truth. AI harnesses generate; Marionette validates. The implementation is the marionette.
 
 **Three arms. One graph.**
@@ -266,7 +273,9 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 
 ---
 
-### 10. Hosted Platform API and MCP Server `[active — Phase 4]`
+### 10. Hosted Platform API and MCP Server `[conditional — Phase 4]`
+
+**Internal-track variant (2026-07-10):** CI validation runs **in-runner** via the GitHub Action — the Action checks out the spec repo, installs the engine at a pinned tag, and runs `validate.py --path` with no API key and no network dependency. The hosted MCP endpoint is required only as the Claude Cowork connector, and only if the sandbox-local option (Cowork clones the spec repo and runs the validator directly) is rejected after prototyping. The Supabase and Fly.io provisioning items below are **conditional on that decision**. The hosted-Action distribution model described below remains the SaaS-track design, unchanged.
 
 **Architecture direction:** Story Complete is hosted. The platform exposes two interfaces: a REST API for programmatic access and an MCP server for AI agents. Both are authenticated by API key. Validation logic stays server-side.
 
@@ -356,7 +365,7 @@ Row-level security: users may only read their own `api_keys` and `usage_events` 
 
 ---
 
-### 11. Universe Management Portal `[planned — Phase 4]`
+### 11. Universe Management Portal `[deferred — internal track needs only a key-issuance script]`
 
 A web dashboard for managing the hosted validation service. Not an authoring tool — users continue to write nodes in their existing tools. The portal is the administrative surface for everything the MCP server produces.
 
@@ -378,7 +387,7 @@ A web dashboard for managing the hosted validation service. Not an authoring too
 
 ---
 
-### 12. Product Pass — ROI Analysis `[decide before Goal #10]`
+### 12. Product Pass — ROI Analysis `[dissolved 2026-07-10 — company procurement replaces the personal-subscription calculus; retained for reference]`
 
 Lenny's Product Pass ($200/year Annual; $400/year Insider) bundles tools that map to specific Story Complete capability milestones. The decision rule is: **introduce a tool only when the capability it enables is on the critical path.** Complexity introduced before its milestone costs more in maintenance and cognitive overhead than the tool saves.
 
@@ -449,7 +458,7 @@ No Insider-exclusive tool is on the critical path before M3. Fly.io is already t
 
 ---
 
-### 13. Internal Drift Management Strategy `[deferred — pre-user launch gate]`
+### 13. Internal Drift Management Strategy `[first item promoted to Priority 5 — 2026-07-10; remainder pre-scale gate]`
 
 The taxonomy incident (Goal 5) is a proof case: a schema change in one file left three other files inconsistent for weeks with no automated detection. The four authoritative layers of the framework are:
 
@@ -479,12 +488,43 @@ Source: `docs/research/spec-harness-state-of-the-art.md` — an external survey 
 
 The memo's priority-ordered gap list (§5.4), reconciled against what's already designed elsewhere so nothing here duplicates existing work:
 
-- [ ] **Prioritize Marionette (Goal #9) as the enforcement mechanism, not just a paid-tier feature.** A conformance check that runs after generation and fails loudly is "the antidote to stubbornness" — the deterministic catch is what makes the spine non-overridable. Currently sequenced at Phase 5; the memo argues this is existential, not a monetization nice-to-have, and should be resequenced accordingly.
-- [ ] **Design closed-loop regeneration** — when a Marionette/validator check fails, feed the *specific* violation back as the next instruction (e.g. "`scene.X` precondition `Y` is no longer satisfiable; revise") rather than a generic "follow the spec." Not yet designed anywhere in `VISION.md` or elsewhere in this roadmap — the one genuinely new item from the research, not a re-prioritization of existing work.
+- [ ] **Prioritize Marionette (Goal #9) as the enforcement mechanism, not just a paid-tier feature.** A conformance check that runs after generation and fails loudly is "the antidote to stubbornness" — the deterministic catch is what makes the spine non-overridable. **Resequenced 2026-07-10:** the Test Suite Validator arm is now Priority 7 in the Active Priority Stack.
+- [ ] **Design closed-loop regeneration** — when a Marionette/validator check fails, feed the *specific* violation back as the next instruction (e.g. "`scene.X` precondition `Y` is no longer satisfiable; revise") rather than a generic "follow the spec." **Scheduled 2026-07-10:** ships alongside the Test Suite Validator at Priority 7 (an `--format agent` rendering of the already-structured violation list).
 - [ ] **Build stability detection** — already designed in `docs/VISION.md` (Pass 4 audit logging: diff a node's Pass 4 output across two consecutive runs on an unchanged file; significant divergence flags an underspecified prompt or genuinely ambiguous prose). Designed, not built or scheduled.
 - [ ] **Push schema-constrained generation as far up the authoring loop as possible** — already part of the Scaffolding tool design (`docs/VISION.md`: JSON-constrained generation for node authoring). Not yet scheduled as a standalone milestone.
 
-**Not yet decided:** whether this becomes its own phase or folds into Goal #9 / Phase 5 — flagged here so the four items aren't lost track of, not to force a sequencing decision today.
+**Not yet decided:** whether this becomes its own phase or folds into Goal #9 / Phase 5 — flagged here so the four items aren't lost track of, not to force a sequencing decision today. *(Partially resolved 2026-07-10: items 1–2 are scheduled at Priority 7 of the Active Priority Stack; items 3–4 remain unscheduled.)*
+
+---
+
+### 15. Team Enablement — Internal Deployment Track `[active — added 2026-07-10]`
+
+Everything required for a product & software engineering team to author and validate universes with Claude Code and Claude Cowork as the authoring surfaces. Engine-capability items below follow the standard development sequence (BUSINESS-RULES → self-model → meta → fixture → code); the self-model must describe each new tool capability in the same PR.
+
+**Authoring instructions (prevention layer):**
+- [ ] Spec-repo `CLAUDE.md` template — the authoring-side sibling of `templates/CLAUDE.md`: read-order protocol, per-node-type frontmatter skeletons, connection-semantics table, the three graph disciplines (satisfiable preconditions, flatness over branching, rules govern objects), prose-section requirements, naming conventions, severity interpretation
+- [ ] Claude Cowork project-instructions template — same content, packaged for Cowork sessions (PM authoring without frontmatter exposure)
+- [ ] Generated authoring guide — schema-derived content (required/optional fields, allowed values, skeletons, top validator failures → fix table) emitted from `meta.*.yaml` by an `nsm_context.py` extension; regenerated on schema version bump; drift fixture so a stale guide fails CI
+- [ ] Authoring runbook + contradiction-resolution runbook (one page each)
+
+**Local tier (enforcement layer — no Docker; Pass 1–3 is stdlib + PyYAML):**
+- [ ] Engine packaging: `pyproject.toml` + console entrypoint, installable from a pinned git tag so spec repos and CI pin identical versions without vendoring the engine
+- [ ] Release/versioning policy: semver on the engine tag; schema-version compatibility statement per release; upgrade path documented for spec repos pinned to older tags
+- [ ] Generalize `.claude/hooks/validate_node.py` (PostToolUse) to call the installed package — currently locates the engine by walking up to `nsm/validate.py`, which fails in spec repos that don't contain the engine
+- [ ] Pre-commit hook template for spec repos (catches manual/non-Claude edits)
+
+**PR gate:**
+- [ ] GitHub Action (composite, org-private): checkout → install engine at pinned tag → `validate.py --path` in-runner → required status check; `contradicts` merge-block via branch protection
+- [ ] CI bot identity + write-back mechanics for `eval_result` nodes (Marionette output committed back to the spec repo — direct commit vs bot PR)
+
+**Pilot:**
+- [ ] Pilot universe: ingest one real product area via `/new-universe`; green Pass 1–3; forward-spec one live feature before implementation
+- [ ] Two authoring workshops (PMs in Cowork; engineers in Claude Code consuming serializer slices + `nsm-context export`)
+- [ ] Cowork connector decision: hosted MCP (then Supabase + Fly provisioning per Goal #10) vs sandbox-local (zero hosting) — prototype sandbox-local first
+- [ ] Test-runner adapter selection for `eval-writer.py` — deferred until the pilot team's stack is known
+
+**Governance prerequisite:**
+- [ ] License grant for company use — `LICENSE` is proprietary/all-rights-reserved; an explicit written grant (or fork under a company-agreed license) is required before any colleague or company CI runs the engine
 
 ---
 
