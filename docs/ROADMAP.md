@@ -44,14 +44,13 @@ Story Complete is a **validation service**. It does not provide an authoring too
 
 | Priority | Item | Type | Dependency |
 |---|---|---|---|
-| **1** | `coverage_role` schema compliance (Goal #5) | **Fix** | Blocks every new team-authored universe; INVEST currently depends on an undocumented convention |
-| **2** | Authoring instructions: spec-repo kit + generated authoring guide (Goal #15) | **Build** | Requires #1 — the guide is generated from the corrected schema |
-| **3** | Engine packaging + hook templates (Goal #15) | **Build** | `pyproject.toml` + console entrypoint; PostToolUse/pre-commit hooks generalized to spec repos that don't vendor the engine |
-| **4** | GitHub Action merge gate — in-runner (Goal #10, internal variant) | **Build** | Requires #3 (pinned engine install); no hosted dependency |
-| **5** | Drift-detection minimum (Goal #13, first item) | **Build** | Before multi-contributor authoring begins |
-| **6** | Pilot universe + team onboarding (Goal #15) | **Author** | Requires #2–#4 |
-| **7** | Marionette Test Suite Validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #6 for a live target |
-| **8** | Cowork connector (Goal #10): hosted MCP vs sandbox-local | **Decide → Build** | The only tier that transmits universe content; Supabase + Fly.io provisioning are conditional on this decision |
+| **1** | Authoring instructions: spec-repo kit + generated authoring guide (Goal #15) | **Build** | Schema prerequisite (`coverage_role`, v1.10) shipped 2026-07-10 — the guide generates from it |
+| **2** | Engine packaging + hook templates (Goal #15) | **Build** | `pyproject.toml` + console entrypoint; PostToolUse/pre-commit hooks generalized to spec repos that don't vendor the engine |
+| **3** | GitHub Action merge gate — in-runner (Goal #10, internal variant) | **Build** | Requires #2 (pinned engine install); no hosted dependency |
+| **4** | Drift-detection minimum (Goal #13, first item) | **Build** | Before multi-contributor authoring begins |
+| **5** | Pilot universe + team onboarding (Goal #15) | **Author** | Requires #1–#3 |
+| **6** | Marionette Test Suite Validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #5 for a live target |
+| **7** | Cowork connector (Goal #10): hosted MCP vs sandbox-local | **Decide → Build** | The only tier that transmits universe content; Supabase + Fly.io provisioning are conditional on this decision |
 
 *Removed from the stack (2026-07-10):* Product Pass ROI gate (Goal #12 — dissolved under company procurement), Universe Management Portal (Goal #11 — deferred; a key-issuance script suffices for one team), public presence (deferred — no external users on this track).
 
@@ -72,7 +71,7 @@ Story Complete is a **validation service**. It does not provide an authoring too
 
 ## Near-Term Goals
 
-*Goals are numbered as stable identifiers, not priority ranks. Current sequencing is in the Active Priority Stack above. Goals 5, 9, 13, 14, and 15 carry the immediate internal-track work; Goal 10 is conditional on the Cowork connector decision; all others are subsequent.*
+*Goals are numbered as stable identifiers, not priority ranks. Current sequencing is in the Active Priority Stack above. Goals 9, 13, 14, and 15 carry the immediate internal-track work; Goal 10 is conditional on the Cowork connector decision; all others are subsequent.*
 
 ### 0. Repository & Codebase Health
 
@@ -181,28 +180,9 @@ Model Chronium as a complete Story Complete universe. **Correction (2026-07-06):
 
 ---
 
-### 5. Scene Type Coverage Role — Schema Compliance Improvement `[Priority 1 — promoted 2026-07-10]`
+### 5. Scene Type Coverage Role ✅ Complete (2026-07-10)
 
-The `scene_type` taxonomy was changed in schema v1.2 (commit `dadeb15`, May 12 2026) to introduce structural position labels (`threshold`, `standard`, `interlude`, `resolution`). All active universes satisfy INVEST V and T today via compound `scene_type` arrays (e.g. `["resolution", "happy-path"]`), so the checks are not broken. However, the convention is undocumented and unsupported by schema: the INVEST checks rely on semantic labels (`happy-path`, `adversarial`) that are no longer in the taxonomy spec. The proper long-term fix is to add an explicit `coverage_role` field so INVEST checks are schema-compliant and not convention-dependent.
-
-| Component | Current State |
-|---|---|
-| `nsm/meta.story-taxonomy.yaml` v1.2+ | Structural labels only — correct; semantic labels used as compound values by convention |
-| `nsm/_pass3_invest.py` | Checks `happy-path` / `adversarial` in scene_type — works via convention; not schema-compliant |
-| `nsm/meta.invest-gate.yaml` | Conditions reference semantic `scene_type` values; accurate in practice, not schema-compliant |
-| `docs/AUTHORING.md` lines 102–103 | Lists structural labels, then says "Missing adversarial coverage" — self-contradictory |
-
-**Forward fix — add `coverage_role` as an optional additive field:**
-
-- [ ] Add `coverage_role` to `nsm/meta.schema.yaml` as an optional scene field — allowed values: `happy-path | adversarial | edge-case | discovery | decision`
-- [ ] Update `nsm/_pass3_invest.py`: INVEST V checks `coverage_role: happy-path`; INVEST T checks `coverage_role: adversarial`; `scene_type` structural checks remain unchanged
-- [ ] Update `nsm/meta.invest-gate.yaml`: rewrite check conditions to reference `coverage_role` instead of `scene_type`
-- [ ] Add `happy_path_required` to `check_override_keys` registry in `nsm/meta.genre-profiles.yaml` (parity with existing `adversarial_scene_required`)
-- [ ] Migrate career-compass scenes: remove stale `scene_type: happy-path / adversarial` values; add equivalent `coverage_role` field
-- [ ] Update `docs/AUTHORING.md` and `docs/README.md` to document `coverage_role` and remove contradictions
-- [ ] Add regression fixtures: one passing (scene with `coverage_role: adversarial` satisfies INVEST T) and one failing (no `coverage_role` in story, genre requires it)
-
-**Note:** BR-IV2 and BR-IV6 are now classified ACTIVE (not SEV-1). This goal upgrades them from convention-based to schema-compliant, which is required before any universe authored strictly with structural-only `scene_type` values can satisfy INVEST checks.
+Shipped as schema v1.10: `coverage_role` optional scene field; INVEST V/T (BR-IV2/BR-IV6) and object adversarial coverage (BR-I6) read it first, with the legacy compound-`scene_type` convention honoured as a deprecated fallback; BR-S16 Pass 1 enum check; `happy_path_required` genre override key; career-compass migrated (verified behavior-neutral); docs contradictions resolved. See [CHANGELOG.md](CHANGELOG.md).
 
 ---
 

@@ -28,7 +28,7 @@ warnings:
       but splitting may improve delivery granularity (SPIDR 1-dimension inform)
   - node_id: story.perf-story
     pass: 3
-    field: scenes[*].scene_type
+    field: scenes[*].coverage_role
     severity: warn
     reason: >
       story has no adversarial scene and no contrasts_with reference to one

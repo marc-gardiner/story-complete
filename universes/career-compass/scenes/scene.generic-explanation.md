@@ -8,7 +8,8 @@
   "primary_character": "character.returning-student",
   "location": "location.match-explanation-panel",
   "object": "object.match-explanation",
-  "scene_type": "adversarial",
+  "scene_type": "resolution",
+  "coverage_role": "adversarial",
   "prominence": "moderate",
   "pass_threshold": 0.80,
   "preconditions": [

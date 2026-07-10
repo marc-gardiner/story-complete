@@ -8,7 +8,8 @@
   "primary_character": "character.returning-student",
   "location": "location.job-results-page",
   "object": "object.job-matching",
-  "scene_type": ["threshold", "happy-path", "resolution"],
+  "scene_type": ["threshold", "resolution"],
+  "coverage_role": "happy-path",
   "prominence": "major",
   "pass_threshold": 0.85,
   "preconditions": [

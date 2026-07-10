@@ -12,7 +12,7 @@ failures: []
 warnings:
   - node_id: story.no-happy-path-story
     pass: 3
-    field: scenes[*].scene_type
+    field: scenes[*].coverage_role
     severity: warn
     reason: >
       story has no happy-path scene — the moment of value delivery is unspecified

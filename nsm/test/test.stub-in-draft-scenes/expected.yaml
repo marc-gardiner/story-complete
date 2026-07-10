@@ -1,7 +1,7 @@
 id: test.stub-in-draft-scenes
 business_rule: [BR-R6, BR-ST5, BR-ST1]
 description: "Draft story's scenes[] contains a stub scene — Pass 2 warns (not block); the draft story is deferred per-story from Pass 3 (not a universe-wide skip), so Pass 3 still runs and reports the uncovered support character"
-schema_version: "1.9"
+schema_version: "1.10"
 
 pass_1_result: warn
 pass_2_result: warn

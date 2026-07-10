@@ -18,7 +18,7 @@ if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
 from _node_io import Issue, NodeFile
-from _common import _get_connections, _get_scene_types, _get_story_scenes
+from _common import _get_connections, _get_coverage_roles, _get_story_scenes
 
 
 def _p3_check_invest(
@@ -26,8 +26,14 @@ def _p3_check_invest(
     override_adversarial: Optional[str], issues: list[Issue],
     override_invest_i: Optional[str] = "warn",
     genre: str = "",
+    override_happy_path: Optional[str] = "warn",
 ) -> None:
-    """3.8. INVEST checks (gate: story.story_type must be declared)."""
+    """3.8. INVEST checks (gate: story.story_type must be declared).
+
+    V and T read the scene coverage_role field (schema v1.10); legacy semantic
+    values inside compound scene_type arrays are honoured as a deprecated
+    fallback via _get_coverage_roles.
+    """
     for story_id, story_node in stories.items():
         h = story_node.header
         story_type = h.get("story_type")
@@ -37,20 +43,20 @@ def _p3_check_invest(
         story_scene_ids = _get_story_scenes(h)
         story_conns     = _get_connections(h)
 
-        all_scene_types: list[str] = []
+        all_roles: set[str] = set()
         has_adversarial_via_contrasts = False
 
         for sid in story_scene_ids:
             sn = nodes.get(sid)
             if sn and sn.header.get("status") != "stub":
-                all_scene_types.extend(_get_scene_types(sn.header))
+                all_roles.update(_get_coverage_roles(sn.header))
                 for cref in _get_connections(sn.header).get("contrasts_with", []):
                     cnode = nodes.get(cref)
-                    if cnode and "adversarial" in _get_scene_types(cnode.header):
+                    if cnode and "adversarial" in _get_coverage_roles(cnode.header):
                         has_adversarial_via_contrasts = True
 
-        has_happy_path = "happy-path" in all_scene_types
-        has_adversarial = "adversarial" in all_scene_types or has_adversarial_via_contrasts
+        has_happy_path = "happy-path" in all_roles
+        has_adversarial = "adversarial" in all_roles or has_adversarial_via_contrasts
 
         # INVEST I: non-empty follows_from — severity controlled by genre override
         if story_conns.get("follows_from") and override_invest_i:
@@ -64,15 +70,15 @@ def _p3_check_invest(
                 ),
             ))
 
-        # INVEST V: no happy-path scene → warn
-        if not has_happy_path:
+        # INVEST V: no happy-path scene → severity controlled by genre override
+        if not has_happy_path and override_happy_path:
             issues.append(Issue(
                 node_id=story_id, pass_num=3,
-                field="scenes[*].scene_type", severity="warn",
+                field="scenes[*].coverage_role", severity=override_happy_path,
                 reason=(
                     "story has no happy-path scene — the moment of value "
-                    "delivery is unspecified (INVEST V criterion); "
-                    "add a scene with scene_type: happy-path"
+                    "delivery is unspecified (INVEST V criterion); add "
+                    "coverage_role: happy-path to the scene where value is delivered"
                 ),
             ))
 
@@ -128,10 +134,11 @@ def _p3_check_invest(
         if not has_adversarial and override_adversarial:
             issues.append(Issue(
                 node_id=story_id, pass_num=3,
-                field="scenes[*].scene_type", severity=override_adversarial,
+                field="scenes[*].coverage_role", severity=override_adversarial,
                 reason=(
                     "story has no adversarial scene and no contrasts_with reference "
                     "to one — failure modes are unspecified; story cannot be "
-                    "confirmed testable (INVEST T criterion)"
+                    "confirmed testable (INVEST T criterion); add "
+                    "coverage_role: adversarial to the failure-mode scene"
                 ),
             ))
