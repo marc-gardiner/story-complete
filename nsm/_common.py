@@ -233,6 +233,32 @@ def _get_scene_types(h: dict) -> list[str]:
     return st if isinstance(st, list) else [st]
 
 
+# Fallback for the coverage_role enum — used when meta.schema.yaml is unreadable.
+# Authoritative values live in nsm/meta.schema.yaml § enum_values.coverage_role.
+_FALLBACK_COVERAGE_ROLES = frozenset({
+    "happy-path", "adversarial", "edge-case", "discovery", "decision",
+})
+
+
+def _get_valid_coverage_roles() -> frozenset:
+    vals = _load_schema_enums().get("coverage_role")
+    return frozenset(vals) if vals else _FALLBACK_COVERAGE_ROLES
+
+
+def _get_coverage_roles(h: dict) -> set[str]:
+    """Effective coverage roles for a scene: the coverage_role field
+    (schema v1.10, string or list), plus any legacy semantic values carried
+    inside scene_type (deprecated compound convention, honoured so pre-v1.10
+    nodes validate unchanged)."""
+    roles: set[str] = set()
+    cr = h.get("coverage_role")
+    if cr:
+        roles.update(cr if isinstance(cr, list) else [cr])
+    valid = _get_valid_coverage_roles()
+    roles.update(t for t in _get_scene_types(h) if t in valid)
+    return roles
+
+
 def _get_preconditions(h: dict) -> list:
     return h.get("preconditions", []) or []
 

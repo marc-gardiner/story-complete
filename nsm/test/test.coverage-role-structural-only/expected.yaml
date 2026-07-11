@@ -1,0 +1,32 @@
+id: test.coverage-role-structural-only
+business_rule: [BR-IV2, BR-IV6]
+description: >
+  Story whose scenes declare only structural scene_type values (threshold,
+  resolution) with no coverage_role and no legacy semantic scene_type values.
+  INVEST V and T must both warn: structural narrative position does not declare
+  which scene proves value delivery or which specifies a failure mode.
+schema_version: "1.10"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: story.unclassified-coverage-story
+    pass: 3
+    field: scenes[*].coverage_role
+    severity: warn
+    reason: >
+      story has no happy-path scene — the moment of value delivery is unspecified
+      (INVEST V criterion); add coverage_role: happy-path to the scene where
+      value is delivered
+  - node_id: story.unclassified-coverage-story
+    pass: 3
+    field: scenes[*].coverage_role
+    severity: warn
+    reason: >
+      story has no adversarial scene and no contrasts_with reference to one —
+      failure modes are unspecified; story cannot be confirmed testable
+      (INVEST T criterion); add coverage_role: adversarial to the failure-mode scene

@@ -21,8 +21,8 @@ SLICE_TYPES: dict[str, dict] = {
         "node_types": {"scene", "character", "location"},
         "header_keys": {
             "scene":     {"id", "type", "status", "primary_character", "location", "object",
-                          "scene_type", "character_state", "character_state_after",
-                          "world_change", "prominence"},
+                          "scene_type", "coverage_role", "character_state",
+                          "character_state_after", "world_change", "prominence"},
             "character": {"id", "type", "status"},
             "location":  {"id", "type", "status", "spine_function"},
         },
@@ -38,7 +38,8 @@ SLICE_TYPES: dict[str, dict] = {
         "node_types": {"scene"},
         "header_keys": {
             "scene": {"id", "type", "status", "primary_character", "location", "object",
-                      "scene_type", "preconditions", "world_change", "pass_threshold"},
+                      "scene_type", "coverage_role", "preconditions", "world_change",
+                      "pass_threshold"},
         },
         "sections": {"setup", "the_interaction", "expected_outcomes"},
         "include_edges": False,
@@ -48,7 +49,7 @@ SLICE_TYPES: dict[str, dict] = {
         "header_keys": {
             "story": {"id", "type", "status", "character", "scenes", "story_type",
                       "entry_conditions", "world_effects", "emotional_arc"},
-            "scene": {"id", "type", "status", "scene_type", "prominence"},
+            "scene": {"id", "type", "status", "scene_type", "coverage_role", "prominence"},
         },
         "sections": {
             "story": {"the_journey", "how_we_know_it_worked", "where_it_can_go_wrong"},

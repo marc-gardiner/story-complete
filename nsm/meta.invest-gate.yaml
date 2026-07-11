@@ -1,5 +1,5 @@
 id: meta.invest-gate
-version: "1.0"
+version: "1.1"
 description: >
   INVEST gate specification for Story Complete story nodes. INVEST (Independent, Negotiable,
   Valuable, Estimable, Small, Testable) is a quality rubric for user stories.
@@ -122,18 +122,24 @@ invest_criteria:
         case. This is the primary structural signal that V may be unmet — the story
         specifies interactions but not the moment of value delivery. The happy-path
         scene is the scene where the product delivers what it claims to deliver.
-        Absence is a warn, not a block: a story under construction may not yet
-        have all scene types authored.
-      field: scenes[*].scene_type
-      condition: "no scene in story.scenes[] has scene_type containing 'happy-path'"
-      severity: warn
+        Absence is a warn by default, not a block: a story under construction may
+        not yet have all coverage roles authored. Genre profiles may promote or
+        suppress via the happy_path_required override key.
+      field: scenes[*].coverage_role
+      condition: >
+        no scene in story.scenes[] has coverage_role containing 'happy-path'
+        (legacy fallback: scene_type containing 'happy-path' — deprecated compound
+        convention, honoured for pre-v1.10 nodes)
+      severity: warn (genre-overridable via happy_path_required)
       message: >
         story has no happy-path scene — the moment of value delivery is unspecified
-        (INVEST V criterion); add a scene with scene_type: happy-path
+        (INVEST V criterion); add coverage_role: happy-path to the scene where
+        value is delivered
       note: >
-        Scenes without scene_type declared are not counted against this check —
-        they are flagged separately by cov.unclassified-story. A scene with
-        scene_type: ["happy-path", "adversarial"] satisfies this check.
+        Scenes without coverage_role are not counted against this check unless a
+        legacy semantic scene_type value is present. A scene with
+        coverage_role: ["happy-path", "adversarial"] satisfies both this check
+        and invest.t-no-adversarial.
 
     pass_4_check:
       module: module.invest-gate
@@ -272,20 +278,22 @@ invest_criteria:
         also fires — both rules may appear in the report for the same story.
         invest.t-no-adversarial applies universally; cov.core-journey-adversarial
         is scoped to core-journey type only.
-      field: scenes[*].scene_type and scenes[*].connections.contrasts_with
+      field: scenes[*].coverage_role and scenes[*].connections.contrasts_with
       condition: >
-        no scene in story.scenes[] has scene_type containing 'adversarial',
+        no scene in story.scenes[] has coverage_role containing 'adversarial',
         AND no scene in story.scenes[] has a contrasts_with reference to a scene
-        with scene_type containing 'adversarial'
-      severity: warn
+        with coverage_role containing 'adversarial'
+        (legacy fallback for both: scene_type containing 'adversarial' — deprecated
+        compound convention, honoured for pre-v1.10 nodes)
+      severity: warn (genre-overridable via adversarial_scene_required)
       message: >
         story has no adversarial scene and no contrasts_with reference to one —
         failure modes are unspecified; story cannot be confirmed testable
-        (INVEST T criterion)
+        (INVEST T criterion); add coverage_role: adversarial to the failure-mode scene
       note: >
-        A scene's scene_type must be declared for this check to work. Scenes
-        without scene_type are not counted. If scene_type is absent on all scenes,
-        the cov.unclassified-story rule fires first.
+        A scene's coverage_role (or legacy semantic scene_type value) must be
+        declared for this check to work. Scenes without either are not counted.
+        If neither is present on any scene, the cov.unclassified-story rule fires first.
 
     pass_4_check:
       id: invest.t-pass-4
@@ -314,8 +322,10 @@ pass_3_rules:
 
   - id: invest.v-no-happy-path
     criterion: V
-    field: scenes[*].scene_type
-    condition: "no scene in story.scenes[] has scene_type containing 'happy-path'"
+    field: scenes[*].coverage_role
+    condition: >
+      no scene in story.scenes[] has coverage_role containing 'happy-path'
+      (legacy fallback: scene_type containing 'happy-path')
     severity: warn
     pass: 3
 
@@ -342,10 +352,11 @@ pass_3_rules:
 
   - id: invest.t-no-adversarial
     criterion: T
-    field: scenes[*].scene_type and scenes[*].connections.contrasts_with
+    field: scenes[*].coverage_role and scenes[*].connections.contrasts_with
     condition: >
-      no scene in story.scenes[] has scene_type 'adversarial',
-      AND no scene has contrasts_with pointing to a scene with scene_type 'adversarial'
+      no scene in story.scenes[] has coverage_role 'adversarial',
+      AND no scene has contrasts_with pointing to a scene with coverage_role 'adversarial'
+      (legacy fallback for both: scene_type 'adversarial')
     severity: warn
     pass: 3
 
