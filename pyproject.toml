@@ -8,6 +8,9 @@ version = "0.1.0"
 description = "Narrative State Machine validator for Story Complete universes"
 readme = "README.md"
 requires-python = ">=3.11"
+# The engine (nsm/, tools/) — what this package actually ships — is PolyForm
+# Internal Use 1.0.0: run it inside your organisation freely; do not offer it to
+# third parties. The schema and docs in the repo are Apache-2.0. See docs/LICENSING.md.
 license = { file = "LICENSE" }
 authors = [{ name = "Marc Gardiner" }]
 
@@ -27,6 +30,9 @@ nsm-serialize = "tools.serialize:main"
 
 [tool.setuptools]
 packages = ["nsm", "tools"]
+# Both licenses ship in the wheel: the engine's own terms, and the Apache terms
+# covering the meta files that ship alongside it as package data.
+license-files = ["LICENSE", "LICENSE-APACHE"]
 
 # The meta files ARE the engine — the validator reads its rules from them at run
 # time rather than hardcoding them. An install without them is not a working
