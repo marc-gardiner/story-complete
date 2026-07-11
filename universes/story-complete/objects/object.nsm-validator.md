@@ -2,7 +2,7 @@
 {
   "id": "object.nsm-validator",
   "type": "object",
-  "version": "1.4",
+  "version": "1.5",
   "status": "active",
   "owned_by": "story-complete-team",
   "outcomes": {
@@ -11,7 +11,8 @@
     "validation-failed": "at least one pass returns a blocking failure; universe is structurally invalid",
     "contradiction-flagged": "Pass 3 has detected at least one unresolved contradicts connection and reported it at the severity set by the genre profile",
     "engine-installed": "the engine is installed from a pinned version into a repository that does not contain it, exposing nsm-validate, nsm-context, and nsm-serialize as commands that operate on the working repository's universes",
-    "merge-gate-enforced": "a pull request carrying a blocking finding cannot be merged — validation runs in the CI runner and reports a required status check, so an unresolved contradiction is structurally unmergeable rather than merely discouraged"
+    "merge-gate-enforced": "a pull request carrying a blocking finding cannot be merged — validation runs in the CI runner and reports a required status check, so an unresolved contradiction is structurally unmergeable rather than merely discouraged",
+    "gate-drift-detected": "a divergence between what a gate spec declares and what the gate code enforces fails the build — every Pass 3 gate issue carries the rule_id declared in the meta file, and severity is read from the meta file rather than restated in code"
   },
   "exposes": ["validation-passed", "validation-warned", "validation-failed", "contradiction-flagged", "engine-installed", "merge-gate-enforced"],
   "tags": ["story-complete", "product-governance"],
@@ -62,6 +63,22 @@ Pass 1–3 depend on nothing but the Python standard library and PyYAML. That co
 Version pinning is mandatory, not advisory. Validator behaviour is tied to the schema version, so an unpinned engine lets a node validate clean locally and fail at the merge gate with no way to tell which run is correct. The pin is what guarantees the author's machine, the pre-commit hook, and the CI runner execute identical logic. The release policy is in `docs/VERSIONING.md`.
 
 The regression fixtures ship inside the package, so a consuming repo can prove its pinned engine behaves as released. The golden fixtures are the exception: they assert against this repository's reference universes, which are content rather than engine and are not shipped. They report `SKIP` under an installed engine rather than validating whatever `universes/` happens to be in the working directory — a fixture that silently asserts against the wrong content produces a result that means nothing.
+
+## Gate Drift — the Spec and the Code Cannot Disagree
+
+The INVEST and SPIDR gates exist twice: as specifications (`meta.invest-gate.yaml`, `meta.spidr-gate.yaml`) and as implementations (`_pass3_invest.py`, `_pass3_spidr.py`). Two statements of the same rule is two places for the rule to be, and nothing in the framework previously checked that they agreed. They have already disagreed once — the taxonomy incident of May 2026 left three files inconsistent for weeks with no automated detection.
+
+A documented rule that is not enforced is worse than a rule that does not exist, because authors trust it. A rule enforced but not documented is worse still: it fails a build for a reason nobody can look up.
+
+The gates now share one identity. Each `pass_3_rules` entry in the meta file declares an `id` and a `severity`. Every `Issue` the gate code emits carries that same `rule_id`, and takes its severity from the meta file rather than restating it in Python. The meta file is the source of truth; the code reads it.
+
+That makes divergence catchable, which is the point — the drift check (BR-G11) asserts three-way agreement:
+
+1. Every rule declared in a gate spec is emitted by the gate code (nothing documented but unimplemented).
+2. Every gate rule the code emits is declared in a gate spec (nothing enforced but undocumented).
+3. Every declared rule is exercised by at least one regression fixture (nothing implemented but untested).
+
+Genre profiles may still override the severity of the three rules that declare an override key. The override key itself must exist in `meta.genre-profiles.yaml` — a profile cannot override a check that does not exist, and a check cannot claim an override key that is not registered.
 
 ## The Merge Gate
 

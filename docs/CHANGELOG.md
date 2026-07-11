@@ -5,6 +5,29 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Gate drift detection (Goal #13, Priority 4)] — 2026-07-11
+
+The INVEST and SPIDR gates existed twice — as specs (`meta.invest-gate.yaml`, `meta.spidr-gate.yaml`) and as code (`_pass3_invest.py`, `_pass3_spidr.py`) — with nothing checking that the two agreed. They have already disagreed once: the May 2026 taxonomy incident left three files inconsistent for weeks with no automated detection. A rule documented but not enforced is worse than one that does not exist, because authors trust it; a rule enforced but not documented is worse still, because it fails a build for a reason nobody can look up.
+
+The gates now share one identity, and divergence fails CI.
+
+### Added
+- `Issue.rule_id` (`nsm/_node_io.py`) — the rule an issue instantiates, as declared in the meta files (e.g. `invest.v-no-happy-path`). This is the join between an emitted issue and the spec that defines it, and it is what makes drift catchable. Optional, defaulting to empty, so checks that carry no id yet are unaffected
+- `_get_gate_rules()` and `gate_severity()` (`nsm/_common.py`) — load the `pass_3_rules` blocks from the gate specs. The pass modules now *read* their severities from the meta file rather than restating them as Python literals. `GATE_OVERRIDE_KEYS` records the three INVEST rules a genre profile may override, and which `check_override_keys` entry does it
+- `tests/test_gate_drift.py` — 10 tests (BR-G11). Four classes of divergence now fail the build: a rule **declared but never emitted** (documented, unenforced); **emitted but not declared** (enforced, undocumented); **declared but exercised by no fixture** (untested, so free to silently stop working); and a spec whose **prose block contradicts its own `pass_3_rules` list**. Each was verified by deliberately introducing the drift and confirming the suite fails
+- `rule_id` in `--format json` issue output — emitted when the check declares one, so a consumer can look the rule up. This is also the field closed-loop regeneration (Goal #14) will key on
+
+### Changed
+- `nsm/_pass3_invest.py`, `nsm/_pass3_spidr.py` — all 13 Pass 3 gate checks stamp their `rule_id` and take severity from the gate spec
+- `nsm/_pass3.py` — the base severities passed to `_apply_genre_override` for the three overridable INVEST rules come from the gate spec rather than hardcoded literals. Genre profiles still override; the *default* they override is no longer a second statement of the rule
+- `docs/BUSINESS-RULES.md` — BR-G11 (governance, machine-enforced)
+- `universes/story-complete/objects/object.nsm-validator.md` v1.5 — self-model currency: declares the `gate-drift-detected` outcome and the three-way agreement the check enforces
+
+### Note
+The gate specs state each rule twice — once in the human-facing per-criterion/per-dimension prose, once in the machine-facing `pass_3_rules` list the validator reads. Only the second was ever loaded, so the two could contradict each other inside a single file with nothing to notice. They agree today; `test_prose_blocks_and_pass_3_rules_agree` now keeps them that way. Rules deliberately marked `severity: none` (Pass 4 only, or no structural proxy) are asserted to be *absent* from `pass_3_rules`.
+
+---
+
 ## [In-runner merge gate (Goal #10 internal variant, Priority 3)] — 2026-07-11
 
 The enforcement layer. Local hooks are prevention, and prevention is bypassable — `--no-verify` skips a pre-commit hook, and an edit made in a tool with no hooks never meets one. The merge gate runs on infrastructure the author does not control, which makes it the layer nobody can route around. An unresolved `contradicts` edge is now structurally unmergeable rather than merely discouraged.
