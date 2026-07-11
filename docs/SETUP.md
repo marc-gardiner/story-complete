@@ -11,7 +11,23 @@ This document covers how to initialise, validate, and maintain a Story Complete 
 - Claude Code installed and authenticated
 - Git for version control
 - A text editor with markdown support (VS Code recommended)
-- Python 3.9+ with PyYAML (`pip install -r tools/requirements.txt`)
+- Python 3.11+ with PyYAML (`pip install -r requirements.txt`)
+
+---
+
+## Two Ways to Run the Engine
+
+**Working on the engine itself (this repository).** Clone it and run the scripts directly — `python nsm/validate.py`. That is what the rest of this document assumes.
+
+**Authoring universes in a spec repository.** Your repo holds `universes/` and no engine. Install the engine as a package, pinned to a released version:
+
+```bash
+pip install "story-complete @ git+https://github.com/marc-gardiner/story-complete@v0.1.0"
+```
+
+That gives you `nsm-validate`, `nsm-context`, and `nsm-serialize`, which operate on the `universes/` directory of whatever repository you are standing in. Pin the version — an unpinned engine lets a node validate clean on your machine and fail at the merge gate, with no way to tell which run is telling the truth.
+
+See [`templates/spec-repo/README.md`](../templates/spec-repo/README.md) for the full spec-repo setup (hooks, CI merge gate, branch protection) and [`VERSIONING.md`](VERSIONING.md) for the release and upgrade policy.
 
 ---
 
@@ -118,7 +134,7 @@ python nsm/validate.py --universe {name}           # single universe
 python nsm/validate.py --test                      # full regression suite (required before PR)
 ```
 
-Pass 1 checks schema conformance, Pass 2 checks reference resolution, Pass 3 checks semantic graph integrity (preconditions, coverage, INVEST, SPIDR). All 53 fixtures must pass before opening a PR.
+Pass 1 checks schema conformance, Pass 2 checks reference resolution, Pass 3 checks semantic graph integrity (preconditions, coverage, INVEST, SPIDR), Pass 4 evaluates the universe node's fixture assertions. All 94 fixtures must pass before opening a PR — run `python -m pytest tests/ -q` as well, which carries the drift checks.
 
 ### Check scene coverage for an object
 
@@ -185,7 +201,7 @@ An implementation project builds against a validated Story Complete universe. It
 From the Story Complete repository, export the target universe:
 
 ```bash
-python nsm/tools/nsm-context-export.py --universe {universe-name} --output path/to/impl-project/story-spec/context.md
+python tools/nsm_context.py export --universe {universe-name} --output path/to/impl-project/story-spec/context.md
 ```
 
 This produces the serialized NSM graph — all nodes, all connections, schema version — in a single Claude-friendly file.

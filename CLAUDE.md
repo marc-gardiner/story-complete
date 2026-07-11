@@ -8,17 +8,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **Story Complete** is a narrative modelling tool built on the **Narrative State Machine (NSM)** architecture. Specifications are markdown files organized as narrative nodes: characters, locations, objects, scenes, stories, arcs, and rules. The graph connecting them emerges from narrative relationships declared in each file's `connections` block. Each scene is a state transition, `preconditions` are the guard conditions, and `world_change` is the transition output.
 
-Five active universes live in `universes/`:
+Eight universes live in `universes/`:
 - **Career Compass** — an AI-powered career guidance product (primary universe; tags: `career-compass`)
 - **Curse of Strahd** — a game-campaign universe; canonical example of rule #7 (the Tarokka condition pattern); largest universe (tags: `curse-of-strahd`)
 - **Three Pigs** — a POC/demo universe using the Three Little Pigs narrative (tags: `three-little-pigs`)
 - **Plausible Analytics** — an open source product brief POC (directory: `universes/plausible/`, id: `universe.plausible`)
 - **Curriculum Unit** — a serialized-drama universe validating prerequisite chains and serialized character development (directory: `universes/curriculum-unit/`, id: `universe.curriculum-unit`)
+- **Story Complete** — the self-model universe; the product spec'd with itself; must stay current with every shipped capability (tags: `story-complete`)
+- **Requirements Conflict** — contract genre POC (`contradicts`-as-warning)
+- **Issue Triage** — maintenance-service genre POC (`branching_outcomes_required`)
 
 **Directory layout:**
-- `docs/` — README.md, SETUP.md, ROADMAP.md, PRINCIPLES.md, VISION.md
+- `docs/` — README.md, SETUP.md, ROADMAP.md, CHANGELOG.md, PRINCIPLES.md, VISION.md, BUSINESS-RULES.md (the BR catalogue), AUTHORING.md + AUTHORING-GUIDE.generated.md (the schema-derived field reference), VERSIONING.md (engine release policy), LICENSING.md (dual-license boundary), `runbooks/` (authoring; contradiction resolution)
+- `tools/` — serialize.py, nsm_context.py (context export + `guide`), visualize.py, mcp_server.py
+- `templates/` — CLAUDE.md (implementation projects), spec-repo-CLAUDE.md (authoring), cowork-project-instructions.md, `spec-repo/` (hooks + CI merge gate)
+- `action.yml` — the composite GitHub Action; the in-runner merge gate
 - `nsm/` — meta.\* schema files, reasoning module registry, and validation test fixtures (the governance framework)
-  - `meta.schema.yaml` — node type definitions and required fields (v1.6)
+  - `meta.schema.yaml` — node type definitions and required fields (v1.10)
   - `meta.domain-vocabulary.yaml` — canonical term definitions (authoritative for all prose usage)
   - `meta.story-taxonomy.yaml` — story and scene type registry; coverage rules; INVEST gate reference
   - `meta.invest-gate.yaml` — INVEST quality gate spec; Pass 3 structural checks; Pass 4 module reference
@@ -260,7 +266,8 @@ Do not:
 1. Read `universes/story-complete/objects/` — the self-model declares what each tool does; check whether the change is already specced or is a new capability
 2. If it is a new capability, update the relevant object node and any scenes that exercise it in the same PR
 3. Run `python nsm/validate.py --universe story-complete` before and after — the self-model must reflect the new capability
-4. Run `python nsm/validate.py --test` — all 70+ fixtures must pass
+4. Run `python nsm/validate.py --test` — all 94 fixtures must pass
+5. Run `python -m pytest tests/ -q` — carries the drift checks (BR-G10 authoring guide, BR-G11 gate specs vs gate code)
 
 ---
 
