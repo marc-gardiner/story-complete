@@ -5,6 +5,29 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [coverage_role — INVEST schema compliance (Goal #5)] — 2026-07-10
+
+### Added
+- `nsm/meta.schema.yaml` v1.10 — `scene.coverage_role` optional field (string or list; `happy-path | adversarial | edge-case | discovery | decision`) and `enum_values.coverage_role`; documents that the compound `scene_type` convention is deprecated
+- `nsm/_pass1.py` — `_p1_check_coverage_role` (BR-S16, block): coverage_role values validated against the schema enum
+- `nsm/_common.py` — `_get_coverage_roles()` (effective roles: coverage_role field ∪ legacy semantic scene_type values) and `_get_valid_coverage_roles()` enum loader
+- `nsm/meta.genre-profiles.yaml` v1.4 — `happy_path_required` check-override key governing INVEST V severity (parity with `adversarial_scene_required`); wired through `_pass3.py` as `override_happy_path`
+- Fixtures: `test.coverage-role-invest` (structural-only scene_type + coverage_role satisfies INVEST V/T — pass), `test.coverage-role-structural-only` (structural labels alone fail INVEST V/T — warn×2), `test.coverage-role-invalid-value` (bad enum value — Pass 1 block)
+- `docs/BUSINESS-RULES.md` — BR-S16 row (ACTIVE)
+
+### Changed
+- `nsm/_pass3_invest.py` — INVEST V/T detect coverage via `_get_coverage_roles` (coverage_role first, legacy scene_type fallback); issue `field` is now `scenes[*].coverage_role`; V severity genre-overridable; messages instruct `coverage_role:` authoring
+- `nsm/_pass3_coverage.py` — BR-I6 object adversarial coverage reads `_get_coverage_roles`; message updated
+- `nsm/meta.invest-gate.yaml` v1.1 — V and T check conditions, fields, messages, and pass_3_rules rewritten for coverage_role with documented legacy fallback
+- `docs/BUSINESS-RULES.md` — BR-IV2, BR-IV6, BR-I6 conditions updated to coverage_role-first
+- `universes/story-complete/rules/rule.invest-gate.md` v1.1 — assertion, mitigation, and V/T prose updated (self-model currency)
+- `universes/career-compass` — 12 scenes migrated: semantic values removed from `scene_type`, equivalent `coverage_role` added; 5 terminal semantic-only scenes assigned `scene_type: resolution`. Verified behavior-neutral: identical non-inform issue set before/after migration
+- `tools/_slices.py` (ui/gherkin/stakeholder scene keys) and `tools/nsm_context.py` schema quick-reference — emit/document `coverage_role`
+- `docs/AUTHORING.md` — `coverage_role` field documented; object-coverage prompt no longer conflates structural types with adversarial coverage; `docs/README.md` INVEST descriptions corrected (V description was also factually wrong: "resolution path")
+- 72 fixture `expected.yaml` files: `schema_version` 1.9 → 1.10; 7 fixtures' INVEST V/T warning `field` updated to `scenes[*].coverage_role`
+
+---
+
 ## [Internal deployment track — roadmap resequencing] — 2026-07-10
 
 ### Added

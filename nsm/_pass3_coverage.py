@@ -18,7 +18,7 @@ if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
 from _node_io import Issue, NodeFile
-from _common import _get_connections, _get_depends_on, _get_rules_in_effect, _get_scene_types
+from _common import _get_connections, _get_coverage_roles, _get_depends_on, _get_rules_in_effect
 
 
 def _p3_check_object_coverage(
@@ -122,7 +122,7 @@ def _p3_check_object_adversarial_coverage(
         dependency_objects.update(_get_depends_on(obj_node.header))
     adversarial_objects: set[str] = set()
     for scene_node in scenes.values():
-        if "adversarial" in _get_scene_types(scene_node.header):
+        if "adversarial" in _get_coverage_roles(scene_node.header):
             obj = scene_node.header.get("object")
             if obj:
                 adversarial_objects.add(obj)
@@ -135,7 +135,7 @@ def _p3_check_object_adversarial_coverage(
                 field="connections.scenes", severity="warn",
                 reason=(
                     f"{obj_id} has no adversarial scene — failure modes for this "
-                    f"capability are untested; add a scene with scene_type: adversarial "
+                    f"capability are untested; add a scene with coverage_role: adversarial "
                     f"that exercises {obj_id} (BR-I6)"
                 ),
             ))

@@ -32,6 +32,7 @@ from _common import (
     _get_valid_review_frequencies,
     _load_valid_scene_types,
     _load_valid_connection_types,
+    _get_valid_coverage_roles,
 )
 
 
@@ -178,6 +179,26 @@ def _p1_check_scene_type(node_id: str, h: dict, issues: list[Issue]) -> None:
             ))
 
 
+def _p1_check_coverage_role(node_id: str, h: dict, issues: list[Issue]) -> None:
+    """1j. coverage_role values must be in the schema enum (BR-S16)."""
+    cr = h.get("coverage_role")
+    if cr is None:
+        return
+    values = [cr] if isinstance(cr, str) else list(cr)
+    valid = _get_valid_coverage_roles()
+    if not valid:
+        return  # schema enum unreadable — skip to avoid false positives
+    for v in values:
+        if v not in valid:
+            issues.append(Issue(
+                node_id=node_id, pass_num=1, field="coverage_role", severity="block",
+                reason=(
+                    f"coverage_role value '{v}' is not in the allowed set: "
+                    f"{sorted(valid)} (BR-S16)"
+                ),
+            ))
+
+
 def _p1_check_character_gate(node_id: str, h: dict, issues: list[Issue]) -> None:
     """1k. character_gate must be an attribute expression, not a character node ID (BR-S8)."""
     gate = h.get("character_gate")
@@ -228,6 +249,7 @@ def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
 
         if ntype == "scene":
             _p1_check_scene_type(node_id, h, issues)
+            _p1_check_coverage_role(node_id, h, issues)
             _p1_check_character_gate(node_id, h, issues)
         if ntype == "rule":
             _p1_check_rule_enums(node_id, h, issues)

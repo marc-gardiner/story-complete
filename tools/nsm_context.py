@@ -47,7 +47,8 @@ _SCHEMA_REF: dict[str, dict[str, list[str]]] = {
     "scene": {
         "required": ["id", "type", "primary_character", "location", "object", "status"],
         "key_optional": ["world_change", "preconditions", "character_state",
-                         "character_state_after", "scene_type", "milestone", "tags"],
+                         "character_state_after", "scene_type", "coverage_role",
+                         "milestone", "tags"],
     },
     "story": {
         "required": ["id", "type", "status"],

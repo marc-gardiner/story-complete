@@ -1,5 +1,5 @@
 id: meta.genre-profiles
-version: "1.3"
+version: "1.4"
 description: >
   Registry of named genre profiles for Story Complete universes.
   Each profile declares check overrides and genre-level rules.
@@ -11,6 +11,11 @@ owned_by: meta
 review_trigger: any new universe genre proposed, or when a genre's check overrides are disputed
 
 changelog:
+  "1.4": >
+    Added happy_path_required override key governing INVEST V severity
+    (invest.v-no-happy-path) — parity with adversarial_scene_required, which has
+    governed INVEST T since 1.0 (ROADMAP Goal #5, schema v1.10 coverage_role work).
+    Default warning; no built-in profile overrides it.
   "1.3": >
     Added invest_i_check override key. Set to suppressed for serialized-drama:
     prerequisite chains are intentional design in that genre, not INVEST I violations.
@@ -48,10 +53,20 @@ check_override_keys:
   adversarial_scene_required:
     description: >
       Governs INVEST T severity (Pass 3). Controls whether a story with no
-      adversarial scene and no contrasts_with reference is flagged.
+      adversarial scene (coverage_role: adversarial; legacy scene_type fallback)
+      and no contrasts_with reference is flagged.
     default: warning
     allowed_values: [warning, blocking, suppressed]
     controls: invest.t-no-adversarial (_p3_check_invest)
+
+  happy_path_required:
+    description: >
+      Governs INVEST V severity (Pass 3). Controls whether a story with no
+      happy-path scene (coverage_role: happy-path; legacy scene_type fallback)
+      is flagged. Parity with adversarial_scene_required.
+    default: warning
+    allowed_values: [warning, blocking, suppressed]
+    controls: invest.v-no-happy-path (_p3_check_invest)
 
   contradicts_unresolved:
     description: >

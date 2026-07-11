@@ -78,6 +78,8 @@ For universes adapted from published source material (e.g., Curse of Strahd), us
 
 **`scene_type`** — Structural role of the scene: `threshold` (entry point), `standard` (narrative beat), `interlude` (bridge between stories), `resolution` (ending). Pass 3 warns if absent.
 
+**`coverage_role`** (schema v1.10) — What the scene proves, orthogonal to its structural position: `happy-path` (the success case — satisfies INVEST V), `adversarial` (a specified failure mode — satisfies INVEST T and object adversarial coverage), `edge-case`, `discovery`, or `decision`. Optional; string or list. Values are enum-checked at Pass 1 (BR-S16). Before v1.10 this classification rode inside compound `scene_type` arrays (e.g. `["resolution", "happy-path"]`) — that convention is deprecated but still honoured by the INVEST checks; new scenes must use `coverage_role`.
+
 ### Story Fields (schema v1.2–v1.3)
 
 **`decision_log`** — Documents design decisions constraining the story's scope. Expected in two situations:
@@ -165,7 +167,7 @@ Produce a stakeholder summary (no YAML syntax, no markdown headers):
 Read universes/{name}/objects/object.[name].md and all scenes in universes/{name}/scenes/.
 For the object, list:
 - Scenes that exercise it
-- Scene types covered (threshold, standard, interlude, resolution)
-- Missing adversarial coverage
+- Structural scene types covered (threshold, standard, interlude, resolution)
+- Coverage roles covered (happy-path, adversarial, edge-case, discovery, decision) — flag missing `coverage_role: adversarial` coverage (BR-I6)
 - Whether precondition chains are complete
 ```

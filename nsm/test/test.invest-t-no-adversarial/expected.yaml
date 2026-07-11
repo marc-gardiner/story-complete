@@ -12,7 +12,7 @@ failures: []
 warnings:
   - node_id: story.untestable-story
     pass: 3
-    field: scenes[*].scene_type
+    field: scenes[*].coverage_role
     severity: warn
     reason: >
       story has no adversarial scene and no contrasts_with reference to one —
