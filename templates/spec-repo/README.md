@@ -47,7 +47,28 @@ chmod +x .git/hooks/pre-commit
 
 Both degrade gracefully: if the engine is not installed they say so and let you through, rather than silently doing nothing. A hook that quietly no-ops is worse than no hook — you spend an hour authoring in the belief that you are being checked.
 
-## 4. Verify
+## 4. Install the merge gate
+
+The local hooks are prevention, and prevention is bypassable — `--no-verify` skips a pre-commit hook, and an edit made in a tool with no hooks installed never meets one. The merge gate is the layer nobody can route around, because it runs on infrastructure the author does not control.
+
+Copy the workflow:
+
+```
+mkdir -p .github/workflows
+cp <engine>/templates/spec-repo/.github/workflows/validate.yml .github/workflows/
+```
+
+Edit it to name your universe and pin the engine version. Add a repo secret `STORY_COMPLETE_ENGINE_TOKEN` — a token with read access to the engine repo's releases (the default `GITHUB_TOKEN` cannot read another private repository).
+
+**Then make it required.** The workflow on its own only *reports*; it does not stop anything. Branch protection is what turns the red X into a wall:
+
+*Settings → Branches → Add branch protection rule → `main` → Require status checks to pass before merging → select **Validate universe**.*
+
+Until that box is ticked, a PR with an unresolved contradiction can still be merged by anyone who clicks through the red X.
+
+Blocking findings fail the check. Warnings do not — a warn is a question, and CI is the wrong place to force an answer to one. That means an unresolved `contradicts` edge (a blocking finding) makes the PR unmergeable, which is the intended behaviour.
+
+## 5. Verify
 
 ```
 nsm-validate --universe your-universe

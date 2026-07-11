@@ -11,6 +11,7 @@ import tomllib
 from pathlib import Path
 
 import pytest
+import yaml
 
 from _common import resolve_universes_dir
 
@@ -20,6 +21,17 @@ _ROOT = Path(__file__).resolve().parent.parent
 @pytest.fixture(scope="module")
 def pyproject() -> dict:
     return tomllib.loads((_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def action() -> dict:
+    return yaml.safe_load((_ROOT / "action.yml").read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def template_workflow() -> dict:
+    path = _ROOT / "templates" / "spec-repo" / ".github" / "workflows" / "validate.yml"
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
 # ─── Universe resolution ──────────────────────────────────────────────────────
@@ -93,6 +105,56 @@ def test_spec_repo_hook_matches_the_engine_hook():
         "templates/spec-repo/.claude/hooks/validate_node.py has drifted from "
         ".claude/hooks/validate_node.py — re-copy it."
     )
+
+
+# ─── Merge gate (composite action) ────────────────────────────────────────────
+
+def _gate_step(template_workflow: dict) -> dict:
+    steps = template_workflow["jobs"]["validate"]["steps"]
+    for step in steps:
+        if "story-complete" in str(step.get("uses", "")):
+            return step
+    pytest.fail("template workflow does not reference the story-complete action")
+
+
+def test_action_requires_a_pinned_engine_version(action):
+    """An unpinned engine lets a node pass locally and fail at the gate."""
+    assert action["inputs"]["engine-version"]["required"] is True
+    assert "default" not in action["inputs"]["engine-version"], (
+        "engine-version must not have a default — a default is an invitation to leave it unpinned"
+    )
+
+
+def test_action_validates_in_runner(action):
+    """No hosted dependency: the engine is installed and run in the runner itself."""
+    run_steps = " ".join(s.get("run", "") for s in action["runs"]["steps"])
+    assert "nsm-validate" in run_steps
+    assert "pip install" in run_steps
+
+
+def test_action_installs_a_wheel_not_a_git_ref(action):
+    """pip does not cache VCS builds, and a git tag is mutable. Install the release
+    artifact — see docs/VERSIONING.md."""
+    run_steps = " ".join(s.get("run", "") for s in action["runs"]["steps"])
+    assert ".whl" in run_steps
+    assert "git+http" not in run_steps
+
+
+def test_template_workflow_pins_to_the_current_engine_version(pyproject, template_workflow):
+    """The template's pin and the package version must not drift apart."""
+    version = pyproject["project"]["version"]
+    step = _gate_step(template_workflow)
+    assert step["uses"].endswith(f"@v{version}"), (
+        f"template workflow uses {step['uses']}, but pyproject version is {version}"
+    )
+    assert step["with"]["engine-version"] == f"v{version}"
+
+
+def test_template_workflow_runs_on_pull_request(template_workflow):
+    """A gate that does not run on PRs is not a gate."""
+    # PyYAML parses a bare `on:` key as the boolean True (YAML 1.1).
+    triggers = template_workflow.get("on", template_workflow.get(True))
+    assert "pull_request" in triggers
 
 
 def test_hook_finds_repo_root_by_universes_dir(tmp_path):
