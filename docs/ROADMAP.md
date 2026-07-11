@@ -48,7 +48,7 @@ Story Complete is a **validation service**. It does not provide an authoring too
 | ~~2~~ | ~~Engine packaging + hook templates (Goal #15)~~ | — | ✅ Complete 2026-07-11 — engine installs from a pinned tag; `nsm-validate` / `nsm-context` / `nsm-serialize` |
 | ~~3~~ | ~~GitHub Action merge gate — in-runner (Goal #10, internal variant)~~ | — | ✅ Complete 2026-07-11 — `action.yml` composite action; wheel published per release; branch protection makes the check required |
 | **4** | Drift-detection minimum (Goal #13, first item) | **Build** | Before multi-contributor authoring begins |
-| **5** | Pilot universe + team onboarding (Goal #15) | **Author** | Unblocked — **blocked in practice by the LICENSE grant** (Goal #15 governance prerequisite) |
+| **5** | Pilot universe + team onboarding (Goal #15) | **Author** | Build side unblocked. **Gated on the prior-inventions exclusion** (Goal #15 governance prerequisite) — the license now permits company use; the IP-ownership question does not |
 | **6** | Marionette Test Suite Validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #5 for a live target |
 | **7** | Cowork connector (Goal #10): hosted MCP vs sandbox-local | **Decide → Build** | The only tier that transmits universe content; Supabase + Fly.io provisioning are conditional on this decision |
 
@@ -495,7 +495,12 @@ Everything required for a product & software engineering team to author and vali
 - [ ] Test-runner adapter selection for `eval-writer.py` — deferred until the pilot team's stack is known
 
 **Governance prerequisite:**
-- [ ] License grant for company use — `LICENSE` is proprietary/all-rights-reserved; an explicit written grant (or fork under a company-agreed license) is required before any colleague or company CI runs the engine
+
+*License — resolved 2026-07-11.* The repo is dual-licensed: engine under PolyForm Internal Use 1.0.0, schema/templates/docs under Apache-2.0. PolyForm explicitly grants internal business use, so **a colleague or company CI running the engine is now permitted by the license itself** — no bespoke grant letter is required for internal use. Reselling it, or offering it to third parties, still requires a commercial license. See [LICENSING.md](LICENSING.md).
+
+*Ownership — still open, and it is the real blocker.*
+- [ ] **Prior-inventions exclusion in the employment agreement.** Invention-assignment clauses typically claim work "related to the company's business." Deploying a personally-owned engine into an employer's core engineering process, without a written acknowledgment that Story Complete is pre-existing IP retained solely by Marc, creates ownership ambiguity that a permissive license does not fix — and arguably worsens, by removing the friction that would force the conversation. Secure this **before** the pilot, at offer stage, where it is a routine ask. Requires an employment-IP attorney; not a repo change.
+- [ ] **Engine contribution policy.** A colleague fixing a validator bug on company time creates a company-owned commit inside a commercially-licensed engine. Either route all engine changes through Marc, or require a CLA. `docs/LICENSING.md` currently states that the engine accepts no external contributions — enforce that, or replace it with a CLA before the pilot, not after.
 
 ---
 
