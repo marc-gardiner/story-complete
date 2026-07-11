@@ -33,6 +33,11 @@ class Issue:
     field:    str
     severity: str    # "block" | "warn" | "inform"
     reason:   str
+    # The rule this issue instantiates, as declared in the meta files (e.g.
+    # "invest.v-no-happy-path"). It is what joins an emitted issue back to the spec
+    # that defines it, which is what makes gate drift catchable (BR-G11). Empty for
+    # checks that do not yet carry an id.
+    rule_id:  str = ""
 
 
 @dataclass

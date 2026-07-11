@@ -52,6 +52,67 @@ def resolve_universes_dir() -> Path:
     return Path.cwd() / "universes"
 
 
+# ─── Gate rule registry (BR-G11) ─────────────────────────────────────────────
+#
+# The INVEST and SPIDR gates are specified in meta.invest-gate.yaml and
+# meta.spidr-gate.yaml, and implemented in _pass3_invest.py and _pass3_spidr.py.
+# Two statements of one rule is two places for the rule to be — and they have
+# already drifted apart once.
+#
+# So the code does not restate the rules. It reads them: each pass_3_rules entry
+# declares an id and a severity, the pass modules stamp that id onto every Issue
+# they emit, and severity comes from here rather than from a literal in Python.
+# The meta file is the source of truth; drift is caught by tests/test_gate_drift.py.
+
+_GATE_FILES = ("meta.invest-gate.yaml", "meta.spidr-gate.yaml")
+
+# The Pass 3 gate rules whose severity a genre profile may raise or lower, and the
+# check_override_keys entry in meta.genre-profiles.yaml that does it. A rule absent
+# from this map has one severity everywhere.
+GATE_OVERRIDE_KEYS: dict[str, str] = {
+    "invest.i-dependent-story": "invest_i_check",
+    "invest.v-no-happy-path":   "happy_path_required",
+    "invest.t-no-adversarial":  "adversarial_scene_required",
+}
+
+_gate_rules_cache: Optional[dict] = None
+
+
+def _get_gate_rules() -> dict[str, dict]:
+    """Load the pass_3_rules blocks from the gate specs. Cached after first read.
+
+    Returns rule_id -> {severity, field, condition, gate}.
+    """
+    global _gate_rules_cache
+    if _gate_rules_cache is None:
+        rules: dict[str, dict] = {}
+        for fname in _GATE_FILES:
+            data = _load_yaml_sections(_NSM_DIR / fname)
+            gate = fname.replace("meta.", "").replace("-gate.yaml", "")
+            for entry in data.get("pass_3_rules") or []:
+                if not isinstance(entry, dict) or not entry.get("id"):
+                    continue
+                rules[entry["id"]] = {
+                    "severity":  str(entry.get("severity", "")).strip(),
+                    "field":     entry.get("field", ""),
+                    "condition": entry.get("condition", ""),
+                    "gate":      gate,
+                }
+        _gate_rules_cache = rules
+    return _gate_rules_cache
+
+
+def gate_severity(rule_id: str, fallback: str) -> str:
+    """The severity a gate spec declares for a rule.
+
+    The fallback keeps the validator running when a meta file is unreadable — a
+    missing spec should degrade the guarantee, not crash the pipeline. It is not a
+    second opinion: when the spec is readable, the spec wins.
+    """
+    declared = _get_gate_rules().get(rule_id, {}).get("severity")
+    return declared if declared else fallback
+
+
 # ─── Schema constants ────────────────────────────────────────────────────────
 
 TYPE_PREFIXES = {
