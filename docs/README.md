@@ -233,7 +233,8 @@ The folder structure is the ontology. Each subfolder corresponds to one node typ
 ```
 docs/                                ← documentation
   README.md                          ← this file
-  AUTHORING.md                       ← field reference and session task templates
+  AUTHORING.md                       ← node format, variable injection, session tasks
+  AUTHORING-GUIDE.generated.md       ← the authoritative field reference (generated from the meta files)
   SETUP.md                           ← installation and environment setup
   CONTRIBUTING.md                    ← maintenance triggers and version change checklist
   ROADMAP.md                         ← active phase and open work
@@ -242,6 +243,20 @@ docs/                                ← documentation
   VISION.md                          ← long-term strategy
   BUSINESS-RULES.md                  ← machine-enforced BR catalogue (Pass 1–4)
   ARCHITECTURE.md                    ← system architecture and component map
+  VERSIONING.md                      ← engine release policy; why pinning is mandatory
+  LICENSING.md                       ← dual-license boundary (engine vs schema)
+  runbooks/
+    AUTHORING-RUNBOOK.md             ← one page: from intent to merged
+    CONTRADICTION-RESOLUTION.md      ← one page: how to clear a merge-blocking contradiction
+
+templates/                           ← what a consuming repo copies
+  CLAUDE.md                          ← for an implementation project (consumes a serialized universe)
+  spec-repo-CLAUDE.md                ← for a spec repository (authors universes)
+  cowork-project-instructions.md     ← the same model, PM-facing, for Claude Cowork
+  spec-repo/                         ← hooks, CI merge-gate workflow, install README
+
+action.yml                           ← composite GitHub Action — the in-runner merge gate
+pyproject.toml                       ← the engine as an installable package
 
 nsm/                                 ← the governance framework (meta layer)
   meta.schema.yaml                   ← node type definitions and required fields
