@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Marc Gardiner. All rights reserved.
-# Proprietary and confidential. See LICENSE in the project root.
+# SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+# The engine is source-available for internal business use only.
+# See LICENSE (engine) and docs/LICENSING.md (what each license covers).
 """
 NSM Validator — Pass 2: Reference resolution.
 

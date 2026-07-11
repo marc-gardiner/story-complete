@@ -80,3 +80,13 @@ Node schemas and meta-files live in `nsm/`. Always read `nsm/meta.schema.yaml` a
 | `issue-triage` | maintenance-service | `branching_outcomes_required` for diagnostic workflows |
 
 One universe is validated but not present in this repo: `chronium` (product-spec, private) — lives in the separate Chronium product repo at `universe/chronium/` and is checked via `validate.py --path` / `visualize.py --path`, never copied here (see `docs/ROADMAP.md` § 4, Chronium).
+
+---
+
+## License
+
+Dual-licensed. The **engine** (`nsm/*.py`, `tools/*.py`) is [PolyForm Internal Use 1.0.0](LICENSE): run it inside your organisation freely; you may not offer it to third parties. The **schema, templates, docs, and reference universes** are [Apache-2.0](LICENSE-APACHE).
+
+Universes you author are yours — the engine validates your content, it does not acquire it.
+
+Full boundary and reasoning: [docs/LICENSING.md](docs/LICENSING.md). Commercial licensing: marc.andrew.gardiner@gmail.com.
