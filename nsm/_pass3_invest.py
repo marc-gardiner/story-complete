@@ -20,7 +20,9 @@ if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
 from _node_io import Issue, NodeFile
-from _common import _get_connections, _get_coverage_roles, _get_story_scenes
+from _common import (
+    _get_connections, _get_coverage_roles, _get_story_scenes, gate_severity,
+)
 
 
 def _p3_check_invest(
@@ -64,6 +66,7 @@ def _p3_check_invest(
         if story_conns.get("follows_from") and override_invest_i:
             issues.append(Issue(
                 node_id=story_id, pass_num=3,
+                rule_id="invest.i-dependent-story",
                 field="connections.follows_from", severity=override_invest_i,
                 reason=(
                     "story has follows_from connections — verify that story "
@@ -76,6 +79,7 @@ def _p3_check_invest(
         if not has_happy_path and override_happy_path:
             issues.append(Issue(
                 node_id=story_id, pass_num=3,
+                rule_id="invest.v-no-happy-path",
                 field="scenes[*].coverage_role", severity=override_happy_path,
                 reason=(
                     "story has no happy-path scene — the moment of value "
@@ -84,11 +88,13 @@ def _p3_check_invest(
                 ),
             ))
 
-        # INVEST E: empty scenes → block
+        # INVEST E: empty scenes
         if not story_scene_ids:
             issues.append(Issue(
                 node_id=story_id, pass_num=3,
-                field="scenes", severity="block",
+                rule_id="invest.e-no-scenes",
+                field="scenes",
+                severity=gate_severity("invest.e-no-scenes", "block"),
                 reason=(
                     "story has no scenes — cannot estimate or validate a story "
                     "with no scene specification (INVEST E criterion; also a "
@@ -96,35 +102,41 @@ def _p3_check_invest(
                 ),
             ))
 
-        # INVEST E: world_effects absent or empty → warn (BR-IV4)
+        # INVEST E: world_effects absent or empty (BR-IV4)
         we = h.get("world_effects")
         we_key_present = "world_effects" in h
         if we_key_present and not we:
-            # Present-but-empty: always warn (original check)
+            # Present-but-empty: always fires (original check)
             issues.append(Issue(
                 node_id=story_id, pass_num=3,
-                field="world_effects", severity="warn",
+                rule_id="invest.e-no-world-effects",
+                field="world_effects",
+                severity=gate_severity("invest.e-no-world-effects", "warn"),
                 reason=(
                     "story has no world_effects — definition of done is "
                     "unspecified (INVEST E criterion)"
                 ),
             ))
         elif not we_key_present and genre:
-            # Key entirely absent: warn only in full universes (genre-gated, BR-IV4)
+            # Key entirely absent: fires only in full universes (genre-gated, BR-IV4)
             issues.append(Issue(
                 node_id=story_id, pass_num=3,
-                field="world_effects", severity="warn",
+                rule_id="invest.e-no-world-effects",
+                field="world_effects",
+                severity=gate_severity("invest.e-no-world-effects", "warn"),
                 reason=(
                     "story has no world_effects key — definition of done is "
                     "unspecified (INVEST E criterion, BR-IV4)"
                 ),
             ))
 
-        # INVEST S: > 7 scenes → warn
+        # INVEST S: > 7 scenes
         if len(story_scene_ids) > 7:
             issues.append(Issue(
                 node_id=story_id, pass_num=3,
-                field="scenes", severity="warn",
+                rule_id="invest.s-oversized",
+                field="scenes",
+                severity=gate_severity("invest.s-oversized", "warn"),
                 reason=(
                     f"story has {len(story_scene_ids)} scenes — stories with "
                     f"more than 7 scenes are candidates for decomposition "
@@ -136,6 +148,7 @@ def _p3_check_invest(
         if not has_adversarial and override_adversarial:
             issues.append(Issue(
                 node_id=story_id, pass_num=3,
+                rule_id="invest.t-no-adversarial",
                 field="scenes[*].coverage_role", severity=override_adversarial,
                 reason=(
                     "story has no adversarial scene and no contrasts_with reference "

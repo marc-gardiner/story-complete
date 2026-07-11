@@ -20,7 +20,7 @@ if str(_HERE) not in _sys.path:
 
 from _node_io import Issue, NodeFile
 from _common import _get_preconditions, _get_rules_in_effect, _get_story_scenes
-from _common import _get_depends_on
+from _common import _get_depends_on, gate_severity
 
 
 def _p3_check_spidr(
@@ -51,7 +51,9 @@ def _p3_check_spidr(
                         story_dims.append("P")
                     issues.append(Issue(
                         node_id=scene_id, pass_num=3,
-                        field="connections.rules_in_effect", severity="inform",
+                        rule_id="spidr.p-quantitative-rule",
+                        field="connections.rules_in_effect",
+                        severity=gate_severity("spidr.p-quantitative-rule", "inform"),
                         reason=(
                             f"scene references quantitative rule {rule_ref} "
                             f"(escalation_threshold declared) — P dimension "
@@ -72,7 +74,9 @@ def _p3_check_spidr(
                         story_dims.append("I")
                     issues.append(Issue(
                         node_id=scene_id, pass_num=3,
-                        field="object.connections.depends_on", severity="inform",
+                        rule_id="spidr.i-interface-dependency",
+                        field="object.connections.depends_on",
+                        severity=gate_severity("spidr.i-interface-dependency", "inform"),
                         reason=(
                             f"scene's object declares depends_on — I dimension "
                             f"triggered; object has an interface dependency that may "
@@ -88,7 +92,9 @@ def _p3_check_spidr(
                     story_dims.append("D")
                 issues.append(Issue(
                     node_id=scene_id, pass_num=3,
-                    field="preconditions", severity="inform",
+                    rule_id="spidr.d-many-preconditions",
+                    field="preconditions",
+                    severity=gate_severity("spidr.d-many-preconditions", "inform"),
                     reason=(
                         f"scene has {len(preconds)} preconditions — D dimension "
                         f"triggered; scenes with more than 3 preconditions may be "
@@ -103,7 +109,9 @@ def _p3_check_spidr(
                     story_dims.append("R")
                 issues.append(Issue(
                     node_id=scene_id, pass_num=3,
-                    field="connections.rules_in_effect", severity="inform",
+                    rule_id="spidr.r-multi-rule",
+                    field="connections.rules_in_effect",
+                    severity=gate_severity("spidr.r-multi-rule", "inform"),
                     reason=(
                         f"scene references {len(scene_rules)} rules_in_effect — "
                         f"R dimension triggered; scenes with more than 2 active rules "
@@ -117,7 +125,9 @@ def _p3_check_spidr(
 
         if dim_count == 1:
             issues.append(Issue(
-                node_id=story_id, pass_num=3, field="scenes", severity="inform",
+                node_id=story_id, pass_num=3, field="scenes",
+                rule_id="spidr.story-1-dimension",
+                severity=gate_severity("spidr.story-1-dimension", "inform"),
                 reason=(
                     f"story triggers 1 SPIDR dimension ({dim_labels}) — "
                     f"splitting opportunity; no action required but splitting may "
@@ -126,7 +136,9 @@ def _p3_check_spidr(
             ))
         elif dim_count == 2:
             issues.append(Issue(
-                node_id=story_id, pass_num=3, field="scenes", severity="warn",
+                node_id=story_id, pass_num=3, field="scenes",
+                rule_id="spidr.story-2-dimensions",
+                severity=gate_severity("spidr.story-2-dimensions", "warn"),
                 reason=(
                     f"story triggers 2 SPIDR dimensions ({dim_labels}) — "
                     f"soft split signal; consider splitting this story by dimension "
@@ -135,7 +147,9 @@ def _p3_check_spidr(
             ))
         elif dim_count >= 3:
             issues.append(Issue(
-                node_id=story_id, pass_num=3, field="scenes", severity="block",
+                node_id=story_id, pass_num=3, field="scenes",
+                rule_id="spidr.story-3plus-dimensions",
+                severity=gate_severity("spidr.story-3plus-dimensions", "block"),
                 reason=(
                     f"story triggers {dim_count} SPIDR dimensions ({dim_labels}) — "
                     f"hard split block; story must be split by dimension before it "
