@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+#
+# Story Complete — pre-commit hook for a spec repository.
+#
+# Install:
+#   cp templates/spec-repo/pre-commit .git/hooks/pre-commit
+#   chmod +x .git/hooks/pre-commit
+#
+# The PostToolUse hook validates nodes as Claude Code edits them. This one exists
+# because not every edit comes from Claude Code: a hand edit in an IDE, a merge
+# resolution, a find-and-replace across files. Those reach the commit without ever
+# passing the editor hook. This is the last check that runs on the author's machine.
+#
+# Blocking findings fail the commit. Warnings print and let it through — a warn is a
+# question, and a hook is the wrong place to force an answer to one.
+
+set -uo pipefail
+
+if ! command -v nsm-validate >/dev/null 2>&1; then
+  echo "[NSM] engine not installed — skipping validation."
+  echo "      pip install story-complete@git+https://github.com/marc-gardiner/story-complete@v0.1.0"
+  exit 0
+fi
+
+# Only the universes actually touched by this commit, so a large spec repo does not
+# pay for a full-corpus validation on every commit.
+universes="$(git diff --cached --name-only --diff-filter=ACM \
+  | grep -E '^universes/[^/]+/.*\.md$' \
+  | cut -d/ -f2 \
+  | sort -u)"
+
+if [ -z "$universes" ]; then
+  exit 0
+fi
+
+status=0
+for u in $universes; do
+  echo "[NSM] validating universe: $u"
+  if ! nsm-validate --universe "$u"; then
+    status=1
+  fi
+done
+
+if [ "$status" -ne 0 ]; then
+  echo
+  echo "[NSM] commit blocked — the graph has blocking findings."
+  echo "      Fix them, or commit with --no-verify if you know why you are bypassing this."
+  exit 1
+fi
+
+exit 0

@@ -2,16 +2,17 @@
 {
   "id": "object.nsm-validator",
   "type": "object",
-  "version": "1.2",
+  "version": "1.3",
   "status": "active",
   "owned_by": "story-complete-team",
   "outcomes": {
     "validation-passed": "all enabled passes return green; no blocking failures; universe is structurally valid",
     "validation-warned": "all enabled passes complete; at least one warning; no blocking failures; universe is valid with noted issues",
     "validation-failed": "at least one pass returns a blocking failure; universe is structurally invalid",
-    "contradiction-flagged": "Pass 3 has detected at least one unresolved contradicts connection and reported it at the severity set by the genre profile"
+    "contradiction-flagged": "Pass 3 has detected at least one unresolved contradicts connection and reported it at the severity set by the genre profile",
+    "engine-installed": "the engine is installed from a pinned version into a repository that does not contain it, exposing nsm-validate, nsm-context, and nsm-serialize as commands that operate on the working repository's universes"
   },
-  "exposes": ["validation-passed", "validation-warned", "validation-failed", "contradiction-flagged"],
+  "exposes": ["validation-passed", "validation-warned", "validation-failed", "contradiction-flagged", "engine-installed"],
   "tags": ["story-complete", "product-governance"],
   "connections": {
     "scenes": [
@@ -48,6 +49,18 @@ Every validation run is genre-aware. The validator reads the universe node's `ge
 **`--genre-report` flag:** Emits a table showing every `check_override_keys` entry with its registry default, the profile's override value, and the effective severity for the target universe. Requires `--universe` or `--path`. Output appears before the pass results in text mode; added as a `genre_report` array per universe in JSON mode.
 
 **`--perspective <tag>` flag:** Activates tag-based node filtering. When the target universe declares `scoped_overlay: true`, only nodes tagged with `<tag>` (plus the universe node) are included in the validation run. Nodes that do not carry the tag are excluded before any pass runs. Designed for large universes where stakeholders need a scoped view — for example, validating only the player-facing portion of a game-campaign universe without loading DM-only material. If the universe does not declare `scoped_overlay: true`, the flag has no effect and a warning is emitted to stderr.
+
+## Distribution — the Installable Engine
+
+The validator is packaged (`pyproject.toml`) and installs from a pinned git tag into a repository that does not contain it. Installing exposes three commands — `nsm-validate`, `nsm-context`, `nsm-serialize` — which operate on the `universes/` directory of whatever repository the author is standing in.
+
+This is what makes the spec repository possible: a team authors universes in their own repo, with no copy of the engine inside it. The alternative — vendoring the engine into every spec repo — produces one drifting copy per team and makes a validator fix something that has to be hand-carried.
+
+Pass 1–3 depend on nothing but the Python standard library and PyYAML. That constraint is deliberate and load-bearing: the local tier has to install and run on an engineer's machine with no Docker, no service, and no network call. The MCP server's dependencies are an optional extra, so a spec repo that only validates never installs them.
+
+Version pinning is mandatory, not advisory. Validator behaviour is tied to the schema version, so an unpinned engine lets a node validate clean locally and fail at the merge gate with no way to tell which run is correct. The pin is what guarantees the author's machine, the pre-commit hook, and the CI runner execute identical logic. The release policy is in `docs/VERSIONING.md`.
+
+The regression fixtures ship inside the package, so a consuming repo can prove its pinned engine behaves as released. The golden fixtures are the exception: they assert against this repository's reference universes, which are content rather than engine and are not shipped. They report `SKIP` under an installed engine rather than validating whatever `universes/` happens to be in the working directory — a fixture that silently asserts against the wrong content produces a result that means nothing.
 
 ## What It Does Not Do
 

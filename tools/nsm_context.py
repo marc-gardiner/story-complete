@@ -46,10 +46,12 @@ for _p in (_NSM_DIR, _TOOLS_DIR):
         sys.path.insert(0, str(_p))
 
 from _node_io import load_nodes, NodeFile  # type: ignore
-from _common import _get_story_scenes, _get_connections, _load_yaml_sections  # type: ignore
+from _common import (  # type: ignore
+    _get_story_scenes, _get_connections, _load_yaml_sections, resolve_universes_dir,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
-UNIVERSES = ROOT / "universes"
+UNIVERSES = resolve_universes_dir()
 META = ROOT / "nsm"
 GUIDE_PATH = ROOT / "docs" / "AUTHORING-GUIDE.generated.md"
 
