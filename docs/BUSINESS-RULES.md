@@ -189,12 +189,13 @@ Process and architectural rules that cannot be machine-enforced by the validator
 | BR-G1 | Determinism boundary — no LLM calls in Pass 1-3 | `docs/PRINCIPLES.md`, `CLAUDE.md` | Partially (dependency isolation) | See `rule.determinism-boundary` |
 | BR-G2 | Scenes are the fixtures — no separate fixture files | `docs/PRINCIPLES.md`, `CLAUDE.md` | No | Human/PR review |
 | BR-G3 | Rules govern objects — `applies_to` on rule nodes, not inline on objects | `CLAUDE.md` | No | Human/PR review |
-| BR-G4 | Contradictions must be resolved before merge | `CLAUDE.md` | Yes — BR-I5 | See also `rule.contradiction-must-resolve` |
+| BR-G4 | Contradictions must be resolved before merge | `CLAUDE.md` | Yes — BR-I5, enforced at merge by the CI gate | See also `rule.contradiction-must-resolve`. BR-I5 is a blocking Pass 3 finding, so the `action.yml` status check fails; branch protection marking that check required is what makes the PR unmergeable rather than merely red |
 | BR-G5 | Meta files are the source of truth — never infer schema from examples | `CLAUDE.md` | No | Authoring discipline + file protection hook |
 | BR-G6 | World changes must be satisfiable — every precondition must be producible by some prior scene | `CLAUDE.md` | Yes — BR-I1 | |
 | BR-G7 | Graph flatness over permutative branching — use condition nodes, not path explosion | `CLAUDE.md` | No | See `rule.graph-flatness` |
 | BR-G8 | Documentation drives schema. Schema drives validator. Validator drives reference universes. | `docs/ROADMAP.md` Goal 12 | Partially (health-check protocol) | No automated cross-layer drift detection yet — ROADMAP Goal 12 |
 | BR-G9 | Any PR touching a schema layer must update all downstream layers | `docs/ROADMAP.md` Goal 12 | No | CONTRIBUTING.md checklist (to be built) |
+| BR-G10 | Generated authoring guide must be current with the schema | `docs/ROADMAP.md` Goal 15 | Yes — `tests/test_authoring_guide.py` | `docs/AUTHORING-GUIDE.generated.md` is derived from `nsm/meta.schema.yaml`, `meta.connection-types.yaml`, and `meta.story-taxonomy.yaml` by `tools/nsm_context.py guide`. A schema change that is not followed by a regeneration leaves authors reading a stale field reference. The drift test regenerates the guide and fails when the committed copy differs. Regenerate with `python tools/nsm_context.py guide`. |
 
 ---
 

@@ -5,6 +5,7 @@ Injects blocking violations and warnings into the next Claude turn.
 Suppresses informs to avoid noise. Exits cleanly (no output) when the universe is valid.
 """
 import json
+import shutil
 import sys
 import subprocess
 from pathlib import Path
@@ -25,14 +26,39 @@ def extract_universe(file_path: str) -> str | None:
 
 
 def find_project_root(start: Path) -> Path | None:
+    """The repo root is the directory containing universes/.
+
+    This used to look for nsm/validate.py, which only exists in the engine's own
+    repository. A spec repo holds universes and no engine, so that search found
+    nothing and the hook silently did nothing at all.
+    """
     current = start if start.is_dir() else start.parent
     for _ in range(10):
-        if (current / "nsm" / "validate.py").exists():
+        if (current / "universes").is_dir():
             return current
         parent = current.parent
         if parent == current:
             return None
         current = parent
+    return None
+
+
+def engine_command(project_root: Path) -> list[str] | None:
+    """Prefer a vendored engine, fall back to the installed console script.
+
+    In the engine's own repo, nsm/validate.py is the working copy and is what we
+    want to run — a developer changing the validator must see their change take
+    effect. In a spec repo there is no vendored engine, so we use the pinned
+    version installed from the package.
+    """
+    vendored = project_root / "nsm" / "validate.py"
+    if vendored.exists():
+        return [sys.executable, str(vendored)]
+
+    installed = shutil.which("nsm-validate")
+    if installed:
+        return [installed]
+
     return None
 
 
@@ -56,9 +82,17 @@ def main():
     if not project_root:
         sys.exit(0)
 
+    command = engine_command(project_root)
+    if not command:
+        # Say so. A silent no-op here means the author edits nodes for an hour
+        # believing they are being validated when nothing is running at all.
+        print("[NSM] validator not found — install the engine to validate on edit:\n"
+              "      pip install story-complete@git+https://github.com/marc-gardiner/"
+              "story-complete@v0.1.0")
+        sys.exit(0)
+
     result = subprocess.run(
-        [sys.executable, str(project_root / "nsm" / "validate.py"),
-         "--universe", universe, "--format", "json"],
+        command + ["--universe", universe, "--format", "json"],
         capture_output=True,
         text=True,
         cwd=str(project_root),

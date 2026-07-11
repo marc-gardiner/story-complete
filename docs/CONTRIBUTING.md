@@ -86,4 +86,5 @@ When bumping the schema version in `nsm/meta.schema.yaml`:
 1. Add a changelog entry at the top of the `changelog:` block
 2. Update the schema version reference in `CLAUDE.md` → Current Universe Status
 3. Update the `schema_version` example in `nsm/test/README.md`
-4. Run the full test corpus — all fixtures must pass before the version bump merges
+4. Regenerate the authoring guide: `python tools/nsm_context.py guide` — a stale guide fails CI (BR-G10)
+5. Run the full test corpus — all fixtures must pass before the version bump merges

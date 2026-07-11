@@ -1,0 +1,38 @@
+name: Validate universe
+
+# The merge gate for a Story Complete spec repository.
+#
+# Copy this into your spec repo at .github/workflows/validate.yml, then make the
+# "Validate universe" check REQUIRED in branch protection. The workflow alone only
+# reports; branch protection is what stops the merge.
+#
+# Validation runs entirely inside this runner. No universe content is transmitted.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    name: Validate universe
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: marc-gardiner/story-complete@v0.1.0
+        with:
+          # Pin the engine. Never track a branch: an unpinned engine means a node
+          # can validate clean on an author's machine and fail here, with no way to
+          # tell which run is telling the truth. Bumping this is a deliberate,
+          # reviewable commit — see docs/VERSIONING.md in the engine repo.
+          engine-version: v0.1.0
+
+          # Omit `universe` to validate every universe in the repo.
+          universe: your-universe
+
+          # Read access to the engine repo's releases. The default GITHUB_TOKEN
+          # cannot read another private repository, so a PAT or app token is
+          # required while the engine repo is private. Store it as a repo secret.
+          token: ${{ secrets.STORY_COMPLETE_ENGINE_TOKEN }}

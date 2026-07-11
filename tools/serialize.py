@@ -40,10 +40,11 @@ for _p in (_NSM_DIR, _TOOLS_DIR):
         sys.path.insert(0, str(_p))
 
 from _node_io import load_nodes, NodeFile  # type: ignore
+from _common import resolve_universes_dir  # type: ignore
 from _slices import SLICE_TYPES as _SLICE_TYPES, apply_slice as _apply_slice  # type: ignore
 
 ROOT = Path(__file__).resolve().parent.parent
-UNIVERSES = ROOT / "universes"
+UNIVERSES = resolve_universes_dir()
 
 _VAR_RE = re.compile(r"\{\{([^}]+)\}\}")
 _SECTION_RE = re.compile(r"^##\s+(.+)$", re.MULTILINE)

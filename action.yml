@@ -1,0 +1,81 @@
+name: "Story Complete — Validate Universe"
+description: "Validate a Story Complete universe in-runner. No hosted service; no universe content leaves your CI."
+author: "Marc Gardiner"
+
+# The merge gate. A spec repo references this action, and branch protection makes
+# the resulting status check required — that is what turns a blocking finding into
+# a wall rather than a suggestion.
+#
+# Validation runs IN THE RUNNER. The engine is installed as a package and executed
+# against the checked-out repo. There is no API key, no network call at validation
+# time, and no universe content transmitted anywhere.
+#
+# Exit semantics are the validator's own: blocking findings fail the check; warnings
+# do not. A warn is a question, and CI is the wrong place to force an answer to one.
+
+inputs:
+  universe:
+    description: "Universe name under universes/. Omit to validate every universe in the repo."
+    required: false
+    default: ""
+  engine-version:
+    description: "Engine release tag to pin to (e.g. v0.1.0). Pin it; never track a branch."
+    required: true
+  token:
+    description: >
+      Token with read access to the engine repository's releases. The consuming
+      repo's default GITHUB_TOKEN cannot read another private repo, so a PAT or
+      app token is required while the engine repo is private.
+    required: true
+  python-version:
+    description: "Python version for the runner."
+    required: false
+    default: "3.11"
+  engine-repo:
+    description: "Engine repository holding the release assets."
+    required: false
+    default: "marc-gardiner/story-complete"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+        # Caches the downloaded wheel between runs. This is only cacheable because
+        # we install a prebuilt artifact — pip does not cache VCS builds, so a
+        # `git+https://...@tag` install would rebuild the engine every run.
+        cache: pip
+
+    - name: Download pinned engine wheel
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        set -euo pipefail
+        gh release download "${{ inputs.engine-version }}" \
+          --repo "${{ inputs.engine-repo }}" \
+          --pattern "*.whl" \
+          --dir "${RUNNER_TEMP}/engine"
+
+    - name: Install engine
+      shell: bash
+      run: pip install --quiet "${RUNNER_TEMP}"/engine/*.whl
+
+    - name: Report engine version
+      shell: bash
+      run: echo "Story Complete engine ${{ inputs.engine-version }} (pinned)"
+
+    - name: Validate
+      shell: bash
+      run: |
+        set -euo pipefail
+        if [ -n "${{ inputs.universe }}" ]; then
+          nsm-validate --universe "${{ inputs.universe }}"
+        else
+          nsm-validate
+        fi
+
+branding:
+  icon: "check-circle"
+  color: "purple"

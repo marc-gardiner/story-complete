@@ -37,7 +37,7 @@ import validate as _validate_mod  # type: ignore  (nsm/validate.py)
 import serialize as _serialize_mod  # type: ignore  (tools/serialize.py)
 import nsm_context as _context_mod  # type: ignore  (tools/nsm_context.py)
 
-UNIVERSES_DIR = _ROOT / "universes"
+UNIVERSES_DIR = _validate_mod.UNIVERSES_DIR
 NSM_DIR = _NSM_DIR
 
 mcp = FastMCP("story-complete")
