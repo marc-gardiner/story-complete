@@ -2,6 +2,8 @@
 
 Node format, variable injection, and common session task templates for working with Story Complete universes.
 
+**For the full field reference, read [AUTHORING-GUIDE.generated.md](AUTHORING-GUIDE.generated.md).** It is generated from the meta files by `python tools/nsm_context.py guide` and lists every node type's fields, every allowed value, every connection's semantics, and every integrity rule the validator enforces — at the current schema version. It cannot drift: a stale copy fails CI (BR-G10). This file is the hand-written companion covering format, variable injection, and session patterns.
+
 ---
 
 ## Node File Format

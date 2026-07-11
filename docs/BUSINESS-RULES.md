@@ -195,6 +195,7 @@ Process and architectural rules that cannot be machine-enforced by the validator
 | BR-G7 | Graph flatness over permutative branching — use condition nodes, not path explosion | `CLAUDE.md` | No | See `rule.graph-flatness` |
 | BR-G8 | Documentation drives schema. Schema drives validator. Validator drives reference universes. | `docs/ROADMAP.md` Goal 12 | Partially (health-check protocol) | No automated cross-layer drift detection yet — ROADMAP Goal 12 |
 | BR-G9 | Any PR touching a schema layer must update all downstream layers | `docs/ROADMAP.md` Goal 12 | No | CONTRIBUTING.md checklist (to be built) |
+| BR-G10 | Generated authoring guide must be current with the schema | `docs/ROADMAP.md` Goal 15 | Yes — `tests/test_authoring_guide.py` | `docs/AUTHORING-GUIDE.generated.md` is derived from `nsm/meta.schema.yaml`, `meta.connection-types.yaml`, and `meta.story-taxonomy.yaml` by `tools/nsm_context.py guide`. A schema change that is not followed by a regeneration leaves authors reading a stale field reference. The drift test regenerates the guide and fails when the committed copy differs. Regenerate with `python tools/nsm_context.py guide`. |
 
 ---
 

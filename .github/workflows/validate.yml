@@ -26,6 +26,9 @@ jobs:
       - name: Supply-chain audit
         run: pip-audit -r requirements.lock
 
+      - name: Authoring guide drift check (BR-G10)
+        run: python tools/nsm_context.py guide --check
+
       - name: Unit tests
         run: python -m pytest tests/ -q
 

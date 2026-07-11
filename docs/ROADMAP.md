@@ -44,11 +44,11 @@ Story Complete is a **validation service**. It does not provide an authoring too
 
 | Priority | Item | Type | Dependency |
 |---|---|---|---|
-| **1** | Authoring instructions: spec-repo kit + generated authoring guide (Goal #15) | **Build** | Schema prerequisite (`coverage_role`, v1.10) shipped 2026-07-10 — the guide generates from it |
+| ~~1~~ | ~~Authoring instructions: spec-repo kit + generated authoring guide (Goal #15)~~ | — | ✅ Complete 2026-07-11 |
 | **2** | Engine packaging + hook templates (Goal #15) | **Build** | `pyproject.toml` + console entrypoint; PostToolUse/pre-commit hooks generalized to spec repos that don't vendor the engine |
 | **3** | GitHub Action merge gate — in-runner (Goal #10, internal variant) | **Build** | Requires #2 (pinned engine install); no hosted dependency |
 | **4** | Drift-detection minimum (Goal #13, first item) | **Build** | Before multi-contributor authoring begins |
-| **5** | Pilot universe + team onboarding (Goal #15) | **Author** | Requires #1–#3 |
+| **5** | Pilot universe + team onboarding (Goal #15) | **Author** | Requires #2–#3 |
 | **6** | Marionette Test Suite Validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #5 for a live target |
 | **7** | Cowork connector (Goal #10): hosted MCP vs sandbox-local | **Decide → Build** | The only tier that transmits universe content; Supabase + Fly.io provisioning are conditional on this decision |
 
@@ -481,11 +481,7 @@ The memo's priority-ordered gap list (§5.4), reconciled against what's already 
 
 Everything required for a product & software engineering team to author and validate universes with Claude Code and Claude Cowork as the authoring surfaces. Engine-capability items below follow the standard development sequence (BUSINESS-RULES → self-model → meta → fixture → code); the self-model must describe each new tool capability in the same PR.
 
-**Authoring instructions (prevention layer):**
-- [ ] Spec-repo `CLAUDE.md` template — the authoring-side sibling of `templates/CLAUDE.md`: read-order protocol, per-node-type frontmatter skeletons, connection-semantics table, the three graph disciplines (satisfiable preconditions, flatness over branching, rules govern objects), prose-section requirements, naming conventions, severity interpretation
-- [ ] Claude Cowork project-instructions template — same content, packaged for Cowork sessions (PM authoring without frontmatter exposure)
-- [ ] Generated authoring guide — schema-derived content (required/optional fields, allowed values, skeletons, top validator failures → fix table) emitted from `meta.*.yaml` by an `nsm_context.py` extension; regenerated on schema version bump; drift fixture so a stale guide fails CI
-- [ ] Authoring runbook + contradiction-resolution runbook (one page each)
+**Authoring instructions (prevention layer):** ✅ Complete (2026-07-11) — spec-repo `CLAUDE.md` template, Cowork project-instructions template, schema-derived authoring guide (`nsm_context.py guide`) with CI drift check (BR-G10), and both runbooks. See [CHANGELOG.md](CHANGELOG.md).
 
 **Local tier (enforcement layer — no Docker; Pass 1–3 is stdlib + PyYAML):**
 - [ ] Engine packaging: `pyproject.toml` + console entrypoint, installable from a pinned git tag so spec repos and CI pin identical versions without vendoring the engine

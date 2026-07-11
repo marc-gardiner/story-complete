@@ -5,6 +5,30 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Authoring instructions kit — internal deployment track (Goal #15, Priority 1)] — 2026-07-11
+
+The prevention layer of the internal-team deployment track: everything a spec-repo author reads before writing a node. Closes Priority 1 of the Active Priority Stack; unblocked by the `coverage_role` schema prerequisite (v1.10) shipped 2026-07-10.
+
+### Added
+- `templates/spec-repo-CLAUDE.md` — the authoring-side sibling of `templates/CLAUDE.md` (which governs *implementation* projects). Read-order protocol, per-node-type frontmatter skeletons, connection-semantics table, the three graph disciplines (satisfiable preconditions, flatness over branching, rules govern objects), naming conventions, and severity interpretation (block / warn / inform)
+- `templates/cowork-project-instructions.md` — the same model packaged for Claude Cowork: PM-facing, prose-only, no frontmatter exposure. Specifies elicitation questions, what the agent should push back on (branching, contradictions, technology names, aspirational rules), and the rule that the agent owns the structure so the PM never reads JSON or validator output
+- `tools/nsm_context.py guide` — new subcommand generating `docs/AUTHORING-GUIDE.generated.md` from `meta.schema.yaml`, `meta.connection-types.yaml`, and `meta.story-taxonomy.yaml`: every node type's Pass 1 blocking/warning/optional fields, every enum's allowed values, connection semantics with their integrity obligations, story and scene taxonomy, coverage roles, and the integrity rules grouped by severity. Render is deterministic (no timestamps) by design — that is what makes the drift check a usable gate
+- `tools/nsm_context.py guide --check` — drift check: regenerates and compares against the committed guide, exiting non-zero when stale
+- `docs/AUTHORING-GUIDE.generated.md` — the generated guide (schema v1.10), committed so spec-repo authors can read it without running the engine
+- `tests/test_authoring_guide.py` — 7-test drift fixture (BR-G10): guide is committed, matches a fresh render, renders deterministically, declares the current schema version, and covers every node type, connection type, and enum value
+- `.github/workflows/validate.yml` — authoring guide drift check step (BR-G10)
+- `docs/runbooks/AUTHORING-RUNBOOK.md` — one page: scope the read, establish satisfiable world state, author (the five scene questions), validate, pre-PR gate; plus a table of common validator failures and what each actually means
+- `docs/runbooks/CONTRADICTION-RESOLUTION.md` — one page: the four legitimate resolutions (one is wrong / they are gated by an undeclared condition / they are the same scene twice / the product must choose and hasn't), the one illegitimate one (deleting the edge), the procedure, and the BR-I18 implicit-contradiction signal one step upstream
+- `docs/BUSINESS-RULES.md` — BR-G10 (governance, machine-enforced): the generated authoring guide must be current with the schema
+
+### Changed
+- `tools/nsm_context.py` — the schema quick reference in the context export is now derived from `meta.schema.yaml` at run time (`_schema_ref()`, reading `pass1_required` + `optional_header_fields`) instead of a hardcoded `_SCHEMA_REF` dict that had to be maintained in parallel with the schema. Meta files are the single source of truth; a restatement in code is a drift risk
+- `universes/story-complete/objects/object.authoring-context.md` — self-model currency: declares `authoring-guide-generated` and `guide-drift-detected` outcomes, and the distinction between the per-universe context export (gitignored, regenerated per session) and the schema-derived guide (committed, drift-checked)
+- `docs/AUTHORING.md` — points to the generated guide as the authoritative field reference; retains format, variable injection, and session patterns as the hand-written companion
+- `docs/CONTRIBUTING.md` — schema version change checklist now requires regenerating the authoring guide
+
+---
+
 ## [coverage_role — INVEST schema compliance (Goal #5)] — 2026-07-10
 
 ### Added
