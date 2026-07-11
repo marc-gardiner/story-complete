@@ -14,6 +14,18 @@ Spec repos pin. CI installs the same pin. There is no floating install anywhere 
 pip install "story-complete @ git+https://github.com/marc-gardiner/story-complete@v0.1.0"
 ```
 
+## Releases are wheels, not tags
+
+Every release builds a wheel and attaches it to the GitHub Release (`.github/workflows/release.yml`). CI installs that artifact; the merge-gate action downloads it rather than installing from git.
+
+Two reasons, and the second is the important one.
+
+Installing from git makes pip clone and *build* the package on every run, and pip does not cache VCS builds. A wheel installs in place and is cacheable — which is what lets the action use `setup-python`'s pip cache at all.
+
+More significantly: **a git tag is mutable.** If a tag is ever moved — by accident, or by a force-push during a release fix — every runner silently installs different validator logic under a name that promises it has not changed. That destroys the guarantee this entire policy exists to provide. A release asset is immutable. The release workflow additionally refuses to publish when the tag and the `pyproject.toml` version disagree, because a wheel published under a tag it does not match is the same problem wearing a different hat.
+
+Local development installs from a clone and does not need the wheel. It is CI, where nobody is watching, that needs the immutable artifact.
+
 ## Engine version — semver
 
 `MAJOR.MINOR.PATCH`, where the thing being versioned is **validator behaviour as observed by a spec repo**, not the internal code structure.
@@ -51,6 +63,7 @@ A spec repo pinned to an older engine keeps validating against that engine's sch
 4. Bump `version` in `pyproject.toml`.
 5. Add the release row to the schema compatibility table above.
 6. Add a `CHANGELOG.md` entry naming, explicitly, any check that is new or has had its severity raised — that is what tells a consuming team whether this is a MAJOR for them.
-7. Tag: `git tag v<version> && git push --tags`.
+7. Tag: `git tag v<version> && git push --tags`. The release workflow then re-runs the corpus, verifies the tag matches `pyproject.toml`, builds the wheel, and publishes the release.
+8. Bump `engine-version` in the spec repos that consume it — a deliberate, reviewable commit per repo. Run `nsm-validate` locally there first: a MAJOR upgrade surfaces its new blocking findings at that moment, which is where you want to meet them rather than in CI.
 
-Consuming repos pin to the tag, never to `main`.
+Consuming repos pin to a tag and install the wheel published under it. Never to `main`.

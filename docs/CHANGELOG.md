@@ -5,6 +5,25 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [In-runner merge gate (Goal #10 internal variant, Priority 3)] — 2026-07-11
+
+The enforcement layer. Local hooks are prevention, and prevention is bypassable — `--no-verify` skips a pre-commit hook, and an edit made in a tool with no hooks never meets one. The merge gate runs on infrastructure the author does not control, which makes it the layer nobody can route around. An unresolved `contradicts` edge is now structurally unmergeable rather than merely discouraged.
+
+Validation runs **in the runner**: the engine is installed as a package and executed against the checked-out spec repo. No hosted service, no API key, and no universe content transmitted anywhere.
+
+### Added
+- `action.yml` — composite GitHub Action. Checks out, installs the engine at a pinned version, runs `nsm-validate`, and reports a status check. `engine-version` is a required input with no default: a default is an invitation to leave it unpinned, and an unpinned engine lets a node validate clean on an author's machine and fail at the gate with no way to tell which run is correct. Inherits the validator's exit semantics — blocking findings fail the check, warnings do not, because a warn is a question and CI is the wrong place to force an answer to one
+- `.github/workflows/release.yml` — builds the engine wheel and attaches it to the GitHub Release for the tag. Gates on the full corpus first, and refuses to publish when the tag and the `pyproject.toml` version disagree
+- `templates/spec-repo/.github/workflows/validate.yml` — the workflow a spec repo copies, plus branch-protection instructions in the template README. The workflow alone only *reports*; marking the check required is what stops the merge, and a repo that copies the workflow without ticking that box has a red X anyone can click past
+- `tests/test_packaging.py` — 5 further tests on the gate contract: the action must require a pinned version, must validate in-runner, must install a wheel rather than a git ref, must run on pull requests, and the template's pin must not drift from the packaged version
+
+### Changed
+- `docs/VERSIONING.md` — releases are wheels, not tags. CI installs the published artifact rather than `pip install git+...@tag`. The speed argument is secondary (pip does not cache VCS builds, so a git install rebuilds the engine every run, and a wheel is what makes `setup-python`'s pip cache useful at all). The durability argument is the real one: **a git tag is mutable**, and a moved tag would silently install different validator logic under a name that promises it has not changed — destroying the guarantee that an author's machine and the merge gate execute identical code. A release asset is immutable
+- `docs/BUSINESS-RULES.md` — BR-G4 now records where contradiction-blocking is actually enforced: BR-I5 is the blocking finding, the action's status check fails on it, and branch protection is what converts that into an unmergeable PR
+- `universes/story-complete/objects/object.nsm-validator.md` v1.4 — self-model currency: declares the `merge-gate-enforced` outcome and the enforcement reasoning
+
+---
+
 ## [Engine packaging — installable validator (Goal #15, Priority 2)] — 2026-07-11
 
 Turns the validator from a thing that only runs inside this repository into a package a spec repository can depend on at a pinned version. Unblocks Priority 3 (the in-runner GitHub Action merge gate), which needs a pinned tag to install.

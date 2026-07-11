@@ -2,7 +2,7 @@
 {
   "id": "object.nsm-validator",
   "type": "object",
-  "version": "1.3",
+  "version": "1.4",
   "status": "active",
   "owned_by": "story-complete-team",
   "outcomes": {
@@ -10,9 +10,10 @@
     "validation-warned": "all enabled passes complete; at least one warning; no blocking failures; universe is valid with noted issues",
     "validation-failed": "at least one pass returns a blocking failure; universe is structurally invalid",
     "contradiction-flagged": "Pass 3 has detected at least one unresolved contradicts connection and reported it at the severity set by the genre profile",
-    "engine-installed": "the engine is installed from a pinned version into a repository that does not contain it, exposing nsm-validate, nsm-context, and nsm-serialize as commands that operate on the working repository's universes"
+    "engine-installed": "the engine is installed from a pinned version into a repository that does not contain it, exposing nsm-validate, nsm-context, and nsm-serialize as commands that operate on the working repository's universes",
+    "merge-gate-enforced": "a pull request carrying a blocking finding cannot be merged — validation runs in the CI runner and reports a required status check, so an unresolved contradiction is structurally unmergeable rather than merely discouraged"
   },
-  "exposes": ["validation-passed", "validation-warned", "validation-failed", "contradiction-flagged", "engine-installed"],
+  "exposes": ["validation-passed", "validation-warned", "validation-failed", "contradiction-flagged", "engine-installed", "merge-gate-enforced"],
   "tags": ["story-complete", "product-governance"],
   "connections": {
     "scenes": [
@@ -61,6 +62,18 @@ Pass 1–3 depend on nothing but the Python standard library and PyYAML. That co
 Version pinning is mandatory, not advisory. Validator behaviour is tied to the schema version, so an unpinned engine lets a node validate clean locally and fail at the merge gate with no way to tell which run is correct. The pin is what guarantees the author's machine, the pre-commit hook, and the CI runner execute identical logic. The release policy is in `docs/VERSIONING.md`.
 
 The regression fixtures ship inside the package, so a consuming repo can prove its pinned engine behaves as released. The golden fixtures are the exception: they assert against this repository's reference universes, which are content rather than engine and are not shipped. They report `SKIP` under an installed engine rather than validating whatever `universes/` happens to be in the working directory — a fixture that silently asserts against the wrong content produces a result that means nothing.
+
+## The Merge Gate
+
+The composite GitHub Action (`action.yml`) runs the validator as a required status check on every pull request against a spec repository. It checks out the repo, installs the engine at a pinned version, and runs `nsm-validate` **in the runner**. There is no hosted service, no API key, and no universe content transmitted anywhere — the engine is a package the runner downloads like any other dependency.
+
+The gate is where enforcement actually lands. Local hooks are prevention, and prevention is bypassable: `--no-verify` skips a pre-commit hook, and an edit made in a tool with no hooks installed never meets one. The merge gate runs on infrastructure the author does not control, which is what makes it the layer nobody can route around. This is the difference between the graph being a convention the team agrees to follow and the graph being something they cannot violate.
+
+The check inherits the validator's own exit semantics: blocking findings fail it; warnings do not. A warn is a question, and CI is the wrong place to force an answer to one. The consequence is that an unresolved `contradicts` edge — a blocking finding — makes a pull request unmergeable. That is the intended behaviour, and it is the enforcement mechanism behind `rule.contradiction-must-resolve`.
+
+The workflow alone only reports. Branch protection, marking the check required, is what stops the merge. A spec repo that copies the workflow but never ticks that box has a red X anyone can click past.
+
+The engine is installed from a wheel published as an immutable release asset, not from a git tag. A tag can be moved; if it ever is, every runner silently installs different validator logic under a name that promises it has not changed — which breaks the guarantee that an author's machine and the merge gate execute identical code. The release workflow refuses to publish when the tag and the packaged version disagree.
 
 ## What It Does Not Do
 

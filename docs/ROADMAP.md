@@ -46,9 +46,9 @@ Story Complete is a **validation service**. It does not provide an authoring too
 |---|---|---|---|
 | ~~1~~ | ~~Authoring instructions: spec-repo kit + generated authoring guide (Goal #15)~~ | — | ✅ Complete 2026-07-11 |
 | ~~2~~ | ~~Engine packaging + hook templates (Goal #15)~~ | — | ✅ Complete 2026-07-11 — engine installs from a pinned tag; `nsm-validate` / `nsm-context` / `nsm-serialize` |
-| **3** | GitHub Action merge gate — in-runner (Goal #10, internal variant) | **Build** | Unblocked — installs the engine at a pinned tag and runs `nsm-validate` in-runner; no hosted dependency |
+| ~~3~~ | ~~GitHub Action merge gate — in-runner (Goal #10, internal variant)~~ | — | ✅ Complete 2026-07-11 — `action.yml` composite action; wheel published per release; branch protection makes the check required |
 | **4** | Drift-detection minimum (Goal #13, first item) | **Build** | Before multi-contributor authoring begins |
-| **5** | Pilot universe + team onboarding (Goal #15) | **Author** | Requires #3 |
+| **5** | Pilot universe + team onboarding (Goal #15) | **Author** | Unblocked — **blocked in practice by the LICENSE grant** (Goal #15 governance prerequisite) |
 | **6** | Marionette Test Suite Validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #5 for a live target |
 | **7** | Cowork connector (Goal #10): hosted MCP vs sandbox-local | **Decide → Build** | The only tier that transmits universe content; Supabase + Fly.io provisioning are conditional on this decision |
 
@@ -485,8 +485,7 @@ Everything required for a product & software engineering team to author and vali
 
 **Local tier (enforcement layer — no Docker; Pass 1–3 is stdlib + PyYAML):** ✅ Complete (2026-07-11) — `pyproject.toml` + three console entrypoints installable from a pinned tag; `docs/VERSIONING.md` release policy; PostToolUse hook generalized to spec repos; pre-commit hook template. See [CHANGELOG.md](CHANGELOG.md).
 
-**PR gate:**
-- [ ] GitHub Action (composite, org-private): checkout → install engine at pinned tag → `validate.py --path` in-runner → required status check; `contradicts` merge-block via branch protection
+**PR gate:** composite Action ✅ Complete (2026-07-11) — `action.yml`; engine installed from an immutable wheel published per release; `contradicts` merge-block via branch protection. See [CHANGELOG.md](CHANGELOG.md).
 - [ ] CI bot identity + write-back mechanics for `eval_result` nodes (Marionette output committed back to the spec repo — direct commit vs bot PR)
 
 **Pilot:**
