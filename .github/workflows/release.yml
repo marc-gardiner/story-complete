@@ -1,0 +1,81 @@
+name: Release engine
+
+# Builds the engine wheel and attaches it to the GitHub Release for the tag.
+#
+# Spec repos install this prebuilt artifact rather than `pip install git+...@tag`.
+# Installing from git makes pip clone and *build* the package on every CI run, and
+# pip does not cache VCS builds. A wheel is cacheable and installs in place.
+#
+# The durability argument matters more than the speed one: a git tag is mutable.
+# If a tag is ever moved, every runner silently installs different validator logic
+# under a name that promises it has not changed — which breaks the guarantee the
+# whole pinning policy rests on, that an author's machine and the merge gate run
+# identical code. A release asset is immutable.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and attach a wheel to"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build wheel and publish release
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install build tooling
+        run: pip install --quiet build
+
+      # The tag is the version. A wheel whose version disagrees with the tag it is
+      # published under is exactly the mutable-tag problem this workflow exists to
+      # avoid, so fail loudly rather than ship it.
+      - name: Verify tag matches pyproject version
+        shell: bash
+        run: |
+          set -e
+          tag="${{ github.event.inputs.tag || github.ref_name }}"
+          version="$(python -c 'import tomllib,pathlib; print(tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"])')"
+          if [ "$tag" != "v$version" ]; then
+            echo "Tag '$tag' does not match pyproject version '$version' (expected 'v$version')."
+            exit 1
+          fi
+          echo "Tag $tag matches pyproject version $version."
+
+      - name: Gate on the full test corpus
+        run: |
+          python -m pip install --quiet -r requirements-dev.lock
+          python -m pytest tests/ -q
+          python nsm/validate.py --test
+
+      - name: Build wheel
+        run: python -m build --wheel
+
+      - name: Publish release with wheel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -e
+          tag="${{ github.event.inputs.tag || github.ref_name }}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/*.whl --clobber
+          else
+            gh release create "$tag" dist/*.whl \
+              --title "$tag" \
+              --notes "Engine release $tag. Spec repos pin to this tag — see docs/VERSIONING.md."
+          fi

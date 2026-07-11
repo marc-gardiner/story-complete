@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "story-complete"
+version = "0.1.0"
+description = "Narrative State Machine validator for Story Complete universes"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+authors = [{ name = "Marc Gardiner" }]
+
+# Pass 1-3 need nothing but the stdlib and PyYAML. That is deliberate: the local
+# tier must install and run on an engineer's machine with no Docker, no service,
+# and no network. The MCP server's dependencies are an extra, not a base
+# dependency, so a spec repo that only validates never installs them.
+dependencies = ["pyyaml>=6.0"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.0", "httpx>=0.27", "uvicorn>=0.29"]
+
+[project.scripts]
+nsm-validate = "nsm._cli:main"
+nsm-context = "tools.nsm_context:main"
+nsm-serialize = "tools.serialize:main"
+
+[tool.setuptools]
+packages = ["nsm", "tools"]
+
+# The meta files ARE the engine — the validator reads its rules from them at run
+# time rather than hardcoding them. An install without them is not a working
+# validator, so they ship inside the package. The regression fixtures ship too,
+# so a consuming repo can prove its pinned engine behaves as released.
+[tool.setuptools.package-data]
+nsm = ["*.yaml", "test/**/*"]
+tools = ["*.html"]

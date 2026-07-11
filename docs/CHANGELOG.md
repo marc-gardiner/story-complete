@@ -5,6 +5,70 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [In-runner merge gate (Goal #10 internal variant, Priority 3)] — 2026-07-11
+
+The enforcement layer. Local hooks are prevention, and prevention is bypassable — `--no-verify` skips a pre-commit hook, and an edit made in a tool with no hooks never meets one. The merge gate runs on infrastructure the author does not control, which makes it the layer nobody can route around. An unresolved `contradicts` edge is now structurally unmergeable rather than merely discouraged.
+
+Validation runs **in the runner**: the engine is installed as a package and executed against the checked-out spec repo. No hosted service, no API key, and no universe content transmitted anywhere.
+
+### Added
+- `action.yml` — composite GitHub Action. Checks out, installs the engine at a pinned version, runs `nsm-validate`, and reports a status check. `engine-version` is a required input with no default: a default is an invitation to leave it unpinned, and an unpinned engine lets a node validate clean on an author's machine and fail at the gate with no way to tell which run is correct. Inherits the validator's exit semantics — blocking findings fail the check, warnings do not, because a warn is a question and CI is the wrong place to force an answer to one
+- `.github/workflows/release.yml` — builds the engine wheel and attaches it to the GitHub Release for the tag. Gates on the full corpus first, and refuses to publish when the tag and the `pyproject.toml` version disagree
+- `templates/spec-repo/.github/workflows/validate.yml` — the workflow a spec repo copies, plus branch-protection instructions in the template README. The workflow alone only *reports*; marking the check required is what stops the merge, and a repo that copies the workflow without ticking that box has a red X anyone can click past
+- `tests/test_packaging.py` — 5 further tests on the gate contract: the action must require a pinned version, must validate in-runner, must install a wheel rather than a git ref, must run on pull requests, and the template's pin must not drift from the packaged version
+
+### Changed
+- `docs/VERSIONING.md` — releases are wheels, not tags. CI installs the published artifact rather than `pip install git+...@tag`. The speed argument is secondary (pip does not cache VCS builds, so a git install rebuilds the engine every run, and a wheel is what makes `setup-python`'s pip cache useful at all). The durability argument is the real one: **a git tag is mutable**, and a moved tag would silently install different validator logic under a name that promises it has not changed — destroying the guarantee that an author's machine and the merge gate execute identical code. A release asset is immutable
+- `docs/BUSINESS-RULES.md` — BR-G4 now records where contradiction-blocking is actually enforced: BR-I5 is the blocking finding, the action's status check fails on it, and branch protection is what converts that into an unmergeable PR
+- `universes/story-complete/objects/object.nsm-validator.md` v1.4 — self-model currency: declares the `merge-gate-enforced` outcome and the enforcement reasoning
+
+---
+
+## [Engine packaging — installable validator (Goal #15, Priority 2)] — 2026-07-11
+
+Turns the validator from a thing that only runs inside this repository into a package a spec repository can depend on at a pinned version. Unblocks Priority 3 (the in-runner GitHub Action merge gate), which needs a pinned tag to install.
+
+### Added
+- `pyproject.toml` — the engine as an installable package. Three console entrypoints: `nsm-validate`, `nsm-context`, `nsm-serialize`. Base dependency is PyYAML alone — the local tier must install and run with no Docker, no service, and no network, so the MCP server's dependencies are an optional `[mcp]` extra a validating spec repo never installs. Meta files and regression fixtures ship as package data: the validator reads its rules from the meta files at run time, so an install without them is not a working validator
+- `nsm/_common.py` — `resolve_universes_dir()`: `universes/` beside the engine when running from a clone, falling back to the working directory when the engine is installed in site-packages and the universes belong to the repo the author is standing in. Both resolve identically in-repo
+- `docs/VERSIONING.md` — semver policy on the engine tag, keyed to *validator behaviour as observed by a spec repo* (a check that newly fails a previously-valid universe is a MAJOR, regardless of intent); schema-compatibility table; upgrade path; release checklist
+- `templates/spec-repo/` — what a spec repo copies: the generalized PostToolUse hook, a pre-commit hook (catching the edits Claude Code never sees — hand edits, merges, bulk replacements), and a README covering install, layout, and hook registration
+- `tests/test_packaging.py` — 8 tests guarding the three things that silently break an installed engine: universe resolution, console entrypoints actually importing, and the spec-repo hook template drifting from the hook it was copied from
+- `.github/workflows/validate.yml` — packaging smoke test: clean venv, install, run the console scripts from a spec repo containing a universe and no engine
+
+### Changed
+- `.claude/hooks/validate_node.py` — locates the repo root by `universes/` rather than by `nsm/validate.py` (which exists only in the engine's own repo, so the hook silently did nothing in a spec repo), and runs a vendored engine when present, else the installed `nsm-validate`. When no engine is found it now says so: a silent no-op means an author edits nodes for an hour believing they are being validated
+- `tools/serialize.py`, `tools/nsm_context.py`, `tools/mcp_server.py` — universes directory via `resolve_universes_dir()`
+
+### Fixed
+- `nsm/validate.py` — a fixture declaring a `universe_path` that does not resolve fell back to scanning whatever `universes/` was in the working directory, with no tag filter to identify the intended nodes. Under an installed engine this validated a *different universe* against the fixture's expectations and reported a pass or fail that meant nothing. The fallback is now taken only when a `tag_filter` identifies the nodes; otherwise the fixture reports `SKIP` rather than guessing. `_run_fixture` returns a three-state status (`pass` / `fail` / `skip`) and `--test` reports skips. In-repo behaviour is unchanged (94/94); an installed engine reports 91/91 with the three golden fixtures skipped, since they assert against this repo's reference universes, which are content rather than engine and are not shipped
+
+---
+
+## [Authoring instructions kit — internal deployment track (Goal #15, Priority 1)] — 2026-07-11
+
+The prevention layer of the internal-team deployment track: everything a spec-repo author reads before writing a node. Closes Priority 1 of the Active Priority Stack; unblocked by the `coverage_role` schema prerequisite (v1.10) shipped 2026-07-10.
+
+### Added
+- `templates/spec-repo-CLAUDE.md` — the authoring-side sibling of `templates/CLAUDE.md` (which governs *implementation* projects). Read-order protocol, per-node-type frontmatter skeletons, connection-semantics table, the three graph disciplines (satisfiable preconditions, flatness over branching, rules govern objects), naming conventions, and severity interpretation (block / warn / inform)
+- `templates/cowork-project-instructions.md` — the same model packaged for Claude Cowork: PM-facing, prose-only, no frontmatter exposure. Specifies elicitation questions, what the agent should push back on (branching, contradictions, technology names, aspirational rules), and the rule that the agent owns the structure so the PM never reads JSON or validator output
+- `tools/nsm_context.py guide` — new subcommand generating `docs/AUTHORING-GUIDE.generated.md` from `meta.schema.yaml`, `meta.connection-types.yaml`, and `meta.story-taxonomy.yaml`: every node type's Pass 1 blocking/warning/optional fields, every enum's allowed values, connection semantics with their integrity obligations, story and scene taxonomy, coverage roles, and the integrity rules grouped by severity. Render is deterministic (no timestamps) by design — that is what makes the drift check a usable gate
+- `tools/nsm_context.py guide --check` — drift check: regenerates and compares against the committed guide, exiting non-zero when stale
+- `docs/AUTHORING-GUIDE.generated.md` — the generated guide (schema v1.10), committed so spec-repo authors can read it without running the engine
+- `tests/test_authoring_guide.py` — 7-test drift fixture (BR-G10): guide is committed, matches a fresh render, renders deterministically, declares the current schema version, and covers every node type, connection type, and enum value
+- `.github/workflows/validate.yml` — authoring guide drift check step (BR-G10)
+- `docs/runbooks/AUTHORING-RUNBOOK.md` — one page: scope the read, establish satisfiable world state, author (the five scene questions), validate, pre-PR gate; plus a table of common validator failures and what each actually means
+- `docs/runbooks/CONTRADICTION-RESOLUTION.md` — one page: the four legitimate resolutions (one is wrong / they are gated by an undeclared condition / they are the same scene twice / the product must choose and hasn't), the one illegitimate one (deleting the edge), the procedure, and the BR-I18 implicit-contradiction signal one step upstream
+- `docs/BUSINESS-RULES.md` — BR-G10 (governance, machine-enforced): the generated authoring guide must be current with the schema
+
+### Changed
+- `tools/nsm_context.py` — the schema quick reference in the context export is now derived from `meta.schema.yaml` at run time (`_schema_ref()`, reading `pass1_required` + `optional_header_fields`) instead of a hardcoded `_SCHEMA_REF` dict that had to be maintained in parallel with the schema. Meta files are the single source of truth; a restatement in code is a drift risk
+- `universes/story-complete/objects/object.authoring-context.md` — self-model currency: declares `authoring-guide-generated` and `guide-drift-detected` outcomes, and the distinction between the per-universe context export (gitignored, regenerated per session) and the schema-derived guide (committed, drift-checked)
+- `docs/AUTHORING.md` — points to the generated guide as the authoritative field reference; retains format, variable injection, and session patterns as the hand-written companion
+- `docs/CONTRIBUTING.md` — schema version change checklist now requires regenerating the authoring guide
+
+---
+
 ## [coverage_role — INVEST schema compliance (Goal #5)] — 2026-07-10
 
 ### Added

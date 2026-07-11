@@ -2,27 +2,37 @@
 # Copyright (c) 2026 Marc Gardiner. All rights reserved.
 # Proprietary and confidential. See LICENSE in the project root.
 """
-tools/nsm_context.py — NSM authoring context export
+tools/nsm_context.py — NSM authoring context export and authoring guide generation
 
-Produces a structured context package for an authoring agent (LLM), sized for
-system prompt injection. Replaces the retired --frontier flag on serialize.py.
+Two commands, two audiences.
 
-The output contains four sections:
+`export` produces a structured context package for an authoring agent (LLM) working
+on one universe, sized for system prompt injection. It describes where that universe
+currently stands. The output contains four sections:
   1. Character State Continuity — last known entry/exit state per character
   2. Satisfiable World State — all world_change entries available as precondition sources
   3. Graph Gaps — stubs, missing world_change, prose preconditions, isolated stories
   4. Schema Quick Reference — required/optional fields per node type
+
+`guide` produces the universe-independent authoring guide: the field reference a spec
+repository ships to its authors. Every claim in it is derived from the meta files at
+generation time, so it cannot drift from the schema without the drift check (BR-G10)
+catching it. The render is deterministic — no timestamps — which is what makes
+`guide --check` a usable CI gate.
 
 Usage:
     python tools/nsm_context.py export --universe career-compass
     python tools/nsm_context.py export --universe career-compass --output ctx.md
     python tools/nsm_context.py export --path .untracked/chronium
     python tools/nsm_context.py export --universe career-compass --format json
+    python tools/nsm_context.py guide                  # regenerate the committed guide
+    python tools/nsm_context.py guide --check          # fail if the committed guide is stale
 """
 from __future__ import annotations
 
 import argparse
 import datetime
+import functools
 import json
 import sys
 from collections import deque
@@ -36,51 +46,50 @@ for _p in (_NSM_DIR, _TOOLS_DIR):
         sys.path.insert(0, str(_p))
 
 from _node_io import load_nodes, NodeFile  # type: ignore
-from _common import _get_story_scenes, _get_connections  # type: ignore
+from _common import (  # type: ignore
+    _get_story_scenes, _get_connections, _load_yaml_sections, resolve_universes_dir,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
-UNIVERSES = ROOT / "universes"
+UNIVERSES = resolve_universes_dir()
+META = ROOT / "nsm"
+GUIDE_PATH = ROOT / "docs" / "AUTHORING-GUIDE.generated.md"
 
-# ─── Schema quick reference ───────────────────────────────────────────────────
+# Node types in the order an author meets them: the unit of test first, then the
+# journey it sits in, then the entities it references, then the governance layer.
+_NODE_TYPE_ORDER = [
+    "scene", "story", "arc", "character", "location", "object",
+    "rule", "condition", "eval_result", "universe",
+]
 
-_SCHEMA_REF: dict[str, dict[str, list[str]]] = {
-    "scene": {
-        "required": ["id", "type", "primary_character", "location", "object", "status"],
-        "key_optional": ["world_change", "preconditions", "character_state",
-                         "character_state_after", "scene_type", "coverage_role",
-                         "milestone", "tags"],
-    },
-    "story": {
-        "required": ["id", "type", "status"],
-        "key_optional": ["scenes", "character", "emotional_arc", "entry_conditions",
-                         "success_criteria", "decision_log", "milestone", "tags"],
-    },
-    "character": {
-        "required": ["id", "type", "status", "owned_by"],
-        "key_optional": ["aliases", "tags"],
-    },
-    "location": {
-        "required": ["id", "type", "status"],
-        "key_optional": ["spine_function", "tags"],
-    },
-    "object": {
-        "required": ["id", "type", "status"],
-        "key_optional": ["outcomes", "exposes", "tags"],
-    },
-    "rule": {
-        "required": ["id", "type", "status", "category", "assertion",
-                     "applies_to", "review_frequency"],
-        "key_optional": ["actant_roles", "tags"],
-    },
-    "condition": {
-        "required": ["id", "type", "status", "assertion", "satisfied_by"],
-        "key_optional": ["tags"],
-    },
-    "arc": {
-        "required": ["id", "type", "status"],
-        "key_optional": ["tags"],
-    },
-}
+
+# ─── Meta file access ─────────────────────────────────────────────────────────
+#
+# The meta files are the single source of truth. Nothing in this module restates
+# a field name, an allowed value, or a rule that the meta files already declare —
+# a restatement is a drift risk, and the whole point of the generated guide is that
+# it cannot drift.
+
+@functools.lru_cache(maxsize=None)
+def _meta(name: str) -> dict:
+    # Meta files are multi-section (--- delimited); _load_yaml_sections merges them.
+    return _load_yaml_sections(META / name)
+
+
+def _schema() -> dict:
+    return _meta("meta.schema.yaml")
+
+
+def _schema_ref() -> dict[str, dict[str, list[str]]]:
+    """Required (Pass 1 blocking) and key optional fields per node type, from the schema."""
+    schema = _schema()
+    pass1 = schema.get("pass1_required", {})
+    ref: dict[str, dict[str, list[str]]] = {}
+    for ntype, spec in schema.get("node_types", {}).items():
+        required = ["id", "type"] + list(pass1.get(ntype, []))
+        optional = list((spec.get("optional_header_fields") or {}).keys())
+        ref[ntype] = {"required": required, "key_optional": optional}
+    return ref
 
 
 # ─── Story ordering ────────────────────────────────────────────────────────────
@@ -449,7 +458,7 @@ def _render_markdown(
         "| Node type | Required fields | Key optional fields |",
         "|---|---|---|",
     ]
-    for ntype, fields in _SCHEMA_REF.items():
+    for ntype, fields in _schema_ref().items():
         req = ", ".join(f"`{f}`" for f in fields["required"])
         opt = ", ".join(f"`{f}`" for f in fields["key_optional"])
         lines.append(f"| **{ntype}** | {req} | {opt} |")
@@ -474,9 +483,280 @@ def _render_json(
         "character_state_continuity": char_map,
         "satisfiable_world_state": world_state,
         "graph_gaps": gaps,
-        "schema_quick_reference": _SCHEMA_REF,
+        "schema_quick_reference": _schema_ref(),
     }
     return json.dumps(data, ensure_ascii=False, indent=2)
+
+
+# ─── Authoring guide ──────────────────────────────────────────────────────────
+
+def _oneline(text: object) -> str:
+    """Collapse a YAML folded/literal block into a single table-safe line."""
+    if text is None:
+        return ""
+    s = " ".join(str(text).split())
+    return s.replace("|", "\\|")
+
+
+def _first_sentence(text: object) -> str:
+    s = _oneline(text)
+    head, sep, _ = s.partition(". ")
+    return (head + ".") if sep else s
+
+
+def render_guide() -> str:
+    """Render the authoring guide from the meta files.
+
+    Deterministic by construction: no timestamps, no universe content, no dict
+    iteration that depends on anything but the meta files themselves. The drift
+    check (BR-G10) depends on this — see tests/test_authoring_guide.py.
+    """
+    schema = _schema()
+    conns = _meta("meta.connection-types.yaml")["connection_types"]
+    taxonomy = _meta("meta.story-taxonomy.yaml")
+
+    node_types = schema.get("node_types", {})
+    pass1 = schema.get("pass1_required", {})
+    pass1_warn = schema.get("pass1_warn_required", {})
+    enums = schema.get("enum_values", {})
+
+    L: list[str] = []
+
+    L += [
+        "# Story Complete — Authoring Guide",
+        "",
+        f"**Generated from schema v{schema['version']}.** Do not edit this file by hand.",
+        "",
+        "This is the authoritative field reference for authoring Story Complete nodes. Every",
+        "statement below is derived from `nsm/meta.schema.yaml`, `nsm/meta.connection-types.yaml`,",
+        "and `nsm/meta.story-taxonomy.yaml` at generation time — it cannot say something the",
+        "schema does not. Regenerate with `python tools/nsm_context.py guide`.",
+        "",
+        "Do not infer a field or an allowed value from an existing node file. An existing node",
+        "may predate the current schema. This guide is what the validator will actually enforce.",
+        "",
+        "---",
+        "",
+        "## How to Read This",
+        "",
+        "Every node is a markdown file: a JSON block in a fenced ```json code block, followed by",
+        "free-form prose. The JSON is the graph layer — it is what the validator parses. The prose",
+        "is the content layer — it is what humans and reasoning modules read.",
+        "",
+        "Fields come in three strengths:",
+        "",
+        "- **Required (blocking)** — Pass 1 fails the node if the field is absent. There is no override.",
+        "- **Required (warning)** — Pass 1 warns. The node is structurally valid but incomplete; you can ship it and come back.",
+        "- **Optional** — author it when it carries meaning. Several optional fields are what *enable* a quality check to run at all; a field's absence is often why a check is silent rather than why it passes.",
+        "",
+        "---",
+        "",
+        "## Node Types",
+        "",
+    ]
+
+    ordered = [t for t in _NODE_TYPE_ORDER if t in node_types]
+    ordered += [t for t in node_types if t not in _NODE_TYPE_ORDER]
+
+    for ntype in ordered:
+        spec = node_types[ntype] or {}
+        L += [f"### `{ntype}`", ""]
+        if spec.get("description"):
+            L += [_oneline(spec["description"]), ""]
+
+        prefix = spec.get("prefix", f"{ntype}.")
+        L += [f"**File:** `{prefix}{{kebab-case-name}}.md`", ""]
+
+        blocking = list(pass1.get(ntype, []))
+        if blocking:
+            L += [
+                "**Required — blocking at Pass 1:** "
+                + ", ".join(f"`{f}`" for f in blocking)
+                + f" (plus `id` and `type`).",
+                "",
+            ]
+        else:
+            L += ["**Required — blocking at Pass 1:** `id`, `type`.", ""]
+
+        warning = list(pass1_warn.get(ntype, []))
+        if warning:
+            L += [
+                "**Required — warning at Pass 1:** "
+                + ", ".join(f"`{f}`" for f in warning)
+                + ".",
+                "",
+            ]
+
+        optional = spec.get("optional_header_fields") or {}
+        if optional:
+            L += ["| Optional field | Type | What it declares |", "|---|---|---|"]
+            for fname, fspec in optional.items():
+                if isinstance(fspec, dict):
+                    ftype = fspec.get("type", "")
+                    desc = _oneline(fspec.get("description", ""))
+                    values = fspec.get("values")
+                    if values:
+                        allowed = ", ".join(f"`{v}`" for v in values)
+                        desc = f"{desc} Allowed: {allowed}." if desc else f"Allowed: {allowed}."
+                else:
+                    ftype, desc = "", _oneline(fspec)
+                L.append(f"| `{fname}` | {ftype or '—'} | {desc or '—'} |")
+            L.append("")
+
+    L += ["---", "", "## Allowed Values", ""]
+    L += ["| Field | Allowed values |", "|---|---|"]
+    for ename, values in enums.items():
+        L.append(f"| `{ename}` | " + ", ".join(f"`{v}`" for v in values) + " |")
+    L.append("")
+
+    L += [
+        "---",
+        "",
+        "## Connections",
+        "",
+        "A connection is a typed claim, not a tag. The validator holds you to it. If you cannot",
+        "say the sentence out loud about a pair of nodes, do not declare the edge.",
+        "",
+    ]
+    for cname, cspec in conns.items():
+        cspec = cspec or {}
+        L += [f"### `{cname}`", ""]
+        applies = cspec.get("applies_to") or []
+        if applies:
+            L.append("**Applies to:** " + ", ".join(f"`{a}`" for a in applies) + "  ")
+        if cspec.get("direction"):
+            L.append(f"**Direction:** {_oneline(cspec['direction'])}")
+        L.append("")
+        if cspec.get("description"):
+            L += [_oneline(cspec["description"]), ""]
+        if cspec.get("integrity_rule"):
+            L += [f"**The validator checks:** {_oneline(cspec['integrity_rule'])}", ""]
+        if cspec.get("anti_pattern"):
+            L += [f"**Anti-pattern:** {_oneline(cspec['anti_pattern'])}", ""]
+
+    L += ["---", "", "## Story Types", ""]
+    L += ["| `story_type` | What it models | INVEST gate |", "|---|---|---|"]
+    for sname, sspec in (taxonomy.get("story_types") or {}).items():
+        sspec = sspec or {}
+        L.append(
+            f"| `{sname}` | {_first_sentence(sspec.get('description'))} "
+            f"| {sspec.get('invest_gate', '—')} |"
+        )
+    L.append("")
+
+    L += [
+        "## Scene Types",
+        "",
+        "`scene_type` is the scene's **structural position** in its story.",
+        "",
+        "| `scene_type` | What it models |",
+        "|---|---|",
+    ]
+    legacy: list[tuple[str, dict]] = []
+    for sname, sspec in (taxonomy.get("scene_types") or {}).items():
+        sspec = sspec or {}
+        if sspec.get("status") == "legacy":
+            legacy.append((sname, sspec))
+            continue
+        L.append(f"| `{sname}` | {_first_sentence(sspec.get('description'))} |")
+    L.append("")
+
+    L += [
+        "## Coverage Roles",
+        "",
+        "`coverage_role` is what the scene **proves** — orthogonal to where it sits. A scene can be",
+        "structurally a `resolution` and prove the `happy-path`; another can be `standard` and prove",
+        "an `adversarial` case. The INVEST V and T checks and the object adversarial-coverage check",
+        "read this field.",
+        "",
+        "| `coverage_role` | What the scene proves |",
+        "|---|---|",
+    ]
+    _ROLE_MEANING = {
+        "happy-path": "The success case — the capability working as intended. Satisfies INVEST V (Valuable).",
+        "adversarial": "A specified failure mode. Satisfies INVEST T (Testable) and object adversarial coverage.",
+        "edge-case": "A boundary condition — valid, but at the limit of the specified behaviour.",
+        "discovery": "The character learning something about the world or the product.",
+        "decision": "The character making a choice that changes what follows.",
+    }
+    for role in enums.get("coverage_role", []):
+        L.append(f"| `{role}` | {_ROLE_MEANING.get(role, '—')} |")
+    L.append("")
+
+    if legacy:
+        L += [
+            "**Deprecated:** the values "
+            + ", ".join(f"`{n}`" for n, _ in legacy)
+            + " were once carried inside a compound `scene_type` array. The validator still honours",
+            "that convention so pre-v1.10 nodes keep validating, but new scenes must use `coverage_role`.",
+            "",
+        ]
+
+    L += [
+        "---",
+        "",
+        "## What the Validator Will Catch",
+        "",
+        "The integrity rules below are the structural claims the graph enforces. A `blocking` rule",
+        "means the model is broken and the finding cannot be overridden. A `warning` is a question",
+        "worth answering, not a verdict.",
+        "",
+    ]
+    rules = schema.get("integrity_rules") or []
+    for severity, heading in (("blocking", "Blocking"), ("warning", "Warning")):
+        matching = [r for r in rules if (r or {}).get("severity") == severity]
+        if not matching:
+            continue
+        L += [f"### {heading}", "", "| Rule | What it means |", "|---|---|"]
+        for r in matching:
+            L.append(f"| `{r.get('rule')}` | {_oneline(r.get('description'))} |")
+        L.append("")
+
+    other = [
+        r for r in rules
+        if (r or {}).get("severity") not in ("blocking", "warning")
+    ]
+    if other:
+        L += ["### Informational", "", "| Rule | What it means |", "|---|---|"]
+        for r in other:
+            L.append(f"| `{r.get('rule')}` | {_oneline(r.get('description'))} |")
+        L.append("")
+
+    L += [
+        "---",
+        "",
+        "Regenerate this file with `python tools/nsm_context.py guide`. The drift check",
+        "(`guide --check`, BR-G10) fails CI when it is stale.",
+        "",
+    ]
+
+    return "\n".join(L)
+
+
+def write_guide(output: Optional[Path] = None, check: bool = False) -> int:
+    dest = output or GUIDE_PATH
+    rendered = render_guide()
+
+    if check:
+        if not dest.exists():
+            print(f"FAIL: {dest} does not exist — run: python tools/nsm_context.py guide",
+                  file=sys.stderr)
+            return 1
+        if dest.read_text(encoding="utf-8") != rendered:
+            print(
+                f"FAIL: {dest} is stale — it no longer matches the meta files it derives from.\n"
+                f"Regenerate it with: python tools/nsm_context.py guide",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"OK: {dest.name} is current with schema v{_schema()['version']}")
+        return 0
+
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(rendered, encoding="utf-8")
+    size_kb = len(rendered.encode("utf-8")) / 1024
+    print(f"authoring guide -> {dest} ({size_kb:.1f} KB, schema v{_schema()['version']})")
+    return 0
 
 
 # ─── Entry point ──────────────────────────────────────────────────────────────
@@ -516,9 +796,18 @@ def export_context(
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="nsm_context",
-        description="NSM authoring context export — produce a system-prompt-ready context package.",
+        description="NSM authoring context export and schema-derived authoring guide generation.",
     )
     sub = parser.add_subparsers(dest="command")
+
+    gd = sub.add_parser(
+        "guide",
+        help="Generate the schema-derived authoring guide (docs/AUTHORING-GUIDE.generated.md)",
+    )
+    gd.add_argument("--output", "-o", default=None, type=Path,
+                    help=f"Output file path (default: {GUIDE_PATH.relative_to(ROOT).as_posix()})")
+    gd.add_argument("--check", action="store_true",
+                    help="Do not write; exit non-zero if the committed guide is stale (BR-G10)")
 
     exp = sub.add_parser("export", help="Export authoring context for a universe")
     grp = exp.add_mutually_exclusive_group()
@@ -532,6 +821,10 @@ def main() -> None:
                      help="Output format: md (default) or json")
 
     args = parser.parse_args()
+
+    if args.command == "guide":
+        sys.exit(write_guide(output=args.output, check=args.check))
+
     if args.command != "export":
         parser.print_help()
         sys.exit(0)
