@@ -45,10 +45,10 @@ Story Complete is a **validation service**. It does not provide an authoring too
 | Priority | Item | Type | Dependency |
 |---|---|---|---|
 | ~~1~~ | ~~Authoring instructions: spec-repo kit + generated authoring guide (Goal #15)~~ | — | ✅ Complete 2026-07-11 |
-| **2** | Engine packaging + hook templates (Goal #15) | **Build** | `pyproject.toml` + console entrypoint; PostToolUse/pre-commit hooks generalized to spec repos that don't vendor the engine |
-| **3** | GitHub Action merge gate — in-runner (Goal #10, internal variant) | **Build** | Requires #2 (pinned engine install); no hosted dependency |
+| ~~2~~ | ~~Engine packaging + hook templates (Goal #15)~~ | — | ✅ Complete 2026-07-11 — engine installs from a pinned tag; `nsm-validate` / `nsm-context` / `nsm-serialize` |
+| **3** | GitHub Action merge gate — in-runner (Goal #10, internal variant) | **Build** | Unblocked — installs the engine at a pinned tag and runs `nsm-validate` in-runner; no hosted dependency |
 | **4** | Drift-detection minimum (Goal #13, first item) | **Build** | Before multi-contributor authoring begins |
-| **5** | Pilot universe + team onboarding (Goal #15) | **Author** | Requires #2–#3 |
+| **5** | Pilot universe + team onboarding (Goal #15) | **Author** | Requires #3 |
 | **6** | Marionette Test Suite Validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #5 for a live target |
 | **7** | Cowork connector (Goal #10): hosted MCP vs sandbox-local | **Decide → Build** | The only tier that transmits universe content; Supabase + Fly.io provisioning are conditional on this decision |
 
@@ -483,11 +483,7 @@ Everything required for a product & software engineering team to author and vali
 
 **Authoring instructions (prevention layer):** ✅ Complete (2026-07-11) — spec-repo `CLAUDE.md` template, Cowork project-instructions template, schema-derived authoring guide (`nsm_context.py guide`) with CI drift check (BR-G10), and both runbooks. See [CHANGELOG.md](CHANGELOG.md).
 
-**Local tier (enforcement layer — no Docker; Pass 1–3 is stdlib + PyYAML):**
-- [ ] Engine packaging: `pyproject.toml` + console entrypoint, installable from a pinned git tag so spec repos and CI pin identical versions without vendoring the engine
-- [ ] Release/versioning policy: semver on the engine tag; schema-version compatibility statement per release; upgrade path documented for spec repos pinned to older tags
-- [ ] Generalize `.claude/hooks/validate_node.py` (PostToolUse) to call the installed package — currently locates the engine by walking up to `nsm/validate.py`, which fails in spec repos that don't contain the engine
-- [ ] Pre-commit hook template for spec repos (catches manual/non-Claude edits)
+**Local tier (enforcement layer — no Docker; Pass 1–3 is stdlib + PyYAML):** ✅ Complete (2026-07-11) — `pyproject.toml` + three console entrypoints installable from a pinned tag; `docs/VERSIONING.md` release policy; PostToolUse hook generalized to spec repos; pre-commit hook template. See [CHANGELOG.md](CHANGELOG.md).
 
 **PR gate:**
 - [ ] GitHub Action (composite, org-private): checkout → install engine at pinned tag → `validate.py --path` in-runner → required status check; `contradicts` merge-block via branch protection

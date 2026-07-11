@@ -41,7 +41,7 @@ except ImportError:
 from _node_io import NodeFile, Issue, parse_node, load_nodes
 from _common import (
     apply_milestone_filter, _load_yaml_sections,
-    _get_genre_profile, _load_genre_profiles,
+    _get_genre_profile, _load_genre_profiles, resolve_universes_dir,
 )
 from _pass1 import run_pass1
 from _pass2 import run_pass2
@@ -51,7 +51,7 @@ from _pass4 import run_pass_4 as run_pass4
 # ─── Paths ───────────────────────────────────────────────────────────────────
 
 REPO_ROOT          = Path(__file__).resolve().parent.parent
-UNIVERSES_DIR = REPO_ROOT / "universes"
+UNIVERSES_DIR      = resolve_universes_dir()
 TEST_DIR           = Path(__file__).resolve().parent / "test"
 NSM_DIR            = Path(__file__).resolve().parent
 
@@ -159,13 +159,22 @@ def _issue_key(item: dict) -> tuple:
             item.get("field", ""), item.get("severity", ""))
 
 
-def _run_fixture(fixture_dir: Path) -> tuple[bool, list[str]]:
+def _run_fixture(fixture_dir: Path) -> tuple[str, list[str]]:
     """
-    Run validation against a single fixture. Returns (passed, list_of_diff_messages).
+    Run validation against a single fixture.
+
+    Returns (status, messages) where status is "pass", "fail", or "skip".
+
+    A fixture skips when it names a reference universe that is not present. That
+    happens when the engine is pip-installed without the source repo: the golden
+    fixtures assert against universes/, which is content, not engine, and is not
+    shipped in the package. Skipping is the honest answer — validating whatever
+    universes/ happens to sit in the working directory would produce a pass or a
+    fail that means nothing.
     """
     expected_path = fixture_dir / "expected.yaml"
     if not expected_path.exists():
-        return False, [f"  Missing expected.yaml in {fixture_dir.name}"]
+        return "fail", [f"  Missing expected.yaml in {fixture_dir.name}"]
 
     with expected_path.open(encoding="utf-8") as f:
         expected = yaml.safe_load(f)
@@ -178,7 +187,7 @@ def _run_fixture(fixture_dir: Path) -> tuple[bool, list[str]]:
         schema_meta = _load_yaml_sections(NSM_DIR / "meta.schema.yaml")
         current_schema = schema_meta.get("version", "")
         if current_schema and exp_schema != current_schema:
-            return False, [
+            return "fail", [
                 f"  schema_version: fixture declares '{exp_schema}', "
                 f"current schema is '{current_schema}' "
                 f"— update schema_version in expected.yaml"
@@ -193,9 +202,22 @@ def _run_fixture(fixture_dir: Path) -> tuple[bool, list[str]]:
         resolved = (fixture_dir / universe_path).resolve()
         if resolved.exists():
             nodes = load_nodes(resolved, tag_filter)
-        else:
-            # Fallback: scan all universes/ for matching tag
+        elif tag_filter and UNIVERSES_DIR.is_dir():
+            # Fallback: scan all universes/ for matching tag. Only legitimate when a
+            # tag filter identifies the intended nodes.
             nodes = load_nodes(UNIVERSES_DIR, tag_filter)
+        else:
+            # The named universe is not here and nothing identifies its nodes. Do not
+            # guess: scanning whatever universes/ is in the working directory would
+            # validate different content against this fixture's expectations and
+            # report a pass or fail that means nothing.
+            nodes = {}
+
+        if not nodes:
+            return "skip", [
+                f"  reference universe '{universe_path}' not available "
+                f"— golden fixtures need the source repository"
+            ]
     else:
         # Inline fixtures: load .md files from the fixture directory itself
         nodes = load_nodes(fixture_dir)
@@ -245,7 +267,7 @@ def _run_fixture(fixture_dir: Path) -> tuple[bool, list[str]]:
         if exp_warnings[key] < count:
             diffs.append(f"  Unexpected warning: {key}")
 
-    return (len(diffs) == 0), diffs
+    return ("pass" if not diffs else "fail"), diffs
 
 
 def run_test_mode() -> int:
@@ -257,14 +279,20 @@ def run_test_mode() -> int:
 
     passed = 0
     failed = 0
+    skipped = 0
 
     print(f"Running {len(fixtures)} test fixtures...\n")
     for fixture_dir in fixtures:
         name = fixture_dir.name
-        ok, diffs = _run_fixture(fixture_dir)
-        if ok:
+        status, diffs = _run_fixture(fixture_dir)
+        if status == "pass":
             print(f"  PASS  {name}")
             passed += 1
+        elif status == "skip":
+            print(f"  SKIP  {name}")
+            for d in diffs:
+                print(d)
+            skipped += 1
         else:
             print(f"  FAIL  {name}")
             for d in diffs:
@@ -272,12 +300,17 @@ def run_test_mode() -> int:
             failed += 1
 
     print(f"\n{passed}/{passed + failed} fixtures passed.")
+    if skipped:
+        print(f"{skipped} fixture(s) skipped — reference universes not present.")
     if failed:
         print(f"{failed} fixture(s) failed.")
         return 1
     print("All fixtures passed.")
 
     # ── Business Rule Coverage Check ─────────────────────────────────────────
+    # The coverage gate cross-checks the BR catalog against the fixture corpus,
+    # both of which live in the source repo. It has nothing to say about an
+    # installed engine, so it is skipped there rather than failed.
     print()
     catalog = REPO_ROOT / "docs" / "BUSINESS-RULES.md"
     if catalog.exists():

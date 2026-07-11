@@ -32,6 +32,24 @@ from _node_io import Issue, NodeFile
 _NSM_DIR = Path(__file__).resolve().parent
 
 
+def resolve_universes_dir() -> Path:
+    """Locate the universes/ directory to operate on.
+
+    In this repository the engine sits beside the universes it validates, so
+    `<repo>/universes` is correct. Once the engine is pip-installed into a spec
+    repository it lives in site-packages, where no `universes/` exists — the
+    universes belong to the repo the author is standing in. Fall back to the
+    working directory in that case.
+
+    Both resolve identically for in-repo use, where the working directory is the
+    repo root.
+    """
+    beside_engine = _NSM_DIR.parent / "universes"
+    if beside_engine.is_dir():
+        return beside_engine
+    return Path.cwd() / "universes"
+
+
 # ─── Schema constants ────────────────────────────────────────────────────────
 
 TYPE_PREFIXES = {

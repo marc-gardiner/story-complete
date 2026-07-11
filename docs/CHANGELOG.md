@@ -5,6 +5,27 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Engine packaging — installable validator (Goal #15, Priority 2)] — 2026-07-11
+
+Turns the validator from a thing that only runs inside this repository into a package a spec repository can depend on at a pinned version. Unblocks Priority 3 (the in-runner GitHub Action merge gate), which needs a pinned tag to install.
+
+### Added
+- `pyproject.toml` — the engine as an installable package. Three console entrypoints: `nsm-validate`, `nsm-context`, `nsm-serialize`. Base dependency is PyYAML alone — the local tier must install and run with no Docker, no service, and no network, so the MCP server's dependencies are an optional `[mcp]` extra a validating spec repo never installs. Meta files and regression fixtures ship as package data: the validator reads its rules from the meta files at run time, so an install without them is not a working validator
+- `nsm/_common.py` — `resolve_universes_dir()`: `universes/` beside the engine when running from a clone, falling back to the working directory when the engine is installed in site-packages and the universes belong to the repo the author is standing in. Both resolve identically in-repo
+- `docs/VERSIONING.md` — semver policy on the engine tag, keyed to *validator behaviour as observed by a spec repo* (a check that newly fails a previously-valid universe is a MAJOR, regardless of intent); schema-compatibility table; upgrade path; release checklist
+- `templates/spec-repo/` — what a spec repo copies: the generalized PostToolUse hook, a pre-commit hook (catching the edits Claude Code never sees — hand edits, merges, bulk replacements), and a README covering install, layout, and hook registration
+- `tests/test_packaging.py` — 8 tests guarding the three things that silently break an installed engine: universe resolution, console entrypoints actually importing, and the spec-repo hook template drifting from the hook it was copied from
+- `.github/workflows/validate.yml` — packaging smoke test: clean venv, install, run the console scripts from a spec repo containing a universe and no engine
+
+### Changed
+- `.claude/hooks/validate_node.py` — locates the repo root by `universes/` rather than by `nsm/validate.py` (which exists only in the engine's own repo, so the hook silently did nothing in a spec repo), and runs a vendored engine when present, else the installed `nsm-validate`. When no engine is found it now says so: a silent no-op means an author edits nodes for an hour believing they are being validated
+- `tools/serialize.py`, `tools/nsm_context.py`, `tools/mcp_server.py` — universes directory via `resolve_universes_dir()`
+
+### Fixed
+- `nsm/validate.py` — a fixture declaring a `universe_path` that does not resolve fell back to scanning whatever `universes/` was in the working directory, with no tag filter to identify the intended nodes. Under an installed engine this validated a *different universe* against the fixture's expectations and reported a pass or fail that meant nothing. The fallback is now taken only when a `tag_filter` identifies the nodes; otherwise the fixture reports `SKIP` rather than guessing. `_run_fixture` returns a three-state status (`pass` / `fail` / `skip`) and `--test` reports skips. In-repo behaviour is unchanged (94/94); an installed engine reports 91/91 with the three golden fixtures skipped, since they assert against this repo's reference universes, which are content rather than engine and are not shipped
+
+---
+
 ## [Authoring instructions kit — internal deployment track (Goal #15, Priority 1)] — 2026-07-11
 
 The prevention layer of the internal-team deployment track: everything a spec-repo author reads before writing a node. Closes Priority 1 of the Active Priority Stack; unblocked by the `coverage_role` schema prerequisite (v1.10) shipped 2026-07-10.

@@ -39,6 +39,22 @@ jobs:
         run: python nsm/validate.py --format json | tee validation-report.json
         shell: bash
 
+      # Proves the engine still installs into a repo that does not contain it —
+      # the spec-repo case. A clean venv, a universe and nothing else, and the
+      # console scripts have to work from there.
+      - name: Packaging smoke test (spec-repo install)
+        shell: bash
+        run: |
+          set -e
+          python -m venv /tmp/engine-venv
+          /tmp/engine-venv/bin/pip install -q .
+          mkdir -p /tmp/spec-repo/universes
+          cp -r universes/three-pigs /tmp/spec-repo/universes/
+          cd /tmp/spec-repo
+          /tmp/engine-venv/bin/nsm-validate --universe three-pigs
+          /tmp/engine-venv/bin/nsm-validate --test
+          /tmp/engine-venv/bin/nsm-context export --universe three-pigs
+
       - name: Upload validation report
         if: always()
         uses: actions/upload-artifact@v4
