@@ -9,9 +9,11 @@
     "context-exported": "a {universe}.context.md (or .json) file exists containing the four authoring context sections sized for system prompt injection",
     "character-state-known": "the authoring agent has the last known entry/exit emotional state for every character appearing in authored scenes",
     "world-state-known": "the authoring agent has the full set of satisfiable {source, outcome} pairs available as typed precondition sources",
-    "gaps-surfaced": "the authoring agent has identified stub nodes, scenes without world_change, prose preconditions, isolated stories, and orphaned scenes"
+    "gaps-surfaced": "the authoring agent has identified stub nodes, scenes without world_change, prose preconditions, isolated stories, and orphaned scenes",
+    "authoring-guide-generated": "a schema-derived authoring guide exists describing every node type's fields, allowed values, connection semantics, and taxonomy, regenerated from the meta files rather than hand-maintained",
+    "guide-drift-detected": "a guide that no longer matches the meta files it derives from fails the drift check rather than silently misinforming authors"
   },
-  "exposes": ["context-exported", "gaps-surfaced"],
+  "exposes": ["context-exported", "gaps-surfaced", "authoring-guide-generated"],
   "depends_on": ["object.nsm-validator"],
   "tags": ["story-complete", "product-governance"],
   "connections": {
@@ -35,7 +37,15 @@ The document has four sections:
 
 **3. Graph Gaps.** Five gap categories: stub nodes referenced by active nodes (foreshadowed or in draft story scenes[]); scenes without `world_change` (especially those needed as precondition sources); prose preconditions that could be formalized as `condition.` nodes; isolated stories with no ordering connections; and scenes not yet included in any story. Gap analysis tells the authoring agent where the graph is incomplete and what to author next.
 
-**4. Schema Quick Reference.** Required and key optional fields per node type, in a compact table. The authoring agent uses this as an in-context reminder rather than having to read `nsm/meta.schema.yaml` separately.
+**4. Schema Quick Reference.** Required and key optional fields per node type, in a compact table, read from `nsm/meta.schema.yaml` at run time rather than restated in code. The authoring agent uses this as an in-context reminder rather than having to read the schema separately.
+
+## The Generated Authoring Guide
+
+`tools/nsm_context.py guide` produces a second, universe-independent artifact: `docs/AUTHORING-GUIDE.generated.md`. Where the context export describes *one universe's current state*, the guide describes *the schema itself* — every node type's required and optional fields, the Pass 1 blocking and warning field sets, every enum's allowed values, the connection type semantics, the story and scene taxonomy, and the integrity rules an author can violate. It is the field reference a spec repository ships to its authors.
+
+It is generated, never hand-written. Every claim in it is read from `nsm/meta.schema.yaml`, `nsm/meta.connection-types.yaml`, or `nsm/meta.story-taxonomy.yaml` at generation time. This is what makes it trustworthy: a hand-maintained guide drifts from the schema silently, and a stale field reference is worse than none — it tells an author something false with authority.
+
+The output is deterministic. There is no timestamp and no universe-specific content, so regenerating an unchanged schema produces a byte-identical file. That determinism is what makes the drift check possible: `guide --check` regenerates the guide, compares it to the committed copy, and exits non-zero when they differ. The check runs in CI (BR-G10). A schema version bump that does not regenerate the guide fails the build.
 
 ## What It Does Not Do
 
@@ -43,7 +53,7 @@ The authoring context does not replace validation. It is a pre-authoring tool, n
 
 The authoring context does not rank or prioritize gaps. It reports them; the authoring agent or the human author decides which gap to address next.
 
-The authoring context is a generated artifact and is gitignored. It is regenerated at the start of each authoring session, not stored in version control. The markdown nodes are the source of truth.
+The context export is a generated artifact and is gitignored. It is regenerated at the start of each authoring session, not stored in version control. The markdown nodes are the source of truth. The generated authoring guide is the exception: it is committed, because a spec repository's authors must be able to read it without running the engine — and because a committed copy is what the drift check compares against.
 
 ## What It Depends On
 
