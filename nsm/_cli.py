@@ -30,13 +30,18 @@ from validate import validate_universe, run_test_mode, UNIVERSES_DIR
 # ─── JSON output ─────────────────────────────────────────────────────────────
 
 def _issue_to_dict(issue: Issue) -> dict:
-    return {
+    d = {
         "node_id":  issue.node_id,
         "pass":     issue.pass_num,
         "field":    issue.field,
         "severity": issue.severity,
         "reason":   issue.reason,
     }
+    # Emitted only when the check declares one, so consumers can look the rule up in
+    # the meta files. Omitted rather than blank for checks that carry no id yet.
+    if issue.rule_id:
+        d["rule_id"] = issue.rule_id
+    return d
 
 
 def _overall(result: dict) -> str:

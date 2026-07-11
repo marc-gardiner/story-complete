@@ -38,7 +38,7 @@ if str(_HERE) not in _sys.path:
 from typing import Optional
 
 from _node_io import Issue, NodeFile
-from _common import _apply_genre_override, _get_story_scenes
+from _common import _apply_genre_override, _get_story_scenes, gate_severity
 
 from _pass3_graph import (
     _p3_check_circular_follows_from,
@@ -140,7 +140,13 @@ def run_pass3(
     _go = genre_overrides or {}
     _override_contradicts  = _apply_genre_override("block", _go.get("contradicts_unresolved"))
     _override_precond      = _apply_genre_override("block", _go.get("precondition_satisfiability"))
-    _override_adversarial  = _apply_genre_override("warn",  _go.get("adversarial_scene_required"))
+    # The three INVEST rules a genre profile may override take their *base* severity
+    # from the gate spec, not from a literal here — a literal is a second statement
+    # of the rule, and second statements drift (BR-G11).
+    _override_adversarial  = _apply_genre_override(
+        gate_severity("invest.t-no-adversarial", "warn"),
+        _go.get("adversarial_scene_required"),
+    )
     _override_propp        = _apply_genre_override("block", _go.get("propp_sequence_check"))
     _has_genre             = bool(genre)
     _propp_loc_raw         = _go.get("propp_location_check", "suppressed")
@@ -149,8 +155,12 @@ def run_pass3(
     _override_propp_acq    = _apply_genre_override("warn", _propp_acq_raw) if _has_genre else None
     _branching_raw         = _go.get("branching_outcomes_required", "suppressed")
     _override_branching    = _apply_genre_override("block", _branching_raw) if _has_genre else None
-    _override_invest_i     = _apply_genre_override("warn",  _go.get("invest_i_check"))
-    _override_happy_path   = _apply_genre_override("warn",  _go.get("happy_path_required"))
+    _override_invest_i     = _apply_genre_override(
+        gate_severity("invest.i-dependent-story", "warn"), _go.get("invest_i_check"),
+    )
+    _override_happy_path   = _apply_genre_override(
+        gate_severity("invest.v-no-happy-path", "warn"), _go.get("happy_path_required"),
+    )
 
     _p3_check_circular_follows_from(scenes, issues)
     _p3_check_unresolved_contradictions(scenes, _override_contradicts, issues)

@@ -47,7 +47,7 @@ Story Complete is a **validation service**. It does not provide an authoring too
 | ~~1~~ | ~~Authoring instructions: spec-repo kit + generated authoring guide (Goal #15)~~ | — | ✅ Complete 2026-07-11 |
 | ~~2~~ | ~~Engine packaging + hook templates (Goal #15)~~ | — | ✅ Complete 2026-07-11 — engine installs from a pinned tag; `nsm-validate` / `nsm-context` / `nsm-serialize` |
 | ~~3~~ | ~~GitHub Action merge gate — in-runner (Goal #10, internal variant)~~ | — | ✅ Complete 2026-07-11 — `action.yml` composite action; wheel published per release; branch protection makes the check required |
-| **4** | Drift-detection minimum (Goal #13, first item) | **Build** | Before multi-contributor authoring begins |
+| ~~4~~ | ~~Drift-detection minimum (Goal #13, first item)~~ | — | ✅ Complete 2026-07-11 — gate specs and gate code share one rule identity; divergence fails CI (BR-G11) |
 | **5** | Pilot universe + team onboarding (Goal #15) | **Author** | Build side unblocked. **Gated on the prior-inventions exclusion** (Goal #15 governance prerequisite) — the license now permits company use; the IP-ownership question does not |
 | **6** | Marionette Test Suite Validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #5 for a live target |
 | **7** | Cowork connector (Goal #10): hosted MCP vs sandbox-local | **Decide → Build** | The only tier that transmits universe content; Supabase + Fly.io provisioning are conditional on this decision |
@@ -451,7 +451,8 @@ These four layers must be in sync at all times. Today there is no mechanism to d
 
 **What needs to be designed and built:**
 
-- [ ] **Drift detection tests** — Pass 4 fixtures (or a pre-PR script) that cross-check `meta.invest-gate.yaml` and `meta.spidr-gate.yaml` conditions against what `_pass3_invest.py` and `_pass3_spidr.py` actually check; any divergence is a test failure, not a warning
+**Drift detection tests** ✅ Complete (2026-07-11) — the gate specs and the gate code now share one rule identity (`rule_id` on every `Issue`; severity read from the meta file, not restated in Python). `tests/test_gate_drift.py` fails on any of four divergences: a rule declared but not implemented, implemented but not declared, declared but exercised by no fixture, or a spec whose prose block contradicts its own `pass_3_rules` list. See [CHANGELOG.md](CHANGELOG.md).
+
 - [ ] **Schema change checklist in `docs/CONTRIBUTING.md`** — every file that must be reviewed on any schema field addition, taxonomy change, or validator pass addition; the checklist is checked off in the PR description before merge
 - [ ] **Reference universe coverage contract** — formal declaration (as a Pass 4 fixture) that career-compass and three-pigs must exercise every INVEST and SPIDR check, both pass and fail paths; gaps in coverage are fixture failures
 - [ ] **Changelog cross-referencing convention** — schema changelog entries in `meta.schema.yaml` must name the validator files, meta-gate files, and doc sections they affect; PR template requires the author to confirm each named file was reviewed
