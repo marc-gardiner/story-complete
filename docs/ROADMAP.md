@@ -505,6 +505,48 @@ Everything required for a product & software engineering team to author and vali
 
 ---
 
+### 16. Context Substrate Landscape — Derivability and a Stronger Kernel `[from landscape research, 2026-07-12]`
+
+Source: `docs/research/context-substrate-landscape.md` — a survey of adjacent approaches that organise context into a validated substrate for downstream consumers (spec-driven development tools, Palantir's Ontology, SHACL, policy-as-code, Pact, architecture fitness functions, Terraform, GSN assurance cases, EARS, dbt, agent-harness context files, neurosymbolic verification). It is the second landscape pass; Goal #14 is the first.
+
+**What changed since Goal #14 was written.** Three findings, each with a direct roadmap consequence:
+
+1. **Kiro now ships *derived* contradiction detection.** It auto-formalizes EARS acceptance criteria into SMT-lib and solves for satisfiability, catching inconsistency, incompleteness, and ambiguity (the last via semantic entropy across sampled formalizations). Story Complete's `contradicts` edge does not detect a contradiction — it records one the author already noticed. Kiro's own stated limitation is that it has no domain model of what is impossible, so it flags contradictions in situations that cannot occur. Story Complete *is* that domain model.
+2. **Repository context files measurably do not pay for themselves.** A controlled study over 138 repositories found LLM-generated context files *reduced* agent success rates (−0.5% to −2%) at +20–23% cost; human-written ones helped by ~4% at up to +19% cost. Whole-universe context injection is on the wrong side of this result.
+3. **The neurosymbolic literature is converging on Rule #1**, not obsoleting it. "LLM proposes, symbolic core disposes" is now the consensus architecture. The threat is therefore not that models learn to self-validate — it is that a competitor bolts on a stronger symbolic core. Reachability checking is a weaker kernel than satisfiability solving.
+
+**The defensibility claim this research supports:** every other tool in the field validates one artifact at a time — Kiro within a single feature spec, Pact at a single integration point, ArchUnit within one codebase. Story Complete validates the relationships *between* artifacts. That ground is genuinely unoccupied. It stays defensible only if the graph becomes **derivable** rather than hand-authored, and the kernel becomes **stronger than reachability**.
+
+**Candidates, ranked. Sequencing not yet decided — see the note below.**
+
+| # | Candidate | Borrowed from | Addresses | Effort |
+|---|---|---|---|---|
+| 1 | Universe ingest / graph derivation | Terraform `import`; Kiro auto-formalization | Authoring cost (the existential threat) | High |
+| 2 | Derived contradiction detection (SMT) | Kiro deep spec analysis | Symbolic core strength | High |
+| 3 | Task-scoped context export by default | Repository-context-file study; own `CLAUDE.md` | Authoring cost; context rot | Low |
+| 4 | Selective validation (changed nodes + downstream closure) | dbt `state:modified+` | Gate latency → adoption | Low |
+| 5 | Conformance ledger + `can-i-merge` | Pact Broker `can-i-deploy` | Turns Marionette from report into gate | Medium |
+| 6 | Declarative rule language (genre profiles as data) | SHACL; Cedar's legibility | Platform vs. linter | High |
+| 7 | Semantic entropy ambiguity gate | Kiro | Symbolic core strength | Medium |
+| 8 | `assumption.` as a typed node | GSN / SACM assurance cases | The buyer's product-health report | Medium |
+| 9 | Kinetic layer / node `exposures` | Palantir Ontology; dbt exposures | Impact analysis past the repo boundary | Medium |
+
+**The two that change the trajectory:**
+
+- [ ] **Universe ingest (#1)** — derive a draft universe from an existing codebase, issue tracker, and git history: every node `status: stub`, every inferred edge carrying a confidence score, every unresolved reference flagged. The human's job becomes *correcting a draft* rather than *authoring a graph*. Nobody hand-authors a typed graph for a product that already exists, and the policy-as-code adoption record shows precisely which of a 40-hour and a 40-minute onboarding cost gets adopted. **Note the overlap:** Goal #3b (OSS PRD ingestion), the Gherkin Bridge importer, and the Brownfield Test Suite Audit are all partial instances of this. Ingest is the general case those three are special cases of — a design decision is needed on whether to unify them.
+- [ ] **Derived contradiction detection (#2)** — compile `preconditions`, `world_change`, and `rules_in_effect` into SMT-lib and solve for unsatisfiable configurations. A solver is deterministic, so this lives inside Pass 3 without touching Rule #1. It costs the "stdlib + PyYAML only" property (`z3-solver` is a real dependency) — that trade needs an explicit decision. This converts `contradicts` from a field an author fills in to a defect the engine *finds*.
+
+**The two cheap wins — candidates for the Active Priority Stack:**
+
+- [ ] **Task-scoped context export (#3)** — the six-step story-scoped read sequence in `CLAUDE.md` is already specified and is better than what `nsm-context export` ships. Make `--scope story.X` the default and full-universe export the exception.
+- [ ] **Selective validation (#4)** — validate only changed nodes plus their downstream closure. Pass 2–3 are whole-graph operations (see Goal #10's note on incremental validation), so this is a *selection* optimisation over the loaded graph, not incremental validation in the Phase 5 stateful sense. Makes the merge gate fast enough to be invisible — the property that made architecture fitness functions stick where standalone validators died.
+
+**Not yet decided:** whether #1 becomes its own phase, folds into Goal #3b, or supersedes the Brownfield Test Suite Audit; whether the `z3-solver` dependency is acceptable; and whether #3 and #4 are promoted into the Active Priority Stack ahead of the pilot (Priority 5). Logged here so the candidates are not lost, not to force a sequencing decision today.
+
+**Positioning note:** the reference universes prove domain-agnosticism internally. To a VP Engineering evaluating a governance tool, `curse-of-strahd` as the largest universe in the repo carries a silent positioning cost. Worth a deliberate decision about the shop window rather than an accidental one.
+
+---
+
 ## Phase 3 — Validation Pipeline ✅ Complete
 
 Pass 1 (structural), Pass 2 (reference resolution), Pass 3 (semantic graph: satisfiability, reachability, world change closure, circular `follows_from`, coverage, INVEST, SPIDR, cross-story coherence, arc health, decision_log, milestone coherence, QUS conflict detection), Pass 4 (universe fixture assertions), genre-aware pass execution, variable resolver, instrumentation registry validation, Python tooling unit tests, GitHub Actions CI — all complete at schema v1.6.
