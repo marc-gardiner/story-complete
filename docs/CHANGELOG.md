@@ -5,6 +5,33 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [v0.2.0 — the universe root is resolved, not assumed (BR-G12)] — 2026-07-14
+
+**Engine 0.2.0 · Schema 1.10 · MINOR** — no schema change, and no new finding on any existing universe. A repo that adds no config file behaves exactly as it did at v0.1.0.
+
+Story Complete governs products that already exist, and a product that already exists already has a directory layout — one its own tooling refers to by path. `universes/` was hardcoded in three places, so adopting the engine meant restructuring the repo first. That is an adoption tax charged before the tool has shown any value, and Goal #16 names adoption cost as the existential threat.
+
+Chronium proved the point on contact. Its universe lives in `universe/` (singular), and against that layout the hooks did not fail — they *passed*. The pre-commit hook filtered staged paths through `grep -E '^universes/'`, matched nothing, found no universes to check, and exited green. The editor hook searched the edited file's path for a component named `universes`, found none, and returned without validating. An author could work for an hour, commit clean, and have been checked by nothing. **A validator that silently checks nothing is worse than no validator, because it is trusted.**
+
+### Added
+- **`universes_root` in `.story-complete.toml`** — a spec repo declares where its universes live; the engine adapts to the repo rather than the reverse. Relative to the config file, may be nested (`spec/universes`), found by walking up from the working directory. The default remains `universes/`, so the common case stays zero-config. Parsed with `tomllib` — stdlib at Python ≥3.11, which `pyproject.toml` already requires, so the local tier keeps its "nothing beyond PyYAML" property
+- **`nsm-context root`** — prints the resolved universe root, or exits 1 with the reason. This is the hooks' single source of truth: they no longer keep private copies of the convention, they *ask*, which is what makes it impossible for the CLI and the hooks to disagree about what they are governing
+- `docs/BUSINESS-RULES.md` — **BR-G12** (governance, machine-enforced)
+- `tests/test_universes_root_config.py` — 16 tests. The rule under test is the *failure mode*, not the config: a declared root that is missing, is a file, is absolute, escapes the repo, or sits in a malformed config must **raise**, never fall back. The nastiest case has its own test — `universes/` exists, the repo declared `universe/` and typo'd it, and falling back would validate a directory the author never named and call it success
+- `universes/story-complete/objects/object.nsm-validator.md` v1.6 — self-model currency: the `universe-root-resolved` outcome and the resolution order
+
+### Changed
+- `nsm/_common.py` — `resolve_universes_dir()` takes the config into account, and gains a `start` parameter so resolution is testable rather than implicitly bound to the process working directory. **Precedence changed:** `universes/` under the working directory now outranks `universes/` beside the engine. When the engine is pip-installed the latter is site-packages and never matched anyway; the order only decides the case where the two differ, and there the repo in front of you is the answer you meant. (Previously, running the engine's `validate.py` by absolute path from another repo would silently validate *Story Complete's* universes.)
+- `nsm/validate.py`, `tools/nsm_context.py` — a misconfigured root is held, not raised at import, so it surfaces as a one-line error from the command the author actually ran rather than an import-time traceback. `nsm-validate` exits **2** on a root that cannot be resolved, distinct from **1** for a universe that fails validation
+- `nsm/_cli.py` — refuses to proceed on an unresolvable root. `--path` bypasses resolution entirely, so an explicit path still works in a repo whose config is broken
+- `templates/spec-repo/pre-commit`, `.claude/hooks/validate_node.py` (and the engine's own copy) — both now resolve through the engine. The editor hook reaches it via the vendored `tools/nsm_context.py` when present and the installed console script otherwise, mirroring how it already chooses a validator, so it works in the engine's own repo without the package installed
+- `templates/spec-repo/README.md` — documents the config, and states plainly that a declared-but-absent root is a hard failure
+
+### Note
+Only the **anchor** is configurable. Beneath the root the layout is fixed: one directory per universe, each containing `characters/`, `locations/`, `objects/`, `scenes/`, `stories/`, `rules/`. The folder structure is the ontology (`CLAUDE.md`), and an ontology that each repo may rename is not one. This was a deliberate boundary, not an oversight.
+
+---
+
 ## [v0.1.0 — first packaged engine release] — 2026-07-14
 
 The first release a spec repository can pin to. Everything below this line already existed in the repo; what is new is that it is now installable as an immutable artifact, at a name that cannot change under a consumer's feet.

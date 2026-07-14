@@ -7,7 +7,7 @@ What to copy into a repository that holds a Story Complete universe but does not
 The engine is a Python package, pinned to a released tag so that your machine and CI run byte-identical logic:
 
 ```
-pip install "story-complete @ git+https://github.com/marc-gardiner/story-complete@v0.1.0"
+pip install "story-complete @ git+https://github.com/marc-gardiner/story-complete@v0.2.0"
 ```
 
 This gives you three commands: `nsm-validate`, `nsm-context`, `nsm-serialize`. They operate on the `universes/` directory of whatever repository you are standing in.
@@ -26,6 +26,25 @@ your-spec-repo/
   .claude/hooks/validate_node.py  # from this directory
   .git/hooks/pre-commit           # from this directory
 ```
+
+### If your universes do not live in `universes/`
+
+A repo that already exists already has a layout, and that layout already has references baked into its own tooling. You do not have to move anything. Declare the root instead, in `.story-complete.toml` at the repo root:
+
+```toml
+# The universes live in universe/ (singular), not the default universes/.
+universes_root = "universe"
+```
+
+The path is relative to the config file, and may be nested (`spec/universes`). The engine, the editor hook, and the pre-commit hook all resolve the root the same way, so they cannot disagree about what they are governing. Ask what they resolved with:
+
+```
+nsm-context root
+```
+
+Only the **anchor** is configurable. Beneath the root the structure is fixed — one directory per universe, each containing `characters/`, `locations/`, `objects/`, `scenes/`, `stories/`, `rules/`. The folder structure is the ontology, and an ontology each repo may rename is not one.
+
+**A declared root that does not exist is a hard failure, never a fallback.** If you typo `universe` as `univrse`, the engine exits non-zero and tells you — it does not quietly validate `universes/` instead, and it does not report success on a run that found nothing. A validator that silently checks nothing is worse than no validator, because you trust it.
 
 ## 3. Install the hooks
 

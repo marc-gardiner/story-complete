@@ -2,7 +2,7 @@
 {
   "id": "object.nsm-validator",
   "type": "object",
-  "version": "1.5",
+  "version": "1.6",
   "status": "active",
   "owned_by": "story-complete-team",
   "outcomes": {
@@ -12,9 +12,10 @@
     "contradiction-flagged": "Pass 3 has detected at least one unresolved contradicts connection and reported it at the severity set by the genre profile",
     "engine-installed": "the engine is installed from a pinned version into a repository that does not contain it, exposing nsm-validate, nsm-context, and nsm-serialize as commands that operate on the working repository's universes",
     "merge-gate-enforced": "a pull request carrying a blocking finding cannot be merged — validation runs in the CI runner and reports a required status check, so an unresolved contradiction is structurally unmergeable rather than merely discouraged",
-    "gate-drift-detected": "a divergence between what a gate spec declares and what the gate code enforces fails the build — every Pass 3 gate issue carries the rule_id declared in the meta file, and severity is read from the meta file rather than restated in code"
+    "gate-drift-detected": "a divergence between what a gate spec declares and what the gate code enforces fails the build — every Pass 3 gate issue carries the rule_id declared in the meta file, and severity is read from the meta file rather than restated in code",
+    "universe-root-resolved": "the engine locates the universes it governs without dictating the repository's layout — a spec repo may declare universes_root in .story-complete.toml, and a root that is declared but absent is a blocking failure rather than a run that silently validates nothing"
   },
-  "exposes": ["validation-passed", "validation-warned", "validation-failed", "contradiction-flagged", "engine-installed", "merge-gate-enforced"],
+  "exposes": ["validation-passed", "validation-warned", "validation-failed", "contradiction-flagged", "engine-installed", "merge-gate-enforced", "universe-root-resolved"],
   "tags": ["story-complete", "product-governance"],
   "connections": {
     "scenes": [
@@ -54,9 +55,24 @@ Every validation run is genre-aware. The validator reads the universe node's `ge
 
 ## Distribution — the Installable Engine
 
-The validator is packaged (`pyproject.toml`) and installs from a pinned git tag into a repository that does not contain it. Installing exposes three commands — `nsm-validate`, `nsm-context`, `nsm-serialize` — which operate on the `universes/` directory of whatever repository the author is standing in.
+The validator is packaged (`pyproject.toml`) and installs from a pinned git tag into a repository that does not contain it. Installing exposes three commands — `nsm-validate`, `nsm-context`, `nsm-serialize` — which operate on the universe root of whatever repository the author is standing in.
 
 This is what makes the spec repository possible: a team authors universes in their own repo, with no copy of the engine inside it. The alternative — vendoring the engine into every spec repo — produces one drifting copy per team and makes a validator fix something that has to be hand-carried.
+
+## Locating the Universe Root
+
+The engine governs products that already exist, and a product that already exists already has a directory layout — one its own tooling refers to. Requiring every adopting repo to restructure itself to suit the validator is an adoption tax paid before the tool has demonstrated any value, and it is the kind of tax that decides whether a governance tool is adopted at all.
+
+So the universe root is **resolved, not assumed**, in this order:
+
+1. `--path <dir>` — an explicit universe directory, overriding everything below.
+2. `universes_root` in `.story-complete.toml`, found by walking up from the working directory to the repository root. The value is a directory relative to that file.
+3. `universes/` beside the engine — the in-repo case, where the engine sits next to the universes it validates.
+4. `universes/` under the working directory — the installed case, where the engine lives in site-packages and the universes belong to the repo the author is standing in.
+
+Only the **anchor** is configurable. The structure beneath it is not: a universe root contains one directory per universe, and each of those contains `characters/`, `locations/`, `objects/`, `scenes/`, `stories/`, and `rules/`. The folder structure is the ontology, and an ontology that each repo may rename is not one.
+
+**The failure mode is the rule (BR-G12).** A declared root that does not exist — or that escapes the repository — is a blocking failure. The engine never falls back to a default when an explicit declaration fails to resolve, and never reports success on a run that found no universes. A validator that quietly checks nothing is worse than one that is absent, because the author believes they were checked. The same resolution is shared by the CLI, the editor hook, and the pre-commit hook, so all three agree on what they are governing.
 
 Pass 1–3 depend on nothing but the Python standard library and PyYAML. That constraint is deliberate and load-bearing: the local tier has to install and run on an engineer's machine with no Docker, no service, and no network call. The MCP server's dependencies are an optional extra, so a spec repo that only validates never installs them.
 
