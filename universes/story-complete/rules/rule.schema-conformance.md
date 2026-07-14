@@ -2,11 +2,11 @@
 {
   "id": "rule.schema-conformance",
   "type": "rule",
-  "version": "1.0",
+  "version": "1.1",
   "status": "active",
   "owned_by": "story-complete-team",
   "category": "reliability",
-  "assertion": "Every node file must declare a valid id matching its type prefix, a status in the allowed enum, and all required fields for its node type. Violation blocks the node from passing Pass 1.",
+  "assertion": "Every node file must declare a valid id matching its type prefix, all required fields for its node type, and a value drawn from the declared vocabulary for every field that has one. No field may declare a controlled vocabulary that nothing enforces. Violation blocks the node from passing Pass 1.",
   "applies_to": ["object.nsm-validator"],
   "review_frequency": "on-architecture-change",
   "mitigation": "Pass 1 reports the specific node, field, and invalid or missing value. The fix is always local to the failing file — correct the field and re-run. No graph restructuring required.",
@@ -39,6 +39,10 @@ Schema conformance is Pass 1: the first gate, the lowest bar, the easiest fix. A
 **BR-S7 â€” universe.genre valid.** Genre must reference a profile in `meta.genre-profiles.yaml`. Unknown genres mean check severity overrides cannot be applied.
 
 **BR-S9 â€” pass_threshold in range.** `pass_threshold` must be in `[0.0, 1.0]`. A threshold of 1.5 is undefined behaviour.
+
+**BR-S17 â€” every declared vocabulary is enforced.** This is the rule that makes the others structural rather than incidental. Pass 1 does not carry a hand-written check per enum field; it reads the `enum_enforcement` table in `nsm/meta.schema.yaml`, which names every field that has a controlled vocabulary and the registry its values must come from. BR-S3, BR-S4, BR-S5, BR-S6, BR-S13 and BR-S16 are all enforced *through* that one table. Adding a vocabulary to the schema and forgetting to enforce it is no longer possible: the field is either in the table and checked, or it has no vocabulary to violate.
+
+The fields this closed were the argument for it. `prominence`, `world_change[].outcome_type`, and `story_type` each declared a vocabulary in the schema, and nothing anywhere in `nsm/*.py` checked any of them. An author could write `prominence: high` or `outcome_type: information-disclosed` and the validator would report the universe clean â€” forever. Worse, the downstream checks that consume those fields do not fail on an unrecognised value; they skip it. `_pass3_propp` silently exempted any story whose `story_type` it did not recognise from Proppian sequence validation. `cov.signal-reaction-symmetry` never fired on a signal outcome spelled any other way. The author was not merely unwarned â€” they were told they were covered.
 
 ## When the Rule Breaks
 

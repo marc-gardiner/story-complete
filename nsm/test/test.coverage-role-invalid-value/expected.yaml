@@ -3,7 +3,7 @@ business_rule: [BR-S16]
 description: >
   Scene declares coverage_role: 'sunny-path', which is not in the schema enum
   (happy-path, adversarial, edge-case, discovery, decision) — Pass 1 must block.
-schema_version: "1.10"
+schema_version: "1.11"
 
 pass_1_result: fail
 pass_2_result: skip

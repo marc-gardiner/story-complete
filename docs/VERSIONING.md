@@ -46,6 +46,7 @@ Every release states the schema version it enforces. The schema and the engine v
 |---|---|---|---|
 | v0.1.0 | 0.1.0 | 1.10 | First packaged release. `coverage_role`; INVEST V/T read it with legacy `scene_type` fallback. |
 | v0.2.0 | 0.2.0 | 1.10 | MINOR. Configurable universe root (`universes_root` in `.story-complete.toml`) and `nsm-context root`. No schema change; no new finding on any existing universe. A repo that does not add the config file is unaffected. |
+| v0.3.0 | 0.3.0 | 1.11 | **BREAKING.** BR-S17: every field that declares a controlled vocabulary is now enforced at Pass 1. `prominence`, `world_change[].outcome_type` and `story_type` were previously unchecked — a universe carrying an invented value validated clean. Those values now block. See the migration in `docs/CHANGELOG.md`; a repo can find its own violations by upgrading and reading the Pass 1 output. |
 
 A spec repo pinned to an older engine keeps validating against that engine's schema. It does not silently acquire new checks. That is the point of the pin — but it also means an unattended pin decays: the repo stops receiving fixes and stops being checked against rules the rest of the org has adopted.
 

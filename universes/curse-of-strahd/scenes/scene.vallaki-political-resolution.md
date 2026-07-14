@@ -26,12 +26,12 @@
     {
       "id": "baron-standing-determined",
       "description": "The Baron's rule is reinforced (party aligned with him) or explicitly under threat (party allied with Wachter); the political trajectory toward the festival crisis is established",
-      "outcome_type": "state"
+      "outcome_type": "state-change"
     },
     {
       "id": "vallaki-anchor-established",
       "description": "The party has a foothold in Vallaki — a faction that will vouch for them, provide shelter, or at minimum not actively work against them during the festival arc",
-      "outcome_type": "state"
+      "outcome_type": "state-change"
     }
   ],
   "tags": [

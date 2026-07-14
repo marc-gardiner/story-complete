@@ -26,12 +26,12 @@
     {
       "id": "kiril-threat-resolved",
       "description": "Kiril Stoyanovich is dead, driven off, or still alive but the pack is too disrupted to pursue — the immediate lycanthropy threat to Barovia's roads is reduced",
-      "outcome_type": "state"
+      "outcome_type": "state-change"
     },
     {
       "id": "zuleika-debt-honored",
       "description": "Zuleika Toranescu's cooperation — she wanted Kiril dead in exchange for Emil's release — has produced an outcome; her position within the pack is changed",
-      "outcome_type": "state"
+      "outcome_type": "state-change"
     }
   ],
   "tags": [

@@ -5,7 +5,7 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "test",
-  "story_type": "core-flow",
+  "story_type": "core-journey",
   "connections": {
     "scenes": [
       "scene.complex-scene"

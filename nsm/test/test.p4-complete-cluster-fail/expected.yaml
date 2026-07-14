@@ -1,7 +1,7 @@
 id: test.p4-complete-cluster-fail
 business_rule: [BR-P3]
 description: "scene.scene-b has no contrasts_with reference to scene.scene-a — complete_cluster assertion must block on scene.scene-b"
-schema_version: "1.10"
+schema_version: "1.11"
 
 pass_1_result: pass
 pass_2_result: pass

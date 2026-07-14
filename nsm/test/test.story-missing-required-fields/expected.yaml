@@ -1,7 +1,7 @@
 id: test.story-missing-required-fields
 business_rule: [BR-S15]
 description: "Story node missing structural fields (character, scenes) — Pass 1 blocks on both"
-schema_version: "1.10"
+schema_version: "1.11"
 
 pass_1_result: fail
 pass_2_result: skip
