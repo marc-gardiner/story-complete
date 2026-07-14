@@ -50,10 +50,20 @@ for _p in (_NSM_DIR, _TOOLS_DIR):
 from _node_io import load_nodes, NodeFile  # type: ignore
 from _common import (  # type: ignore
     _get_story_scenes, _get_connections, _load_yaml_sections, resolve_universes_dir,
+    UniverseRootError,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-UNIVERSES = resolve_universes_dir()
+
+# A misconfigured universes_root must surface as a one-line error from the command
+# the author actually ran, not as an import-time traceback. Defer the failure: hold
+# it here, and let the subcommand report it (BR-G12).
+try:
+    UNIVERSES = resolve_universes_dir()
+    UNIVERSES_ERROR: Optional[str] = None
+except UniverseRootError as _exc:
+    UNIVERSES = None  # type: ignore[assignment]
+    UNIVERSES_ERROR = str(_exc)
 META = ROOT / "nsm"
 GUIDE_PATH = ROOT / "docs" / "AUTHORING-GUIDE.generated.md"
 
@@ -811,6 +821,16 @@ def main() -> None:
     gd.add_argument("--check", action="store_true",
                     help="Do not write; exit non-zero if the committed guide is stale (BR-G10)")
 
+    # The hooks' single source of truth for where the universes are (BR-G12).
+    # Without this each hook re-derives the location from its own hardcoded copy of
+    # the convention — which is the defect that started this: a `universes/` prefix
+    # baked into the pre-commit grep matched nothing under a `universe/` layout, so
+    # the hook checked no files and exited green.
+    sub.add_parser(
+        "root",
+        help="Print the resolved universe root for this repository, or exit 1 with the reason",
+    )
+
     exp = sub.add_parser("export", help="Export authoring context for a universe")
     grp = exp.add_mutually_exclusive_group()
     grp.add_argument("--universe", "-u", default=None,
@@ -826,6 +846,14 @@ def main() -> None:
 
     if args.command == "guide":
         sys.exit(write_guide(output=args.output, check=args.check))
+
+    if args.command == "root":
+        try:
+            print(resolve_universes_dir())
+        except UniverseRootError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            sys.exit(1)
+        sys.exit(0)
 
     if args.command != "export":
         parser.print_help()
