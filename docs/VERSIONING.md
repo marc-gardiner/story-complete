@@ -11,7 +11,7 @@ The validator's behaviour is tied to the schema version. If an author's machine 
 Spec repos pin. CI installs the same pin. There is no floating install anywhere in the pipeline.
 
 ```
-pip install "story-complete @ git+https://github.com/marc-gardiner/story-complete@v0.1.0"
+pip install "story-complete @ git+https://github.com/marc-gardiner/story-complete@v0.2.0"
 ```
 
 ## Releases are wheels, not tags
@@ -45,6 +45,7 @@ Every release states the schema version it enforces. The schema and the engine v
 | Release | Engine | Schema | Notes |
 |---|---|---|---|
 | v0.1.0 | 0.1.0 | 1.10 | First packaged release. `coverage_role`; INVEST V/T read it with legacy `scene_type` fallback. |
+| v0.2.0 | 0.2.0 | 1.10 | MINOR. Configurable universe root (`universes_root` in `.story-complete.toml`) and `nsm-context root`. No schema change; no new finding on any existing universe. A repo that does not add the config file is unaffected. |
 
 A spec repo pinned to an older engine keeps validating against that engine's schema. It does not silently acquire new checks. That is the point of the pin — but it also means an unattended pin decays: the repo stops receiving fixes and stops being checked against rules the rest of the org has adopted.
 

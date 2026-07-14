@@ -24,7 +24,7 @@ if str(_HERE) not in _sys.path:
 
 from _node_io import NodeFile, Issue, load_nodes
 from _common import _load_check_override_keys
-from validate import validate_universe, run_test_mode, UNIVERSES_DIR
+from validate import validate_universe, run_test_mode, UNIVERSES_DIR, UNIVERSES_DIR_ERROR
 
 
 # ─── JSON output ─────────────────────────────────────────────────────────────
@@ -307,6 +307,14 @@ def main() -> int:
                 _print_genre_report(result.get("genre", ""), result.get("genre_overrides", {}))
             _print_result(result, name=name)
         return 0 if _overall(result) != "fail" else 1
+
+    # Past this point every branch needs a resolved universe root. If the repo declared
+    # one we could not honour, stop here and say why (BR-G12) — never proceed to find
+    # zero universes and report success. --path has already returned above, so an
+    # explicit path still works in a repo with a broken config.
+    if UNIVERSES_DIR_ERROR is not None:
+        print(f"Error: {UNIVERSES_DIR_ERROR}", file=sys.stderr)
+        return 2
 
     if args.universe:
         target = UNIVERSES_DIR / args.universe

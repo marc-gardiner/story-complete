@@ -21,13 +21,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: marc-gardiner/story-complete@v0.1.0
+      - uses: marc-gardiner/story-complete@v0.2.0
         with:
           # Pin the engine. Never track a branch: an unpinned engine means a node
           # can validate clean on an author's machine and fail here, with no way to
           # tell which run is telling the truth. Bumping this is a deliberate,
           # reviewable commit — see docs/VERSIONING.md in the engine repo.
-          engine-version: v0.1.0
+          engine-version: v0.2.0
 
           # Omit `universe` to validate every universe in the repo.
           universe: your-universe
