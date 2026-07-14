@@ -120,7 +120,7 @@ def main():
         # believing they are being validated when nothing is running at all.
         print("[NSM] validator not found — install the engine to validate on edit:\n"
               "      pip install story-complete@git+https://github.com/marc-gardiner/"
-              "story-complete@v0.2.0")
+              "story-complete@v0.3.0")
         sys.exit(0)
 
     result = subprocess.run(

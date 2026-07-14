@@ -10,9 +10,8 @@ from _pass1 import (
     _p1_check_status,
     _p1_check_pass_threshold,
     _p1_check_required_fields,
-    _p1_check_rule_enums,
+    _p1_check_declared_enums,
     _p1_check_universe_genre,
-    _p1_check_universe_role,
     run_pass1,
 )
 
@@ -89,9 +88,11 @@ def test_status_stub_emits_warn_only():
 
 
 def test_status_invalid_emits_block():
+    # The status enum is enforced through the declared-vocabulary table (BR-S17);
+    # _p1_check_status is now only responsible for the stub warn.
     issues = []
-    _p1_check_status("scene.x", {"status": "invalid-value"}, issues)
-    assert any(i.severity == "block" for i in issues)
+    _p1_check_declared_enums("scene.x", "scene", {"status": "invalid-value"}, issues)
+    assert any(i.field == "status" and i.severity == "block" for i in issues)
 
 
 def test_status_absent_no_issue():
@@ -184,29 +185,36 @@ def test_required_fields_universe_genre():
     assert any(i.field == "genre" for i in issues)
 
 
-# ─── _p1_check_rule_enums ───────────────────────────────────────────────────
+# ─── _p1_check_declared_enums (BR-S17) ──────────────────────────────────────
+#
+# One table-driven check replaces the per-field enum helpers. The rule enum, universe
+# role, scene_type and coverage_role cases below are the behaviour the retired helpers
+# used to provide, and must not regress. The prominence / outcome_type / story_type cases
+# are the gap BR-S17 closed: each declared a vocabulary that nothing enforced.
 
 def test_rule_enums_valid():
     issues = []
-    _p1_check_rule_enums("rule.x", {"category": "performance", "review_frequency": "monthly"}, issues)
+    _p1_check_declared_enums(
+        "rule.x", "rule", {"category": "performance", "review_frequency": "monthly"}, issues)
     assert issues == []
 
 
 def test_rule_category_invalid_blocks():
     issues = []
-    _p1_check_rule_enums("rule.x", {"category": "not-a-category"}, issues)
+    _p1_check_declared_enums("rule.x", "rule", {"category": "not-a-category"}, issues)
     assert any(i.field == "category" and i.severity == "block" for i in issues)
 
 
 def test_review_frequency_invalid_blocks():
     issues = []
-    _p1_check_rule_enums("rule.x", {"category": "performance", "review_frequency": "never"}, issues)
+    _p1_check_declared_enums(
+        "rule.x", "rule", {"category": "performance", "review_frequency": "never"}, issues)
     assert any(i.field == "review_frequency" and i.severity == "block" for i in issues)
 
 
 def test_rule_enums_absent_no_issue():
     issues = []
-    _p1_check_rule_enums("rule.x", {}, issues)
+    _p1_check_declared_enums("rule.x", "rule", {}, issues)
     assert issues == []
 
 
@@ -216,8 +224,114 @@ def test_rule_enums_absent_no_issue():
 ])
 def test_all_valid_rule_categories(cat):
     issues = []
-    _p1_check_rule_enums("rule.x", {"category": cat}, issues)
+    _p1_check_declared_enums("rule.x", "rule", {"category": cat}, issues)
     assert all(i.field != "category" for i in issues)
+
+
+def test_rule_enum_not_applied_to_other_node_types():
+    """A scene with a `category` field is not subject to the rule vocabulary."""
+    issues = []
+    _p1_check_declared_enums("scene.x", "scene", {"category": "not-a-category"}, issues)
+    assert issues == []
+
+
+@pytest.mark.parametrize("value", ["minor", "moderate", "major"])
+def test_prominence_valid(value):
+    issues = []
+    _p1_check_declared_enums("scene.x", "scene", {"prominence": value}, issues)
+    assert issues == []
+
+
+def test_prominence_invalid_blocks():
+    """`high` is from the parallel low/medium/high vocabulary — the real-world value."""
+    issues = []
+    _p1_check_declared_enums("scene.x", "scene", {"prominence": "high"}, issues)
+    assert any(i.field == "prominence" and i.severity == "block" for i in issues)
+
+
+@pytest.mark.parametrize("value", ["signal", "explanation", "state-change", "verification"])
+def test_outcome_type_valid(value):
+    issues = []
+    header = {"world_change": [{"id": "o", "outcome_type": value}]}
+    _p1_check_declared_enums("scene.x", "scene", header, issues)
+    assert issues == []
+
+
+def test_outcome_type_invalid_blocks_and_names_the_offending_index():
+    """An invented synonym for `signal` must be reported against its own outcome.
+
+    Reporting `world_change[].outcome_type` would tell the author something in the list
+    is wrong; reporting `world_change[1].outcome_type` tells them which.
+    """
+    issues = []
+    header = {"world_change": [
+        {"id": "ok", "outcome_type": "signal"},
+        {"id": "bad", "outcome_type": "information-disclosed"},
+    ]}
+    _p1_check_declared_enums("scene.x", "scene", header, issues)
+    assert len(issues) == 1
+    assert issues[0].field == "world_change[1].outcome_type"
+    assert issues[0].severity == "block"
+
+
+def test_outcome_without_outcome_type_is_not_flagged():
+    """outcome_type is optional; absence excludes the outcome from signal-reaction checks."""
+    issues = []
+    header = {"world_change": [{"id": "o", "description": "something happened"}]}
+    _p1_check_declared_enums("scene.x", "scene", header, issues)
+    assert issues == []
+
+
+@pytest.mark.parametrize("value", [
+    "onboarding", "core-journey", "recovery", "adversarial",
+    "migration", "accessibility", "side-quest",
+])
+def test_story_type_valid(value):
+    issues = []
+    _p1_check_declared_enums("story.x", "story", {"story_type": value}, issues)
+    assert issues == []
+
+
+def test_story_type_unregistered_blocks():
+    issues = []
+    _p1_check_declared_enums("story.x", "story", {"story_type": "exploratory"}, issues)
+    assert any(i.field == "story_type" and i.severity == "block" for i in issues)
+
+
+def test_story_type_absent_no_issue():
+    """Absence is authoring guidance (it skips INVEST); invention is a block."""
+    issues = []
+    _p1_check_declared_enums("story.x", "story", {}, issues)
+    assert issues == []
+
+
+def test_scene_type_unregistered_blocks():
+    issues = []
+    _p1_check_declared_enums("scene.x", "scene", {"scene_type": "not-a-real-type"}, issues)
+    assert any(i.field == "scene_type" and i.severity == "block" for i in issues)
+
+
+def test_scene_type_list_form_checks_every_element():
+    """scene_type may be a compound list; each element is checked."""
+    issues = []
+    header = {"scene_type": ["resolution", "not-a-real-type"]}
+    _p1_check_declared_enums("scene.x", "scene", header, issues)
+    assert len(issues) == 1
+    assert issues[0].field == "scene_type"
+
+
+def test_coverage_role_invalid_blocks():
+    issues = []
+    _p1_check_declared_enums("scene.x", "scene", {"coverage_role": "sunny-path"}, issues)
+    assert any(i.field == "coverage_role" and i.severity == "block" for i in issues)
+
+
+def test_unresolvable_registry_skips_rather_than_failing_every_node():
+    """An unreadable schema must not manufacture a block on every node in a universe."""
+    issues = []
+    with patch("_pass1._get_enum_values", return_value=frozenset()):
+        _p1_check_declared_enums("scene.x", "scene", {"prominence": "high"}, issues)
+    assert issues == []
 
 
 # ─── _p1_check_universe_genre ───────────────────────────────────────────────
@@ -250,35 +364,35 @@ def test_universe_genre_no_registry_skips():
     assert issues == []
 
 
-# ─── _p1_check_universe_role ────────────────────────────────────────────────
+# ─── universe_role, via the declared-vocabulary table (BR-S6, enforced by BR-S17) ──
 
 def test_universe_role_standard_valid():
     issues = []
-    _p1_check_universe_role("universe.x", {"universe_role": "standard"}, issues)
+    _p1_check_declared_enums("universe.x", "universe", {"universe_role": "standard"}, issues)
     assert issues == []
 
 
 def test_universe_role_test_fixture_valid():
     issues = []
-    _p1_check_universe_role("universe.x", {"universe_role": "test-fixture"}, issues)
+    _p1_check_declared_enums("universe.x", "universe", {"universe_role": "test-fixture"}, issues)
     assert issues == []
 
 
 def test_universe_role_self_model_valid():
     issues = []
-    _p1_check_universe_role("universe.x", {"universe_role": "self-model"}, issues)
+    _p1_check_declared_enums("universe.x", "universe", {"universe_role": "self-model"}, issues)
     assert issues == []
 
 
 def test_universe_role_invalid_blocks():
     issues = []
-    _p1_check_universe_role("universe.x", {"universe_role": "warp-drive"}, issues)
+    _p1_check_declared_enums("universe.x", "universe", {"universe_role": "warp-drive"}, issues)
     assert any(i.field == "universe_role" and i.severity == "block" for i in issues)
 
 
 def test_universe_role_invalid_reason_names_allowed_set():
     issues = []
-    _p1_check_universe_role("universe.x", {"universe_role": "golden"}, issues)
+    _p1_check_declared_enums("universe.x", "universe", {"universe_role": "golden"}, issues)
     assert issues[0].severity == "block"
     assert "self-model" in issues[0].reason
     assert "standard" in issues[0].reason
@@ -287,7 +401,7 @@ def test_universe_role_invalid_reason_names_allowed_set():
 
 def test_universe_role_absent_no_issue():
     issues = []
-    _p1_check_universe_role("universe.x", {}, issues)
+    _p1_check_declared_enums("universe.x", "universe", {}, issues)
     assert issues == []
 
 

@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.10"
+version: "1.11"
 description: >
   Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,36 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.11": >
+    Closed the unchecked-vocabulary gap (BR-S17). Three fields declared a controlled
+    vocabulary in this file that no check anywhere in nsm/*.py enforced: scene.prominence
+    [minor, moderate, major], scene.world_change[].outcome_type [signal, explanation,
+    state-change, verification], and story.story_type (registry in meta.story-taxonomy.yaml).
+    An author could invent a value and the validator would report the universe clean —
+    permanently. The consuming checks made this silent by construction: _pass3_propp skips
+    Proppian sequence validation for any story_type it does not recognise, and
+    cov.signal-reaction-symmetry never fires on an outcome_type it cannot read as `signal`.
+    A declared vocabulary with no enum check is worse than no vocabulary, because the
+    validator's silence is read as approval.
+    Two structural changes. (1) enum_values is now the single machine-checked registry for
+    every controlled vocabulary: prominence, outcome_type, story_type and scene_type join
+    the five already here. story_type/scene_type are mirrored from meta.story-taxonomy.yaml
+    and outcome_type from meta.domain-vocabulary.yaml — those files remain where the terms
+    are *defined* (gating, spine, prose); enum_values is where the checker reads them.
+    tests/test_enum_registry_drift.py (BR-G13) asserts the mirrors are exact in both
+    directions, so the consolidation cannot rot. (2) New enum_enforcement section: a
+    declarative table naming every field with a vocabulary, the node types it applies to,
+    and the registry key its values come from. Pass 1 is driven off this table rather than
+    a hand-written check per field, so the next field to gain a vocabulary is enforced by
+    adding one row — not by remembering to write a check. BR-S3/S4/S5/S6/S13/S16 are now
+    enforced through it and keep their existing messages and severities.
+    BREAKING for universes carrying legacy values: values outside a declared vocabulary now
+    block at Pass 1. Reference universes were migrated in the same PR — 12 occurrences of
+    outcome_type: "state" (not a legal value; corrected to "state-change") across 6
+    curse-of-strahd scenes, and 10 story nodes carrying unregistered story_type values.
+    side-quest was registered in the taxonomy (a genuine gap: a game-campaign universe had
+    no way to classify optional off-spine content); career-compass's transactional,
+    exploratory and return-visit were remapped to core-journey.
   "1.10": >
     Added scene.coverage_role — optional test-coverage classification (happy-path,
     adversarial, edge-case, discovery, decision), replacing the undocumented compound
@@ -1330,21 +1360,123 @@ integrity_rules:
 
 ---
 
+# The single machine-checked registry of controlled vocabularies (v1.11, BR-S17).
+# Pass 1 reads every enforced value from here and nowhere else.
+#
+# Four of these vocabularies are DEFINED elsewhere and MIRRORED here, because the
+# defining file carries semantics the checker does not need but authors do:
+#   story_type, scene_type  <- meta.story-taxonomy.yaml (INVEST/SPIDR gating, Proppian spine)
+#   outcome_type            <- meta.domain-vocabulary.yaml (prose definition of each term)
+# tests/test_enum_registry_drift.py (BR-G13) asserts each mirror is exact in both
+# directions. Registering a new story type in the taxonomy without adding it here fails
+# the build — it does not silently block every universe that adopts the new type.
 enum_values:
   status: [stub, draft, active, deprecated]
   universe_role: [standard, test-fixture, self-model]
   rule_category: [performance, security, accessibility, reliability, scalability, privacy, physics]
   rule_review_frequency: [every-sprint, every-release, monthly, on-architecture-change, on-dependency-update, on-world-change]
   coverage_role: [happy-path, adversarial, edge-case, discovery, decision]
+  prominence: [minor, moderate, major]
+  outcome_type: [signal, explanation, state-change, verification]
+  story_type: [onboarding, core-journey, recovery, adversarial, migration, accessibility, side-quest]
+  scene_type: [threshold, standard, interlude, resolution, happy-path, adversarial, edge-case, discovery, decision]
+
+---
+
+# Pass 1 enum enforcement table (v1.11, BR-S17).
+#
+# Every field that declares a controlled vocabulary appears here, and Pass 1 checks each
+# one generically — there is no hand-written check per field. This is the closure
+# mechanism: a vocabulary that is declared but not enforced is the defect BR-S17 exists to
+# prevent, and the only way to declare one now is to omit its row from this table.
+#
+#   field       dotted path within the node's JSON header. The `[]` suffix marks a list
+#               that is walked element-wise, so world_change[].outcome_type is checked on
+#               every outcome of every scene, not only at the header's top level.
+#   node_types  which node types the field is checked on. `*` means all types.
+#   enum        the key in enum_values holding the allowed set.
+#   severity    block for all current entries. A field's severity lives here, not in code.
+#   message     allowed_set  -> "<field> value 'x' is not in the allowed set: [...]"
+#               registry     -> "<field> value 'x' is not registered in <registry_file>; ..."
+#               Preserves the wording each check had before it was unified, so existing
+#               fixtures assert the same text.
+enum_enforcement:
+  - field: status
+    node_types: ["*"]
+    enum: status
+    severity: block
+    message: allowed_set
+    business_rule: BR-S3
+
+  - field: category
+    node_types: [rule]
+    enum: rule_category
+    severity: block
+    message: allowed_set
+    business_rule: BR-S4
+
+  - field: review_frequency
+    node_types: [rule]
+    enum: rule_review_frequency
+    severity: block
+    message: allowed_set
+    business_rule: BR-S5
+
+  - field: universe_role
+    node_types: [universe]
+    enum: universe_role
+    severity: block
+    message: allowed_set
+    business_rule: BR-S6
+
+  - field: scene_type
+    node_types: [scene]
+    enum: scene_type
+    severity: block
+    message: registry
+    registry_file: meta.story-taxonomy.yaml
+    business_rule: BR-S13
+
+  - field: coverage_role
+    node_types: [scene]
+    enum: coverage_role
+    severity: block
+    message: allowed_set
+    business_rule: BR-S16
+
+  # The three fields BR-S17 closed. Each declared a vocabulary that nothing checked.
+  - field: prominence
+    node_types: [scene]
+    enum: prominence
+    severity: block
+    message: allowed_set
+    business_rule: BR-S17
+
+  - field: world_change[].outcome_type
+    node_types: [scene]
+    enum: outcome_type
+    severity: block
+    message: allowed_set
+    business_rule: BR-S17
+
+  - field: story_type
+    node_types: [story]
+    enum: story_type
+    severity: block
+    message: registry
+    registry_file: meta.story-taxonomy.yaml
+    business_rule: BR-S17
 
 ---
 
 # Fields enforced at Pass 1 per node type — BLOCKING severity.
 # This is the machine-checked subset of required_header_fields from the node_types section.
 # Added in v1.8: story now enforces character and scenes at Pass 1 (BR-S15).
-# story_type is NOT enforced at Pass 1 — its absence silently skips INVEST checks but
-# does not block Pass 1/2/3. character and scenes are structural: a story without them
-# is unrunnable by Pass 3.
+# story_type PRESENCE is not enforced at Pass 1 — its absence skips INVEST checks but does
+# not block. Its VALUE is enforced: since v1.11 an unregistered story_type blocks (BR-S17,
+# enum_enforcement). Absence and invention are different failures. Absence is a choice the
+# author can see they made; invention looks exactly like success.
+# character and scenes are structural: a story without them is unrunnable by Pass 3.
 # These were declared required in node_types.story.required_header_fields but were omitted
 # from this block in v1.7 when pass1_required was first introduced (fd553d2).
 # All active universe story nodes have been backfilled with character and scenes.

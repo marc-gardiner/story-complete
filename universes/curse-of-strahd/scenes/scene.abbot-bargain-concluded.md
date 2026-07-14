@@ -26,12 +26,12 @@
     {
       "id": "krezk-visit-complete",
       "description": "The party has fully explored Krezk and the Abbey; Burgomaster Krezkov's disposition toward them is established based on whether they acted well or ill within his village",
-      "outcome_type": "state"
+      "outcome_type": "state-change"
     },
     {
       "id": "abbey-boon-available",
       "description": "If the party accepted the Abbot's terms, the healing boon and raise dead capacity are available to them when they return with the gown",
-      "outcome_type": "state"
+      "outcome_type": "state-change"
     }
   ],
   "tags": [

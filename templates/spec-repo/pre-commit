@@ -18,7 +18,7 @@ set -uo pipefail
 
 if ! command -v nsm-validate >/dev/null 2>&1; then
   echo "[NSM] engine not installed — skipping validation."
-  echo "      pip install story-complete@git+https://github.com/marc-gardiner/story-complete@v0.2.0"
+  echo "      pip install story-complete@git+https://github.com/marc-gardiner/story-complete@v0.3.0"
   exit 0
 fi
 

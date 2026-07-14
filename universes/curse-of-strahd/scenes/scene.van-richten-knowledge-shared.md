@@ -26,12 +26,12 @@
     {
       "id": "van-richten-cover-blown",
       "description": "Van Richten's Rictavio identity is no longer viable in Vallaki; he will relocate to his tower north of the lake and can be found there",
-      "outcome_type": "state"
+      "outcome_type": "state-change"
     },
     {
       "id": "party-has-expert-contact",
       "description": "The party has a named contact — the greatest living vampire hunter — who will consult with them if they come to his tower",
-      "outcome_type": "state"
+      "outcome_type": "state-change"
     }
   ],
   "tags": [

@@ -368,6 +368,82 @@ def _load_valid_scene_types() -> frozenset:
     return _scene_types_cache
 
 
+# ─── Declared-vocabulary enforcement (BR-S17) ─────────────────────────────────
+#
+# Pass 1 does not carry a check per enum field. It reads meta.schema.yaml §
+# enum_enforcement — the table of every field that declares a controlled vocabulary —
+# and checks each entry against the registry named in enum_values. A field with a
+# vocabulary and no enforcement is the defect BR-S17 exists to prevent; the only way to
+# create one now is to omit the field's row from that table.
+
+_enum_enforcement_cache: Optional[list] = None
+
+# Fallbacks for the five vocabularies that predate the registry, so an unreadable
+# schema degrades to the historical behaviour rather than to no checking at all.
+_FALLBACK_ENUMS: dict[str, frozenset] = {
+    "status":                _FALLBACK_STATUSES,
+    "universe_role":         _FALLBACK_UNIVERSE_ROLES,
+    "rule_category":         _FALLBACK_RULE_CATEGORIES,
+    "rule_review_frequency": _FALLBACK_REVIEW_FREQUENCIES,
+}
+
+
+def _load_enum_enforcement() -> list:
+    """Load the enum_enforcement table from meta.schema.yaml. Cached."""
+    global _enum_enforcement_cache
+    if _enum_enforcement_cache is None:
+        data = _load_yaml_sections(_NSM_DIR / "meta.schema.yaml")
+        _enum_enforcement_cache = list(data.get("enum_enforcement") or [])
+    return _enum_enforcement_cache
+
+
+def _get_enum_values(enum_key: str) -> frozenset:
+    """Resolve one vocabulary from meta.schema.yaml § enum_values.
+
+    Returns an empty set when the vocabulary cannot be resolved and has no fallback —
+    callers skip rather than report, so an unreadable meta file cannot manufacture
+    false positives across every node in a universe.
+    """
+    vals = _load_schema_enums().get(enum_key)
+    if vals:
+        return frozenset(vals)
+    return _FALLBACK_ENUMS.get(enum_key, frozenset())
+
+
+def _resolve_enum_targets(field_path: str, h: dict) -> list[tuple[str, object]]:
+    """Resolve an enum_enforcement field path against a node header.
+
+    Returns (label, value) pairs, where label is the field name to report on. Two forms:
+
+      "prominence"                  -> the header value, or a list of them (scene_type and
+                                       coverage_role may be declared as a list, and every
+                                       element is checked).
+      "world_change[].outcome_type" -> walked element-wise, one pair per list entry that
+                                       declares the field, labelled world_change[i].outcome_type
+                                       so the author is told which outcome is wrong rather
+                                       than that something in the list is.
+    """
+    if "[]" not in field_path:
+        value = h.get(field_path)
+        if value is None:
+            return []
+        values = value if isinstance(value, list) else [value]
+        return [(field_path, v) for v in values]
+
+    list_key, _, leaf = field_path.partition("[].")
+    if not leaf:
+        return []
+    targets: list[tuple[str, object]] = []
+    for idx, item in enumerate(h.get(list_key) or []):
+        if not isinstance(item, dict):
+            continue
+        value = item.get(leaf)
+        if value is None:
+            continue
+        targets.append((f"{list_key}[{idx}].{leaf}", value))
+    return targets
+
+
 def _load_valid_connection_types() -> frozenset:
     """Load registered connection type keys from meta.connection-types.yaml. Cached."""
     global _connection_types_cache

@@ -1,7 +1,7 @@
 id: test.cross-story-unreachable
 business_rule: [BR-I20]
 description: "story.story-b has sourced entry conditions but no predecessor in the story graph — Pass 3 must warn (cross-story.unreachable)"
-schema_version: "1.10"
+schema_version: "1.11"
 
 pass_1_result: pass
 pass_2_result: pass

@@ -41,12 +41,12 @@
     {
       "id": "donavich-arc-closed",
       "description": "Father Donavich's arc reaches its end: grief acknowledged, prayer resumed or abandoned, the church no longer a prison",
-      "outcome_type": "state"
+      "outcome_type": "state-change"
     },
     {
       "id": "party-carries-the-weight",
       "description": "The party departs Barovia's village understanding what it costs to fight here — Doru's fate follows them toward Tser Pool",
-      "outcome_type": "state"
+      "outcome_type": "state-change"
     }
   ],
   "tags": [

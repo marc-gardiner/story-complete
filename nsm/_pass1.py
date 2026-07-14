@@ -28,13 +28,10 @@ from _common import (
     CONNECTION_NON_GRAPH_KEYS,
     _infer_type_from_filename,
     _load_genre_profiles,
-    _get_valid_statuses,
-    _get_valid_universe_roles,
-    _get_valid_rule_categories,
-    _get_valid_review_frequencies,
-    _load_valid_scene_types,
+    _load_enum_enforcement,
+    _get_enum_values,
+    _resolve_enum_targets,
     _load_valid_connection_types,
-    _get_valid_coverage_roles,
 )
 
 
@@ -54,18 +51,48 @@ def _p1_check_id_prefix(node_id: str, filename: str, issues: list[Issue]) -> Non
             ))
 
 
+def _p1_check_declared_enums(node_id: str, ntype: str, h: dict, issues: list[Issue]) -> None:
+    """1b/1f/1h/1i/1j. Every field with a declared vocabulary is checked (BR-S17).
+
+    Driven by meta.schema.yaml § enum_enforcement rather than by one helper per field.
+    This is the closure property: a vocabulary declared in the schema is enforced because
+    it is in the table, not because someone remembered to write a check for it. Before
+    this existed, prominence, world_change[].outcome_type and story_type each declared a
+    vocabulary that nothing validated — and the checks that consume those fields skip
+    values they do not recognise, so the universe reported clean while the field silently
+    disabled the very check it was meant to feed.
+    """
+    for entry in _load_enum_enforcement():
+        node_types = entry.get("node_types") or []
+        if "*" not in node_types and ntype not in node_types:
+            continue
+
+        valid = _get_enum_values(entry.get("enum", ""))
+        if not valid:
+            continue  # registry unreadable — skip rather than fail every node
+
+        for label, value in _resolve_enum_targets(entry.get("field", ""), h):
+            if value in valid:
+                continue
+            if entry.get("message") == "registry":
+                registry = entry.get("registry_file", "the type registry")
+                reason = (
+                    f"{label} value '{value}' is not registered in {registry}; "
+                    f"valid types: {sorted(valid)}"
+                )
+            else:
+                reason = (
+                    f"{label} value '{value}' is not in the allowed set: {sorted(valid)}"
+                )
+            issues.append(Issue(
+                node_id=node_id, pass_num=1, field=label,
+                severity=entry.get("severity", "block"), reason=reason,
+            ))
+
+
 def _p1_check_status(node_id: str, h: dict, issues: list[Issue]) -> None:
-    """1b/1c. Status must be in the allowed set; stub status emits a warn."""
-    valid = _get_valid_statuses()
+    """1c. Stub status emits a warn. The status enum itself is checked by BR-S17."""
     status = h.get("status")
-    if status is not None and status not in valid:
-        issues.append(Issue(
-            node_id=node_id, pass_num=1, field="status", severity="block",
-            reason=(
-                f"status value '{status}' is not in the allowed set: "
-                f"{sorted(valid)}"
-            ),
-        ))
     if status == "stub":
         issues.append(Issue(
             node_id=node_id, pass_num=1, field="status", severity="warn",
@@ -108,30 +135,6 @@ def _p1_check_warn_fields(node_id: str, ntype: str, h: dict, issues: list[Issue]
             ))
 
 
-def _p1_check_rule_enums(node_id: str, h: dict, issues: list[Issue]) -> None:
-    """1f. Rule-specific enum checks for category and review_frequency."""
-    valid_cats = _get_valid_rule_categories()
-    cat = h.get("category")
-    if cat and cat not in valid_cats:
-        issues.append(Issue(
-            node_id=node_id, pass_num=1, field="category", severity="block",
-            reason=(
-                f"category value '{cat}' is not in the allowed set: "
-                f"{sorted(valid_cats)}"
-            ),
-        ))
-    valid_freqs = _get_valid_review_frequencies()
-    rev = h.get("review_frequency")
-    if rev and rev not in valid_freqs:
-        issues.append(Issue(
-            node_id=node_id, pass_num=1, field="review_frequency", severity="block",
-            reason=(
-                f"review_frequency value '{rev}' is not in the allowed set: "
-                f"{sorted(valid_freqs)}"
-            ),
-        ))
-
-
 def _p1_check_universe_genre(node_id: str, h: dict, issues: list[Issue]) -> None:
     """1g. Universe genre must be a registered profile."""
     genre = h.get("genre")
@@ -143,60 +146,6 @@ def _p1_check_universe_genre(node_id: str, h: dict, issues: list[Issue]) -> None
                 reason=(
                     f"genre '{genre}' is not registered in meta.genre-profiles.yaml; "
                     f"known genres: {sorted(known.keys())}"
-                ),
-            ))
-
-
-def _p1_check_universe_role(node_id: str, h: dict, issues: list[Issue]) -> None:
-    """1h. Universe universe_role must be a recognised value."""
-    valid = _get_valid_universe_roles()
-    role = h.get("universe_role")
-    if role is not None and role not in valid:
-        issues.append(Issue(
-            node_id=node_id, pass_num=1, field="universe_role", severity="block",
-            reason=(
-                f"universe_role '{role}' is not in the allowed set: "
-                f"{sorted(valid)}"
-            ),
-        ))
-
-
-def _p1_check_scene_type(node_id: str, h: dict, issues: list[Issue]) -> None:
-    """1i. scene_type values must be registered in meta.story-taxonomy.yaml."""
-    st = h.get("scene_type")
-    if st is None:
-        return
-    values = [st] if isinstance(st, str) else list(st)
-    valid = _load_valid_scene_types()
-    if not valid:
-        return  # meta file unreadable — skip to avoid false positives
-    for v in values:
-        if v not in valid:
-            issues.append(Issue(
-                node_id=node_id, pass_num=1, field="scene_type", severity="block",
-                reason=(
-                    f"scene_type value '{v}' is not registered in "
-                    f"meta.story-taxonomy.yaml; valid types: {sorted(valid)}"
-                ),
-            ))
-
-
-def _p1_check_coverage_role(node_id: str, h: dict, issues: list[Issue]) -> None:
-    """1j. coverage_role values must be in the schema enum (BR-S16)."""
-    cr = h.get("coverage_role")
-    if cr is None:
-        return
-    values = [cr] if isinstance(cr, str) else list(cr)
-    valid = _get_valid_coverage_roles()
-    if not valid:
-        return  # schema enum unreadable — skip to avoid false positives
-    for v in values:
-        if v not in valid:
-            issues.append(Issue(
-                node_id=node_id, pass_num=1, field="coverage_role", severity="block",
-                reason=(
-                    f"coverage_role value '{v}' is not in the allowed set: "
-                    f"{sorted(valid)} (BR-S16)"
                 ),
             ))
 
@@ -243,6 +192,7 @@ def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
         filename = node.filename
 
         _p1_check_id_prefix(node_id, filename, issues)
+        _p1_check_declared_enums(node_id, ntype, h, issues)
         _p1_check_status(node_id, h, issues)
         _p1_check_pass_threshold(node_id, h, issues)
         _p1_check_required_fields(node_id, ntype, h, issues)
@@ -250,13 +200,8 @@ def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
         _p1_check_connection_keys(node_id, h, issues)
 
         if ntype == "scene":
-            _p1_check_scene_type(node_id, h, issues)
-            _p1_check_coverage_role(node_id, h, issues)
             _p1_check_character_gate(node_id, h, issues)
-        if ntype == "rule":
-            _p1_check_rule_enums(node_id, h, issues)
         if ntype == "universe":
             _p1_check_universe_genre(node_id, h, issues)
-            _p1_check_universe_role(node_id, h, issues)
 
     return issues
