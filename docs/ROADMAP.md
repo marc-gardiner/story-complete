@@ -62,6 +62,8 @@ Story Complete is a **validation service**. It does not provide an authoring too
 
 **This quarter:**
 - [ ] `universes/curse-of-strahd` — promote the 5 stub objects (`object.barovia-roads`, `object.castle-domain`, `object.castle-entrance`, `object.refuge-sought`, `object.village-settlement`) when design is ready
+- [ ] `nsm-validate --version` — the engine cannot report its own version. For a tool whose guarantee is "your machine and the gate run identical logic", being unable to ask which version is running is a gap worth closing (surfaced during the v0.1.0 install, 2026-07-14)
+- [ ] `templates/spec-repo/pre-commit` uses `realpath --relative-to`, which is GNU coreutils. Works in Git Bash and on Linux CI; a colleague on macOS with BSD `realpath` would hit it. Not a problem for a solo Windows author; it is one at the pilot
 
 **Deferred:**
 - Arc node type (`arc.` prefix, `arcs/` folder) is in the schema and naming convention table but unused — deferred to Phase 5; natural introduction point is Marionette arc-level conformance checking
@@ -488,6 +490,14 @@ Everything required for a product & software engineering team to author and vali
 
 **PR gate:** composite Action ✅ Complete (2026-07-11) — `action.yml`; engine installed from an immutable wheel published per release; `contradicts` merge-block via branch protection. See [CHANGELOG.md](CHANGELOG.md).
 - [ ] CI bot identity + write-back mechanics for `eval_result` nodes (Marionette output committed back to the spec repo — direct commit vs bot PR)
+
+**Open schema decision — `rule.category` has no home for business logic** `[surfaced by Chronium, 2026-07-14]`
+
+Every permitted `rule.category` value is a non-functional requirement: `accessibility`, `performance`, `physics`, `privacy`, `reliability`, `scalability`, `security`. The first real product to meet the validator wanted to express **business-logic** rules (`rule.booking-message-acknowledgement`, `rule.bundle-eligibility`) and the schema had nowhere to put them — two blocking Pass 1 findings, and the only thing standing between Chronium and a green Pass 1.
+
+This is a genuine question about what a `rule.` node *is*, not a missing enum value. `rule.` was designed as the physics of the world — the NFRs that apply everywhere, declared once. Business logic is a different kind of claim, and admitting it to the same field may be the wrong move.
+
+- [ ] Decide: extend `rule.category` with `business-logic` (schema bump, engine release, backfill), or hold the NFR boundary and model business rules another way (a distinct node type, or as `object` outcomes and scene preconditions). Resolve before the pilot — a real product hit this in its first hour, so the pilot team will too
 
 **Pilot:**
 - [ ] Pilot universe: ingest one real product area via `/new-universe`; green Pass 1–3; forward-spec one live feature before implementation
