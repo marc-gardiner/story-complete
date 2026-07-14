@@ -43,7 +43,7 @@ except ImportError:
 from _node_io import NodeFile, Issue, parse_node, load_nodes
 from _common import (
     apply_milestone_filter, _load_yaml_sections,
-    _get_genre_profile, _load_genre_profiles, resolve_universes_dir,
+    _get_genre_profile, _load_genre_profiles, resolve_universes_dir, UniverseRootError,
 )
 from _pass1 import run_pass1
 from _pass2 import run_pass2
@@ -53,7 +53,18 @@ from _pass4 import run_pass_4 as run_pass4
 # ─── Paths ───────────────────────────────────────────────────────────────────
 
 REPO_ROOT          = Path(__file__).resolve().parent.parent
-UNIVERSES_DIR      = resolve_universes_dir()
+
+# A misconfigured universes_root must surface as a one-line error from the command
+# the author ran, not as an import-time traceback. Defer the failure: hold it here,
+# and let the CLI report it (BR-G12). --path bypasses resolution entirely, so a
+# broken config must not stop an explicit --path run from working.
+try:
+    UNIVERSES_DIR  = resolve_universes_dir()
+    UNIVERSES_DIR_ERROR: Optional[str] = None
+except UniverseRootError as _exc:
+    UNIVERSES_DIR  = None  # type: ignore[assignment]
+    UNIVERSES_DIR_ERROR = str(_exc)
+
 TEST_DIR           = Path(__file__).resolve().parent / "test"
 NSM_DIR            = Path(__file__).resolve().parent
 

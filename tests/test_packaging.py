@@ -157,19 +157,50 @@ def test_template_workflow_runs_on_pull_request(template_workflow):
     assert "pull_request" in triggers
 
 
-def test_hook_finds_repo_root_by_universes_dir(tmp_path):
-    """A spec repo has universes/ and no nsm/ — the hook must still find the root."""
+def _load_hook():
     import importlib.util
 
     hook_path = _ROOT / ".claude" / "hooks" / "validate_node.py"
     spec = importlib.util.spec_from_file_location("validate_node_hook", hook_path)
     hook = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(hook)
+    return hook
 
+
+def test_hook_names_the_universe_under_the_resolved_root(tmp_path):
+    """The universe is the first directory under the root, whatever the root is.
+
+    The root itself is the engine's answer (BR-G12); the layout beneath it is fixed.
+    """
+    hook = _load_hook()
     spec_repo = tmp_path / "spec-repo"
-    node = spec_repo / "universes" / "u" / "scenes" / "scene.x.md"
-    node.parent.mkdir(parents=True)
-    node.write_text("x", encoding="utf-8")
 
-    assert hook.find_project_root(node) == spec_repo
-    assert hook.extract_universe(str(node)) == "u"
+    for root_name in ("universes", "universe", "spec/universes"):
+        root = spec_repo / root_name
+        node = root / "u" / "scenes" / "scene.x.md"
+        node.parent.mkdir(parents=True)
+        node.write_text("x", encoding="utf-8")
+        assert hook.extract_universe(str(node), root) == "u"
+
+
+def test_hook_ignores_a_file_outside_the_universe_root(tmp_path):
+    """Editing README.md must not trigger a validation run against a phantom universe."""
+    hook = _load_hook()
+    root = tmp_path / "universes"
+    root.mkdir()
+    outside = tmp_path / "README.md"
+    outside.write_text("x", encoding="utf-8")
+
+    assert hook.extract_universe(str(outside), root) is None
+
+
+def test_hook_resolves_the_root_through_the_engine_not_its_own_convention():
+    """The hook must reach the engine to answer 'where are the universes?'.
+
+    In this repo that is the vendored tools/nsm_context.py, so the check works
+    without the package being installed.
+    """
+    hook = _load_hook()
+    command = hook.resolver_command(_ROOT / "nsm")
+    assert command is not None
+    assert command[-1].endswith("nsm_context.py")

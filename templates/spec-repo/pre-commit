@@ -18,15 +18,30 @@ set -uo pipefail
 
 if ! command -v nsm-validate >/dev/null 2>&1; then
   echo "[NSM] engine not installed — skipping validation."
-  echo "      pip install story-complete@git+https://github.com/marc-gardiner/story-complete@v0.1.0"
+  echo "      pip install story-complete@git+https://github.com/marc-gardiner/story-complete@v0.2.0"
   exit 0
 fi
+
+# Where the universes live is the engine's answer, not this hook's assumption (BR-G12).
+# This used to filter staged paths against a hardcoded `^universes/` prefix. A repo that
+# declares its own root — `universe/`, `spec/universes/` — matched nothing, so the hook
+# found no universes to check and exited green. A commit that was never validated, that
+# reports as validated, is worse than no hook at all.
+repo_root="$(git rev-parse --show-toplevel)"
+if ! universes_root="$(nsm-context root 2>&1)"; then
+  echo "[NSM] $universes_root"
+  echo "[NSM] commit blocked — the universe root is declared but cannot be resolved."
+  exit 1
+fi
+
+# Relative to the repo root, so it can be matched against staged paths.
+prefix="$(realpath --relative-to="$repo_root" "$universes_root" 2>/dev/null || echo "universes")"
 
 # Only the universes actually touched by this commit, so a large spec repo does not
 # pay for a full-corpus validation on every commit.
 universes="$(git diff --cached --name-only --diff-filter=ACM \
-  | grep -E '^universes/[^/]+/.*\.md$' \
-  | cut -d/ -f2 \
+  | grep -E "^${prefix}/[^/]+/.*\.md$" \
+  | cut -d/ -f"$(( $(echo "$prefix" | tr -cd '/' | wc -c) + 2 ))" \
   | sort -u)"
 
 if [ -z "$universes" ]; then
