@@ -10,7 +10,9 @@ The engine is a Python package, pinned to a released tag so that your machine an
 pip install "story-complete @ git+https://github.com/marc-gardiner/story-complete@v0.2.0"
 ```
 
-This gives you three commands: `nsm-validate`, `nsm-context`, `nsm-serialize`. They operate on the `universes/` directory of whatever repository you are standing in.
+This gives you three commands: `nsm-validate`, `nsm-context`, `nsm-serialize`. They operate on the universe root of whatever repository you are standing in — `universes/` by default, or wherever you declare (see step 2).
+
+Install them somewhere your PATH can find them — `pipx` is the safe choice, because git hooks and Claude Code invoke these commands with no virtualenv active. Note that `pip install --user` on Windows lands in a scripts directory that is usually *not* on PATH: the install succeeds and then nothing can find `nsm-validate`.
 
 Pin the tag. An unpinned engine means a node can validate clean on your machine and fail in CI, with no way to tell which one is lying.
 
