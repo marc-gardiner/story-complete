@@ -35,7 +35,7 @@ node:
     A single Story Complete file. Every node has a type (character, location, object, scene,
     story, arc, rule, condition, eval_result), a machine-parseable JSON header,
     and a human-readable prose body. Nodes are the vertices of the universe graph.
-  usage: "author a node", "the node is active", "this node resolves"
+  usage: ["author a node", "the node is active", "this node resolves"]
   do_not_confuse_with: entity (too generic); record (implies database, not file)
 
 edge:
@@ -44,7 +44,7 @@ edge:
     connections block. Edge types include follows_from, leads_to, contrasts_with,
     contradicts, foreshadows, runs_parallel_to, and rules_in_effect.
     Edges are directional. The universe graph is a directed graph of nodes and edges.
-  usage: "the edge from scene.A to scene.B", "a foreshadows edge"
+  usage: ["the edge from scene.A to scene.B", "a foreshadows edge"]
   do_not_confuse_with: link (acceptable synonym in informal use but not in schema definitions)
 
 ---
@@ -57,7 +57,7 @@ fixture:
     there is no separate fixture file. The Setup section is the fixture input.
     The Expected Outcomes section is the assertion list.
     The When It Goes Wrong section is the adversarial case set.
-  usage: "the scene is the fixture", "run the fixture", "fixture inputs"
+  usage: ["the scene is the fixture", "run the fixture", "fixture inputs"]
   do_not_confuse_with: test case (acceptable synonym); test plan (a test plan is an artefact; a fixture is a file)
   canonical_principle: "The spec is the test. There is no second document."
 
@@ -68,7 +68,7 @@ world:
     characters' states, the locations' system states, the objects' availability,
     and the history of what has happened. The world changes when a scene
     completes. Preconditions query the world. World changes update it.
-  usage: "the world state", "what changes in the world after this scene"
+  usage: ["the world state", "what changes in the world after this scene"]
   do_not_confuse_with: system (the software product being built); database (a component of the system)
 
 world_change:
@@ -80,7 +80,7 @@ world_change:
     World changes are specified both in the prose World Change section and in
     the machine-readable world_change JSON field (added in schema v1.2), which
     enables deterministic precondition satisfiability checking.
-  usage: "this scene's world_change", "the world_change produces outcome X"
+  usage: ["this scene's world_change", "the world_change produces outcome X"]
   do_not_confuse_with: world_effect (a story-level concept; the cumulative world_change across all scenes in a story)
 
 world_effect:
@@ -88,7 +88,7 @@ world_effect:
     The cumulative world changes after a story completes. The sum of all scene
     world_changes plus any story-level state transitions. Declared on story nodes
     in the world_effects field. Subsequent stories may declare these as entry_conditions.
-  usage: "the story's world_effects", "this world_effect enables the next story"
+  usage: ["the story's world_effects", "this world_effect enables the next story"]
   do_not_confuse_with: world_change (scene-level); outcome (a named result of a specific scene)
 
 precondition:
@@ -99,7 +99,7 @@ precondition:
     named outcome. An unsatisfiable precondition — one that no prior scene in
     the story's scene chain can produce — is an orphaned precondition and is
     flagged by Pass 3.
-  usage: "the scene's preconditions", "this precondition is satisfied by scene.X"
+  usage: ["the scene's preconditions", "this precondition is satisfied by scene.X"]
   do_not_confuse_with: entry_condition (story-level precondition applied to the whole journey)
 
 entry_condition:
@@ -129,7 +129,7 @@ pass_threshold:
     0 and 1. Default is 0.85 for behavioural scenes. Resolution scenes default
     to 1.0. Adversarial scenes may declare lower thresholds explicitly to
     acknowledge that some failure modes are probabilistic.
-  usage: "pass_threshold: 0.85", "the scene's pass threshold"
+  usage: ["pass_threshold: 0.85", "the scene's pass threshold"]
   do_not_confuse_with: severity (a per-outcome property; pass_threshold is a per-scene property)
 
 outcome_type:
@@ -155,6 +155,13 @@ outcome_type:
     outcome_type: explanation. The cov.signal-reaction-symmetry check (Phase B, rule B4)
     fires when a story contains a signal outcome with no explanation outcome anywhere
     in the same story — the character received a signal they cannot interpret.
+    Enforced at Pass 1 since schema v1.11 (BR-S17): an outcome_type outside these four
+    values blocks. Until then nothing checked the field, and because
+    cov.signal-reaction-symmetry only recognises the literal value `signal`, an invented
+    synonym (`information-disclosed`, `state`) did not merely go unchecked — it disabled
+    the symmetry check for that outcome while the universe reported clean. These four
+    values are mirrored into meta.schema.yaml enum_values, where the Pass 1 checker reads
+    them; BR-G13 asserts the mirror is exact.
   values: [signal, explanation, state-change, verification]
   do_not_confuse_with: >
     world_change.description (human-readable description of the outcome);
@@ -168,8 +175,7 @@ prominence:
     Minor scenes are supporting — they add texture but the story holds without them.
     Used by the coverage checker to prioritise review attention and by the authoring
     assistant to calibrate prose depth.
-  usage: "prominence: major", "this is a minor scene"
-
+  usage: ["prominence: major", "this is a minor scene"]
 ---
 
 # Connection terms
@@ -249,7 +255,7 @@ stub:
     A stub node has a valid id, type, version, and status field. Its prose may
     be empty. Lifecycle: stub → draft → active. Pass 2 warns on stubs; blocks
     only when a stub appears in scenes[] or follows_from of an active node.
-  usage: "this scene is a stub", "status: stub"
+  usage: ["this scene is a stub", "status: stub"]
   do_not_confuse_with: draft (authoring is in progress); placeholder (not a formal status)
 
 draft:
@@ -288,7 +294,7 @@ pass:
     Pass 3 (semantic graph checks), Pass 4 (LLM reasoning).
     Passes run in order. A blocking failure in an earlier pass skips later passes
     for the affected node.
-  usage: "this fails Pass 2", "a Pass 3 warning"
+  usage: ["this fails Pass 2", "a Pass 3 warning"]
   do_not_confuse_with: pass_threshold (a scene-level numeric field)
 
 blocking:
@@ -296,7 +302,7 @@ blocking:
     A validation failure that prevents a PR from merging. The node with the
     blocking failure must be corrected before it can merge. Blocking failures
     are reported per-node with the field path and reason.
-  usage: "severity: block", "this is a blocking failure"
+  usage: ["severity: block", "this is a blocking failure"]
   do_not_confuse_with: warning (flagged but not merge-blocking)
 
 warning:
@@ -305,8 +311,7 @@ warning:
     accumulate in the validation report and are reviewed before merge but do not
     block it. A warning that is never addressed may become a block in a future
     schema version.
-  usage: "severity: warn", "this produces a warning"
-
+  usage: ["severity: warn", "this produces a warning"]
 orphaned:
   definition: >
     A node or precondition that is unreachable via the story graph. An orphaned
@@ -314,16 +319,14 @@ orphaned:
     story's scenes[] and has no follows_from or leads_to connections to reachable
     scenes. An orphaned precondition is one whose source scene is not in the story
     chain that leads to the scene declaring it. Both are Pass 3 failures.
-  usage: "orphaned precondition", "orphaned scene", "orphaned eval node"
-
+  usage: ["orphaned precondition", "orphaned scene", "orphaned eval node"]
 coverage:
   definition: >
     The extent to which the universe's scenes exercise the declared objects,
     rules, and character archetypes. Coverage is measured by Pass 3 against the
     coverage rules declared in meta.story-taxonomy.yaml. An object with no scenes
     has zero coverage. A rule with no scenes exercising it has zero empirical coverage.
-  usage: "coverage gap", "coverage check", "eval coverage"
-
+  usage: ["coverage gap", "coverage check", "eval coverage"]
 ---
 
 # Phase 1 terms
@@ -335,7 +338,7 @@ INVEST:
     structural checks, pipeline) and Pass 4 (LLM reasoning, on-demand). Each
     criterion has a defined structural proxy where one exists; the N criterion
     has no structural proxy and is Pass 4 only. Full spec: nsm/meta.invest-gate.yaml.
-  usage: "INVEST gate", "this story fails the I criterion", "run the INVEST assessment"
+  usage: ["INVEST gate", "this story fails the I criterion", "run the INVEST assessment"]
   criteria:
     I: >
       Independent — the story delivers value without requiring another story to ship
@@ -363,7 +366,7 @@ SPIDR:
     In Story Complete, SPIDR is applied at the scene level — each dimension is triggered by
     a structural characteristic — and aggregated at the story level to produce a
     splitting signal. Full spec: nsm/meta.spidr-gate.yaml.
-  usage: "SPIDR hard block", "story triggers 2 SPIDR dimensions", "SPIDR P dimension"
+  usage: ["SPIDR hard block", "story triggers 2 SPIDR dimensions", "SPIDR P dimension"]
   dimensions:
     S: >
       Split — can a scene be extracted as a standalone story? No structural proxy; Pass 4 only.
@@ -388,4 +391,4 @@ genre_profile:
     product-spec (software product brief), serialized-drama (ongoing narrative),
     episodic-comedy (self-contained episodes). Genre profiles are declared in
     nsm/meta.genre-profiles.yaml.
-  usage: "the product-spec genre profile", "this universe uses genre: episodic-comedy"
+  usage: ["the product-spec genre profile", "this universe uses genre: episodic-comedy"]

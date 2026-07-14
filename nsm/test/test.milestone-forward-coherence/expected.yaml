@@ -6,7 +6,7 @@ description: >
   the precondition cannot be satisfied when v1.0 delivers. Pass 3 must warn on
   milestone.forward-coherence. The universe node triggers the milestone boundary
   report (two INFORMs, one per milestone).
-schema_version: "1.10"
+schema_version: "1.11"
 
 pass_1_result: pass
 pass_2_result: pass

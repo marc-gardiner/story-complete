@@ -75,6 +75,8 @@ The validator runs `python nsm/validate.py`. It discovers all `.md` files in the
 
 For each node, Pass 1 checks: does the id match the type prefix? Are all required fields present? Are enum fields set to allowed values? Is `pass_threshold` between 0.0 and 1.0? Is `eval_result` immutable (no edit history after creation)? Are the `pass1_warn_required` fields present (BR-S14 — character provenance fields emit a WARNING when absent, not a block)?
 
+The enum question is not asked field by field. Pass 1 reads the `enum_enforcement` table in `nsm/meta.schema.yaml` — the list of every field that declares a controlled vocabulary, and the registry its values must be drawn from — and checks each one (BR-S17). This includes the nested case: `world_change[].outcome_type` is checked on every outcome of every scene, not just at the top level of the header. A field with a declared vocabulary and no enforcement is the failure this table exists to prevent.
+
 Pass 1 completes. The output reads:
 
 ```
@@ -98,6 +100,8 @@ No failures. Every node's structure conforms to the schema. If any character nod
 **A required field is missing.** The validator reports: "scene.schema-consulted missing required field: owned_by." {{character.name}} adds the field and re-runs. This is the most common Pass 1 failure mode.
 
 **An invalid enum value is found.** `"status": "completed"` — not in the allowed list. Pass 1 reports the specific node, field, and invalid value. {{character.name}} replaces with `"status": "active"`.
+
+**An invented value is found in a vocabulary field.** A scene declares `"prominence": "high"`, or an outcome declares `"outcome_type": "information-disclosed"`. Both are plausible words and neither is a legal value — `prominence` is `[minor, moderate, major]`, `outcome_type` is `[signal, explanation, state-change, verification]`. Pass 1 blocks, naming the field, the invented value, and the allowed set (BR-S17). This is the cheapest possible moment to catch it. The alternative is not a later error — it is no error: the value survives, the coverage checks that read the field skip it silently, and the universe reports clean for the rest of its life.
 
 **A stub node has an incomplete header.** A stub node is exempt from prose section checks but still requires `id`, `type`, `version`, and `status`. If any of these are missing or malformed, Pass 1 fails. Stubs are not exempt from structural conformance — they are exempt from semantic graph checks (Pass 3).
 
