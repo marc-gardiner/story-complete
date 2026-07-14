@@ -11,23 +11,66 @@ This document covers how to initialise, validate, and maintain a Story Complete 
 - Claude Code installed and authenticated
 - Git for version control
 - A text editor with markdown support (VS Code recommended)
-- Python 3.11+ with PyYAML (`pip install -r requirements.txt`)
+- Python 3.11+ — the floor is real, not cosmetic: the engine reads `.story-complete.toml` with `tomllib`, which is stdlib only from 3.11
+
+Pass 1–3 need nothing beyond the standard library and PyYAML. That is deliberate: the local tier must install and run on an engineer's machine with no Docker, no service, and no network.
 
 ---
 
 ## Two Ways to Run the Engine
 
-**Working on the engine itself (this repository).** Clone it and run the scripts directly — `python nsm/validate.py`. That is what the rest of this document assumes.
+### A. Working on the engine itself (this repository)
 
-**Authoring universes in a spec repository.** Your repo holds `universes/` and no engine. Install the engine as a package, pinned to a released version:
+Clone it and run the scripts directly — `python nsm/validate.py`. Install PyYAML with `pip install -r requirements.txt`. The rest of this document assumes this mode.
+
+### B. Governing a separate repository (a spec repo)
+
+Your repo holds the universes; it holds no copy of the engine. Install the engine **once, user-level**, so it serves every repo you point it at.
+
+**Install it where your PATH can find it.** The engine's value rests on your machine and CI running identical logic, so the commands have to actually resolve:
 
 ```bash
-pip install "story-complete @ git+https://github.com/marc-gardiner/story-complete@v0.1.0"
+pipx install "story-complete @ git+https://github.com/marc-gardiner/story-complete@v0.2.0"
 ```
 
-That gives you `nsm-validate`, `nsm-context`, and `nsm-serialize`, which operate on the `universes/` directory of whatever repository you are standing in. Pin the version — an unpinned engine lets a node validate clean on your machine and fail at the merge gate, with no way to tell which run is telling the truth.
+`pipx` is the right tool: an isolated environment, but the commands land on your PATH — which is exactly the requirement, because git hooks and Claude Code invoke them with no virtualenv active.
 
-See [`templates/spec-repo/README.md`](../templates/spec-repo/README.md) for the full spec-repo setup (hooks, CI merge gate, branch protection) and [`VERSIONING.md`](VERSIONING.md) for the release and upgrade policy.
+If you would rather not add pipx, install into a Python whose `Scripts/` (or `bin/`) directory is **already** on your PATH. **Do not use `pip install --user`** unless you have checked: on Windows it installs to `AppData\Roaming\Python\...\Scripts`, which is typically *not* on PATH. The install succeeds, and then nothing can find `nsm-validate` — a failure that looks like the engine is broken when it is merely invisible.
+
+Verify before going further:
+
+```bash
+nsm-validate --help     # must resolve, from any directory
+```
+
+**Pin the version.** An unpinned engine lets a node validate clean on your machine and fail at the merge gate, with no way to tell which run is telling the truth. CI installs the immutable wheel published under the same tag — see [`VERSIONING.md`](VERSIONING.md).
+
+---
+
+## Telling the Engine Where Your Universes Live
+
+By default the engine looks for `universes/` in the repository you are standing in. **If that is your layout, you need no configuration — skip this section.**
+
+A repository that already exists, though, already has a directory layout, and its own tooling already refers to those paths. You do not have to move anything. Declare the root instead, in `.story-complete.toml` at the repo root:
+
+```toml
+# The universes live in universe/ (singular), not the default universes/.
+universes_root = "universe"
+```
+
+The path is relative to the config file and may be nested (`spec/universes`). Commit the file — an untracked config means CI resolves a different root than you do, which is precisely the disagreement pinning exists to prevent.
+
+Ask the engine what it resolved:
+
+```bash
+nsm-context root        # prints the resolved universe root, or exits 1 with the reason
+```
+
+Only the **anchor** is configurable. Beneath the root the structure is fixed — one directory per universe, each containing `characters/`, `locations/`, `objects/`, `scenes/`, `stories/`, `rules/`. The folder structure is the ontology, and an ontology each repo may rename is not one.
+
+**A declared root that does not exist is a hard failure, never a fallback (BR-G12).** Typo `universe` as `univrse` and the engine exits non-zero and names the typo. It does not quietly validate `universes/` instead, and it never reports success on a run that found no universes. A validator that silently checks nothing is worse than no validator, because you trust it.
+
+See [`templates/spec-repo/README.md`](../templates/spec-repo/README.md) for the full spec-repo setup — hooks, CI merge gate, branch protection.
 
 ---
 
@@ -233,6 +276,18 @@ Whenever a Story Complete universe is updated and merged, re-run the export and 
 ---
 
 ## Troubleshooting
+
+### "Error: universes directory not found at ...\your-repo\universes"
+The engine looked in the default location and found nothing. Either your universes are not under `universes/` — declare the root in `.story-complete.toml` (see *Telling the Engine Where Your Universes Live*) — or you are standing in the wrong repository. Run `nsm-context root` to see what the engine resolved.
+
+### "universes_root '...' does not exist. Refusing to fall back to a default"
+You declared a root that is not there — usually a typo, occasionally a path relative to the wrong directory (it is relative to the config file, not to your shell). The engine refuses to guess: falling back would validate a directory you never named and report success. Fix the value; do not delete the config to make the message go away.
+
+### `nsm-validate: command not found`
+The engine installed but its scripts are not on your PATH — most often the result of `pip install --user`, which on Windows targets `AppData\Roaming\Python\...\Scripts`, a directory that is usually not on PATH. Reinstall with `pipx`, or into a Python whose scripts directory is already on PATH. See *Two Ways to Run the Engine*.
+
+### The hooks are installed but nothing ever gets validated
+Before v0.2.0 the hooks hardcoded `universes/`, so against any other layout they matched no files and exited green — validating nothing while appearing to pass. Upgrade to v0.2.0 or later, and confirm with `nsm-context root` that the engine resolves the root you expect. If a hook cannot find the engine at all, it says so rather than passing silently.
 
 ### "Connection reference does not resolve"
 The target node file does not exist yet. If the node is planned but not yet authored, use a `foreshadows` connection instead of `follows_from` or `leads_to`. Dangling hard references are a blocking integrity error.
