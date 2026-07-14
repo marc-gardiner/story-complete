@@ -5,6 +5,27 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [v0.1.0 — first packaged engine release] — 2026-07-14
+
+The first release a spec repository can pin to. Everything below this line already existed in the repo; what is new is that it is now installable as an immutable artifact, at a name that cannot change under a consumer's feet.
+
+**Engine 0.1.0 · Schema 1.10.**
+
+### What pinning to v0.1.0 gets you
+- `nsm-validate`, `nsm-context`, `nsm-serialize` — installed from the wheel attached to this release
+- Pass 1 (schema conformance), Pass 2 (reference resolution), Pass 3 (semantic graph: satisfiability, reachability, coverage, INVEST, SPIDR, cross-story coherence), Pass 4 (universe fixture assertions)
+- Pass 1–3 require the stdlib and PyYAML only — no Docker, no service, no network
+- `action.yml` as the in-runner merge gate; universe content is never transmitted anywhere
+- 94 regression fixtures and 284 unit tests, green at this tag
+
+### Upgrade path
+None — this is the baseline. There is no prior release to upgrade from, so no check is "new" relative to a version a consumer could already be running, and nothing here can turn a green build red. Subsequent releases state their MAJOR/MINOR/PATCH impact against this one, per [VERSIONING.md](VERSIONING.md).
+
+### Note
+The repo is private, so the merge-gate action needs a token with read access to this repository's releases — the consuming repo's default `GITHUB_TOKEN` cannot read another private repo's release assets. See the `token` input on `action.yml`.
+
+---
+
 ## [Gate drift detection (Goal #13, Priority 4)] — 2026-07-11
 
 The INVEST and SPIDR gates existed twice — as specs (`meta.invest-gate.yaml`, `meta.spidr-gate.yaml`) and as code (`_pass3_invest.py`, `_pass3_spidr.py`) — with nothing checking that the two agreed. They have already disagreed once: the May 2026 taxonomy incident left three files inconsistent for weeks with no automated detection. A rule documented but not enforced is worse than one that does not exist, because authors trust it; a rule enforced but not documented is worse still, because it fails a build for a reason nobody can look up.
