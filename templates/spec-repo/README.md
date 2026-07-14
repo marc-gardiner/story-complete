@@ -7,7 +7,7 @@ What to copy into a repository that holds a Story Complete universe but does not
 The engine is a Python package, pinned to a released tag so that your machine and CI run byte-identical logic:
 
 ```
-pip install "story-complete @ git+https://github.com/marc-gardiner/story-complete@v0.2.0"
+pip install "story-complete @ git+https://github.com/marc-gardiner/story-complete@v0.3.0"
 ```
 
 This gives you three commands: `nsm-validate`, `nsm-context`, `nsm-serialize`. They operate on the universe root of whatever repository you are standing in — `universes/` by default, or wherever you declare (see step 2).

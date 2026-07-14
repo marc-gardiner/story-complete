@@ -5,7 +5,7 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "test-harness",
-  "story_type": "feature",
+  "story_type": "core-journey",
   "tags": [
     "test-corpus"
   ],

@@ -5,6 +5,36 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [v0.3.0 — a declared vocabulary is now an enforced one (BR-S17)] — 2026-07-14
+
+**Engine 0.3.0 · Schema 1.11 · BREAKING** — a universe carrying a value outside a declared vocabulary validated clean before this release and blocks at Pass 1 after it. Spec repos are pinned, so nothing upgrades without choosing to. Read the migration below before you do.
+
+The schema declared controlled vocabularies for nine header fields. Pass 1 enum-checked five of them. The other four were validated by nothing — an author could invent a value and it would survive indefinitely, because the validator reported the universe clean.
+
+The silence was not neutral. It was read as approval, and the checks that *consume* those fields made it worse: they skip values they do not recognise rather than reporting them. `_pass3_propp` resolves a story's Proppian ordinal by looking `story_type` up in the spine table and moves on when the lookup misses — so a story with an invented type was silently exempt from `propp.sequence-violation` for its entire life, and its author saw a green run and concluded the arc ordering had been validated. It had never been examined. `cov.signal-reaction-symmetry` only recognises the literal string `signal`, so an outcome typed `information-disclosed` did not merely go unchecked — it disabled the symmetry check for that outcome while the universe reported clean.
+
+This is the same principle as BR-G12, one layer down. **A check that silently passes on something it never examined is worse than no check, because you trust it.**
+
+The engine's own corpus was carrying the defect. Twelve outcomes across six Curse of Strahd scenes were typed `state` — not a legal value. Ten stories carried unregistered `story_type` values, including three of the fixtures that exist to test the SPIDR gate. None of it had ever produced a warning.
+
+### Added
+- **BR-S17 — every declared vocabulary is enforced.** Pass 1 now checks `scene.prominence`, `scene.world_change[].outcome_type` and `story.story_type` against their declared vocabularies (block), alongside the five it already checked. Nested list fields are walked element-wise, so the error names `world_change[1].outcome_type` — the outcome that is wrong — rather than the scene it lives in
+- **`enum_enforcement` in `meta.schema.yaml`** — the closure mechanism, and the reason this is a rule about the schema rather than about three fields. It is a declarative table: every field with a vocabulary, the node types it applies to, the registry its values come from, and its severity. Pass 1 is driven off the table, so the next field to gain a vocabulary is enforced by adding one row. The four hand-written enum helpers (`_p1_check_rule_enums`, `_p1_check_coverage_role`, `_p1_check_scene_type`, `_p1_check_universe_role`) are retired into it; BR-S3/S4/S5/S6/S13/S16 are now enforced *through* it, with their messages and severities unchanged
+- **BR-G13 — the enum registry may not drift from the vocabularies that define the terms.** `enum_values` is now the single registry Pass 1 reads. Three vocabularies are still *defined* elsewhere, because the defining file carries semantics the checker does not need but authors do — `story_type`/`scene_type` in `meta.story-taxonomy.yaml` (gating, Proppian spine), `outcome_type` in `meta.domain-vocabulary.yaml` (prose definitions). `tests/test_enum_registry_drift.py` asserts each mirror is exact in both directions, so registering a story type in the taxonomy without mirroring it fails the build instead of silently blocking every universe that adopts it. Its last test asserts the closure property itself: no vocabulary in `enum_values` may lack an enforcement row
+- **`story_type: side-quest`** registered in `meta.story-taxonomy.yaml` (spine suppressed, both gates optional) — optional content that is not on the value spine. It was already in use on six Curse of Strahd stories but had never been registered, which is *why* those six were silently exempt from Propp sequence validation. The exemption is now deliberate and documented rather than accidental
+- `nsm/test/test.declared-enum-vocabulary/` — the regression fixture, carrying the real values that motivated the rule: `prominence: high` (from the parallel `low|medium|high` vocabulary found on 79 of 105 scenes in a spec repo that validated clean) and `outcome_type: information-disclosed` (an invented synonym for `signal`, found on 6 outcomes; correcting it immediately surfaced 20 genuine warnings that had been invisible). A legal third outcome in the same scene asserts the element-wise walk reports only the offending entries
+
+### Changed
+- Schema **1.10 → 1.11**. `enum_values` gains `prominence`, `outcome_type`, `story_type` and `scene_type` and becomes the single machine-checked registry
+- `meta.story-taxonomy.yaml` 1.3 → 1.4 (registers `side-quest`)
+- **Corpus migration.** Curse of Strahd: 12 outcomes retyped `state` → `state-change`. Career Compass: 4 stories remapped off unregistered types (`transactional`, `exploratory` ×2, `return-visit`) onto `core-journey`. SPIDR fixtures: `feature` and `core-flow` → `core-journey`
+- Four new **warnings** on Career Compass, and they are the point. `propp.acquisition-outcome-required` (B3c, warn) now fires on the four remapped stories: a core-journey story that produces no `outcome_type: signal` outcome delivers nothing the character can act on. The finding was always true — it was unreachable, because the invented `story_type` meant the check never ran. Left standing rather than suppressed; fixing the stories is authoring work on that universe, not engine work
+
+### Fixed
+- **`meta.domain-vocabulary.yaml` could not be parsed** — five of its seven sections were invalid YAML (`usage:` written as a bare comma-separated list of quoted strings, which is not a YAML sequence), and `_load_yaml_sections_iter` silently skips any section that fails to parse. The engine's canonical term registry — the file CLAUDE.md names authoritative for all prose usage — had been substantially unreadable to its own tooling, with no error anywhere. Found only because BR-G13 tried to read `outcome_type` out of it. The 18 malformed `usage` fields are now proper YAML lists and all seven sections parse
+
+---
+
 ## [v0.2.0 — the universe root is resolved, not assumed (BR-G12)] — 2026-07-14
 
 **Engine 0.2.0 · Schema 1.10 · MINOR** — no schema change, and no new finding on any existing universe. A repo that adds no config file behaves exactly as it did at v0.1.0.

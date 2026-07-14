@@ -5,7 +5,7 @@
   "version": "1.0",
   "status": "active",
   "owned_by": "product-team",
-  "story_type": "transactional",
+  "story_type": "core-journey",
   "character": "character.returning-student",
   "tags": ["career-compass", "v1"],
   "scenes": [

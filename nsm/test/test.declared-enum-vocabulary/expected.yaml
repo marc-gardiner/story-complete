@@ -1,0 +1,51 @@
+id: test.declared-enum-vocabulary
+business_rule: [BR-S17]
+description: >
+  Every field that declares a controlled vocabulary is enforced against it at Pass 1.
+  scene.invented-vocabulary carries prominence: 'high' (vocabulary is minor/moderate/major)
+  and two illegal world_change[].outcome_type values ('information-disclosed' and 'state';
+  vocabulary is signal/explanation/state-change/verification). story.invented-story-type
+  carries an unregistered story_type ('exploratory'). All four must block. The legal third
+  outcome_type ('verification') must not be reported — the element-wise walk reports only
+  the offending entries in world_change[].
+  These are the real values that motivated the rule: 'high' and 'information-disclosed'
+  were found in a spec repo whose universe validated clean, and 'state' in Story Complete's
+  own curse-of-strahd universe.
+schema_version: "1.11"
+
+pass_1_result: fail
+pass_2_result: skip
+pass_3_result: skip
+
+failures:
+  - node_id: scene.invented-vocabulary
+    pass: 1
+    field: prominence
+    severity: block
+    reason: >
+      prominence value 'high' is not in the allowed set: ['major', 'minor', 'moderate']
+
+  - node_id: scene.invented-vocabulary
+    pass: 1
+    field: world_change[0].outcome_type
+    severity: block
+    reason: >
+      world_change[0].outcome_type value 'information-disclosed' is not in the allowed
+      set: ['explanation', 'signal', 'state-change', 'verification']
+
+  - node_id: scene.invented-vocabulary
+    pass: 1
+    field: world_change[1].outcome_type
+    severity: block
+    reason: >
+      world_change[1].outcome_type value 'state' is not in the allowed set:
+      ['explanation', 'signal', 'state-change', 'verification']
+
+  - node_id: story.invented-story-type
+    pass: 1
+    field: story_type
+    severity: block
+    reason: >
+      story_type value 'exploratory' is not registered in meta.story-taxonomy.yaml
+
+warnings: []

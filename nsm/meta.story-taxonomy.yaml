@@ -1,5 +1,5 @@
 id: meta.story-taxonomy
-version: "1.3"
+version: "1.4"
 description: >
   Registry of story and scene types used in Story Complete universes.
   Story types enable INVEST/SPIDR gate classification and stakeholder review
@@ -9,6 +9,17 @@ description: >
   a declared type field is flagged by Pass 3 as unclassified (warning, not block).
 
 changelog:
+  "1.4": >
+    Registered story_type side-quest (spine suppressed, both gates optional). It was
+    already in use in curse-of-strahd on six stories but had never been registered, and
+    because _pass3_propp skips any story_type it cannot resolve to a spine ordinal, those
+    six stories were silently exempt from Proppian sequence validation. Registering it
+    makes the exemption deliberate and documented rather than accidental. From schema
+    v1.11 an unregistered story_type blocks at Pass 1 (BR-S17), so this class of silent
+    exemption can no longer be created. story_types and scene_types are mirrored into
+    meta.schema.yaml enum_values, where the Pass 1 checker reads them; BR-G13
+    (tests/test_enum_registry_drift.py) asserts the mirror is exact, so adding a type here
+    without mirroring it fails the build.
   "1.3": >
     Phase A — Narrative Integrity Framework: Proppian spine additions (additive, non-breaking).
     Added top-level proppian_spine vocabulary block defining the five product-spine functions
@@ -236,6 +247,32 @@ story_types:
     spidr_gate: optional
     coverage_requirement: recommended per primary character archetype where accessibility is a product commitment
     examples: []
+
+  side-quest:
+    description: >
+      Optional content that is not on the product's (or campaign's) value spine. The
+      character may complete it, or never encounter it, and the primary arc still
+      resolves. Side-quests deepen the world rather than advance it: they add capability,
+      context, or consequence that the main journey does not require. Distinct from
+      core-journey (whose failure means the product failed) and from adversarial (which
+      models a failure mode rather than optional content).
+    proppian_spine: suppressed
+    proppian_spine_note: >
+      Side-quests sit off the value spine by definition, so Propp sequence checks are
+      suppressed — the same treatment adversarial receives. A side-quest may appear
+      anywhere in a follows_from chain without triggering a sequence violation, because
+      it makes no claim about where in the arc it occurs. Assigning it an ordinal would
+      be asserting a position it does not have.
+    invest_gate: optional
+    spidr_gate: optional
+    coverage_requirement: >
+      Optional by definition — no universe is required to have one. Registered because a
+      universe with optional content needs a way to say so. Before v1.11 this type was in
+      use in curse-of-strahd but unregistered, which meant every story carrying it was
+      silently exempt from Proppian sequence validation rather than deliberately exempt.
+    examples:
+      - story.old-bonegrinder
+      - story.argynvostholt
 
 ---
 

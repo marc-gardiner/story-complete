@@ -104,6 +104,7 @@ warnings:
 | `test.milestone-forward-coherence` | 3 | Scene in milestone v1.0 has a typed precondition sourcing from a scene in milestone v1.1 — source ships after consumer; also triggers boundary-report INFORMs | Pass 3 warn |
 | `test.qus-conflict-candidate` | 3 | Two scenes declare `world_change[].sets` for the same world-state key with conflicting values and no `contradicts` edge between them | Pass 3 warn |
 | `test.rule-invalid-enum` | 1 | Rule node declares `category: database` and `review_frequency: daily` — both are invalid enum values | Pass 1 block |
+| `test.declared-enum-vocabulary` | 1 | Every field with a declared vocabulary is enforced (BR-S17). Scene carries `prominence: high` and two illegal `world_change[].outcome_type` values (`information-disclosed`, `state`); story carries an unregistered `story_type`. The legal outcome in the same scene must not be reported — the element-wise walk names the offending index | Pass 1 block |
 | `test.scene-invalid-pass-threshold` | 1 | Scene declares `pass_threshold: 1.5` — outside the valid `[0.0, 1.0]` range | Pass 1 block |
 | `test.universe-invalid-genre` | 1 | Universe declares a `genre` value not registered in `meta.genre-profiles.yaml` | Pass 1 block |
 | `test.cross-story-closed-entry` | 3 | A downstream story requires a condition that a prior story's `world_change` permanently closes — cross-story coherence block | Pass 3 block |

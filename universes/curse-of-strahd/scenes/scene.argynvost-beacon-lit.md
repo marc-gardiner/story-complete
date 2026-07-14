@@ -26,12 +26,12 @@
     {
       "id": "revenants-at-rest",
       "description": "Vladimir Horngaard and all the knights of the Order of the Silver Dragon lay down their arms and rest — their centuries of vigil is over; their corpses remain but their spirits are finally released",
-      "outcome_type": "state"
+      "outcome_type": "state-change"
     },
     {
       "id": "condition-dragon-skull-restored",
       "description": "condition.dragon-skull-restored is now true — the beacon stands as visible proof that Strahd can be opposed",
-      "outcome_type": "state"
+      "outcome_type": "state-change"
     }
   ],
   "tags": [
