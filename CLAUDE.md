@@ -123,6 +123,8 @@ python nsm/validate.py --test                      # regression suite
 
 Pass 1: schema conformance. Pass 2: reference resolution. Pass 3: semantic graph (preconditions, coverage, INVEST, SPIDR). Pass 4: universe fixture assertions. Pass 3 skipped for `stub` nodes; if Pass 2 fails, Pass 3 is skipped. No dependencies beyond Python stdlib + PyYAML. See `nsm/test/README.md` for the full fixture index.
 
+**Universe root resolution (BR-G12).** This repo uses the default `universes/`. A consuming repo may declare its own root in `.story-complete.toml` (`universes_root = "universe"`), so the engine adapts to a repo's existing layout instead of dictating it. `nsm-context root` prints what resolved; the hooks call it rather than keeping their own copy of the convention. A declared root that does not exist is a blocking failure — never a silent fallback, and never a green run over zero universes. Exit `2` means the root could not be resolved; exit `1` means a universe failed validation.
+
 ---
 
 ## Connection Semantics
@@ -267,7 +269,7 @@ Do not:
 2. If it is a new capability, update the relevant object node and any scenes that exercise it in the same PR
 3. Run `python nsm/validate.py --universe story-complete` before and after — the self-model must reflect the new capability
 4. Run `python nsm/validate.py --test` — all 94 fixtures must pass
-5. Run `python -m pytest tests/ -q` — carries the drift checks (BR-G10 authoring guide, BR-G11 gate specs vs gate code)
+5. Run `python -m pytest tests/ -q` — carries the drift checks (BR-G10 authoring guide, BR-G11 gate specs vs gate code, BR-G12 universe root resolution)
 
 ---
 
