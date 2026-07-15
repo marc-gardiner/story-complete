@@ -2,7 +2,7 @@
 {
   "id": "location.serialized-output",
   "type": "location",
-  "version": "1.0",
+  "version": "1.1",
   "status": "active",
   "owned_by": "story-complete-team",
   "spine_function": "acquisition",
@@ -10,7 +10,7 @@
   "tags": ["story-complete", "product-governance"],
   "connections": {
     "reached_from": ["location.validation-pipeline"],
-    "leads_to": ["location.review-session"],
+    "leads_to": ["location.review-session", "location.conformance-check"],
     "characters_who_visit": ["character.spec-author"],
     "objects_present": ["object.serialized-universe"]
   }

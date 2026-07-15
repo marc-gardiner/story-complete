@@ -70,8 +70,8 @@ Story Complete operates as a hosted service. The deterministic validation layer 
 | Serialize, export context | Free | Deterministic — no LLM involved |
 | Delegation prompts (scaffold, resolve, review) | Free | Agent runs the prompt locally; Story Complete pays nothing |
 | Pass 4 reasoning | Paid | Server-side LLM call |
-| Marionette AI-assisted layers (Layer 3/4) | Paid | Server-side LLM call |
-| Full Marionette report (all layers) | Paid | Includes server-side LLM layers |
+| Marionette AI-assisted layer (Layer 4 — semantic alignment) | Paid | Server-side LLM call |
+| Full Marionette report (all layers) | Paid | Includes the server-side LLM layer |
 
 | Tier | What's included | Price |
 |---|---|---|
