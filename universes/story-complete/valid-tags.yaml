@@ -19,3 +19,6 @@
 
 # Scene classification
 - happy-path         # scenes where the expected outcome is successful progression
+
+# Capability area
+- marionette         # spec-to-implementation conformance triad (test suite / architecture / UI validators)
