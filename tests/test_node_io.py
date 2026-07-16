@@ -50,32 +50,67 @@ def test_parse_node_extracts_prose_after_fence(tmp_path):
     assert node.prose.strip() == prose.strip()
 
 
-def test_parse_node_no_json_block_returns_none(tmp_path):
+# ─── BR-S18: broken node vs. not a node ──────────────────────────────────────
+#
+# These tests previously asserted that each of these cases returned None — that a node
+# file the parser could not read simply ceased to exist. That was the defect: a scene
+# with one trailing comma was dropped by the loader and the universe reported clean.
+# The rule now turns on the filename: a node-named file must parse; anything else is
+# not a node and stays invisible.
+
+def test_parse_node_no_json_block_on_node_named_file_is_broken(tmp_path):
     p = _write_md(tmp_path, "scene.bad.md", "# No JSON block here\n\nJust prose.")
-    assert parse_node(p) is None
+    node = parse_node(p)
+    assert node is not None
+    assert node.parse_error is not None
+    assert "no ```json header block" in node.parse_error
 
 
-def test_parse_node_malformed_json_returns_none(tmp_path):
+def test_parse_node_malformed_json_on_node_named_file_is_broken(tmp_path):
     p = _write_md(tmp_path, "scene.bad.md", "```json\n{not valid json\n```\n")
+    node = parse_node(p)
+    assert node is not None
+    assert node.parse_error is not None
+    assert "does not parse" in node.parse_error
+
+
+def test_parse_node_non_dict_json_on_node_named_file_is_broken(tmp_path):
+    p = _write_md(tmp_path, "scene.bad.md", "```json\n[1, 2, 3]\n```\n")
+    node = parse_node(p)
+    assert node is not None
+    assert node.parse_error is not None
+    assert "expected an object" in node.parse_error
+
+
+def test_parse_node_empty_id_is_broken(tmp_path):
+    """An unkeyable node was dropped before BR-S18, so BR-S1 never saw it."""
+    header = {"id": "", "type": "scene", "version": "1.0", "status": "active"}
+    p = _write_md(tmp_path, "scene.empty-id.md", f"```json\n{json.dumps(header)}\n```\n")
+    node = parse_node(p)
+    assert node is not None
+    assert node.parse_error == "header declares no id"
+
+
+# ─── BR-S18 control: files the naming convention never claimed ───────────────
+
+def test_parse_node_non_node_filename_returns_none(tmp_path):
+    p = _write_md(tmp_path, "README.md", "# Docs\n\nJust prose.")
     assert parse_node(p) is None
 
 
-def test_parse_node_non_dict_json_returns_none(tmp_path):
-    p = _write_md(tmp_path, "scene.bad.md", "```json\n[1, 2, 3]\n```\n")
+def test_parse_node_non_node_filename_with_broken_json_returns_none(tmp_path):
+    """The control case. A README may carry a broken JSON example and is still not a node.
+
+    This is why the rule keys on the filename rather than the content — nine READMEs and
+    planning docs sit beside node files across universes/.
+    """
+    p = _write_md(tmp_path, "README.md", "```json\n{broken example,\n```\n")
     assert parse_node(p) is None
 
 
 def test_parse_node_missing_file_returns_none(tmp_path):
-    assert parse_node(tmp_path / "nonexistent.md") is None
-
-
-def test_parse_node_empty_id_still_parses(tmp_path):
-    header = {"id": "", "type": "scene", "version": "1.0", "status": "active"}
-    content = f"```json\n{json.dumps(header)}\n```\n"
-    p = _write_md(tmp_path, "scene.empty-id.md", content)
-    node = parse_node(p)
-    assert node is not None
-    assert node.node_id == ""
+    """Absent is absent, not broken — even with a node-shaped name."""
+    assert parse_node(tmp_path / "scene.nonexistent.md") is None
 
 
 def test_parse_node_multiline_prose(tmp_path):
@@ -103,11 +138,33 @@ def test_load_nodes_returns_keyed_by_id(tmp_path):
     assert nodes["scene.a"].node_type == "scene"
 
 
-def test_load_nodes_skips_files_without_id(tmp_path):
+def test_load_nodes_reports_files_without_id_keyed_by_filename(tmp_path):
+    """Previously asserted len(nodes) == 0 — the file vanished. It is now reported."""
     header = {"type": "scene", "version": "1.0", "status": "active"}
     _write_md(tmp_path, "scene.no-id.md", f"```json\n{json.dumps(header)}\n```\n")
     nodes = load_nodes(tmp_path)
-    assert len(nodes) == 0
+    assert list(nodes) == ["scene.no-id.md"]
+    assert nodes["scene.no-id.md"].parse_error == "header declares no id"
+
+
+def test_load_nodes_ignores_non_node_files(tmp_path):
+    _write_md(tmp_path, "README.md", "# Docs\n\nNot a node.")
+    _write_md(tmp_path, "graph-plan.md", "```json\n{broken,\n```\n")
+    assert load_nodes(tmp_path) == {}
+
+
+def test_load_nodes_includes_broken_nodes_despite_tag_filter(tmp_path):
+    """A header that does not parse cannot be asked whether it carries the tag.
+
+    Answering "no" on its behalf is how a broken file becomes an absent one.
+    """
+    ok = {"id": "scene.tagged", "type": "scene", "version": "1.0",
+          "status": "active", "tags": ["foo"]}
+    _write_md(tmp_path, "scene.tagged.md", f"```json\n{json.dumps(ok)}\n```\n")
+    _write_md(tmp_path, "scene.broken.md", "```json\n{nope,\n```\n")
+    nodes = load_nodes(tmp_path, tag_filter="foo")
+    assert "scene.tagged" in nodes
+    assert "scene.broken.md" in nodes
 
 
 def test_load_nodes_tag_filter(tmp_path):

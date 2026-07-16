@@ -364,7 +364,7 @@ pass_3_rules:
 
 pass_4_module: module.invest-gate
 pass_4_trigger: explicit — run with "nsm assess --invest story.X"; not a pipeline gate
-pass_4_covers: [I, N, V, E, S, T] qualitative depth; N has no Pass 3 proxy at all
+pass_4_covers: "[I, N, V, E, S, T] qualitative depth; N has no Pass 3 proxy at all"
 pass_4_token_note: >
   The module processes one story at a time. For a universe with 10 stories,
   a full INVEST assessment costs approximately 10 module invocations. Run selectively
