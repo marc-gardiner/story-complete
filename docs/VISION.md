@@ -4,6 +4,28 @@ Reference document for long-term strategy, market positioning, domain expansion,
 
 ---
 
+## The Moat
+
+The moat is not the format. It is not the validator. It is not determinism in the abstract. Each of those is copyable by a well-resourced competitor in a quarter.
+
+**The moat is the cross-feature typed graph as the unit of validation.**
+
+Every other tool in the field validates one artifact at a time. Kiro checks a single feature spec. Pact checks a single integration point. ArchUnit checks a single codebase. Spec-Kit checks a single markdown document. Each answers "is this artifact well-formed?" — a question a document can answer about itself.
+
+Story Complete validates the *relationships between* artifacts: is this precondition satisfiable from some upstream world change, does this scene contradict that one, is this story reachable at all. That is the only question a graph can answer and a document cannot. It is also the question nobody else is asking, which is why the ground is unoccupied.
+
+### The two conditions the moat depends on
+
+Unoccupied ground is not the same as defended ground. The moat holds only if both of these become true:
+
+1. **The graph must be derivable, not hand-authored.** Nobody hand-authors a typed graph for a product that already exists. If the entry cost is authoring the universe by hand, the moat is a wall around a building nobody enters. The graph has to be derived from the codebase, the issue tracker, and the git history — the human's job becomes correcting a draft, not authoring a graph.
+
+2. **The symbolic core must get stronger than reachability checking.** The neurosymbolic field has converged on "LLM proposes, symbolic core disposes" — the same split as Rule #1. So the threat is not that models learn to self-validate; it is that a competitor bolts a stronger kernel onto their side of that boundary. Reachability checking is a weaker kernel than satisfiability solving. A `contradicts` edge that records a contradiction the author already noticed is weaker than a solver that finds one they did not.
+
+Both conditions are tracked as the two trajectory-changing candidates in [ROADMAP.md](ROADMAP.md) Goal #16 (universe ingest; derived contradiction detection). Everything else in that goal's candidate list is an improvement. These two are the moat.
+
+---
+
 ## Authoring Surface — Natural Language Chat
 
 The authoring surface is a conversational interface. Users describe their product in natural language; the NSM graph builds invisibly underneath. Validation feedback — errors, warnings, suggestions — surfaces in the conversation as the graph is constructed. Users never see node types, connection semantics, or schema fields. The format is the engine. It is never the interface.
