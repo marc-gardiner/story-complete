@@ -18,6 +18,7 @@ warnings:
     reason: >
       story has follows_from connections — verify that story delivers standalone value
       if prior stories are deferred (INVEST I criterion)
+informs:
   - node_id: story.dependent-story
     pass: 3
     field: decision_log

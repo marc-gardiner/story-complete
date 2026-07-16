@@ -2,12 +2,13 @@
 {
   "id": "object.nsm-validator",
   "type": "object",
-  "version": "1.6",
+  "version": "1.7",
   "status": "active",
   "owned_by": "story-complete-team",
   "outcomes": {
-    "validation-passed": "all enabled passes return green; no blocking failures; universe is structurally valid",
+    "validation-passed": "all enabled passes return green; no blocking failures and no warnings; universe is structurally valid — a run whose only findings are informs passes, because an advisory reports an opportunity rather than a defect",
     "validation-warned": "all enabled passes complete; at least one warning; no blocking failures; universe is valid with noted issues",
+    "advisory-reported": "a finding that names an opportunity rather than a defect is emitted as an inform: it prints as [INFO], is reported separately from warnings, and colours neither the pass result nor the exit code",
     "validation-failed": "at least one pass returns a blocking failure; universe is structurally invalid",
     "contradiction-flagged": "Pass 3 has detected at least one unresolved contradicts connection and reported it at the severity set by the genre profile",
     "engine-installed": "the engine is installed from a pinned version into a repository that does not contain it, exposing nsm-validate, nsm-context, and nsm-serialize as commands that operate on the working repository's universes",
@@ -15,7 +16,7 @@
     "gate-drift-detected": "a divergence between what a gate spec declares and what the gate code enforces fails the build — every Pass 3 gate issue carries the rule_id declared in the meta file, and severity is read from the meta file rather than restated in code",
     "universe-root-resolved": "the engine locates the universes it governs without dictating the repository's layout — a spec repo may declare universes_root in .story-complete.toml, and a root that is declared but absent is a blocking failure rather than a run that silently validates nothing"
   },
-  "exposes": ["validation-passed", "validation-warned", "validation-failed", "contradiction-flagged", "engine-installed", "merge-gate-enforced", "universe-root-resolved"],
+  "exposes": ["validation-passed", "validation-warned", "advisory-reported", "validation-failed", "contradiction-flagged", "engine-installed", "merge-gate-enforced", "universe-root-resolved"],
   "tags": ["story-complete", "product-governance"],
   "connections": {
     "scenes": [
@@ -44,6 +45,20 @@ The NSM validator is `nsm/validate.py`. It reads all `.md` node files from a uni
 **Pass 3 — Semantic Graph.** Precondition satisfiability, coverage checks (objects with no scenes, characters in no story, rules unreferenced), INVEST and SPIDR quality gates, cross-story coherence, genre-specific narrative integrity checks (Greimas, Propp, Dramatica, Genette), arc health checks (DEEP framework: stub foundational stories, unestimateable scope, undefined execution sequence), telemetry/instrumentation checks (every `telemetry.event` referenced in a structured `expected_outcomes` or story `success_criteria` resolves to `nsm/meta.instrumentation-registry.yaml`; blocking outcomes without a telemetry binding are unobservable; a universe-level coverage summary is emitted), and the `contradicts` connection check. Severity per check is defined by the universe's genre profile. **Draft node suppression:** nodes with `status: draft` are excluded from the active partition in Pass 3 — they do not participate in coverage checks, precondition satisfiability, or any semantic check. Stories whose `scenes[]` contains a draft scene are deferred from Pass 3 (per-story deferral, not a universe-wide skip).
 
 **Pass 4 — Universe Fixture Assertions.** Universe-level invariants declared in the `universe.` node are evaluated against live node files. Assertions are deterministic field-level checks: `outcome_exists`, `all_reference`, `field_ordered`, `field_unique`, `mutual_exclusion`, `complete_cluster`, `outcome_absent`.
+
+## Severity Levels and What They Colour
+
+Every finding carries one of three severities, and each has a different relationship to the result (BR-G14).
+
+**`block`** — a defect. The pass reports FAIL, the run exits non-zero, and the CI status check goes red. This is the merge gate.
+
+**`warn`** — a question the author should answer. The pass reports WARN. The exit code is unaffected: a warn is a question, and CI is the wrong place to force an answer to one.
+
+**`inform`** — an opportunity, not a defect. It prints as `[INFO]`, is reported in its own bucket separately from warnings, and colours nothing: not the pass result, not the overall result, not the exit code. A run whose only findings are informs is a **pass**.
+
+The third level is what keeps the second one meaningful. An inform is emitted precisely where no action is required — the SPIDR 1-dimension signal says so in its own text — and several are guaranteed by construction rather than by authoring: a universe declaring `universe_role: self-model` or `test-fixture` always receives its role INFORM, and that reminder is required to stay. When an inform coloured the result, those universes could never report green, and neither could `three-pigs`, whose only findings are two advisories. A warn that an author has no way to clear is one they stop reading, and once they stop reading it they stop reading the warns beside it that did mean something. Suppressing the advisory would have cost the information; letting it colour the result cost the signal. Reporting it separately costs neither.
+
+This is the same rule as BR-G12 seen from the other side. There, a run that checked nothing must not report success — silence must not overstate the guarantee. Here, a run that found nothing actionable must not report a warning — noise must not understate it. Both say the result has to mean what it says.
 
 ## Genre-Aware Pass Execution
 

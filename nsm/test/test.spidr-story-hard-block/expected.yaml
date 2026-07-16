@@ -17,7 +17,8 @@ failures:
     reason: >
       story triggers 3 SPIDR dimensions (I, D, R) — hard split block; story must be
       split by dimension before it can merge (SPIDR 3-dimension block)
-warnings:
+warnings: []
+informs:
   - node_id: scene.complex-scene
     pass: 3
     field: object.connections.depends_on
