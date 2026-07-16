@@ -203,6 +203,13 @@ def _run_fixture(fixture_dir: Path) -> tuple[str, list[str]]:
     shipped in the package. Skipping is the honest answer — validating whatever
     universes/ happens to sit in the working directory would produce a pass or a
     fail that means nothing.
+
+    A fixture *fails* when the source repo is present and its declared universe_path
+    still does not resolve (BR-G15). Absent-because-not-shipped and
+    absent-because-the-path-is-wrong look identical at the filesystem and are opposite
+    problems, so they are told apart by asking whether the engine's own universes/ is
+    here: if it is, the reference universes are here too, and a path that misses them
+    is stale.
     """
     expected_path = fixture_dir / "expected.yaml"
     if not expected_path.exists():
@@ -234,10 +241,23 @@ def _run_fixture(fixture_dir: Path) -> tuple[str, list[str]]:
         resolved = (fixture_dir / universe_path).resolve()
         if resolved.exists():
             nodes = load_nodes(resolved, tag_filter)
-        elif tag_filter and UNIVERSES_DIR.is_dir():
-            # Fallback: scan all universes/ for matching tag. Only legitimate when a
-            # tag filter identifies the intended nodes.
-            nodes = load_nodes(UNIVERSES_DIR, tag_filter)
+        elif (REPO_ROOT / "universes").is_dir():
+            # The engine's own source repo is here, so the reference universes are here
+            # — and the declared path still misses them. That is a stale fixture, not an
+            # absent universe, and it has to be loud (BR-G15).
+            #
+            # This branch used to scan every universe for tag_filter instead, which is
+            # what let test.golden-three-pigs point at app/ for months after app/ ceased
+            # to exist. The scan quietly worked, so nothing ever reported the dead path —
+            # and because universe.three-pigs carries no tags, the scan silently dropped
+            # the universe node, running the fixture with no genre profile and no Pass 4
+            # assertions. Three declared assertions were dead: violating one deliberately
+            # still produced pass_4_result: pass.
+            return "fail", [
+                f"  universe_path '{universe_path}' does not resolve ({resolved})",
+                "  The source repo's universes/ is present, so this is a stale path "
+                "rather than a universe that was not shipped.",
+            ]
         else:
             # The named universe is not here and nothing identifies its nodes. Do not
             # guess: scanning whatever universes/ is in the working directory would
