@@ -810,6 +810,16 @@ def main() -> None:
         prog="nsm_context",
         description="NSM authoring context export and schema-derived authoring guide generation.",
     )
+    # Reported here as well as by nsm-validate because the hooks reach the engine
+    # through this command (BR-G12): when a hook and the gate disagree, the first
+    # question is which engine each one is running, and it has to be answerable.
+    from _version import version_string  # type: ignore
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=version_string("nsm-context"),
+        help="Report the engine version and the schema version it enforces",
+    )
     sub = parser.add_subparsers(dest="command")
 
     gd = sub.add_parser(

@@ -5,9 +5,81 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
-## [Unreleased — the result means what it says (BR-G14, BR-G15)]
+## [v0.4.0 — absence is not approval] — 2026-07-16
 
-**Schema 1.11 · no schema change · PATCH-shaped** — a false positive removed. No universe that passed can now fail; some universes that reported WARN now report PASS. The engine version is not bumped here: cutting the release is a separate, deliberate step (see `docs/VERSIONING.md`).
+**Engine 0.4.0 · Schema 1.11 · BREAKING** — no schema change, but a node file that never validated now blocks. A repo whose node files all parse sees no new blocking finding; a repo carrying a malformed one goes green → red, and that is the finding rather than a regression.
+
+Four rules, found one behind the other, all saying the same sentence. **A validator's silence is read as approval, so it must never be given for free.**
+
+- **BR-S18** — a node file whose header cannot be parsed is a blocking failure, not an absence. *The content the engine validates.*
+- **BR-G16** — a meta file that cannot be parsed is fatal, not an empty registry. *The registries it validates against.*
+- **BR-G14** — an advisory does not colour the result. *What the result claims.*
+- **BR-G15** — a fixture validates the universe it declares. *What the test suite claims.*
+
+The first two are new here. The second two were staged as a separate change and ship in the same release, because they are the same rule seen from four sides and a release that fixed only some of them would be telling half a story.
+
+BR-S18 is the one that changes the version number. Everything else in this catalogue is a check on a node the loader admitted; a node the loader dropped is governed by nothing at all. So it is not a check among the others — it is the entry condition for all of them.
+
+---
+
+### BR-S18 — an unreadable node is broken, not absent
+
+`parse_node` returned `None` on a `JSONDecodeError`, and `load_nodes` skipped anything returning `None`. A node file with a JSON typo did not become an error. It became a file that had never been there.
+
+Two failure modes, both demonstrated against `three-pigs`:
+
+**Unreferenced — silent.** A new scene with one trailing comma: `Overall: PASS`, and the run never names the file. The author wrote a scene, ran the validator, and was told the universe was clean. The scene did not exist to the tool.
+
+**Referenced — worse than silent, because it is wrong.** A typo in a scene others point at produced four blocking errors on four *innocent* files, each reading `referenced node 'scene.wolf-challenges-brick-house' does not exist in the universe`. The file exists. It is on disk. The broken file is never named, and the author goes hunting through `object.shelter` for a reference that was always correct.
+
+The discriminator is the **filename**, not the content. The naming convention is what declares a file to be a node, so `scene.foo.md` is one and must parse, while `README.md` is not one whatever it contains — including a fenced JSON example. Deciding by content would invert both cases: it would make a README with a JSON snippet into a broken node, and leave `scene.foo.md` with a truncated header invisible. Nine READMEs and planning docs sit beside node files across `universes/`; they stay invisible, and the fixture pins that with a control file.
+
+#### Added
+- **BR-S18.** A node-named file with no ` ```json ` block, an unparseable header, a non-object header, or a header declaring no `id`/`type` is a blocking Pass 1 failure naming the file and the parse error. The issue is keyed by filename because a broken node has no id — which is the problem with it
+- `nsm/test/test.unparseable-node-header/` — two broken nodes and one control README carrying a deliberately broken JSON fence, which must not be reported
+- `NodeFile.parse_error`; `TYPE_PREFIXES` and `_infer_type_from_filename` move to `_node_io.py` beside the parser that now needs them (re-exported from `_common`, so every importer is unaffected)
+
+#### Changed
+- Four tests in `tests/test_node_io.py` asserted that each of these cases returned `None` — the old contract was the defect, written down. Rewritten to the new rule, plus the control cases
+
+---
+
+### BR-G16 — an unreadable registry is fatal
+
+`_load_yaml_sections_iter` caught `yaml.YAMLError` and `continue`d, so a malformed meta file was indistinguishable from an absent one: the loader returned fewer sections and every caller carried on against a registry it had never read.
+
+**It was already happening, in five of the engine's ten meta files.** Turning the rule on immediately failed the engine's own build and named them:
+
+| Meta file | Section silently dropped | Cause |
+|---|---|---|
+| `meta.schema.yaml` | `stub_semantics` | `- A stub node is converted to status: draft …` — an unquoted scalar containing `: ` |
+| `meta.invest-gate.yaml` | `pass_4_module`, `pass_4_trigger`, `pass_4_covers`, `pass_4_token_note` | a flow sequence with trailing prose |
+| `meta.reasoning-modules.yaml` | `planned_modules` | contract lines like `array of objects (id: object node ID, …)` |
+| `meta.variable-injection.yaml` | `validation_integration` | a multi-line plain scalar whose continuation contains `: ` |
+| `meta.scalability-constraints.yaml` | `invalidated_risks` | **a stray `---` inside the `known_risks:` list** — which also orphaned `risk.universe-assertion-staleness`, a fully documented risk that had never been part of the registry |
+
+The honest scope: **none of those keys are read by code**, so no check was silently disabled — the checks that consume the gate specs read `pass_3_rules`, which parsed. The damage is that `meta.schema.yaml § stub_semantics`, the source `BR-R4`/`BR-R5`/`BR-R6` cite, was unreadable to its own tooling. That is a BR-G5 violation ("meta files are the source of truth") rather than a validation hole — but it is the identical mechanism that made five of the seven sections of `meta.domain-vocabulary.yaml` unreadable until v0.3.0 went looking, and next time it may land on a key the code does read.
+
+A *missing* meta file still yields nothing and callers still fall back. That is a different case and a deliberate one: an engine installed without a spec file should degrade its guarantee, not crash. **Malformed is not missing.**
+
+#### Added
+- **BR-G16** and `MetaFileError`, naming the file, the section, and the parse failure. `nsm-validate` exits **2** — the same code BR-G12 uses for an unresolvable universe root, because both mean "the engine cannot tell you anything trustworthy about this repo", which the caller must be able to tell apart from "this repo has a problem" (exit 1)
+- `tests/test_meta_loader.py` — malformed raises, missing degrades, empty sections stay legal, and every shipped meta file parses
+
+#### Fixed
+- The five malformed meta files above, and with them `risk.universe-assertion-staleness` rejoining `known_risks`
+
+---
+
+### `--version`
+
+`nsm-validate --version` and `nsm-context --version` report the engine version and the schema version it enforces (`nsm-validate 0.4.0 (schema 1.11)`). The product's guarantee is that an author's machine and the merge gate run identical logic; a pin nobody can read is not a pin. Reported by both commands because the hooks reach the engine through `nsm-context` (BR-G12), and when a hook and the gate disagree the first question is which engine each is running.
+
+`pyproject.toml` stays the single source of truth: a vendored `pyproject` beside the engine outranks installed package metadata, for the same reason the hooks prefer the vendored tools — in the engine's own repo the working copy is the truth, and a developer who just bumped the version must see the bump.
+
+---
+
+### The result means what it says (BR-G14, BR-G15)
 
 The validator has emitted three severities for a long time — `block`, `warn`, `inform` — and rendered them distinctly as `[BLOCK]`, `[WARN]`, `[INFO]`. But only two result levels ever existed. `_result_from_issues` folded `inform` into `warn`, and `validate_universe` put informs in the `warnings` bucket, so an advisory coloured the result exactly as loudly as a defect.
 
@@ -17,17 +89,17 @@ Worse, it was structural rather than incidental. `universe_role: self-model` and
 
 This is BR-G12 seen from the other side. There, a run that checked nothing must not report success — silence must not overstate the guarantee. Here, a run that found nothing actionable must not report a warning — noise must not understate it. **A warn an author cannot clear is one they stop reading, and they stop reading the warns beside it too.**
 
-### Added
+#### Added
 - **BR-G14 — an advisory never colours the result.** A run whose only findings are informs is a pass. `inform` colours neither the pass result, nor the overall result, nor the exit code; only `warn` yields WARN and only `block` yields FAIL. Informs still print as `[INFO]` — suppressing them would also produce a green result and would be the wrong fix, because the information is worth keeping. It just must not claim something needs doing
 - **`informs:` key in fixture `expected.yaml`** — informs now have their own bucket in `validate_universe` and are asserted as strictly as failures and warnings. This is precisely *because* they no longer colour the result: nothing else would notice an inform that silently stopped being emitted, and several are load-bearing (`test.golden-story-complete` pins the self-model reminder)
 - `nsm/test/test.inform-only-is-pass/` — the regression fixture. A universe declaring `universe_role: test-fixture`, so its single inform is guaranteed by construction, with everything else deliberately clean. Asserts both halves of the rule: the result is `pass`, and the inform is still emitted
 - `tests/test_result_severity.py` — 13 unit tests over the severity/result matrix, including that an inform masks neither a warn nor a block
 
-### Changed
+#### Changed
 - `test.golden-three-pigs`, `test.decision-log-missing`, `test.spec-root-cause-chain` — `pass_3_result` `warn` → `pass`. All three are inform-only; all three were reporting a warning no author could clear
 - 16 fixtures moved their `severity: inform` entries from `warnings:` to `informs:`. No finding changed — only which bucket reports it
 
-### Fixed
+#### Fixed
 - `three-pigs` and `plausible` — the two universes whose findings are exclusively advisory — now report PASS instead of WARN
 
 ---
@@ -54,17 +126,17 @@ This is BR-G12 inside the test harness. Absent-because-not-shipped and absent-be
 
 ---
 
-## [Unreleased — Marionette is specced before it is built] — 2026-07-15
+### Marionette is specced before it is built
 
 **Docs + self-model only · no engine change, no schema change, no new finding on any existing universe.** Marionette (the spec-to-implementation conformance triad) was designed in ROADMAP/ARCHITECTURE/VISION prose but was unspecced by the project's own governance: it appeared nowhere in `universes/story-complete/` and carried no BR IDs. Per the required sequence (documentation → self-model → fixture → code), this change catalogues the rules and authors the self-model nodes before any validator code exists.
 
-### Added
+#### Added
 - **Category 11 — Marionette Conformance (BR-M1…BR-M7)** in `docs/BUSINESS-RULES.md`, all `GAP` by design: the fixture-before-code discipline means no BR-M rule may go ACTIVE until `nsm/test/test.marionette-*` fixtures exist. The catalogue defines the layer each rule runs in and its severity — deterministic layers block, the semantic layer warns
 - **Self-model nodes**: `object.test-suite-validator` (the first Marionette arm), `location.conformance-check`, `scene.test-suite-generated`, `scene.conformance-gap-detected` (adversarial), `scene.conformance-report-produced`, and `story.marionette-conformance` — the capability is now declared in the universe that governs the product
 - **Pass 4 assertion** `assert.marionette-declares-conformance-outcome` on `universe.story-complete` — the conformance capability can no longer silently drift out of the self-model
 - **Marionette layer taxonomy** in `docs/ARCHITECTURE.md`: Layers 0–4 defined per arm, mirroring the validator's pass architecture. Layer 0 (deterministic manifest extraction) is new — it closes the manifest trust gap, where two of three arms would otherwise validate an AI-generated self-report. Severity policy stated: deterministic findings (L0–L3) block; semantic findings (L4) warn — an LLM judgment never gates a merge
 
-### Changed
+#### Changed
 - **Resolved a genuine contradiction about the determinism boundary**: `docs/VISION.md` (freemium gate table) described Layer 3 as AI-assisted; `docs/ARCHITECTURE.md` — and VISION's own cost-architecture section — declared Layers 1–3 deterministic. Resolved in favour of Layer 3 determinism: assertion matching is set arithmetic over stable outcome IDs, not an LLM judgment. Only Layer 4 (semantic adequacy) consumes server-side tokens
 - `docs/ROADMAP.md` § Marionette: the structured outcome format spec is re-stated as the critical-path dependency of the whole enforcement claim (without stable outcome IDs, Layer 3 collapses into Layer 4 and the conformance check becomes an LLM opinion); Layer 0 extraction items added to the Architecture and UI arms; eval-staleness hash and the closed-loop violation contract added to the Test Suite arm
 

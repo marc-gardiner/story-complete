@@ -29,7 +29,10 @@ try:
 except ImportError:
     _sys.exit("Error: PyYAML is required.  Install with:  pip install pyyaml")
 
-from _node_io import Issue, NodeFile
+# TYPE_PREFIXES and _infer_type_from_filename are re-exported so that every existing
+# `from _common import ...` keeps working. They are defined beside the parser, which is
+# the first thing that needs them and cannot import from here.
+from _node_io import Issue, NodeFile, TYPE_PREFIXES, _infer_type_from_filename
 
 # Directory of this module; used for loading meta.* YAML files.
 _NSM_DIR = Path(__file__).resolve().parent
@@ -224,19 +227,6 @@ def gate_severity(rule_id: str, fallback: str) -> str:
 
 
 # ─── Schema constants ────────────────────────────────────────────────────────
-
-TYPE_PREFIXES = {
-    "character":     "character.",
-    "location":      "location.",
-    "object":        "object.",
-    "scene":         "scene.",
-    "story":         "story.",
-    "arc":           "arc.",
-    "rule":          "rule.",
-    "condition":     "condition.",
-    "eval_result":   "eval_result.",
-    "universe": "universe.",
-}
 
 # Fallback for PASS1_REQUIRED — used when meta.schema.yaml is unreadable.
 # Authoritative values live in nsm/meta.schema.yaml § pass1_required.
@@ -549,13 +539,6 @@ def _is_typed_precondition(p) -> bool:
     return isinstance(p, dict) and "source" in p and "outcome" in p
 
 
-def _infer_type_from_filename(filename: str) -> Optional[str]:
-    for t, prefix in TYPE_PREFIXES.items():
-        if filename.startswith(prefix):
-            return t
-    return None
-
-
 # ─── Variable injection ──────────────────────────────────────────────────────
 
 _VAR_TOKEN_RE = re.compile(r"\{\{([a-zA-Z0-9_.]+)\}\}")
@@ -660,16 +643,44 @@ def _check_variable_injection(
 
 # ─── YAML loading helper ─────────────────────────────────────────────────────
 
+
+class MetaFileError(Exception):
+    """A meta file exists and cannot be parsed. Always fatal (BR-G16)."""
+
+
 def _load_yaml_sections_iter(path: Path):
-    """Yield each valid dict parsed from a multi-section YAML file (--- delimited).
-    Non-dict sections and sections with invalid YAML are silently skipped."""
+    """Yield each dict parsed from a multi-section YAML file (--- delimited).
+
+    A section that is not a dict is skipped — an empty chunk between `---` delimiters
+    parses to None, which is normal and means nothing is wrong.
+
+    A section that does not *parse* raises (BR-G16). This used to `continue`, which made
+    a malformed meta file indistinguishable from an absent one: the loader returned
+    fewer sections, and every caller downstream carried on against a registry it had
+    never read. That is not hypothetical. Five of the seven sections of
+    meta.domain-vocabulary.yaml were invalid YAML — the file CLAUDE.md names
+    authoritative for all prose usage was substantially unreadable to its own tooling,
+    with no error anywhere, and it surfaced only because BR-G13 went looking for
+    outcome_type in it. The YAML was fixed at v0.3.0; this loader was not.
+
+    A registry that silently reads empty is worse than one that fails, because it does
+    not skip a node — it disables a check while the universe reports clean.
+
+    A *missing* file still yields nothing and callers still fall back. That is a
+    different case and a deliberate one: an engine installed without a spec file should
+    degrade its guarantee rather than crash. Malformed is not missing.
+    """
     if not path.exists():
         return
-    for chunk in re.split(r'^---\s*$', path.read_text(encoding="utf-8"), flags=re.MULTILINE):
+    chunks = re.split(r'^---\s*$', path.read_text(encoding="utf-8"), flags=re.MULTILINE)
+    for idx, chunk in enumerate(chunks, start=1):
         try:
             data = yaml.safe_load(chunk)
-        except yaml.YAMLError:
-            continue
+        except yaml.YAMLError as exc:
+            raise MetaFileError(
+                f"{path.name} section {idx} of {len(chunks)} is not valid YAML "
+                f"and cannot be read as a registry: {exc}"
+            ) from exc
         if isinstance(data, dict):
             yield data
 

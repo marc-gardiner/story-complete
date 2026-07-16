@@ -371,12 +371,12 @@ planned_modules:
     prompt_version: "1.0"
     input_contract:
       - universe_json: object (full serialized universe from tools/serialize.py)
-      - output_format: string (json | markdown, default: markdown)
+      - output_format: "string (json | markdown, default: markdown)"
     output_contract:
-      - bounded_contexts: array of objects (id: object node ID, scope: string, key_outcomes: array)
-      - event_flows: array of objects (flow_name: string, steps: array of {scene_id, outcome_id})
-      - nfr_contracts: array of objects (rule_id: string, assertion: string, monitored: boolean)
-      - dependency_graph: array of objects (object_id: string, depends_on: array of object IDs)
+      - bounded_contexts: "array of objects (id: object node ID, scope: string, key_outcomes: array)"
+      - event_flows: "array of objects (flow_name: string, steps: array of {scene_id, outcome_id})"
+      - nfr_contracts: "array of objects (rule_id: string, assertion: string, monitored: boolean)"
+      - dependency_graph: "array of objects (object_id: string, depends_on: array of object IDs)"
     eval_ref: eval.architecture-brief-quality
     fallback_behavior: >
       If the module call fails, return a stub brief with object IDs listed but
