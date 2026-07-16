@@ -2,7 +2,7 @@
 {
   "id": "universe.story-complete",
   "type": "universe",
-  "version": "1.0",
+  "version": "1.1",
   "status": "active",
   "owned_by": "story-complete-team",
   "genre": "product-spec",
@@ -48,6 +48,25 @@
       "field": "connections.rules_in_effect",
       "target": "rule.scene-as-fixture",
       "description": "Every scene in the authoring surface must reference rule.scene-as-fixture. Authoring scenes must demonstrate awareness that what they are writing is itself a fixture — the scene is the test spec. Covers the manual authoring path (schema-consulted, node-authored), the AI-assisted path (node-drafted-with-ai), and the Obsidian plugin path (spec-validated-in-obsidian)."
+    },
+    {
+      "id": "assert.marionette-declares-conformance-outcome",
+      "type": "outcome_exists",
+      "subject": "object.test-suite-validator",
+      "outcome": "conformance-report-produced",
+      "description": "The Marionette test suite validator must declare a conformance-report-produced outcome. If this assertion fails, the conformance capability has drifted out of the self-model — the outcome was renamed or removed without updating the object node."
+    },
+    {
+      "id": "assert.marionette-scenes-reference-fixture-rule",
+      "type": "all_reference",
+      "subjects": [
+        "scene.test-suite-generated",
+        "scene.conformance-gap-detected",
+        "scene.conformance-report-produced"
+      ],
+      "field": "connections.rules_in_effect",
+      "target": "rule.scene-as-fixture",
+      "description": "Every Marionette conformance scene must reference rule.scene-as-fixture. The entire Test Suite arm rests on the scene being the fixture — stubs, assertions, adversarial cases, and thresholds are reads from scene material, so a conformance scene that does not acknowledge the fixture rule has lost the arm's load-bearing premise."
     }
   ]
 }
@@ -71,7 +90,7 @@ This is the most demanding golden fixture in the corpus. It cannot be a snapshot
 
 ## Domain Invariants
 
-The four assertions in this universe's `assertions[]` block express the load-bearing invariants:
+The six assertions in this universe's `assertions[]` block express the load-bearing invariants:
 
 1. **`validator-declares-passing-outcome`** — The NSM validator must have a `validation-passed` outcome. If the validator object is updated without updating its outcomes, this assertion fails.
 
@@ -80,6 +99,10 @@ The four assertions in this universe's `assertions[]` block express the load-bea
 3. **`validation-scenes-reference-determinism-rule`** — Every scene that exercises the validator must reference `rule.determinism-boundary`. The determinism boundary is the physics of the validation pipeline.
 
 4. **`authoring-scenes-reference-fixture-rule`** — Every scene in the authoring surface must reference `rule.scene-as-fixture`. The authoring surface is governed by the fixture rule — scenes are the test spec.
+
+5. **`marionette-declares-conformance-outcome`** — The Marionette test suite validator must have a `conformance-report-produced` outcome. If the conformance capability drifts out of the self-model, this assertion fails.
+
+6. **`marionette-scenes-reference-fixture-rule`** — Every Marionette conformance scene must reference `rule.scene-as-fixture`. The Test Suite arm's load-bearing premise is that the scene is the fixture; its scenes must declare it.
 
 ## Scope
 
@@ -98,7 +121,10 @@ The four assertions in this universe's `assertions[]` block express the load-bea
 **Active (Phase 6 — Execution Connectors):**
 - `object.execution-connectors` — Jira sync, Gherkin test suite export, GitHub Actions workflow integration
 
-All seven objects are fully specified. Phase 4-6 capabilities are authored and in the graph; their delivery is phased but their contracts are complete.
+**Active (Marionette — first arm, promoted to the active priority stack):**
+- `object.test-suite-validator` — spec-to-implementation conformance: deterministic Layers 0-3 (extraction, manifest conformance, reference resolution, assertion matching), delegated Layer 4 (semantic adequacy, warn-only), eval_result write-back with outcome-block hashes
+
+All eight objects are fully specified. Phase 4-6 and Marionette capabilities are authored and in the graph; their delivery is phased but their contracts are complete.
 
 ## Regression Contract
 

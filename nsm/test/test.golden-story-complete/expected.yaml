@@ -3,7 +3,7 @@ business_rule: [BR-S1, BR-S2, BR-S3, BR-I1, BR-IV1]
 description: >
   The story-complete universe is the canonical golden fixture for the `product-spec`
   genre — the product modelling itself with its own tool. This fixture confirms that
-  the full universe (8 stories, 18 active scenes, 8 active objects, 10 rules) passes
+  the full universe (9 stories, 21 active scenes, 9 active objects, 10 rules) passes
   all four validation passes with no blocking failures. Pass 1 and Pass 2 are clean
   — no stub nodes remain. The only permitted warnings are: INVEST I warns for
   intentionally chained stories, and SPIDR advisory informs/soft-blocks. Any blocking
@@ -35,6 +35,13 @@ warnings:
       story has follows_from connections — verify that story delivers standalone value
       if prior stories are deferred (INVEST I criterion)
   - node_id: story.export-and-consume
+    pass: 3
+    field: connections.follows_from
+    severity: warn
+    reason: >
+      story has follows_from connections — verify that story delivers standalone value
+      if prior stories are deferred (INVEST I criterion)
+  - node_id: story.marionette-conformance
     pass: 3
     field: connections.follows_from
     severity: warn
@@ -171,6 +178,13 @@ informs:
     reason: >
       story has scope-narrowing follows_from connections (story.validation-driven-iteration)
       but no decision_log entry (scope-narrowing.undocumented)
+  - node_id: story.marionette-conformance
+    pass: 3
+    field: decision_log
+    severity: inform
+    reason: >
+      story has scope-narrowing follows_from connections (story.export-and-consume) but no
+      decision_log entry (scope-narrowing.undocumented)
   - node_id: story.stakeholder-handoff
     pass: 3
     field: decision_log
@@ -236,6 +250,34 @@ informs:
     reason: >
       scene's object declares depends_on — I dimension triggered; object has an interface
       dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
+  - node_id: scene.test-suite-generated
+    pass: 3
+    field: object.connections.depends_on
+    severity: inform
+    reason: >
+      scene's object declares depends_on — I dimension triggered; object has an interface
+      dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
+  - node_id: scene.conformance-gap-detected
+    pass: 3
+    field: object.connections.depends_on
+    severity: inform
+    reason: >
+      scene's object declares depends_on — I dimension triggered; object has an interface
+      dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
+  - node_id: scene.conformance-report-produced
+    pass: 3
+    field: object.connections.depends_on
+    severity: inform
+    reason: >
+      scene's object declares depends_on — I dimension triggered; object has an interface
+      dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
+  - node_id: story.marionette-conformance
+    pass: 3
+    field: scenes
+    severity: inform
+    reason: >
+      story triggers 1 SPIDR dimension (I) — splitting opportunity; no action required
+      but splitting may improve delivery granularity (SPIDR 1-dimension inform)
   - node_id: scene.ai-context-injected
     pass: 3
     field: object.connections.depends_on
@@ -329,16 +371,19 @@ nodes:
     - character.spec-author
   locations:
     - location.authoring-environment
+    - location.conformance-check
     - location.review-session
     - location.serialized-output
     - location.validation-pipeline
   objects:
+    - object.authoring-context
     - object.execution-connectors
     - object.llm-authoring-layer
     - object.node-schema
     - object.nsm-validator
     - object.obsidian-plugin
     - object.serialized-universe
+    - object.test-suite-validator
     - object.universe-graph
   rules:
     - rule.contradiction-must-resolve
@@ -354,6 +399,9 @@ nodes:
   scenes:
     - scene.ai-context-injected
     - scene.architecture-brief-generated
+    - scene.authoring-context-exported
+    - scene.conformance-gap-detected
+    - scene.conformance-report-produced
     - scene.contradiction-flagged
     - scene.contradiction-resolved
     - scene.gherkin-exported
@@ -366,6 +414,8 @@ nodes:
     - scene.schema-consulted
     - scene.spec-validated-in-obsidian
     - scene.summary-extracted
+    - scene.telemetry-validated
+    - scene.test-suite-generated
     - scene.universe-fixture-passes
     - scene.universe-serialized
   stories:
@@ -373,6 +423,7 @@ nodes:
     - story.contradiction-resolution
     - story.delivery-export
     - story.export-and-consume
+    - story.marionette-conformance
     - story.plugin-assisted-authoring
     - story.spec-authoring
     - story.stakeholder-handoff

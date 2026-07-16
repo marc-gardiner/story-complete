@@ -1,0 +1,75 @@
+```json
+{
+  "id": "object.test-suite-validator",
+  "type": "object",
+  "version": "1.0",
+  "status": "active",
+  "owned_by": "story-complete-team",
+  "outcomes": {
+    "test-stubs-emitted": "one test stub exists per active scene in the spec graph — setup chain derived from typed preconditions, assertions from Expected Outcomes (by stable outcome ID), adversarial cases from When It Goes Wrong, NFR checks from rules_in_effect, pass threshold carried from the scene header",
+    "coverage-map-computed": "a deterministic map exists from every active scene and every blocking expected outcome to the test entries that cover them — traceability is set arithmetic over stable IDs, not a semantic judgment",
+    "violation-reported": "a conformance violation is reported as a machine-readable object: rule id, scene id, outcome id, expected versus actual — the deterministic layers (0-3) block; only Layer 4 semantic findings warn",
+    "next-instruction-emitted": "every deterministic violation carries a precise, templated next instruction naming the exact node, outcome, and gap to close — the closed-loop regeneration contract; the instruction text is never LLM-generated",
+    "conformance-report-produced": "a structured conformance report exists stating, per scene and per blocking outcome, whether the implementation's test suite covers and passes what the spec declares",
+    "conformance-format-explained": "the report's structure is documented: layers run, findings per layer with severity, coverage ratios, and the eval_result records produced — the same validated inputs always produce the same report",
+    "eval-result-written": "immutable eval_result nodes are written back into the universe, each recording scene id, run date, pass rate, declared threshold, result, and a content hash of the scene's outcome block at run time",
+    "stale-eval-detected": "a scene whose latest eval_result hash no longer matches its current outcome block is reported as conformance unknown — an edited spec deterministically invalidates its own conformance claim"
+  },
+  "exposes": [
+    "test-stubs-emitted",
+    "coverage-map-computed",
+    "violation-reported",
+    "next-instruction-emitted",
+    "conformance-report-produced",
+    "conformance-format-explained",
+    "eval-result-written",
+    "stale-eval-detected"
+  ],
+  "depends_on": ["object.serialized-universe"],
+  "tags": ["story-complete", "product-governance", "marionette"],
+  "connections": {
+    "scenes": [
+      "scene.test-suite-generated",
+      "scene.conformance-gap-detected",
+      "scene.conformance-report-produced"
+    ],
+    "rules": ["rule.determinism-boundary", "rule.scene-as-fixture"]
+  }
+}
+```
+
+# Object: The Test Suite Validator (Marionette, first arm)
+
+## What This Does
+
+The test suite validator is the first arm of Marionette — the conformance triad that checks generated implementation artifacts against the spec graph. AI harnesses generate; Marionette validates. The implementation is the marionette.
+
+This arm answers one question deterministically: **does the implementation's test suite cover and pass what the spec declares?** It reads the serialized universe (`object.serialized-universe`) — never raw markdown — and runs the five-layer sequence defined in `docs/ARCHITECTURE.md` § The Marionette layer taxonomy:
+
+- **Layer 0 — Extraction.** The test manifest is derived from the implementation artifact by deterministic extraction (test collection), never accepted as an unverified self-description. A manifest without extraction provenance is rejected. Observed behaviour over described behaviour.
+- **Layer 1 — Manifest conformance.** The extracted manifest parses and conforms to its format spec.
+- **Layer 2 — Reference resolution.** Every manifest entry maps to an existing node ID; every active scene has at least one covering test.
+- **Layer 3 — Assertion matching.** Every blocking expected outcome maps to at least one assertion by stable outcome ID; adversarial cases and `rules_in_effect` NFR checks are covered; the scene's `pass_threshold` is respected. Set arithmetic, not judgment.
+- **Layer 4 — Semantic adequacy.** Does the covering test meaningfully exercise the outcome? Delegated to the calling agent's LLM. Findings warn; they never block.
+
+The determinism boundary sits between Layer 3 and Layer 4, mirroring the validator's own Pass 1-3 / Pass 4 split. Deterministic findings block. An LLM judgment never gates a merge.
+
+## The Fixture Is Already Written
+
+The scene is the fixture (`rule.scene-as-fixture`). Stub generation is therefore a read, not an authoring act: the `## Setup` section is the fixture setup, typed preconditions define the setup chain, `## Expected Outcomes` is the assertion list, `## When It Goes Wrong` is the adversarial case set, `rules_in_effect` names the NFR checks, and `pass_threshold` is the pass bar. The validator emits one test stub per active scene from material the spec author already wrote.
+
+## Closed-Loop Regeneration
+
+A violation is not a red X. Every Layer 0-3 finding is a machine-readable object — rule id, scene id, outcome id, expected versus actual — rendered through a deterministic template into the precise next instruction for the generating harness. The literature on spec-driven tooling is unambiguous: models comply with precise, falsifiable invariants, not with "follow the spec." The template preserves that precision; the instruction text is never LLM-generated.
+
+## The Write-Back Contract
+
+Runs conclude by writing immutable `eval_result` nodes into the universe: scene id, run date, pass rate, declared threshold, result, and a content hash of the scene's outcome block at run time. The hash is what closes the loop deterministically — a scene edited after its last eval is *conformance unknown*, not passing, and the stale-eval check reports it without any process discipline required. An `eval_result` node is never edited after creation; a new run writes a new node.
+
+## What It Does Not Do
+
+It does not judge whether a test is well-written — that is Layer 4, and Layer 4 warns. It does not read the implementation's source code; it reads the extracted test manifest and the test runner's output, preserving the boundary that Story Complete never sees the consumer's code. It does not generate the implementation; it validates what the harness generated.
+
+## What It Depends On
+
+`object.serialized-universe` — the serialized graph is the spec-side input to every Marionette run. The spec is consumed in its validated, machine-readable form, so a universe that fails validation can never be a conformance baseline.

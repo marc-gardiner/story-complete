@@ -231,28 +231,46 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 | **Architecture Validator** | Does the service structure match the object graph? | `object.depends_on`, `object.outcomes`, `rule.assertion`, `follows_from` chains |
 | **UI Design Validator** | Does the UI surface what the spec declares observable? | `object.exposes`, `character_state`, `location.spine_function`, `scene.expected_outcomes` |
 
+**The layer taxonomy (all arms).** Each arm runs the five-layer sequence defined in
+`docs/ARCHITECTURE.md` § The Marionette layer taxonomy: Layer 0 (deterministic manifest
+extraction — observed behaviour, never a self-report), Layers 1–3 (manifest conformance,
+reference resolution, assertion matching — deterministic, blocking), Layer 4 (semantic
+adequacy — delegated LLM, warn-only). The determinism boundary sits between Layer 3 and
+Layer 4 and mirrors the validator's own Pass 1–3 / Pass 4 split. Rules catalogued as
+BR-M1…BR-M7 (`docs/BUSINESS-RULES.md` Category 11, all GAP until fixtures exist).
+Self-model spec: `object.test-suite-validator`, `story.marionette-conformance`.
+
 #### Test Suite Validator
 
+**Critical-path dependency — build this first:**
+- [ ] **Structured outcome format spec** — every `## Expected Outcomes` entry carries a stable outcome ID (`scene.{id}/o{n}`), severity, and optional `assertion_expression`; generated tests carry the ID they cover. Without stable IDs, test↔outcome matching is inherently semantic and Layer 3 collapses into Layer 4 — the conformance check degrades from set arithmetic to an LLM opinion. This is not one bullet among several; it is the dependency the entire enforcement claim rests on. Additive schema change; follows the schema-change checklist. (BR-M3 prerequisite)
+
 **What needs to be built:**
-- [ ] `tools/test-suite-validator.py` — reads serialized universe graph; emits one test stub per scene; injects setup chain (from typed preconditions), assertions (from `## Expected Outcomes`), adversarial cases (from `## When It Goes Wrong`), NFR checks (from `rules_in_effect`), pass threshold
-- [ ] `tools/eval-writer.py` — accepts test runner output; writes `eval_result.*` nodes back to the universe; fields: `scene_id`, `run_date`, `pass_rate`, `threshold`, `result`, `outcome_detail[]`
-- [ ] Structured outcome format spec — parseable `## Expected Outcomes` format (outcome + severity + optional `assertion_expression`) that keeps prose human-readable while enabling Layer 3 determinism
-- [ ] Regression fixture: `test.test-suite-validator-three-pigs` — golden output for the Three Little Pigs universe
+- [ ] Layer 0 extraction spec — the test manifest is derived from the implementation artifact by deterministic test collection (e.g. runner-native discovery), carrying an extraction provenance record; a manifest without provenance is rejected (BR-M1). Extraction runs client-side — Story Complete never sees the consumer's code
+- [ ] `tools/test-suite-validator.py` — reads serialized universe graph; emits one test stub per scene; injects setup chain (from typed preconditions), assertions (from `## Expected Outcomes`, by stable outcome ID), adversarial cases (from `## When It Goes Wrong`), NFR checks (from `rules_in_effect`), pass threshold (BR-M2…BR-M5)
+- [ ] `tools/eval-writer.py` — accepts test runner output; writes `eval_result.*` nodes back to the universe; fields: `scene_id`, `run_date`, `pass_rate`, `threshold`, `result`, `outcome_detail[]`, plus a **content hash of the scene's outcome block at run time** — the staleness anchor (BR-M6)
+- [ ] Staleness check — a scene whose latest `eval_result` hash mismatches its current outcome block is reported *conformance unknown*, never passing (BR-M6)
+- [ ] Closed-loop violation contract — every Layer 0–3 violation is a machine-readable object (rule id, scene id, outcome id, expected/actual) rendered into the next instruction by a deterministic template; instruction text is never LLM-generated
+- [ ] Severity policy enforcement — the report generator refuses to emit a Layer 4 finding at blocking severity (BR-M7)
+- [ ] Regression fixtures: `test.test-suite-validator-three-pigs` (golden output for the Three Little Pigs universe) + the `test.marionette-*` fixtures that promote BR-M1…BR-M7 from GAP to ACTIVE
+- [ ] `pass_threshold` semantics clarification — for deterministically evaluated scenes the threshold must be 1.0 (sub-1.0 legitimizes flakiness); sub-1.0 thresholds are meaningful only for stochastic/LLM-backed features. Schema description change (protected file; follows the schema-change checklist)
 
 #### Architecture Validator
 
 **What needs to be built:**
 - [ ] Architecture manifest format spec — structured description of services, dependencies, and event contracts; each service entry maps to an `object.*` node ID
-- [ ] `tools/architecture-validator.py` — reads serialized universe graph + architecture manifest; checks service boundaries, dependency direction, event contracts, NFR satisfaction
-- [ ] `module.architecture-conformance` — reasoning module for semantic scope checks
+- [ ] Layer 0 extraction spec — the manifest is derived from the implementation by deterministic static analysis (import graph, service registry, event contract definitions), not accepted as an AI-generated self-description; a manifest that conforms to the spec proves nothing about the code unless it is mechanically derived from the code (BR-M1)
+- [ ] `tools/architecture-validator.py` — reads serialized universe graph + extracted architecture manifest; checks service boundaries, dependency direction, event contracts, NFR satisfaction
+- [ ] `module.architecture-conformance` — reasoning module for semantic scope checks (Layer 4, warn-only)
 - [ ] `--slice architecture` enhancement on `serialize.py` — ensure architecture slice emits all fields needed by the validator
 
 #### UI Design Validator
 
 **What needs to be built:**
 - [ ] UI design manifest format spec — structured description of what each screen exposes, how it navigates, and what error states it handles; each screen maps to a `scene.*` or `location.*` node ID
-- [ ] `tools/ui-validator.py` — reads serialized universe graph + UI manifest; checks observability, navigation, error coverage, outcome completeness
-- [ ] `module.ui-conformance` — reasoning module for emotional tone alignment and micro-copy appropriateness
+- [ ] Layer 0 extraction spec — the manifest is derived from the implementation by deterministic extraction (route table, component tree, error boundary registry) where the UI stack permits; where it does not, the manifest is flagged as described-not-observed and the report says so (BR-M1, degraded mode)
+- [ ] `tools/ui-validator.py` — reads serialized universe graph + extracted UI manifest; checks observability, navigation, error coverage, outcome completeness
+- [ ] `module.ui-conformance` — reasoning module for emotional tone alignment and micro-copy appropriateness (Layer 4, warn-only — this arm is the most Layer 4-heavy by nature, which is precisely why its semantic findings must never block)
 - [ ] `--slice ui` enhancement on `serialize.py` — ensure UI slice emits all fields needed by the validator
 
 ---

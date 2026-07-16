@@ -54,6 +54,22 @@ This is BR-G12 inside the test harness. Absent-because-not-shipped and absent-be
 
 ---
 
+## [Unreleased — Marionette is specced before it is built] — 2026-07-15
+
+**Docs + self-model only · no engine change, no schema change, no new finding on any existing universe.** Marionette (the spec-to-implementation conformance triad) was designed in ROADMAP/ARCHITECTURE/VISION prose but was unspecced by the project's own governance: it appeared nowhere in `universes/story-complete/` and carried no BR IDs. Per the required sequence (documentation → self-model → fixture → code), this change catalogues the rules and authors the self-model nodes before any validator code exists.
+
+### Added
+- **Category 11 — Marionette Conformance (BR-M1…BR-M7)** in `docs/BUSINESS-RULES.md`, all `GAP` by design: the fixture-before-code discipline means no BR-M rule may go ACTIVE until `nsm/test/test.marionette-*` fixtures exist. The catalogue defines the layer each rule runs in and its severity — deterministic layers block, the semantic layer warns
+- **Self-model nodes**: `object.test-suite-validator` (the first Marionette arm), `location.conformance-check`, `scene.test-suite-generated`, `scene.conformance-gap-detected` (adversarial), `scene.conformance-report-produced`, and `story.marionette-conformance` — the capability is now declared in the universe that governs the product
+- **Pass 4 assertion** `assert.marionette-declares-conformance-outcome` on `universe.story-complete` — the conformance capability can no longer silently drift out of the self-model
+- **Marionette layer taxonomy** in `docs/ARCHITECTURE.md`: Layers 0–4 defined per arm, mirroring the validator's pass architecture. Layer 0 (deterministic manifest extraction) is new — it closes the manifest trust gap, where two of three arms would otherwise validate an AI-generated self-report. Severity policy stated: deterministic findings (L0–L3) block; semantic findings (L4) warn — an LLM judgment never gates a merge
+
+### Changed
+- **Resolved a genuine contradiction about the determinism boundary**: `docs/VISION.md` (freemium gate table) described Layer 3 as AI-assisted; `docs/ARCHITECTURE.md` — and VISION's own cost-architecture section — declared Layers 1–3 deterministic. Resolved in favour of Layer 3 determinism: assertion matching is set arithmetic over stable outcome IDs, not an LLM judgment. Only Layer 4 (semantic adequacy) consumes server-side tokens
+- `docs/ROADMAP.md` § Marionette: the structured outcome format spec is re-stated as the critical-path dependency of the whole enforcement claim (without stable outcome IDs, Layer 3 collapses into Layer 4 and the conformance check becomes an LLM opinion); Layer 0 extraction items added to the Architecture and UI arms; eval-staleness hash and the closed-loop violation contract added to the Test Suite arm
+
+---
+
 ## [v0.3.0 — a declared vocabulary is now an enforced one (BR-S17)] — 2026-07-14
 
 **Engine 0.3.0 · Schema 1.11 · BREAKING** — a universe carrying a value outside a declared vocabulary validated clean before this release and blocks at Pass 1 after it. Spec repos are pinned, so nothing upgrades without choosing to. Read the migration below before you do.
