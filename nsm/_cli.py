@@ -23,7 +23,8 @@ if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
 from _node_io import NodeFile, Issue, load_nodes
-from _common import _load_check_override_keys
+from _common import _load_check_override_keys, MetaFileError
+from _version import version_string
 from validate import validate_universe, run_test_mode, UNIVERSES_DIR, UNIVERSES_DIR_ERROR
 
 
@@ -219,9 +220,33 @@ def _check_perspective_compat(nodes: dict[str, NodeFile], perspective: Optional[
 # ─── CLI entry point ──────────────────────────────────────────────────────────
 
 def main() -> int:
+    """Entry point. Turns an unreadable meta file into a one-line error (BR-G16).
+
+    Exit 2 means the engine is misconfigured — the same code BR-G12 uses for a universe
+    root that could not be resolved. Both are "the engine cannot tell you anything
+    trustworthy about this repo", which is a different answer from "this repo has a
+    problem" (exit 1), and the caller needs to be able to tell them apart.
+    """
+    try:
+        return _main()
+    except MetaFileError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+
+
+def _main() -> int:
     parser = argparse.ArgumentParser(
         description="NSM Validator — Pass 1/2/3/4 for Story Complete universes",
         formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    # The engine's guarantee is that your machine and the merge gate run identical
+    # logic. Being unable to ask either which version is running makes that guarantee
+    # unfalsifiable, so this is what makes the pin checkable rather than a convenience.
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=version_string("nsm-validate"),
+        help="Report the engine version and the schema version it enforces",
     )
     parser.add_argument(
         "--universe", "-c",

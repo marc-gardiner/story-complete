@@ -24,6 +24,34 @@ from pathlib import Path
 from typing import Optional
 
 
+# ─── The naming convention ───────────────────────────────────────────────────
+#
+# The filename is what declares a file to be a node (see CLAUDE.md § File Naming
+# Convention). This table lives here rather than in _common.py because the parser is
+# the first thing that needs it and _common imports from this module, not the reverse.
+# _common re-exports both names, so every existing importer is unaffected.
+
+TYPE_PREFIXES = {
+    "character":     "character.",
+    "location":      "location.",
+    "object":        "object.",
+    "scene":         "scene.",
+    "story":         "story.",
+    "arc":           "arc.",
+    "rule":          "rule.",
+    "condition":     "condition.",
+    "eval_result":   "eval_result.",
+    "universe":      "universe.",
+}
+
+
+def _infer_type_from_filename(filename: str) -> Optional[str]:
+    for t, prefix in TYPE_PREFIXES.items():
+        if filename.startswith(prefix):
+            return t
+    return None
+
+
 # ─── Data classes ────────────────────────────────────────────────────────────
 
 @dataclass
@@ -48,6 +76,10 @@ class NodeFile:
     header:    dict
     filename:  str    # basename only, e.g. "scene.foo.md"
     prose:     str = ""  # text after the closing ``` fence
+    # Set when the filename declares this a node but the header could not be read
+    # (BR-S18). Such a node carries no id and no usable header — it exists only to be
+    # reported by Pass 1, which blocks, so it never reaches a later pass.
+    parse_error: Optional[str] = None
 
 
 # ─── Node parsing ────────────────────────────────────────────────────────────
@@ -56,41 +88,98 @@ _JSON_BLOCK_RE = re.compile(r"```json\s*\n(.*?)\n```", re.DOTALL)
 
 
 def parse_node(path: Path) -> Optional[NodeFile]:
-    """Extract the first ```json ... ``` header from a markdown node file."""
+    """Extract the first ```json ... ``` header from a markdown node file.
+
+    Two outcomes for a file that does not yield a node, and the difference between them
+    is BR-S18:
+
+      None                      the file is not a node. Its name carries no node prefix,
+                                so the naming convention never claimed it. READMEs and
+                                planning docs live beside node files throughout the
+                                corpus and must stay invisible whatever they contain —
+                                including a fenced JSON example that does not parse.
+
+      NodeFile(parse_error=...)  the file IS a node — the naming convention says so — and
+                                its header cannot be read. That is a broken node, not an
+                                absent one. Pass 1 blocks on it.
+
+    The discriminator is the filename rather than the content, in both directions.
+    Deciding by content would make a README carrying a JSON example into a broken node,
+    and would leave scene.foo.md with a truncated header invisible. The second is the
+    defect: this function used to return None on a JSONDecodeError, load_nodes dropped
+    it, and a scene with one trailing comma simply ceased to exist — the universe
+    reported clean and the author who had just written it was told everything was fine.
+    """
+    is_node = _infer_type_from_filename(path.name) is not None
+
+    def broken(reason: str) -> Optional[NodeFile]:
+        # A file the convention never claimed stays invisible; only a node-named file
+        # can be a broken node.
+        if not is_node:
+            return None
+        return NodeFile(path=path, node_id="", node_type="", header={},
+                        filename=path.name, prose="", parse_error=reason)
+
     try:
         text = path.read_text(encoding="utf-8")
-    except OSError:
+    except FileNotFoundError:
+        # Nothing is there. An absent file is absent, not broken.
         return None
+    except (OSError, UnicodeDecodeError) as exc:
+        return broken(f"cannot be read: {exc}")
+
     m = _JSON_BLOCK_RE.search(text)
     if not m:
-        return None
+        return broken("no ```json header block found")
     try:
         header = json.loads(m.group(1))
-    except json.JSONDecodeError:
-        return None
+    except json.JSONDecodeError as exc:
+        return broken(f"JSON header does not parse: {exc}")
     if not isinstance(header, dict):
-        return None
-    prose = text[m.end():].strip()
+        return broken(
+            f"JSON header is a {type(header).__name__}, expected an object"
+        )
+
+    node_id, node_type = header.get("id", ""), header.get("type", "")
+    if not node_id or not node_type:
+        # Without both, load_nodes has nothing to key the node by — so before BR-S18
+        # this file was dropped too, and every field rule in the catalogue (starting
+        # with BR-S1, which exists to catch exactly this) never ran against it.
+        missing = " and ".join(
+            f for f, v in (("id", node_id), ("type", node_type)) if not v
+        )
+        return broken(f"header declares no {missing}")
+
     return NodeFile(
         path=path,
-        node_id=header.get("id", ""),
-        node_type=header.get("type", ""),
+        node_id=node_id,
+        node_type=node_type,
         header=header,
         filename=path.name,
-        prose=prose,
+        prose=text[m.end():].strip(),
     )
 
 
 def load_nodes(directory: Path, tag_filter: Optional[str] = None) -> dict[str, NodeFile]:
-    """Load all .md node files from a directory tree, keyed by node ID."""
+    """Load all .md node files from a directory tree, keyed by node ID.
+
+    Broken nodes (BR-S18) are keyed by filename instead, because they have no id — which
+    is precisely what is wrong with them. They are included unconditionally: Pass 1
+    blocks on them, and because it blocks, Passes 2-4 are skipped and never meet a node
+    with an empty header.
+    """
     nodes: dict[str, NodeFile] = {}
     for md in sorted(directory.rglob("*.md")):
         node = parse_node(md)
-        if node is None or not node.node_id or not node.node_type:
+        if node is None:
+            continue  # not a node — the naming convention never claimed this file
+        if node.parse_error:
+            # Not filtered by tag: a header that does not parse cannot be asked whether
+            # it carries the tag, and answering "no" on its behalf is how a broken file
+            # becomes an absent one.
+            nodes[node.filename] = node
             continue
-        if tag_filter:
-            tags = node.header.get("tags", [])
-            if tag_filter not in tags:
-                continue
+        if tag_filter and tag_filter not in node.header.get("tags", []):
+            continue
         nodes[node.node_id] = node
     return nodes

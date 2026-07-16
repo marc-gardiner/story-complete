@@ -259,7 +259,8 @@ validation_integration:
     - Single-segment tokens are skipped (narrative placeholders)
     - No context_refs alias shadows a built-in scope
   pass_3_checks:
-    - Variables referencing character attributes are consistent with
+    - >-
+      Variables referencing character attributes are consistent with
       the character_gate condition (if present): a scene gated on
       "profile_completeness < 0.5" should not reference
       character.context.profile_completeness in a way that assumes

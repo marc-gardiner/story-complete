@@ -12,7 +12,9 @@ A Story Complete universe is a formal, validated graph of the concepts (node typ
 
 Teams design their products as a graph of stories — rich characters, locations, objects, scenes, stories, arcs, and world rules — with an LLM-powered authoring assistant and a multi-pass validation pipeline that enforces structural integrity, cross-file consistency, and narrative coherence.
 
-Story Complete occupies design space that no existing tool fills: typed directed edges between narrative nodes, world rules as first-class physics, and scenes as self-contained eval fixtures. This is the primary differentiator identified by analysis of competing approaches (including World Anvil, which explicitly declined to build typed edges despite sustained user demand).
+Typed directed edges between narrative nodes, world rules as first-class physics, and scenes as self-contained eval fixtures are the mechanisms. They are not themselves the differentiator — they are what makes the differentiator possible. What no existing tool does is validate the **relationships between** artifacts rather than one artifact at a time. That claim, and the two conditions it depends on, are stated in [VISION.md](VISION.md) § The Moat; this document records only the structural commitments that follow from it.
+
+The design space is genuinely unoccupied. Competing approaches have looked at it and declined — World Anvil refused to build typed edges despite sustained user demand — which is evidence the ground is available, not evidence it is defended.
 
 ---
 

@@ -232,11 +232,11 @@ stub_semantics:
   authoring_rules:
     - A stub node must have a valid id, type, version, and status field — the minimum parseable header
     - A stub node's prose section may be empty or contain only a one-line intent note
-    - A stub node is converted to status: draft when authoring begins and to status: active when authoring is complete and the node passes all four validation passes
-    - story.scenes[] entries that are stubs block that story from reaching status: active
+    - "A stub node is converted to status: draft when authoring begins and to status: active when authoring is complete and the node passes all four validation passes"
+    - "story.scenes[] entries that are stubs block that story from reaching status: active"
   anti_patterns:
-    - Using scenes: [] as a substitute for declaring stub scene nodes — this hides planned work from the graph
-    - Using status: draft when no authoring has begun — draft implies work in progress, stub implies work not yet started
+    - "Using scenes: [] as a substitute for declaring stub scene nodes — this hides planned work from the graph"
+    - "Using status: draft when no authoring has begun — draft implies work in progress, stub implies work not yet started"
 
 ---
 

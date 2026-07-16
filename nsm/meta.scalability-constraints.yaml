@@ -197,8 +197,6 @@ known_risks:
       _get_story_scenes and the follows_from graph build.
     last_reviewed: 2026-05-15
 
----
-
   - id: risk.universe-assertion-staleness
     description: >
       Pass 4 assertions declare explicit subject lists (e.g. every scene
