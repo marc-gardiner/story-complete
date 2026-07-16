@@ -95,10 +95,56 @@ no randomness. The only LLM-touching path is Pass 4 reasoning modules, which are
 explicitly registered in `nsm/meta.reasoning-modules.yaml` and invoked through a
 controlled interface.
 
-Marionette validators are also deterministic for Layers 1-3 of each arm. Layer 4
-(semantic alignment checks) uses a delegation prompt pattern: the validator constructs
-the prompt, the calling agent executes it locally at its own cost. The server never
-consumes tokens.
+Marionette validators are deterministic for Layers 0-3 of each arm. Layer 4
+(semantic alignment checks) is the only LLM-touching layer, and it uses a delegation
+prompt pattern: the validator constructs the prompt, the calling agent executes it
+locally at its own cost. The server never consumes tokens.
+
+**Design decision (2026-07-15):** an earlier draft of the pricing table described
+Layer 3 as AI-assisted, contradicting this section. Resolved in favour of Layer 3
+determinism: assertion matching is set arithmetic over stable outcome IDs (the
+structured outcome format), not an LLM judgment. The deterministic boundary of
+Marionette mirrors the validator's own — Passes 1-3 deterministic, Pass 4 reasoning.
+
+---
+
+## The Marionette layer taxonomy
+
+Each arm runs the same five-layer sequence, mirroring the validator's pass
+architecture. The determinism boundary sits between Layer 3 and Layer 4.
+
+| Layer | Check | Character | Failure severity |
+|---|---|---|---|
+| **0 — Extraction** | The manifest is derived from the implementation artifact by deterministic extraction (test collection, import graph, route table) — never accepted as an unverified self-description | Deterministic | block |
+| **1 — Manifest conformance** | The manifest parses and conforms to its format spec | Deterministic | block |
+| **2 — Reference resolution** | Every manifest entry maps to an existing node ID; every active scene has at least one covering entry | Deterministic | block |
+| **3 — Assertion matching** | Every blocking expected outcome maps to at least one assertion (by stable outcome ID); adversarial cases and `rules_in_effect` NFR checks are covered; `pass_threshold` is respected | Deterministic | block |
+| **4 — Semantic adequacy** | Does the covering test meaningfully exercise the outcome; tone and micro-copy alignment (UI arm) | Delegated LLM | warn — never block |
+
+**Severity policy across the boundary:** deterministic findings (Layers 0-3) block;
+semantic findings (Layer 4) warn. An LLM judgment never gates a merge. This is the
+enforcement principle applied to Marionette itself — the same reason Pass 4 reasoning
+cannot override Pass 1-3 structure.
+
+**Observed over described:** Layer 0 exists because two of the three arms would
+otherwise validate an AI-generated manifest — a self-report. The same harness that
+can override the spine can write a flattering manifest, so a manifest that conforms
+to the spec proves nothing about the code unless the manifest is mechanically derived
+from the code. The Test Suite arm already has this property (eval results come from
+actual test-runner output, not a description of the suite); Layer 0 generalizes it.
+Extraction runs client-side, preserving the "Story Complete never sees their code"
+boundary — only the extracted manifest is transmitted.
+
+**Staleness is a conformance state:** every `eval_result.*` node records a content
+hash of the scene's outcome block and declared `pass_threshold` at run time. A scene
+whose latest eval_result hash no longer matches is *conformance unknown* — not
+passing. This closes the loop deterministically: editing a spec invalidates its
+conformance claim without any process discipline required.
+
+**Closed-loop regeneration is a contract, not a feature:** every Layer 0-3 violation
+is a machine-readable object (rule id, node id, outcome id, expected/actual) rendered
+into the next instruction by a deterministic template. The instruction text is never
+LLM-generated — precision is what makes models comply, and templates preserve it.
 
 ---
 

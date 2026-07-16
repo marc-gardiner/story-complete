@@ -209,6 +209,35 @@ Process and architectural rules that cannot be machine-enforced by the validator
 
 ---
 
+## Category 11 — Marionette Conformance (planned)
+
+Rules governing the spec-to-implementation conformance check — the Marionette triad
+(Test Suite / Architecture / UI Design validators). Layer taxonomy defined in
+`docs/ARCHITECTURE.md` § The Marionette layer taxonomy; build plan in `docs/ROADMAP.md` § 9;
+self-model spec in `universes/story-complete/` (`object.test-suite-validator`,
+`story.marionette-conformance`). **Every rule below is GAP by design**: the
+fixture-before-code discipline means none may go ACTIVE until its `nsm/test/test.marionette-*`
+fixture exists. The severity column is itself a rule (BR-M7): deterministic layers block,
+the semantic layer warns.
+
+| BR ID | Validator Rule | Source | Layer | Sev | Condition | Fixture | Status |
+|---|---|---|---|---|---|---|---|
+| BR-M1 | manifest is extracted, not self-reported | `docs/ARCHITECTURE.md` § layer taxonomy | 0 | block | A conformance run is requested against a manifest that was not produced by the deterministic extractor (no extraction provenance record) | `test.marionette-unextracted-manifest` | GAP |
+| BR-M2 | every active scene has a covering test | `docs/ROADMAP.md` § 9 | 2 | block | An active, non-stub scene in the spec graph has no test entry carrying its scene ID | `test.marionette-uncovered-scene` | GAP |
+| BR-M3 | every blocking outcome maps to an assertion | structured outcome format spec (ROADMAP § 9) | 3 | block | A `severity: blocking` expected outcome's stable outcome ID appears in no test assertion | `test.marionette-unasserted-outcome` | GAP |
+| BR-M4 | adversarial cases have negative tests | `docs/ROADMAP.md` § 9 | 3 | warn | A `## When It Goes Wrong` case has no covering negative test | `test.marionette-uncovered-adversarial` | GAP |
+| BR-M5 | rules_in_effect NFR checks present | `docs/ROADMAP.md` § 9 | 3 | warn | A scene's `rules_in_effect` rule has no corresponding NFR check in the suite | `test.marionette-uncovered-nfr` | GAP |
+| BR-M6 | stale eval_result is conformance unknown | `docs/ARCHITECTURE.md` § layer taxonomy | 3 | warn | The scene's latest `eval_result` records an outcome-block hash that no longer matches the scene — the conformance claim predates the current spec | `test.marionette-stale-eval` | GAP |
+| BR-M7 | LLM findings never block | `docs/ARCHITECTURE.md` § severity policy | 4 | block (meta) | A Layer 4 (semantic) finding is emitted at blocking severity — the report generator itself violates the determinism boundary | `test.marionette-semantic-severity` | GAP |
+
+**Prerequisite (not a BR row):** BR-M3 requires the structured outcome format — every
+blocking outcome carries a stable outcome ID (`scene.{id}/o{n}`), and generated tests
+carry the ID they cover. Traceability then reduces to set arithmetic. This is a schema
+change (additive, optional field) and follows the schema-change checklist when
+implemented; it is the critical-path dependency for Layer 3 determinism.
+
+---
+
 ## Gap Summary
 
 Rules defined in authoritative sources where the validator check is not yet implemented or lacks a dedicated fixture:
@@ -217,6 +246,12 @@ Rules defined in authoritative sources where the validator check is not yet impl
 |---|---|---|---|---|
 | BR-S10 | character_state_after required with character_state | Schema | No (warn) | Pass 3 equivalent (BR-I14) is ACTIVE; Pass 1 check not yet implemented |
 | BR-S11 | emotional vocabulary term valid | Schema | No (warn) | Pass 3 equivalent (BR-I16) is ACTIVE; Pass 1 check not yet implemented |
+| BR-M1…BR-M7 | Marionette conformance (Category 11) | Marionette | Mixed | Planned capability, not implementation drift — specced in the self-model (`object.test-suite-validator`, `story.marionette-conformance`) before any code exists, per the required sequence. Each promotes to ACTIVE when its `test.marionette-*` fixture and the check that passes it land together |
+
+The two kinds of gap are different in nature: BR-S10/S11 are *implementation drift* (the
+rule is enforced elsewhere; a duplicate check is missing), while BR-M1…M7 are
+*planned capability* (the rule is catalogued and specced ahead of its implementation —
+the documentation-first sequence working as intended).
 
 **No blocking gaps remain.** All 13 previously-GAP rules (BR-S8, BR-I6, BR-I9, BR-I10, BR-I11, BR-I12, BR-I13, BR-I14, BR-I15, BR-I16, BR-IV4, BR-C3, BR-C4) were promoted to ACTIVE in the Goal #0 push. BR-S12 was DEPRECATED. BR-S14 and BR-S15 were added to enforce the character provenance fields and story structural fields respectively, closing the schema enforcement gap opened by commit 3adfff4 (which added authoring requirements without validator changes). BR-S15 enforces `character` and `scenes` as blocking; `story_type` is authoring guidance (its absence prevents INVEST checks but does not block Pass 1). Only BR-S10 and BR-S11 remain as GAP — their Pass 3 equivalents (BR-I14 and BR-I16) are fully implemented; the remaining gap is the Pass 1 schema-level duplicate check.
 

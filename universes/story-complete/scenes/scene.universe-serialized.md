@@ -2,7 +2,7 @@
 {
   "id": "scene.universe-serialized",
   "type": "scene",
-  "version": "1.0",
+  "version": "1.1",
   "status": "active",
   "owned_by": "story-complete-team",
   "primary_character": "character.spec-author",
@@ -46,7 +46,8 @@
     ],
     "leads_to": [
       "scene.ai-context-injected",
-      "scene.summary-extracted"
+      "scene.summary-extracted",
+      "scene.test-suite-generated"
     ],
     "rules_in_effect": [
       "rule.determinism-boundary"
@@ -103,4 +104,4 @@ After this scene, `universes/{name}/{name}.json` exists. `export-produced` is pr
 
 ## Connections
 
-This scene follows from `scene.universe-fixture-passes`. It leads to both `scene.ai-context-injected` and `scene.summary-extracted`.
+This scene follows from `scene.universe-fixture-passes`. It leads to `scene.ai-context-injected`, `scene.summary-extracted`, and `scene.test-suite-generated` — the serialized universe is the spec-side input to every Marionette conformance run.

@@ -16,7 +16,8 @@
     "story.contradiction-resolution": "Helper",
     "story.stakeholder-handoff": "Helper",
     "story.ai-assisted-authoring": "Helper",
-    "story.plugin-assisted-authoring": "Helper"
+    "story.plugin-assisted-authoring": "Helper",
+    "story.marionette-conformance": "Helper"
   },
   "tags": ["story-complete", "product-governance"]
 }
