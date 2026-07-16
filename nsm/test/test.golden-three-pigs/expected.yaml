@@ -13,14 +13,22 @@ description: >
   required" in its own text. The canonical happy-path fixture is now actually green.
 schema_version: "1.11"
 
-# This fixture validates the canonical app/ universe filtered to the three-pigs tag.
-# It does not contain inline node files — the universe lives in app/.
-universe_path: "../../../app"
-tag_filter: "three-little-pigs"
+# This fixture validates the live three-pigs universe. It contains no inline node
+# files — the universe lives in universes/three-pigs/.
+#
+# This path used to read "../../../app" with tag_filter: three-little-pigs, and app/
+# has not existed for a long time. The absent path fell through to a tag-scan of every
+# universe, which quietly worked — but universe.three-pigs carries no tags, so the scan
+# excluded the universe node itself. The fixture therefore ran with genre: '' (the
+# serialized-drama profile was never applied) and with Pass 4 evaluating zero assertions.
+# The three assertions this universe declares were dead: violating one deliberately
+# still produced pass_4_result: pass. Point a fixture at the universe it means (BR-G15).
+universe_path: "../../../universes/three-pigs"
 
 pass_1_result: pass
 pass_2_result: pass
 pass_3_result: pass
+pass_4_result: pass
 
 failures: []
 warnings: []

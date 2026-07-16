@@ -1,0 +1,102 @@
+"""A fixture validates the universe it declares, or it fails (BR-G15).
+
+The defect this guards against was not a fixture that broke. It was a fixture that
+kept passing: test.golden-three-pigs pointed at app/ long after app/ stopped
+existing, and a tag-scan fallback quietly supplied a node set nobody had chosen —
+one missing the universe node, so the genre profile and every Pass 4 assertion were
+silently inert while the fixture reported green.
+"""
+import shutil
+
+import pytest
+import yaml
+
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+TEST_DIR = REPO_ROOT / "nsm" / "test"
+
+
+def _fixtures_with_declared_paths():
+    for d in sorted(TEST_DIR.iterdir()):
+        expected = d / "expected.yaml"
+        if not expected.exists():
+            continue
+        data = yaml.safe_load(expected.read_text(encoding="utf-8")) or {}
+        if data.get("universe_path"):
+            yield d.name, d, data
+
+
+@pytest.mark.parametrize(
+    "name,fixture_dir,data",
+    list(_fixtures_with_declared_paths()),
+    ids=lambda v: v if isinstance(v, str) else "",
+)
+def test_declared_universe_path_resolves(name, fixture_dir, data):
+    """Every declared universe_path points at a directory that is actually there."""
+    resolved = (fixture_dir / data["universe_path"]).resolve()
+    assert resolved.is_dir(), (
+        f"{name} declares universe_path '{data['universe_path']}' which does not "
+        f"resolve ({resolved})"
+    )
+
+
+@pytest.mark.parametrize(
+    "name,fixture_dir,data",
+    list(_fixtures_with_declared_paths()),
+    ids=lambda v: v if isinstance(v, str) else "",
+)
+def test_declared_path_loads_the_universe_node(name, fixture_dir, data):
+    """The loaded node set includes the universe node.
+
+    Without it there is no genre and no Pass 4 assertions, and the fixture reports a
+    pass over checks that never ran. A tag_filter is the way to lose it — universe
+    nodes need not carry tags — so this asserts the outcome rather than the mechanism.
+    """
+    from _node_io import load_nodes
+
+    resolved = (fixture_dir / data["universe_path"]).resolve()
+    nodes = load_nodes(resolved, data.get("tag_filter"))
+    assert any(n.node_type == "universe" for n in nodes.values()), (
+        f"{name} loads no universe node from '{data['universe_path']}'"
+        + (f" under tag_filter '{data['tag_filter']}'" if data.get("tag_filter") else "")
+        + " — genre resolution and Pass 4 assertions would both be silently inert"
+    )
+
+
+class TestStalePathIsLoud:
+    """A stale path fails; a not-shipped universe skips. Same filesystem symptom."""
+
+    def _fixture_copy(self, tmp_path, universe_path):
+        src = TEST_DIR / "test.golden-three-pigs"
+        dst = tmp_path / "test.stale-probe"
+        shutil.copytree(src, dst)
+        expected = dst / "expected.yaml"
+        data = expected.read_text(encoding="utf-8")
+        data = data.replace(
+            'universe_path: "../../../universes/three-pigs"',
+            f'universe_path: "{universe_path}"',
+        )
+        expected.write_text(data, encoding="utf-8")
+        return dst
+
+    def test_stale_path_fails_when_source_repo_is_present(self, tmp_path):
+        from validate import _run_fixture
+
+        fixture = self._fixture_copy(tmp_path, "../../../app")
+        status, diffs = _run_fixture(fixture)
+
+        assert status == "fail", (
+            "a declared path that misses the reference universes must fail, not skip "
+            "and not be rescued by scanning for a tag"
+        )
+        assert any("does not resolve" in d for d in diffs)
+
+    def test_failure_names_the_offending_path(self, tmp_path):
+        from validate import _run_fixture
+
+        fixture = self._fixture_copy(tmp_path, "../../../nowhere")
+        _status, diffs = _run_fixture(fixture)
+        assert any("../../../nowhere" in d for d in diffs), (
+            "the message must name the path the author has to fix"
+        )

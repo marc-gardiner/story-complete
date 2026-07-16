@@ -20,7 +20,9 @@ python nsm/validate.py --test
 
 This runs the full regression corpus: the validator reads every `.md` node file in each fixture directory, runs the declared passes, and compares the result against that fixture's `expected.yaml`. The suite passes only if every fixture matches its `expected.yaml` exactly.
 
-Golden fixtures are exceptions — they point to full live universes via `universe_path` rather than containing inline files. Two golden fixtures exist: `test.golden-three-pigs` (episodic-comedy genre) and `test.golden-story-complete` (product-spec genre).
+Golden fixtures are exceptions — they point to full live universes via `universe_path` rather than containing inline files. Four golden fixtures exist: `test.golden-three-pigs` (serialized-drama), `test.golden-story-complete` (product-spec), `test.golden-requirements-conflict` (contract) and `test.golden-issue-triage` (maintenance-service).
+
+A golden fixture must point at exactly one universe directory and must load that universe's `universe.` node (BR-G15). Prefer a direct `universe_path` over `tag_filter`: a universe node need not carry tags, so filtering by tag can silently drop it — and without the universe node there is no genre and no Pass 4 assertions, so the fixture reports a pass over checks that never ran. `tests/test_fixture_contract.py` enforces both properties.
 
 ---
 
@@ -60,7 +62,7 @@ warnings:
 
 | Fixture | Pass | Property tested | Expected result |
 |---|---|---|---|
-| `test.golden-three-pigs` | 1–Pass 4 | Full valid episodic-comedy universe — golden fixture for the `episodic-comedy` genre. Zero warnings, zero blocks; its two SPIDR advisories do not colour the result (BR-G14) | All pass |
+| `test.golden-three-pigs` | 1–Pass 4 | Full valid universe — golden fixture for the `serialized-drama` genre. Zero warnings, zero blocks; its two SPIDR advisories do not colour the result (BR-G14). Pass 4 evaluates the universe's three `all_reference` assertions (BR-G15 — before the `universe_path` was corrected they never ran) | All pass |
 | `test.inform-only-is-pass` | 3 | A universe whose only finding is the `test-fixture` role INFORM — guaranteed by construction, so no authoring choice can clear it. Asserts both halves of BR-G14: `pass_3_result: pass`, and the inform still emitted rather than suppressed | Pass 3 pass |
 | `test.golden-story-complete` | 1–Pass 4 | Story Complete product spec universe — golden fixture for the `product-spec` genre; the product modelling itself | Pass with stubs/INVEST I warns |
 | `test.golden-requirements-conflict` | 1–Pass 4 | Requirements-conflict universe — validates `contract` genre downgrades `contradicts_unresolved` to warning | Pass 3 warn |

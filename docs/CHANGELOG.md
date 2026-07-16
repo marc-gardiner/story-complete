@@ -5,7 +5,7 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
-## [Unreleased — an advisory no longer colours the result (BR-G14)]
+## [Unreleased — the result means what it says (BR-G14, BR-G15)]
 
 **Schema 1.11 · no schema change · PATCH-shaped** — a false positive removed. No universe that passed can now fail; some universes that reported WARN now report PASS. The engine version is not bumped here: cutting the release is a separate, deliberate step (see `docs/VERSIONING.md`).
 
@@ -29,6 +29,28 @@ This is BR-G12 seen from the other side. There, a run that checked nothing must 
 
 ### Fixed
 - `three-pigs` and `plausible` — the two universes whose findings are exclusively advisory — now report PASS instead of WARN
+
+---
+
+### BR-G15 — a fixture validates the universe it declares, or it fails
+
+Found while correcting the fixture above, and the more serious of the two.
+
+`test.golden-three-pigs` declared `universe_path: "../../../app"`. `app/` had not existed for a long time. The absent path fell through to a fallback that scanned every universe for the fixture's `tag_filter` — which quietly found the right nodes, so nothing ever reported the dead path.
+
+But `universe.three-pigs` carries no `tags`, so the tag-scan silently dropped the **universe node**. Without it there is no `genre` (the `serialized-drama` profile was never applied — the fixture ran at `genre: ''`) and Pass 4 has no assertions to evaluate. The three `all_reference` assertions that universe declares were dead. Stripping `rule.structural-integrity` from a wolf scene — a direct violation of the universe's central assertion — still produced `pass_4_result: pass`.
+
+The canonical golden fixture, the one CLAUDE.md requires be verified explicitly against any `universes/three-pigs/` change, had been reporting green over a node set nobody chose.
+
+This is BR-G12 inside the test harness. Absent-because-not-shipped and absent-because-the-path-is-wrong look identical on the filesystem and are opposite problems. They are now told apart by asking whether the engine's own `universes/` is present: if it is, the reference universes are here and a declared path that misses them is stale — **fail**. If it is not, the engine is pip-installed without its content — **skip**, as before.
+
+#### Added
+- **BR-G15**, and `tests/test_fixture_contract.py` (10 tests) enforcing both halves: every declared `universe_path` resolves, and the loaded node set contains a universe node. The second is asserted as an outcome rather than a mechanism — a `tag_filter` is merely the easiest way to lose the universe node, not the only one
+
+#### Changed
+- `test.golden-three-pigs` — `universe_path` corrected to `../../../universes/three-pigs`; `tag_filter` removed (it was what excluded the universe node); `pass_4_result: pass` now declared, so the assertions are pinned rather than absent. The fixture now loads 17 nodes rather than 16, applies the `serialized-drama` profile, and evaluates all three assertions
+- `_run_fixture` — the tag-scan fallback is removed. Its own comment claimed it was "only legitimate when a tag filter identifies the intended nodes"; the comment on the branch directly below it said scanning the working directory "would report a pass or fail that means nothing". Both could not be true, and the second one was
+- `nsm/test/README.md` — `test.golden-three-pigs` was documented as an `episodic-comedy` fixture. The universe node says `serialized-drama`. It was neither in practice, because the genre was never read at all. Corrected, along with the "two golden fixtures exist" count (there are four)
 
 ---
 
