@@ -5,6 +5,55 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Unreleased — the result means what it says (BR-G14, BR-G15)]
+
+**Schema 1.11 · no schema change · PATCH-shaped** — a false positive removed. No universe that passed can now fail; some universes that reported WARN now report PASS. The engine version is not bumped here: cutting the release is a separate, deliberate step (see `docs/VERSIONING.md`).
+
+The validator has emitted three severities for a long time — `block`, `warn`, `inform` — and rendered them distinctly as `[BLOCK]`, `[WARN]`, `[INFO]`. But only two result levels ever existed. `_result_from_issues` folded `inform` into `warn`, and `validate_universe` put informs in the `warnings` bucket, so an advisory coloured the result exactly as loudly as a defect.
+
+The consequence was visible in the demo. `three-pigs` — the canonical happy-path universe, zero warnings, zero blocks — reported **WARN**, on the strength of two SPIDR advisories, one of which says *"no action required"* in its own text. `test.golden-three-pigs` had `pass_3_result: warn` baked in as its expected contract, while the fixture's own description said the universe "must pass cleanly". The two disagreed and the description was right.
+
+Worse, it was structural rather than incidental. `universe_role: self-model` and `universe_role: test-fixture` each emit their role INFORM by construction — no authoring choice can remove one. So `story-complete` could never report green, and the maintenance reminder CLAUDE.md *requires* to remain was itself what kept the result yellow.
+
+This is BR-G12 seen from the other side. There, a run that checked nothing must not report success — silence must not overstate the guarantee. Here, a run that found nothing actionable must not report a warning — noise must not understate it. **A warn an author cannot clear is one they stop reading, and they stop reading the warns beside it too.**
+
+### Added
+- **BR-G14 — an advisory never colours the result.** A run whose only findings are informs is a pass. `inform` colours neither the pass result, nor the overall result, nor the exit code; only `warn` yields WARN and only `block` yields FAIL. Informs still print as `[INFO]` — suppressing them would also produce a green result and would be the wrong fix, because the information is worth keeping. It just must not claim something needs doing
+- **`informs:` key in fixture `expected.yaml`** — informs now have their own bucket in `validate_universe` and are asserted as strictly as failures and warnings. This is precisely *because* they no longer colour the result: nothing else would notice an inform that silently stopped being emitted, and several are load-bearing (`test.golden-story-complete` pins the self-model reminder)
+- `nsm/test/test.inform-only-is-pass/` — the regression fixture. A universe declaring `universe_role: test-fixture`, so its single inform is guaranteed by construction, with everything else deliberately clean. Asserts both halves of the rule: the result is `pass`, and the inform is still emitted
+- `tests/test_result_severity.py` — 13 unit tests over the severity/result matrix, including that an inform masks neither a warn nor a block
+
+### Changed
+- `test.golden-three-pigs`, `test.decision-log-missing`, `test.spec-root-cause-chain` — `pass_3_result` `warn` → `pass`. All three are inform-only; all three were reporting a warning no author could clear
+- 16 fixtures moved their `severity: inform` entries from `warnings:` to `informs:`. No finding changed — only which bucket reports it
+
+### Fixed
+- `three-pigs` and `plausible` — the two universes whose findings are exclusively advisory — now report PASS instead of WARN
+
+---
+
+### BR-G15 — a fixture validates the universe it declares, or it fails
+
+Found while correcting the fixture above, and the more serious of the two.
+
+`test.golden-three-pigs` declared `universe_path: "../../../app"`. `app/` had not existed for a long time. The absent path fell through to a fallback that scanned every universe for the fixture's `tag_filter` — which quietly found the right nodes, so nothing ever reported the dead path.
+
+But `universe.three-pigs` carries no `tags`, so the tag-scan silently dropped the **universe node**. Without it there is no `genre` (the `serialized-drama` profile was never applied — the fixture ran at `genre: ''`) and Pass 4 has no assertions to evaluate. The three `all_reference` assertions that universe declares were dead. Stripping `rule.structural-integrity` from a wolf scene — a direct violation of the universe's central assertion — still produced `pass_4_result: pass`.
+
+The canonical golden fixture, the one CLAUDE.md requires be verified explicitly against any `universes/three-pigs/` change, had been reporting green over a node set nobody chose.
+
+This is BR-G12 inside the test harness. Absent-because-not-shipped and absent-because-the-path-is-wrong look identical on the filesystem and are opposite problems. They are now told apart by asking whether the engine's own `universes/` is present: if it is, the reference universes are here and a declared path that misses them is stale — **fail**. If it is not, the engine is pip-installed without its content — **skip**, as before.
+
+#### Added
+- **BR-G15**, and `tests/test_fixture_contract.py` (10 tests) enforcing both halves: every declared `universe_path` resolves, and the loaded node set contains a universe node. The second is asserted as an outcome rather than a mechanism — a `tag_filter` is merely the easiest way to lose the universe node, not the only one
+
+#### Changed
+- `test.golden-three-pigs` — `universe_path` corrected to `../../../universes/three-pigs`; `tag_filter` removed (it was what excluded the universe node); `pass_4_result: pass` now declared, so the assertions are pinned rather than absent. The fixture now loads 17 nodes rather than 16, applies the `serialized-drama` profile, and evaluates all three assertions
+- `_run_fixture` — the tag-scan fallback is removed. Its own comment claimed it was "only legitimate when a tag filter identifies the intended nodes"; the comment on the branch directly below it said scanning the working directory "would report a pass or fail that means nothing". Both could not be true, and the second one was
+- `nsm/test/README.md` — `test.golden-three-pigs` was documented as an `episodic-comedy` fixture. The universe node says `serialized-drama`. It was neither in practice, because the genre was never read at all. Corrected, along with the "two golden fixtures exist" count (there are four)
+
+---
+
 ## [Unreleased — Marionette is specced before it is built] — 2026-07-15
 
 **Docs + self-model only · no engine change, no schema change, no new finding on any existing universe.** Marionette (the spec-to-implementation conformance triad) was designed in ROADMAP/ARCHITECTURE/VISION prose but was unspecced by the project's own governance: it appeared nowhere in `universes/story-complete/` and carried no BR IDs. Per the required sequence (documentation → self-model → fixture → code), this change catalogues the rules and authors the self-model nodes before any validator code exists.

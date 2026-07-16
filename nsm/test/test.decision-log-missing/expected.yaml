@@ -5,14 +5,20 @@ description: >
   Pass 3 must emit a decision_log inform on story.dependent-story. The INVEST I
   check does not fire here because story_type is not declared — the isolated property
   under test is the scope-narrowing.undocumented check, not INVEST I.
+
+  Both findings are informs, so pass_3_result is `pass` (BR-G14): an advisory reports
+  an opportunity, not a defect, and does not colour the result. The inform assertions
+  below are what hold this fixture to its purpose — the result alone no longer
+  distinguishes a universe with advisories from one with none, which is the point.
 schema_version: "1.11"
 
 pass_1_result: pass
 pass_2_result: pass
-pass_3_result: warn
+pass_3_result: pass
 
 failures: []
-warnings:
+warnings: []
+informs:
   # universe_role inform — test-fixture universe
   - node_id: universe.test-universe
     pass: 3

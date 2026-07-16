@@ -6,14 +6,20 @@ description: >
   on eval_result.failing-run identifying the causal chain
   (scene.failing-scene <- scene.root-scene). An eval_result with result: pass,
   or a failing scene with no follows_from ancestors, would not trigger the inform.
+
+  Both findings are informs, so pass_3_result is `pass` (BR-G14). Note what this
+  fixture is and is not saying: the *eval* failed, and the root-cause chain reports
+  where to look. That is a finding about a recorded run, not a defect in the spec
+  graph, so the spec validating clean is the correct result.
 schema_version: "1.11"
 
 pass_1_result: pass
 pass_2_result: pass
-pass_3_result: warn
+pass_3_result: pass
 
 failures: []
-warnings:
+warnings: []
+informs:
   # universe_role inform — test-fixture universe
   - node_id: universe.test-universe
     pass: 3

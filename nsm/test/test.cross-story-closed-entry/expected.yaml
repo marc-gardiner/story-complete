@@ -13,7 +13,8 @@ failures:
     field: entry_conditions[0]
     severity: block
 
-warnings:
+warnings: []
+informs:
   - node_id: story.story-b
     pass: 3
     field: decision_log

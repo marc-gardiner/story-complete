@@ -18,6 +18,14 @@ pass_4_result: pass
 
 failures: []
 warnings:
+  - node_id: story.cannot-reproduce-journey
+    pass: 3
+    field: connections.follows_from
+    severity: warn
+    reason: >
+      story has follows_from connections — verify that story delivers standalone value
+      if prior stories are deferred (INVEST I criterion)
+informs:
   - node_id: universe.issue-triage
     pass: 3
     field: universe_role
@@ -26,13 +34,6 @@ warnings:
       test-fixture universe — purpose-built to exercise specific validator
       behaviour; intentional violations or genre-specific checks are expected
       and do not represent authoring errors
-  - node_id: story.cannot-reproduce-journey
-    pass: 3
-    field: connections.follows_from
-    severity: warn
-    reason: >
-      story has follows_from connections — verify that story delivers standalone value
-      if prior stories are deferred (INVEST I criterion)
   - node_id: story.cannot-reproduce-journey
     pass: 3
     field: decision_log

@@ -20,7 +20,9 @@ python nsm/validate.py --test
 
 This runs the full regression corpus: the validator reads every `.md` node file in each fixture directory, runs the declared passes, and compares the result against that fixture's `expected.yaml`. The suite passes only if every fixture matches its `expected.yaml` exactly.
 
-Golden fixtures are exceptions — they point to full live universes via `universe_path` rather than containing inline files. Two golden fixtures exist: `test.golden-three-pigs` (episodic-comedy genre) and `test.golden-story-complete` (product-spec genre).
+Golden fixtures are exceptions — they point to full live universes via `universe_path` rather than containing inline files. Four golden fixtures exist: `test.golden-three-pigs` (serialized-drama), `test.golden-story-complete` (product-spec), `test.golden-requirements-conflict` (contract) and `test.golden-issue-triage` (maintenance-service).
+
+A golden fixture must point at exactly one universe directory and must load that universe's `universe.` node (BR-G15). Prefer a direct `universe_path` over `tag_filter`: a universe node need not carry tags, so filtering by tag can silently drop it — and without the universe node there is no genre and no Pass 4 assertions, so the fixture reports a pass over checks that never ran. `tests/test_fixture_contract.py` enforces both properties.
 
 ---
 
@@ -60,7 +62,8 @@ warnings:
 
 | Fixture | Pass | Property tested | Expected result |
 |---|---|---|---|
-| `test.golden-three-pigs` | 1–Pass 4 | Full valid episodic-comedy universe — golden fixture for the `episodic-comedy` genre | All pass |
+| `test.golden-three-pigs` | 1–Pass 4 | Full valid universe — golden fixture for the `serialized-drama` genre. Zero warnings, zero blocks; its two SPIDR advisories do not colour the result (BR-G14). Pass 4 evaluates the universe's three `all_reference` assertions (BR-G15 — before the `universe_path` was corrected they never ran) | All pass |
+| `test.inform-only-is-pass` | 3 | A universe whose only finding is the `test-fixture` role INFORM — guaranteed by construction, so no authoring choice can clear it. Asserts both halves of BR-G14: `pass_3_result: pass`, and the inform still emitted rather than suppressed | Pass 3 pass |
 | `test.golden-story-complete` | 1–Pass 4 | Story Complete product spec universe — golden fixture for the `product-spec` genre; the product modelling itself | Pass with stubs/INVEST I warns |
 | `test.golden-requirements-conflict` | 1–Pass 4 | Requirements-conflict universe — validates `contract` genre downgrades `contradicts_unresolved` to warning | Pass 3 warn |
 | `test.schema-missing-required-field` | 1 | Scene missing its `location` field | Pass 1 block |
@@ -120,8 +123,8 @@ warnings:
 | `test.propp-sequence-violation` | 3 | An onboarding story (spine position 1) declares `follows_from` a core-journey story (spine position 3) — predecessor has a higher Proppian ordinal, inverting the product arc | Pass 3 block |
 | `test.propp-location-transition-violation` | 3 | A story's scene sequence visits an acquisition location (ordinal 3) then a departure location (ordinal 2) — the transition moves backward through the Proppian spine (narrative genres only) | Pass 3 warn |
 | `test.propp-acquisition-outcome-required` | 3 | A core-journey story in a product-spec universe has no scene declaring `outcome_type: signal` in its `world_change` — the primary value delivery must produce a signal outcome | Pass 3 warn |
-| `test.decision-log-missing` | 3 | Story with `follows_from` and no `decision_log` — scope-narrowing dependency is undocumented | Pass 3 warn |
-| `test.spec-root-cause-chain` | 3 | `eval_result` with `result: fail` on a scene that has a `follows_from` ancestor — spec root-cause chain is surfaced as inform | Pass 3 warn |
+| `test.decision-log-missing` | 3 | Story with `follows_from` and no `decision_log` — scope-narrowing dependency is undocumented. Inform-only, so the result is a pass (BR-G14); the fixture's inform assertions are what hold it to its purpose | Pass 3 pass |
+| `test.spec-root-cause-chain` | 3 | `eval_result` with `result: fail` on a scene that has a `follows_from` ancestor — spec root-cause chain is surfaced as inform. The eval failed; the spec graph is clean, so Pass 3 passes (BR-G14) | Pass 3 pass |
 | `test.deep-d-stub-at-top` | 3 | Arc whose first 2 stories have `status: stub` — arc shape cannot be assessed; `deep.p-no-ordering` also fires (no inter-arc ordering) | Pass 3 warn |
 | `test.deep-e-unestimateable-arc` | 3 | Arc whose stories all lack `world_effects` — arc scope and completion cannot be estimated; `deep.p-no-ordering` also fires | Pass 3 warn |
 | `test.deep-p-no-ordering` | 3 | Arc whose constituent stories declare no `follows_from` ordering between each other — arc execution sequence is undefined; isolated single warning | Pass 3 warn |
@@ -144,6 +147,8 @@ warnings:
 
 1. Create a subdirectory named `test.{property-being-tested}`
 2. Add the minimum node files needed to isolate the property
-3. Add `expected.yaml` declaring the expected result and all failures/warnings with exact field paths
+3. Add `expected.yaml` declaring the expected result and all findings with exact field paths, split across three keys by severity: `failures:` (`block`), `warnings:` (`warn`), and `informs:` (`inform`). Each is compared as a multiset — an entry in the wrong bucket fails the fixture
 4. Run the validator against the new fixture and confirm the output matches `expected.yaml`
 5. Add the fixture to the index table above
+
+Note on `informs:`. Informs do not colour the result (BR-G14), so a fixture whose only findings are informs declares `pass_3_result: pass`. That is precisely why they must still be asserted: the result no longer distinguishes a universe with advisories from one with none, so the `informs:` block is the only thing that would notice an inform silently ceasing to be emitted. Several are load-bearing — `test.golden-story-complete` pins the self-model maintenance reminder that CLAUDE.md requires to remain.
