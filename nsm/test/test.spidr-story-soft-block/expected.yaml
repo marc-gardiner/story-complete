@@ -11,6 +11,14 @@ pass_2_result: pass
 pass_3_result: warn
 failures: []
 warnings:
+  - node_id: story.complex-story
+    pass: 3
+    field: scenes
+    severity: warn
+    reason: >
+      story triggers 2 SPIDR dimensions (D, R) — soft split signal; consider splitting
+      this story by dimension before merge (SPIDR 2-dimension warn)
+informs:
   - node_id: scene.complex-scene
     pass: 3
     field: preconditions
@@ -25,10 +33,3 @@ warnings:
     reason: >
       scene references 3 rules_in_effect — R dimension triggered; scenes with more than 2
       active rules may be covering a rules/policy split scenario (SPIDR R dimension)
-  - node_id: story.complex-story
-    pass: 3
-    field: scenes
-    severity: warn
-    reason: >
-      story triggers 2 SPIDR dimensions (D, R) — soft split signal; consider splitting
-      this story by dimension before merge (SPIDR 2-dimension warn)

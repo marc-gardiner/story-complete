@@ -1,0 +1,36 @@
+id: test.inform-only-is-pass
+business_rule: [BR-G14]
+description: >
+  An advisory never colours the result (BR-G14). This universe declares
+  universe_role: test-fixture, which guarantees exactly one Pass 3 INFORM by
+  construction — the role contract check always emits it and no authoring choice
+  can remove it. Everything else is deliberately clean: happy-path and adversarial
+  scenes (INVEST V/T, BR-I6), threshold and resolution scene types (BR-I10/I11), a
+  signal outcome paired with an explanation (propp.acquisition-outcome-required,
+  cov.signal-reaction-symmetry), world_effects declared (INVEST E), no follows_from
+  (INVEST I), and no SPIDR dimension triggered. So the run yields one inform, zero
+  warnings, zero blocks.
+
+  The regression contract is twofold: pass_3_result is `pass`, and the inform is
+  still emitted. Suppressing the advisory would also produce a green result and
+  would be the wrong fix — the information is worth keeping, it just must not be
+  reported as though it needed action. Before BR-G14 this fixture reported
+  pass_3_result: warn, and no author had any way to clear it.
+schema_version: "1.11"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: pass
+pass_4_result: pass
+
+failures: []
+warnings: []
+informs:
+  - node_id: universe.test-advisory
+    pass: 3
+    field: universe_role
+    severity: inform
+    reason: >
+      test-fixture universe — purpose-built to exercise specific validator behaviour;
+      intentional violations or genre-specific checks are expected and do not represent
+      authoring errors

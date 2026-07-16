@@ -18,14 +18,6 @@ pass_4_result: pass
 
 failures: []
 warnings:
-  - node_id: universe.requirements-conflict
-    pass: 3
-    field: universe_role
-    severity: inform
-    reason: >
-      test-fixture universe — purpose-built to exercise specific validator
-      behaviour; intentional violations or genre-specific checks are expected
-      and do not represent authoring errors
   - node_id: scene.completeness-req-conflict-flagged
     pass: 3
     field: connections.contradicts[0]
@@ -49,6 +41,15 @@ warnings:
     reason: >
       story has follows_from connections — verify that story delivers standalone value
       if prior stories are deferred (INVEST I criterion)
+informs:
+  - node_id: universe.requirements-conflict
+    pass: 3
+    field: universe_role
+    severity: inform
+    reason: >
+      test-fixture universe — purpose-built to exercise specific validator
+      behaviour; intentional violations or genre-specific checks are expected
+      and do not represent authoring errors
   - node_id: story.design-validation
     pass: 3
     field: decision_log

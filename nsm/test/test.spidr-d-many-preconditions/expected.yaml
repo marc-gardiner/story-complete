@@ -11,6 +11,14 @@ pass_2_result: pass
 pass_3_result: warn
 failures: []
 warnings:
+  - node_id: story.data-rich-story
+    pass: 3
+    field: scenes[*].coverage_role
+    severity: warn
+    reason: >
+      story has no adversarial scene and no contrasts_with reference to one
+      (INVEST T criterion)
+informs:
   - node_id: scene.data-heavy-scene
     pass: 3
     field: preconditions
@@ -25,10 +33,3 @@ warnings:
     reason: >
       story triggers 1 SPIDR dimension (D) — splitting opportunity; no action required
       but splitting may improve delivery granularity (SPIDR 1-dimension inform)
-  - node_id: story.data-rich-story
-    pass: 3
-    field: scenes[*].coverage_role
-    severity: warn
-    reason: >
-      story has no adversarial scene and no contrasts_with reference to one
-      (INVEST T criterion)
