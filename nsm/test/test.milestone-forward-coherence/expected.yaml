@@ -20,6 +20,7 @@ warnings:
     pass: 3
     field: preconditions[0]
     severity: warn
+informs:
   # milestone.boundary-report INFORMs on the universe node (one per milestone)
   - node_id: universe.test-universe
     pass: 3

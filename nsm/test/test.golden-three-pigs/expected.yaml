@@ -5,6 +5,12 @@ description: >
   fully-authored universe that all three deterministic passes must pass cleanly.
   If this fixture fails, either the universe has regressed or the validator has
   introduced a false positive. Both are blocking.
+
+  pass_3_result is `pass` as of BR-G14. This fixture's description has always said
+  the universe passes cleanly while the fixture itself asserted `warn` — the two
+  disagreed, and the description was right. The universe has zero warnings and zero
+  blocks; its only two findings are SPIDR advisories, one of which states "no action
+  required" in its own text. The canonical happy-path fixture is now actually green.
 schema_version: "1.11"
 
 # This fixture validates the canonical app/ universe filtered to the three-pigs tag.
@@ -14,10 +20,11 @@ tag_filter: "three-little-pigs"
 
 pass_1_result: pass
 pass_2_result: pass
-pass_3_result: warn
+pass_3_result: pass
 
 failures: []
-warnings:
+warnings: []
+informs:
   - node_id: scene.wolf-challenges-brick-house
     pass: 3
     field: preconditions

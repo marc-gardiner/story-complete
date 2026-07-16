@@ -5,6 +5,33 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Unreleased — an advisory no longer colours the result (BR-G14)]
+
+**Schema 1.11 · no schema change · PATCH-shaped** — a false positive removed. No universe that passed can now fail; some universes that reported WARN now report PASS. The engine version is not bumped here: cutting the release is a separate, deliberate step (see `docs/VERSIONING.md`).
+
+The validator has emitted three severities for a long time — `block`, `warn`, `inform` — and rendered them distinctly as `[BLOCK]`, `[WARN]`, `[INFO]`. But only two result levels ever existed. `_result_from_issues` folded `inform` into `warn`, and `validate_universe` put informs in the `warnings` bucket, so an advisory coloured the result exactly as loudly as a defect.
+
+The consequence was visible in the demo. `three-pigs` — the canonical happy-path universe, zero warnings, zero blocks — reported **WARN**, on the strength of two SPIDR advisories, one of which says *"no action required"* in its own text. `test.golden-three-pigs` had `pass_3_result: warn` baked in as its expected contract, while the fixture's own description said the universe "must pass cleanly". The two disagreed and the description was right.
+
+Worse, it was structural rather than incidental. `universe_role: self-model` and `universe_role: test-fixture` each emit their role INFORM by construction — no authoring choice can remove one. So `story-complete` could never report green, and the maintenance reminder CLAUDE.md *requires* to remain was itself what kept the result yellow.
+
+This is BR-G12 seen from the other side. There, a run that checked nothing must not report success — silence must not overstate the guarantee. Here, a run that found nothing actionable must not report a warning — noise must not understate it. **A warn an author cannot clear is one they stop reading, and they stop reading the warns beside it too.**
+
+### Added
+- **BR-G14 — an advisory never colours the result.** A run whose only findings are informs is a pass. `inform` colours neither the pass result, nor the overall result, nor the exit code; only `warn` yields WARN and only `block` yields FAIL. Informs still print as `[INFO]` — suppressing them would also produce a green result and would be the wrong fix, because the information is worth keeping. It just must not claim something needs doing
+- **`informs:` key in fixture `expected.yaml`** — informs now have their own bucket in `validate_universe` and are asserted as strictly as failures and warnings. This is precisely *because* they no longer colour the result: nothing else would notice an inform that silently stopped being emitted, and several are load-bearing (`test.golden-story-complete` pins the self-model reminder)
+- `nsm/test/test.inform-only-is-pass/` — the regression fixture. A universe declaring `universe_role: test-fixture`, so its single inform is guaranteed by construction, with everything else deliberately clean. Asserts both halves of the rule: the result is `pass`, and the inform is still emitted
+- `tests/test_result_severity.py` — 13 unit tests over the severity/result matrix, including that an inform masks neither a warn nor a block
+
+### Changed
+- `test.golden-three-pigs`, `test.decision-log-missing`, `test.spec-root-cause-chain` — `pass_3_result` `warn` → `pass`. All three are inform-only; all three were reporting a warning no author could clear
+- 16 fixtures moved their `severity: inform` entries from `warnings:` to `informs:`. No finding changed — only which bucket reports it
+
+### Fixed
+- `three-pigs` and `plausible` — the two universes whose findings are exclusively advisory — now report PASS instead of WARN
+
+---
+
 ## [v0.3.0 — a declared vocabulary is now an enforced one (BR-S17)] — 2026-07-14
 
 **Engine 0.3.0 · Schema 1.11 · BREAKING** — a universe carrying a value outside a declared vocabulary validated clean before this release and blocks at Pass 1 after it. Spec repos are pinned, so nothing upgrades without choosing to. Read the migration below before you do.

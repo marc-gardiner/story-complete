@@ -19,15 +19,6 @@ pass_4_result: pass
 
 failures: []
 warnings:
-  # Pass 3 — universe_role self-model INFORM (expected; maintenance reminder)
-  - node_id: universe.story-complete
-    pass: 3
-    field: universe_role
-    severity: inform
-    reason: >
-      self-model universe — this universe is the product's own self-representation;
-      run `python nsm/validate.py --universe story-complete` before and after every
-      capability change to verify the self-model remains current
   # Pass 3 — INVEST I warns (expected; stories form an intentional pipeline chain)
   - node_id: story.ai-assisted-authoring
     pass: 3
@@ -64,43 +55,6 @@ warnings:
     reason: >
       story has follows_from connections — verify that story delivers standalone value
       if prior stories are deferred (INVEST I criterion)
-
-  # Pass 3 — decision_log informs (expected; pipeline stories are intentionally chained)
-  - node_id: story.ai-assisted-authoring
-    pass: 3
-    field: decision_log
-    severity: inform
-    reason: >
-      story has scope-narrowing follows_from connections (story.spec-authoring) but no
-      decision_log entry (scope-narrowing.undocumented)
-  - node_id: story.delivery-export
-    pass: 3
-    field: decision_log
-    severity: inform
-    reason: >
-      story has scope-narrowing follows_from connections (story.export-and-consume) but no
-      decision_log entry (scope-narrowing.undocumented)
-  - node_id: story.export-and-consume
-    pass: 3
-    field: decision_log
-    severity: inform
-    reason: >
-      story has scope-narrowing follows_from connections (story.validation-driven-iteration)
-      but no decision_log entry (scope-narrowing.undocumented)
-  - node_id: story.stakeholder-handoff
-    pass: 3
-    field: decision_log
-    severity: inform
-    reason: >
-      story has scope-narrowing follows_from connections (story.export-and-consume) but no
-      decision_log entry (scope-narrowing.undocumented)
-  - node_id: story.validation-driven-iteration
-    pass: 3
-    field: decision_log
-    severity: inform
-    reason: >
-      story has scope-narrowing follows_from connections (story.spec-authoring) but no
-      decision_log entry (scope-narrowing.undocumented)
 
   # Pass 3 — INVEST T warns (stories without adversarial scenes; real gaps exposed by BR-C3 enforcement)
   # These stories previously satisfied INVEST-T via contrasts_with to scene.contradiction-flagged,
@@ -177,6 +131,60 @@ warnings:
     reason: >
       object.universe-graph has no adversarial scene — failure modes for this capability
       are untested; add a scene with scene_type: adversarial that exercises object.universe-graph (BR-I6)
+  - node_id: story.validation-driven-iteration
+    pass: 3
+    field: scenes
+    severity: warn
+    reason: >
+      story triggers 2 SPIDR dimensions (P, R) — soft split signal; consider splitting
+      this story by dimension before merge (SPIDR 2-dimension warn)
+informs:
+  # Pass 3 — universe_role self-model INFORM (expected; maintenance reminder)
+  - node_id: universe.story-complete
+    pass: 3
+    field: universe_role
+    severity: inform
+    reason: >
+      self-model universe — this universe is the product's own self-representation;
+      run `python nsm/validate.py --universe story-complete` before and after every
+      capability change to verify the self-model remains current
+
+  # Pass 3 — decision_log informs (expected; pipeline stories are intentionally chained)
+  - node_id: story.ai-assisted-authoring
+    pass: 3
+    field: decision_log
+    severity: inform
+    reason: >
+      story has scope-narrowing follows_from connections (story.spec-authoring) but no
+      decision_log entry (scope-narrowing.undocumented)
+  - node_id: story.delivery-export
+    pass: 3
+    field: decision_log
+    severity: inform
+    reason: >
+      story has scope-narrowing follows_from connections (story.export-and-consume) but no
+      decision_log entry (scope-narrowing.undocumented)
+  - node_id: story.export-and-consume
+    pass: 3
+    field: decision_log
+    severity: inform
+    reason: >
+      story has scope-narrowing follows_from connections (story.validation-driven-iteration)
+      but no decision_log entry (scope-narrowing.undocumented)
+  - node_id: story.stakeholder-handoff
+    pass: 3
+    field: decision_log
+    severity: inform
+    reason: >
+      story has scope-narrowing follows_from connections (story.export-and-consume) but no
+      decision_log entry (scope-narrowing.undocumented)
+  - node_id: story.validation-driven-iteration
+    pass: 3
+    field: decision_log
+    severity: inform
+    reason: >
+      story has scope-narrowing follows_from connections (story.spec-authoring) but no
+      decision_log entry (scope-narrowing.undocumented)
 
   # Pass 3 — SPIDR informs (advisory; no action required)
   - node_id: scene.node-drafted-with-ai
@@ -313,13 +321,6 @@ warnings:
     reason: >
       scene references 4 rules_in_effect — R dimension triggered; scenes with more than
       2 active rules may be covering a rules/policy split scenario (SPIDR R dimension)
-  - node_id: story.validation-driven-iteration
-    pass: 3
-    field: scenes
-    severity: warn
-    reason: >
-      story triggers 2 SPIDR dimensions (P, R) — soft split signal; consider splitting
-      this story by dimension before merge (SPIDR 2-dimension warn)
 
 # Nodes in the story-complete universe:
 nodes:

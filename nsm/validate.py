@@ -70,13 +70,30 @@ NSM_DIR            = Path(__file__).resolve().parent
 
 
 # ─── Validation runner ────────────────────────────────────────────────────────
+#
+# Severity → result (BR-G14). Three severities, but only two of them colour the
+# result: block yields fail, warn yields warn, and an inform yields nothing.
+#
+# An inform names an opportunity, not a defect — the SPIDR 1-dimension signal says
+# "no action required" in its own text. Folding it into warn meant three-pigs
+# reported WARN with zero warnings and zero blocks, and test.golden-three-pigs had
+# that baked in as its expected contract. The problem was structural rather than
+# incidental: universe_role self-model and test-fixture each emit their role INFORM
+# by construction, so those universes could never report green, and the self-model
+# reminder CLAUDE.md requires to stay was itself what kept the result yellow.
+#
+# A warn an author cannot clear is one they stop reading, and they stop reading the
+# warns beside it too. Suppressing the advisory would cost the information; letting
+# it colour the result cost the signal. Reporting it separately costs neither — it
+# still prints as [INFO], it just no longer claims something needs doing.
+
 
 def _result_from_issues(issues: list[Issue], skip: bool = False) -> str:
     if skip:
         return "skip"
     if any(i.severity == "block" for i in issues):
         return "fail"
-    if any(i.severity in ("warn", "inform") for i in issues):
+    if any(i.severity == "warn" for i in issues):
         return "warn"
     return "pass"
 
@@ -148,7 +165,8 @@ def validate_universe(
 
     all_issues = p1 + p2 + p3 + p4
     failures = [i for i in all_issues if i.severity == "block"]
-    warnings = [i for i in all_issues if i.severity in ("warn", "inform")]
+    warnings = [i for i in all_issues if i.severity == "warn"]
+    informs  = [i for i in all_issues if i.severity == "inform"]
 
     return {
         "pass_1_result":   p1_result,
@@ -161,6 +179,7 @@ def validate_universe(
         "universe_role":   universe_role,
         "failures":        failures,
         "warnings":        warnings,
+        "informs":         informs,
         "all_issues":      all_issues,
     }
 
@@ -255,9 +274,17 @@ def _run_fixture(fixture_dir: Path) -> tuple[str, list[str]]:
         if exp_val != act_val:
             diffs.append(f"  pass_4_result: expected '{exp_val}', got '{act_val}'")
 
-    # Compare failures and warnings as multisets of (node_id, pass, field, severity)
+    # Compare failures, warnings and informs as multisets of
+    # (node_id, pass, field, severity).
+    #
+    # Informs are asserted as strictly as the other two (BR-G14). They no longer
+    # colour the result, which is exactly why the fixture has to pin them: nothing
+    # else would notice an inform that silently stopped being emitted, and several
+    # are load-bearing — test.golden-story-complete asserts the self-model
+    # maintenance reminder that CLAUDE.md requires to remain.
     exp_failures = Counter(_issue_key(i) for i in (expected.get("failures") or []))
     exp_warnings = Counter(_issue_key(i) for i in (expected.get("warnings") or []))
+    exp_informs  = Counter(_issue_key(i) for i in (expected.get("informs") or []))
 
     act_failures = Counter(
         (i.node_id, i.pass_num, i.field, i.severity) for i in actual["failures"]
@@ -265,20 +292,21 @@ def _run_fixture(fixture_dir: Path) -> tuple[str, list[str]]:
     act_warnings = Counter(
         (i.node_id, i.pass_num, i.field, i.severity) for i in actual["warnings"]
     )
+    act_informs = Counter(
+        (i.node_id, i.pass_num, i.field, i.severity) for i in actual["informs"]
+    )
 
-    for key, count in exp_failures.items():
-        if act_failures[key] < count:
-            diffs.append(f"  Missing failure: {key}")
-    for key, count in act_failures.items():
-        if exp_failures[key] < count:
-            diffs.append(f"  Unexpected failure: {key}")
-
-    for key, count in exp_warnings.items():
-        if act_warnings[key] < count:
-            diffs.append(f"  Missing warning: {key}")
-    for key, count in act_warnings.items():
-        if exp_warnings[key] < count:
-            diffs.append(f"  Unexpected warning: {key}")
+    for label, exp, act in (
+        ("failure", exp_failures, act_failures),
+        ("warning", exp_warnings, act_warnings),
+        ("inform",  exp_informs,  act_informs),
+    ):
+        for key, count in exp.items():
+            if act[key] < count:
+                diffs.append(f"  Missing {label}: {key}")
+        for key, count in act.items():
+            if exp[key] < count:
+                diffs.append(f"  Unexpected {label}: {key}")
 
     return ("pass" if not diffs else "fail"), diffs
 
