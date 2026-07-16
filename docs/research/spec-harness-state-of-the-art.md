@@ -5,6 +5,14 @@ A survey of the spec-driven development field, an honest assessment of where Sto
 
 *Prepared: June 2026 · Research branch: `research/spec-harness-state-of-the-art` · Horizon: 12–18 months*
 
+> **Supersession note (2026-07-16):** the "unclaimed product" claim (§ 5 — "no tool
+> implements conformance testing between specs and generated code") no longer holds in
+> its broad form; academic and tooling work has since converged on spec graphs, drift
+> enforcement, and invariant-based conformance. See
+> [`blind-spot-audit-2026-07.md`](blind-spot-audit-2026-07.md) § 0 for the updated
+> landscape and the narrower differentiation claim that remains true. The rest of this
+> document stands.
+
 ---
 
 ## 0. The verdict up front
