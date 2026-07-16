@@ -2,10 +2,13 @@
 {
   "id": "object.nsm-validator",
   "type": "object",
-  "version": "1.7",
+  "version": "1.8",
   "status": "active",
   "owned_by": "story-complete-team",
   "outcomes": {
+    "unreadable-node-rejected": "a file the naming convention declares to be a node — a node prefix on its filename — that carries no parseable JSON header is a blocking Pass 1 failure naming the file and the parse error; it is never dropped from the graph, because a node the loader silently discards is governed by no rule at all",
+    "unreadable-registry-rejected": "a meta file that fails to parse halts the run naming the file and the failure; it is never read as an empty registry, because a registry that silently reads empty does not skip a check — it disables one while the universe reports clean",
+    "version-reported": "the engine reports the version of itself that is running and the schema version it enforces; the guarantee that an author's machine and the merge gate run identical logic is unfalsifiable if neither can be asked which version it is",
     "validation-passed": "all enabled passes return green; no blocking failures and no warnings; universe is structurally valid — a run whose only findings are informs passes, because an advisory reports an opportunity rather than a defect",
     "validation-warned": "all enabled passes complete; at least one warning; no blocking failures; universe is valid with noted issues",
     "advisory-reported": "a finding that names an opportunity rather than a defect is emitted as an inform: it prints as [INFO], is reported separately from warnings, and colours neither the pass result nor the exit code",
@@ -16,7 +19,7 @@
     "gate-drift-detected": "a divergence between what a gate spec declares and what the gate code enforces fails the build — every Pass 3 gate issue carries the rule_id declared in the meta file, and severity is read from the meta file rather than restated in code",
     "universe-root-resolved": "the engine locates the universes it governs without dictating the repository's layout — a spec repo may declare universes_root in .story-complete.toml, and a root that is declared but absent is a blocking failure rather than a run that silently validates nothing"
   },
-  "exposes": ["validation-passed", "validation-warned", "advisory-reported", "validation-failed", "contradiction-flagged", "engine-installed", "merge-gate-enforced", "universe-root-resolved"],
+  "exposes": ["validation-passed", "validation-warned", "advisory-reported", "validation-failed", "unreadable-node-rejected", "unreadable-registry-rejected", "version-reported", "contradiction-flagged", "engine-installed", "merge-gate-enforced", "universe-root-resolved"],
   "tags": ["story-complete", "product-governance"],
   "connections": {
     "scenes": [
@@ -45,6 +48,16 @@ The NSM validator is `nsm/validate.py`. It reads all `.md` node files from a uni
 **Pass 3 — Semantic Graph.** Precondition satisfiability, coverage checks (objects with no scenes, characters in no story, rules unreferenced), INVEST and SPIDR quality gates, cross-story coherence, genre-specific narrative integrity checks (Greimas, Propp, Dramatica, Genette), arc health checks (DEEP framework: stub foundational stories, unestimateable scope, undefined execution sequence), telemetry/instrumentation checks (every `telemetry.event` referenced in a structured `expected_outcomes` or story `success_criteria` resolves to `nsm/meta.instrumentation-registry.yaml`; blocking outcomes without a telemetry binding are unobservable; a universe-level coverage summary is emitted), and the `contradicts` connection check. Severity per check is defined by the universe's genre profile. **Draft node suppression:** nodes with `status: draft` are excluded from the active partition in Pass 3 — they do not participate in coverage checks, precondition satisfiability, or any semantic check. Stories whose `scenes[]` contains a draft scene are deferred from Pass 3 (per-story deferral, not a universe-wide skip).
 
 **Pass 4 — Universe Fixture Assertions.** Universe-level invariants declared in the `universe.` node are evaluated against live node files. Assertions are deterministic field-level checks: `outcome_exists`, `all_reference`, `field_ordered`, `field_unique`, `mutual_exclusion`, `complete_cluster`, `outcome_absent`.
+
+## What Counts as a Node
+
+The filename decides. A file whose name carries a node prefix — `scene.`, `character.`, `location.`, `object.`, `story.`, `arc.`, `rule.`, `condition.`, `eval_result.`, `universe.` — is a node, and its JSON header must parse. A file whose name carries no prefix is not a node and is never checked: `README.md` and planning documents live beside node files and must stay invisible, whatever they contain.
+
+The discriminator is the name rather than the content, and that choice is load-bearing in both directions. Deciding by content — "does it contain a ` ```json ` block?" — would make a README carrying a JSON example into a broken node, and would leave `scene.foo.md` with a truncated header invisible. The second is the defect: the naming convention is what declares intent, so a file named like a node is one, and a file named like a node that cannot be read is broken rather than absent.
+
+A node file that cannot be parsed is a blocking Pass 1 failure naming the file and the parse error (BR-S18). It is never dropped. Dropping it was the old behaviour and it failed in two ways. An unreferenced broken node was **silent**: an author wrote a scene with one trailing comma, ran the validator, and was told the universe was clean — the scene did not exist to the tool. A referenced broken node was worse than silent, it was **wrong**: Pass 2 reported `referenced node 'scene.x' does not exist in the universe` against every innocent file that pointed at it, while the file sat on disk and the broken one went unnamed.
+
+The same rule governs the registries. A meta file that fails to parse halts the run naming the file (BR-G16); it is never read as an empty registry. That direction is the more dangerous of the two, because a registry that reads empty does not skip a node — it disables a check, and the universe reports clean without it.
 
 ## Severity Levels and What They Colour
 

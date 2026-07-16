@@ -1,0 +1,47 @@
+id: test.unparseable-node-header
+business_rule: [BR-S18]
+description: >
+  A file the naming convention declares to be a node must have a parseable JSON
+  header, or Pass 1 blocks naming the file (BR-S18). Two broken nodes and one control:
+
+    scene.trailing-comma.md   — one trailing comma; the typo an author actually makes
+    character.no-header.md    — named like a node, no ```json block at all
+    README.md                 — no node prefix, so not a node; contains a deliberately
+                                broken JSON fence and must NOT be reported
+
+  The control file is the point of the fixture as much as the broken ones. BR-S18 keys
+  on the filename, not the content: deciding by content would make this README a broken
+  node, and would leave a truncated scene header invisible — the defect itself. Nine
+  README and planning files sit beside node files across universes/ and must stay
+  invisible.
+
+  Before BR-S18 both broken files were dropped by the loader and this universe reported
+  pass_1_result: pass. A node the loader discards is governed by no rule in the
+  catalogue, so this check is the entry condition for every other one.
+
+  Pass 2, 3 and 4 skip because Pass 1 failed — which is also why a broken node never
+  reaches a later pass with an empty header.
+schema_version: "1.11"
+
+pass_1_result: fail
+pass_2_result: skip
+pass_3_result: skip
+pass_4_result: skip
+
+failures:
+  - node_id: character.no-header.md
+    pass: 1
+    field: header
+    severity: block
+    reason: >
+      no ```json header block found; the filename declares this a character node, so a
+      header is required (BR-S18)
+  - node_id: scene.trailing-comma.md
+    pass: 1
+    field: header
+    severity: block
+    reason: >
+      JSON header does not parse; the filename declares this a scene node, so it cannot
+      be skipped (BR-S18)
+warnings: []
+informs: []

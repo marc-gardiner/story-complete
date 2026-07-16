@@ -35,6 +35,32 @@ from _common import (
 )
 
 
+def _p1_check_parse_error(node: NodeFile, issues: list[Issue]) -> bool:
+    """1z. A node-named file whose header cannot be read is a blocking failure (BR-S18).
+
+    Returns True when the node is broken, so the caller skips every other check: they
+    all read the header, and there isn't one.
+
+    The issue is keyed by filename because a broken node has no id — which is the whole
+    problem with it. Before this check the loader dropped these files, so a scene with a
+    trailing comma did not fail validation, it stopped existing: the universe reported
+    clean, and any file referencing it was told at Pass 2 that a node sitting on disk
+    "does not exist in the universe".
+    """
+    if not node.parse_error:
+        return False
+    issues.append(Issue(
+        node_id=node.filename, pass_num=1, field="header", severity="block",
+        reason=(
+            f"{node.parse_error}; the filename declares this a "
+            f"{_infer_type_from_filename(node.filename)} node, so it cannot be "
+            f"skipped (BR-S18)"
+        ),
+        rule_id="schema.unparseable-node-header",
+    ))
+    return True
+
+
 def _p1_check_id_prefix(node_id: str, filename: str, issues: list[Issue]) -> None:
     """1a. ID prefix must match the type inferred from the filename."""
     inferred = _infer_type_from_filename(filename)
@@ -190,6 +216,11 @@ def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
         h        = node.header
         ntype    = node.node_type
         filename = node.filename
+
+        # Must come first and short-circuit: every check below reads the header, and a
+        # broken node does not have one (BR-S18).
+        if _p1_check_parse_error(node, issues):
+            continue
 
         _p1_check_id_prefix(node_id, filename, issues)
         _p1_check_declared_enums(node_id, ntype, h, issues)
