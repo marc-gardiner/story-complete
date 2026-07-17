@@ -1,7 +1,7 @@
 id: test.p4-field-ordered-fail
 business_rule: [BR-P4]
 description: "scene.scene-a has pass_threshold 0.9, scene.scene-b has 0.7 — not strictly ascending; field_ordered assertion must block on scene.scene-b"
-schema_version: "1.11"
+schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass

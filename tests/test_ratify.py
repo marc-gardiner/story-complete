@@ -1,0 +1,189 @@
+"""Ratification — the canonicalization contract and the nsm-ratify write path (BR-S19).
+
+The canonicalization is fixed permanently: changing it breaks every signature ever
+written, with a failure that gives no hint why. These tests pin the contract's
+observable properties rather than a specific digest value — the fixture
+(nsm/test/test.stale-ratification-signature) pins an actual digest, so a contract
+change fails there too, loudly.
+"""
+from pathlib import Path
+
+import pytest
+
+from _canonical import (
+    UNHASHED_HEADER_FIELDS,
+    CanonicalizationError,
+    canonicalize,
+    content_hash,
+)
+from _ratify import sign, unsign
+from _node_io import parse_node
+from _pass1 import run_pass1
+from _node_io import load_nodes
+
+_ROOT = Path(__file__).resolve().parent.parent
+
+NODE = """```json
+{
+  "id": "object.example",
+  "type": "object",
+  "version": "1.0",
+  "status": "active",
+  "owned_by": "test"
+}
+```
+
+# Object: Example
+
+Some prose the human read.
+"""
+
+
+# ─── The canonicalization contract ───────────────────────────────────────────
+
+def test_excluded_fields_are_exactly_ratified_and_status():
+    """The exclusion list is part of the permanent contract."""
+    assert set(UNHASHED_HEADER_FIELDS) == {"ratified", "status"}
+
+
+def test_ratified_block_does_not_change_hash():
+    signed = NODE.replace(
+        '"owned_by": "test"',
+        '"owned_by": "test",\n  "ratified": { "by": "X", "on": "2026-07-17", "sha": "abc" }',
+    )
+    assert content_hash(NODE) == content_hash(signed)
+
+
+def test_status_flip_does_not_change_hash():
+    assert content_hash(NODE) == content_hash(NODE.replace('"active"', '"draft"'))
+
+
+def test_content_edit_changes_hash():
+    assert content_hash(NODE) != content_hash(NODE.replace("Some prose", "Other prose"))
+
+
+def test_header_edit_changes_hash():
+    assert content_hash(NODE) != content_hash(NODE.replace('"1.0"', '"1.1"'))
+
+
+def test_header_reformatting_does_not_change_hash():
+    """Key order and spacing are insignificant — the header is parsed and key-sorted."""
+    reordered = NODE.replace(
+        '"id": "object.example",\n  "type": "object"',
+        '"type": "object",\n  "id": "object.example"',
+    )
+    assert content_hash(NODE) == content_hash(reordered)
+
+
+def test_crlf_and_trailing_whitespace_do_not_change_hash():
+    assert content_hash(NODE) == content_hash(NODE.replace("\n", "\r\n"))
+    assert content_hash(NODE) == content_hash(NODE.replace("read.\n", "read.   \n"))
+    assert content_hash(NODE) == content_hash(NODE + "\n\n\n")
+
+
+def test_preamble_before_header_changes_hash():
+    """Text in front of the fence is content — a hash that ignored it would let an
+    edit land before a signed header without rotting the signature."""
+    assert content_hash(NODE) != content_hash("Injected preamble.\n\n" + NODE)
+
+
+def test_unparseable_file_cannot_be_canonicalized():
+    with pytest.raises(CanonicalizationError):
+        canonicalize("# no header here\n")
+    with pytest.raises(CanonicalizationError):
+        canonicalize("```json\n{ broken,, }\n```\nbody\n")
+
+
+def test_canonical_form_is_deterministic():
+    assert canonicalize(NODE) == canonicalize(NODE)
+
+
+# ─── The write path ──────────────────────────────────────────────────────────
+
+def _write_node(tmp_path: Path) -> Path:
+    p = tmp_path / "object.example.md"
+    p.write_text(NODE, encoding="utf-8")
+    return p
+
+
+def test_sign_writes_matching_signature(tmp_path):
+    p = _write_node(tmp_path)
+    sha = sign(p, by="Tester", on="2026-07-17")
+    node = parse_node(p)
+    assert node.header["ratified"] == {"by": "Tester", "on": "2026-07-17", "sha": sha}
+    assert content_hash(p.read_text(encoding="utf-8")) == sha
+
+
+def test_sign_is_idempotent_on_content(tmp_path):
+    p = _write_node(tmp_path)
+    assert sign(p, by="A", on="2026-07-16") == sign(p, by="B", on="2026-07-17")
+
+
+def test_sign_preserves_body_bytes(tmp_path):
+    p = _write_node(tmp_path)
+    sign(p, by="Tester", on="2026-07-17")
+    assert p.read_text(encoding="utf-8").endswith("Some prose the human read.\n")
+
+
+def test_unsign_removes_block(tmp_path):
+    p = _write_node(tmp_path)
+    sign(p, by="Tester", on="2026-07-17")
+    assert unsign(p) is True
+    assert "ratified" not in parse_node(p).header
+    assert unsign(p) is False  # not signed -> nothing to remove, reported honestly
+
+
+# ─── The check (BR-S19) end to end against Pass 1 ────────────────────────────
+
+def _issues_for(tmp_path):
+    return run_pass1(load_nodes(tmp_path))
+
+
+def test_valid_signature_is_silent_and_counted(tmp_path):
+    p = _write_node(tmp_path)
+    sign(p, by="Tester", on="2026-07-17")
+    (tmp_path / "universe.t.md").write_text(
+        '```json\n{"id": "universe.t", "type": "universe", "version": "1.0",\n'
+        ' "status": "active", "owned_by": "t", "genre": "product-spec",\n'
+        ' "universe_role": "test-fixture"}\n```\n', encoding="utf-8")
+    issues = _issues_for(tmp_path)
+    assert not [i for i in issues if i.severity == "block"]
+    informs = [i for i in issues if i.rule_id == "schema.ratification-coverage"]
+    assert len(informs) == 1 and "1 of 2 nodes signed" in informs[0].reason
+
+
+def test_stale_signature_blocks(tmp_path):
+    p = _write_node(tmp_path)
+    sign(p, by="Tester", on="2026-07-17")
+    p.write_text(p.read_text(encoding="utf-8") + "\nEdited after approval.\n",
+                 encoding="utf-8")
+    blocks = [i for i in _issues_for(tmp_path)
+              if i.rule_id == "schema.stale-ratification-signature"]
+    assert len(blocks) == 1
+    assert blocks[0].field == "ratified.sha" and blocks[0].severity == "block"
+
+
+def test_unsigned_node_is_not_a_finding(tmp_path):
+    _write_node(tmp_path)
+    assert not [i for i in _issues_for(tmp_path)
+                if "ratif" in i.field or "ratif" in (i.rule_id or "")]
+
+
+def test_unverifiable_block_blocks(tmp_path):
+    p = tmp_path / "object.bad.md"
+    p.write_text(NODE.replace(
+        '"owned_by": "test"', '"owned_by": "test",\n  "ratified": "yes"'
+    ).replace("object.example", "object.bad"), encoding="utf-8")
+    blocks = [i for i in _issues_for(tmp_path) if i.severity == "block"]
+    assert len(blocks) == 1 and blocks[0].field == "ratified"
+
+
+def test_no_inform_when_nothing_is_signed(tmp_path):
+    """Adoption is additive: a universe that has not opted in gets no new output."""
+    _write_node(tmp_path)
+    (tmp_path / "universe.t.md").write_text(
+        '```json\n{"id": "universe.t", "type": "universe", "version": "1.0",\n'
+        ' "status": "active", "owned_by": "t", "genre": "product-spec",\n'
+        ' "universe_role": "test-fixture"}\n```\n', encoding="utf-8")
+    assert not [i for i in _issues_for(tmp_path)
+                if i.rule_id == "schema.ratification-coverage"]

@@ -19,6 +19,7 @@
     "story.ai-assisted-authoring": "Helper",
     "story.plugin-assisted-authoring": "Helper",
     "story.delivery-export": "Helper",
+    "story.ratification": "Helper",
     "story.marionette-conformance": "Helper"
   },
   "tags": ["story-complete", "product-governance"]
