@@ -41,6 +41,24 @@
     "product-governance",
     "marionette"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.conformance-gap-detected/o1",
+      "outcome": "**The uncovered blocking outcome is reported, and the report blocks** — a deterministic-layer finding gates the run; it is never downgraded to advice."
+    },
+    {
+      "id": "scene.conformance-gap-detected/o2",
+      "outcome": "**The finding is machine-readable and names the exact scene ID and outcome ID** — never a prose summary that the receiving harness must interpret."
+    },
+    {
+      "id": "scene.conformance-gap-detected/o3",
+      "outcome": "**The next instruction is rendered from the violation object by template** — deterministic, reproducible, and free of LLM-generated text."
+    },
+    {
+      "id": "scene.conformance-gap-detected/o4",
+      "outcome": "**Detection is reproducible** — the same manifest and the same serialized universe produce the same finding on every run."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.test-suite-generated"

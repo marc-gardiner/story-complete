@@ -23,6 +23,20 @@
       "outcome_type": "state-change"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.initial-landing/o1",
+      "outcome": "**Character is at `location.profile-setup`** — the routing is correct; she did not land on a generic home page or an empty dashboard."
+    },
+    {
+      "id": "scene.initial-landing/o2",
+      "outcome": "**`onboarding-entry-confirmed` recorded** — the precondition for `scene.profile-completion` is now satisfiable."
+    },
+    {
+      "id": "scene.initial-landing/o3",
+      "outcome": "**The interface communicates the next step without requiring exploration** — she should not need to navigate to find where to build her profile."
+    }
+  ],
   "connections": {
     "follows_from": ["scene.email-verification"],
     "leads_to": ["scene.profile-completion"],

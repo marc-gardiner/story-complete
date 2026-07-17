@@ -49,6 +49,28 @@
     "product-governance",
     "happy-path"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.narrative-reviewed/o1",
+      "outcome": "**{{character.name}} can name the bounded context candidates from the object nodes** \u2014 without prompting from the spec-author."
+    },
+    {
+      "id": "scene.narrative-reviewed/o2",
+      "outcome": "**{{character.name}} can trace at least one complete event flow from the world_change chain** \u2014 the validation pipeline event flow is the primary example."
+    },
+    {
+      "id": "scene.narrative-reviewed/o3",
+      "outcome": "**{{character.name}} can state every rule assertion as a measurable NFR contract** \u2014 not as prose aspiration but as the exact assertion field value."
+    },
+    {
+      "id": "scene.narrative-reviewed/o4",
+      "outcome": "**The review produces no open questions that should have been in the spec** \u2014 questions about design decisions are expected; questions about what the spec means are spec failures."
+    },
+    {
+      "id": "scene.narrative-reviewed/o5",
+      "outcome": "**{{character.name}} distinguishes active and stub capabilities without the spec-author having to explain the stub concept** \u2014 the status field is self-explanatory in context."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.summary-extracted"

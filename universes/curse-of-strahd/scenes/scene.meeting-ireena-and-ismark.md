@@ -36,6 +36,20 @@
     "arrival",
     "alliance"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.meeting-ireena-and-ismark/o1",
+      "outcome": "The party understands that Strahd is not a distant threat but an immediate danger"
+    },
+    {
+      "id": "scene.meeting-ireena-and-ismark/o2",
+      "outcome": "The party has met Ireena Kolyana and now has personal stakes in the conflict"
+    },
+    {
+      "id": "scene.meeting-ireena-and-ismark/o3",
+      "outcome": "The party begins to understand the burden they are taking on if they pledge to help Ireena"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.village-of-barovia-arrival"

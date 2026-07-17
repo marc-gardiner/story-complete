@@ -35,6 +35,20 @@
     "emotional": "relieved",
     "shift": "The church is safe. They did the thing that needed doing, and it worked. In Barovia, this is enough to feel genuinely significant"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.bones-returned-to-church/o1",
+      "outcome": "The bones are returned to their crypt and St. Andral's Church regains its consecration as protected sacred ground"
+    },
+    {
+      "id": "scene.bones-returned-to-church/o2",
+      "outcome": "Father Lucian becomes a reliable ally and the church becomes a safe resting place for the party"
+    },
+    {
+      "id": "scene.bones-returned-to-church/o3",
+      "outcome": "The party receives the implicit prompt that whoever orchestrated the theft is still unidentified, and this may connect to larger forces operating in Vallaki"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.bones-recovered"

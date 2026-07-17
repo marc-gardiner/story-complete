@@ -40,6 +40,20 @@
     "politics",
     "choice"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.vallaki-political-resolution/o1",
+      "outcome": "Party signals their political position (pro-Baron, pro-Wachter, or explicit neutrality)"
+    },
+    {
+      "id": "scene.vallaki-political-resolution/o2",
+      "outcome": "A faction anchor is established: somewhere to return to, someone who owes them something"
+    },
+    {
+      "id": "scene.vallaki-political-resolution/o3",
+      "outcome": "The stage is set for the festival arc and its consequences"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.wachter-offers-alliance"

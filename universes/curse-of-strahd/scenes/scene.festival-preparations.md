@@ -33,6 +33,20 @@
     "emotional": "calculating",
     "shift": "The party has taken a position — visible compliance or quiet resistance — and the town has begun to form an opinion of them accordingly"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.festival-preparations/o1",
+      "outcome": "The party completes festival preparation tasks at some level — visible compliance, however grudging"
+    },
+    {
+      "id": "scene.festival-preparations/o2",
+      "outcome": "The party gathers at least one piece of useful social intelligence through the preparatory work"
+    },
+    {
+      "id": "scene.festival-preparations/o3",
+      "outcome": "The party's chosen level of compliance is observed and logged by at least one of the Baron's informants in the crowd"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.meeting-baron-vallakovich"

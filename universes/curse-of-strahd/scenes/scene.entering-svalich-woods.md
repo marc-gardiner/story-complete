@@ -34,6 +34,20 @@
     "arrival",
     "crossing-threshold"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.entering-svalich-woods/o1",
+      "outcome": "The party realizes they have entered a cursed place and that the normal rules do not apply here"
+    },
+    {
+      "id": "scene.entering-svalich-woods/o2",
+      "outcome": "The party's attempts to retrace their steps or leave the woods fail; the fog turns them around and deposits them back deeper within the mist"
+    },
+    {
+      "id": "scene.entering-svalich-woods/o3",
+      "outcome": "The party experiences the cold dread that will become familiar in Barovia; this is the first taste of the curse's oppressive presence"
+    }
+  ],
   "connections": {
     "follows_from": [],
     "leads_to": [

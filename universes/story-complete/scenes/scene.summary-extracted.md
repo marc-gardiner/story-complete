@@ -40,6 +40,24 @@
     "product-governance",
     "happy-path"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.summary-extracted/o1",
+      "outcome": "**Every story's `the_journey` prose is extracted** \u2014 the journey narratives are the primary stakeholder artifact."
+    },
+    {
+      "id": "scene.summary-extracted/o2",
+      "outcome": "**Every rule's `assertion` field is extracted** \u2014 the NFR contracts are the primary engineering input."
+    },
+    {
+      "id": "scene.summary-extracted/o3",
+      "outcome": "**The assembled summary is readable without knowledge of the Story Complete schema** \u2014 no raw JSON, no node IDs in isolation, no unexplained technical terms."
+    },
+    {
+      "id": "scene.summary-extracted/o4",
+      "outcome": "**The summary reflects the current validated state of the universe** \u2014 not a stale export, not a manually-maintained document."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.universe-serialized"

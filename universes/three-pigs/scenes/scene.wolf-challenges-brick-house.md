@@ -42,6 +42,28 @@
     "fiction",
     "success-path"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.wolf-challenges-brick-house/o1",
+      "outcome": "**The brick house holds** \u2014 `material_strength ({{location.system_state.material_strength}}) > breath_load ({{secondary_characters.0.context.breath_load}})`."
+    },
+    {
+      "id": "scene.wolf-challenges-brick-house/o2",
+      "outcome": "**All three pigs are inside the house when the wolf stops** \u2014 the scene's success condition includes all refugees, not only the primary character."
+    },
+    {
+      "id": "scene.wolf-challenges-brick-house/o3",
+      "outcome": "**The wolf stops applying load and leaves** \u2014 the threat has reached its capability ceiling."
+    },
+    {
+      "id": "scene.wolf-challenges-brick-house/o4",
+      "outcome": "**{{primary_character.name}} does not claim credit in a way that diminishes the siblings** \u2014 the emotional resolution requires acknowledgement, not vindication."
+    },
+    {
+      "id": "scene.wolf-challenges-brick-house/o5",
+      "outcome": "**The scene's tone is relief, not triumph** \u2014 the house held because of good design, not luck. The pigs are alive. That is enough. A triumphant scene here misreads what was at stake."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.wolf-challenges-stick-house"

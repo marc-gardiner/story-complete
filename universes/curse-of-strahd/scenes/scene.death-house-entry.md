@@ -32,6 +32,20 @@
     "emotional": "uneasy",
     "shift": "The door has closed. The street is gone. The party understands they have stepped into something they cannot simply step back out of"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.death-house-entry/o1",
+      "outcome": "The party enters Death House and discovers the doors will not permit easy exit"
+    },
+    {
+      "id": "scene.death-house-entry/o2",
+      "outcome": "The party meets Rose and Thorn and accepts, at least provisionally, their account of a monster in the basement"
+    },
+    {
+      "id": "scene.death-house-entry/o3",
+      "outcome": "At least one party member notices that Rose and Thorn cast no shadows and leave no footprints in the dust"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.village-of-barovia-arrival"

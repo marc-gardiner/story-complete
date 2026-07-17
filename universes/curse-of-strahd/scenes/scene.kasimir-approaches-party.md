@@ -32,6 +32,20 @@
     "emotional": "cautiously-hopeful",
     "shift": "Kasimir knows the path to the Amber Temple and is willing to guide them; whatever his motives, the alliance is practically valuable \u2014 and the party has learned to take practical value where they find it in Barovia"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.kasimir-approaches-party/o1",
+      "outcome": "Kasimir's offer is understood; the party knows the terms of the proposed alliance"
+    },
+    {
+      "id": "scene.kasimir-approaches-party/o2",
+      "outcome": "The party knows the path to the Amber Temple requires Kasimir's guidance through Tsolenka Pass, and that the alternative route is longer, more dangerous, and less informed"
+    },
+    {
+      "id": "scene.kasimir-approaches-party/o3",
+      "outcome": "If the party asks Kasimir directly why Strahd killed Patrina and hears his full account, they will learn that Patrina sought dark power from the Amber Temple herself \u2014 and will need to decide what that means for Kasimir's current plan"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.departure-to-vallaki"

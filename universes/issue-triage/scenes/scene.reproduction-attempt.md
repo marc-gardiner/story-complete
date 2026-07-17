@@ -36,6 +36,28 @@
     "emotional": "confident",
     "shift": "the failure is real and documented — there is now a reliable path to a fix"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.reproduction-attempt/o1",
+      "outcome": "outcome: The reproduction environment matches the production version and the reporter's platform severity: blocking"
+    },
+    {
+      "id": "scene.reproduction-attempt/o2",
+      "outcome": "outcome: If the failure reproduces, the exact steps are documented and attached to the issue severity: blocking"
+    },
+    {
+      "id": "scene.reproduction-attempt/o3",
+      "outcome": "outcome: If the failure does not reproduce, the reporter is notified with a description of what was attempted and a request for additional context severity: blocking"
+    },
+    {
+      "id": "scene.reproduction-attempt/o4",
+      "outcome": "outcome: The outcome (reproduced or cannot-reproduce) is recorded in the tracker before investigation continues severity: blocking"
+    },
+    {
+      "id": "scene.reproduction-attempt/o5",
+      "outcome": "outcome: The engineer does not proceed to the fix path without first confirming reproduction severity: blocking"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.severity-assessment"],
     "leads_to": ["scene.fix-applied", "scene.cannot-reproduce-closed"],

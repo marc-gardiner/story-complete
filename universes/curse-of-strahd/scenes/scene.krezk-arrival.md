@@ -32,6 +32,20 @@
     "emotional": "relieved",
     "shift": "The party has passed their first test of persuasion in Krezk; they know entry was earned, not given, and that the Burgomaster's trust is conditional"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.krezk-arrival/o1",
+      "outcome": "The party has gained entry to Krezk and the gate is open behind them"
+    },
+    {
+      "id": "scene.krezk-arrival/o2",
+      "outcome": "Dmitri Krezkov knows who the party is and has extended conditional trust; breaking that trust will close Krezk to them permanently"
+    },
+    {
+      "id": "scene.krezk-arrival/o3",
+      "outcome": "If the party forced entry or deceived the Burgomaster, the villagers treat them with hostility that will complicate every subsequent interaction here"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.departure-to-vallaki"

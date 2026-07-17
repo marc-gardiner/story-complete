@@ -35,6 +35,20 @@
     "emotional": "drained",
     "shift": "Baba Lysaga is not a villain with a plan; she is grief calcified into mania over centuries, and beating her feels less like triumph than like surviving a natural disaster"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.baba-lysaga-confrontation/o1",
+      "outcome": "Baba Lysaga is defeated, driven off, or otherwise neutralized; the party can access the winery gem she held"
+    },
+    {
+      "id": "scene.baba-lysaga-confrontation/o2",
+      "outcome": "The party has the gem in hand and can leave the ruins of Berez"
+    },
+    {
+      "id": "scene.baba-lysaga-confrontation/o3",
+      "outcome": "If the party destroyed the hut or drove Baba Lysaga into the water, she has not been permanently destroyed — she will reform, eventually, and she will remember"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.ruins-of-berez-approach"

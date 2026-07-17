@@ -31,6 +31,24 @@
     "emotional": "hopeful",
     "shift": "the feedback on wrong answers explained the reasoning rather than just correcting — the learner now holds the concept more firmly than before the practice"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.foundations-practice/o1",
+      "outcome": "outcome: The practice presents scenarios that require applying the concept, not paraphrasing the lesson severity: blocking"
+    },
+    {
+      "id": "scene.foundations-practice/o2",
+      "outcome": "outcome: Feedback on incorrect answers explains the reasoning — it does not simply provide the correct answer severity: blocking"
+    },
+    {
+      "id": "scene.foundations-practice/o3",
+      "outcome": "outcome: Completing the practice unlocks the mastery check regardless of practice score — the practice is preparation, not a gate severity: blocking"
+    },
+    {
+      "id": "scene.foundations-practice/o4",
+      "outcome": "outcome: The learner finishes the practice with a clearer understanding of the distinction between observation, record, and comparison severity: warning"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.first-concept-introduction"],
     "leads_to": ["scene.foundations-mastery-check", "scene.foundations-mastery-failure"],

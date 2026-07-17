@@ -22,6 +22,20 @@
       "outcome_type": "state-change"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.registration/o1",
+      "outcome": "**`registration-submitted` outcome recorded** — an unverified account exists for the character's email."
+    },
+    {
+      "id": "scene.registration/o2",
+      "outcome": "**The form required only email and password** — job title, current employer, and career goals are not asked here."
+    },
+    {
+      "id": "scene.registration/o3",
+      "outcome": "**The system communicated that a verification email was sent** — the handoff to the next step must be explicit."
+    }
+  ],
   "connections": {
     "follows_from": ["scene.account-discovery"],
     "leads_to": ["scene.email-verification"],

@@ -30,6 +30,20 @@
     "emotional": "sobered",
     "shift": "The revenants are not enemies and not allies \u2014 they are something in between, trapped in a purpose that has outlasted its context; the party understands they are walking through someone else's unfinished war"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.argynvostholt-arrival/o1",
+      "outcome": "The party is inside Argynvostholt and has made initial contact with the revenants without triggering hostilities"
+    },
+    {
+      "id": "scene.argynvostholt-arrival/o2",
+      "outcome": "The party understands that the building is occupied by the undead knights of the Order of the Silver Dragon, and that these revenants have a specific purpose they have not yet abandoned"
+    },
+    {
+      "id": "scene.argynvostholt-arrival/o3",
+      "outcome": "If the party answered the revenant's question with anything that implied ambiguity about their relationship to Strahd, they are navigating the building under suspicion; this will complicate the conversation with Vladimir"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.departure-to-vallaki"

@@ -41,6 +41,20 @@
     "moral-compromise",
     "bargain"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.abbot-bargain-concluded/o1",
+      "outcome": "Party decision recorded: accepted, rejected, or deferred"
+    },
+    {
+      "id": "scene.abbot-bargain-concluded/o2",
+      "outcome": "Krezk standing established based on party conduct in the village"
+    },
+    {
+      "id": "scene.abbot-bargain-concluded/o3",
+      "outcome": "Abbey is bookmarked as a return location if the party accepted or intends to revisit"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.vasilka-revealed"

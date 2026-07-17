@@ -33,6 +33,20 @@
     "emotional": "altered",
     "shift": "Whether accepted or refused, the encounter with the vestige has changed something — the party member who stood at that sarcophagus now knows exactly what they are willing to trade, and that knowledge is not comfortable"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.amber-sarcophagus-temptation/o1",
+      "outcome": "A party member has had direct contact with a vestige and received a genuine offer of a dark gift; the decision has been made and its consequences are now in motion"
+    },
+    {
+      "id": "scene.amber-sarcophagus-temptation/o2",
+      "outcome": "The nature of the gift and the cost are established as facts about this party member's future; the arc does not resolve inside the Temple"
+    },
+    {
+      "id": "scene.amber-sarcophagus-temptation/o3",
+      "outcome": "If more than one party member approached a sarcophagus and accepted a gift, the combined cost will compound — the Temple does not limit how many gifts it distributes, only how much each one costs"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.amber-temple-entry"

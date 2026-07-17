@@ -33,6 +33,24 @@
     "emotional": "curious",
     "shift": "the framing was concrete and practical — no equations, no jargon; the learner now wants to know what comes next"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.first-concept-introduction/o1",
+      "outcome": "outcome: The learner can articulate what data is in their own words without using technical vocabulary severity: blocking"
+    },
+    {
+      "id": "scene.first-concept-introduction/o2",
+      "outcome": "outcome: The learner can identify at least one example of data from their own professional context severity: blocking"
+    },
+    {
+      "id": "scene.first-concept-introduction/o3",
+      "outcome": "outcome: The concept is presented using examples from non-technical domains — the learner does not require software familiarity to follow severity: blocking"
+    },
+    {
+      "id": "scene.first-concept-introduction/o4",
+      "outcome": "outcome: The module names the concept (observation, record, attribute) before asking the learner to use the vocabulary severity: warning"
+    }
+  ],
   "connections": {
     "leads_to": ["scene.foundations-practice"],
     "rules_in_effect": ["rule.prerequisite-gate"]

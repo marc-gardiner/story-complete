@@ -59,25 +59,25 @@
   },
   "expected_outcomes": [
     {
-      "id": "profile-saved-recorded",
+      "id": "scene.profile-completion/o1",
       "outcome": "object.onboarding outcome profile-saved is recorded",
       "severity": "blocking",
       "telemetry": { "event": "profile.completed" }
     },
     {
-      "id": "caregiving-gap-accepted",
+      "id": "scene.profile-completion/o2",
       "outcome": "The system accepted the caregiving gap without friction or penalty",
       "severity": "blocking",
       "telemetry": { "event": "profile.gap-accepted" }
     },
     {
-      "id": "character-understands-next-step",
+      "id": "scene.profile-completion/o3",
       "outcome": "Character understands what happens next after submitting",
       "severity": "blocking",
       "telemetry": { "event": "profile.submission-confirmed" }
     },
     {
-      "id": "completeness-threshold-met",
+      "id": "scene.profile-completion/o4",
       "outcome": "character.profile_entries meets the completeness threshold for confident matching",
       "severity": "blocking",
       "telemetry": { "event": "profile.completed" }

@@ -40,6 +40,24 @@
     "werewolves",
     "rescue"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.children-rescued/o1",
+      "outcome": "Children are extracted from the den alive"
+    },
+    {
+      "id": "scene.children-rescued/o2",
+      "outcome": "Kiril is dead, incapacitated, or the party outpaced him"
+    },
+    {
+      "id": "scene.children-rescued/o3",
+      "outcome": "Zuleika's cooperation is acknowledged — Emil's freedom is either honored or deferred"
+    },
+    {
+      "id": "scene.children-rescued/o4",
+      "outcome": "A wereraven accompanies the children to Krezk"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.werewolf-den-infiltration"

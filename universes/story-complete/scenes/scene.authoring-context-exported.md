@@ -43,6 +43,28 @@
     "product-governance",
     "happy-path"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.authoring-context-exported/o1",
+      "outcome": "**The context file is produced without error** \u2014 the command exits 0; the file exists and is non-empty."
+    },
+    {
+      "id": "scene.authoring-context-exported/o2",
+      "outcome": "**Section 1 contains an entry for every character who appears in at least one non-stub scene** \u2014 no character is silently omitted."
+    },
+    {
+      "id": "scene.authoring-context-exported/o3",
+      "outcome": "**Section 2 contains every world_change entry from every non-stub scene** \u2014 a typed precondition referencing any listed pair will satisfy Pass 3."
+    },
+    {
+      "id": "scene.authoring-context-exported/o4",
+      "outcome": "**Section 3 lists every stub node referenced by a non-stub node** \u2014 the gap list is complete relative to the current universe."
+    },
+    {
+      "id": "scene.authoring-context-exported/o5",
+      "outcome": "**The output is sized for system prompt injection** \u2014 a medium universe (8\u201312 scenes) produces output under 8 KB; a large universe (30+ scenes) may produce up to 50 KB but remains structurally parseable."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.pass3-passed"

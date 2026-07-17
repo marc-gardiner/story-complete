@@ -36,6 +36,28 @@
     "emotional": "disappointed",
     "shift": "the score confirmed the fear — the concept did not hold under assessment conditions; Lesson 2 is locked and the learner must return to the material"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.foundations-mastery-failure/o1",
+      "outcome": "outcome: A failing score (below pass threshold) does not unlock Lesson 2 — the prerequisite gate holds severity: blocking"
+    },
+    {
+      "id": "scene.foundations-mastery-failure/o2",
+      "outcome": "outcome: The learner is shown their score and the pass threshold — the gap is explicit, not hidden severity: blocking"
+    },
+    {
+      "id": "scene.foundations-mastery-failure/o3",
+      "outcome": "outcome: The remediation path is surfaced immediately on the fail verdict — the learner is not left without a next step severity: blocking"
+    },
+    {
+      "id": "scene.foundations-mastery-failure/o4",
+      "outcome": "outcome: Lesson 2 remains visually locked in the sidebar — the unavailability is confirmed, not implied severity: blocking"
+    },
+    {
+      "id": "scene.foundations-mastery-failure/o5",
+      "outcome": "outcome: The failure is recorded in the learner's progress record with a timestamp severity: warning"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.foundations-practice"],
     "leads_to": ["scene.remediation-cycle"],

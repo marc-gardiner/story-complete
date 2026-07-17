@@ -31,6 +31,28 @@
     "emotional": "peaceful",
     "shift": "the honest record is better than a speculative fix — the issue is documented and can be reopened with better information"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.cannot-reproduce-closed/o1",
+      "outcome": "outcome: The issue is closed with resolution type Cannot Reproduce, not Fixed severity: blocking"
+    },
+    {
+      "id": "scene.cannot-reproduce-closed/o2",
+      "outcome": "outcome: The resolution note describes what reproduction was attempted, in what environment, and with what result severity: blocking"
+    },
+    {
+      "id": "scene.cannot-reproduce-closed/o3",
+      "outcome": "outcome: The resolution note states explicitly what additional information would allow the issue to be reopened severity: blocking"
+    },
+    {
+      "id": "scene.cannot-reproduce-closed/o4",
+      "outcome": "outcome: The reporter receives a notification that names the cannot-reproduce outcome and provides a clear path to reopening severity: blocking"
+    },
+    {
+      "id": "scene.cannot-reproduce-closed/o5",
+      "outcome": "outcome: No speculative fix has been applied — the issue is closed without code changes severity: blocking"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.reproduction-attempt"],
     "contrasts_with": ["scene.issue-resolved"],

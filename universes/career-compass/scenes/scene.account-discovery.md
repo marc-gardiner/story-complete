@@ -23,6 +23,20 @@
       "outcome_type": "state-change"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.account-discovery/o1",
+      "outcome": "**Character proceeds to registration** — the threshold was crossed; she did not leave."
+    },
+    {
+      "id": "scene.account-discovery/o2",
+      "outcome": "**The landing view did not require category self-selection** — a dropdown asking \"What kind of job seeker are you?\" before she has given the product any context would misrepresent the product's matching capability."
+    },
+    {
+      "id": "scene.account-discovery/o3",
+      "outcome": "**The product framing was honest about what it does** — \"AI-powered career matching\" is acceptable; overclaiming (\"we guarantee interviews\") is not; the character who is told a system is smarter than it is will distrust it more when it underdelivers."
+    }
+  ],
   "connections": {
     "follows_from": [],
     "leads_to": ["scene.registration"],

@@ -5,6 +5,54 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Unreleased — Marionette Priority 7, slice 1: the structured outcome format] — 2026-07-17
+
+The first slice of the Test Suite Validator (Goal #9), reshaped 2026-07-17 to the
+ledger-before-matcher sequence: the stable outcome ID is the join key every later slice
+reads (export, ledger, `--diff`, matcher), so it ships first. No validation finding
+changed on any of the eight universes — `nsm/test/baseline.py` reports issue-set delta +0
+across all of them; the backfill added content, not findings.
+
+### Added
+- **Schema v1.13** — `scene.expected_outcomes[]` documented as an optional structured
+  header field (it was used by two career-compass scenes and read by the Pass 3 telemetry
+  checks, but undocumented — the `decision_log` v1.9 situation). Each entry:
+  `{ id, outcome, severity?, assertion_expression?, telemetry? }`. The `id` is the stable
+  outcome identifier `{scene-id}/o{n}`. New enum `outcome_severity: [blocking, warning]`
+  with an `expected_outcomes[].severity` row in `enum_enforcement`, so severity validates
+  through the generic BR-S17 walker (no new code). Additive; no existing node required a
+  change.
+- **BR-S20** (Pass 1, block) — `expected_outcomes[].id` must be well-formed
+  (`{scene-id}/o{n}`, positive-integer suffix) and unique within the scene. The suffix is
+  not tied to list position: the ID is stamped once and is stable under reordering or
+  deletion. Fires only where the optional field is present, so prose-only scenes stay
+  valid (conformance unknown, not invalid). Implemented as a `PASS1_CHECKS` registry row;
+  fixtures `test.outcome-id-wellformed`, `test.outcome-id-duplicate`.
+- **`tools/backfill_outcome_ids.py`** — mechanical, deterministic, idempotent stamping of
+  outcome IDs across a universe root (respects `.story-complete.toml`). Insertion is
+  surgical: it restamps existing IDs or inserts one `expected_outcomes[]` block before the
+  header's `connections` key, leaving every other byte — formatting, key order, ASCII
+  escaping, CRLF — untouched, so a migration of existing content is not buried under
+  whole-header reformatting. Strips both reference severity conventions
+  (`` `severity: X` `` and `**Severity: X** —`) from outcome text.
+- Self-model: `object.nsm-validator` gained the `outcome-id-malformed-blocked` outcome.
+
+### Changed
+- The eight reference universes: 135 scenes gained an `expected_outcomes[]` array
+  (`id` + `outcome`). career-compass's two hand-authored scenes were restamped from
+  semantic IDs to the positional scheme, their `severity` and `telemetry` bindings
+  preserved. Severity and telemetry are populated into the header in slice 2, after the
+  telemetry pass is scoped to the universe that owns the instrumentation registry.
+
+### Deferred (named, not lost)
+- **Slice 3 must re-scope the BR-M6 staleness fingerprint.** `nsm/_canonical.py`
+  `outcome_block_hash` currently hashes the `## Expected Outcomes` prose; now that the
+  machine-readable outcomes live in the header field, that scope must be re-pointed at
+  `expected_outcomes[]` before the first `eval_result` embeds a hash — after first write
+  it is frozen (ADR 0006). Recorded in the schema v1.13 changelog and in the ADR.
+
+---
+
 ## [Unreleased — repository simplification] — 2026-07-17
 
 **No validator behaviour change** — proven, not asserted: `nsm/test/baseline.py` captured every universe's full JSON output before the work began, and every phase ended byte-identical to it. Plan: `.untracked/simplification-plan.md`.

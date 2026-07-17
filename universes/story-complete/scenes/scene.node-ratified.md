@@ -32,6 +32,24 @@
     }
   ],
   "tags": ["story-complete", "product-governance", "happy-path"],
+  "expected_outcomes": [
+    {
+      "id": "scene.node-ratified/o1",
+      "outcome": "**The node carries a `ratified` block with `by`, `on`, and `sha`** — the approval decision is durable in the file itself, in git, with the content it approves."
+    },
+    {
+      "id": "scene.node-ratified/o2",
+      "outcome": "**Re-running the validator immediately after signing reports the signature valid** — the hash the signer wrote is the hash the checker computes; both read the same canonicalization module."
+    },
+    {
+      "id": "scene.node-ratified/o3",
+      "outcome": "**Re-signing an unchanged node produces the same `sha`** — the hash is deterministic; signing is idempotent on content."
+    },
+    {
+      "id": "scene.node-ratified/o4",
+      "outcome": "**The validator reports signature coverage as an inform (N of M nodes signed)** — the engine reports the number; whether the number is acceptable is the consuming repo's policy, not the engine's rule."
+    }
+  ],
   "connections": {
     "follows_from": ["scene.universe-fixture-passes"],
     "leads_to": ["scene.stale-signature-detected"],

@@ -36,6 +36,20 @@
     "emotional": "horrified",
     "shift": "The horror is not that The Abbot is evil — he is not, or was not — but that something that started with the intention to help has produced this; the party must now decide what to do with that knowledge"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.vasilka-revealed/o1",
+      "outcome": "The party has seen Vasilka and understands that The Abbot's bride project is real, completed to near-finality, and genuinely intended as charity"
+    },
+    {
+      "id": "scene.vasilka-revealed/o2",
+      "outcome": "The party must make a working decision about their relationship to The Abbot's project before leaving this room"
+    },
+    {
+      "id": "scene.vasilka-revealed/o3",
+      "outcome": "Any party member who expresses sympathy for Vasilka directly in The Abbot's presence causes him genuine confusion; he does not understand what there is to sympathize with — she is nearly perfect, he says"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.meeting-the-abbot"

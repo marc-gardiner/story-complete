@@ -1,0 +1,24 @@
+id: test.outcome-id-duplicate
+business_rule: [BR-S20]
+description: >
+  Outcome IDs must be unique within a scene (BR-S20). One scene declares two
+  expected_outcomes[] entries with the same id (scene.duplicate-outcome-id/o1). The
+  stable outcome ID is a join key, so a collision makes coverage ambiguous. Pass 1 blocks
+  at the second, colliding entry — naming expected_outcomes[1].id. Passes 2-4 skip
+  because Pass 1 failed.
+
+pass_1_result: fail
+pass_2_result: skip
+pass_3_result: skip
+
+failures:
+  - node_id: scene.duplicate-outcome-id
+    pass: 1
+    field: expected_outcomes[1].id
+    severity: block
+    reason: >
+      expected_outcomes[1].id 'scene.duplicate-outcome-id/o1' duplicates an earlier
+      outcome id in this scene (BR-S20)
+
+warnings: []
+informs: []

@@ -35,6 +35,20 @@
     "emotional": "unsettled",
     "shift": "The Temple is nothing like a place of worship in any tradition the party recognizes — it is a prison, and the prisoners are interested in them"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.amber-temple-entry/o1",
+      "outcome": "The party is inside the Amber Temple; condition.amber-temple-accessed is established"
+    },
+    {
+      "id": "scene.amber-temple-entry/o2",
+      "outcome": "The party understands that the sarcophagi contain imprisoned vestiges and that these vestiges can communicate through contact with the amber"
+    },
+    {
+      "id": "scene.amber-temple-entry/o3",
+      "outcome": "Any party member who touched a sarcophagus during entry is now in the vestiges' awareness; they will be addressed by name the next time they approach one"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.kasimir-approaches-party"
