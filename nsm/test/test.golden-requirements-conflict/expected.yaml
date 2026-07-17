@@ -7,7 +7,6 @@ description: >
   accepted design) must fire as Pass 3 warnings — not blocks. If either fires as a
   block, the genre override is broken. If either is silenced entirely, the check has
   regressed to a false negative.
-schema_version: "1.12"
 
 universe_path: "../../../universes/requirements-conflict"
 

@@ -20,25 +20,28 @@ completeness; the presence of the block is the ratification state, and a univers
 opts in one node at a time. An unsigned node is a fact, not a defect.
 """
 
-import sys as _sys
-from pathlib import Path as _Path
+if __package__ in (None, ""):  # executed as a script: python nsm/_ratify.py
+    # Re-enter through the package so relative imports work, then hand over.
+    import runpy
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    runpy.run_module("nsm._ratify", run_name="__main__")
+    raise SystemExit(0)
 
-_HERE = _Path(__file__).resolve().parent
-if str(_HERE) not in _sys.path:
-    _sys.path.insert(0, str(_HERE))
 
 import argparse
 import datetime
-import json
 import subprocess
 import sys
 from pathlib import Path
 from typing import Optional
 
-from _canonical import _JSON_BLOCK_RE, content_hash
-from _common import UniverseRootError, resolve_universes_dir
-from _node_io import parse_node
-from _version import version_string
+from ._canonical import content_hash
+from ._common import UniverseRootError, resolve_universes_dir
+from ._node_io import parse_node
+from ._node_write import rewrite_header as _rewrite_header
+from ._version import version_string
 
 
 def _default_by() -> str:
@@ -69,19 +72,6 @@ def _find_node(root: Path, node_id: str) -> Optional[Path]:
         if node is not None and not node.parse_error and node.node_id == node_id:
             return md
     return None
-
-
-def _rewrite_header(raw: str, header: dict) -> str:
-    """Replace the header fence contents with the re-serialized header, leaving
-    every other byte of the file untouched. Key order is preserved (dicts keep
-    insertion order); only the ratified entry changes. The hash is indifferent to
-    header formatting — it parses and key-sorts — so this rewrite can never rot a
-    signature; keeping the body byte-identical is what keeps the diff readable."""
-    m = _JSON_BLOCK_RE.search(raw.replace("\r\n", "\n"))
-    # The caller has already parsed this file successfully; m cannot be None here.
-    norm = raw.replace("\r\n", "\n")
-    serialized = json.dumps(header, indent=2, ensure_ascii=False)
-    return norm[: m.start(1)] + serialized + norm[m.end(1):]
 
 
 def sign(path: Path, by: str, on: str) -> str:

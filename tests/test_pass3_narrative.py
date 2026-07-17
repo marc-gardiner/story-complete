@@ -1,7 +1,7 @@
 """Unit tests for nsm/_pass3_narrative.py — narrative theory checks."""
 from pathlib import Path
-from _node_io import Issue, NodeFile
-from _pass3_narrative import (
+from nsm._node_io import Issue, NodeFile
+from nsm._pass3_narrative import (
     _p3_check_greimas_undeclared_actant_role,
     _p3_check_greimas_opponent_mitigation,
     _p3_check_signal_reaction_symmetry,

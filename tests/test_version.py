@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from _version import UNKNOWN, engine_version, schema_version, version_string
+from nsm._version import UNKNOWN, engine_version, schema_version, version_string
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 

@@ -1,7 +1,7 @@
 """Unit tests for nsm/_pass3_propp.py — Proppian narrative structure checks."""
 from pathlib import Path
-from _node_io import Issue, NodeFile
-from _pass3_propp import (
+from nsm._node_io import Issue, NodeFile
+from nsm._pass3_propp import (
     _p3_check_propp_sequence,
     _p3_check_propp_location_transition,
     _p3_check_propp_acquisition_outcome,

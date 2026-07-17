@@ -31,7 +31,9 @@ A golden fixture must point at exactly one universe directory and must load that
 ```yaml
 id: test.fixture-name
 description: "One sentence describing what property this fixture tests"
-schema_version: "1.4"
+# schema_version is pinned once for the whole corpus in nsm/test/CORPUS.yaml.
+# Declare it here only when this fixture deliberately asserts old-schema
+# behaviour — the per-fixture value overrides the corpus pin.
 
 # pass_1_result: pass | fail | warn
 # pass_2_result: pass | fail | warn | skip

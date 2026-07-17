@@ -11,6 +11,9 @@ Pass 3 — Coverage checks.
 3.7  Rule coverage (every rule must be referenced in at least one scene)
 """
 
+from pathlib import Path as _Path
+_HERE = _Path(__file__).resolve().parent
+
 import sys as _sys
 from pathlib import Path as _Path
 from typing import Optional
@@ -19,8 +22,8 @@ _HERE = _Path(__file__).resolve().parent
 if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
-from _node_io import Issue, NodeFile
-from _common import _get_connections, _get_coverage_roles, _get_depends_on, _get_rules_in_effect
+from ._node_io import Issue, NodeFile
+from ._common import _get_connections, _get_coverage_roles, _get_depends_on, _get_rules_in_effect
 
 
 def _p3_check_object_coverage(

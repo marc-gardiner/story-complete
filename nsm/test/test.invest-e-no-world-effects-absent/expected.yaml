@@ -1,7 +1,6 @@
 id: test.invest-e-no-world-effects-absent
 business_rule: [BR-IV4]
 description: "Story has story_type declared but the world_effects key is entirely absent (not present-but-empty) — Pass 3 must warn on the missing key"
-schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass

@@ -19,6 +19,9 @@ I13  Condition satisfiability
 Node-state checks (I14–I16, C3–C4) live in _pass3_node_state.py.
 """
 
+from pathlib import Path as _Path
+_HERE = _Path(__file__).resolve().parent
+
 import sys as _sys
 from pathlib import Path as _Path
 from typing import Optional
@@ -27,8 +30,8 @@ _HERE = _Path(__file__).resolve().parent
 if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
-from _node_io import Issue, NodeFile
-from _common import (
+from ._node_io import Issue, NodeFile
+from ._common import (
     _get_connections,
     _get_preconditions,
     _get_scene_types,

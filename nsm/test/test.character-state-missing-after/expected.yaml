@@ -1,7 +1,6 @@
 id: test.character-state-missing-after
 business_rule: [BR-I14]
 description: "Scene declares character_state but no character_state_after — Pass 3 must warn that the emotional arc is left open"
-schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass

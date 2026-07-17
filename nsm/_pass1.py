@@ -13,16 +13,9 @@ with respect to validator state (they only read the node header) and do not
 short-circuit each other, preserving the original linear behaviour exactly.
 """
 
-import sys as _sys
-from pathlib import Path as _Path
-
-_HERE = _Path(__file__).resolve().parent
-if str(_HERE) not in _sys.path:
-    _sys.path.insert(0, str(_HERE))
-
-from _canonical import CanonicalizationError, content_hash
-from _node_io import Issue, NodeFile
-from _common import (
+from ._canonical import CanonicalizationError, content_hash
+from ._node_io import Issue, NodeFile
+from ._common import (
     TYPE_PREFIXES,
     _get_pass1_required,
     _get_pass1_warn_required,
@@ -40,13 +33,9 @@ def _p1_check_parse_error(node: NodeFile, issues: list[Issue]) -> bool:
     """1z. A node-named file whose header cannot be read is a blocking failure (BR-S18).
 
     Returns True when the node is broken, so the caller skips every other check: they
-    all read the header, and there isn't one.
-
-    The issue is keyed by filename because a broken node has no id — which is the whole
-    problem with it. Before this check the loader dropped these files, so a scene with a
-    trailing comma did not fail validation, it stopped existing: the universe reported
-    clean, and any file referencing it was told at Pass 2 that a node sitting on disk
-    "does not exist in the universe".
+    all read the header, and there isn't one. The issue is keyed by filename because a
+    broken node has no id — which is the whole problem with it. Rationale: ADR 0002
+    (docs/decisions/0002-absence-is-not-approval.md).
     """
     if not node.parse_error:
         return False
@@ -290,34 +279,65 @@ def _p1_report_signature_coverage(nodes: dict[str, NodeFile], signed: int,
     ))
 
 
+# ─── The Pass 1 check registry ───────────────────────────────────────────────
+#
+# One row per per-node check: (name, fixtures that exercise it, node_types or
+# None for all, invoke). run_pass1 iterates this table for every node — the
+# table IS the pass. tests/test_check_registry.py fails if a row names a
+# fixture that does not exist. Two checks stay outside the table because they
+# are not per-node rows: the BR-S18 parse-error short-circuit (it decides
+# whether the table runs at all) and BR-S19 (its per-node result feeds the
+# universe-level coverage inform).
+
+PASS1_CHECKS: tuple[tuple[str, tuple[str, ...], object, object], ...] = (
+    ("id-prefix", ("test.schema-wrong-id-prefix",), None,
+     lambda n, i: _p1_check_id_prefix(n.node_id, n.filename, i)),
+    ("declared-enums",
+     ("test.declared-enum-vocabulary", "test.schema-unknown-status",
+      "test.rule-invalid-enum", "test.schema-scene-type-invalid",
+      "test.coverage-role-invalid-value", "test.universe-role-invalid"), None,
+     lambda n, i: _p1_check_declared_enums(n.node_id, n.node_type, n.header, i)),
+    ("status-stub", ("test.stub-in-draft-scenes",), None,
+     lambda n, i: _p1_check_status(n.node_id, n.header, i)),
+    ("pass-threshold", ("test.scene-invalid-pass-threshold",), None,
+     lambda n, i: _p1_check_pass_threshold(n.node_id, n.header, i)),
+    ("required-fields", ("test.schema-missing-required-field",
+                         "test.story-missing-required-fields"), None,
+     lambda n, i: _p1_check_required_fields(n.node_id, n.node_type, n.header, i)),
+    ("warn-fields", ("test.character-missing-required-fields",), None,
+     lambda n, i: _p1_check_warn_fields(n.node_id, n.node_type, n.header, i)),
+    ("connection-keys", ("test.schema-unknown-connection",), None,
+     lambda n, i: _p1_check_connection_keys(n.node_id, n.header, i)),
+    # BR-S19 is invoked by name in run_pass1 rather than through this lambda
+    # column: its per-node boolean feeds the universe-level coverage inform,
+    # which no other check has. The row keeps its position (emission order is
+    # load-bearing) and its fixture wiring.
+    ("ratified", ("test.stale-ratification-signature",), None, None),
+    ("character-gate", ("test.character-gate-id-ref",), ("scene",),
+     lambda n, i: _p1_check_character_gate(n.node_id, n.header, i)),
+    ("universe-genre", ("test.universe-invalid-genre",), ("universe",),
+     lambda n, i: _p1_check_universe_genre(n.node_id, n.header, i)),
+)
+
+
 def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
     issues: list[Issue] = []
     signed = 0
 
-    for node_id, node in nodes.items():
-        h        = node.header
-        ntype    = node.node_type
-        filename = node.filename
-
+    for node in nodes.values():
         # Must come first and short-circuit: every check below reads the header, and a
         # broken node does not have one (BR-S18).
         if _p1_check_parse_error(node, issues):
             continue
 
-        _p1_check_id_prefix(node_id, filename, issues)
-        _p1_check_declared_enums(node_id, ntype, h, issues)
-        _p1_check_status(node_id, h, issues)
-        _p1_check_pass_threshold(node_id, h, issues)
-        _p1_check_required_fields(node_id, ntype, h, issues)
-        _p1_check_warn_fields(node_id, ntype, h, issues)
-        _p1_check_connection_keys(node_id, h, issues)
-        if _p1_check_ratified(node, issues):
-            signed += 1
-
-        if ntype == "scene":
-            _p1_check_character_gate(node_id, h, issues)
-        if ntype == "universe":
-            _p1_check_universe_genre(node_id, h, issues)
+        for _name, _fixtures, node_types, invoke in PASS1_CHECKS:
+            if node_types is not None and node.node_type not in node_types:
+                continue
+            if _name == "ratified":
+                if _p1_check_ratified(node, issues):
+                    signed += 1
+                continue
+            invoke(node, issues)
 
     _p1_report_signature_coverage(nodes, signed, issues)
     return issues

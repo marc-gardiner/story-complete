@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from check_rule_coverage import (
+from nsm.check_rule_coverage import (
     extract_br_ids_from_catalog,
     collect_fixture_coverage,
     check_coverage,

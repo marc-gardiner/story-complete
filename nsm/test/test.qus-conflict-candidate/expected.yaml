@@ -5,7 +5,6 @@ description: >
   (profile-status) but conflicting values (complete vs incomplete). No contradicts
   edge exists between them. Pass 3 must warn on qus.conflict-free-candidate,
   emitted on scene.set-complete (lexically first in the conflicting pair).
-schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass

@@ -1,7 +1,6 @@
 id: test.cross-story-episodic-suppress
 business_rule: [BR-I20]
 description: "episodic-comedy genre suppresses cross-story coherence — story.story-b has no predecessor but Pass 3 must pass cleanly"
-schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass

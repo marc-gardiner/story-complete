@@ -1,7 +1,6 @@
 id: test.world-change-missing-on-source
 business_rule: [BR-I9]
 description: "scene.source-scene is referenced as a typed precondition source but declares no world_change — Pass 3 must warn that the source cannot satisfy any precondition"
-schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass

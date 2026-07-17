@@ -16,7 +16,6 @@ description: >
   would be the wrong fix — the information is worth keeping, it just must not be
   reported as though it needed action. Before BR-G14 this fixture reported
   pass_3_result: warn, and no author had any way to clear it.
-schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass

@@ -11,7 +11,7 @@ must not have the same behaviour:
 """
 import pytest
 
-from _common import (
+from nsm._common import (
     MetaFileError,
     _load_yaml_sections,
     _load_yaml_sections_iter,

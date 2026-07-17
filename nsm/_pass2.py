@@ -10,15 +10,8 @@ run_pass2 verifies that every node reference resolves to a node that exists
 in the universe, applying the stub-target policy for scenes[] and foreshadows.
 """
 
-import sys as _sys
-from pathlib import Path as _Path
-
-_HERE = _Path(__file__).resolve().parent
-if str(_HERE) not in _sys.path:
-    _sys.path.insert(0, str(_HERE))
-
-from _node_io import Issue, NodeFile
-from _common import (
+from ._node_io import Issue, NodeFile
+from ._common import (
     _get_connections,
     _get_depends_on,
     _get_story_scenes,

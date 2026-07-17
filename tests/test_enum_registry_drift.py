@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pytest
 
-from _common import _load_enum_enforcement, _load_schema_enums, _load_yaml_sections
+from nsm._common import _load_enum_enforcement, _load_schema_enums, _load_yaml_sections
 
 _ROOT = Path(__file__).resolve().parent.parent
 _NSM = _ROOT / "nsm"
