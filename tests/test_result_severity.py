@@ -4,8 +4,8 @@ An advisory names an opportunity, not a defect. It must not colour the result, a
 it must not be dropped to achieve that — both halves are the rule, so both are
 tested here.
 """
-from _node_io import Issue
-from validate import _result_from_issues
+from nsm._node_io import Issue
+from nsm.validate import _result_from_issues
 
 
 def _issue(severity, node_id="scene.a", pass_num=3, field="f"):
@@ -60,8 +60,8 @@ class TestBucketing:
 
     def _run(self):
         from pathlib import Path
-        from validate import validate_universe
-        from _node_io import load_nodes
+        from nsm.validate import validate_universe
+        from nsm._node_io import load_nodes
         fixture = (Path(__file__).resolve().parent.parent
                    / "nsm" / "test" / "test.inform-only-is-pass")
         return validate_universe(load_nodes(fixture))

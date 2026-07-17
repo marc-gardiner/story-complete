@@ -10,7 +10,18 @@ Local usage (stdio, no auth):
 Hosted usage (HTTP/SSE, configure via env):
     MCP_TRANSPORT=streamable-http MCP_HOST=0.0.0.0 MCP_PORT=8000 python tools/mcp_server.py
 """
+
 from __future__ import annotations
+
+if __package__ in (None, ""):  # executed as a script: python tools/mcp_server.py
+    # Re-enter through the package so relative imports work, then hand over.
+    import runpy
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    runpy.run_module("tools.mcp_server", run_name="__main__")
+    raise SystemExit(0)
+
 
 import contextlib
 import json
@@ -33,9 +44,9 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-import validate as _validate_mod  # type: ignore  (nsm/validate.py)
-import serialize as _serialize_mod  # type: ignore  (tools/serialize.py)
-import nsm_context as _context_mod  # type: ignore  (tools/nsm_context.py)
+import nsm.validate as _validate_mod  # type: ignore  (nsm/validate.py)
+import tools.serialize as _serialize_mod  # type: ignore  (tools/serialize.py)
+import tools.nsm_context as _context_mod  # type: ignore  (tools/nsm_context.py)
 
 UNIVERSES_DIR = _validate_mod.UNIVERSES_DIR
 NSM_DIR = _NSM_DIR
@@ -109,7 +120,7 @@ def validate_universe(
     """
     try:
         with _universe_dir(universe, universe_content) as (udir, uname):
-            from _node_io import load_nodes  # type: ignore
+            from nsm._node_io import load_nodes
             nodes = load_nodes(udir)
             if not nodes:
                 return json.dumps({"error": f"No nodes found in universe: {uname}"})
@@ -236,7 +247,7 @@ class _ApiKeyMiddleware(BaseHTTPMiddleware):
     On success, sets request.state.key_record for downstream use (quota, tier).
     """
     async def dispatch(self, request: Request, call_next):
-        from auth import validate_key  # type: ignore  (tools/auth.py)
+        from .auth import validate_key
         auth_header = request.headers.get("Authorization", "")
         if not auth_header.startswith("Bearer "):
             return JSONResponse(

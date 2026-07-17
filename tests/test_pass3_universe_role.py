@@ -1,7 +1,7 @@
 """Unit tests for nsm/_pass3_universe_role.py."""
 from pathlib import Path
-from _node_io import Issue, NodeFile
-from _pass3_universe_role import _p3_check_universe_role_contract
+from nsm._node_io import Issue, NodeFile
+from nsm._pass3_universe_role import _p3_check_universe_role_contract
 
 
 def _make_node(node_id, node_type="scene", extra=None):

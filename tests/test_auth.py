@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-import auth
+import tools.auth as auth
 
 
 @pytest.fixture(autouse=True)
@@ -51,7 +51,7 @@ def test_hash_key_different_inputs_differ():
 # ── validate_key ─────────────────────────────────────────────────────────────
 
 def test_validate_key_invalid_key():
-    with patch("auth.httpx.AsyncClient", return_value=_mock_client(200, [])):
+    with patch("tools.auth.httpx.AsyncClient", return_value=_mock_client(200, [])):
         valid, reason, record = asyncio.run(auth.validate_key("bad-key"))
     assert not valid
     assert reason == "invalid_key"
@@ -59,7 +59,7 @@ def test_validate_key_invalid_key():
 
 
 def test_validate_key_http_error():
-    with patch("auth.httpx.AsyncClient", return_value=_mock_client(500, [])):
+    with patch("tools.auth.httpx.AsyncClient", return_value=_mock_client(500, [])):
         valid, reason, record = asyncio.run(auth.validate_key("bad-key"))
     assert not valid
     assert reason == "invalid_key"
@@ -67,7 +67,7 @@ def test_validate_key_http_error():
 
 def test_validate_key_ok():
     row = {"id": "1", "tier": "free", "quota": 100, "expires_at": None}
-    with patch("auth.httpx.AsyncClient", return_value=_mock_client(200, [row])):
+    with patch("tools.auth.httpx.AsyncClient", return_value=_mock_client(200, [row])):
         valid, reason, record = asyncio.run(auth.validate_key("good-key"))
     assert valid
     assert reason == "ok"
@@ -76,7 +76,7 @@ def test_validate_key_ok():
 
 def test_validate_key_expired():
     row = {"id": "2", "tier": "free", "quota": 100, "expires_at": "2020-01-01T00:00:00Z"}
-    with patch("auth.httpx.AsyncClient", return_value=_mock_client(200, [row])):
+    with patch("tools.auth.httpx.AsyncClient", return_value=_mock_client(200, [row])):
         valid, reason, record = asyncio.run(auth.validate_key("expired-key"))
     assert not valid
     assert reason == "key_expired"
@@ -85,7 +85,7 @@ def test_validate_key_expired():
 
 def test_validate_key_not_expired():
     row = {"id": "3", "tier": "pro", "quota": 1000, "expires_at": "2099-12-31T23:59:59Z"}
-    with patch("auth.httpx.AsyncClient", return_value=_mock_client(200, [row])):
+    with patch("tools.auth.httpx.AsyncClient", return_value=_mock_client(200, [row])):
         valid, reason, record = asyncio.run(auth.validate_key("future-key"))
     assert valid
     assert reason == "ok"
@@ -93,9 +93,9 @@ def test_validate_key_not_expired():
 
 def test_validate_key_cache_hit_skips_httpx():
     row = {"id": "4", "tier": "free", "quota": 100, "expires_at": None}
-    with patch("auth.httpx.AsyncClient", return_value=_mock_client(200, [row])):
+    with patch("tools.auth.httpx.AsyncClient", return_value=_mock_client(200, [row])):
         asyncio.run(auth.validate_key("cached-key"))
-    with patch("auth.httpx.AsyncClient") as mock_cls:
+    with patch("tools.auth.httpx.AsyncClient") as mock_cls:
         valid, reason, record = asyncio.run(auth.validate_key("cached-key"))
         mock_cls.assert_not_called()
     assert valid

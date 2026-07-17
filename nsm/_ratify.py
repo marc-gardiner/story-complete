@@ -20,12 +20,15 @@ completeness; the presence of the block is the ratification state, and a univers
 opts in one node at a time. An unsigned node is a fact, not a defect.
 """
 
-import sys as _sys
-from pathlib import Path as _Path
+if __package__ in (None, ""):  # executed as a script: python nsm/_ratify.py
+    # Re-enter through the package so relative imports work, then hand over.
+    import runpy
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    runpy.run_module("nsm._ratify", run_name="__main__")
+    raise SystemExit(0)
 
-_HERE = _Path(__file__).resolve().parent
-if str(_HERE) not in _sys.path:
-    _sys.path.insert(0, str(_HERE))
 
 import argparse
 import datetime
@@ -35,10 +38,10 @@ import sys
 from pathlib import Path
 from typing import Optional
 
-from _canonical import _JSON_BLOCK_RE, content_hash
-from _common import UniverseRootError, resolve_universes_dir
-from _node_io import parse_node
-from _version import version_string
+from ._canonical import _JSON_BLOCK_RE, content_hash
+from ._common import UniverseRootError, resolve_universes_dir
+from ._node_io import parse_node
+from ._version import version_string
 
 
 def _default_by() -> str:

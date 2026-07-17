@@ -8,7 +8,18 @@ a business_rule field.
 Called by validate.py --test after all fixtures pass.
 Also callable standalone: python nsm/check_rule_coverage.py
 """
+
 from __future__ import annotations
+
+if __package__ in (None, ""):  # executed as a script: python nsm/check_rule_coverage.py
+    # Re-enter through the package so relative imports work, then hand over.
+    import runpy
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    runpy.run_module("nsm.check_rule_coverage", run_name="__main__")
+    raise SystemExit(0)
+
 
 import re
 import sys

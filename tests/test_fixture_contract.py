@@ -53,7 +53,7 @@ def test_declared_path_loads_the_universe_node(name, fixture_dir, data):
     pass over checks that never ran. A tag_filter is the way to lose it — universe
     nodes need not carry tags — so this asserts the outcome rather than the mechanism.
     """
-    from _node_io import load_nodes
+    from nsm._node_io import load_nodes
 
     resolved = (fixture_dir / data["universe_path"]).resolve()
     nodes = load_nodes(resolved, data.get("tag_filter"))
@@ -81,7 +81,7 @@ class TestStalePathIsLoud:
         return dst
 
     def test_stale_path_fails_when_source_repo_is_present(self, tmp_path):
-        from validate import _run_fixture
+        from nsm.validate import _run_fixture
 
         fixture = self._fixture_copy(tmp_path, "../../../app")
         status, diffs = _run_fixture(fixture)
@@ -93,7 +93,7 @@ class TestStalePathIsLoud:
         assert any("does not resolve" in d for d in diffs)
 
     def test_failure_names_the_offending_path(self, tmp_path):
-        from validate import _run_fixture
+        from nsm.validate import _run_fixture
 
         fixture = self._fixture_copy(tmp_path, "../../../nowhere")
         _status, diffs = _run_fixture(fixture)

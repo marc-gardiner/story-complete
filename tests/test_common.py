@@ -5,8 +5,8 @@ from unittest.mock import patch
 
 import pytest
 
-from _node_io import NodeFile
-from _common import (
+from nsm._node_io import NodeFile
+from nsm._common import (
     _get_story_scenes,
     _get_connections,
     _get_scene_types,

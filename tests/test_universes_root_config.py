@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-from _common import CONFIG_FILENAME, UniverseRootError, resolve_universes_dir
+from nsm._common import CONFIG_FILENAME, UniverseRootError, resolve_universes_dir
 
 
 def _repo(tmp_path: Path, toml: str | None, universe_dirs: tuple[str, ...] = ()) -> Path:

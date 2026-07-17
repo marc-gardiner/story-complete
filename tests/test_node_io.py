@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from _node_io import Issue, NodeFile, parse_node, load_nodes
+from nsm._node_io import Issue, NodeFile, parse_node, load_nodes
 
 
 # ─── Issue ────────────────────────────────────────────────────────────────────

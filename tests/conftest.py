@@ -1,7 +1,8 @@
-"""pytest configuration — add nsm/ and tools/ to sys.path so unit tests can import internal modules."""
+"""pytest configuration — put the repo root on sys.path so tests import the
+nsm and tools packages exactly the way the installed engine exposes them."""
 import sys
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(_ROOT / "nsm"))
-sys.path.insert(0, str(_ROOT / "tools"))
+if str(_ROOT) not in sys.path:
+    sys.path.insert(0, str(_ROOT))

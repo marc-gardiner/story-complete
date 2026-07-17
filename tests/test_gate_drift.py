@@ -15,15 +15,15 @@ from pathlib import Path
 
 import pytest
 
-from _common import (
+from nsm._common import (
     GATE_OVERRIDE_KEYS,
     _get_gate_rules,
     _load_yaml_sections,
     gate_severity,
 )
-from _node_io import load_nodes
+from nsm._node_io import load_nodes
 
-import validate as _validate
+import nsm.validate as _validate
 
 _ROOT = Path(__file__).resolve().parent.parent
 _NSM = _ROOT / "nsm"

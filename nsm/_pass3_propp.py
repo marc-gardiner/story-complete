@@ -11,6 +11,9 @@ B3b  propp.location-transition-violation — location arc moves backward
 B3c  propp.acquisition-outcome-required — core-journey has no signal outcome
 """
 
+from pathlib import Path as _Path
+_HERE = _Path(__file__).resolve().parent
+
 import sys as _sys
 from pathlib import Path as _Path
 from typing import Optional
@@ -19,8 +22,8 @@ _HERE = _Path(__file__).resolve().parent
 if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
-from _node_io import Issue, NodeFile
-from _common import _get_connections, _get_story_scenes
+from ._node_io import Issue, NodeFile
+from ._common import _get_connections, _get_story_scenes
 
 # Derived from meta.story-taxonomy.yaml proppian_spine.spine_position.
 # Adversarial stories are suppressed (absent). Accessibility stories inherit

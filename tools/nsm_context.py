@@ -30,7 +30,18 @@ Usage:
     python tools/nsm_context.py guide                  # regenerate the committed guide
     python tools/nsm_context.py guide --check          # fail if the committed guide is stale
 """
+
 from __future__ import annotations
+
+if __package__ in (None, ""):  # executed as a script: python tools/nsm_context.py
+    # Re-enter through the package so relative imports work, then hand over.
+    import runpy
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    runpy.run_module("tools.nsm_context", run_name="__main__")
+    raise SystemExit(0)
+
 
 import argparse
 import datetime
@@ -47,8 +58,8 @@ for _p in (_NSM_DIR, _TOOLS_DIR):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from _node_io import load_nodes, NodeFile  # type: ignore
-from _common import (  # type: ignore
+from nsm._node_io import load_nodes, NodeFile  # type: ignore
+from nsm._common import (  # type: ignore
     _get_story_scenes, _get_connections, _load_yaml_sections, resolve_universes_dir,
     UniverseRootError,
 )
@@ -813,7 +824,7 @@ def main() -> None:
     # Reported here as well as by nsm-validate because the hooks reach the engine
     # through this command (BR-G12): when a hook and the gate disagree, the first
     # question is which engine each one is running, and it has to be answerable.
-    from _version import version_string  # type: ignore
+    from nsm._version import version_string
     parser.add_argument(
         "--version",
         action="version",

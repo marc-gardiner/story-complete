@@ -1,7 +1,7 @@
 """Unit tests for nsm/_pass3_invest.py — INVEST gate checks."""
 from pathlib import Path
-from _node_io import Issue, NodeFile
-from _pass3_invest import _p3_check_invest
+from nsm._node_io import Issue, NodeFile
+from nsm._pass3_invest import _p3_check_invest
 
 
 def _make_node(node_id, node_type="scene", extra=None):

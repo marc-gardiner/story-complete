@@ -21,15 +21,8 @@ Checks apply only to scenes/stories that declare structured expected_outcomes or
 success_criteria in their JSON headers. Prose-only expected outcomes are not examined.
 """
 
-import sys as _sys
-from pathlib import Path as _Path
-
-_HERE = _Path(__file__).resolve().parent
-if str(_HERE) not in _sys.path:
-    _sys.path.insert(0, str(_HERE))
-
-from _node_io import Issue, NodeFile
-from _common import _load_instrumentation_registry
+from ._node_io import Issue, NodeFile
+from ._common import _load_instrumentation_registry
 
 
 def _p3_check_telemetry(

@@ -4,8 +4,8 @@ from unittest.mock import patch
 
 import pytest
 
-from _node_io import NodeFile
-from _pass1 import (
+from nsm._node_io import NodeFile
+from nsm._pass1 import (
     _p1_check_id_prefix,
     _p1_check_status,
     _p1_check_pass_threshold,
@@ -329,7 +329,7 @@ def test_coverage_role_invalid_blocks():
 def test_unresolvable_registry_skips_rather_than_failing_every_node():
     """An unreadable schema must not manufacture a block on every node in a universe."""
     issues = []
-    with patch("_pass1._get_enum_values", return_value=frozenset()):
+    with patch("nsm._pass1._get_enum_values", return_value=frozenset()):
         _p1_check_declared_enums("scene.x", "scene", {"prominence": "high"}, issues)
     assert issues == []
 
@@ -338,28 +338,28 @@ def test_unresolvable_registry_skips_rather_than_failing_every_node():
 
 def test_universe_genre_valid():
     issues = []
-    with patch("_pass1._load_genre_profiles", return_value={"product-spec": {}}):
+    with patch("nsm._pass1._load_genre_profiles", return_value={"product-spec": {}}):
         _p1_check_universe_genre("universe.x", {"genre": "product-spec"}, issues)
     assert issues == []
 
 
 def test_universe_genre_invalid_blocks():
     issues = []
-    with patch("_pass1._load_genre_profiles", return_value={"product-spec": {}}):
+    with patch("nsm._pass1._load_genre_profiles", return_value={"product-spec": {}}):
         _p1_check_universe_genre("universe.x", {"genre": "unknown-genre"}, issues)
     assert any(i.field == "genre" and i.severity == "block" for i in issues)
 
 
 def test_universe_genre_absent_no_issue():
     issues = []
-    with patch("_pass1._load_genre_profiles", return_value={"product-spec": {}}):
+    with patch("nsm._pass1._load_genre_profiles", return_value={"product-spec": {}}):
         _p1_check_universe_genre("universe.x", {}, issues)
     assert issues == []
 
 
 def test_universe_genre_no_registry_skips():
     issues = []
-    with patch("_pass1._load_genre_profiles", return_value=None):
+    with patch("nsm._pass1._load_genre_profiles", return_value=None):
         _p1_check_universe_genre("universe.x", {"genre": "anything"}, issues)
     assert issues == []
 

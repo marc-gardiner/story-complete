@@ -11,6 +11,9 @@ entry point. Imports validate_universe and run_test_mode from validate.py;
 validate.py's __main__ block calls main() here.
 """
 
+from pathlib import Path as _Path
+_HERE = _Path(__file__).resolve().parent
+
 import argparse
 import json
 import sys
@@ -22,10 +25,10 @@ _HERE = Path(__file__).resolve().parent
 if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
-from _node_io import NodeFile, Issue, load_nodes
-from _common import _load_check_override_keys, MetaFileError
-from _version import version_string
-from validate import validate_universe, run_test_mode, UNIVERSES_DIR, UNIVERSES_DIR_ERROR
+from ._node_io import NodeFile, Issue, load_nodes
+from ._common import _load_check_override_keys, MetaFileError
+from ._version import version_string
+from .validate import validate_universe, run_test_mode, UNIVERSES_DIR, UNIVERSES_DIR_ERROR
 
 
 # ─── JSON output ─────────────────────────────────────────────────────────────
