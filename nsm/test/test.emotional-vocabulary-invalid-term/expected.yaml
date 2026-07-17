@@ -1,7 +1,6 @@
 id: test.emotional-vocabulary-invalid-term
 business_rule: [BR-I16]
 description: "Scene character_state.emotional uses 'ecstatic' which is not in the canonical emotion vocabulary — Pass 3 must warn"
-schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass

@@ -1,7 +1,6 @@
 id: test.rule-without-scene
 business_rule: [BR-I7]
 description: "rule.unreferenced is not referenced in any scene's rules_in_effect — Pass 3 must warn"
-schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass

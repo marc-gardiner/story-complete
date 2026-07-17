@@ -11,7 +11,6 @@ description: >
   These are the real values that motivated the rule: 'high' and 'information-disclosed'
   were found in a spec repo whose universe validated clean, and 'state' in Story Complete's
   own curse-of-strahd universe.
-schema_version: "1.12"
 
 pass_1_result: fail
 pass_2_result: skip

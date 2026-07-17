@@ -194,6 +194,22 @@ def _issue_key(item: dict) -> tuple:
             item.get("field", ""), item.get("severity", ""))
 
 
+_CORPUS_PIN: Optional[str] = None
+
+
+def _corpus_schema_pin() -> str:
+    """The corpus-wide schema pin (nsm/test/CORPUS.yaml). Cached; empty if absent."""
+    global _CORPUS_PIN
+    if _CORPUS_PIN is None:
+        manifest = TEST_DIR / "CORPUS.yaml"
+        pin = ""
+        if manifest.is_file():
+            with manifest.open(encoding="utf-8") as f:
+                pin = str((yaml.safe_load(f) or {}).get("schema_version", ""))
+        _CORPUS_PIN = pin
+    return _CORPUS_PIN
+
+
 def _run_fixture(fixture_dir: Path) -> tuple[str, list[str]]:
     """
     Run validation against a single fixture.
@@ -221,18 +237,24 @@ def _run_fixture(fixture_dir: Path) -> tuple[str, list[str]]:
     with expected_path.open(encoding="utf-8") as f:
         expected = yaml.safe_load(f)
 
-    # Enforce that the fixture declares the current schema version. A stale
-    # schema_version means the fixture was authored against an older schema
-    # and may no longer reflect current validation behaviour.
-    exp_schema = expected.get("schema_version", "")
+    # Enforce that the corpus is pinned to the current schema version. The pin
+    # lives once in nsm/test/CORPUS.yaml — a schema bump updates one file, not 78.
+    # A fixture that deliberately asserts old-schema behaviour may declare its own
+    # schema_version in expected.yaml, which overrides the corpus pin and documents
+    # itself by existing. A stale pin fails loudly, exactly as the per-fixture pins
+    # used to, because a fixture authored against an older schema may no longer
+    # reflect current validation behaviour.
+    exp_schema = expected.get("schema_version", "") or _corpus_schema_pin()
     if exp_schema:
         schema_meta = _load_yaml_sections(NSM_DIR / "meta.schema.yaml")
         current_schema = schema_meta.get("version", "")
         if current_schema and exp_schema != current_schema:
+            where = ("expected.yaml" if expected.get("schema_version")
+                     else "nsm/test/CORPUS.yaml")
             return "fail", [
-                f"  schema_version: fixture declares '{exp_schema}', "
+                f"  schema_version: corpus pin declares '{exp_schema}', "
                 f"current schema is '{current_schema}' "
-                f"— update schema_version in expected.yaml"
+                f"— update schema_version in {where}"
             ]
 
     # Determine which nodes to load

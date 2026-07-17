@@ -1,7 +1,6 @@
 id: test.broken-character-ref
 business_rule: [BR-R1]
 description: "Scene references character.nonexistent which has no node file — Pass 2 must block"
-schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: fail
