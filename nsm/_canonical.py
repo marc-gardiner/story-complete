@@ -90,3 +90,63 @@ def canonicalize(raw: str) -> str:
 def content_hash(raw: str) -> str:
     """The content hash: sha256 of the canonical string, hex."""
     return hashlib.sha256(canonicalize(raw).encode("utf-8")).hexdigest()
+
+
+# ─── The second consumer: Marionette staleness (BR-M6) ──────────────────────
+#
+# Same primitive, different scope. BR-S19 hashes a whole node when a human
+# approves it; BR-M6 hashes a scene's conformance-relevant slice when an eval
+# runs, so a later spec edit makes the eval_result's claim visibly stale
+# ("conformance unknown", ARCHITECTURE.md § staleness). Defining the scope here,
+# beside content_hash, is what keeps "one fingerprint, two consumers" true —
+# an eval-writer that invented its own hash would be a second scheme to
+# reconcile forever.
+#
+# NOT YET LOAD-BEARING: no eval_result records this hash until Marionette's
+# eval-writer lands. It becomes as permanent as canonicalize() the moment the
+# first eval_result embeds one — change it before that, never after.
+
+def outcome_canonicalize(raw: str) -> str:
+    """The canonical string for a scene's conformance-relevant slice.
+
+    Covers exactly what an eval_result's claim depends on: the structured
+    outcome contract (`world_change`, key-sorted like the header) and the
+    declared `pass_threshold`, plus the `## Expected Outcomes` prose section —
+    the assertion list Marionette derives its checks from — normalized with the
+    same whitespace rules as the node body. Everything else in the scene
+    (setup prose, character state, connections) can change without invalidating
+    a conformance claim, and therefore stays out of the hash.
+    """
+    norm = raw.replace("\r\n", "\n")
+    m = _JSON_BLOCK_RE.search(norm)
+    if not m:
+        raise CanonicalizationError("node has no ```json header block")
+    try:
+        header = json.loads(m.group(1))
+    except json.JSONDecodeError as exc:
+        raise CanonicalizationError(f"JSON header does not parse: {exc}") from exc
+    if not isinstance(header, dict):
+        raise CanonicalizationError(
+            f"JSON header is a {type(header).__name__}, expected an object"
+        )
+
+    contract = {
+        "world_change":   header.get("world_change"),
+        "pass_threshold": header.get("pass_threshold"),
+    }
+
+    body = norm[m.end():]
+    section = re.search(
+        r"^##\s+Expected Outcomes\s*\n(.*?)(?=^##\s|\Z)", body,
+        re.MULTILINE | re.DOTALL,
+    )
+    outcomes_prose = section.group(1) if section else ""
+    outcomes_prose = re.sub(r"[ \t]+\n", "\n", outcomes_prose)
+    outcomes_prose = re.sub(r"\n+$", "\n", outcomes_prose) if outcomes_prose else ""
+
+    return _stable_json(contract) + "\n OUTCOMES \n" + outcomes_prose
+
+
+def outcome_block_hash(raw: str) -> str:
+    """The BR-M6 fingerprint: sha256 of the outcome-scope canonical string, hex."""
+    return hashlib.sha256(outcome_canonicalize(raw).encode("utf-8")).hexdigest()
