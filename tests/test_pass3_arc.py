@@ -1,7 +1,7 @@
 """Unit tests for nsm/_pass3_arc.py — DEEP arc health checks."""
 from pathlib import Path
-from _node_io import Issue, NodeFile
-from _pass3_arc import (
+from nsm._node_io import Issue, NodeFile
+from nsm._pass3_arc import (
     _p3_check_deep_d_stub_at_top,
     _p3_check_deep_e_unestimateable_arc,
     _p3_check_deep_p_no_ordering,

@@ -1,8 +1,8 @@
 """Unit tests for nsm/_pass3_telemetry.py — instrumentation registry checks."""
 from pathlib import Path
 from unittest.mock import patch
-from _node_io import Issue, NodeFile
-from _pass3_telemetry import _p3_check_telemetry
+from nsm._node_io import Issue, NodeFile
+from nsm._pass3_telemetry import _p3_check_telemetry
 
 
 def _make_node(node_id, node_type="scene", extra=None):
@@ -18,7 +18,7 @@ def _run(scenes=None, stories=None, registry=None):
     stories = stories or {}
     all_nodes = {**scenes, **stories}
     issues = []
-    with patch("_pass3_telemetry._load_instrumentation_registry",
+    with patch("nsm._pass3_telemetry._load_instrumentation_registry",
                return_value=registry if registry is not None else {}):
         _p3_check_telemetry(all_nodes, scenes, stories, issues)
     return issues

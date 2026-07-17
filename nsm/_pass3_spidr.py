@@ -11,16 +11,9 @@ Detects P (performance), I (interface), D (data), R (rules) dimensions.
 1 dimension → inform; 2 → warn; 3+ → block.
 """
 
-import sys as _sys
-from pathlib import Path as _Path
-
-_HERE = _Path(__file__).resolve().parent
-if str(_HERE) not in _sys.path:
-    _sys.path.insert(0, str(_HERE))
-
-from _node_io import Issue, NodeFile
-from _common import _get_preconditions, _get_rules_in_effect, _get_story_scenes
-from _common import _get_depends_on, gate_severity
+from ._node_io import Issue, NodeFile
+from ._common import _get_preconditions, _get_rules_in_effect, _get_story_scenes
+from ._common import _get_depends_on, gate_severity
 
 
 def _p3_check_spidr(

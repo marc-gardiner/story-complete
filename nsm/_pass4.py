@@ -10,17 +10,10 @@ run_pass_4 loads the universe. node for this universe and executes each
 assertion in assertions[] against the live node files.
 """
 
-import sys as _sys
-from pathlib import Path as _Path
-
-_HERE = _Path(__file__).resolve().parent
-if str(_HERE) not in _sys.path:
-    _sys.path.insert(0, str(_HERE))
-
 from typing import Optional
 
-from _node_io import Issue, NodeFile
-from _common import _get_outcome_ids, _get_story_scenes
+from ._node_io import Issue, NodeFile
+from ._common import _get_outcome_ids, _get_story_scenes
 
 
 def _traverse_field(header: dict, field_path: str):

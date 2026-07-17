@@ -11,12 +11,8 @@ logic. That guarantee is unfalsifiable if you cannot ask either one which versio
 is running — so `--version` is not a convenience, it is what makes the pin checkable.
 """
 
-import sys as _sys
 from pathlib import Path as _Path
-
 _HERE = _Path(__file__).resolve().parent
-if str(_HERE) not in _sys.path:
-    _sys.path.insert(0, str(_HERE))
 
 import tomllib
 from pathlib import Path
@@ -68,7 +64,7 @@ def schema_version() -> str:
     Reported alongside the engine version because they move independently: a spec repo
     hitting a new Pass 1 block needs to know which of the two changed under it.
     """
-    from _common import _load_yaml_sections
+    from ._common import _load_yaml_sections
     data = _load_yaml_sections(_HERE / "meta.schema.yaml")
     return str(data.get("version") or UNKNOWN)
 

@@ -24,7 +24,18 @@ downstream consumer rather than the full graph:
     gherkin       scenes — preconditions, interactions, expected outcomes (Given/When/Then)
     stakeholder   stories + scenes — journey prose and success conditions
 """
+
 from __future__ import annotations
+
+if __package__ in (None, ""):  # executed as a script: python tools/serialize.py
+    # Re-enter through the package so relative imports work, then hand over.
+    import runpy
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    runpy.run_module("tools.serialize", run_name="__main__")
+    raise SystemExit(0)
+
 
 import argparse
 import datetime
@@ -39,9 +50,9 @@ for _p in (_NSM_DIR, _TOOLS_DIR):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from _node_io import load_nodes, NodeFile  # type: ignore
-from _common import resolve_universes_dir  # type: ignore
-from _slices import SLICE_TYPES as _SLICE_TYPES, apply_slice as _apply_slice  # type: ignore
+from nsm._node_io import load_nodes, NodeFile  # type: ignore
+from nsm._common import resolve_universes_dir  # type: ignore
+from ._slices import SLICE_TYPES as _SLICE_TYPES, apply_slice as _apply_slice  # type: ignore
 
 ROOT = Path(__file__).resolve().parent.parent
 UNIVERSES = resolve_universes_dir()

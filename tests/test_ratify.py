@@ -10,16 +10,16 @@ from pathlib import Path
 
 import pytest
 
-from _canonical import (
+from nsm._canonical import (
     UNHASHED_HEADER_FIELDS,
     CanonicalizationError,
     canonicalize,
     content_hash,
 )
-from _ratify import sign, unsign
-from _node_io import parse_node
-from _pass1 import run_pass1
-from _node_io import load_nodes
+from nsm._ratify import sign, unsign
+from nsm._node_io import parse_node
+from nsm._pass1 import run_pass1
+from nsm._node_io import load_nodes
 
 _ROOT = Path(__file__).resolve().parent.parent
 

@@ -21,6 +21,16 @@ Non-negotiable rules observed:
   - Deterministic output for identical input.
 """
 
+if __package__ in (None, ""):  # executed as a script: python tools/mermaid_graph.py
+    # Re-enter through the package so relative imports work, then hand over.
+    import runpy
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    runpy.run_module("tools.mermaid_graph", run_name="__main__")
+    raise SystemExit(0)
+
+
 import argparse
 import json
 import re

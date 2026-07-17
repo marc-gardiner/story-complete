@@ -28,19 +28,12 @@ Each helper is defined in a focused sub-module:
                          D3 deep.p-no-ordering
 """
 
-import sys as _sys
-from pathlib import Path as _Path
-
-_HERE = _Path(__file__).resolve().parent
-if str(_HERE) not in _sys.path:
-    _sys.path.insert(0, str(_HERE))
-
 from typing import Optional
 
-from _node_io import Issue, NodeFile
-from _common import _apply_genre_override, _get_story_scenes, gate_severity
+from ._node_io import Issue, NodeFile
+from ._common import _apply_genre_override, _get_story_scenes, gate_severity
 
-from _pass3_graph import (
+from ._pass3_graph import (
     _p3_check_circular_follows_from,
     _p3_check_unresolved_contradictions,
     _p3_check_typed_precondition_outcomes,
@@ -57,40 +50,40 @@ from _pass3_graph import (
     _p3_check_interlude_at_boundaries,
     _p3_check_condition_satisfiability,
 )
-from _pass3_node_state import (
+from ._pass3_node_state import (
     _p3_check_character_state_completeness,
     _p3_check_emotional_arc_has_character_state,
     _p3_check_emotional_vocabulary,
     _p3_check_contrasts_with_shared_elements,
     _p3_check_parallel_follows_from_coexist,
 )
-from _pass3_coverage import (
+from ._pass3_coverage import (
     _p3_check_object_coverage,
     _p3_check_character_coverage,
     _p3_check_rule_coverage,
     _p3_check_object_adversarial_coverage,
 )
-from _pass3_invest import _p3_check_invest
-from _pass3_spidr import _p3_check_spidr
-from _pass3_propp import (
+from ._pass3_invest import _p3_check_invest
+from ._pass3_spidr import _p3_check_spidr
+from ._pass3_propp import (
     _p3_check_propp_sequence,
     _p3_check_propp_location_transition,
     _p3_check_propp_acquisition_outcome,
 )
-from _pass3_narrative import (
+from ._pass3_narrative import (
     _p3_check_greimas_undeclared_actant_role,
     _p3_check_greimas_opponent_mitigation,
     _p3_check_signal_reaction_symmetry,
     _p3_check_genette_focalization,
     _p3_check_branching_outcomes_required,
 )
-from _pass3_telemetry import _p3_check_telemetry
-from _pass3_arc import (
+from ._pass3_telemetry import _p3_check_telemetry
+from ._pass3_arc import (
     _p3_check_deep_d_stub_at_top,
     _p3_check_deep_e_unestimateable_arc,
     _p3_check_deep_p_no_ordering,
 )
-from _pass3_universe_role import _p3_check_universe_role_contract
+from ._pass3_universe_role import _p3_check_universe_role_contract
 
 
 def _stub_tainted_story_ids(nodes: dict[str, NodeFile]) -> set[str]:

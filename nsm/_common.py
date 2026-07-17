@@ -11,13 +11,6 @@ accessors, variable-injection resolver, YAML section loader, genre profile
 loader, and milestone filter shared across the pass modules.
 """
 
-import sys as _sys
-from pathlib import Path as _Path
-
-_HERE = _Path(__file__).resolve().parent
-if str(_HERE) not in _sys.path:
-    _sys.path.insert(0, str(_HERE))
-
 import re
 import tomllib
 from dataclasses import replace as dc_replace
@@ -32,7 +25,7 @@ except ImportError:
 # TYPE_PREFIXES and _infer_type_from_filename are re-exported so that every existing
 # `from _common import ...` keeps working. They are defined beside the parser, which is
 # the first thing that needs them and cannot import from here.
-from _node_io import Issue, NodeFile, TYPE_PREFIXES, _infer_type_from_filename
+from ._node_io import Issue, NodeFile, TYPE_PREFIXES, _infer_type_from_filename
 
 # Directory of this module; used for loading meta.* YAML files.
 _NSM_DIR = Path(__file__).resolve().parent

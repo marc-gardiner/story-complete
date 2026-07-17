@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from nsm_context import GUIDE_PATH, render_guide, _meta
+from tools.nsm_context import GUIDE_PATH, render_guide, _meta
 
 _ROOT = Path(__file__).resolve().parent.parent
 

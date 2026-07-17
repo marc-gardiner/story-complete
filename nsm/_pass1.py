@@ -13,16 +13,9 @@ with respect to validator state (they only read the node header) and do not
 short-circuit each other, preserving the original linear behaviour exactly.
 """
 
-import sys as _sys
-from pathlib import Path as _Path
-
-_HERE = _Path(__file__).resolve().parent
-if str(_HERE) not in _sys.path:
-    _sys.path.insert(0, str(_HERE))
-
-from _canonical import CanonicalizationError, content_hash
-from _node_io import Issue, NodeFile
-from _common import (
+from ._canonical import CanonicalizationError, content_hash
+from ._node_io import Issue, NodeFile
+from ._common import (
     TYPE_PREFIXES,
     _get_pass1_required,
     _get_pass1_warn_required,

@@ -23,12 +23,15 @@ validation logic lives in six internal modules (leading underscore):
     _cli.py       — argument parsing, output formatting, main() entry point
 """
 
-import sys as _sys
-from pathlib import Path as _Path
+if __package__ in (None, ""):  # executed as a script: python nsm/validate.py
+    # Re-enter through the package so relative imports work, then hand over.
+    import runpy
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    runpy.run_module("nsm.validate", run_name="__main__")
+    raise SystemExit(0)
 
-_HERE = _Path(__file__).resolve().parent
-if str(_HERE) not in _sys.path:
-    _sys.path.insert(0, str(_HERE))
 
 import sys
 from collections import Counter
@@ -40,15 +43,15 @@ try:
 except ImportError:
     sys.exit("Error: PyYAML is required.  Install with:  pip install pyyaml")
 
-from _node_io import NodeFile, Issue, parse_node, load_nodes
-from _common import (
+from ._node_io import NodeFile, Issue, parse_node, load_nodes
+from ._common import (
     apply_milestone_filter, _load_yaml_sections,
     _get_genre_profile, _load_genre_profiles, resolve_universes_dir, UniverseRootError,
 )
-from _pass1 import run_pass1
-from _pass2 import run_pass2
-from _pass3 import run_pass3
-from _pass4 import run_pass_4 as run_pass4
+from ._pass1 import run_pass1
+from ._pass2 import run_pass2
+from ._pass3 import run_pass3
+from ._pass4 import run_pass_4 as run_pass4
 
 # ─── Paths ───────────────────────────────────────────────────────────────────
 
@@ -333,7 +336,7 @@ def _run_fixture(fixture_dir: Path) -> tuple[str, list[str]]:
 
 def run_test_mode() -> int:
     """Run all fixtures, then verify BR ID coverage. Returns exit code (0=all pass, 1=some fail)."""
-    from check_rule_coverage import check_coverage
+    from .check_rule_coverage import check_coverage
 
     fixtures = sorted(TEST_DIR.iterdir())
     fixtures = [f for f in fixtures if f.is_dir() and (f / "expected.yaml").exists()]
@@ -387,5 +390,5 @@ def run_test_mode() -> int:
 
 
 if __name__ == "__main__":
-    import _cli
+    from . import _cli
     sys.exit(_cli.main())
