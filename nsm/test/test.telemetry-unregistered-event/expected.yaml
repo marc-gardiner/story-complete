@@ -1,4 +1,3 @@
-schema_version: "1.12"
 id: test.telemetry-unregistered-event
 business_rule: [BR-T2]
 description: >

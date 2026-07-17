@@ -11,7 +11,6 @@ description: >
   fixture is and is not saying: the *eval* failed, and the root-cause chain reports
   where to look. That is a finding about a recorded run, not a defect in the spec
   graph, so the spec validating clean is the correct result.
-schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass

@@ -22,7 +22,6 @@ description: >
   inform: adoption is additive and a universe that has not opted in stays untouched.
 
   Passes 2-4 skip because Pass 1 failed.
-schema_version: "1.12"
 
 pass_1_result: fail
 pass_2_result: skip

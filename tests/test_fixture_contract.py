@@ -100,3 +100,34 @@ class TestStalePathIsLoud:
         assert any("../../../nowhere" in d for d in diffs), (
             "the message must name the path the author has to fix"
         )
+
+
+# ─── Corpus schema pin (nsm/test/CORPUS.yaml) ────────────────────────────────
+
+class TestCorpusSchemaPin:
+    """One pin for the whole corpus — a schema bump updates one file, not 78."""
+
+    def test_corpus_pin_exists_and_matches_current_schema(self):
+        from nsm.validate import NSM_DIR, _corpus_schema_pin
+        from nsm._common import _load_yaml_sections
+        pin = _corpus_schema_pin()
+        assert pin, "nsm/test/CORPUS.yaml is missing or declares no schema_version"
+        current = str(_load_yaml_sections(NSM_DIR / "meta.schema.yaml").get("version"))
+        assert pin == current, (
+            f"corpus pin {pin!r} != current schema {current!r} — "
+            "update nsm/test/CORPUS.yaml with the schema bump"
+        )
+
+    def test_no_fixture_carries_a_redundant_pin(self):
+        """A per-fixture schema_version exists only to pin OLD behaviour; one that
+        merely repeats the corpus pin is churn reintroducing itself."""
+        import yaml
+        from nsm.validate import TEST_DIR, _corpus_schema_pin
+        pin = _corpus_schema_pin()
+        redundant = []
+        for exp in TEST_DIR.glob("*/expected.yaml"):
+            with exp.open(encoding="utf-8") as f:
+                declared = str((yaml.safe_load(f) or {}).get("schema_version", ""))
+            if declared and declared == pin:
+                redundant.append(exp.parent.name)
+        assert not redundant, f"fixtures repeating the corpus pin: {redundant}"

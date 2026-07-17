@@ -1,7 +1,6 @@
 id: test.object-no-adversarial-scene
 business_rule: [BR-I6]
 description: "object.test-obj is exercised only by a happy-path scene — no adversarial scene covers it; Pass 3 must warn"
-schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass
