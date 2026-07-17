@@ -48,9 +48,10 @@ Story Complete is a **validation service**. It does not provide an authoring too
 | ~~2~~ | ~~Engine packaging + hook templates (Goal #15)~~ | — | ✅ Complete 2026-07-11 — engine installs from a pinned tag; `nsm-validate` / `nsm-context` / `nsm-serialize` |
 | ~~3~~ | ~~GitHub Action merge gate — in-runner (Goal #10, internal variant)~~ | — | ✅ Complete 2026-07-11 — `action.yml` composite action; wheel published per release; branch protection makes the check required |
 | ~~4~~ | ~~Drift-detection minimum (Goal #13, first item)~~ | — | ✅ Complete 2026-07-11 — gate specs and gate code share one rule identity; divergence fails CI (BR-G11) |
-| **5** | Pilot universe + team onboarding (Goal #15) | **Author** | Build side unblocked. **Gated on the prior-inventions exclusion** (Goal #15 governance prerequisite) — the license now permits company use; the IP-ownership question does not |
-| **6** | Marionette Test Suite Validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #5 for a live target |
-| **7** | Cowork connector (Goal #10): hosted MCP vs sandbox-local | **Decide → Build** | The only tier that transmits universe content; Supabase + Fly.io provisioning are conditional on this decision |
+| **5** | Ratification — Story Complete as the single signer (Goal #15) | **Build** | **Next.** The pilot is signing now — 11 nodes at 2026-07-16, ~240 to go — under a hash the engine does not own. Every node signed before this ships is a node re-signed after, or a byte-for-byte compatibility burden forever. Defines the one fingerprint that #7 (BR-M6 staleness) then consumes for free |
+| **6** | Pilot universe + team onboarding (Goal #15) | **Author** | Build side unblocked. **Gated on the prior-inventions exclusion** (Goal #15 governance prerequisite) — the license now permits company use; the IP-ownership question does not |
+| **7** | Marionette Test Suite Validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #6 for a live target. Inherits the fingerprint from #5 rather than defining a second one |
+| **8** | Cowork connector (Goal #10): hosted MCP vs sandbox-local | **Decide → Build** | The only tier that transmits universe content; Supabase + Fly.io provisioning are conditional on this decision |
 
 *Removed from the stack (2026-07-10):* Product Pass ROI gate (Goal #12 — dissolved under company procurement), Universe Management Portal (Goal #11 — deferred; a key-issuance script suffices for one team), public presence (deferred — no external users on this track).
 
@@ -517,7 +518,7 @@ This is a genuine question about what a `rule.` node *is*, not a missing enum va
 
 - [ ] Decide: extend `rule.category` with `business-logic` (schema bump, engine release, backfill), or hold the NFR boundary and model business rules another way (a distinct node type, or as `object` outcomes and scene preconditions). Resolve before the pilot — a real product hit this in its first hour, so the pilot team will too
 
-**Open schema decision — a node nobody signed reads exactly like a node someone approved** `[surfaced by Chronium, 2026-07-16]`
+**Ratification — Story Complete is the single signer** `[surfaced by Chronium 2026-07-16; DECIDED 2026-07-16; Priority 5]`
 
 Chronium's ratification interview (`docs/ratification-interview.md`, branch `design/ratification-interview`) signs off a 252-node universe node by node. To do it, it had to build what the engine does not have: a per-node signature. `ratified: { by, on, sha }`, where `sha` is a content hash taken at signing time that excludes the `ratified` block itself — so re-signing never rots a signature, but a real content edit always does. The hash covers one node, so a late edit invalidates exactly that node's signature and nothing cascades.
 
@@ -529,8 +530,25 @@ The engine has no equivalent, and the gap is load-bearing. `status: active` asse
 
 **Known limit, and it bounds the claim rather than blocking it:** the hash is a convention, not cryptography. It is trivially computable, so an agent instructed to sign nodes will sign them. It catches the real failure — content edited after approval — and honest drift; it is not proof a human was involved. Git authorship remains the actual audit trail. Chronium's mechanism has the same property.
 
-- [ ] Decide: adopt `ratified` as an additive optional field with one Pass 1 check (BR-S19), or hold that approval state is the consuming repo's business and stays out of the engine. Cost of adoption is now small — optional field, no migration, no universe affected until it opts in by signing something. The fiddly part is canonicalization: exactly which bytes the hash covers, fixed once and permanently, or signatures break for reasons nobody can reconstruct. Chronium solved it in `tools/lib/node-hash.mjs` and the answer is readable
-- [ ] Decide separately whether the dependency-ordered worklist is engine tooling or stays in the consuming repo. It is a topological sort over the graph the validator already loads (Chronium orders the objects layer by inbound reference count) — but it is an optimisation against rework, not a correctness requirement, because the per-node hash holds regardless of signing order. Ships later than the rule, if at all
+**Decided 2026-07-16 — adopt, and the engine owns the signing.** Signing is not authoring. The human reads the node and decides; the engine records the decision and can later report that the record no longer matches. That is a deterministic operation on the graph, the same category as `nsm-validate` — and the engine is already designed to write to universes (`eval-writer.py` writes `eval_result.*` nodes back). Recording a signature is the same act as recording an eval result: the engine writing down a fact something else established. This does not reopen what was retired — the Obsidian plugin, the CMS, and the change-set model went because *deciding what a node says* belongs to the human and their harness. *Recording facts about the graph* was always the engine's. The line holds at deterministic graph operations (validate, serialize, ratify, eval-write); authoring stays where it was put.
+
+**Why this is Priority 5 and not a Marionette rider.** Chronium is signing now — 11 nodes at 2026-07-16, ~240 to go, every signature computed by its own `node-hash.mjs` because the engine has no hash to call. Each one is a signature under a scheme the engine does not own, so when the engine ships its own the two must agree byte-for-byte forever, or the signatures break and the campaign is re-run. At 11, discarding them is free; at 252 it is the whole interview. The window closes a little with every node signed, which is what makes this urgent rather than merely correct.
+
+**One fingerprint, two consumers.** BR-M6 (Marionette staleness: *"every `eval_result.*` node records a content hash of the scene's outcome block and declared `pass_threshold` at run time"* — `docs/ARCHITECTURE.md`) is the same primitive at a different scope: hash the content when a claim is made, compare later, distrust the claim if it drifted. BR-M6 protects *"the tests passed"*; BR-S19 protects *"a human approved this"*. Both are GAP, neither is built, so there is no legacy scheme to reconcile — define the canonicalization once now and Marionette consumes it for free at Priority 7. Define it twice and it is a drift surface in a repo that runs three tests to prevent exactly that.
+
+**What needs to be built** (standard sequence — BR-S19 is already catalogued, so the next step is the self-model):
+
+- [x] `docs/BUSINESS-RULES.md` — BR-S19 catalogued as GAP (PR #137)
+- [ ] `universes/story-complete/` — the self-model must declare the signing capability before it is built; if it does not describe it, it is unspecced. New/updated `object.` node for the signer, and the scene(s) that exercise it
+- [ ] `nsm/meta.schema.yaml` — `ratified: { by, on, sha }` as an additive optional field on every node type; schema version bump + changelog entry. Additive, so no backfill
+- [ ] **Canonicalization spec** — exactly which bytes the hash covers, fixed once and permanently: key ordering, unicode normalization, line endings, float formatting, whitespace, and the exclusion of the `ratified` block itself. This is the only genuinely hard part, and it is hard because it is irreversible — changing it later breaks every signature ever written, for reasons nobody can reconstruct from the failure. Chronium solved it once in `tools/lib/node-hash.mjs`; translate the answer rather than derive a new one
+- [ ] `nsm/test/test.stale-ratification-signature/` — the fixture, before the check
+- [ ] Pass 1 check implementing BR-S19: a `ratified` block whose `sha` no longer matches blocks. An absent block is not a finding
+- [ ] `nsm-ratify <node-id>` — the write command; the fourth console entrypoint alongside `nsm-validate` / `nsm-context` / `nsm-serialize`. Also `--unsign`
+- [ ] Report unsigned coverage as an `inform` (N of M signed), mirroring BR-T4 — the engine reports the number, the consuming repo's CI sets the bar. *"Nothing merges unless signed"* stays policy, not rule
+- [ ] Chronium migration: delete `node-hash.mjs` / `ratify-node.mjs` / `audit-ratification.mjs`, call the engine, re-sign the 11. Chronium already consumes the Python engine (`.story-complete.toml`, `universes_root = "universe"` — BR-G12), so this removes an implementation rather than adding an integration
+
+**Deferred — the dependency-ordered worklist.** Chronium's `build-ratification-order.mjs` is a topological sort over the graph the validator already loads (objects ordered by inbound reference count). It is an optimisation against rework, not a correctness requirement — the per-node hash holds regardless of signing order. It stays in Chronium until a second consumer wants it, and may never move.
 
 **Pilot:**
 - [ ] Pilot universe: ingest one real product area via `/new-universe`; green Pass 1–3; forward-spec one live feature before implementation
@@ -584,7 +602,7 @@ Source: `docs/research/context-substrate-landscape.md` — a survey of adjacent 
 - [ ] **Task-scoped context export (#3)** — the six-step story-scoped read sequence in `CLAUDE.md` is already specified and is better than what `nsm-context export` ships. Make `--scope story.X` the default and full-universe export the exception.
 - [ ] **Selective validation (#4)** — validate only changed nodes plus their downstream closure. Pass 2–3 are whole-graph operations (see Goal #10's note on incremental validation), so this is a *selection* optimisation over the loaded graph, not incremental validation in the Phase 5 stateful sense. Makes the merge gate fast enough to be invisible — the property that made architecture fitness functions stick where standalone validators died.
 
-**Not yet decided:** whether #1 becomes its own phase, folds into Goal #3b, or supersedes the Brownfield Test Suite Audit; whether the `z3-solver` dependency is acceptable; and whether #3 and #4 are promoted into the Active Priority Stack ahead of the pilot (Priority 5). Logged here so the candidates are not lost, not to force a sequencing decision today.
+**Not yet decided:** whether #1 becomes its own phase, folds into Goal #3b, or supersedes the Brownfield Test Suite Audit; whether the `z3-solver` dependency is acceptable; and whether #3 and #4 are promoted into the Active Priority Stack ahead of the pilot (Priority 6). Logged here so the candidates are not lost, not to force a sequencing decision today.
 
 **Positioning note:** the reference universes prove domain-agnosticism internally. To a VP Engineering evaluating a governance tool, `curse-of-strahd` as the largest universe in the repo carries a silent positioning cost. Worth a deliberate decision about the shop window rather than an accidental one.
 
