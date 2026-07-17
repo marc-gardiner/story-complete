@@ -1,7 +1,7 @@
 """Unit tests for nsm/_pass3_spidr.py — SPIDR decomposition gate checks."""
 from pathlib import Path
-from _node_io import Issue, NodeFile
-from _pass3_spidr import _p3_check_spidr
+from nsm._node_io import Issue, NodeFile
+from nsm._pass3_spidr import _p3_check_spidr
 
 
 def _make_node(node_id, node_type="scene", extra=None):

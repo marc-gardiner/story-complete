@@ -1,8 +1,8 @@
 """Unit tests for nsm/_pass3_graph.py — graph integrity checks."""
 from pathlib import Path
 
-from _node_io import Issue, NodeFile
-from _pass3_graph import (
+from nsm._node_io import Issue, NodeFile
+from nsm._pass3_graph import (
     _p3_check_circular_follows_from,
     _p3_check_unresolved_contradictions,
     _p3_check_typed_precondition_outcomes,

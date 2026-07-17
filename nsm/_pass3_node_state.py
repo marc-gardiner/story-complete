@@ -13,15 +13,8 @@ C3  contrasts_with shared elements (minimum 2 of {character, location, object})
 C4  runs_parallel_to / follows_from coexistence on the same pair
 """
 
-import sys as _sys
-from pathlib import Path as _Path
-
-_HERE = _Path(__file__).resolve().parent
-if str(_HERE) not in _sys.path:
-    _sys.path.insert(0, str(_HERE))
-
-from _node_io import Issue, NodeFile
-from _common import (
+from ._node_io import Issue, NodeFile
+from ._common import (
     _get_connections,
     _get_story_scenes,
     _load_emotion_vocabulary,

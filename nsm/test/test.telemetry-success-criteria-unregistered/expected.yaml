@@ -1,4 +1,3 @@
-schema_version: "1.12"
 id: test.telemetry-success-criteria-unregistered
 business_rule: [BR-T3]
 description: >

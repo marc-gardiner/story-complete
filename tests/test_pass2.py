@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from _node_io import Issue, NodeFile
-from _pass2 import (
+from nsm._node_io import Issue, NodeFile
+from nsm._pass2 import (
     _p2_missing,
     _p2_check_scene_refs,
     _p2_check_story_refs,

@@ -1,0 +1,13 @@
+# Fixture corpus manifest.
+#
+# One schema pin for the whole regression corpus. Every fixture is asserted
+# against this version; a schema bump updates THIS file instead of 78 separate
+# expected.yaml files (which is what a bump used to touch, mechanically and
+# meaninglessly). The check in validate._run_fixture fails every fixture loudly
+# when this pin is stale, which is the same signal the per-fixture pins gave —
+# minus the churn.
+#
+# A fixture that deliberately asserts old-schema behaviour may still declare
+# its own schema_version in expected.yaml; the per-fixture value overrides
+# this one and documents itself by existing.
+schema_version: "1.12"

@@ -11,15 +11,8 @@ D2  deep.e-unestimateable-arc — every story in arc lacks world_effects
 D3  deep.p-no-ordering        — no follows_from ordering between constituent stories
 """
 
-import sys as _sys
-from pathlib import Path as _Path
-
-_HERE = _Path(__file__).resolve().parent
-if str(_HERE) not in _sys.path:
-    _sys.path.insert(0, str(_HERE))
-
-from _node_io import Issue, NodeFile
-from _common import _get_connections
+from ._node_io import Issue, NodeFile
+from ._common import _get_connections
 
 
 def _p3_check_deep_d_stub_at_top(

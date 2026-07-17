@@ -53,7 +53,7 @@ def test_declared_path_loads_the_universe_node(name, fixture_dir, data):
     pass over checks that never ran. A tag_filter is the way to lose it — universe
     nodes need not carry tags — so this asserts the outcome rather than the mechanism.
     """
-    from _node_io import load_nodes
+    from nsm._node_io import load_nodes
 
     resolved = (fixture_dir / data["universe_path"]).resolve()
     nodes = load_nodes(resolved, data.get("tag_filter"))
@@ -81,7 +81,7 @@ class TestStalePathIsLoud:
         return dst
 
     def test_stale_path_fails_when_source_repo_is_present(self, tmp_path):
-        from validate import _run_fixture
+        from nsm.validate import _run_fixture
 
         fixture = self._fixture_copy(tmp_path, "../../../app")
         status, diffs = _run_fixture(fixture)
@@ -93,10 +93,41 @@ class TestStalePathIsLoud:
         assert any("does not resolve" in d for d in diffs)
 
     def test_failure_names_the_offending_path(self, tmp_path):
-        from validate import _run_fixture
+        from nsm.validate import _run_fixture
 
         fixture = self._fixture_copy(tmp_path, "../../../nowhere")
         _status, diffs = _run_fixture(fixture)
         assert any("../../../nowhere" in d for d in diffs), (
             "the message must name the path the author has to fix"
         )
+
+
+# ─── Corpus schema pin (nsm/test/CORPUS.yaml) ────────────────────────────────
+
+class TestCorpusSchemaPin:
+    """One pin for the whole corpus — a schema bump updates one file, not 78."""
+
+    def test_corpus_pin_exists_and_matches_current_schema(self):
+        from nsm.validate import NSM_DIR, _corpus_schema_pin
+        from nsm._common import _load_yaml_sections
+        pin = _corpus_schema_pin()
+        assert pin, "nsm/test/CORPUS.yaml is missing or declares no schema_version"
+        current = str(_load_yaml_sections(NSM_DIR / "meta.schema.yaml").get("version"))
+        assert pin == current, (
+            f"corpus pin {pin!r} != current schema {current!r} — "
+            "update nsm/test/CORPUS.yaml with the schema bump"
+        )
+
+    def test_no_fixture_carries_a_redundant_pin(self):
+        """A per-fixture schema_version exists only to pin OLD behaviour; one that
+        merely repeats the corpus pin is churn reintroducing itself."""
+        import yaml
+        from nsm.validate import TEST_DIR, _corpus_schema_pin
+        pin = _corpus_schema_pin()
+        redundant = []
+        for exp in TEST_DIR.glob("*/expected.yaml"):
+            with exp.open(encoding="utf-8") as f:
+                declared = str((yaml.safe_load(f) or {}).get("schema_version", ""))
+            if declared and declared == pin:
+                redundant.append(exp.parent.name)
+        assert not redundant, f"fixtures repeating the corpus pin: {redundant}"

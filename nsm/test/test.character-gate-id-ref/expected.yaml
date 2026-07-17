@@ -4,7 +4,6 @@ description: >
   Scene declares character_gate as a bare character node ID ("character.test-char") instead
   of an attribute expression — Pass 1 must warn; character_gate must reference an attribute,
   not a node ID.
-schema_version: "1.12"
 
 pass_1_result: warn
 pass_2_result: pass

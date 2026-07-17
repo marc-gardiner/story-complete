@@ -5,7 +5,6 @@ description: >
   story (spine position 3). The predecessor has a higher Proppian ordinal —
   the arc moves backward through the product value sequence, triggering
   propp.sequence-violation block on story.violating-story.
-schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass

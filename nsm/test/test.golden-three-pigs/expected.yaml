@@ -11,7 +11,6 @@ description: >
   disagreed, and the description was right. The universe has zero warnings and zero
   blocks; its only two findings are SPIDR advisories, one of which states "no action
   required" in its own text. The canonical happy-path fixture is now actually green.
-schema_version: "1.12"
 
 # This fixture validates the live three-pigs universe. It contains no inline node
 # files — the universe lives in universes/three-pigs/.

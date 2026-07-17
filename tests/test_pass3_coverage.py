@@ -1,7 +1,7 @@
 """Unit tests for nsm/_pass3_coverage.py — object/character/rule coverage checks."""
 from pathlib import Path
-from _node_io import Issue, NodeFile
-from _pass3_coverage import (
+from nsm._node_io import Issue, NodeFile
+from nsm._pass3_coverage import (
     _p3_check_object_coverage,
     _p3_check_character_coverage,
     _p3_check_rule_coverage,

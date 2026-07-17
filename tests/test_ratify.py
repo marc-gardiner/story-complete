@@ -10,16 +10,16 @@ from pathlib import Path
 
 import pytest
 
-from _canonical import (
+from nsm._canonical import (
     UNHASHED_HEADER_FIELDS,
     CanonicalizationError,
     canonicalize,
     content_hash,
 )
-from _ratify import sign, unsign
-from _node_io import parse_node
-from _pass1 import run_pass1
-from _node_io import load_nodes
+from nsm._ratify import sign, unsign
+from nsm._node_io import parse_node
+from nsm._pass1 import run_pass1
+from nsm._node_io import load_nodes
 
 _ROOT = Path(__file__).resolve().parent.parent
 
@@ -187,3 +187,58 @@ def test_no_inform_when_nothing_is_signed(tmp_path):
         ' "universe_role": "test-fixture"}\n```\n', encoding="utf-8")
     assert not [i for i in _issues_for(tmp_path)
                 if i.rule_id == "schema.ratification-coverage"]
+
+
+# ─── The outcome-block scope (BR-M6 — defined ahead of its consumer) ─────────
+
+SCENE = """```json
+{
+  "id": "scene.example",
+  "type": "scene",
+  "version": "1.0",
+  "status": "active",
+  "owned_by": "test",
+  "pass_threshold": 0.9,
+  "world_change": [
+    { "id": "thing-done", "description": "the thing happened", "outcome_type": "signal" }
+  ]
+}
+```
+
+# Scene: Example
+
+## Setup
+
+Some setup prose.
+
+## Expected Outcomes
+
+- **The thing happens** - severity: blocking
+
+## When It Goes Wrong
+
+The thing does not happen.
+"""
+
+
+class TestOutcomeBlockHash:
+    def test_covers_outcome_contract_and_expected_outcomes(self):
+        from nsm._canonical import outcome_block_hash
+        base = outcome_block_hash(SCENE)
+        assert base != outcome_block_hash(SCENE.replace('"thing-done"', '"other"'))
+        assert base != outcome_block_hash(SCENE.replace("0.9", "0.8"))
+        assert base != outcome_block_hash(
+            SCENE.replace("**The thing happens**", "**A different thing happens**"))
+
+    def test_ignores_everything_outside_the_conformance_slice(self):
+        from nsm._canonical import outcome_block_hash
+        base = outcome_block_hash(SCENE)
+        assert base == outcome_block_hash(SCENE.replace("Some setup prose.", "Rewritten setup."))
+        assert base == outcome_block_hash(SCENE.replace("does not happen.", "fails loudly."))
+        assert base == outcome_block_hash(SCENE.replace('"active"', '"draft"'))
+
+    def test_normalization_matches_node_scope_rules(self):
+        from nsm._canonical import outcome_block_hash
+        assert outcome_block_hash(SCENE) == outcome_block_hash(SCENE.replace("\n", "\r\n"))
+        assert outcome_block_hash(SCENE) == outcome_block_hash(
+            SCENE.replace("severity: blocking", "severity: blocking   "))

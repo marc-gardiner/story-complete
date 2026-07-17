@@ -21,7 +21,6 @@ description: >
 
   Pass 2, 3 and 4 skip because Pass 1 failed — which is also why a broken node never
   reaches a later pass with an empty header.
-schema_version: "1.12"
 
 pass_1_result: fail
 pass_2_result: skip

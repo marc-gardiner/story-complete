@@ -5,7 +5,6 @@ description: >
   resolution) with no coverage_role and no legacy semantic scene_type values.
   INVEST V and T must both warn: structural narrative position does not declare
   which scene proves value delivery or which specifies a failure mode.
-schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass

@@ -23,12 +23,15 @@ validation logic lives in six internal modules (leading underscore):
     _cli.py       — argument parsing, output formatting, main() entry point
 """
 
-import sys as _sys
-from pathlib import Path as _Path
+if __package__ in (None, ""):  # executed as a script: python nsm/validate.py
+    # Re-enter through the package so relative imports work, then hand over.
+    import runpy
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    runpy.run_module("nsm.validate", run_name="__main__")
+    raise SystemExit(0)
 
-_HERE = _Path(__file__).resolve().parent
-if str(_HERE) not in _sys.path:
-    _sys.path.insert(0, str(_HERE))
 
 import sys
 from collections import Counter
@@ -40,15 +43,15 @@ try:
 except ImportError:
     sys.exit("Error: PyYAML is required.  Install with:  pip install pyyaml")
 
-from _node_io import NodeFile, Issue, parse_node, load_nodes
-from _common import (
+from ._node_io import NodeFile, Issue, parse_node, load_nodes
+from ._common import (
     apply_milestone_filter, _load_yaml_sections,
     _get_genre_profile, _load_genre_profiles, resolve_universes_dir, UniverseRootError,
 )
-from _pass1 import run_pass1
-from _pass2 import run_pass2
-from _pass3 import run_pass3
-from _pass4 import run_pass_4 as run_pass4
+from ._pass1 import run_pass1
+from ._pass2 import run_pass2
+from ._pass3 import run_pass3
+from ._pass4 import run_pass_4 as run_pass4
 
 # ─── Paths ───────────────────────────────────────────────────────────────────
 
@@ -98,13 +101,43 @@ def _result_from_issues(issues: list[Issue], skip: bool = False) -> str:
     return "pass"
 
 
+# ─── Pass registry ────────────────────────────────────────────────────────────
+#
+# The ordered table of validation passes. Each entry declares its number, the
+# result key it reports under, which earlier passes gate it (skip when any gate
+# reports fail or skip), and how to invoke it against the loaded nodes plus the
+# universe context (genre profile, depth) and the issues of earlier passes.
+#
+# This is the extension seam: a new pass — Marionette's deterministic
+# conformance layers are the intended next occupant — registers a row here
+# instead of forking the orchestrator. validate_universe knows how to run a
+# table of passes; it no longer knows what the passes are.
+
+_PASSES: tuple[tuple[int, str, tuple[int, ...], object], ...] = (
+    (1, "pass_1_result", (),   lambda nodes, ctx, prior: run_pass1(nodes)),
+    (2, "pass_2_result", (1,), lambda nodes, ctx, prior: run_pass2(
+        nodes, prior[1], depth=ctx["depth"])),
+    (3, "pass_3_result", (2,), lambda nodes, ctx, prior: run_pass3(
+        nodes,
+        genre_overrides=ctx["genre_overrides"],
+        genre_rule_ids=ctx["genre_rule_ids"],
+        coherence_model=ctx["coherence_model"],
+        genre=ctx["genre"],
+        universe_role=ctx["universe_role"],
+    )),
+    # Pass 4 gates on Pass 2, not Pass 3 — universe assertions only need
+    # references to resolve, and a semantic warn must not hide an assertion result.
+    (4, "pass_4_result", (2,), lambda nodes, ctx, prior: run_pass4(nodes)),
+)
+
+
 def validate_universe(
     nodes: dict[str, NodeFile],
     as_of: Optional[str] = None,
     depth: int = 1,
     perspective: Optional[str] = None,
 ) -> dict:
-    """Run all passes and return a result dict."""
+    """Run every registered pass in order and return a result dict."""
     if as_of:
         nodes = apply_milestone_filter(nodes, as_of)
 
@@ -137,42 +170,34 @@ def validate_universe(
             or perspective in (n.header.get("tags") or [])
         }
 
-    p1 = run_pass1(nodes)
-    p1_result = _result_from_issues(p1)
+    ctx = {
+        "depth":           depth,
+        "genre":           genre,
+        "genre_overrides": genre_overrides,
+        "genre_rule_ids":  genre_rule_ids,
+        "coherence_model": coherence_model,
+        "universe_role":   universe_role,
+    }
 
-    skip_p2 = p1_result == "fail"
-    p2 = [] if skip_p2 else run_pass2(nodes, p1, depth=depth)
-    p2_result = _result_from_issues(p2, skip=skip_p2)
+    # Stories whose scenes[] still reference unauthored stub scenes are deferred
+    # per-story inside run_pass3 (not a universe-wide skip — clean stories are
+    # still validated). Skipping here is only ever whole-pass gating.
+    prior: dict[int, list[Issue]] = {}
+    results: dict[str, str] = {}
+    all_issues: list[Issue] = []
+    for num, key, gates, run in _PASSES:
+        skipped = any(results[f"pass_{g}_result"] in ("fail", "skip") for g in gates)
+        issues = [] if skipped else run(nodes, ctx, prior)
+        prior[num] = issues
+        results[key] = _result_from_issues(issues, skip=skipped)
+        all_issues += issues
 
-    # Pass 3 runs whenever Pass 2 did not fail. Stories whose scenes[] still
-    # reference unauthored stub scenes are deferred per-story inside run_pass3
-    # (not a universe-wide skip — clean stories are still validated).
-    skip_p3 = p2_result in ("fail", "skip")
-    p3 = [] if skip_p3 else run_pass3(
-        nodes,
-        genre_overrides=genre_overrides,
-        genre_rule_ids=genre_rule_ids,
-        coherence_model=coherence_model,
-        genre=genre,
-        universe_role=universe_role,
-    )
-    p3_result = _result_from_issues(p3, skip=skip_p3)
-
-    # Pass 4 runs independently of Pass 3 — only needs Pass 2 to have passed
-    skip_p4 = p2_result in ("fail", "skip")
-    p4 = [] if skip_p4 else run_pass4(nodes)
-    p4_result = _result_from_issues(p4, skip=skip_p4)
-
-    all_issues = p1 + p2 + p3 + p4
     failures = [i for i in all_issues if i.severity == "block"]
     warnings = [i for i in all_issues if i.severity == "warn"]
     informs  = [i for i in all_issues if i.severity == "inform"]
 
     return {
-        "pass_1_result":   p1_result,
-        "pass_2_result":   p2_result,
-        "pass_3_result":   p3_result,
-        "pass_4_result":   p4_result,
+        **results,
         "genre":           genre,
         "genre_overrides": genre_overrides,
         "scoped_overlay":  scoped_overlay,
@@ -189,6 +214,22 @@ def validate_universe(
 def _issue_key(item: dict) -> tuple:
     return (item.get("node_id", ""), item.get("pass", 0),
             item.get("field", ""), item.get("severity", ""))
+
+
+_CORPUS_PIN: Optional[str] = None
+
+
+def _corpus_schema_pin() -> str:
+    """The corpus-wide schema pin (nsm/test/CORPUS.yaml). Cached; empty if absent."""
+    global _CORPUS_PIN
+    if _CORPUS_PIN is None:
+        manifest = TEST_DIR / "CORPUS.yaml"
+        pin = ""
+        if manifest.is_file():
+            with manifest.open(encoding="utf-8") as f:
+                pin = str((yaml.safe_load(f) or {}).get("schema_version", ""))
+        _CORPUS_PIN = pin
+    return _CORPUS_PIN
 
 
 def _run_fixture(fixture_dir: Path) -> tuple[str, list[str]]:
@@ -218,18 +259,24 @@ def _run_fixture(fixture_dir: Path) -> tuple[str, list[str]]:
     with expected_path.open(encoding="utf-8") as f:
         expected = yaml.safe_load(f)
 
-    # Enforce that the fixture declares the current schema version. A stale
-    # schema_version means the fixture was authored against an older schema
-    # and may no longer reflect current validation behaviour.
-    exp_schema = expected.get("schema_version", "")
+    # Enforce that the corpus is pinned to the current schema version. The pin
+    # lives once in nsm/test/CORPUS.yaml — a schema bump updates one file, not 78.
+    # A fixture that deliberately asserts old-schema behaviour may declare its own
+    # schema_version in expected.yaml, which overrides the corpus pin and documents
+    # itself by existing. A stale pin fails loudly, exactly as the per-fixture pins
+    # used to, because a fixture authored against an older schema may no longer
+    # reflect current validation behaviour.
+    exp_schema = expected.get("schema_version", "") or _corpus_schema_pin()
     if exp_schema:
         schema_meta = _load_yaml_sections(NSM_DIR / "meta.schema.yaml")
         current_schema = schema_meta.get("version", "")
         if current_schema and exp_schema != current_schema:
+            where = ("expected.yaml" if expected.get("schema_version")
+                     else "nsm/test/CORPUS.yaml")
             return "fail", [
-                f"  schema_version: fixture declares '{exp_schema}', "
+                f"  schema_version: corpus pin declares '{exp_schema}', "
                 f"current schema is '{current_schema}' "
-                f"— update schema_version in expected.yaml"
+                f"— update schema_version in {where}"
             ]
 
     # Determine which nodes to load
@@ -333,7 +380,7 @@ def _run_fixture(fixture_dir: Path) -> tuple[str, list[str]]:
 
 def run_test_mode() -> int:
     """Run all fixtures, then verify BR ID coverage. Returns exit code (0=all pass, 1=some fail)."""
-    from check_rule_coverage import check_coverage
+    from .check_rule_coverage import check_coverage
 
     fixtures = sorted(TEST_DIR.iterdir())
     fixtures = [f for f in fixtures if f.is_dir() and (f / "expected.yaml").exists()]
@@ -387,5 +434,5 @@ def run_test_mode() -> int:
 
 
 if __name__ == "__main__":
-    import _cli
+    from . import _cli
     sys.exit(_cli.main())

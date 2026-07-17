@@ -8,7 +8,6 @@ description: >
   — no stub nodes remain. The only permitted warnings are: INVEST I warns for
   intentionally chained stories, and SPIDR advisory informs/soft-blocks. Any blocking
   failure in this fixture means the product spec has drifted from its own validator.
-schema_version: "1.12"
 
 universe_path: "../../../universes/story-complete"
 
