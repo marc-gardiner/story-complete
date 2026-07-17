@@ -30,6 +30,20 @@
     "emotional": "exposed",
     "shift": "The party has crossed into the ruins and the feeling of being watched has not diminished \u2014 it has become a certainty; they are in someone's domain, and that someone knows it"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.ruins-of-berez-approach/o1",
+      "outcome": "The party is inside the ruins of Berez and has identified the elevated hut as Baba Lysaga's residence"
+    },
+    {
+      "id": "scene.ruins-of-berez-approach/o2",
+      "outcome": "The party understands that the scarecrows are not decorative and are watching them; stealth through this area is extremely difficult"
+    },
+    {
+      "id": "scene.ruins-of-berez-approach/o3",
+      "outcome": "Any party member who takes damage from the cold water or the creatures within it should be noted; the ruins are not just difficult terrain \u2014 they are an environment designed to weaken intruders before they reach the hut"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.winery-quest-start"

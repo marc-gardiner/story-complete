@@ -36,6 +36,24 @@
     }
   ],
   "tags": ["story-complete", "product-governance"],
+  "expected_outcomes": [
+    {
+      "id": "scene.telemetry-validated/o1",
+      "outcome": "**Every referenced telemetry event resolves to the registry** — no scene or story names a `telemetry.event` absent from `nsm/meta.instrumentation-registry.yaml`."
+    },
+    {
+      "id": "scene.telemetry-validated/o2",
+      "outcome": "**No blocking outcome is unobservable** — every blocking expected outcome that should be measured in production carries a telemetry binding, or its absence is a deliberate, reviewed choice."
+    },
+    {
+      "id": "scene.telemetry-validated/o3",
+      "outcome": "**The coverage summary is emitted and actionable** — the universe-level inform reports the instrumented proportion of blocking outcomes, and each gap names a node ID and field path."
+    },
+    {
+      "id": "scene.telemetry-validated/o4",
+      "outcome": "**The telemetry pass is deterministic** — it reads only the static registry; no API call is made inside Pass 3."
+    }
+  ],
   "connections": {
     "follows_from": ["scene.pass3-passed"],
     "leads_to": ["scene.universe-fixture-passes"],

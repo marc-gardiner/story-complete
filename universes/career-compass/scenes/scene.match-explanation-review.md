@@ -30,6 +30,32 @@
       "outcome_type": "state-change"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.match-explanation-review/o1",
+      "outcome": "**The explanation names at least two specific profile elements and articulates their relevance to this job** — not \"your healthcare background\" but the skill within that background; not \"your certificate\" but the skill within that certificate."
+    },
+    {
+      "id": "scene.match-explanation-review/o2",
+      "outcome": "**The attribution ranking reflects the role's requirements, not the character's tenure** — a role that values SQL should rank the certificate contribution correctly relative to twelve years of clinical experience; the explanation should not mechanically favour time-in-role."
+    },
+    {
+      "id": "scene.match-explanation-review/o3",
+      "outcome": "**{{character.name}} leaves with a calibrated understanding of what the relevance signal means** — she can now interpret \"Strong match\" relative to \"Good match\" because she knows what drove the strong signal; she can use this to evaluate other results without opening each one."
+    },
+    {
+      "id": "scene.match-explanation-review/o4",
+      "outcome": "**The explanation is readable without technical vocabulary** — {{character.name}} has moderate technical comfort; the explanation should not require her to interpret statistical language."
+    },
+    {
+      "id": "scene.match-explanation-review/o5",
+      "outcome": "**The explanation loaded within the latency bound implied by the session** — she already waited for results; a second wait for the explanation converts patience into anxiety."
+    },
+    {
+      "id": "scene.match-explanation-review/o6",
+      "outcome": "**The panel has a clear path back to results without disrupting the results list** — she returns to where she was, with the result card in context."
+    }
+  ],
   "connections": {
     "follows_from": ["scene.first-match-encounter"],
     "leads_to": ["scene.saving-a-result"],

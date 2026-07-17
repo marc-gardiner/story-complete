@@ -35,6 +35,20 @@
     "emotional": "unsettled",
     "shift": "Lady Wachter is clearly the more rational of the two faction leaders, which makes her devil-worship feel more deliberate and therefore more dangerous than the Baron's sincere delusion"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.meeting-lady-wachter/o1",
+      "outcome": "The party meets Lady Wachter and understands her political position and her proposal"
+    },
+    {
+      "id": "scene.meeting-lady-wachter/o2",
+      "outcome": "The party receives a credible, internally coherent case for deposing the Baron with Lady Wachter's support"
+    },
+    {
+      "id": "scene.meeting-lady-wachter/o3",
+      "outcome": "The party notices at least one indicator of Lady Wachter's religious practices and understands that her worldview is not simply pragmatic but involves deliberate cultivation of dark power"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.meeting-baron-vallakovich"

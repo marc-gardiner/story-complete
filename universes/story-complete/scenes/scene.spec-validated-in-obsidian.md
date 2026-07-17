@@ -49,6 +49,24 @@
     "product-governance",
     "phase-5"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.spec-validated-in-obsidian/o1",
+      "outcome": "**Validation failures are displayed inline within 2 seconds of file save** \u2014 the feedback latency does not force a terminal context switch to remain efficient."
+    },
+    {
+      "id": "scene.spec-validated-in-obsidian/o2",
+      "outcome": "**Every inline annotation includes the node ID, field path, and issue reason** \u2014 the annotation is actionable; the spec-author does not need to open the validator report to understand the issue."
+    },
+    {
+      "id": "scene.spec-validated-in-obsidian/o3",
+      "outcome": "**Re-saving after a correction clears the resolved annotation** \u2014 the plugin does not persist stale results; each save produces a fresh validation run."
+    },
+    {
+      "id": "scene.spec-validated-in-obsidian/o4",
+      "outcome": "**The spec-author corrects at least one issue without opening a terminal** \u2014 the closed feedback loop is demonstrated, not just available."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.node-authored"

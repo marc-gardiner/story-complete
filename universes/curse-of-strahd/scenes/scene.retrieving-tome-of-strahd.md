@@ -28,6 +28,20 @@
     "artifacts",
     "tome"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.retrieving-tome-of-strahd/o1",
+      "outcome": "The party has obtained the Tome of Strahd and read crucial passages"
+    },
+    {
+      "id": "scene.retrieving-tome-of-strahd/o2",
+      "outcome": "The party now understands Strahd's weaknesses and vulnerabilities"
+    },
+    {
+      "id": "scene.retrieving-tome-of-strahd/o3",
+      "outcome": "The party has accessed Strahd's most intimate possessions and he will be enraged"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.tarokka-reading"

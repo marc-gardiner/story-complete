@@ -55,6 +55,20 @@
     "faith",
     "consequence"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.doru-fate-resolved/o1",
+      "outcome": "Doru's fate is finalized — destroyed, or the party departs with him still imprisoned"
+    },
+    {
+      "id": "scene.doru-fate-resolved/o2",
+      "outcome": "Father Donavich receives whatever closure the party's choice allows him"
+    },
+    {
+      "id": "scene.doru-fate-resolved/o3",
+      "outcome": "The party has direction: Tser Pool and Madam Eva"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.doru-confrontation"

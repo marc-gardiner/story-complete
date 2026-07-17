@@ -22,6 +22,24 @@
       "outcome_type": "verification"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.design-accepted/o1",
+      "outcome": "outcome: The compliance summary shows a green result for every approved requirement severity: blocking"
+    },
+    {
+      "id": "scene.design-accepted/o2",
+      "outcome": "outcome: The verdict field explicitly states \"Approved\" and lists the requirements version the design was evaluated against severity: blocking"
+    },
+    {
+      "id": "scene.design-accepted/o3",
+      "outcome": "outcome: Engineering receives an automated notification that implementation may proceed severity: blocking"
+    },
+    {
+      "id": "scene.design-accepted/o4",
+      "outcome": "outcome: The approval record is stored with the review ID, PM identity, timestamp, and requirements version \u2014 not just a boolean flag severity: warning"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.design-proposal-submitted"],
     "leads_to": [],

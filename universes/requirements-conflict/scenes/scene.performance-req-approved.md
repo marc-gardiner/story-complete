@@ -22,6 +22,24 @@
       "outcome_type": "state-change"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.performance-req-approved/o1",
+      "outcome": "outcome: The requirement moves from pending review to the approved set on PM confirmation severity: blocking"
+    },
+    {
+      "id": "scene.performance-req-approved/o2",
+      "outcome": "outcome: The conflict checker runs on the updated approved set immediately after approval and reports clean severity: blocking"
+    },
+    {
+      "id": "scene.performance-req-approved/o3",
+      "outcome": "outcome: The approved requirement is visible as a reference target for future design proposals and for the conflict checker when new requirements are submitted severity: blocking"
+    },
+    {
+      "id": "scene.performance-req-approved/o4",
+      "outcome": "outcome: The registry records the approvers, timestamps, and the PM's clarifying edit as part of the requirement's history severity: warning"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.requirement-drafting"],
     "leads_to": ["scene.completeness-req-conflict-flagged", "scene.design-proposal-submitted"],

@@ -36,6 +36,20 @@
     "emotional": "heavy",
     "shift": "The party has made a decision that cannot be unmade, for someone else's son, in front of that someone else — and they will carry the weight of whatever they chose"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.doru-confrontation/o1",
+      "outcome": "The party reaches a resolution on Doru's fate — one of the three available outcomes is selected and enacted"
+    },
+    {
+      "id": "scene.doru-confrontation/o2",
+      "outcome": "The party learns from Doru about the failed expedition in more detail than Donavich could provide, including the involvement of a mysterious old man"
+    },
+    {
+      "id": "scene.doru-confrontation/o3",
+      "outcome": "If Doru is slain, Father Donavich's grief either breaks him completely or, paradoxically, begins to restore his faith — the resolution of uncertainty can do that to a person"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.meeting-father-donavich"

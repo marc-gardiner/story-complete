@@ -33,6 +33,20 @@
     "emotional": "uneasy",
     "shift": "The town is walled and populated, which is better than the woods, but the mandatory cheer is a different kind of wrong — not supernatural, but deeply human, and perhaps more difficult to navigate"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.vallaki-arrival/o1",
+      "outcome": "The party enters Vallaki successfully and establishes themselves in the town"
+    },
+    {
+      "id": "scene.vallaki-arrival/o2",
+      "outcome": "The party understands that Vallaki is governed by mandatory optimism and that the Baron's political authority is enforced by real consequences"
+    },
+    {
+      "id": "scene.vallaki-arrival/o3",
+      "outcome": "The party identifies that the festival requirement is a mechanism for the Baron to demonstrate control, not a genuine attempt to break Strahd's curse"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.departure-to-vallaki"

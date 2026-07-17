@@ -40,6 +40,20 @@
     "artifacts",
     "milestone"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.artifacts-assembled/o1",
+      "outcome": "The party confirms they hold all three artifacts"
+    },
+    {
+      "id": "scene.artifacts-assembled/o2",
+      "outcome": "The party is now ready to face Strahd directly"
+    },
+    {
+      "id": "scene.artifacts-assembled/o3",
+      "outcome": "The party feels the weight of what is coming and the knowledge that many have tried this path before and failed"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.locating-holy-symbol",

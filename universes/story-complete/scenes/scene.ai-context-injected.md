@@ -46,6 +46,24 @@
     "product-governance",
     "happy-path"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.ai-context-injected/o1",
+      "outcome": "**The AI tool's response names specific node IDs from the universe** \u2014 not generic product architecture language, but the actual scene and object IDs from the spec."
+    },
+    {
+      "id": "scene.ai-context-injected/o2",
+      "outcome": "**The AI tool cites world_change outcome IDs when describing event flows** \u2014 `schema-conformant`, `references-resolved`, `semantic-graph-valid`, not \"the validation completes.\""
+    },
+    {
+      "id": "scene.ai-context-injected/o3",
+      "outcome": "**The response does not contradict any rule node's assertion** \u2014 the AI's recommendations must be consistent with `rule.determinism-boundary`, `rule.scene-as-fixture`, etc."
+    },
+    {
+      "id": "scene.ai-context-injected/o4",
+      "outcome": "**The AI tool distinguishes between active and stub nodes** \u2014 it does not describe `object.llm-authoring-layer` capabilities as present in the current product."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.universe-serialized"

@@ -28,6 +28,28 @@
     "poc",
     "fiction"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.aftermath-in-the-brick-house/o1",
+      "outcome": "**All three pigs acknowledge what happened without blame** — the first two pigs' choices are acknowledged as choices that did not hold, not as mistakes of character; {{primary_character.name}}'s choice is acknowledged as having worked, without framing it as superiority."
+    },
+    {
+      "id": "scene.aftermath-in-the-brick-house/o2",
+      "outcome": "**{{primary_character.name}}'s invitation is honoured** — the shelter is shared; the world state from `scene.pigs-choose-materials` (\"come to mine if yours falls\") is resolved here."
+    },
+    {
+      "id": "scene.aftermath-in-the-brick-house/o3",
+      "outcome": "**The wolf's departure is confirmed as permanent for now** — the pigs do not know if the wolf will return; the scene acknowledges this uncertainty without leaving it as unresolved tension; for now, they are safe."
+    },
+    {
+      "id": "scene.aftermath-in-the-brick-house/o4",
+      "outcome": "**The emotional resolution is relief, not triumph** — the brick house held because of good design under uncertainty; the tone acknowledges that a different bet — a stronger wolf, a weaker batch of bricks — could have produced a different outcome."
+    },
+    {
+      "id": "scene.aftermath-in-the-brick-house/o5",
+      "outcome": "**The story's claim about `rule.structural-integrity` is fully demonstrated** — the rule has now been tested across three inputs (straw failed, sticks failed, brick held); the world_effects of `story.three-pigs-survival` are complete."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.wolf-challenges-brick-house"

@@ -31,6 +31,28 @@
     "emotional": "confident",
     "shift": "the fix reproduces the expected outcome against the exact steps that previously demonstrated the failure"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.fix-applied/o1",
+      "outcome": "outcome: The fix is verified by running the original reproduction steps against the patched staging instance severity: blocking"
+    },
+    {
+      "id": "scene.fix-applied/o2",
+      "outcome": "outcome: The original failure no longer occurs \u2014 the save action persists data and the endpoint returns the correct response severity: blocking"
+    },
+    {
+      "id": "scene.fix-applied/o3",
+      "outcome": "outcome: The fix is linked to the issue in the tracker with a reference to the change and the root cause severity: blocking"
+    },
+    {
+      "id": "scene.fix-applied/o4",
+      "outcome": "outcome: The engineer has not closed the issue yet \u2014 Fix Verified is a staging-confirmed state, not a resolved state severity: warning"
+    },
+    {
+      "id": "scene.fix-applied/o5",
+      "outcome": "outcome: No obvious regression is introduced by the fix (related adjacent tests pass on the staging instance) severity: warning"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.reproduction-attempt"],
     "leads_to": ["scene.issue-resolved"],

@@ -36,6 +36,20 @@
     "emotional": "unsettled",
     "shift": "The Abbot's power and certainty are undeniable, but his plan is monstrous — the party must decide what they believe about ends justifying means, and whether helping him is collaboration or strategy"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.meeting-the-abbot/o1",
+      "outcome": "The party understands The Abbot's purpose and the nature of his bargain"
+    },
+    {
+      "id": "scene.meeting-the-abbot/o2",
+      "outcome": "The party has met Cyrus Belview and understands that the mongrelfolk of the Abbey are The Abbot's creation — people he has modified in pursuit of an earlier, abandoned project"
+    },
+    {
+      "id": "scene.meeting-the-abbot/o3",
+      "outcome": "If the party challenges The Abbot's plan directly, he does not argue; he simply looks at them with patient incomprehension, as though they have failed to grasp something obvious — his certainty is more disturbing than any threat would be"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.krezk-arrival"

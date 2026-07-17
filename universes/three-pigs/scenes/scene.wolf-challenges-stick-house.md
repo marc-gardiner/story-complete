@@ -38,6 +38,24 @@
     "fiction",
     "adversarial"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.wolf-challenges-stick-house/o1",
+      "outcome": "**The stick house collapses** \u2014 `material_strength ({{location.system_state.material_strength}}) <= breath_load ({{secondary_characters.0.context.breath_load}})`."
+    },
+    {
+      "id": "scene.wolf-challenges-stick-house/o2",
+      "outcome": "**Both pigs escape** \u2014 {{primary_character.name}} and {{secondary_characters.1.name}} both reach `{{connections.leads_to.0}}`."
+    },
+    {
+      "id": "scene.wolf-challenges-stick-house/o3",
+      "outcome": "**The scene correctly represents the increased resistance** \u2014 the stick house holds longer than the straw house before failing; the experience of the collapse is different even if the outcome is the same."
+    },
+    {
+      "id": "scene.wolf-challenges-stick-house/o4",
+      "outcome": "**{{primary_character.name}}'s moment of hope is present** \u2014 the brief pause before collapse is the scene's emotional core. A scene that collapses immediately, without that moment, fails to distinguish this from the straw scene."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.wolf-challenges-straw-house"

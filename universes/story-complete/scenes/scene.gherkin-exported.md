@@ -49,6 +49,24 @@
     "product-governance",
     "phase-6"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.gherkin-exported/o1",
+      "outcome": "**One .feature file exists for each active, non-stub scene in the universe** \u2014 stubs are excluded; only active scenes produce Gherkin output."
+    },
+    {
+      "id": "scene.gherkin-exported/o2",
+      "outcome": "**Each .feature file is syntactically valid Gherkin** \u2014 parseable by Cucumber, Behave, and SpecFlow without modification."
+    },
+    {
+      "id": "scene.gherkin-exported/o3",
+      "outcome": "**Every Then clause corresponds directly to a listed expected outcome in the source scene** \u2014 no outcomes are invented, no outcomes are omitted."
+    },
+    {
+      "id": "scene.gherkin-exported/o4",
+      "outcome": "**The Given clauses are specific enough to identify what setup is required** \u2014 \"Given the universe has been serialized\" is sufficient; \"Given some prior steps have been completed\" is not."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.universe-serialized"

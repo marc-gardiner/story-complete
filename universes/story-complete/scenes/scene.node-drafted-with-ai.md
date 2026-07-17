@@ -44,6 +44,24 @@
     "product-governance",
     "phase-4"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.node-drafted-with-ai/o1",
+      "outcome": "**The generated draft has all required fields populated with syntactically valid values** \u2014 no empty required fields, no invalid enum values."
+    },
+    {
+      "id": "scene.node-drafted-with-ai/o2",
+      "outcome": "**The generated draft has all required prose sections with correct headings** \u2014 the section structure matches the schema's `required_narrative_sections` for this node type."
+    },
+    {
+      "id": "scene.node-drafted-with-ai/o3",
+      "outcome": "**The spec-author can identify at least one specific prose section that requires substantial rewriting** \u2014 confirming the draft is a starting point and the spec-author is applying critical review rather than accepting the output as finished."
+    },
+    {
+      "id": "scene.node-drafted-with-ai/o4",
+      "outcome": "**The spec-author does not need to add or rename required fields** \u2014 the module's structural scaffolding was correct; the spec-author's additions were content, not schema corrections."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.schema-consulted"

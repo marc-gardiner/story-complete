@@ -35,6 +35,24 @@
     "product-governance",
     "happy-path"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.pass2-passed/o1",
+      "outcome": "**Pass 2 reports PASS with no blocking failures** \u2014 every connection ID resolves to an existing node."
+    },
+    {
+      "id": "scene.pass2-passed/o2",
+      "outcome": "**Every typed precondition resolves to a declared outcome** \u2014 `{ source, outcome }` pairs are verified against the source node's `world_change[]`."
+    },
+    {
+      "id": "scene.pass2-passed/o3",
+      "outcome": "**No active story references a stub scene in its `scenes[]`** \u2014 stub scenes in active stories are a blocking failure."
+    },
+    {
+      "id": "scene.pass2-passed/o4",
+      "outcome": "**Stub nodes referenced in `foreshadows` are reported as warnings, not failures** \u2014 the foreshadows connection type is designed for planned-but-not-yet-authored nodes."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.pass1-passed"

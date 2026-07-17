@@ -32,6 +32,20 @@
     "character-revelation",
     "izek"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.izek-confronts-ireena/o1",
+      "outcome": "The party understands that Izek Strazni and Ireena Kolyana are biological siblings, separated in childhood"
+    },
+    {
+      "id": "scene.izek-confronts-ireena/o2",
+      "outcome": "The party now understands that Izek's fixation on Ireena's face has nothing to do with Strahd — it predates Strahd's interest by years, and has a human rather than supernatural origin"
+    },
+    {
+      "id": "scene.izek-confronts-ireena/o3",
+      "outcome": "Izek's destabilization, even partial, makes him an unpredictable variable in Vallaki's politics — the Baron's enforcer is now compromised in a way the Baron cannot easily address"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.blinsky-toy-shop"

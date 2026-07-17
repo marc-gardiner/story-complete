@@ -28,6 +28,16 @@
     "allies",
     "van-richten"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.searching-for-van-richten/o1",
+      "outcome": "The party has searched for Van Richten and found his location or learned his current hiding place"
+    },
+    {
+      "id": "scene.searching-for-van-richten/o2",
+      "outcome": "The party understands that the allies they seek are themselves hunted or hiding"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.interpreting-the-reading"

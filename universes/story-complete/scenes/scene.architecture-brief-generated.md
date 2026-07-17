@@ -49,6 +49,28 @@
     "product-governance",
     "phase-4"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.architecture-brief-generated/o1",
+      "outcome": "**Every bounded context candidate in the brief cites a specific object node ID** \u2014 claims like \"the validation service\" are insufficient; the claim must cite `object.nsm-validator`."
+    },
+    {
+      "id": "scene.architecture-brief-generated/o2",
+      "outcome": "**Every event flow step cites a specific world_change outcome ID** \u2014 the flow is traceable to the spec's world_change declarations, not inferred from prose."
+    },
+    {
+      "id": "scene.architecture-brief-generated/o3",
+      "outcome": "**Every NFR contract quotes the rule node's assertion field verbatim** \u2014 the engineering lead can cross-reference the brief against the rule file to confirm accuracy."
+    },
+    {
+      "id": "scene.architecture-brief-generated/o4",
+      "outcome": "**The dependency graph reflects the objects' depends_on declarations** \u2014 no dependencies are invented; all declared dependencies are included."
+    },
+    {
+      "id": "scene.architecture-brief-generated/o5",
+      "outcome": "**The brief does not claim capabilities for stub objects** \u2014 `object.obsidian-plugin` and `object.execution-connectors` are noted as Phase 5-6 planned boundaries, not current capabilities."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.narrative-reviewed"

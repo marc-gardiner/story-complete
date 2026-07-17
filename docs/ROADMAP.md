@@ -175,6 +175,14 @@ Story Complete is the validation layer that makes SDD guarantees computable — 
 
 **Resequenced (2026-07-10):** the Test Suite Validator arm is promoted to the Active Priority Stack (Priority 7) as the enforcement mechanism, per Goal #14's argument that conformance checking is existential rather than a paid-tier feature. It ships with closed-loop regeneration (violation → precise next instruction). The Architecture and UI arms remain Phase 5.
 
+**Reshaped (2026-07-17) — the ledger before the matcher.** Goal #9 was written matcher-first (the strict Layer 0–3 test↔outcome matcher as the headline). The adoption analysis inverted that: each capability must pay for itself before the next is built, so Priority 7 ships in slices, and the strict matcher is **last and probe-gated**. The order a user meets it: (1) EXTRAPOLATE — a deterministic export of what must be tested and observed per scene; (2) LEDGER — is the universe implemented at all, per scene, honestly degraded (a spec edit flips a claim to *conformance unknown*, never silently green); (3) ROADMAP VIEW — how a new capability fits incrementally (`--diff` graph delta + node lifecycle). The strict Layer 0–3 matcher and closed-loop regeneration come only if a mappability probe (≥ ~70% of a 15-scene sample's outcomes deterministically assertable) says build them. The slices:
+1. **Structured outcome format** — ✅ shipped (schema v1.13; see below and CHANGELOG).
+2. **Requirements export** — per-scene deterministic view: required tests (setup chain, assertion targets by outcome ID, adversarial cases, NFR checks, threshold) + required observability signals (telemetry bindings). Scopes the telemetry pass to the universe that owns the instrumentation registry.
+3. **The ledger** — eval-writer (runner adapter = the pilot's stack; fired by a runner hook), `eval_result` write-back through `_node_write`, BR-M6 staleness via `outcome_block_hash` (re-scoped onto `expected_outcomes[]` first — see slice-1 note), implementation-coverage inform. First Chronium run is BASELINE mode: report, block nothing.
+4. **The roadmap view** — `--diff` (reachability regressions, new contradictions, downstream confidence, coverage regressions) + a per-node lifecycle report (stub → draft → active → ratified → verified). Run the mappability probe; record the numbers.
+5. **CONDITIONAL (probe-gated)** — strict Layer 0–3 matching + closed-loop violation contract + `--format agent`, promoting the remaining BR-M rules.
+6. **Chronium end-to-end** — export consumed by its harness, ledger populated from real test runs, delta exercised on a real change; findings filed upstream as engine gaps.
+
 **The thesis:** The Story Complete universe is the single source of truth for what an implementation must do, how it must be structured, and how it must be experienced. Marionette is the name for the three conformance validators that check generated artifacts against that source of truth. AI harnesses generate; Marionette validates. The implementation is the marionette.
 
 **Three arms. One graph.**
@@ -189,8 +197,7 @@ Story Complete is the validation layer that makes SDD guarantees computable — 
 
 #### Test Suite Validator
 
-**Critical-path dependency — build this first:**
-- [ ] **Structured outcome format spec** — every `## Expected Outcomes` entry carries a stable outcome ID (`scene.{id}/o{n}`), severity, and optional `assertion_expression`; generated tests carry the ID they cover. Without stable IDs, test↔outcome matching is inherently semantic and Layer 3 collapses into Layer 4 — the conformance check degrades from set arithmetic to an LLM opinion. This is not one bullet among several; it is the dependency the entire enforcement claim rests on. Additive schema change; follows the schema-change checklist. (BR-M3 prerequisite)
+**Critical-path dependency — ✅ shipped (slice 1, schema v1.13):** the structured outcome format. Every outcome carries a stable ID `{scene-id}/o{n}` in `scene.expected_outcomes[]`, enforced well-formed and unique by BR-S20, mechanically backfilled across the reference universes (`tools/backfill_outcome_ids.py`). This was the dependency the entire enforcement claim rests on — without stable IDs, test↔outcome matching is inherently semantic and Layer 3 collapses into Layer 4. See CHANGELOG. Everything below is the consumer (slices 2–6).
 
 **What needs to be built:**
 - [ ] Layer 0 extraction spec — the test manifest is derived from the implementation artifact by deterministic test collection (e.g. runner-native discovery), carrying an extraction provenance record; a manifest without provenance is rejected (BR-M1). Extraction runs client-side — Story Complete never sees the consumer's code

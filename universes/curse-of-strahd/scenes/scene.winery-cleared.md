@@ -35,6 +35,20 @@
     "emotional": "grounded",
     "shift": "The winery restoration is proof that things in Barovia can be fixed — small things, practical things; the party needed that proof more than they knew"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.winery-cleared/o1",
+      "outcome": "The winery is cleared of druids and blights; condition.winery-restored is established"
+    },
+    {
+      "id": "scene.winery-cleared/o2",
+      "outcome": "The Martikov family has returned to their home; Davian's goodwill is confirmed; the wereravens are available as regional intelligence assets going forward"
+    },
+    {
+      "id": "scene.winery-cleared/o3",
+      "outcome": "If only two of the three gems were recovered, the winery resumes at reduced capacity; Davian will note this without complaint, but the shortfall affects the Barovian settlements that depend on the wine shipments"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.yester-hill-ritual",

@@ -31,6 +31,20 @@
     "emotional": "triumphant",
     "shift": "Taking the skull is a small act of defiance against Strahd's display of conquest \u2014 the party has reclaimed something he took, and they feel the weight of that symbolism even if they cannot name it"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.dragon-skull-quest/o1",
+      "outcome": "The party has the skull in their possession and is leaving Castle Ravenloft with it; condition.dragon-skull-restored is achievable"
+    },
+    {
+      "id": "scene.dragon-skull-quest/o2",
+      "outcome": "The party knows where the skull goes and what lighting the beacon will accomplish"
+    },
+    {
+      "id": "scene.dragon-skull-quest/o3",
+      "outcome": "If the party drew significant attention during the retrieval, Strahd's servants will be alert to their presence in the castle going forward; the element of surprise in future visits is diminished"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.meeting-vladimir-horngaard",

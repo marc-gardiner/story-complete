@@ -30,6 +30,24 @@
       "outcome_type": "state-change"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.return-visit-search/o1",
+      "outcome": "**`return-search-completed` recorded** — a new search was run against her existing profile."
+    },
+    {
+      "id": "scene.return-visit-search/o2",
+      "outcome": "**Results differ from the prior run in at least one way** — stale results showing unchanged data from weeks ago signal that the job index is not being updated."
+    },
+    {
+      "id": "scene.return-visit-search/o3",
+      "outcome": "**Response time within `rule.response-latency` p95 threshold** — cached or live, the results must arrive within 2000ms."
+    },
+    {
+      "id": "scene.return-visit-search/o4",
+      "outcome": "**The product surfaced whether results are fresh or cached** — {{primary_character.name}} should know if she is looking at today's data or last week's."
+    }
+  ],
   "connections": {
     "follows_from": [],
     "leads_to": [],

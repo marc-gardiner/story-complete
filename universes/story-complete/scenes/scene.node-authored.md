@@ -38,6 +38,28 @@
     "product-governance",
     "happy-path"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.node-authored/o1",
+      "outcome": "**The node file has all required fields populated with valid values** \u2014 no empty required fields, no invalid enum values."
+    },
+    {
+      "id": "scene.node-authored/o2",
+      "outcome": "**The node file has all required prose sections** \u2014 correct header text, content present, not placeholder."
+    },
+    {
+      "id": "scene.node-authored/o3",
+      "outcome": "**All node IDs referenced in `connections` exist as files in the universe** \u2014 no forward references to nodes not yet authored."
+    },
+    {
+      "id": "scene.node-authored/o4",
+      "outcome": "**The `id` field matches the file prefix and the kebab-case filename** \u2014 `character.spec-author` in a file named `character.spec-author.md`."
+    },
+    {
+      "id": "scene.node-authored/o5",
+      "outcome": "**The prose in the Setup section is specific enough to serve as a fixture input** \u2014 not \"the character has done some things\" but a reference to specific prior scenes, outcomes, or world-state conditions."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.schema-consulted"

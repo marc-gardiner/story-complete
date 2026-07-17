@@ -24,6 +24,24 @@
       "outcome_type": "state-change"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.career-path-discovery/o1",
+      "outcome": "**`adjacent-path-identified` recorded** — at least one adjacent path surfaced and reviewed by the character."
+    },
+    {
+      "id": "scene.career-path-discovery/o2",
+      "outcome": "**Adjacent paths were derived from her specific profile signals** — not generic \"people with healthcare backgrounds also consider...\" but \"your clinical records experience and data analytics certificate also match healthcare informatics analyst roles.\""
+    },
+    {
+      "id": "scene.career-path-discovery/o3",
+      "outcome": "**Adjacent paths were distinct from her declared target** — if all adjacent paths are \"data analyst at a different company,\" the feature has not expanded her opportunity space."
+    },
+    {
+      "id": "scene.career-path-discovery/o4",
+      "outcome": "**`rule.data-privacy` enforced** — adjacent path derivation did not transmit profile content externally."
+    }
+  ],
   "connections": {
     "follows_from": ["scene.match-explanation-review"],
     "leads_to": [],

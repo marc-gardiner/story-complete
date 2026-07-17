@@ -30,6 +30,16 @@
     "emotional": "tense",
     "shift": "The crossing has passed without catastrophe, but the silence of the lake has left something behind \u2014 a sense of being observed from below, or from the grey sky, or from nowhere in particular"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.lake-zarovich-crossing/o1",
+      "outcome": "The party has successfully crossed the lake and reached the far shore near Van Richten's Tower"
+    },
+    {
+      "id": "scene.lake-zarovich-crossing/o2",
+      "outcome": "Any party member who trailed a hand or foot in the water during the crossing must make note of it; what lives in the lake is patient, not absent"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.searching-for-van-richten"

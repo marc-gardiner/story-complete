@@ -32,6 +32,20 @@
     "arrival",
     "strahd-encounter"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.strahd-first-invitation/o1",
+      "outcome": "The party realizes they are not hidden or safe. Strahd sees all in Barovia."
+    },
+    {
+      "id": "scene.strahd-first-invitation/o2",
+      "outcome": "The party understands that Strahd is aware of them and has claimed them as \"guests\" in his domain"
+    },
+    {
+      "id": "scene.strahd-first-invitation/o3",
+      "outcome": "The party feels the direct attention of a vampire lord and begins to understand the weight of Strahd's power"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.meeting-ireena-and-ismark"

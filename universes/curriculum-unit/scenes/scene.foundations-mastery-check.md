@@ -36,6 +36,24 @@
     "emotional": "confident",
     "shift": "the score confirmed what the practice suggested — the concept is understood, not just recognised; Lesson 2 is within reach"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.foundations-mastery-check/o1",
+      "outcome": "outcome: The check is scored and a pass/fail verdict is rendered immediately on submission severity: blocking"
+    },
+    {
+      "id": "scene.foundations-mastery-check/o2",
+      "outcome": "outcome: A passing score (≥ pass threshold) unlocks Lesson 2 and records lesson-1-complete in the learner's progress record severity: blocking"
+    },
+    {
+      "id": "scene.foundations-mastery-check/o3",
+      "outcome": "outcome: The questions are scenario-based and require applying the concept, not recalling the lesson's exact wording severity: blocking"
+    },
+    {
+      "id": "scene.foundations-mastery-check/o4",
+      "outcome": "outcome: The learner can see their score and the pass threshold — not just pass or fail in isolation severity: warning"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.foundations-practice"],
     "leads_to": ["scene.interpretation-concept-introduction"],

@@ -26,6 +26,16 @@
   "preconditions": [
     { "source": "scene.van-richten-first-contact", "outcome": "van-richten-found" }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.van-richten-refuses/o1",
+      "outcome": "Van Richten refuses to join the party"
+    },
+    {
+      "id": "scene.van-richten-refuses/o2",
+      "outcome": "The party has lost access to decades of expertise and tactical knowledge"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.van-richten-first-contact"],
     "leads_to": ["scene.ezmerelda-joins"],

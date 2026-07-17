@@ -36,6 +36,24 @@
     "emotional": "interested",
     "shift": "the connection to Lesson 1 is explicit and immediate — the learner can see how observation (Lesson 1) becomes the input to interpretation (Lesson 2); the concept feels within reach"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.interpretation-concept-introduction/o1",
+      "outcome": "outcome: Lesson 2 is only reachable after a mastery-demonstrated verdict from Lesson 1 — the prerequisite gate is enforced severity: blocking"
+    },
+    {
+      "id": "scene.interpretation-concept-introduction/o2",
+      "outcome": "outcome: The lesson explicitly references Lesson 1 content and builds on it — the learner does not feel they are starting over severity: blocking"
+    },
+    {
+      "id": "scene.interpretation-concept-introduction/o3",
+      "outcome": "outcome: The interpretation concept is introduced through the same concrete examples used in Lesson 1 — continuity is maintained severity: blocking"
+    },
+    {
+      "id": "scene.interpretation-concept-introduction/o4",
+      "outcome": "outcome: The learner can articulate the difference between having data and interpreting it severity: warning"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.foundations-mastery-check"],
     "leads_to": ["scene.interpretation-mastery-check"],

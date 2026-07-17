@@ -28,6 +28,16 @@
     "artifacts",
     "holy-symbol"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.locating-holy-symbol/o1",
+      "outcome": "The party has obtained the holy symbol of Ravenloft"
+    },
+    {
+      "id": "scene.locating-holy-symbol/o2",
+      "outcome": "The party has faced one of the three trials necessary for victory"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.tarokka-reading"

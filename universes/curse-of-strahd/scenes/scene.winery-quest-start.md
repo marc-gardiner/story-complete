@@ -37,6 +37,20 @@
     "emotional": "committed",
     "shift": "The party has accepted an obligation to people who need them \u2014 in Barovia, that is rare enough to matter"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.winery-quest-start/o1",
+      "outcome": "The party has accepted the quest and understands its three components: clearing the winery itself, disrupting the Yester Hill ritual, and confronting Baba Lysaga in Berez"
+    },
+    {
+      "id": "scene.winery-quest-start/o2",
+      "outcome": "The party knows Davian Martikov and his family are wereravens and potential allies with intelligence about the region"
+    },
+    {
+      "id": "scene.winery-quest-start/o3",
+      "outcome": "If the party negotiates poorly or insults Davian in the process of accepting, he will provide the minimum required information and will not extend any additional Martikov resources"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.departure-to-vallaki"
