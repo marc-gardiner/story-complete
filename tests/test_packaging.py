@@ -43,11 +43,11 @@ def test_universes_resolves_beside_engine_in_repo():
 
 def test_universes_falls_back_to_cwd_when_engine_is_installed(monkeypatch, tmp_path):
     """Installed in site-packages there is no universes/ beside the engine — use cwd."""
-    from nsm import _common
+    from nsm import _root
 
     fake_site_packages = tmp_path / "site-packages" / "nsm"
     fake_site_packages.mkdir(parents=True)
-    monkeypatch.setattr(_common, "_NSM_DIR", fake_site_packages)
+    monkeypatch.setattr(_root, "_NSM_DIR", fake_site_packages)
 
     spec_repo = tmp_path / "spec-repo"
     (spec_repo / "universes").mkdir(parents=True)
