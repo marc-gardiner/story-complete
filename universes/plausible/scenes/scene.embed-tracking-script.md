@@ -34,6 +34,24 @@
     "poc",
     "product-spec"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.embed-tracking-script/o1",
+      "outcome": "**The script tag is present and deployed on the target site** — verifiable by viewing source; the Plausible script URL is in the `<head>`."
+    },
+    {
+      "id": "scene.embed-tracking-script/o2",
+      "outcome": "**The Plausible dashboard updates when the character visits their own site** — the installation self-test passes; at least one pageview appears within 30 seconds."
+    },
+    {
+      "id": "scene.embed-tracking-script/o3",
+      "outcome": "**No cookies are present in the character's browser after loading the tracked page** — `document.cookie` is empty; local storage contains no Plausible keys."
+    },
+    {
+      "id": "scene.embed-tracking-script/o4",
+      "outcome": "**The character's own test visit is not distinguishable from any other visit** — the dashboard shows a pageview; it does not show which visitor triggered it."
+    }
+  ],
   "connections": {
     "follows_from": [],
     "leads_to": [

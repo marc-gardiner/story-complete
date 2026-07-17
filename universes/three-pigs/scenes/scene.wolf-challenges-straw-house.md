@@ -34,6 +34,24 @@
     "fiction",
     "adversarial"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.wolf-challenges-straw-house/o1",
+      "outcome": "**The straw house collapses** \u2014 the rule assertion `material_strength ({{location.system_state.material_strength}}) <= breath_load ({{secondary_characters.0.context.breath_load}})` produces `structural_status: collapsed`."
+    },
+    {
+      "id": "scene.wolf-challenges-straw-house/o2",
+      "outcome": "**{{primary_character.name}} escapes** \u2014 the character is not captured; only the shelter fails."
+    },
+    {
+      "id": "scene.wolf-challenges-straw-house/o3",
+      "outcome": "**The scene transitions to `{{connections.leads_to.0}}`** \u2014 the world state after this scene sets the preconditions for the next challenge."
+    },
+    {
+      "id": "scene.wolf-challenges-straw-house/o4",
+      "outcome": "**The wolf does not pursue** \u2014 the threat is stationary (breath-based, not chase-based)."
+    }
+  ],
   "connections": {
     "follows_from": [],
     "leads_to": [

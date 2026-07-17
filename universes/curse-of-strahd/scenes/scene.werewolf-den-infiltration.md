@@ -33,6 +33,20 @@
     "emotional": "exhausted",
     "shift": "The den is resolved, but werewolves in Barovia are not simply monsters \u2014 they are people who were cursed, and the party has had to make decisions about that distinction under pressure"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.werewolf-den-infiltration/o1",
+      "outcome": "The captive children are freed or their fate is determined by the party's choice during the confrontation"
+    },
+    {
+      "id": "scene.werewolf-den-infiltration/o2",
+      "outcome": "Kiril Stoyanovich is defeated, bargained with, or driven off; the werewolf pack's immediate operations are disrupted"
+    },
+    {
+      "id": "scene.werewolf-den-infiltration/o3",
+      "outcome": "Any party member bitten during the fight who is not treated within three days is at risk of the lycanthropic curse; this is a complication that does not resolve itself"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.departure-to-vallaki"

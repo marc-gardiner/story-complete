@@ -24,6 +24,24 @@
       "outcome_type": "state-change"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.application-action/o1",
+      "outcome": "**`application-initiated` recorded** — the character followed the link to the external posting."
+    },
+    {
+      "id": "scene.application-action/o2",
+      "outcome": "**The external posting matched the saved result** — title, employer, and role type are consistent."
+    },
+    {
+      "id": "scene.application-action/o3",
+      "outcome": "**No profile data transmitted to the external site** — `rule.data-privacy` enforced at the handoff boundary."
+    },
+    {
+      "id": "scene.application-action/o4",
+      "outcome": "**Career Compass context was preserved** — returning to the Career Compass tab after opening the posting does not lose her place in `location.saved-jobs`."
+    }
+  ],
   "connections": {
     "follows_from": ["scene.saving-a-result"],
     "leads_to": [],

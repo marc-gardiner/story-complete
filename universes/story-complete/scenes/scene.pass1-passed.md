@@ -41,6 +41,24 @@
     "product-governance",
     "happy-path"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.pass1-passed/o1",
+      "outcome": "**Pass 1 reports PASS with no failures** \u2014 every node has all required fields with valid values."
+    },
+    {
+      "id": "scene.pass1-passed/o2",
+      "outcome": "**The validator names the universe and the pass in its output** \u2014 the output is unambiguous about which universe was validated."
+    },
+    {
+      "id": "scene.pass1-passed/o3",
+      "outcome": "**The output is deterministic** \u2014 running the validator again immediately produces the same result."
+    },
+    {
+      "id": "scene.pass1-passed/o4",
+      "outcome": "**The time to complete Pass 1 is under 1 second for universes with fewer than 50 nodes** \u2014 Pass 1 is a structural scan, not a graph traversal; it must be fast enough not to interrupt the authoring flow."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.node-authored"

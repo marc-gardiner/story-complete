@@ -13,6 +13,8 @@ with respect to validator state (they only read the node header) and do not
 short-circuit each other, preserving the original linear behaviour exactly.
 """
 
+import re
+
 from ._canonical import CanonicalizationError, content_hash
 from ._node_io import Issue, NodeFile
 from ._common import (
@@ -182,6 +184,70 @@ def _p1_check_character_gate(node_id: str, h: dict, issues: list[Issue]) -> None
         ))
 
 
+def _p1_check_outcome_ids(node_id: str, h: dict, issues: list[Issue]) -> None:
+    """1m. expected_outcomes[].id must be well-formed and unique within the scene (BR-S20).
+
+    The stable outcome ID is the join key every Marionette conformance capability reads —
+    the requirements export keys on it, the ledger records coverage against it, --diff
+    diffs it. A malformed or colliding key makes the join silently wrong, so it blocks at
+    Pass 1 rather than corrupting a coverage computation downstream. The rule fires only
+    where the optional expected_outcomes field is present: a prose-only scene is
+    un-migrated, not invalid, and is reported conformance unknown rather than blocked.
+
+    Well-formed means `{scene-id}/o{n}` with n a positive integer (no leading zero). The
+    suffix is NOT required to equal list position — the ID is stamped once by the
+    backfill and is stable thereafter, so gaps (o1, o2, o5) are legal.
+    """
+    outcomes = h.get("expected_outcomes")
+    if not isinstance(outcomes, list):
+        return
+    id_pattern = re.compile(rf"{re.escape(node_id)}/o[1-9][0-9]*")
+    seen: set[str] = set()
+    for i, entry in enumerate(outcomes):
+        if not isinstance(entry, dict):
+            issues.append(Issue(
+                node_id=node_id, pass_num=1, field=f"expected_outcomes[{i}]", severity="block",
+                reason=(
+                    f"expected_outcomes[{i}] must be an object carrying a stable id of the "
+                    f"form {node_id}/o{{n}} (BR-S20)"
+                ),
+                rule_id="schema.outcome-id-wellformed",
+            ))
+            continue
+        oid = entry.get("id")
+        if not isinstance(oid, str) or not oid:
+            issues.append(Issue(
+                node_id=node_id, pass_num=1, field=f"expected_outcomes[{i}].id", severity="block",
+                reason=(
+                    f"expected_outcomes[{i}].id is missing — every outcome needs a stable "
+                    f"id of the form {node_id}/o{{n}} (BR-S20)"
+                ),
+                rule_id="schema.outcome-id-wellformed",
+            ))
+            continue
+        if not id_pattern.fullmatch(oid):
+            issues.append(Issue(
+                node_id=node_id, pass_num=1, field=f"expected_outcomes[{i}].id", severity="block",
+                reason=(
+                    f"expected_outcomes[{i}].id '{oid}' is not of the form "
+                    f"{node_id}/o{{n}} (n a positive integer) (BR-S20)"
+                ),
+                rule_id="schema.outcome-id-wellformed",
+            ))
+            continue
+        if oid in seen:
+            issues.append(Issue(
+                node_id=node_id, pass_num=1, field=f"expected_outcomes[{i}].id", severity="block",
+                reason=(
+                    f"expected_outcomes[{i}].id '{oid}' duplicates an earlier outcome id "
+                    f"in this scene (BR-S20)"
+                ),
+                rule_id="schema.outcome-id-wellformed",
+            ))
+            continue
+        seen.add(oid)
+
+
 def _p1_check_connection_keys(node_id: str, h: dict, issues: list[Issue]) -> None:
     """1j. Every connections block key must be a registered type or known field."""
     conns = h.get("connections") or {}
@@ -315,6 +381,8 @@ PASS1_CHECKS: tuple[tuple[str, tuple[str, ...], object, object], ...] = (
     ("ratified", ("test.stale-ratification-signature",), None, None),
     ("character-gate", ("test.character-gate-id-ref",), ("scene",),
      lambda n, i: _p1_check_character_gate(n.node_id, n.header, i)),
+    ("outcome-ids", ("test.outcome-id-wellformed", "test.outcome-id-duplicate"), ("scene",),
+     lambda n, i: _p1_check_outcome_ids(n.node_id, n.header, i)),
     ("universe-genre", ("test.universe-invalid-genre",), ("universe",),
      lambda n, i: _p1_check_universe_genre(n.node_id, n.header, i)),
 )

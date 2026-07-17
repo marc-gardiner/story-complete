@@ -35,6 +35,20 @@
     "emotional": "committed",
     "shift": "The choice has been made. In Barovia, choices without good options are the standard, and the party is learning to make them without paralysis"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.wachter-offers-alliance/o1",
+      "outcome": "The party declares a political position on the Vallaki power struggle"
+    },
+    {
+      "id": "scene.wachter-offers-alliance/o2",
+      "outcome": "Lady Wachter understands clearly where the party stands, which shapes all subsequent Wachterhaus interactions"
+    },
+    {
+      "id": "scene.wachter-offers-alliance/o3",
+      "outcome": "The party should understand that whatever they choose, neither faction in Vallaki is entirely safe — both the Baron and Lady Wachter are dangerous to leave as enemies"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.meeting-lady-wachter"

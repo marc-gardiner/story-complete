@@ -36,6 +36,28 @@
     "emotional": "proud",
     "shift": "the unit is complete — the journey from knowing nothing about data to holding a verified understanding of both data concepts and interpretation is a real change, not a certificate"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.interpretation-mastery-check/o1",
+      "outcome": "outcome: A passing score renders a unit-complete verdict and updates the learner's progress record severity: blocking"
+    },
+    {
+      "id": "scene.interpretation-mastery-check/o2",
+      "outcome": "outcome: The check questions require applying the interpretation concept — not recalling the lesson's exact examples severity: blocking"
+    },
+    {
+      "id": "scene.interpretation-mastery-check/o3",
+      "outcome": "outcome: The verdict — score, threshold, pass/fail — is unambiguous and immediately visible severity: blocking"
+    },
+    {
+      "id": "scene.interpretation-mastery-check/o4",
+      "outcome": "outcome: A failing verdict opens the Lesson 2 remediation path; the same remediation-required rule applies as in Lesson 1 severity: blocking"
+    },
+    {
+      "id": "scene.interpretation-mastery-check/o5",
+      "outcome": "outcome: The completion summary names the specific skills the learner now holds — not just \"unit complete\" severity: warning"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.interpretation-concept-introduction"],
     "rules_in_effect": ["rule.prerequisite-gate", "rule.remediation-required"]

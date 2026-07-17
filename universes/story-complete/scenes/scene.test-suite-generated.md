@@ -42,6 +42,24 @@
     "marionette",
     "happy-path"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.test-suite-generated/o1",
+      "outcome": "**Every active scene in the serialized universe has exactly one emitted stub** — no scene is silently skipped; stubs are deduplicated."
+    },
+    {
+      "id": "scene.test-suite-generated/o2",
+      "outcome": "**Every assertion in every stub carries the stable outcome ID of the Expected Outcomes entry it covers** — traceability is established at generation time, not reconstructed later."
+    },
+    {
+      "id": "scene.test-suite-generated/o3",
+      "outcome": "**Generation is deterministic** — the same serialized universe produces the same stubs and the same coverage map on every run."
+    },
+    {
+      "id": "scene.test-suite-generated/o4",
+      "outcome": "**Adversarial cases and NFR checks appear in the stub whenever the scene declares them** — When It Goes Wrong entries and rules_in_effect are carried through, not dropped."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.universe-serialized"

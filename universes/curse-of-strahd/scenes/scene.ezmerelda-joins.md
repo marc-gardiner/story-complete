@@ -28,6 +28,16 @@
     "allies",
     "ezmerelda"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.ezmerelda-joins/o1",
+      "outcome": "Ezmerelda has joined the party alongside Van Richten"
+    },
+    {
+      "id": "scene.ezmerelda-joins/o2",
+      "outcome": "The party now has access to two experts in different but complementary skills"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.convincing-van-richten"

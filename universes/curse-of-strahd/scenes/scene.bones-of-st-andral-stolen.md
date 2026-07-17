@@ -33,6 +33,20 @@
     "emotional": "alarmed",
     "shift": "The sanctuary the party was counting on does not currently exist, and the window for restoring it is closing"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.bones-of-st-andral-stolen/o1",
+      "outcome": "The party learns that St. Andral's bones have been stolen and the church has lost its consecration"
+    },
+    {
+      "id": "scene.bones-of-st-andral-stolen/o2",
+      "outcome": "The party has a lead on the bones' location: Milivoj as the source of the breach, and the coffin maker's shop as the likely destination"
+    },
+    {
+      "id": "scene.bones-of-st-andral-stolen/o3",
+      "outcome": "The time constraint is real \u2014 the bones must be recovered before the Festival of the Blazing Sun, or the festival becomes a killing ground"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.vallaki-arrival"

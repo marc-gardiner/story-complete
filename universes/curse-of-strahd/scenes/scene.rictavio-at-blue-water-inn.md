@@ -32,6 +32,20 @@
     "emotional": "intrigued",
     "shift": "Rictavio is clearly not who he says he is, and the question of who he actually is feels more important than any of the inn's other gossip"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.rictavio-at-blue-water-inn/o1",
+      "outcome": "The party meets the man calling himself Rictavio and identifies him as something other than a carnival master"
+    },
+    {
+      "id": "scene.rictavio-at-blue-water-inn/o2",
+      "outcome": "The party notes at least two specific inconsistencies in Rictavio's cover story"
+    },
+    {
+      "id": "scene.rictavio-at-blue-water-inn/o3",
+      "outcome": "The party does not blow Rictavio's cover in the inn's common room, which would have immediate and dangerous consequences for him"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.vallaki-arrival"

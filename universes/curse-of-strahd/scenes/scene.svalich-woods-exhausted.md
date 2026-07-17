@@ -23,6 +23,16 @@
     }
   ],
   "preconditions": [],
+  "expected_outcomes": [
+    {
+      "id": "scene.svalich-woods-exhausted/o1",
+      "outcome": "The party has entered Barovia but at significant resource cost"
+    },
+    {
+      "id": "scene.svalich-woods-exhausted/o2",
+      "outcome": "The party begins their adventure in Barovia depleted and weakened"
+    }
+  ],
   "connections": {
     "follows_from": [],
     "leads_to": ["scene.village-of-barovia-arrival"],

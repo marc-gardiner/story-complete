@@ -27,6 +27,24 @@
     "poc",
     "fiction"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.pigs-choose-materials/o1",
+      "outcome": "**Each pig's material choice is traceable to a distinct but coherent reasoning** — efficiency, proportionality, maximum caution — none of which is framed as foolish."
+    },
+    {
+      "id": "scene.pigs-choose-materials/o2",
+      "outcome": "**The three shelters are built** — world_change `shelters_built: 3` is produced; this is the precondition for the entry conditions of `story.three-pigs-survival`."
+    },
+    {
+      "id": "scene.pigs-choose-materials/o3",
+      "outcome": "**{{primary_character.name}}'s invitation is explicit** — \"if yours falls, come to mine\" must be said (or clearly implied); it is the narrative permission that enables the later preconditions `first-pig-escaped` and `both-pigs-escaped`."
+    },
+    {
+      "id": "scene.pigs-choose-materials/o4",
+      "outcome": "**`rule.structural-integrity` is present but not yet activated** — the rule governs what will happen; the pigs cannot query it; the scene acknowledges the rule's existence in the world without making it visible to the characters."
+    }
+  ],
   "connections": {
     "follows_from": [],
     "leads_to": [

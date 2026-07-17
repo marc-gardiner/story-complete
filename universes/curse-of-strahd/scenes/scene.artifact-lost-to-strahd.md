@@ -26,6 +26,16 @@
   "preconditions": [
     { "source": "scene.interpreting-the-reading", "outcome": "artifacts-path-established" }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.artifact-lost-to-strahd/o1",
+      "outcome": "The party has lost one of the three artifacts"
+    },
+    {
+      "id": "scene.artifact-lost-to-strahd/o2",
+      "outcome": "Strahd now possesses the artifact and will use it to strengthen his position"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.interpreting-the-reading"],
     "leads_to": ["scene.locating-holy-symbol", "scene.retrieving-sunsword", "scene.retrieving-tome-of-strahd"],

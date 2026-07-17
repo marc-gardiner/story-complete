@@ -32,6 +32,24 @@
     "product-governance",
     "happy-path"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.schema-consulted/o1",
+      "outcome": "**{{character.name}} can name every required field for the node type they plan to author** \u2014 they should not need to re-consult the schema for required fields mid-authoring."
+    },
+    {
+      "id": "scene.schema-consulted/o2",
+      "outcome": "**{{character.name}} can name the required prose sections for the node type** \u2014 the section headers must be correct for Pass 1 to pass."
+    },
+    {
+      "id": "scene.schema-consulted/o3",
+      "outcome": "**{{character.name}} understands the id prefix pattern for the node type** \u2014 a character node whose id starts with `scene.` fails Pass 1 immediately."
+    },
+    {
+      "id": "scene.schema-consulted/o4",
+      "outcome": "**{{character.name}} understands the directionality of at least `follows_from` and `leads_to`** \u2014 these are the most commonly misused connection types."
+    }
+  ],
   "connections": {
     "leads_to": [
       "scene.node-authored"

@@ -28,6 +28,20 @@
     "artifacts",
     "sunsword"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.retrieving-sunsword/o1",
+      "outcome": "The party has obtained the Sunsword"
+    },
+    {
+      "id": "scene.retrieving-sunsword/o2",
+      "outcome": "The party has drawn Strahd's direct attention through claiming his most-feared weapon"
+    },
+    {
+      "id": "scene.retrieving-sunsword/o3",
+      "outcome": "The party understands that obtaining the artifacts is not hidden work—Strahd knows they are coming for him now"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.tarokka-reading"

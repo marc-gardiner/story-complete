@@ -40,6 +40,20 @@
     "van-richten",
     "intelligence"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.van-richten-knowledge-shared/o1",
+      "outcome": "Party receives the intelligence briefing: three items, Dark Powers, Ireena's significance, Strahd's known weaknesses"
+    },
+    {
+      "id": "scene.van-richten-knowledge-shared/o2",
+      "outcome": "Van Richten relocates to his tower; the party has a contact point"
+    },
+    {
+      "id": "scene.van-richten-knowledge-shared/o3",
+      "outcome": "The party's next direction is clearer — the artifact hunt has a framework"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.van-richten-identity-revealed"

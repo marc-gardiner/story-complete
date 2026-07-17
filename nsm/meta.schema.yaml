@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.12"
+version: "1.13"
 description: >
   Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,30 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.13": >
+    Documented scene.expected_outcomes as an optional structured header field — the
+    machine-readable mirror of the ## Expected Outcomes prose section and the assertion
+    list the Marionette Test Suite Validator reads (Priority 7 slice 1; ROADMAP Goal #9).
+    The field was already used by two career-compass scenes and read by the Pass 3
+    telemetry checks, but undocumented — the same situation decision_log was in before
+    v1.9. Each entry carries { id, outcome, severity?, assertion_expression?, telemetry? }.
+    The id is the stable outcome identifier {scene-id}/o{n} — the join key every downstream
+    conformance capability reads (requirements export, conformance ledger, --diff delta,
+    and the probe-gated matcher). New Pass 1 check BR-S20 blocks a malformed or duplicate
+    id; it fires only when expected_outcomes is present, so a prose-only scene stays valid
+    and is reported conformance unknown rather than invalid. New enum outcome_severity
+    [blocking, warning] added to enum_values, with an expected_outcomes[].severity row in
+    enum_enforcement so severity validates through the generic BR-S17 walker (block when
+    present, silent when absent). Additive and optional: no existing node requires changes.
+    The reference universes were migrated in the same PR by the mechanical backfill
+    (tools/backfill_outcome_ids.py), which stamps id + outcome from the prose bullets in
+    list order; severity and telemetry are populated into the header in slice 2 alongside
+    the export that first consumes them.
+    SLICE 3 DEPENDENCY: the BR-M6 staleness fingerprint (nsm/_canonical.py
+    outcome_block_hash) currently hashes the ## Expected Outcomes PROSE section. Now that
+    the machine-readable outcomes live in this header field, that scope must be re-pointed
+    at expected_outcomes before the first eval_result embeds a hash — after the first
+    write it is frozen permanently (ADR 0006). Not load-bearing until then.
   "1.12": >
     Added ratified — an additive optional field on every node type recording a human
     approval decision: { by, on, sha }, where sha is a content hash of the node taken at
@@ -726,6 +750,71 @@ node_types:
             description: "tracking script tag is deployed on the target site"
           - id: tracker-confirmed
             description: "at least one pageview has been recorded, confirming the pipeline is active"
+      expected_outcomes:
+        description: >
+          Structured array of the scene's expected outcomes — the machine-readable mirror
+          of the ## Expected Outcomes prose section and the assertion list the Marionette
+          Test Suite Validator reads. Each entry carries a stable outcome ID that is the
+          join key for every downstream conformance capability: the requirements export
+          keys on it, the conformance ledger records coverage against it, and --diff diffs
+          it. Optional — a scene that carries only the prose section is un-migrated, not
+          invalid, and the conformance report says conformance unknown for it. Populate
+          mechanically from the prose bullets (tools/backfill_outcome_ids.py); IDs are
+          stamped once from list order and are stable thereafter. Well-formedness and
+          uniqueness of id are enforced at Pass 1 (BR-S20, block); severity is validated
+          against enum_values.outcome_severity when present (BR-S17).
+        type: list of objects
+        item_shape:
+          id:
+            type: string
+            pattern: "{scene-id}/o{n}"
+            description: >
+              The stable outcome identifier, of the form <this scene's id>/o<n> where n is
+              a positive integer (e.g. scene.first-match-encounter/o1). Stamped once by the
+              backfill from list order and STABLE thereafter — it is not re-derived from
+              position, so reordering or deleting a bullet does not renumber the survivors,
+              and gaps (o1, o2, o5) are well-formed. This is the identifier a generated test
+              carries to declare which outcome it covers, reducing traceability to set
+              arithmetic. Required within each entry; must be unique within the scene (BR-S20).
+          outcome:
+            type: string
+            description: >
+              The observable result, stated as an assertion — the human-readable text,
+              mirroring the corresponding ## Expected Outcomes bullet. May contain markdown
+              and {{variable}} injection tokens.
+          severity:
+            type: string
+            description: >
+              Whether this outcome is load-bearing. A blocking outcome must map to a covering
+              assertion for the scene to conform (BR-M3); a warning outcome is advisory.
+              Optional; absent severity is treated as blocking by conformance consumers — an
+              outcome the author did not explicitly downgrade is load-bearing. Validated
+              against enum_values.outcome_severity at Pass 1 (BR-S17) when present.
+            values: [blocking, warning]
+            example: "blocking"
+          assertion_expression:
+            type: string
+            description: >
+              Optional machine-checkable predicate the strict Layer 3 matcher can bind this
+              outcome to (Priority 7 slice 5, probe-gated). Absence means the outcome is
+              matched by covering-test presence rather than by evaluating an expression.
+              Never auto-generated by the backfill.
+            example: "response.results | length >= 1"
+          telemetry:
+            type: object
+            description: >
+              Optional production-observability binding — { event } naming an event in the
+              universe's instrumentation registry, so a blocking outcome is observable in
+              production (BR-T1/T3). Populated in slice 2 alongside the observability export.
+            example:
+              event: "match.first-viewed"
+        example:
+          - id: scene.administrator-manages-capacity/o1
+            outcome: "Capacity limits are enforced across all booking channels; bookings that would exceed the new limit are rejected"
+            severity: blocking
+          - id: scene.administrator-manages-capacity/o2
+            outcome: "Closure periods are applied and affected offerings appear as unavailable in availability search"
+            severity: blocking
       milestone:
         description: >
           The planned delivery milestone for this scene (e.g., "v1.0", "v1.1", "Phase-2").
@@ -1554,6 +1643,7 @@ enum_values:
   outcome_type: [signal, explanation, state-change, verification]
   story_type: [onboarding, core-journey, recovery, adversarial, migration, accessibility, side-quest]
   scene_type: [threshold, standard, interlude, resolution, happy-path, adversarial, edge-case, discovery, decision]
+  outcome_severity: [blocking, warning]
 
 ---
 
@@ -1639,6 +1729,15 @@ enum_enforcement:
     severity: block
     message: registry
     registry_file: meta.story-taxonomy.yaml
+    business_rule: BR-S17
+
+  # The structured outcome format (v1.13). severity validates through the same generic
+  # walker; the id's well-formedness is BR-S20 (a dedicated Pass 1 check, not an enum).
+  - field: expected_outcomes[].severity
+    node_types: [scene]
+    enum: outcome_severity
+    severity: block
+    message: allowed_set
     business_rule: BR-S17
 
 ---

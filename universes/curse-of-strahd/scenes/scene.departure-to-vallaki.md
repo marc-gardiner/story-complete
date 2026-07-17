@@ -32,6 +32,20 @@
     "arrival",
     "journey"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.departure-to-vallaki/o1",
+      "outcome": "The party has successfully departed the Village of Barovia and begun their journey northward"
+    },
+    {
+      "id": "scene.departure-to-vallaki/o2",
+      "outcome": "The party understands that Barovia is vast and filled with dangers at every turn"
+    },
+    {
+      "id": "scene.departure-to-vallaki/o3",
+      "outcome": "The party begins to grasp that the curse extends to the very land itself"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.strahd-first-invitation"

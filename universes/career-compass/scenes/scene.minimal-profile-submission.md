@@ -16,6 +16,24 @@
     { "condition": "character.account_created == true" },
     { "condition": "character.profile_entries == 0" }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.minimal-profile-submission/o1",
+      "outcome": "**The system accepts the sparse submission without blocking or warning** — the character chose to submit minimal data; the system's job is to route her, not to lecture her."
+    },
+    {
+      "id": "scene.minimal-profile-submission/o2",
+      "outcome": "**`object.onboarding outcome: profile-incomplete` is recorded** — this is the routing outcome that directs {{character.name}} to `scene.sparse-profile-first-match`; without it, the adversarial path is broken."
+    },
+    {
+      "id": "scene.minimal-profile-submission/o3",
+      "outcome": "**The form does not penalise omissions with friction** — no \"are you sure?\" prompts, no grayed-out continue button, no warning banners. The character submitted what she submitted. Accept it."
+    },
+    {
+      "id": "scene.minimal-profile-submission/o4",
+      "outcome": "**{{character.name}} understands that results are coming** — even on sparse submission, she sees a clear signal that the system is working on something."
+    }
+  ],
   "connections": {
     "follows_from": ["story.account-creation"],
     "leads_to": ["scene.sparse-profile-first-match"],

@@ -35,6 +35,20 @@
     "emotional": "weary",
     "shift": "The party is out, which is what matters. What they carry out — in their hands and in their character sheets and in the changes written on whoever accepted a gift — is the permanent record of what the Temple cost them"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.amber-temple-escape/o1",
+      "outcome": "The party has exited the Amber Temple; Kasimir's quest is resolved in one of the possible states; condition.amber-temple-accessed is confirmed complete"
+    },
+    {
+      "id": "scene.amber-temple-escape/o2",
+      "outcome": "The party knows what they carry: any accepted dark gifts, any knowledge gained, any artifacts retrieved, and the specific outcome of Kasimir's attempt"
+    },
+    {
+      "id": "scene.amber-temple-escape/o3",
+      "outcome": "If any party member accepted a dark gift but has not yet fully understood its cost, that reckoning is coming during the journey back through Tsolenka Pass and in the weeks that follow"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.amber-sarcophagus-temptation"

@@ -1,0 +1,33 @@
+id: test.outcome-id-wellformed
+business_rule: [BR-S20]
+description: >
+  Outcome IDs must be well-formed (BR-S20). Two scenes exercise both directions of the
+  rule, plus its limit:
+
+    scene.malformed-outcome-id   — expected_outcomes[0].id is "not-the-right-shape", not
+                                   of the form scene.malformed-outcome-id/o{n}. Pass 1
+                                   blocks naming expected_outcomes[0].id. This is the only
+                                   thing that blocks.
+    scene.wellformed-outcome-id  — every id is scene.wellformed-outcome-id/o{n} and unique;
+                                   a well-formed set is silent. Proves the check does not
+                                   fire on valid IDs.
+
+  The rule fires only where the optional expected_outcomes field is present — a prose-only
+  scene is un-migrated, not invalid, and is reported conformance unknown rather than
+  blocked. Passes 2-4 skip because Pass 1 failed.
+
+pass_1_result: fail
+pass_2_result: skip
+pass_3_result: skip
+
+failures:
+  - node_id: scene.malformed-outcome-id
+    pass: 1
+    field: expected_outcomes[0].id
+    severity: block
+    reason: >
+      expected_outcomes[0].id 'not-the-right-shape' is not of the form
+      scene.malformed-outcome-id/o{n} (n a positive integer) (BR-S20)
+
+warnings: []
+informs: []

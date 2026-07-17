@@ -41,6 +41,7 @@ Rules enforced by field inspection of each node file. Pass 1 blocks on any viola
 
 | BR-S18 | node file header must parse | `meta.schema.yaml` § node_types + `CLAUDE.md` § File Naming Convention | block | A file whose name carries a node prefix (`scene.`, `character.`, `object.`, …) has no ` ```json ` header block, a header that is not valid JSON, a header that is not a JSON object, or a header with no `id`/`type`. A file whose name carries no node prefix (`README.md`, planning docs) is not a node and is not checked | `test.unparseable-node-header` | ACTIVE |
 | BR-S19 | a signature still matches the node it sits on | `meta.schema.yaml` § ratification_semantics | block | A node carries a `ratified` block whose `sha` does not match a content hash of the node computed with the `ratified` block excluded — the node was edited after it was signed, so the signature describes content that is no longer there. A `ratified` block with no verifiable `sha` also blocks: a signature that cannot be verified asserts nothing checkable. An *absent* `ratified` block is not a violation: the node is unsigned, which is a fact, not a defect | `test.stale-ratification-signature` | ACTIVE |
+| BR-S20 | outcome IDs are well-formed and unique | `meta.schema.yaml` § scene.expected_outcomes | block | A scene's `expected_outcomes[]` entry carries an `id` that is not of the form `{scene-id}/o{n}` (n a positive integer), or two entries in the same scene share an `id`. Fires only when the optional `expected_outcomes` field is present — an absent field is not a finding | `test.outcome-id-wellformed`, `test.outcome-id-duplicate` | ACTIVE |
 
 **BR-S19 was catalogued as GAP ahead of its implementation** — written down first (PR #137) for the same reason Category 11 was: the rule does not exist until it is written down, and writing it down is what made the decision visible rather than deferred. It promoted to ACTIVE when the schema field (`ratified: { by, on, sha }`, schema v1.12), the fixture, and the Pass 1 check landed together with the signer itself: `nsm-ratify <node-id>` writes the signature, `nsm-ratify --unsign` revokes it, and both the signer and the check read the one canonicalization module (`nsm/_canonical.py`), so the record and the check cannot drift apart by construction. When a universe contains at least one signed node, Pass 1 also emits a coverage inform (N of M nodes signed) — the engine reports the number; the consuming repo's CI sets the bar, the same split BR-T4 makes.
 
@@ -63,6 +64,8 @@ This is BR-G12 at the front door. There, a universe root that is declared but ab
 **BR-S17 is the closure rule for this category.** A declared vocabulary with no enum check is worse than no vocabulary at all, because the validator's silence is read as approval: the author invents a value, the universe reports clean, and every consumer downstream is fed a term it cannot interpret. Before BR-S17, `prominence`, `outcome_type`, and `story_type` each declared a vocabulary that nothing enforced — and the failure was silent by construction, because the checks that consume those fields skip any value they do not recognise rather than reporting it. `_pass3_propp` skipped Proppian sequence validation for any unregistered `story_type`; `cov.signal-reaction-symmetry` never fired for an `outcome_type` it could not read as `signal`.
 
 The rule is therefore stated as a *guarantee about the schema*, not about three specific fields: **any field that declares a controlled vocabulary is enforced against it.** New vocabularies are enforced by adding one row to `enum_enforcement` — they are not enforced by remembering to write a new check. BR-G13 keeps the registry that BR-S17 reads from drifting away from the taxonomy and domain vocabulary that define the terms.
+
+**BR-S20 protects the identifier the whole Marionette claim rests on.** The structured outcome format (schema v1.13) gives every `## Expected Outcomes` entry a stable ID of the form `{scene-id}/o{n}`, carried in the scene's `expected_outcomes[]` header array. That ID is the join key for every downstream Marionette capability: the requirements export keys on it, the conformance ledger records coverage against it, the delta view diffs it, and the strict matcher — if the probe says build it — matches assertions to outcomes by it. If the join key is malformed or duplicated the join silently produces the wrong answer, which is the same failure BR-S17 names one field over: a declared contract with no check is worse than no contract, because its silence reads as conformance. So BR-S20 blocks at Pass 1 on any `expected_outcomes[].id` that is not `{scene-id}/o{n}` with a positive-integer suffix, or that collides with another entry in the same scene. It is deliberately narrow in two ways. It does **not** require the numeric suffix to equal list position — the ID is stamped once by the mechanical backfill and is thereafter stable under reordering or deletion, so `o1, o2, o5` is well-formed. And it fires **only when `expected_outcomes` is present**: the field is optional, a scene that carries prose-only outcomes is un-migrated, not invalid, and the Marionette report says *conformance unknown* for it rather than the schema blocking it. Enforced by a `PASS1_CHECKS` registry row, the same seam as every other per-node Pass 1 check.
 
 ---
 
@@ -252,11 +255,18 @@ the semantic layer warns.
 | BR-M6 | stale eval_result is conformance unknown | `docs/ARCHITECTURE.md` § layer taxonomy | 3 | warn | The scene's latest `eval_result` records an outcome-block hash that no longer matches the scene — the conformance claim predates the current spec | `test.marionette-stale-eval` | GAP |
 | BR-M7 | LLM findings never block | `docs/ARCHITECTURE.md` § severity policy | 4 | block (meta) | A Layer 4 (semantic) finding is emitted at blocking severity — the report generator itself violates the determinism boundary | `test.marionette-semantic-severity` | GAP |
 
-**Prerequisite (not a BR row):** BR-M3 requires the structured outcome format — every
-blocking outcome carries a stable outcome ID (`scene.{id}/o{n}`), and generated tests
-carry the ID they cover. Traceability then reduces to set arithmetic. This is a schema
-change (additive, optional field) and follows the schema-change checklist when
-implemented; it is the critical-path dependency for Layer 3 determinism.
+**Prerequisite — SHIPPED (schema v1.13, Priority 7 slice 1).** BR-M3 requires the
+structured outcome format — every outcome carries a stable ID (`{scene-id}/o{n}`) in the
+scene's `expected_outcomes[]` header array, and generated tests carry the ID they cover,
+so traceability reduces to set arithmetic. That format now exists: the field is
+documented in `meta.schema.yaml` § scene.expected_outcomes, the mechanical backfill tool
+stamped IDs across the reference universes, and **BR-S20 enforces that the IDs are
+well-formed and unique** — the join key the downstream capabilities read cannot silently
+be malformed. The format is the additive, optional field its GAP status always described;
+what remains GAP in this category is the *consumer* — the export, ledger, delta, and
+matcher that read the IDs, sequenced across Priority 7 slices 2–5. Severity per outcome
+and the telemetry binding are populated into the header in slice 2, alongside the
+export that first consumes them.
 
 ---
 
@@ -268,7 +278,7 @@ Rules defined in authoritative sources where the validator check is not yet impl
 |---|---|---|---|---|
 | BR-S10 | character_state_after required with character_state | Schema | No (warn) | Pass 3 equivalent (BR-I14) is ACTIVE; Pass 1 check not yet implemented |
 | BR-S11 | emotional vocabulary term valid | Schema | No (warn) | Pass 3 equivalent (BR-I16) is ACTIVE; Pass 1 check not yet implemented |
-| BR-M1…BR-M7 | Marionette conformance (Category 11) | Marionette | Mixed | Planned capability, not implementation drift — specced in the self-model (`object.test-suite-validator`, `story.marionette-conformance`) before any code exists, per the required sequence. Each promotes to ACTIVE when its `test.marionette-*` fixture and the check that passes it land together. BR-M6 (staleness) consumes the canonicalization primitive BR-S19 defined (`nsm/_canonical.py`) at outcome-block scope — the fingerprint exists; the Marionette consumer does not yet |
+| BR-M1…BR-M7 | Marionette conformance (Category 11) | Marionette | Mixed | Planned capability, not implementation drift — specced in the self-model (`object.test-suite-validator`, `story.marionette-conformance`) before any code exists, per the required sequence. Each promotes to ACTIVE when its `test.marionette-*` fixture and the check that passes it land together. BR-M6 (staleness) consumes the canonicalization primitive BR-S19 defined (`nsm/_canonical.py`) at outcome-block scope — the fingerprint exists; the Marionette consumer does not yet. The structured outcome format the consumer reads shipped in Priority 7 slice 1 (schema v1.13; stable IDs enforced by BR-S20), so the remaining BR-M gap is the consumer alone |
 
 The two kinds of gap are different in nature: BR-S10/S11 are *implementation drift* (the
 rule is enforced elsewhere; a duplicate check is missing), while BR-M1…M7 are

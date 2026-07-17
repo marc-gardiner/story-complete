@@ -29,6 +29,32 @@
       "outcome_type": "state-change"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.sparse-profile-first-match/o1",
+      "outcome": "**The system returns at least one result** — empty results are a blocking failure regardless of profile sparsity."
+    },
+    {
+      "id": "scene.sparse-profile-first-match/o2",
+      "outcome": "**The system does not error, time out, or display an unhandled exception** — sparse input is expected, not an edge case."
+    },
+    {
+      "id": "scene.sparse-profile-first-match/o3",
+      "outcome": "**The relevance signals are visibly lower than full-profile results produce** — the system communicates uncertainty honestly; a high-confidence signal on a sparse profile is a worse failure than a low-confidence one."
+    },
+    {
+      "id": "scene.sparse-profile-first-match/o4",
+      "outcome": "**The system offers a specific path to improve results** — not \"tell us more about yourself\" but a named, actionable prompt; the improvement path references what specific data is missing."
+    },
+    {
+      "id": "scene.sparse-profile-first-match/o5",
+      "outcome": "**The top result is in or adjacent to {{character.name}}'s declared target domain** — even with sparse data, the system must use the target-field declaration."
+    },
+    {
+      "id": "scene.sparse-profile-first-match/o6",
+      "outcome": "**No result in the top three is a clearly implausible match** — sparse data degrades quality; it does not justify surfacing irrelevant results."
+    }
+  ],
   "connections": {
     "contrasts_with": ["scene.first-match-encounter"],
     "rules_in_effect": ["rule.response-latency", "rule.data-privacy"],

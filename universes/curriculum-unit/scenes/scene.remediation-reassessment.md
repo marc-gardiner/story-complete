@@ -36,6 +36,28 @@
     "emotional": "confident",
     "shift": "the second attempt succeeded — the remediation worked; the learner now holds the concept from two distinct angles and the Lesson 2 gate is open"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.remediation-reassessment/o1",
+      "outcome": "outcome: The re-attempt check uses different scenarios than the first attempt — the learner is not re-taking the same test severity: blocking"
+    },
+    {
+      "id": "scene.remediation-reassessment/o2",
+      "outcome": "outcome: A passing re-attempt verdict unlocks Lesson 2 on the same terms as a first-attempt pass severity: blocking"
+    },
+    {
+      "id": "scene.remediation-reassessment/o3",
+      "outcome": "outcome: The re-attempt is only available after remediation-complete is on record severity: blocking"
+    },
+    {
+      "id": "scene.remediation-reassessment/o4",
+      "outcome": "outcome: A second fail renders the score and gap clearly and surfaces the human escalation path severity: blocking"
+    },
+    {
+      "id": "scene.remediation-reassessment/o5",
+      "outcome": "outcome: The learner's progress record notes that remediation occurred, but the mastery verdict visible to downstream systems is identical to a first-attempt pass severity: warning"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.remediation-cycle"],
     "leads_to": ["scene.interpretation-concept-introduction"],

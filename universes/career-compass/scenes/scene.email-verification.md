@@ -22,6 +22,20 @@
       "outcome_type": "state-change"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.email-verification/o1",
+      "outcome": "**`identity-verified` outcome recorded** — the account is active."
+    },
+    {
+      "id": "scene.email-verification/o2",
+      "outcome": "**The verification email arrived within the session** — if the email takes longer than 60 seconds, the character's attention has left the product."
+    },
+    {
+      "id": "scene.email-verification/o3",
+      "outcome": "**The link routed her back to an active session** — not to a login screen, not to the landing page, not to a \"verification complete\" dead end."
+    }
+  ],
   "connections": {
     "follows_from": ["scene.registration"],
     "leads_to": ["scene.initial-landing"],

@@ -42,6 +42,20 @@
     "emotional": "unsettled",
     "shift": "Vallaki has changed \u2014 either the Baron's grip has tightened or it has broken \u2014 and the town that exists now is different from the one the party entered"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.festival-of-blazing-sun/o1",
+      "outcome": "The festival concludes with a definitive outcome: either the Baron's authority is intact or it has been broken"
+    },
+    {
+      "id": "scene.festival-of-blazing-sun/o2",
+      "outcome": "Vallaki's political future is determined by the festival's outcome"
+    },
+    {
+      "id": "scene.festival-of-blazing-sun/o3",
+      "outcome": "The party's role in the festival's outcome is visible to everyone in the square \u2014 there is no neutral position here, and everyone in Vallaki now knows where the party stood"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.festival-preparations",

@@ -33,6 +33,20 @@
     "emotional": "spent",
     "shift": "The hill has been cleared or the ritual completed, and either way Yester Hill has left marks — on the party's resources, on the land, and on their understanding of how Strahd's influence operates through proxies who do not even know they are serving him"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.yester-hill-ritual/o1",
+      "outcome": "The druid ritual is resolved — either disrupted by the party or completed, with corresponding consequences for the winery gem and the Wizard of Wines"
+    },
+    {
+      "id": "scene.yester-hill-ritual/o2",
+      "outcome": "The party knows whether the gem was recovered intact, recovered damaged, or lost to the blight's formation"
+    },
+    {
+      "id": "scene.yester-hill-ritual/o3",
+      "outcome": "If the party disrupted the ritual but did not destroy the standing stones, the druids will attempt to restart the ritual at the next dark of the moon"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.winery-quest-start"

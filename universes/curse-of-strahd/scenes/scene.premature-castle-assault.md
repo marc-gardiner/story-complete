@@ -26,6 +26,16 @@
   "preconditions": [
     { "source": "scene.approaching-castle-ravenloft", "outcome": "castle-approach-begun" }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.premature-castle-assault/o1",
+      "outcome": "The party's assault has failed"
+    },
+    {
+      "id": "scene.premature-castle-assault/o2",
+      "outcome": "The party has been humbled and realizes they need more preparation"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.approaching-castle-ravenloft"],
     "leads_to": ["scene.entering-castle-ravenloft"],

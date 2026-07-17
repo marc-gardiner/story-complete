@@ -29,6 +29,32 @@
       "outcome_type": "verification"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.saving-a-result/o1",
+      "outcome": "**The save action is visible and operable from the result card without secondary interaction** — the control must be findable by a user who is not exploring the interface."
+    },
+    {
+      "id": "scene.saving-a-result/o2",
+      "outcome": "**The save state is confirmed immediately after the action** — the card reflects the saved state without delay; no spinner, no confirmation modal, no friction."
+    },
+    {
+      "id": "scene.saving-a-result/o3",
+      "outcome": "**The saved results are accessible after the session ends** — the save must persist; a result that appears saved during a session but is lost on return is a trust violation."
+    },
+    {
+      "id": "scene.saving-a-result/o4",
+      "outcome": "**The data-privacy rule governs what is stored** — saving a result must not expose the character's profile data to the result's source."
+    },
+    {
+      "id": "scene.saving-a-result/o5",
+      "outcome": "**{{character.name}} is not prompted to apply, upgrade, or take any action beyond saving** — the save completes silently; no upsell, no redirect."
+    },
+    {
+      "id": "scene.saving-a-result/o6",
+      "outcome": "**The saved state is visually distinct from unsaved results in the same list** — {{character.name}} should be able to tell at a glance which results she has already saved."
+    }
+  ],
   "connections": {
     "follows_from": ["scene.first-match-encounter"],
     "leads_to": [],

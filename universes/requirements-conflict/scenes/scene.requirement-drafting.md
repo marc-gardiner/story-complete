@@ -19,6 +19,24 @@
       "outcome_type": "state-change"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.requirement-drafting/o1",
+      "outcome": "outcome: The PM can successfully create a new requirement entry with all required fields populated severity: blocking"
+    },
+    {
+      "id": "scene.requirement-drafting/o2",
+      "outcome": "outcome: The registry marks the new requirement as pending peer review, not yet approved severity: blocking"
+    },
+    {
+      "id": "scene.requirement-drafting/o3",
+      "outcome": "outcome: The conflict checker runs automatically on save and reports clean for a requirement with no overlapping world-state assertions in the existing approved set severity: blocking"
+    },
+    {
+      "id": "scene.requirement-drafting/o4",
+      "outcome": "outcome: The PM understands that peer review is required before the requirement enters the approved set severity: warning"
+    }
+  ],
   "connections": {
     "follows_from": [],
     "leads_to": ["scene.performance-req-approved"],

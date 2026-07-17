@@ -35,6 +35,20 @@
     "emotional": "exhausted",
     "shift": "The confrontation is over, but the windmill has left a residue — whatever the outcome, the party has seen what Barovia does to the innocent when no one intervenes, and they carry that forward"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.morgantha-confrontation/o1",
+      "outcome": "The dream pastry effect on the afflicted party member or NPC has been resolved — either through combat victory, bargaining, or recovery of the hag's heartstone"
+    },
+    {
+      "id": "scene.morgantha-confrontation/o2",
+      "outcome": "The party knows the children are (or were) held in the upper room and has made a decision about them"
+    },
+    {
+      "id": "scene.morgantha-confrontation/o3",
+      "outcome": "If the party bargained with Morgantha and left the children, any subsequent interaction with the Barovian villages will be coloured by the knowledge of what they chose — whether or not anyone else knows"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.dream-pastry-trap"

@@ -33,6 +33,20 @@
     "emotional": "shaken",
     "shift": "The party is outside. They are alive. But something has shifted in how they understand survival in Barovia — it is not a clean thing, and the cost of it is visible on every face"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.death-house-escape/o1",
+      "outcome": "The party escapes Death House through the front door"
+    },
+    {
+      "id": "scene.death-house-escape/o2",
+      "outcome": "The party does not complete the sacrifice as the cult intended — they find another means of exit, however costly"
+    },
+    {
+      "id": "scene.death-house-escape/o3",
+      "outcome": "The party emerges diminished in some way: spent resources, taken wounds, or carrying a moral weight they did not have when they entered"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.death-house-attic"

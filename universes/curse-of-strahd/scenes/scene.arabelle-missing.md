@@ -33,6 +33,20 @@
     "emotional": "focused",
     "shift": "A child is missing. The party may have more context than the Vistani about where she is, which makes their role here uncomfortably close to someone who has information and is deciding whether to share it"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.arabelle-missing/o1",
+      "outcome": "The party learns from Luvash that Arabelle is missing and agrees to help locate her"
+    },
+    {
+      "id": "scene.arabelle-missing/o2",
+      "outcome": "The party observes Arrigal's anomalous calm and registers that he may know more than he is saying"
+    },
+    {
+      "id": "scene.arabelle-missing/o3",
+      "outcome": "If the party already has information about Van Richten's tower, they are now in possession of context that could resolve this scene immediately \u2014 but doing so will require explaining things about Van Richten they may not be ready to explain"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.van-richten-identity-revealed"
