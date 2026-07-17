@@ -76,31 +76,15 @@ Story Complete is a **validation service**. It does not provide an authoring too
 
 *Goals are numbered as stable identifiers, not priority ranks. Current sequencing is in the Active Priority Stack above. Goals 9, 13, 14, and 15 carry the immediate internal-track work; Goal 10 is conditional on the Cowork connector decision; all others are subsequent.*
 
-### 0. Repository & Codebase Health
+### 0. Repository & Codebase Health ✅ Closed
 
-*Source: project health check run 2026-05-28. All 13 findings resolved 2026-05-28.*
-
-All items from the 2026-05-28 health check are closed. Next health check due before Phase 4 launch (see Goal #13 — Internal Drift Management Strategy).
+All 13 findings from the 2026-05-28 health check resolved same day. Next health check due before Phase 4 launch (see Goal #13).
 
 ---
 
 ### 1. Naming and Brand Architecture ✅ DECIDED
 
-- **The product** — **Story Complete**. The only public-facing name.
-- **The methodology** — **Narrative State Machine (NSM)**. Internal IP; not published as a standalone framework name.
-- **Open source strategy** — open source the schema; keep the validator server-side.
-
-**Content pipeline:**
-
-| Deliverable | Purpose | Target |
-|---|---|---|
-| Tagline: *"If you can't tell a coherent story..."* | Consistent anchor across all posts | Before first article publishes |
-| Piece 1: Flat Backlog Problem | Claim-staking: name the failure mode | LinkedIn + Substack |
-| Piece 2: What a Story Complete model is | Claim-staking: name the artifact | LinkedIn + Substack |
-| Piece 3: Integrity Testing for Products | Claim-staking: name the methodology | LinkedIn + Substack |
-| Piece 4: Story Complete as AI Contract | Forward-staking: the destination | LinkedIn + Substack |
-
-The GitHub repository is the reference implementation. The articles drive readers to it. The validator is the primary artifact.
+Product = **Story Complete** (only public name); methodology = **NSM** (internal IP); schema open source, validator server-side. Open: the four claim-staking articles (Flat Backlog Problem; What a Story Complete model is; Integrity Testing for Products; Story Complete as AI Contract) → LinkedIn + Substack, anchored by the tagline, driving readers to the repo.
 
 ---
 
@@ -123,25 +107,9 @@ Story Complete validates. Users author in whatever they already use. The MCP ser
 
 ---
 
-### 3. Scale and Genre Testing Program
+### 3. Scale and Genre Testing Program ✅ Universes shipped
 
-Running the harness only against Three Pigs and Career Compass is insufficient to validate the genre profile system, the coherence model, or the scale claims. Required test universes:
-
-| Universe | Genre | Scale | What it validates |
-|---|---|---|---|
-| `three-little-pigs` | episodic-comedy | Small (6 scenes) | Cross-story suppression, outcome asymmetry ✅ exists |
-| `career-compass` | product-spec | Medium (8–12 scenes) | Full validation pipeline, emotional arc ✅ exists |
-| `oss-product-brief` | product-spec | Small (3–5 scenes) | Minimal viable product-spec universe ✅ exists |
-| `curse-of-strahd` | game-campaign | Large (30+ scenes, 3+ arcs) | Arc-level coherence, scoped overlay, scale ceiling ✅ exists |
-| `requirements-conflict` | contract | Small (4–6 scenes) | Contradicts-as-warning, breach scene requirement ✅ exists |
-| `issue-triage` | maintenance-service | Medium (8–10 scenes) | branching_outcomes_required, contraindicated fix ✅ exists |
-| `curriculum-unit` | serialized-drama | Small (5–7 scenes) | Prerequisite chains, serialized character development ✅ exists |
-
-**Scale tiers to validate explicitly:**
-- **Micro** (1–3 stories, ≤8 scenes): harness runs in <1 second
-- **Small** (3–6 stories, 8–20 scenes): harness runs in <5 seconds
-- **Medium** (6–15 stories, 20–50 scenes): harness runs in <30 seconds
-- **Large** (15+ stories, 50+ scenes): arc grouping required; harness runtime is a design constraint
+All seven planned reference universes exist (three-pigs, career-compass, plausible, curse-of-strahd, requirements-conflict, issue-triage, curriculum-unit), covering every registered genre. Remaining claim to validate explicitly — runtime by scale tier: Micro (≤8 scenes) <1s · Small (8–20) <5s · Medium (20–50) <30s · Large (50+) arc grouping required; runtime is a design constraint.
 
 ---
 
@@ -175,17 +143,13 @@ Running the harness only against Three Pigs and Career Compass is insufficient t
 
 ### 4. Chronium
 
-Model Chronium as a complete Story Complete universe. **Correction (2026-07-06):** the canonical universe no longer lives in this repo's `.untracked/` — it was built out directly in the Chronium product repo at `chronium/universe/chronium/` (77 scenes, 67 objects, 24 stories, 6 characters, 13 locations, 17 rules, 11 conditions, 4 arcs) and is actively maintained there as the primary context input for Chronium's own port-session harness. The `.untracked/chronium/` copy in this repo is a stale pre-rebrand draft (park/lottery-era vocabulary, superseded by Chronium's own de-verticalization work) — archived, not canonical.
+The canonical Chronium universe lives in the Chronium product repo (`chronium/universe/chronium/`, 200+ nodes) and is validated there via `--path` (BR-G12) — the first private, large-scale product-spec universe. Remediation of its validation findings is tracked in Chronium's own ROADMAP. The `.untracked/chronium/` copy here is a stale pre-rebrand draft, archived.
 
-**Why this matters:** First private, large-scale product-spec universe. Validates that Story Complete scales from POC to production scale, and exercises `--path` on both `validate.py` and `visualize.py` against externally-hosted universe material — proven working 2026-07-06 (`validate.py --path <chronium-repo>/universe/chronium`: Pass 1 FAIL on 4 unregistered `genre`/`scene_type` values, Pass 3 FAIL on 19 structural findings, Pass 2/4 clean once Pass 1 is fixed; remediation tracked in the Chronium repo's own `ROADMAP.md` § Phase 3 Universe reconciliation).
-
-- Phase 3 — Full Scene Coverage (planned)
+- [ ] Phase 3 — Full Scene Coverage (planned)
 
 ---
 
-### 5. Scene Type Coverage Role ✅ Complete (2026-07-10)
-
-Shipped as schema v1.10: `coverage_role` optional scene field; INVEST V/T (BR-IV2/BR-IV6) and object adversarial coverage (BR-I6) read it first, with the legacy compound-`scene_type` convention honoured as a deprecated fallback; BR-S16 Pass 1 enum check; `happy_path_required` genre override key; career-compass migrated (verified behavior-neutral); docs contradictions resolved. See [CHANGELOG.md](CHANGELOG.md).
+### 5. Scene Type Coverage Role ✅ Complete (2026-07-10, schema v1.10) — see [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
@@ -197,22 +161,13 @@ This is testable. After any new universe is published, select a scene a first-ti
 
 ---
 
-### 7. Narrative Integrity Framework ✅ Complete
-
-Four deterministic structural checks derived from narrative theory frameworks (Greimas, Propp, Dramatica, Genette), applied as Pass 3 rules. Schema additions (A1–A4), integrity rules (B1–B7), node backfill (C1–C5), and test fixtures (D1–D7) all shipped in Phase 3. See [CHANGELOG.md](CHANGELOG.md) for details.
+### 7. Narrative Integrity Framework ✅ Complete — Greimas/Propp/Dramatica/Genette Pass 3 rules; see [CHANGELOG.md](CHANGELOG.md)
 
 ---
 
-### 8. SDD Ecosystem Positioning
+### 8. SDD Ecosystem Positioning ✅ DECIDED
 
-**Positioning claim (decided):** Story Complete is a spec-driven development tool differentiated by semantic graph integrity — satisfiability checking, reachability, coverage enforcement, and narrative framework rules — that lightweight SDD tools do not provide. The claim is not "better than OpenSpec"; it is "the validation layer that makes SDD guarantees computable."
-
-**The composition model (decided):** OpenSpec and Story Complete occupy adjacent layers. OpenSpec operates at the change-proposal layer (what to add or modify next). Story Complete operates at the validation layer (is the whole graph still satisfiable, covered, and coherent?). They compose; they do not compete.
-
-**Content and feature decisions evaluated against this claim:**
-- Does this feature make graph integrity guarantees more computable? → build it
-- Does this feature duplicate what a delta-first SDD tool already does well? → validate instead of replace
-- Does this content piece name the failure mode that graph integrity solves? → publish it
+Story Complete is the validation layer that makes SDD guarantees computable — semantic graph integrity (satisfiability, reachability, coverage, narrative rules) that delta-first tools do not provide. OpenSpec composes (change-proposal layer), it does not compete. Feature test: does it make graph integrity more computable? Build. Does it duplicate a delta-first tool? Validate instead.
 
 ---
 
@@ -230,14 +185,7 @@ Four deterministic structural checks derived from narrative theory frameworks (G
 | **Architecture Validator** | Does the service structure match the object graph? | `object.depends_on`, `object.outcomes`, `rule.assertion`, `follows_from` chains |
 | **UI Design Validator** | Does the UI surface what the spec declares observable? | `object.exposes`, `character_state`, `location.spine_function`, `scene.expected_outcomes` |
 
-**The layer taxonomy (all arms).** Each arm runs the five-layer sequence defined in
-`docs/ARCHITECTURE.md` § The Marionette layer taxonomy: Layer 0 (deterministic manifest
-extraction — observed behaviour, never a self-report), Layers 1–3 (manifest conformance,
-reference resolution, assertion matching — deterministic, blocking), Layer 4 (semantic
-adequacy — delegated LLM, warn-only). The determinism boundary sits between Layer 3 and
-Layer 4 and mirrors the validator's own Pass 1–3 / Pass 4 split. Rules catalogued as
-BR-M1…BR-M7 (`docs/BUSINESS-RULES.md` Category 11, all GAP until fixtures exist).
-Self-model spec: `object.test-suite-validator`, `story.marionette-conformance`.
+**The layer taxonomy (all arms):** the five-layer sequence (deterministic Layers 0–3, delegated warn-only Layer 4) is defined in `docs/ARCHITECTURE.md` § Marionette layer taxonomy and catalogued as BR-M1…BR-M7. Self-model spec: `object.test-suite-validator`, `story.marionette-conformance`. BR-M6 consumes `nsm/_canonical.py::outcome_block_hash` — the fingerprint already exists (ADR 0006).
 
 #### Test Suite Validator
 
@@ -324,36 +272,7 @@ Completed: `Dockerfile`, inline universe content support, `fly.toml`, API key au
 5. - [ ] Marionette tools behind key auth middleware
 6. - [ ] Usage metering: calls per key per month, emitted to Supabase `usage_events` for billing tier enforcement
 
-**Supabase schema:**
-
-```sql
--- Users managed by Supabase Auth (built-in)
-
-create table api_keys (
-  id           uuid primary key default gen_random_uuid(),
-  user_id      uuid references auth.users not null,
-  key_hash     text not null unique,       -- SHA-256 of the issued key; never store plaintext
-  name         text,                       -- user-assigned label (e.g. "CI pipeline")
-  tier         text not null default 'free' check (tier in ('free', 'pro', 'api')),
-  quota        integer not null default 1000, -- calls per month
-  created_at   timestamptz not null default now(),
-  last_used_at timestamptz,
-  expires_at   timestamptz
-);
-
-create table usage_events (
-  id           uuid primary key default gen_random_uuid(),
-  key_id       uuid references api_keys not null,
-  tool_name    text not null,             -- e.g. validate_universe, marionette_test_suite
-  universe_id  text,                      -- user-supplied identifier; not a FK
-  called_at    timestamptz not null default now(),
-  server_side_tokens integer default 0   -- non-zero only for paid Pass 4 / Marionette calls
-);
-
-create index on usage_events (key_id, called_at);
-```
-
-Row-level security: users may only read their own `api_keys` and `usage_events` rows. Key hashes are written server-side only; the plaintext key is shown once at issuance and never stored.
+**Supabase schema:** see [reference/supabase-schema.md](reference/supabase-schema.md) (api_keys + usage_events, RLS, hash-only key storage).
 
 **Universe ownership model:**
 
@@ -362,7 +281,7 @@ Row-level security: users may only read their own `api_keys` and `usage_events` 
 | **Stateless** | Agent/Action sends all universe files as `universe_content` per call; nothing stored server-side | Phase 4 |
 | **Stateful + incremental** | Universe stored server-side (keyed by commit SHA); diff computed against baseline; only changed nodes re-evaluated for Pass 1; Pass 2–3 always runs on full graph | Phase 5+ |
 
-**On incremental validation:** Pass 1 (schema conformance) is per-node and could run on changed files only. Pass 2 (reference resolution) and Pass 3 (satisfiability, reachability, coverage) are whole-graph operations — you cannot check whether a precondition is satisfiable without the full scene graph. True incremental validation for Pass 2+ requires a stored baseline graph to diff against, which is the Phase 5 stateful model. In Phase 4, the full universe is sent per call. For the largest current universe (Curse of Strahd, ~100 nodes at ~3KB each), the payload is ~300KB — trivially small for an HTTP call. Incremental is a Phase 5 optimization, not a Phase 4 blocker.
+**On incremental validation:** Pass 1 is per-node; Pass 2–3 are whole-graph, so true incremental needs the Phase 5 stored-baseline model. In Phase 4 the full universe ships per call (~300KB for the largest universe — trivial). A Phase 5 optimization, not a Phase 4 blocker.
 
 ---
 
@@ -388,74 +307,9 @@ A web dashboard for managing the hosted validation service. Not an authoring too
 
 ---
 
-### 12. Product Pass — ROI Analysis `[dissolved 2026-07-10 — company procurement replaces the personal-subscription calculus; retained for reference]`
+### 12. Product Pass — ROI Analysis ✅ Dissolved (2026-07-10)
 
-Lenny's Product Pass ($200/year Annual; $400/year Insider) bundles tools that map to specific Story Complete capability milestones. The decision rule is: **introduce a tool only when the capability it enables is on the critical path.** Complexity introduced before its milestone costs more in maintenance and cognitive overhead than the tool saves.
-
----
-
-#### Maturity Milestones
-
-| Milestone | Criteria | Phase |
-|---|---|---|
-| **M1** | Infrastructure live: Supabase + hosting operational; first API key issuable | Phase 4 |
-| **M2** | First hosted E2E: real universe validated against the hosted MCP server end-to-end | Phase 4 |
-| **M3** | Distribution: GitHub Action live; first external user validates via CI; public repo + landing page live | Phase 4 |
-| **M4** | Portal live: self-service signup operational; API key management + usage dashboard | Phase 4 |
-| **M5** | Marionette: at least one arm (Test Suite Validator) in production behind paid tier | Phase 5 |
-| **M6** | Execution connectors: Jira sync, Gherkin export live | Phase 6 |
-
----
-
-#### Annual Tier ($200/year)
-
-**ROI verdict: subscribe before M1.**
-Supabase ($300 value) is a critical-path infrastructure item. The Annual subscription is ROI-positive before a single line of Phase 4 code ships. No other justification is required for the Annual tier — the Supabase offset alone closes it.
-
-| Tool | Introduce at | Rationale |
-|---|---|---|
-| **Supabase** | Before M1 | Critical-path item; $300 value; the primary reason to subscribe Annual before provisioning |
-| **Cursor** | M0 (now) | NSM node authoring, schema autocomplete — marginal if already on a comparable IDE |
-| **Warp** | M0 (now) | Terminal for `validate.py` — marginal if existing terminal is adequate; no switching cost either way |
-| **Linear** | M1 | Issue tracking for Phase 4 coordination; activate alongside infrastructure provisioning |
-| **Google AI Pro** | M2 | Pass 4 reasoning assistance; not needed before LLM authoring layer is exercised |
-| **Granola** | M2 | Stakeholder meetings → scene frontmatter; value tied to external onboarding volume |
-| **Notion** | M2 | Collaborative authoring; only relevant once the team grows beyond solo |
-| **ChatPRD** | M3 | Converting external PRDs to Story Complete nodes; activate at the distribution moment, not before |
-| **Perplexity** | M3 | Competitive positioning research for launch; not needed before public presence is live |
-| **Gamma** | M3 | Marionette report → stakeholder deck; distribution artifact — not needed before M3 |
-| **Gumloop** | M5 | Batch Pass 4 fan-out and coverage aggregation; premature before Marionette load exists |
-| **Fin/Intercom** | M4+ | Customer support tooling; irrelevant before Portal live and first paid users |
-| **n8n** | M5 | Automation workflows; not needed before execution connector scale |
-
----
-
-#### Insider Tier ($400/year, +$200 over Annual)
-
-**ROI verdict: defer to M3.**
-No Insider-exclusive tool is on the critical path before M3. Fly.io is already the configured deployment target — Railway is redundant until contract renewal or a cost trigger. Lovable and Magic Patterns are premature before the Portal spec is locked. The $200 delta is recovered at M3 when Framer (marketing site) + Canva (launch visuals) come onto the critical path together.
-
-| Tool | Introduce at | Rationale |
-|---|---|---|
-| **Amp** | M1+ (ongoing) | Agentic write-validate-fix loop for Story Complete itself; low overhead; can activate at M1 |
-| **Framer** | M3 | Marketing site required before external users; first Insider-exclusive on the critical path |
-| **Canva Business** | M3 | Visual assets for launch (graph diagrams, node type cards); pairs with Framer at the same milestone |
-| **Manus** | M3–M4 | Autonomous universe bootstrapping; value tied to external onboarding volume — not before |
-| **Lovable** | M4 | Portal / web authoring surface acceleration; premature before Portal spec is locked at M3 milestone review |
-| **Magic Patterns** | M4 | UI component library; only needed once Lovable authoring surface is in active build |
-| **Mobbin** | M4 | UI design reference for authoring surface; same milestone as Lovable |
-| **ElevenLabs** | M5 | Narrated Marionette report briefs; clearly Phase 5 — value does not exist before Marionette ships |
-| **Railway** | Evaluate at M4 | Fly.io is already configured; do not switch for its own sake — evaluate only if Fly.io monthly cost exceeds ~$15 or at natural contract renewal |
-| **Factory** | M6 | Execution connector code generation from NSM spec; Phase 6 only |
-
----
-
-#### Open Decisions
-
-- [ ] Subscribe to Annual tier before provisioning Supabase — or defer if provisioning is not imminent
-- [ ] Confirm Insider tier entry point: M3 (Framer + Canva on critical path for launch) or M4 (if landing page is deferred or built another way)
-- [ ] Set a Fly.io cost checkpoint at M2 (first live traffic): if monthly cost consistently exceeds ~$15, re-evaluate Railway at the M4 milestone review — not before
-- [ ] Confirm Lovable vs plain HTML/Next.js for the Portal at M3 milestone review, not before Portal spec is locked
+Company procurement replaced the personal-subscription calculus. The per-tool milestone analysis is preserved in git history (this file, pre-2026-07-17).
 
 ---
 
@@ -472,7 +326,7 @@ These four layers must be in sync at all times. Today there is no mechanism to d
 
 **What needs to be designed and built:**
 
-**Drift detection tests** ✅ Complete (2026-07-11) — the gate specs and the gate code now share one rule identity (`rule_id` on every `Issue`; severity read from the meta file, not restated in Python). `tests/test_gate_drift.py` fails on any of four divergences: a rule declared but not implemented, implemented but not declared, declared but exercised by no fixture, or a spec whose prose block contradicts its own `pass_3_rules` list. See [CHANGELOG.md](CHANGELOG.md).
+**Drift detection tests** ✅ Complete (2026-07-11) — gate specs and gate code share one rule identity; `tests/test_gate_drift.py` fails on any divergence (BR-G11). The check registries (`PASS1_CHECKS`/`PASS3_CHECKS`, `tests/test_check_registry.py`) extend the same property to pass wiring. See [CHANGELOG.md](CHANGELOG.md).
 
 - [ ] **Schema change checklist in `docs/CONTRIBUTING.md`** — every file that must be reviewed on any schema field addition, taxonomy change, or validator pass addition; the checklist is checked off in the PR description before merge
 - [ ] **Reference universe coverage contract** — formal declaration (as a Pass 4 fixture) that career-compass and three-pigs must exercise every INVEST and SPIDR check, both pass and fail paths; gaps in coverage are fixture failures
@@ -548,11 +402,7 @@ Remaining:
 
 Source: `docs/research/context-substrate-landscape.md` — a survey of adjacent approaches that organise context into a validated substrate for downstream consumers (spec-driven development tools, Palantir's Ontology, SHACL, policy-as-code, Pact, architecture fitness functions, Terraform, GSN assurance cases, EARS, dbt, agent-harness context files, neurosymbolic verification). It is the second landscape pass; Goal #14 is the first.
 
-**What changed since Goal #14 was written.** Three findings, each with a direct roadmap consequence:
-
-1. **Kiro now ships *derived* contradiction detection.** It auto-formalizes EARS acceptance criteria into SMT-lib and solves for satisfiability, catching inconsistency, incompleteness, and ambiguity (the last via semantic entropy across sampled formalizations). Story Complete's `contradicts` edge does not detect a contradiction — it records one the author already noticed. Kiro's own stated limitation is that it has no domain model of what is impossible, so it flags contradictions in situations that cannot occur. Story Complete *is* that domain model.
-2. **Repository context files measurably do not pay for themselves.** A controlled study over 138 repositories found LLM-generated context files *reduced* agent success rates (−0.5% to −2%) at +20–23% cost; human-written ones helped by ~4% at up to +19% cost. Whole-universe context injection is on the wrong side of this result.
-3. **The neurosymbolic literature is converging on Rule #1**, not obsoleting it. "LLM proposes, symbolic core disposes" is now the consensus architecture. The threat is therefore not that models learn to self-validate — it is that a competitor bolts on a stronger symbolic core. Reachability checking is a weaker kernel than satisfiability solving.
+**What changed since Goal #14:** (1) Kiro now ships *derived* contradiction detection (EARS → SMT), but has no domain model of what is impossible — Story Complete *is* that model; (2) a 138-repo study found LLM-generated context files *reduce* agent success at +20% cost — whole-universe injection is on the wrong side of that result; (3) the neurosymbolic literature converged on "LLM proposes, symbolic core disposes" — the threat is a competitor with a stronger symbolic core, not models learning to self-validate.
 
 **The defensibility claim this research supports:** every other tool in the field validates one artifact at a time — Kiro within a single feature spec, Pact at a single integration point, ArchUnit within one codebase. Story Complete validates the relationships *between* artifacts. That ground is genuinely unoccupied. It stays defensible only if the graph becomes **derivable** rather than hand-authored, and the kernel becomes **stronger than reachability**. Stated in full as [VISION.md](VISION.md) § The Moat — the two conditions there are candidates #1 and #2 below; the rest of this list is improvement, not moat.
 
@@ -654,27 +504,10 @@ Story Complete produces the validated graph. Ecosystem integrations are the surf
 
 ### Brownfield Test Suite Audit `[far future — post Phase 6]`
 
-**The thesis:** An existing test suite implicitly encodes a narrative state machine. Given/When/Then maps directly to `preconditions` / interaction / `expected_outcomes`. The `world_change` array is what BDD scenarios never declare explicitly but do implicitly assert. Extracting this hidden graph and running it through the validator surfaces structural problems the team cannot see by reading tests in isolation.
+An existing test suite implicitly encodes an NSM graph (Given/When/Then ↔ preconditions/interaction/outcomes; `world_change` is what BDD asserts implicitly but never declares). Extracting it surfaces orphaned, redundant, and contradictory tests plus coverage gaps.
 
-**What the audit produces:**
-
-| Finding type | How it surfaces |
-|---|---|
-| Orphaned tests | Scenes whose preconditions no state-changing test produces — unsatisfiable in sequence |
-| Redundant tests | Scene pairs sharing character + location + object with identical expected outcomes — `contrasts_with` violation |
-| Contradictory tests | Two expected outcomes that cannot both be true — merge-blocked `contradicts` pairs |
-| Coverage gaps | Story journeys with no scene coverage; objects exercised by no test |
-| Spec drift | Tests that exist but belong to no authored story — test value is unmeasurable |
-
-**Phases:**
-
-- [ ] Extraction pass — parse test runner output (Cucumber JSON, Jest, RSpec) and scaffold draft scene nodes; `object` = capability under test, `primary_character` = actor/persona; `world_change` left as `stub` for human authoring
-- [ ] Graph construction — infer `follows_from` edges from shared precondition state; flag edges that require human confirmation
-- [ ] Spec overlay — if a Story Complete universe exists for the product, run Pass 3 coverage against it; emit gap report: which spec stories have no test coverage, which tests belong to no story
-- [ ] `world_change` authoring pass — the only step requiring human judgement; a structured prompt assists the author in declaring what state each test scenario produces for downstream tests
-- [ ] Case study — apply the full audit to one real test suite; publish: "We ingested the test suite for X. The graph found Y orphaned tests, Z contradictions, and W coverage gaps. Here is the product defect that shipped downstream."
-
-**Note:** The `world_change` extraction is the hard part. Most test suites assert outcomes but do not declare the state transitions they produce. The extraction pass scaffolds the graph mechanically; the `world_change` authoring pass is the value-add layer that makes the graph analytically useful rather than just structurally present. This is the brownfield application of the Marionette concept — the implementation is already the marionette; this tool reads the strings.
+- [ ] Extraction pass (runner output → draft scene nodes) → graph construction (inferred `follows_from`) → spec overlay (Pass 3 coverage gap report) → `world_change` authoring pass (the human value-add) → published case study
+- Note: Goal #16 candidate #1 (universe ingest) is the general case this is a special case of — unification decision pending there
 
 ### Graph Delta Analysis (`--diff` mode) `[priority]`
 
@@ -689,21 +522,7 @@ Story Complete produces the validated graph. Ecosystem integrations are the surf
 
 ## Roadmap Phases
 
-### Phase 0 — Foundation ✅ Complete
-
-Schema v1.0: node type schema, connection type taxonomy, JSON front matter format, variable interpolation syntax, folder structure as ontology. Reference implementation: Career Compass.
-
-### Phase 0.5 — Schema v1.1 and Three Pigs POC ✅ Complete
-
-Multi-character support, `condition.` and `eval_result.` node types, `status: stub`, `tags`, `prominence`. Three Little Pigs universe. Deterministic regression test corpus.
-
-### Phase 1 — Story Taxonomy and Readiness Framework ✅ Complete
-
-INVEST and SPIDR quality gates. Schema v1.2–v1.3: `world_change[]`, `object.outcomes`, `milestone`, `scene_type`, `story_type`, `universe.` node type, genre profiles, `story.decision_log`, `story.success_criteria`, `scene.expected_outcomes[].telemetry`, `scene.character_state`, `story.emotional_arc`.
-
-### Phase 3 — Validation Pipeline ✅ Complete
-
-See Phase 3 summary above.
+Phases 0, 0.5, 1, and 3 are ✅ complete — one-line summaries live in the Phase Status table at the top; full detail in [CHANGELOG.md](CHANGELOG.md).
 
 ### Phase 4 — Hosted Validation Service `[active]`
 

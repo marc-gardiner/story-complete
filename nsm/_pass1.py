@@ -33,13 +33,9 @@ def _p1_check_parse_error(node: NodeFile, issues: list[Issue]) -> bool:
     """1z. A node-named file whose header cannot be read is a blocking failure (BR-S18).
 
     Returns True when the node is broken, so the caller skips every other check: they
-    all read the header, and there isn't one.
-
-    The issue is keyed by filename because a broken node has no id — which is the whole
-    problem with it. Before this check the loader dropped these files, so a scene with a
-    trailing comma did not fail validation, it stopped existing: the universe reported
-    clean, and any file referencing it was told at Pass 2 that a node sitting on disk
-    "does not exist in the universe".
+    all read the header, and there isn't one. The issue is keyed by filename because a
+    broken node has no id — which is the whole problem with it. Rationale: ADR 0002
+    (docs/decisions/0002-absence-is-not-approval.md).
     """
     if not node.parse_error:
         return False
