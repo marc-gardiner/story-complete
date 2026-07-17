@@ -32,15 +32,15 @@ if __package__ in (None, ""):  # executed as a script: python nsm/_ratify.py
 
 import argparse
 import datetime
-import json
 import subprocess
 import sys
 from pathlib import Path
 from typing import Optional
 
-from ._canonical import _JSON_BLOCK_RE, content_hash
+from ._canonical import content_hash
 from ._common import UniverseRootError, resolve_universes_dir
 from ._node_io import parse_node
+from ._node_write import rewrite_header as _rewrite_header
 from ._version import version_string
 
 
@@ -72,19 +72,6 @@ def _find_node(root: Path, node_id: str) -> Optional[Path]:
         if node is not None and not node.parse_error and node.node_id == node_id:
             return md
     return None
-
-
-def _rewrite_header(raw: str, header: dict) -> str:
-    """Replace the header fence contents with the re-serialized header, leaving
-    every other byte of the file untouched. Key order is preserved (dicts keep
-    insertion order); only the ratified entry changes. The hash is indifferent to
-    header formatting — it parses and key-sorts — so this rewrite can never rot a
-    signature; keeping the body byte-identical is what keeps the diff readable."""
-    m = _JSON_BLOCK_RE.search(raw.replace("\r\n", "\n"))
-    # The caller has already parsed this file successfully; m cannot be None here.
-    norm = raw.replace("\r\n", "\n")
-    serialized = json.dumps(header, indent=2, ensure_ascii=False)
-    return norm[: m.start(1)] + serialized + norm[m.end(1):]
 
 
 def sign(path: Path, by: str, on: str) -> str:

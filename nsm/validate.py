@@ -101,13 +101,43 @@ def _result_from_issues(issues: list[Issue], skip: bool = False) -> str:
     return "pass"
 
 
+# ─── Pass registry ────────────────────────────────────────────────────────────
+#
+# The ordered table of validation passes. Each entry declares its number, the
+# result key it reports under, which earlier passes gate it (skip when any gate
+# reports fail or skip), and how to invoke it against the loaded nodes plus the
+# universe context (genre profile, depth) and the issues of earlier passes.
+#
+# This is the extension seam: a new pass — Marionette's deterministic
+# conformance layers are the intended next occupant — registers a row here
+# instead of forking the orchestrator. validate_universe knows how to run a
+# table of passes; it no longer knows what the passes are.
+
+_PASSES: tuple[tuple[int, str, tuple[int, ...], object], ...] = (
+    (1, "pass_1_result", (),   lambda nodes, ctx, prior: run_pass1(nodes)),
+    (2, "pass_2_result", (1,), lambda nodes, ctx, prior: run_pass2(
+        nodes, prior[1], depth=ctx["depth"])),
+    (3, "pass_3_result", (2,), lambda nodes, ctx, prior: run_pass3(
+        nodes,
+        genre_overrides=ctx["genre_overrides"],
+        genre_rule_ids=ctx["genre_rule_ids"],
+        coherence_model=ctx["coherence_model"],
+        genre=ctx["genre"],
+        universe_role=ctx["universe_role"],
+    )),
+    # Pass 4 gates on Pass 2, not Pass 3 — universe assertions only need
+    # references to resolve, and a semantic warn must not hide an assertion result.
+    (4, "pass_4_result", (2,), lambda nodes, ctx, prior: run_pass4(nodes)),
+)
+
+
 def validate_universe(
     nodes: dict[str, NodeFile],
     as_of: Optional[str] = None,
     depth: int = 1,
     perspective: Optional[str] = None,
 ) -> dict:
-    """Run all passes and return a result dict."""
+    """Run every registered pass in order and return a result dict."""
     if as_of:
         nodes = apply_milestone_filter(nodes, as_of)
 
@@ -140,42 +170,34 @@ def validate_universe(
             or perspective in (n.header.get("tags") or [])
         }
 
-    p1 = run_pass1(nodes)
-    p1_result = _result_from_issues(p1)
+    ctx = {
+        "depth":           depth,
+        "genre":           genre,
+        "genre_overrides": genre_overrides,
+        "genre_rule_ids":  genre_rule_ids,
+        "coherence_model": coherence_model,
+        "universe_role":   universe_role,
+    }
 
-    skip_p2 = p1_result == "fail"
-    p2 = [] if skip_p2 else run_pass2(nodes, p1, depth=depth)
-    p2_result = _result_from_issues(p2, skip=skip_p2)
+    # Stories whose scenes[] still reference unauthored stub scenes are deferred
+    # per-story inside run_pass3 (not a universe-wide skip — clean stories are
+    # still validated). Skipping here is only ever whole-pass gating.
+    prior: dict[int, list[Issue]] = {}
+    results: dict[str, str] = {}
+    all_issues: list[Issue] = []
+    for num, key, gates, run in _PASSES:
+        skipped = any(results[f"pass_{g}_result"] in ("fail", "skip") for g in gates)
+        issues = [] if skipped else run(nodes, ctx, prior)
+        prior[num] = issues
+        results[key] = _result_from_issues(issues, skip=skipped)
+        all_issues += issues
 
-    # Pass 3 runs whenever Pass 2 did not fail. Stories whose scenes[] still
-    # reference unauthored stub scenes are deferred per-story inside run_pass3
-    # (not a universe-wide skip — clean stories are still validated).
-    skip_p3 = p2_result in ("fail", "skip")
-    p3 = [] if skip_p3 else run_pass3(
-        nodes,
-        genre_overrides=genre_overrides,
-        genre_rule_ids=genre_rule_ids,
-        coherence_model=coherence_model,
-        genre=genre,
-        universe_role=universe_role,
-    )
-    p3_result = _result_from_issues(p3, skip=skip_p3)
-
-    # Pass 4 runs independently of Pass 3 — only needs Pass 2 to have passed
-    skip_p4 = p2_result in ("fail", "skip")
-    p4 = [] if skip_p4 else run_pass4(nodes)
-    p4_result = _result_from_issues(p4, skip=skip_p4)
-
-    all_issues = p1 + p2 + p3 + p4
     failures = [i for i in all_issues if i.severity == "block"]
     warnings = [i for i in all_issues if i.severity == "warn"]
     informs  = [i for i in all_issues if i.severity == "inform"]
 
     return {
-        "pass_1_result":   p1_result,
-        "pass_2_result":   p2_result,
-        "pass_3_result":   p3_result,
-        "pass_4_result":   p4_result,
+        **results,
         "genre":           genre,
         "genre_overrides": genre_overrides,
         "scoped_overlay":  scoped_overlay,
