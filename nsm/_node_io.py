@@ -96,12 +96,9 @@ def parse_node(path: Path) -> Optional[NodeFile]:
                                 its header cannot be read. That is a broken node, not an
                                 absent one. Pass 1 blocks on it.
 
-    The discriminator is the filename rather than the content, in both directions.
-    Deciding by content would make a README carrying a JSON example into a broken node,
-    and would leave scene.foo.md with a truncated header invisible. The second is the
-    defect: this function used to return None on a JSONDecodeError, load_nodes dropped
-    it, and a scene with one trailing comma simply ceased to exist — the universe
-    reported clean and the author who had just written it was told everything was fine.
+    The discriminator is the filename rather than the content, in both directions —
+    why that choice is load-bearing, and the failure modes it closed, are recorded
+    in docs/decisions/0002-absence-is-not-approval.md.
     """
     is_node = _infer_type_from_filename(path.name) is not None
 

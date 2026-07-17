@@ -5,6 +5,30 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [Unreleased — repository simplification] — 2026-07-17
+
+**No validator behaviour change** — proven, not asserted: `nsm/test/baseline.py` captured every universe's full JSON output before the work began, and every phase ended byte-identical to it. Plan: `.untracked/simplification-plan.md`.
+
+### Added
+- `docs/decisions/` — ADRs 0001–0006: one home per load-bearing decision (determinism boundary; absence-is-not-approval; inform severity; universe-root resolution; enum closure; ratification canonicalization). Other prose now states rules briefly and links
+- `nsm/README.md` — meta-file index (file → owns → read by → drift guard) and module map
+- `nsm/test/CORPUS.yaml` — one schema pin for the whole fixture corpus; a schema bump updates one file instead of 78 `expected.yaml` files. Per-fixture `schema_version` still overrides, for fixtures deliberately pinning old behaviour
+- `nsm/test/baseline.py` — refactor invariant helper (`capture` / `diff`)
+- `PASS1_CHECKS` / `PASS3_CHECKS` — the pass runners iterate declarative check tables (name, exercising fixtures, scope gating, invoke); `tests/test_check_registry.py` fails on a row naming an absent fixture
+- `nsm/_canonical.py::outcome_block_hash` — the BR-M6 fingerprint at outcome-block scope (`world_change` + `pass_threshold` + `## Expected Outcomes`), defined ahead of its consumer so no eval-writer invents a second scheme; not load-bearing until the first `eval_result` embeds one
+- `nsm/_node_write.py` — the one way the engine writes a fact into a node header, extracted from `nsm-ratify` for reuse by Marionette's eval-writer
+
+### Changed
+- `nsm/` and `tools/` are regular packages: the identical 8-line sys.path bootstrap is gone from all 23 modules; internal imports are package-relative; directly-run files re-enter the package via a small runpy shim
+- `_common.py` (785 lines, six concerns) split into `_root.py` / `_meta.py` / `_header.py` / `_variables.py` behind an 82-line re-export façade — no importer changed
+- `validate_universe` iterates an ordered pass table (`_PASSES`) with declared gating — the seam Marionette's conformance pass registers into
+- `docs/ROADMAP.md` 718 → 537 lines: completed-decision essays moved to CHANGELOG/ADRs/git history; Supabase schema to `docs/reference/`; every open item retained
+
+### Fixed
+- Latent `NameError` in the PyYAML import guard (referenced `_sys` after the bootstrap that defined it was removed years of edits ago)
+
+---
+
 ## [v0.5.0 — the engine is the single signer] — 2026-07-17
 
 **Engine 0.5.0 · Schema 1.12 · MINOR** — new capability that cannot fail an existing universe: `ratified` is additive and optional, and BR-S19 fires only on a node that carries one. A repo that signs nothing sees no new output of any kind.
