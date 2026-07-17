@@ -20,6 +20,7 @@ _HERE = _Path(__file__).resolve().parent
 if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
+from _canonical import CanonicalizationError, content_hash
 from _node_io import Issue, NodeFile
 from _common import (
     TYPE_PREFIXES,
@@ -209,8 +210,89 @@ def _p1_check_connection_keys(node_id: str, h: dict, issues: list[Issue]) -> Non
             ))
 
 
+def _p1_check_ratified(node: NodeFile, issues: list[Issue]) -> bool:
+    """1l. A ratified block must still match the node it signs (BR-S19).
+
+    Returns True when the node carries a VALID signature, so the caller can report
+    coverage. The rule is deliberately narrower than the gap it addresses: an absent
+    block is not a finding — unsigned is a fact, not a defect, and "nothing merges
+    unless signed" is the consuming repo's CI policy, not an engine rule. The only
+    thing that blocks is the one false claim in the model: a signature that no longer
+    matches the node it sits on, meaning the node was edited after it was signed.
+
+    The hash is recomputed from the file with the same canonicalization the signer
+    (nsm-ratify) used — _canonical.content_hash, ratified and status excluded — so the
+    check and the record cannot drift apart by construction.
+    """
+    block = node.header.get("ratified")
+    if block is None:
+        return False
+    if not isinstance(block, dict) or not block.get("sha"):
+        # A signature that cannot be verified asserts nothing checkable. Treating it
+        # as valid would let a malformed block stand in for approval forever; treating
+        # it as absent would silently drop a record someone wrote. It blocks.
+        issues.append(Issue(
+            node_id=node.node_id, pass_num=1, field="ratified", severity="block",
+            reason=(
+                "ratified block carries no verifiable sha — a signature that cannot "
+                "be verified asserts nothing checkable; re-sign the node with "
+                "nsm-ratify or remove the block (BR-S19)"
+            ),
+            rule_id="schema.stale-ratification-signature",
+        ))
+        return False
+    try:
+        actual = content_hash(node.path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, CanonicalizationError) as exc:
+        # The loader already admitted this node, so this is a race or an unreadable
+        # disk, not a normal path. A signature that cannot be checked must not pass.
+        issues.append(Issue(
+            node_id=node.node_id, pass_num=1, field="ratified.sha", severity="block",
+            reason=f"ratified.sha cannot be verified — node content unreadable: {exc} (BR-S19)",
+            rule_id="schema.stale-ratification-signature",
+        ))
+        return False
+    if actual != block["sha"]:
+        issues.append(Issue(
+            node_id=node.node_id, pass_num=1, field="ratified.sha", severity="block",
+            reason=(
+                "ratified.sha does not match the node's current content hash — the "
+                "node was edited after it was signed (BR-S19)"
+            ),
+            rule_id="schema.stale-ratification-signature",
+        ))
+        return False
+    return True
+
+
+def _p1_report_signature_coverage(nodes: dict[str, NodeFile], signed: int,
+                                  issues: list[Issue]) -> None:
+    """Signature coverage inform: N of M nodes signed.
+
+    Emitted only when at least one node carries a valid signature — adoption is
+    additive, and a universe that has not opted into signing must stay untouched
+    (no new output, no golden-fixture churn). Attached to the universe node because
+    coverage is a universe-level fact; a node set with no universe node (some
+    fixtures) has no place to report it and gets none. The engine reports the
+    number; whether the number is acceptable is the consuming repo's policy — the
+    same split BR-T4 makes for telemetry coverage.
+    """
+    if signed == 0:
+        return
+    universe = next((n for n in nodes.values() if n.node_type == "universe"), None)
+    if universe is None:
+        return
+    total = sum(1 for n in nodes.values() if not n.parse_error)
+    issues.append(Issue(
+        node_id=universe.node_id, pass_num=1, field="ratified", severity="inform",
+        reason=f"signature coverage: {signed} of {total} nodes signed",
+        rule_id="schema.ratification-coverage",
+    ))
+
+
 def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
     issues: list[Issue] = []
+    signed = 0
 
     for node_id, node in nodes.items():
         h        = node.header
@@ -229,10 +311,13 @@ def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
         _p1_check_required_fields(node_id, ntype, h, issues)
         _p1_check_warn_fields(node_id, ntype, h, issues)
         _p1_check_connection_keys(node_id, h, issues)
+        if _p1_check_ratified(node, issues):
+            signed += 1
 
         if ntype == "scene":
             _p1_check_character_gate(node_id, h, issues)
         if ntype == "universe":
             _p1_check_universe_genre(node_id, h, issues)
 
+    _p1_report_signature_coverage(nodes, signed, issues)
     return issues

@@ -6,7 +6,7 @@ description: >
   coverage_role: happy-path, one coverage_role: adversarial. INVEST V and T must
   both pass without any semantic value in scene_type — coverage_role is the
   schema-compliant path.
-schema_version: "1.11"
+schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass

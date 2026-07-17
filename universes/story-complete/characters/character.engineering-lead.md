@@ -2,7 +2,7 @@
 {
   "id": "character.engineering-lead",
   "type": "character",
-  "version": "1.1",
+  "version": "1.2",
   "status": "active",
   "owned_by": "story-complete-team",
   "name": "Priya",
@@ -21,7 +21,8 @@
   "connections": {
     "appears_in": [
       "story.stakeholder-handoff",
-      "story.marionette-conformance"
+      "story.marionette-conformance",
+      "story.ratification"
     ],
     "shares_scenes_with": [
       "character.spec-author"
