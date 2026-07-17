@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.11"
+version: "1.12"
 description: >
   Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,26 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.12": >
+    Added ratified — an additive optional field on every node type recording a human
+    approval decision: { by, on, sha }, where sha is a content hash of the node taken at
+    signing time (ROADMAP § 15; surfaced by Chronium at 252 nodes). The gap it closes:
+    status: active asserts authoring completeness — "not stub, not draft" — and is set by
+    whoever wrote the file, increasingly an agent, in bulk; nothing in the schema recorded
+    that a human ever read the node. ratified is deliberately orthogonal to status: an
+    unsigned node is unsigned, which is a fact, not a defect, and no universe goes red by
+    not opting in. The only thing that blocks is the one false claim in the model — a
+    ratified block whose sha no longer matches the node it sits on, meaning the node was
+    edited after it was signed (BR-S19, Pass 1, block; fixture
+    test.stale-ratification-signature). The hash canonicalization is fixed permanently and
+    documented in ratification_semantics: parsed key-sorted header, ratified and status
+    excluded, LF line endings, per-line trailing whitespace stripped, trailing newlines
+    collapsed; shared by the nsm-ratify signer and the BR-S19 checker (nsm/_canonical.py),
+    and defined once ahead of BR-M6 (Marionette staleness), which consumes the same
+    primitive at outcome-block scope. When a universe contains at least one signed node,
+    Pass 1 additionally emits a signature-coverage inform (N of M nodes signed) — the
+    engine reports the number, the consuming repo's CI sets the bar. Additive: no existing
+    nodes require changes; no backfill.
   "1.11": >
     Closed the unchecked-vocabulary gap (BR-S17). Three fields declared a controlled
     vocabulary in this file that no check anywhere in nsm/*.py enforced: scene.prominence
@@ -240,6 +260,70 @@ stub_semantics:
 
 ---
 
+ratification_semantics:
+  description: >
+    ratified records a human approval decision on a single node: { by, on, sha }. Signing
+    is not authoring — the human reads the node and decides; the engine (nsm-ratify)
+    records the decision and can later report that the record no longer matches. The
+    presence of the block IS the ratification state: there is nothing to derive and no
+    second source to keep in sync. ratified is orthogonal to status — approval and
+    authoring completeness are different claims, and coupling them ("active implies
+    signed") is campaign scaffolding, not schema semantics: it would relax stub
+    enforcement wherever nodes are flipped to draft for a burn-down list, and fail every
+    universe that has not opted into signing. Adoption is additive: a universe starts
+    signing one node at a time whenever it wants, and nothing goes red until a signature
+    actually rots.
+  fields:
+    by: "who approved the node (free text; git authorship is the audit trail for who ran the command)"
+    on: "date of the decision, ISO 8601 (YYYY-MM-DD)"
+    sha: "SHA-256 hex digest of the node's canonical form at signing time"
+  canonicalization: >
+    Fixed permanently — changing it breaks every signature ever written, with a failure
+    that gives no hint why. The canonical form is: the JSON header parsed and
+    re-serialized deterministically (keys sorted recursively, 2-space indent, non-ASCII
+    unescaped) with two fields excluded — ratified (a hash cannot include itself) and
+    status (authoring completeness is orthogonal to approval; a status flip carries no
+    content and must not invalidate a signature) — joined to the prose body normalized
+    only for line endings (CRLF to LF), per-line trailing whitespace, and trailing
+    newlines (collapsed to one). No Unicode normalization, no reflowing: the bytes the
+    human read are the bytes the hash covers. Implemented once in nsm/_canonical.py and
+    shared by the signer (nsm-ratify) and the checker (BR-S19); BR-M6 (Marionette
+    staleness) consumes the same primitive at outcome-block scope.
+  validation_rules:
+    pass_1:
+      stale_signature:
+        severity: block
+        business_rule: BR-S19
+        condition: >
+          the node carries a ratified block whose sha does not match the node's current
+          content hash — the node was edited after it was signed. Resolution is a human
+          decision: revert the edit, or re-read the node and re-sign it (nsm-ratify).
+      unverifiable_signature:
+        severity: block
+        business_rule: BR-S19
+        condition: >
+          the node carries a ratified block that is not an object or has no sha — a
+          signature that cannot be verified asserts nothing checkable and is treated as
+          stale rather than silently skipped.
+      unsigned_node:
+        severity: none
+        condition: "an absent ratified block is not a finding — unsigned is a fact, not a defect"
+      signature_coverage:
+        severity: inform
+        condition: >
+          when at least one node in the universe carries a valid ratified block, Pass 1
+          emits one inform on the universe node stating N of M nodes signed. The engine
+          reports the number; whether the number is acceptable is the consuming repo's
+          policy ("nothing merges unless signed" is CI policy, not an engine rule — the
+          same split BR-T4 makes for telemetry coverage).
+  limits: >
+    The hash is a convention, not cryptography — trivially computable, so an agent
+    instructed to sign nodes will sign them. BR-S19 catches content edited after approval,
+    which is the real and recurring failure. It is not proof a human was involved; git
+    authorship remains the audit trail for that.
+
+---
+
 node_types:
 
   character:
@@ -263,6 +347,15 @@ node_types:
       owned_by:
         description: Team or author responsible for this character definition
     optional_header_fields:
+      ratified:
+        description: >
+          Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
+          person signs off the node. sha is the node's content hash at signing time,
+          computed with the ratified block and status field excluded. A sha that no longer
+          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
+          not a finding. See ratification_semantics.
+        type: object
+        example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       aliases:
         description: Alternative names used in conversation (e.g., "the returner")
         type: list
@@ -343,6 +436,15 @@ node_types:
       owned_by:
         description: Team responsible for this context
     optional_header_fields:
+      ratified:
+        description: >
+          Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
+          person signs off the node. sha is the node's content hash at signing time,
+          computed with the ratified block and status field excluded. A sha that no longer
+          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
+          not a finding. See ratification_semantics.
+        type: object
+        example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       system_state:
         description: >
           Machine-readable description of the system state that defines this location.
@@ -406,6 +508,15 @@ node_types:
       owned_by:
         description: Team responsible for building this capability
     optional_header_fields:
+      ratified:
+        description: >
+          Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
+          person signs off the node. sha is the node's content hash at signing time,
+          computed with the ratified block and status field excluded. A sha that no longer
+          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
+          not a finding. See ratification_semantics.
+        type: object
+        example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       outcomes:
         description: >
           Named outcomes this object can produce, referenced in typed preconditions
@@ -489,6 +600,15 @@ node_types:
       owned_by:
         description: Team responsible for this scene's outcome
     optional_header_fields:
+      ratified:
+        description: >
+          Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
+          person signs off the node. sha is the node's content hash at signing time,
+          computed with the ratified block and status field excluded. A sha that no longer
+          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
+          not a finding. See ratification_semantics.
+        type: object
+        example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       secondary_characters:
         type: list
         description: >
@@ -754,6 +874,15 @@ node_types:
       owned_by:
         description: Team responsible for this user journey
     optional_header_fields:
+      ratified:
+        description: >
+          Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
+          person signs off the node. sha is the node's content hash at signing time,
+          computed with the ratified block and status field excluded. A sha that no longer
+          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
+          not a finding. See ratification_semantics.
+        type: object
+        example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       character_gate:
         description: >
           If present, this story is only accessible to characters matching
@@ -896,6 +1025,15 @@ node_types:
       owned_by:
         description: Team responsible for this epic
     optional_header_fields:
+      ratified:
+        description: >
+          Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
+          person signs off the node. sha is the node's content hash at signing time,
+          computed with the ratified block and status field excluded. A sha that no longer
+          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
+          not a finding. See ratification_semantics.
+        type: object
+        example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       phase:
         description: Development phase this arc targets
         example: "Phase 1 — Persona and Core Eval Foundation"
@@ -937,6 +1075,15 @@ node_types:
       status:
         values: [stub, draft, active, deprecated]
     optional_header_fields:
+      ratified:
+        description: >
+          Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
+          person signs off the node. sha is the node's content hash at signing time,
+          computed with the ratified block and status field excluded. A sha that no longer
+          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
+          not a finding. See ratification_semantics.
+        type: object
+        example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       escalation_threshold:
         description: The value at which rule violation triggers architecture review
       mitigation:
@@ -995,6 +1142,15 @@ node_types:
           Scene IDs whose world_change produces the state that satisfies this condition.
           The integrity checker uses this to verify satisfiability.
     optional_header_fields:
+      ratified:
+        description: >
+          Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
+          person signs off the node. sha is the node's content hash at signing time,
+          computed with the ratified block and status field excluded. A sha that no longer
+          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
+          not a finding. See ratification_semantics.
+        type: object
+        example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       violated_by:
         type: list
         description: >
@@ -1055,6 +1211,15 @@ node_types:
       owned_by:
         description: Team or pipeline that produced this result
     optional_header_fields:
+      ratified:
+        description: >
+          Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
+          person signs off the node. sha is the node's content hash at signing time,
+          computed with the ratified block and status field excluded. A sha that no longer
+          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
+          not a finding. See ratification_semantics.
+        type: object
+        example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       fixture_inputs:
         type: object
         description: Key-value snapshot of the fixture inputs used for this run
@@ -1128,6 +1293,15 @@ node_types:
           genre-level rules are in scope for coverage checks.
         example: "product-spec"
     optional_header_fields:
+      ratified:
+        description: >
+          Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
+          person signs off the node. sha is the node's content hash at signing time,
+          computed with the ratified block and status field excluded. A sha that no longer
+          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
+          not a finding. See ratification_semantics.
+        type: object
+        example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       scoped_overlay:
         type: boolean
         description: >

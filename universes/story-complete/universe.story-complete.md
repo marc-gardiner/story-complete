@@ -2,7 +2,7 @@
 {
   "id": "universe.story-complete",
   "type": "universe",
-  "version": "1.1",
+  "version": "1.2",
   "status": "active",
   "owned_by": "story-complete-team",
   "genre": "product-spec",
@@ -67,6 +67,13 @@
       "field": "connections.rules_in_effect",
       "target": "rule.scene-as-fixture",
       "description": "Every Marionette conformance scene must reference rule.scene-as-fixture. The entire Test Suite arm rests on the scene being the fixture — stubs, assertions, adversarial cases, and thresholds are reads from scene material, so a conformance scene that does not acknowledge the fixture rule has lost the arm's load-bearing premise."
+    },
+    {
+      "id": "assert.signer-declares-signing-outcome",
+      "type": "outcome_exists",
+      "subject": "object.ratification-signer",
+      "outcome": "node-signed",
+      "description": "The ratification signer must declare a node-signed outcome. If this assertion fails, the signing capability has drifted out of the self-model — the outcome was renamed or removed without updating the object node."
     }
   ]
 }
@@ -90,7 +97,7 @@ This is the most demanding golden fixture in the corpus. It cannot be a snapshot
 
 ## Domain Invariants
 
-The six assertions in this universe's `assertions[]` block express the load-bearing invariants:
+The seven assertions in this universe's `assertions[]` block express the load-bearing invariants:
 
 1. **`validator-declares-passing-outcome`** — The NSM validator must have a `validation-passed` outcome. If the validator object is updated without updating its outcomes, this assertion fails.
 
@@ -103,6 +110,8 @@ The six assertions in this universe's `assertions[]` block express the load-bear
 5. **`marionette-declares-conformance-outcome`** — The Marionette test suite validator must have a `conformance-report-produced` outcome. If the conformance capability drifts out of the self-model, this assertion fails.
 
 6. **`marionette-scenes-reference-fixture-rule`** — Every Marionette conformance scene must reference `rule.scene-as-fixture`. The Test Suite arm's load-bearing premise is that the scene is the fixture; its scenes must declare it.
+
+7. **`signer-declares-signing-outcome`** — The ratification signer must have a `node-signed` outcome. If the signing capability is changed without updating its outcomes, this assertion fails.
 
 ## Scope
 
@@ -124,7 +133,10 @@ The six assertions in this universe's `assertions[]` block express the load-bear
 **Active (Marionette — first arm, promoted to the active priority stack):**
 - `object.test-suite-validator` — spec-to-implementation conformance: deterministic Layers 0-3 (extraction, manifest conformance, reference resolution, assertion matching), delegated Layer 4 (semantic adequacy, warn-only), eval_result write-back with outcome-block hashes
 
-All eight objects are fully specified. Phase 4-6 and Marionette capabilities are authored and in the graph; their delivery is phased but their contracts are complete.
+**Active (Ratification — the engine as single signer):**
+- `object.ratification-signer` — `nsm-ratify`: per-node human approval recorded as `ratified: { by, on, sha }`; staleness checked at Pass 1 (BR-S19); coverage reported as an inform
+
+All objects are fully specified. Phase 4-6 and Marionette capabilities are authored and in the graph; their delivery is phased but their contracts are complete.
 
 ## Regression Contract
 

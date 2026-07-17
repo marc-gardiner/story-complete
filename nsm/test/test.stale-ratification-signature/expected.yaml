@@ -1,0 +1,48 @@
+id: test.stale-ratification-signature
+business_rule: [BR-S19]
+description: >
+  A signature must still match the node it sits on (BR-S19). Three objects and the
+  universe node exercise the whole rule, including its deliberate limits:
+
+    object.signed-stale   — carries a ratified block whose sha does not match the node's
+                            current content hash; the node was edited after it was signed.
+                            Pass 1 blocks naming the node and ratified.sha. This is the
+                            only false claim in the model and the only thing that blocks.
+    object.signed-valid   — signed and untouched since; sha matches. A valid signature is
+                            silent. This node also proves the exclusions: the sha was
+                            computed with ratified and status excluded, which is why
+                            writing the signature into the file did not invalidate it.
+    object.unsigned       — no ratified block at all. NOT a finding: an unsigned node is
+                            unsigned, which is a fact, not a defect. The rule is
+                            deliberately narrower than the gap it addresses.
+
+  Because at least one node carries a valid signature, Pass 1 emits the coverage inform
+  on the universe node (1 of 4 nodes signed) — the engine reports the number, the
+  consuming repo's CI sets the bar. A universe with no signatures never receives the
+  inform: adoption is additive and a universe that has not opted in stays untouched.
+
+  Passes 2-4 skip because Pass 1 failed.
+schema_version: "1.12"
+
+pass_1_result: fail
+pass_2_result: skip
+pass_3_result: skip
+
+failures:
+  - node_id: object.signed-stale
+    pass: 1
+    field: ratified.sha
+    severity: block
+    reason: >
+      ratified.sha does not match the node's current content hash — the node was edited
+      after it was signed (BR-S19)
+
+warnings: []
+
+informs:
+  - node_id: universe.ratification-fixture
+    pass: 1
+    field: ratified
+    severity: inform
+    reason: >
+      signature coverage: 1 of 4 nodes signed

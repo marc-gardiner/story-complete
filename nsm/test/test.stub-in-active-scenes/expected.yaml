@@ -1,7 +1,7 @@
 id: test.stub-in-active-scenes
 business_rule: [BR-R5, BR-ST4, BR-ST1, BR-R7, BR-ST3]
 description: "Active story's scenes[] contains a stub scene — Pass 2 must block"
-schema_version: "1.11"
+schema_version: "1.12"
 
 pass_1_result: warn
 pass_2_result: fail

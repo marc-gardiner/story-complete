@@ -3,12 +3,12 @@ business_rule: [BR-S1, BR-S2, BR-S3, BR-I1, BR-IV1]
 description: >
   The story-complete universe is the canonical golden fixture for the `product-spec`
   genre — the product modelling itself with its own tool. This fixture confirms that
-  the full universe (9 stories, 21 active scenes, 9 active objects, 10 rules) passes
+  the full universe (10 stories, 23 active scenes, 10 active objects, 10 rules) passes
   all four validation passes with no blocking failures. Pass 1 and Pass 2 are clean
   — no stub nodes remain. The only permitted warnings are: INVEST I warns for
   intentionally chained stories, and SPIDR advisory informs/soft-blocks. Any blocking
   failure in this fixture means the product spec has drifted from its own validator.
-schema_version: "1.11"
+schema_version: "1.12"
 
 universe_path: "../../../universes/story-complete"
 
@@ -42,6 +42,13 @@ warnings:
       story has follows_from connections — verify that story delivers standalone value
       if prior stories are deferred (INVEST I criterion)
   - node_id: story.marionette-conformance
+    pass: 3
+    field: connections.follows_from
+    severity: warn
+    reason: >
+      story has follows_from connections — verify that story delivers standalone value
+      if prior stories are deferred (INVEST I criterion)
+  - node_id: story.ratification
     pass: 3
     field: connections.follows_from
     severity: warn
@@ -382,6 +389,7 @@ nodes:
     - object.node-schema
     - object.nsm-validator
     - object.obsidian-plugin
+    - object.ratification-signer
     - object.serialized-universe
     - object.test-suite-validator
     - object.universe-graph
@@ -407,11 +415,13 @@ nodes:
     - scene.gherkin-exported
     - scene.narrative-reviewed
     - scene.node-authored
+    - scene.node-ratified
     - scene.node-drafted-with-ai
     - scene.pass1-passed
     - scene.pass2-passed
     - scene.pass3-passed
     - scene.schema-consulted
+    - scene.stale-signature-detected
     - scene.spec-validated-in-obsidian
     - scene.summary-extracted
     - scene.telemetry-validated
@@ -425,6 +435,7 @@ nodes:
     - story.export-and-consume
     - story.marionette-conformance
     - story.plugin-assisted-authoring
+    - story.ratification
     - story.spec-authoring
     - story.stakeholder-handoff
     - story.validation-driven-iteration

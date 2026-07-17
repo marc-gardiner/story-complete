@@ -5,6 +5,28 @@ Entries follow the section order: Added → Changed → Fixed → Removed.
 
 ---
 
+## [v0.5.0 — the engine is the single signer] — 2026-07-17
+
+**Engine 0.5.0 · Schema 1.12 · MINOR** — new capability that cannot fail an existing universe: `ratified` is additive and optional, and BR-S19 fires only on a node that carries one. A repo that signs nothing sees no new output of any kind.
+
+`status: active` asserts authoring completeness — "not stub, not draft" — and is set by whoever wrote the file, which increasingly means an agent, in bulk. Nothing in the schema recorded that a human ever read a node. Chronium (the first real product to meet the validator) hit this at 252 nodes and built its own per-node signature in JavaScript because the engine had no hash to call; every node signed under that scheme was a byte-for-byte compatibility burden in waiting. Decided 2026-07-16 (ROADMAP § 15): adopt the mechanism, and **the engine owns the signing** — recording a signature is the same act as recording an eval result, a deterministic graph operation on the `nsm-validate` side of the line; authoring stays where it was put.
+
+### Added
+- **`ratified: { by, on, sha }`** (schema v1.12) — an additive optional field on every node type recording a human approval decision. Deliberately **orthogonal to `status`**: coupling them ("active implies signed") is campaign scaffolding, not schema semantics — it would relax stub enforcement wherever nodes are flipped to `draft` for a burn-down list, and fail every universe that has not opted in. The presence of the block *is* the ratification state. Semantics, fields, and limits documented in `meta.schema.yaml` § ratification_semantics
+- **`nsm/_canonical.py`** — the canonicalization, fixed permanently, translated from Chronium's `tools/lib/node-hash.mjs`: header parsed and re-serialized deterministically (keys sorted recursively, 2-space indent, non-ASCII unescaped) with `ratified` and `status` excluded; body normalized only for CRLF→LF, per-line trailing whitespace, and trailing newlines; sha256 hex over the joined canonical string. No Unicode normalization — the bytes the human read are the bytes the hash covers. One deliberate divergence from the JS: text *before* the header fence is hashed too (Chronium anchored its fence at byte 0, so a preamble could not exist; the engine's parser accepts one, and a hash that ignored it would let an edit land in front of a signed header without rotting the signature). **One fingerprint, two consumers:** BR-M6 (Marionette staleness) consumes this same primitive at outcome-block scope when it is built
+- **BR-S19 promoted GAP → ACTIVE** — Pass 1 blocks on a `ratified` block whose `sha` no longer matches the node's current content hash (the node was edited after it was signed), and on a block with no verifiable `sha` (a signature that cannot be verified asserts nothing checkable). **An absent block is not a finding** — unsigned is a fact, not a defect; *"nothing merges unless signed"* is the consuming repo's CI policy, not an engine rule (the same split BR-T4 makes)
+- **Signature-coverage inform** — when a universe contains at least one validly signed node, Pass 1 emits one inform on the universe node: `signature coverage: N of M nodes signed`. Emitted only on opt-in, so no existing universe's output changes
+- **`nsm-ratify <node-id>`** — the fourth console entrypoint alongside `nsm-validate` / `nsm-context` / `nsm-serialize`. Writes the signature (`--by` defaults to git `user.name`, `--on` to today); `--unsign` revokes it; `--path` overrides root resolution, which otherwise follows BR-G12 exactly like every other entrypoint. Refuses fuzzy id matches (signing the wrong node is worse than signing none), refuses nodes that fail BR-S18 (no trustworthy content to hash), and self-checks after writing that the recorded `sha` still matches — a failure there means the canonicalization contract is broken, and it will not write a signature that is stale at birth
+- `nsm/test/test.stale-ratification-signature/` — stale blocks; valid is silent (and proves the exclusions: writing the signature did not invalidate it); unsigned is silent; coverage inform pinned at `1 of 4 nodes signed`
+- `tests/test_ratify.py` — 19 tests pinning the canonicalization contract (exclusion list, reformat/CRLF/trailing-whitespace invariance, preamble coverage, edit sensitivity), the write path (idempotent sha, body preserved byte-for-byte, unsign), and the Pass 1 check end to end
+- Self-model: `object.ratification-signer`, `scene.node-ratified`, `scene.stale-signature-detected`, `story.ratification`; `object.nsm-validator` gains `stale-signature-blocked` and `signature-coverage-reported` outcomes; universe assertion `assert.signer-declares-signing-outcome`; `character.engineering-lead` appears in the new story — signing is not authoring, and Priya is the character who does not author
+
+### Changed
+- `nsm/meta.schema.yaml` → v1.12 (additive; no backfill); `docs/AUTHORING-GUIDE.generated.md` regenerated (BR-G10); all 78 version-pinned fixtures updated to `schema_version: "1.12"`
+- `test.golden-story-complete` — the self-model grew to 10 stories / 23 scenes / 10 objects; `story.ratification` carries the same intentional INVEST I warn as every other chained story in the pipeline
+
+---
+
 ## [v0.4.0 — absence is not approval] — 2026-07-16
 
 **Engine 0.4.0 · Schema 1.11 · BREAKING** — no schema change, but a node file that never validated now blocks. A repo whose node files all parse sees no new blocking finding; a repo carrying a malformed one goes green → red, and that is the finding rather than a regression.
