@@ -40,6 +40,24 @@
     "poc",
     "product-spec"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.first-data-arrives/o1",
+      "outcome": "**At least one pageview appears in the dashboard without a manual page refresh trigger** — the data arrives; the empty state resolves."
+    },
+    {
+      "id": "scene.first-data-arrives/o2",
+      "outcome": "**The data is interpretable without instructions** — the character can read the top-pages entry and understand what it means without consulting documentation."
+    },
+    {
+      "id": "scene.first-data-arrives/o3",
+      "outcome": "**No visitor-identifying information is visible** — there is no IP address, no device identifier, no name, no email in the dashboard. The visit is a count, not a record."
+    },
+    {
+      "id": "scene.first-data-arrives/o4",
+      "outcome": "**The referrer, if present, is a domain — not a full URL with query parameters** — referrer data is not being over-collected; the tracker is not capturing UTM parameters from personal links."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.embed-tracking-script"

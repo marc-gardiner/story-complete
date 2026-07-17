@@ -31,6 +31,28 @@
     "emotional": "fulfilled",
     "shift": "the issue is closed with a complete record — reporter informed, fix traced, root cause documented"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.issue-resolved/o1",
+      "outcome": "outcome: The issue status changes to Closed with resolution type Fixed severity: blocking"
+    },
+    {
+      "id": "scene.issue-resolved/o2",
+      "outcome": "outcome: A resolution note is attached that describes the root cause, the fix, and the deployment reference severity: blocking"
+    },
+    {
+      "id": "scene.issue-resolved/o3",
+      "outcome": "outcome: The reporter receives a notification with the resolution note link severity: blocking"
+    },
+    {
+      "id": "scene.issue-resolved/o4",
+      "outcome": "outcome: The fix reference (PR or commit) is traceable from the closed issue severity: blocking"
+    },
+    {
+      "id": "scene.issue-resolved/o5",
+      "outcome": "outcome: The issue cannot be re-opened without a new failure report — the closed state is terminal unless the failure recurs severity: warning"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.fix-applied"],
     "contrasts_with": ["scene.cannot-reproduce-closed"],

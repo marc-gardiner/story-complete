@@ -28,6 +28,20 @@
     "allies",
     "van-richten"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.van-richten-first-contact/o1",
+      "outcome": "The party has found Van Richten and survived his initial suspicion"
+    },
+    {
+      "id": "scene.van-richten-first-contact/o2",
+      "outcome": "Van Richten has acknowledged the party and will at least hear their proposal"
+    },
+    {
+      "id": "scene.van-richten-first-contact/o3",
+      "outcome": "The party understands the depth of Van Richten's commitment to fighting Strahd and the cost it has taken on him"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.searching-for-van-richten"

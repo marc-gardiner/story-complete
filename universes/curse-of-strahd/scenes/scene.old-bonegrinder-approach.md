@@ -32,6 +32,20 @@
     "emotional": "suspicious",
     "shift": "The encounter has left the party with an unresolved question \u2014 the pies were real and the woman seemed harmless, but the windmill behind her has a particular quality that does not resolve into comfort on reflection"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.old-bonegrinder-approach/o1",
+      "outcome": "The party has encountered Morgantha and has been offered dream pastries; they know where she operates and what she sells"
+    },
+    {
+      "id": "scene.old-bonegrinder-approach/o2",
+      "outcome": "Any party member who purchased a pastry is now in possession of it; whether they eat it is a choice that belongs to the next scene"
+    },
+    {
+      "id": "scene.old-bonegrinder-approach/o3",
+      "outcome": "A party member who made an Insight check during the conversation and succeeded knows that Morgantha's warmth is not what it appears; a party member who failed that check knows only that the pies smelled wonderful"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.departure-to-vallaki"

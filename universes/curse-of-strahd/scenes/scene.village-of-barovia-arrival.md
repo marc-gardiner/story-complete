@@ -32,6 +32,20 @@
     "arrival",
     "settlement"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.village-of-barovia-arrival/o1",
+      "outcome": "The party understands they are in a land where hope is scarce and darkness is dominant"
+    },
+    {
+      "id": "scene.village-of-barovia-arrival/o2",
+      "outcome": "The party learns that Strahd is the power here and that escape is not possible through ordinary means"
+    },
+    {
+      "id": "scene.village-of-barovia-arrival/o3",
+      "outcome": "The party discovers that the normal rules of reality have changed—the sun does not work right, the dead do not stay buried, the boundaries between life and death are thin"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.entering-svalich-woods"

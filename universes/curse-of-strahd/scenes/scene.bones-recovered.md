@@ -33,6 +33,20 @@
     "emotional": "grim-satisfaction",
     "shift": "The party retrieved the bones, but the cost was real — the coffin maker's shop was a nest, and clearing it was not clean work"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.bones-recovered/o1",
+      "outcome": "The party retrieves the bones of St. Andral from the coffin maker's shop"
+    },
+    {
+      "id": "scene.bones-recovered/o2",
+      "outcome": "The party neutralizes or bypasses the vampire spawn guarding the bones"
+    },
+    {
+      "id": "scene.bones-recovered/o3",
+      "outcome": "Henrik van der Voort survives the encounter — his testimony about who hired him to store the bones could be significant for the Vallaki political situation"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.bones-of-st-andral-stolen"

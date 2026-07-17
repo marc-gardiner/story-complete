@@ -29,6 +29,20 @@
     "assault",
     "strahd-mechanic"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.heart-of-sorrow-confrontation/o1",
+      "outcome": "The Heart of Sorrow is destroyed; Strahd can now be permanently reduced to 0 HP inside the castle"
+    },
+    {
+      "id": "scene.heart-of-sorrow-confrontation/o2",
+      "outcome": "The party has proven they understand the castle's mechanics — this knowledge changes how they approach the confrontation with Strahd"
+    },
+    {
+      "id": "scene.heart-of-sorrow-confrontation/o3",
+      "outcome": "The destruction of the Heart is felt by Strahd — it does not weaken him immediately, but he knows it is gone, and the party will see the first genuine shift in his composure"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.navigating-the-castle"

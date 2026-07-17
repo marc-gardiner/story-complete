@@ -35,6 +35,20 @@
     "emotional": "sobered",
     "shift": "Van Richten is everything his reputation promised — knowledgeable, capable, and deeply damaged by the cost of what he knows — and his reluctance to engage is not cowardice but a calculation based on consequences the party cannot yet fully appreciate"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.van-richten-identity-revealed/o1",
+      "outcome": "Rudolph Van Richten is revealed; the party knows who he is and what he knows"
+    },
+    {
+      "id": "scene.van-richten-identity-revealed/o2",
+      "outcome": "Van Richten shares his operational knowledge of Strahd, which upgrades the party's intelligence baseline significantly"
+    },
+    {
+      "id": "scene.van-richten-identity-revealed/o3",
+      "outcome": "Van Richten does not commit to direct cooperation but remains accessible — which is better than rejection but less than the alliance the party might have hoped for"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.rictavio-at-blue-water-inn"

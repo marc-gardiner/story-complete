@@ -48,6 +48,28 @@
     "marionette",
     "happy-path"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.conformance-report-produced/o1",
+      "outcome": "**The report states conformance per scene and per blocking outcome** — a structured verdict, not an aggregate green light that hides which claims were actually checked."
+    },
+    {
+      "id": "scene.conformance-report-produced/o2",
+      "outcome": "**One immutable eval_result node exists per evaluated scene, carrying the outcome-block hash and declared threshold at run time** — the write-back is part of the run, not an optional follow-up."
+    },
+    {
+      "id": "scene.conformance-report-produced/o3",
+      "outcome": "**Layer 4 findings appear as warnings and only warnings** — the report generator itself respects the determinism boundary; an LLM judgment never appears at blocking severity."
+    },
+    {
+      "id": "scene.conformance-report-produced/o4",
+      "outcome": "**The report is reproducible** — the same serialized universe, manifest, and runner output produce the same report on every run."
+    },
+    {
+      "id": "scene.conformance-report-produced/o5",
+      "outcome": "**The report distinguishes passed from unknown** — any scene whose latest eval_result hash mismatches its current outcome block is reported as conformance unknown, never as passing."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.conformance-gap-detected"

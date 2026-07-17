@@ -22,6 +22,24 @@
       "outcome_type": "state-change"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.completeness-req-conflict-flagged/o1",
+      "outcome": "outcome: The conflict checker detects the contradiction between the completeness requirement and the approved 500ms NFR severity: blocking"
+    },
+    {
+      "id": "scene.completeness-req-conflict-flagged/o2",
+      "outcome": "outcome: The completeness requirement is held in conflict-flagged status and does not enter the approved set severity: blocking"
+    },
+    {
+      "id": "scene.completeness-req-conflict-flagged/o3",
+      "outcome": "outcome: The conflict report identifies both conflicting requirement IDs and the specific world-state assertions that overlap severity: blocking"
+    },
+    {
+      "id": "scene.completeness-req-conflict-flagged/o4",
+      "outcome": "outcome: The PM is presented with explicit resolution paths rather than a generic error severity: warning"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.performance-req-approved"],
     "leads_to": [],

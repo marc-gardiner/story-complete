@@ -31,6 +31,24 @@
     "emotional": "hopeful",
     "shift": "the remediation module approached the concept from a different angle — a new example clicked where the original framing did not; the learner now has two ways to hold the idea"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.remediation-cycle/o1",
+      "outcome": "outcome: The remediation module presents the concept through a different framing than the original lesson — not a replay severity: blocking"
+    },
+    {
+      "id": "scene.remediation-cycle/o2",
+      "outcome": "outcome: The mastery check re-attempt is not available until the learner has completed the remediation module severity: blocking"
+    },
+    {
+      "id": "scene.remediation-cycle/o3",
+      "outcome": "outcome: The remediation module includes worked examples that model the type of reasoning the mastery check requires severity: blocking"
+    },
+    {
+      "id": "scene.remediation-cycle/o4",
+      "outcome": "outcome: The learner can see how many re-attempts remain before the remediation path is exhausted severity: warning"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.foundations-mastery-failure"],
     "leads_to": ["scene.remediation-reassessment"],

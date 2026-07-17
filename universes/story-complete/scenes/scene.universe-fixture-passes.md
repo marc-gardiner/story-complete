@@ -46,6 +46,20 @@
     "product-governance",
     "happy-path"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.universe-fixture-passes/o1",
+      "outcome": "**Pass 4 reports PASS for all universe assertions** \u2014 every declared invariant holds against the current node files."
+    },
+    {
+      "id": "scene.universe-fixture-passes/o2",
+      "outcome": "**Assertion failures report the specific assertion ID, the subject node, the field, and the actual value found** \u2014 failures are actionable, not cryptic."
+    },
+    {
+      "id": "scene.universe-fixture-passes/o3",
+      "outcome": "**The universe node's assertions are specific enough to catch drift** \u2014 assertions that always pass regardless of universe content are not useful assertions. At least one assertion exercises a structural constraint that could plausibly fail."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.pass3-passed"

@@ -16,7 +16,7 @@
   "preconditions": [],
   "expected_outcomes": [
     {
-      "id": "primary-outcome",
+      "id": "scene.test-scene/o1",
       "outcome": "User sees their result",
       "severity": "blocking"
     }

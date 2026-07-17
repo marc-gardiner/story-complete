@@ -35,6 +35,20 @@
     "emotional": "determined",
     "shift": "The horror of watching someone disappear into a dream has clarified what must be done — Morgantha must be confronted, and the party is no longer uncertain about whether the fight is justified"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.dream-pastry-trap/o1",
+      "outcome": "A party member or NPC is in a dream-induced coma and will not wake through mundane means"
+    },
+    {
+      "id": "scene.dream-pastry-trap/o2",
+      "outcome": "The party understands that resolving this requires dealing with Morgantha; staying on the road and waiting is not a viable plan"
+    },
+    {
+      "id": "scene.dream-pastry-trap/o3",
+      "outcome": "Any party member who is tempted by the remaining pastries after seeing what has happened to their companion has a problem the party needs to know about"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.old-bonegrinder-approach"

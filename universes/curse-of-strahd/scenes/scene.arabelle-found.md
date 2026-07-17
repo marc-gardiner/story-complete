@@ -36,6 +36,20 @@
     "emotional": "heavy",
     "shift": "The party has resolved the immediate question of where Arabelle is, but opened a larger question about what she is — and what Barovia has planned for her"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.arabelle-found/o1",
+      "outcome": "Arabelle is found alive and unharmed at Van Richten's Tower"
+    },
+    {
+      "id": "scene.arabelle-found/o2",
+      "outcome": "The party receives Van Richten's explanation and his concerns about Arrigal"
+    },
+    {
+      "id": "scene.arabelle-found/o3",
+      "outcome": "The party makes a decision about Arabelle's immediate future that respects both Van Richten's intelligence and Luvash's parental authority — these are not the same thing"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.arabelle-missing"

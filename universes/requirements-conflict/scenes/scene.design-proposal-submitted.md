@@ -19,6 +19,24 @@
       "outcome_type": "state-change"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.design-proposal-submitted/o1",
+      "outcome": "outcome: The design proposal is accepted and queued for review severity: blocking"
+    },
+    {
+      "id": "scene.design-proposal-submitted/o2",
+      "outcome": "outcome: The NFR checker begins running automatically on submission and the PM can observe its progress severity: blocking"
+    },
+    {
+      "id": "scene.design-proposal-submitted/o3",
+      "outcome": "outcome: The latency NFR check passes \u2014 the design's projected p95 response time is within the 500ms threshold severity: blocking"
+    },
+    {
+      "id": "scene.design-proposal-submitted/o4",
+      "outcome": "outcome: The review board clearly cross-references each design decision to the requirements it is evaluated against severity: warning"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.performance-req-approved"],
     "leads_to": ["scene.design-accepted", "scene.freshness-breach-detected"],

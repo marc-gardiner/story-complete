@@ -41,6 +41,20 @@
     "hope",
     "mercy"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.argynvost-beacon-lit/o1",
+      "outcome": "Skull placed in Q16 → beacon ignites at Q53 → visible signal across Barovia"
+    },
+    {
+      "id": "scene.argynvost-beacon-lit/o2",
+      "outcome": "All revenants lay to rest; Vladimir finally at peace"
+    },
+    {
+      "id": "scene.argynvost-beacon-lit/o3",
+      "outcome": "condition.dragon-skull-restored is set true, enabling downstream story effects"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.dragon-skull-quest"

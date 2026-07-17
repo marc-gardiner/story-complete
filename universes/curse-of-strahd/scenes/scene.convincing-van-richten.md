@@ -28,6 +28,20 @@
     "allies",
     "van-richten"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.convincing-van-richten/o1",
+      "outcome": "Van Richten has been convinced and has agreed to join the party's cause"
+    },
+    {
+      "id": "scene.convincing-van-richten/o2",
+      "outcome": "The party now has access to Van Richten's knowledge, skill, and resources"
+    },
+    {
+      "id": "scene.convincing-van-richten/o3",
+      "outcome": "The party understands that they have gained a powerful ally but also a mentor figure who will guide and advise them"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.van-richten-first-contact"

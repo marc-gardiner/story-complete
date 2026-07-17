@@ -40,6 +40,28 @@
     "product-governance",
     "happy-path"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.universe-serialized/o1",
+      "outcome": "**The JSON file is valid and parseable** \u2014 `json.loads()` succeeds; all fields are present."
+    },
+    {
+      "id": "scene.universe-serialized/o2",
+      "outcome": "**Every node in the universe directory appears in the `nodes` array** \u2014 no nodes are silently omitted."
+    },
+    {
+      "id": "scene.universe-serialized/o3",
+      "outcome": "**Every edge is represented** \u2014 the edge list includes all connections block entries, all shorthand structural fields, and all typed precondition sources."
+    },
+    {
+      "id": "scene.universe-serialized/o4",
+      "outcome": "**The `sections` dictionary for each node contains the prose sections keyed by normalised heading** \u2014 a scene node's sections dict has `setup`, `the_interaction`, `expected_outcomes`, `when_it_goes_wrong`, `world_change`, `connections`."
+    },
+    {
+      "id": "scene.universe-serialized/o5",
+      "outcome": "**The serializer is deterministic** \u2014 running it twice on the same input produces the same output (excluding `generated_at`)."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.universe-fixture-passes"

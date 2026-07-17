@@ -22,6 +22,24 @@
       "outcome_type": "state-change"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.freshness-breach-detected/o1",
+      "outcome": "outcome: The NFR checker identifies the completeness violation with the specific violated requirement ID and the specific design decision that caused it severity: blocking"
+    },
+    {
+      "id": "scene.freshness-breach-detected/o2",
+      "outcome": "outcome: The verdict field reads \"Rejected\" and the breach report is generated before any PM confirmation step severity: blocking"
+    },
+    {
+      "id": "scene.freshness-breach-detected/o3",
+      "outcome": "outcome: Engineering receives an automated notification that the design has been rejected with the breach report attached severity: blocking"
+    },
+    {
+      "id": "scene.freshness-breach-detected/o4",
+      "outcome": "outcome: The breach report includes the delta between the NFR threshold and the design's actual behaviour \u2014 not just a pass/fail flag severity: warning"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.design-proposal-submitted"],
     "leads_to": [],

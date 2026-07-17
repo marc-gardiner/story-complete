@@ -40,6 +40,20 @@
     "tarokka",
     "world-state-setter"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.tarokka-reading/o1",
+      "outcome": "The party has received the Tarokka reading and knows where the three artifacts are and who the ally is"
+    },
+    {
+      "id": "scene.tarokka-reading/o2",
+      "outcome": "The party understands that these locations are fixed facts in the world—not prophecy, but revelation of what already is"
+    },
+    {
+      "id": "scene.tarokka-reading/o3",
+      "outcome": "The party begins to grasp that they are not agents of free will in Barovia, but actors in a play whose scenes are already written by fate"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.finding-madam-eva"

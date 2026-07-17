@@ -40,6 +40,20 @@
     "tarokka",
     "decision"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.interpreting-the-reading/o1",
+      "outcome": "The party has accepted (or rejected and then later accepted) the Tarokka reading as truth"
+    },
+    {
+      "id": "scene.interpreting-the-reading/o2",
+      "outcome": "The party understands that their next objectives are: find the three artifacts, find and convince the ally, then confront Strahd"
+    },
+    {
+      "id": "scene.interpreting-the-reading/o3",
+      "outcome": "The party begins to feel the weight of their mission and the realization that they are no longer free agents but participants in a larger story"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.tarokka-reading"

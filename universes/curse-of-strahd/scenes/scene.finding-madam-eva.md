@@ -32,6 +32,20 @@
     "tarokka",
     "madam-eva"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.finding-madam-eva/o1",
+      "outcome": "The party has located Madam Eva"
+    },
+    {
+      "id": "scene.finding-madam-eva/o2",
+      "outcome": "The party understands that fate moves toward them, that their coming was known and expected"
+    },
+    {
+      "id": "scene.finding-madam-eva/o3",
+      "outcome": "The party begins to understand that the world of Barovia operates on deeper rules than the normal world"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.departure-to-vallaki"

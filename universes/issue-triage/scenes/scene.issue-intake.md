@@ -29,6 +29,24 @@
     "emotional": "confident",
     "shift": "the failure is concrete enough to classify — there is a real starting point"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.issue-intake/o1",
+      "outcome": "outcome: The issue is assigned to the engineer and its status changes from New to In Progress severity: blocking"
+    },
+    {
+      "id": "scene.issue-intake/o2",
+      "outcome": "outcome: The engineer has read the full report and can summarise the claimed failure in one sentence severity: blocking"
+    },
+    {
+      "id": "scene.issue-intake/o3",
+      "outcome": "outcome: The engineer has identified what information is present and what is absent from the report severity: blocking"
+    },
+    {
+      "id": "scene.issue-intake/o4",
+      "outcome": "outcome: No severity label has been applied yet — that is the next scene severity: warning"
+    }
+  ],
   "connections": {
     "leads_to": ["scene.severity-assessment"],
     "rules_in_effect": ["rule.severity-classification"]

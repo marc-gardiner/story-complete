@@ -17,6 +17,28 @@
     { "condition": "location.live-dashboard.system_state.has_data == true" },
     { "condition": "traffic volume for a recent period is significantly above the character's baseline" }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.unexplained-spike/o1",
+      "outcome": "**The spike is clearly visible in the time-series chart** — the character can identify the anomaly without being told where to look."
+    },
+    {
+      "id": "scene.unexplained-spike/o2",
+      "outcome": "**The top page associated with the spike is identifiable** — the character can determine which content received the unusual traffic."
+    },
+    {
+      "id": "scene.unexplained-spike/o3",
+      "outcome": "**The referrer breakdown, while incomplete, is not misleading** — \"Direct / None\" is presented as \"direct or unknown,\" not as \"no referrer\"; the character understands that absence of referrer data is not the same as absence of a referrer."
+    },
+    {
+      "id": "scene.unexplained-spike/o4",
+      "outcome": "**The character understands that the limitation is by design, not a bug** — the dashboard does not imply that deeper data is available but hidden behind a paywall or permission wall; the design makes clear that the data does not exist."
+    },
+    {
+      "id": "scene.unexplained-spike/o5",
+      "outcome": "**The character does not feel betrayed by the tool** — the limitation was disclosed in the product's documentation and design; the character chose this tool knowing this was its model; encountering the limitation is uncomfortable but not surprising."
+    }
+  ],
   "connections": {
     "follows_from": ["scene.first-data-arrives"],
     "leads_to": [],

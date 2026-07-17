@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Marc Gardiner. All rights reserved.
+# SPDX-License-Identifier: LicenseRef-PolyForm-Internal-Use-1.0.0
+# The engine is source-available for internal business use only.
+# See LICENSE (engine) and docs/LICENSING.md (what each license covers).
+"""
+Stamp stable outcome IDs into scene `expected_outcomes[]` — Priority 7, slice 1.
+
+The structured outcome format (schema v1.13) gives every expected outcome a stable ID of
+the form `{scene-id}/o{n}` — the join key every Marionette conformance capability reads.
+Nobody hand-numbers ~250 scenes, so this tool does it mechanically and deterministically.
+
+For each scene:
+  - If it already declares `expected_outcomes[]`, restamp each entry's `id` to
+    `{scene-id}/o{n}` by array order, preserving every other field (outcome, severity,
+    assertion_expression, telemetry). This restamps hand-authored semantic IDs onto the
+    canonical positional scheme without touching their curated bindings.
+  - Otherwise, parse the `## Expected Outcomes` prose section into top-level bullets and
+    insert `expected_outcomes[]` = [{id, outcome}] in list order, one entry per bullet.
+
+The insertion is SURGICAL: it touches only the outcome IDs (restamp) or inserts one new
+block just before the header's `connections` key (create), leaving every other byte —
+formatting, key order, ASCII escaping, line endings — exactly as the author wrote it. It
+does NOT re-serialize the whole header the way nsm._node_write.rewrite_header does, because
+this is a bulk migration of existing content: normalizing the reference universes' headers
+(some compact, some `\\u`-escaped, some raw UTF-8) would bury the one change that matters
+under thousands of lines of reformatting. The eval-writer (slice 3) writes fresh nodes and
+reuses _node_write; the backfill preserves existing ones.
+
+Deterministic and idempotent: a second run restamps to the same IDs and re-derives the same
+block, so it is a no-op. Severity and telemetry are NOT synthesized here — they are
+populated in slice 2 alongside the observability export, after the telemetry pass is scoped
+to the universe that owns the instrumentation registry.
+
+Usage:
+    python tools/backfill_outcome_ids.py                     # every in-repo universe
+    python tools/backfill_outcome_ids.py --universe three-pigs
+    python tools/backfill_outcome_ids.py --path /path/to/universe/chronium
+    python tools/backfill_outcome_ids.py --dry-run           # report, write nothing
+"""
+
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from nsm._common import resolve_universes_dir, UniverseRootError
+
+# The same fence the parser, canonicalizer, and header-writer recognise.
+_JSON_BLOCK_RE = re.compile(r"```json\s*\n(.*?)\n```", re.DOTALL)
+
+# The two per-bullet severity conventions the reference prose uses. Both are stripped from
+# the outcome text; the value is deliberately NOT recorded in slice 1. A `**bold**` lead-in
+# that is not a severity marker (e.g. `**The house holds**`) is preserved.
+_SEVERITY_TRAILING_RE = re.compile(r"\s*`severity:\s*\w+`\s*$", re.IGNORECASE)
+_SEVERITY_LEADING_RE = re.compile(r"^\*\*severity:\s*\w+\*\*\s*[—–-]?\s*", re.IGNORECASE)
+
+
+def _clean_bullet(text: str) -> str:
+    text = _SEVERITY_TRAILING_RE.sub("", text)
+    text = _SEVERITY_LEADING_RE.sub("", text)
+    return text.strip()
+
+
+def _parse_expected_outcomes_prose(body: str) -> list[str]:
+    """Return the top-level bullets of the `## Expected Outcomes` section, in order.
+
+    A bullet begins with `-` or `*` at column 0. A non-empty line that does not begin a
+    bullet is a wrapped continuation of the current one; a blank line ends the current
+    bullet. Both severity conventions are stripped from each bullet's text.
+    """
+    m = re.search(
+        r"^##\s+Expected Outcomes\s*\n(.*?)(?=^##\s|\Z)", body,
+        re.MULTILINE | re.DOTALL,
+    )
+    if not m:
+        return []
+    bullets: list[str] = []
+    current: str | None = None
+    for line in m.group(1).splitlines():
+        bullet = re.match(r"^[-*]\s+(.*)$", line)
+        if bullet:
+            if current is not None:
+                bullets.append(current.strip())
+            current = bullet.group(1)
+        elif line.strip() == "":
+            if current is not None:
+                bullets.append(current.strip())
+                current = None
+        elif current is not None:
+            current += " " + line.strip()
+    if current is not None:
+        bullets.append(current.strip())
+    return [c for c in (_clean_bullet(b) for b in bullets) if c]
+
+
+def _render_block(outcomes: list[dict], ensure_ascii: bool) -> str:
+    """The `  "expected_outcomes": [ ... ],` text, indented to sit as a header key."""
+    value = json.dumps(outcomes, indent=2, ensure_ascii=ensure_ascii)
+    first, *rest = value.split("\n")
+    indented = first + "".join("\n  " + line for line in rest)
+    return f'  "expected_outcomes": {indented},'
+
+
+def _insert_before_connections(header_text: str, block: str) -> str | None:
+    """Insert block as a new key line immediately before the top-level `connections` key."""
+    m = re.search(r'^  "connections":', header_text, re.MULTILINE)
+    if not m:
+        return None
+    return header_text[:m.start()] + block + "\n" + header_text[m.start():]
+
+
+def _restamp_ids(header_text: str, scene_id: str, existing: list) -> tuple[str, bool] | None:
+    """Rewrite each expected_outcomes entry's id to {scene-id}/o{n} in place."""
+    new_text = header_text
+    changed = False
+    for i, entry in enumerate(existing, start=1):
+        if not isinstance(entry, dict):
+            return None  # non-dict entry can't be surgically restamped; fail loudly
+        old, new = entry.get("id"), f"{scene_id}/o{i}"
+        if old == new:
+            continue
+        needle = f'"id": {json.dumps(old)}'
+        if new_text.count(needle) != 1:
+            return None  # ambiguous or unfindable — refuse rather than corrupt the file
+        new_text = new_text.replace(needle, f'"id": {json.dumps(new)}')
+        changed = True
+    return new_text, changed
+
+
+def backfill_scene(path: Path, dry_run: bool) -> str:
+    """Backfill one scene file. Returns 'changed', 'unchanged', 'skipped', or 'error:<msg>'."""
+    # Read bytes and decode ourselves: read_text() applies universal-newline translation,
+    # which would strip CRLF before we could detect it and silently flip the file to LF.
+    raw = path.read_bytes().decode("utf-8")
+    had_crlf = "\r\n" in raw
+    norm = raw.replace("\r\n", "\n")
+    m = _JSON_BLOCK_RE.search(norm)
+    if not m:
+        return "skipped"  # not a parseable node — BR-S18 governs it elsewhere
+    header_text = m.group(1)
+    try:
+        header = json.loads(header_text)
+    except json.JSONDecodeError as exc:
+        return f"error:{exc}"
+    if not isinstance(header, dict) or header.get("type") != "scene":
+        return "skipped"
+    scene_id = header["id"]
+
+    existing = header.get("expected_outcomes")
+    if isinstance(existing, list) and existing:
+        result = _restamp_ids(header_text, scene_id, existing)
+        if result is None:
+            return "error:could not restamp existing outcome ids unambiguously"
+        new_header_text, changed = result
+        if not changed:
+            return "unchanged"
+    else:
+        prose = _parse_expected_outcomes_prose(norm[m.end():])
+        if not prose:
+            return "skipped"  # no outcomes to stamp
+        outcomes = [{"id": f"{scene_id}/o{i}", "outcome": text}
+                    for i, text in enumerate(prose, start=1)]
+        # Match the file's own ASCII-escaping style so the inserted block reads like the
+        # rest of the header (the repo mixes raw UTF-8 and \\u escaping, file by file).
+        ensure_ascii = not any(ord(c) > 127 for c in header_text)
+        block = _render_block(outcomes, ensure_ascii)
+        new_header_text = _insert_before_connections(header_text, block)
+        if new_header_text is None:
+            return "error:no top-level connections key to insert before"
+
+    new_norm = norm[:m.start(1)] + new_header_text + norm[m.end(1):]
+    updated = new_norm.replace("\n", "\r\n") if had_crlf else new_norm
+    if not dry_run:
+        path.write_text(updated, encoding="utf-8", newline="")
+    return "changed"
+
+
+def _scene_files(args) -> list[Path]:
+    if args.path:
+        base = Path(args.path).resolve()
+        return sorted(base.glob("**/scenes/*.md"))
+    root = resolve_universes_dir()
+    if args.universe:
+        return sorted((root / args.universe / "scenes").glob("*.md"))
+    return sorted(root.glob("*/scenes/*.md"))
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="Stamp stable outcome IDs into scenes.")
+    ap.add_argument("--universe", help="a single universe under the resolved root")
+    ap.add_argument("--path", help="an explicit universe directory (e.g. a consuming repo)")
+    ap.add_argument("--dry-run", action="store_true", help="report changes, write nothing")
+    args = ap.parse_args()
+
+    try:
+        scenes = _scene_files(args)
+    except UniverseRootError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+    tally = {"changed": 0, "unchanged": 0, "skipped": 0, "error": 0}
+    for path in scenes:
+        result = backfill_scene(path, args.dry_run)
+        if result.startswith("error:"):
+            tally["error"] += 1
+            print(f"  ERROR   {path.name}: {result[6:]}")
+        else:
+            tally[result] += 1
+            if result == "changed":
+                verb = "would stamp" if args.dry_run else "stamped"
+                print(f"  {verb:<12} {path.name}")
+
+    print(
+        f"\n{tally['changed']} changed, {tally['unchanged']} already stamped, "
+        f"{tally['skipped']} with no outcomes, {tally['error']} errors "
+        f"(across {len(scenes)} scene files)."
+    )
+    return 1 if tally["error"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -41,6 +41,28 @@
     "emotional": "confident",
     "shift": "severity is set, the reporter has a response time commitment, and the path forward is unambiguous"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.severity-assessment/o1",
+      "outcome": "outcome: A severity label is applied to the issue before any investigation work begins severity: blocking"
+    },
+    {
+      "id": "scene.severity-assessment/o2",
+      "outcome": "outcome: The severity tier matches the criteria in the rubric \u2014 the engineer can cite which criterion was applied severity: blocking"
+    },
+    {
+      "id": "scene.severity-assessment/o3",
+      "outcome": "outcome: The reporter receives a notification confirming severity and expected response window severity: blocking"
+    },
+    {
+      "id": "scene.severity-assessment/o4",
+      "outcome": "outcome: If the issue is Critical, a senior engineer is paged within fifteen minutes of classification severity: blocking"
+    },
+    {
+      "id": "scene.severity-assessment/o5",
+      "outcome": "outcome: The engineer can articulate why the adjacent tier was not chosen severity: warning"
+    }
+  ],
   "connections": {
     "follows_from": ["scene.issue-intake"],
     "leads_to": ["scene.reproduction-attempt"],

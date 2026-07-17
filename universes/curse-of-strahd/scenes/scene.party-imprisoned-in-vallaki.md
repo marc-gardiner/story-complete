@@ -35,6 +35,20 @@
     "emotional": "calculating",
     "shift": "The party is out of the stockade by the end of this scene, one way or another, but how they got out will have shaped their remaining relationships in Vallaki"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.party-imprisoned-in-vallaki/o1",
+      "outcome": "The party escapes or is released from the Vallaki stockade"
+    },
+    {
+      "id": "scene.party-imprisoned-in-vallaki/o2",
+      "outcome": "The party's exit from the stockade — whether through escape, negotiation, or Lady Wachter's intervention — has a defined political character that shapes their remaining reputation in Vallaki"
+    },
+    {
+      "id": "scene.party-imprisoned-in-vallaki/o3",
+      "outcome": "The party has gathered at least one useful piece of information or made one useful contact during their time in the stockade"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.festival-of-blazing-sun"

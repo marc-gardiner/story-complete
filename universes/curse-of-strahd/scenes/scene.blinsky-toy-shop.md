@@ -32,6 +32,20 @@
     "emotional": "disturbed",
     "shift": "The dolls make Strahd's obsession with Ireena feel personal and immediate in a way that abstract warnings did not — he has been watching her, perhaps for years"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.blinsky-toy-shop/o1",
+      "outcome": "The party understands that someone has been observing and documenting Ireena's appearance for decades — long enough to span lifetimes, which points to Strahd"
+    },
+    {
+      "id": "scene.blinsky-toy-shop/o2",
+      "outcome": "The party knows the orders are placed through a Vistani intermediary, which implies Strahd has Vistani agents in Vallaki"
+    },
+    {
+      "id": "scene.blinsky-toy-shop/o3",
+      "outcome": "Blinsky is not complicit — he is a craftsman in a dangerous town who cannot afford to refuse mysterious well-paying orders; he deserves sympathy, not punishment"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.vallaki-arrival"

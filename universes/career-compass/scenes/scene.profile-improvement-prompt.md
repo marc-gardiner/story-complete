@@ -25,6 +25,28 @@
       "outcome_type": "explanation"
     }
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.profile-improvement-prompt/o1",
+      "outcome": "**The prompt is specific about what data is missing and why it matters** — not \"complete your profile\" but \"adding your work history and education would significantly improve match accuracy for data analytics roles.\""
+    },
+    {
+      "id": "scene.profile-improvement-prompt/o2",
+      "outcome": "**The prompt does not appear before the character has seen the results** — the character must first have evidence that the system can produce something useful before being asked to invest more."
+    },
+    {
+      "id": "scene.profile-improvement-prompt/o3",
+      "outcome": "**If the character chooses to improve, the profile-setup form is pre-filled with their existing data** — starting from scratch is a punishing ask; the system should preserve what it already has."
+    },
+    {
+      "id": "scene.profile-improvement-prompt/o4",
+      "outcome": "**The prompt does not apply pressure** — no countdown, no \"limited offer,\" no language that treats the profile improvement as urgent. The character is deliberating about whether to trust the product with more of her history. Urgency is the wrong register."
+    },
+    {
+      "id": "scene.profile-improvement-prompt/o5",
+      "outcome": "**The exit path is clear and unobstructed** — a character who decides not to improve her profile should not encounter friction in leaving. She may return. Make leaving easy."
+    }
+  ],
   "connections": {
     "follows_from": ["scene.sparse-profile-first-match"],
     "leads_to": [],

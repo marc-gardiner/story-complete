@@ -36,6 +36,24 @@
     }
   ],
   "tags": ["story-complete", "product-governance", "happy-path"],
+  "expected_outcomes": [
+    {
+      "id": "scene.pass3-passed/o1",
+      "outcome": "**No blocking failures in Pass 3** — no circular loops, no unsatisfiable preconditions, no INVEST E or SPIDR hard blocks, no blocking genre-profile checks."
+    },
+    {
+      "id": "scene.pass3-passed/o2",
+      "outcome": "**The validator identifies and reports all warnings with specific node IDs and field paths** — each warning is actionable: it names the node, the field, and the failure reason."
+    },
+    {
+      "id": "scene.pass3-passed/o3",
+      "outcome": "**The INVEST and SPIDR warnings reflect genuine design choices, not errors** — a story with a `follows_from` connection that is genuinely sequential earns the INVEST I warning and no correction is needed."
+    },
+    {
+      "id": "scene.pass3-passed/o4",
+      "outcome": "**Coverage checks confirm every declared object, character, and rule is exercised** — no orphaned nodes."
+    }
+  ],
   "connections": {
     "follows_from": ["scene.pass2-passed"],
     "leads_to": ["scene.universe-fixture-passes"],

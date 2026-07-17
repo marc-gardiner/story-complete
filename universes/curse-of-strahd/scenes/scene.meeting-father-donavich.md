@@ -32,6 +32,20 @@
     "emotional": "somber",
     "shift": "The party has seen what hope looks like when it has been hollowed out \u2014 Donavich is a man of faith who has lost his faith's ability to protect anyone he loves"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.meeting-father-donavich/o1",
+      "outcome": "The party learns about Doru's failed expedition to Castle Ravenloft and understands this as context for the current situation"
+    },
+    {
+      "id": "scene.meeting-father-donavich/o2",
+      "outcome": "The party learns that a vampire-in-progress is locked in the undercroft below the church"
+    },
+    {
+      "id": "scene.meeting-father-donavich/o3",
+      "outcome": "The party observes that Father Donavich's prayers no longer function \u2014 his holy symbols have no divine backing \u2014 which has implications for what the party might expect from their own divine magic in Barovia"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.village-of-barovia-arrival"

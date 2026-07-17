@@ -32,6 +32,20 @@
     "emotional": "cautiously-hopeful",
     "shift": "The warmth of the camp and the quality of the welcome have lowered the party's guard \u2014 which is exactly what was intended, and which may be exactly right"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.tser-pool-arrival/o1",
+      "outcome": "The party arrives at Tser Pool and receives Vistani hospitality"
+    },
+    {
+      "id": "scene.tser-pool-arrival/o2",
+      "outcome": "The party meets Madam Eva and understands that the Tarokka reading is available to them"
+    },
+    {
+      "id": "scene.tser-pool-arrival/o3",
+      "outcome": "The party notices that the Vistani's freedom of movement in Barovia \u2014 their apparent immunity to the oppression that weighs on the Barovians \u2014 is itself a kind of arrangement with the land's power, the details of which are not fully explained"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.entering-svalich-woods"

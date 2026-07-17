@@ -35,6 +35,20 @@
     "emotional": "horror",
     "shift": "The party has discovered that the children were murdered by their own parents as cult offerings, and that they have been guided through this house by the ghosts of those children ever since"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.death-house-attic/o1",
+      "outcome": "The party discovers documentary evidence of the Durst family's cult activities and the nature of the ritual chamber below"
+    },
+    {
+      "id": "scene.death-house-attic/o2",
+      "outcome": "Rose and Thorn are confirmed as ghosts; their deaths were not accidental but were deliberate acts by their parents"
+    },
+    {
+      "id": "scene.death-house-attic/o3",
+      "outcome": "The party understands that the basement ritual demands a sacrifice \u2014 and they are now inside the house where that ritual must be completed or refused"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.death-house-entry"

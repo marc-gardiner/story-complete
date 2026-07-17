@@ -40,6 +40,24 @@
     "product-governance",
     "adversarial"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.contradiction-flagged/o1",
+      "outcome": "**The validator names both scenes involved in the contradiction** \u2014 not just the scene that declares the `contradicts` edge but the scene it points to."
+    },
+    {
+      "id": "scene.contradiction-flagged/o2",
+      "outcome": "**The failure is reported at the correct severity for the genre** \u2014 product-spec genre: blocking; contract genre: warning."
+    },
+    {
+      "id": "scene.contradiction-flagged/o3",
+      "outcome": "**The validator does not proceed to Pass 4 when Pass 3 has blocking failures** \u2014 the pipeline is ordered; a blocking Pass 3 failure skips Pass 4."
+    },
+    {
+      "id": "scene.contradiction-flagged/o4",
+      "outcome": "**The output is specific enough to identify the design decision that must be made** \u2014 the failure reason describes the conflict, not just the syntax error."
+    }
+  ],
   "connections": {
     "leads_to": [
       "scene.contradiction-resolved"

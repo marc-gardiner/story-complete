@@ -41,6 +41,24 @@
     "product-governance",
     "happy-path"
   ],
+  "expected_outcomes": [
+    {
+      "id": "scene.contradiction-resolved/o1",
+      "outcome": "**The `contradicts` connection is removed from both scenes** \u2014 a unidirectional removal is not sufficient; both endpoints must be updated."
+    },
+    {
+      "id": "scene.contradiction-resolved/o2",
+      "outcome": "**The design decision is documented in prose** \u2014 the resolution is legible to a reader who arrives at the corrected scene without knowing its history."
+    },
+    {
+      "id": "scene.contradiction-resolved/o3",
+      "outcome": "**The validator passes Pass 3 after the resolution** \u2014 the correction has not introduced a new failure."
+    },
+    {
+      "id": "scene.contradiction-resolved/o4",
+      "outcome": "**The corrected scene's expected outcomes are internally consistent** \u2014 the revision did not create a new contradiction with a third scene."
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.contradiction-flagged"

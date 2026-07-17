@@ -35,6 +35,20 @@
     "emotional": "wary",
     "shift": "The Baron is sincere, which makes him more dangerous than a cynical tyrant — a man who genuinely believes what he is doing is right cannot be argued out of it, only outmaneuvered"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.meeting-baron-vallakovich/o1",
+      "outcome": "The party understands the Baron's governance model and the mandatory festival participation requirement"
+    },
+    {
+      "id": "scene.meeting-baron-vallakovich/o2",
+      "outcome": "The party assesses the Baron as a political entity: sincere but dangerous, potentially useful, potentially an obstacle, clearly unable to be reasoned with about his core belief"
+    },
+    {
+      "id": "scene.meeting-baron-vallakovich/o3",
+      "outcome": "The party should understand that the Baron's genuine belief in his own methods makes him more inflexible than a corrupt tyrant would be — he cannot be bribed out of his position"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.vallaki-arrival"

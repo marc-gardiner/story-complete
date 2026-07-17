@@ -35,6 +35,20 @@
     "emotional": "conflicted",
     "shift": "Vladimir is not wrong that Strahd deserves to suffer — but his method of ensuring that suffering has trapped his own knights as surely as Strahd's curse has trapped Barovia; the party must decide whether to work with him, around him, or in spite of him"
   },
+  "expected_outcomes": [
+    {
+      "id": "scene.meeting-vladimir-horngaard/o1",
+      "outcome": "The party understands Vladimir's position and his reasoning; they know the beacon will not be lit with his cooperation"
+    },
+    {
+      "id": "scene.meeting-vladimir-horngaard/o2",
+      "outcome": "The party knows that retrieving Argynvost's skull from Ravenloft is the path forward; this is a concrete goal that leads into the castle"
+    },
+    {
+      "id": "scene.meeting-vladimir-horngaard/o3",
+      "outcome": "If the party argued with Vladimir in a way he found disrespectful — if they dismissed his grief or treated his vigil as simply an obstacle — the revenants of Argynvostholt will be less cooperative with the party on subsequent visits"
+    }
+  ],
   "connections": {
     "follows_from": [
       "scene.argynvostholt-arrival"
