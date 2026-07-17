@@ -1,7 +1,7 @@
 id: test.interlude-at-middle
 business_rule: [BR-I12]
 description: "Story has an interlude scene at position 1 (the middle of a 3-scene story) — Pass 3 must warn that interludes are expected at the narrative periphery, not embedded mid-journey"
-schema_version: "1.11"
+schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass

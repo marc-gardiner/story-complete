@@ -10,7 +10,7 @@ description: >
   an opportunity, not a defect, and does not colour the result. The inform assertions
   below are what hold this fixture to its purpose — the result alone no longer
   distinguishes a universe with advisories from one with none, which is the point.
-schema_version: "1.11"
+schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass

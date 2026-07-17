@@ -2,7 +2,7 @@
 {
   "id": "object.nsm-validator",
   "type": "object",
-  "version": "1.8",
+  "version": "1.9",
   "status": "active",
   "owned_by": "story-complete-team",
   "outcomes": {
@@ -17,9 +17,11 @@
     "engine-installed": "the engine is installed from a pinned version into a repository that does not contain it, exposing nsm-validate, nsm-context, and nsm-serialize as commands that operate on the working repository's universes",
     "merge-gate-enforced": "a pull request carrying a blocking finding cannot be merged — validation runs in the CI runner and reports a required status check, so an unresolved contradiction is structurally unmergeable rather than merely discouraged",
     "gate-drift-detected": "a divergence between what a gate spec declares and what the gate code enforces fails the build — every Pass 3 gate issue carries the rule_id declared in the meta file, and severity is read from the meta file rather than restated in code",
-    "universe-root-resolved": "the engine locates the universes it governs without dictating the repository's layout — a spec repo may declare universes_root in .story-complete.toml, and a root that is declared but absent is a blocking failure rather than a run that silently validates nothing"
+    "universe-root-resolved": "the engine locates the universes it governs without dictating the repository's layout — a spec repo may declare universes_root in .story-complete.toml, and a root that is declared but absent is a blocking failure rather than a run that silently validates nothing",
+    "stale-signature-blocked": "a node carrying a ratified block whose sha no longer matches the node's current content hash is a blocking Pass 1 failure naming the node — the file asserts a human approved this content, and this is not the content they approved (BR-S19); an absent ratified block is not a finding",
+    "signature-coverage-reported": "when a universe contains at least one signed node, Pass 1 emits an inform stating how many of its nodes carry a valid ratified block (N of M signed) — the engine reports the number, the consuming repo's CI sets the bar"
   },
-  "exposes": ["validation-passed", "validation-warned", "advisory-reported", "validation-failed", "unreadable-node-rejected", "unreadable-registry-rejected", "version-reported", "contradiction-flagged", "engine-installed", "merge-gate-enforced", "universe-root-resolved"],
+  "exposes": ["validation-passed", "validation-warned", "advisory-reported", "validation-failed", "unreadable-node-rejected", "unreadable-registry-rejected", "version-reported", "contradiction-flagged", "engine-installed", "merge-gate-enforced", "universe-root-resolved", "stale-signature-blocked", "signature-coverage-reported"],
   "tags": ["story-complete", "product-governance"],
   "connections": {
     "scenes": [
@@ -41,7 +43,7 @@
 
 The NSM validator is `nsm/validate.py`. It reads all `.md` node files from a universe directory, parses their JSON headers and prose, constructs the universe graph in memory, and runs up to four deterministic validation passes.
 
-**Pass 1 — Schema Conformance.** Every node's JSON header is checked against its type schema in `nsm/meta.schema.yaml`. Required fields must be present. Values must be from the allowed set. ID prefixes must match the node type. Failure is blocking.
+**Pass 1 — Schema Conformance.** Every node's JSON header is checked against its type schema in `nsm/meta.schema.yaml`. Required fields must be present. Values must be from the allowed set. ID prefixes must match the node type. Failure is blocking. Pass 1 also verifies ratification signatures (BR-S19): a node carrying a `ratified` block whose `sha` no longer matches the node's current content hash — computed with the same canonicalization the signer uses, `ratified` and `status` excluded — is a blocking failure. An absent `ratified` block is not a finding; unsigned is a fact, not a defect. When at least one node in the universe is signed, Pass 1 emits a coverage inform (N of M nodes signed).
 
 **Pass 2 — Reference Resolution.** Every string ID in every `connections` block must resolve to an existing node file. Typed preconditions (`{ source, outcome }`) must resolve — the source node must exist and must declare the named outcome in its `world_change[]` or `outcomes{}` map. Failure is blocking. **Draft node suppression:** nodes with `status: draft` skip all outgoing reference checks in Pass 2 — broken references and incomplete connections are expected while content is in progress. Active stories may reference draft scenes silently (normal working state). Draft stories still have their `scenes[]` checked for stub-target policy.
 

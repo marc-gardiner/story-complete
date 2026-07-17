@@ -1,7 +1,7 @@
 id: test.cross-story-closed-entry
 business_rule: [BR-I19]
 description: "story.story-b requires condition.trial-active but scene.closing-scene permanently closes it — Pass 3 must block (cross-story.closed-entry)"
-schema_version: "1.11"
+schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass

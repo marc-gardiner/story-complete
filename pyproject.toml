@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "story-complete"
-version = "0.4.0"
+version = "0.5.0"
 description = "Narrative State Machine validator for Story Complete universes"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -27,6 +27,7 @@ mcp = ["mcp>=1.0", "httpx>=0.27", "uvicorn>=0.29"]
 nsm-validate = "nsm._cli:main"
 nsm-context = "tools.nsm_context:main"
 nsm-serialize = "tools.serialize:main"
+nsm-ratify = "nsm._ratify:main"
 
 [tool.setuptools]
 packages = ["nsm", "tools"]

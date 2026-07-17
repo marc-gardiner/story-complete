@@ -4,7 +4,7 @@ description: >
   Rule declares actant_roles for story.story-a only; a scene in story.story-b
   references that rule via rules_in_effect — story.story-b is absent from
   actant_roles, triggering greimas.undeclared-actant-role warn on the rule.
-schema_version: "1.11"
+schema_version: "1.12"
 
 pass_1_result: pass
 pass_2_result: pass
