@@ -3,9 +3,14 @@
 All notable changes to the Story Complete validator, schema, and corpus.
 Entries follow the section order: Added → Changed → Fixed → Removed.
 
+Released entries at v0.5.0 and earlier name the conformance arms **Marionette**, the
+name they carried when those releases shipped. The name is retired — see
+[ADR 0007](decisions/0007-continuity-not-marionette.md). Historical entries are left as
+written; a changelog records what was true at the time.
+
 ---
 
-## [Unreleased — Marionette Priority 7, slice 1: the structured outcome format] — 2026-07-17
+## [Unreleased — Continuity Priority 7, slice 1: the structured outcome format] — 2026-07-17
 
 The first slice of the Test Suite Validator (Goal #9), reshaped 2026-07-17 to the
 ledger-before-matcher sequence: the stable outcome ID is the join key every later slice
@@ -36,6 +41,33 @@ across all of them; the backfill added content, not findings.
   whole-header reformatting. Strips both reference severity conventions
   (`` `severity: X` `` and `**Severity: X** —`) from outcome text.
 - Self-model: `object.nsm-validator` gained the `outcome-id-malformed-blocked` outcome.
+- **[ADR 0007](decisions/0007-continuity-not-marionette.md) + the corpus rename** — the
+  conformance arms are **Continuity** (Test / Architecture / Experience Continuity),
+  retiring "Marionette". The old name described the artifact under test rather than the
+  thing testing it, and its puppetry metaphor claimed control over generation that the
+  product boundary disclaims. Executed across 40 files: `BR-M1…BR-M7` → `BR-CT1…BR-CT7`,
+  `object.test-suite-validator` → `object.test-continuity`,
+  `story.marionette-conformance` → `story.continuity-conformance`, the `marionette` tag,
+  the planned `test.continuity-*` fixture names, and the Pass 4 assertion. No finding
+  changed on any universe; 100/100 fixtures and 405 tests green, and the BR coverage
+  count is unchanged at 85 machine-enforced IDs. Released changelog entries keep the old
+  name by design.
+- **[`research/modelling-standards-map.md`](research/modelling-standards-map.md)** — what
+  to borrow from existing modelling standards and in what order: vocabulary first (Design
+  by Contract, guards, Event Modelling, SHACL shapes, EARS, C4), positioning second (lead
+  with conformance harness, never with typed graph), interop last and demand-driven
+  (Gherkin, ReqIF, SCXML as export targets, never as internal representation). Includes
+  the prepared answer to "isn't this extended UML?" — the overlap is notation; the
+  difference is direction of proof.
+- **`borrowed_vocabulary`** in `universes/story-complete/canonical-glossary.yaml` — seven
+  concepts Story Complete arrived at independently that already have durable names, each
+  mapped to its origin and the field it describes: Design by Contract's
+  precondition/postcondition/invariant (`preconditions` / `world_change` / rule nodes),
+  the statechart **guard**, Event Modelling's **event** and **read model**
+  (`world_change[].sets` / `condition.` nodes), SHACL **shapes** (the BR catalogue), EARS
+  (`rule.assertion` phrasing), and C4 (Architecture Continuity's altitude). CLAUDE.md
+  Rules #3 and #6 now name the contract explicitly. Prose convention only — no schema
+  field, no validator change.
 
 ### Changed
 - The eight reference universes: 135 scenes gained an `expected_outcomes[]` array
@@ -63,13 +95,13 @@ across all of them; the backfill added content, not findings.
 - `nsm/test/CORPUS.yaml` — one schema pin for the whole fixture corpus; a schema bump updates one file instead of 78 `expected.yaml` files. Per-fixture `schema_version` still overrides, for fixtures deliberately pinning old behaviour
 - `nsm/test/baseline.py` — refactor invariant helper (`capture` / `diff`)
 - `PASS1_CHECKS` / `PASS3_CHECKS` — the pass runners iterate declarative check tables (name, exercising fixtures, scope gating, invoke); `tests/test_check_registry.py` fails on a row naming an absent fixture
-- `nsm/_canonical.py::outcome_block_hash` — the BR-M6 fingerprint at outcome-block scope (`world_change` + `pass_threshold` + `## Expected Outcomes`), defined ahead of its consumer so no eval-writer invents a second scheme; not load-bearing until the first `eval_result` embeds one
-- `nsm/_node_write.py` — the one way the engine writes a fact into a node header, extracted from `nsm-ratify` for reuse by Marionette's eval-writer
+- `nsm/_canonical.py::outcome_block_hash` — the BR-CT6 fingerprint at outcome-block scope (`world_change` + `pass_threshold` + `## Expected Outcomes`), defined ahead of its consumer so no eval-writer invents a second scheme; not load-bearing until the first `eval_result` embeds one
+- `nsm/_node_write.py` — the one way the engine writes a fact into a node header, extracted from `nsm-ratify` for reuse by the Continuity eval-writer
 
 ### Changed
 - `nsm/` and `tools/` are regular packages: the identical 8-line sys.path bootstrap is gone from all 23 modules; internal imports are package-relative; directly-run files re-enter the package via a small runpy shim
 - `_common.py` (785 lines, six concerns) split into `_root.py` / `_meta.py` / `_header.py` / `_variables.py` behind an 82-line re-export façade — no importer changed
-- `validate_universe` iterates an ordered pass table (`_PASSES`) with declared gating — the seam Marionette's conformance pass registers into
+- `validate_universe` iterates an ordered pass table (`_PASSES`) with declared gating — the seam the Continuity conformance pass registers into
 - `docs/ROADMAP.md` 718 → 537 lines: completed-decision essays moved to CHANGELOG/ADRs/git history; Supabase schema to `docs/reference/`; every open item retained
 
 ### Fixed

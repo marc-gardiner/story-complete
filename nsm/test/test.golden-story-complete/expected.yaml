@@ -40,7 +40,7 @@ warnings:
     reason: >
       story has follows_from connections — verify that story delivers standalone value
       if prior stories are deferred (INVEST I criterion)
-  - node_id: story.marionette-conformance
+  - node_id: story.continuity-conformance
     pass: 3
     field: connections.follows_from
     severity: warn
@@ -184,7 +184,7 @@ informs:
     reason: >
       story has scope-narrowing follows_from connections (story.validation-driven-iteration)
       but no decision_log entry (scope-narrowing.undocumented)
-  - node_id: story.marionette-conformance
+  - node_id: story.continuity-conformance
     pass: 3
     field: decision_log
     severity: inform
@@ -277,7 +277,7 @@ informs:
     reason: >
       scene's object declares depends_on — I dimension triggered; object has an interface
       dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
-  - node_id: story.marionette-conformance
+  - node_id: story.continuity-conformance
     pass: 3
     field: scenes
     severity: inform
@@ -390,7 +390,7 @@ nodes:
     - object.obsidian-plugin
     - object.ratification-signer
     - object.serialized-universe
-    - object.test-suite-validator
+    - object.test-continuity
     - object.universe-graph
   rules:
     - rule.contradiction-must-resolve
@@ -432,7 +432,7 @@ nodes:
     - story.contradiction-resolution
     - story.delivery-export
     - story.export-and-consume
-    - story.marionette-conformance
+    - story.continuity-conformance
     - story.plugin-assisted-authoring
     - story.ratification
     - story.spec-authoring

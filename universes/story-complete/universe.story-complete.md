@@ -50,14 +50,14 @@
       "description": "Every scene in the authoring surface must reference rule.scene-as-fixture. Authoring scenes must demonstrate awareness that what they are writing is itself a fixture — the scene is the test spec. Covers the manual authoring path (schema-consulted, node-authored), the AI-assisted path (node-drafted-with-ai), and the Obsidian plugin path (spec-validated-in-obsidian)."
     },
     {
-      "id": "assert.marionette-declares-conformance-outcome",
+      "id": "assert.continuity-declares-conformance-outcome",
       "type": "outcome_exists",
-      "subject": "object.test-suite-validator",
+      "subject": "object.test-continuity",
       "outcome": "conformance-report-produced",
-      "description": "The Marionette test suite validator must declare a conformance-report-produced outcome. If this assertion fails, the conformance capability has drifted out of the self-model — the outcome was renamed or removed without updating the object node."
+      "description": "The Continuity Test Continuity validator must declare a conformance-report-produced outcome. If this assertion fails, the conformance capability has drifted out of the self-model — the outcome was renamed or removed without updating the object node."
     },
     {
-      "id": "assert.marionette-scenes-reference-fixture-rule",
+      "id": "assert.continuity-scenes-reference-fixture-rule",
       "type": "all_reference",
       "subjects": [
         "scene.test-suite-generated",
@@ -66,7 +66,7 @@
       ],
       "field": "connections.rules_in_effect",
       "target": "rule.scene-as-fixture",
-      "description": "Every Marionette conformance scene must reference rule.scene-as-fixture. The entire Test Suite arm rests on the scene being the fixture — stubs, assertions, adversarial cases, and thresholds are reads from scene material, so a conformance scene that does not acknowledge the fixture rule has lost the arm's load-bearing premise."
+      "description": "Every Continuity conformance scene must reference rule.scene-as-fixture. The entire Test Suite arm rests on the scene being the fixture — stubs, assertions, adversarial cases, and thresholds are reads from scene material, so a conformance scene that does not acknowledge the fixture rule has lost the arm's load-bearing premise."
     },
     {
       "id": "assert.signer-declares-signing-outcome",
@@ -107,9 +107,9 @@ The seven assertions in this universe's `assertions[]` block express the load-be
 
 4. **`authoring-scenes-reference-fixture-rule`** — Every scene in the authoring surface must reference `rule.scene-as-fixture`. The authoring surface is governed by the fixture rule — scenes are the test spec.
 
-5. **`marionette-declares-conformance-outcome`** — The Marionette test suite validator must have a `conformance-report-produced` outcome. If the conformance capability drifts out of the self-model, this assertion fails.
+5. **`continuity-declares-conformance-outcome`** — The Continuity Test Continuity validator must have a `conformance-report-produced` outcome. If the conformance capability drifts out of the self-model, this assertion fails.
 
-6. **`marionette-scenes-reference-fixture-rule`** — Every Marionette conformance scene must reference `rule.scene-as-fixture`. The Test Suite arm's load-bearing premise is that the scene is the fixture; its scenes must declare it.
+6. **`continuity-scenes-reference-fixture-rule`** — Every Continuity conformance scene must reference `rule.scene-as-fixture`. The Test Suite arm's load-bearing premise is that the scene is the fixture; its scenes must declare it.
 
 7. **`signer-declares-signing-outcome`** — The ratification signer must have a `node-signed` outcome. If the signing capability is changed without updating its outcomes, this assertion fails.
 
@@ -130,13 +130,13 @@ The seven assertions in this universe's `assertions[]` block express the load-be
 **Active (Phase 6 — Execution Connectors):**
 - `object.execution-connectors` — Jira sync, Gherkin test suite export, GitHub Actions workflow integration
 
-**Active (Marionette — first arm, promoted to the active priority stack):**
-- `object.test-suite-validator` — spec-to-implementation conformance: deterministic Layers 0-3 (extraction, manifest conformance, reference resolution, assertion matching), delegated Layer 4 (semantic adequacy, warn-only), eval_result write-back with outcome-block hashes
+**Active (Continuity — first arm, promoted to the active priority stack):**
+- `object.test-continuity` — spec-to-implementation conformance: deterministic Layers 0-3 (extraction, manifest conformance, reference resolution, assertion matching), delegated Layer 4 (semantic adequacy, warn-only), eval_result write-back with outcome-block hashes
 
 **Active (Ratification — the engine as single signer):**
 - `object.ratification-signer` — `nsm-ratify`: per-node human approval recorded as `ratified: { by, on, sha }`; staleness checked at Pass 1 (BR-S19); coverage reported as an inform
 
-All objects are fully specified. Phase 4-6 and Marionette capabilities are authored and in the graph; their delivery is phased but their contracts are complete.
+All objects are fully specified. Phase 4-6 and Continuity capabilities are authored and in the graph; their delivery is phased but their contracts are complete.
 
 ## Regression Contract
 

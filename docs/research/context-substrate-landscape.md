@@ -66,7 +66,7 @@ OPA/Rego vs. Cedar. Rego is powerful and nobody wants to write it — one develo
 
 Everyone remembers the contract. The mechanism that matters is **`can-i-deploy`**: a Broker persists verification results, and deployment is gated on "has every consumer's contract been verified against this provider version?" Bidirectional contracts let both sides publish their view and the Broker cross-verifies.
 
-**Steal:** a **conformance ledger**. Story Complete's merge gate today validates the *spec*. Marionette checks spec-vs-implementation but produces a *report*. Persist those results keyed by (spec version, implementation commit) and you get `can-i-merge`. A report is a one-off purchase. A gate is a subscription.
+**Steal:** a **conformance ledger**. Story Complete's merge gate today validates the *spec*. Continuity checks spec-vs-implementation but produces a *report*. Persist those results keyed by (spec version, implementation commit) and you get `can-i-merge`. A report is a one-off purchase. A gate is a subscription.
 
 ## F. Fitness functions / ArchUnit — the adoption mechanism
 
@@ -81,7 +81,7 @@ Desired state (config) vs. actual state (reality), reconciled by `refresh`, diff
 This is the most transferable loop in the entire landscape.
 
 - Story Complete's universe = the config.
-- Marionette = `plan`.
+- Continuity = `plan`.
 - **`import` does not exist.**
 
 Nobody hand-authors a typed graph for an existing product. `terraform import` for specs — derive a draft universe from a codebase, issue tracker, and git history, then have humans *correct* it — is plausibly the highest-leverage unbuilt feature in the roadmap. Correction cost is an order of magnitude below authoring cost.

@@ -7,7 +7,7 @@
 NSM — the one way the engine writes a fact into a node.
 
 The engine records facts about the graph (a ratification signature today, an
-eval_result write-back when Marionette lands); it never authors content. This
+eval_result write-back when Continuity lands); it never authors content. This
 module is the shared mechanics of that act: rewrite a node's JSON header while
 leaving every other byte of the file untouched. nsm-ratify uses it now;
 eval-writer reuses it rather than becoming a second header-rewriting

@@ -20,10 +20,10 @@ create table api_keys (
 create table usage_events (
   id           uuid primary key default gen_random_uuid(),
   key_id       uuid references api_keys not null,
-  tool_name    text not null,             -- e.g. validate_universe, marionette_test_suite
+  tool_name    text not null,             -- e.g. validate_universe, continuity_test_suite
   universe_id  text,                      -- user-supplied identifier; not a FK
   called_at    timestamptz not null default now(),
-  server_side_tokens integer default 0   -- non-zero only for paid Pass 4 / Marionette calls
+  server_side_tokens integer default 0   -- non-zero only for paid Pass 4 / Continuity calls
 );
 
 create index on usage_events (key_id, called_at);

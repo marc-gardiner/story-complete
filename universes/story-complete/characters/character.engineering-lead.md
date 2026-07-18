@@ -21,7 +21,7 @@
   "connections": {
     "appears_in": [
       "story.stakeholder-handoff",
-      "story.marionette-conformance",
+      "story.continuity-conformance",
       "story.ratification"
     ],
     "shares_scenes_with": [

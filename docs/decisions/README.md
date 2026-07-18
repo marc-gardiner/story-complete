@@ -13,4 +13,5 @@ telling is the defect; move it here and link.
 | [0003](0003-inform-does-not-colour-the-result.md) | An inform does not colour the result | BR-G14; severity model |
 | [0004](0004-universe-root-is-resolved-not-assumed.md) | The universe root is resolved, not assumed | BR-G12; every entrypoint |
 | [0005](0005-declared-vocabularies-are-enforced.md) | A declared vocabulary is an enforced one | BR-S17; enum_enforcement |
-| [0006](0006-ratification-canonicalization.md) | The ratification canonicalization is permanent | BR-S19, BR-M6; nsm/_canonical.py |
+| [0006](0006-ratification-canonicalization.md) | The ratification canonicalization is permanent | BR-S19, BR-CT6; nsm/_canonical.py |
+| [0007](0007-continuity-not-marionette.md) | The conformance arms are Continuity, not Marionette | Priority 7; Goal #9; BR-CT1…BR-CT7 |

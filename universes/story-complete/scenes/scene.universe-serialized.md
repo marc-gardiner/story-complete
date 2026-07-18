@@ -126,4 +126,4 @@ After this scene, `universes/{name}/{name}.json` exists. `export-produced` is pr
 
 ## Connections
 
-This scene follows from `scene.universe-fixture-passes`. It leads to `scene.ai-context-injected`, `scene.summary-extracted`, and `scene.test-suite-generated` — the serialized universe is the spec-side input to every Marionette conformance run.
+This scene follows from `scene.universe-fixture-passes`. It leads to `scene.ai-context-injected`, `scene.summary-extracted`, and `scene.test-suite-generated` — the serialized universe is the spec-side input to every Continuity conformance run.

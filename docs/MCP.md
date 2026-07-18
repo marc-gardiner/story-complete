@@ -138,6 +138,6 @@ context export. It does not:
 - Require an API key
 - Store universe content remotely
 
-Pass 4 (universe fixture assertions) is included in `validate_universe`. Marionette
+Pass 4 (universe fixture assertions) is included in `validate_universe`. Continuity
 validators (`test-suite-validator`, `architecture-validator`, `ui-validator`) are
 planned for the hosted API tier (Phase 4).
