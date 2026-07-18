@@ -190,6 +190,12 @@ def test_no_inform_when_nothing_is_signed(tmp_path):
 
 
 # ─── The outcome-block scope (BR-CT6 — defined ahead of its consumer) ─────────
+#
+# Scope: `expected_outcomes` + `world_change` + `pass_threshold`, from the header.
+# No prose. Re-pointed off the `## Expected Outcomes` prose section in slice 3 step 2
+# — the last moment it could be, because ADR 0006 freezes it at the first eval_result
+# write. `meta.schema.yaml` § ratification_semantics.outcome_block_canonicalization is
+# the contract these tests pin.
 
 SCENE = """```json
 {
@@ -201,6 +207,9 @@ SCENE = """```json
   "pass_threshold": 0.9,
   "world_change": [
     { "id": "thing-done", "description": "the thing happened", "outcome_type": "signal" }
+  ],
+  "expected_outcomes": [
+    { "id": "scene.example/o1", "outcome": "**The thing happens** - and is observable." }
   ]
 }
 ```
@@ -213,7 +222,7 @@ Some setup prose.
 
 ## Expected Outcomes
 
-- **The thing happens** - severity: blocking
+- **The thing happens** - and is observable.
 
 ## When It Goes Wrong
 
@@ -222,23 +231,69 @@ The thing does not happen.
 
 
 class TestOutcomeBlockHash:
-    def test_covers_outcome_contract_and_expected_outcomes(self):
+    def test_covers_the_three_header_fields_a_claim_depends_on(self):
+        """world_change, pass_threshold, expected_outcomes — each moves the hash."""
         from nsm._canonical import outcome_block_hash
         base = outcome_block_hash(SCENE)
         assert base != outcome_block_hash(SCENE.replace('"thing-done"', '"other"'))
         assert base != outcome_block_hash(SCENE.replace("0.9", "0.8"))
         assert base != outcome_block_hash(
-            SCENE.replace("**The thing happens**", "**A different thing happens**"))
+            SCENE.replace('"outcome": "**The thing happens** - and is observable."',
+                          '"outcome": "**A different thing happens** - and is observable."'))
 
-    def test_ignores_everything_outside_the_conformance_slice(self):
+    def test_the_whole_expected_outcomes_array_is_covered(self):
+        """Not a chosen subset. Adding an outcome, or changing any field of one,
+        invalidates the claim — hashing too much costs a re-run, hashing too little
+        makes a conformance claim silently wrong about the current spec."""
         from nsm._canonical import outcome_block_hash
         base = outcome_block_hash(SCENE)
+        assert base != outcome_block_hash(SCENE.replace(
+            '{ "id": "scene.example/o1", "outcome": "**The thing happens** - and is observable." }',
+            '{ "id": "scene.example/o1", "outcome": "**The thing happens** - and is observable." },\n'
+            '    { "id": "scene.example/o2", "outcome": "**And so does another** - also observable." }'))
+        assert base != outcome_block_hash(
+            SCENE.replace('"scene.example/o1"', '"scene.example/o7"'))
+        assert base != outcome_block_hash(SCENE.replace(
+            '"outcome": "**The thing happens** - and is observable."',
+            '"outcome": "**The thing happens** - and is observable.", '
+            '"assertion_expression": "thing == True"'))
+
+    def test_prose_is_outside_the_hash(self):
+        """The prose is the human mirror; expected_outcomes[] is the contract Layer 3
+        matches against. A staleness signal that fires on a reworded bullet is one
+        authors learn to ignore (BR-G14) — so the ## Expected Outcomes section, which
+        this scope originally covered, is now deliberately out of it."""
+        from nsm._canonical import outcome_block_hash
+        base = outcome_block_hash(SCENE)
+        assert base == outcome_block_hash(
+            SCENE.replace("- **The thing happens** - and is observable.",
+                          "- **The thing happens** - and is plainly visible."))
         assert base == outcome_block_hash(SCENE.replace("Some setup prose.", "Rewritten setup."))
         assert base == outcome_block_hash(SCENE.replace("does not happen.", "fails loudly."))
         assert base == outcome_block_hash(SCENE.replace('"active"', '"draft"'))
 
+    def test_a_prose_only_scene_still_hashes_deterministically(self):
+        """A scene predating the structured format has no expected_outcomes[]. It must
+        still produce a stable hash rather than raising — its conformance state is
+        already *unknown* (Layer 3 cannot run without stable IDs), and a crash in the
+        eval-writer is a worse answer than a hash over what the scene does declare."""
+        from nsm._canonical import outcome_block_hash
+        import re
+        prose_only = re.sub(r',\n  "expected_outcomes": \[.*?\n  \]', "", SCENE, flags=re.DOTALL)
+        assert "expected_outcomes" not in prose_only.split("```")[1]
+        assert outcome_block_hash(prose_only) == outcome_block_hash(prose_only)
+        assert outcome_block_hash(prose_only) != outcome_block_hash(SCENE)
+
     def test_normalization_matches_node_scope_rules(self):
         from nsm._canonical import outcome_block_hash
         assert outcome_block_hash(SCENE) == outcome_block_hash(SCENE.replace("\n", "\r\n"))
-        assert outcome_block_hash(SCENE) == outcome_block_hash(
-            SCENE.replace("severity: blocking", "severity: blocking   "))
+
+    def test_header_reformatting_does_not_rot_the_hash(self):
+        """Key order and spacing are insignificant — the header is re-serialized
+        deterministically, the same guarantee the node hash makes."""
+        from nsm._canonical import outcome_block_hash
+        reordered = SCENE.replace(
+            '  "pass_threshold": 0.9,\n  "world_change": [',
+            '  "world_change_placeholder": null,\n  "pass_threshold":    0.9,\n  "world_change": [',
+        ).replace('"world_change_placeholder": null,\n  ', "")
+        assert outcome_block_hash(SCENE) == outcome_block_hash(reordered)

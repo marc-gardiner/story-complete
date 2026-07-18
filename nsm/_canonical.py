@@ -8,10 +8,11 @@ NSM — canonicalization and content hashing for ratification signatures.
 
 One fingerprint, two consumers. A ratification signature (`ratified: { by, on, sha }`,
 BR-S19) is a hash of a node's CONTENT taken at the moment a person signs it, and
-BR-CT6 (Continuity staleness) is the same primitive at outcome-block scope. Both read
-this module; neither restates the contract. The canonical form is FIXED PERMANENTLY —
-changing anything here breaks every signature ever written, with a failure that gives
-no hint why. Treat every line of `canonicalize` as load-bearing.
+BR-CT6 (Continuity staleness) is the same primitive at outcome-block scope
+(`expected_outcomes` + `world_change` + `pass_threshold`). Both read this module;
+neither restates the contract. The canonical form is FIXED PERMANENTLY — changing
+anything here breaks every signature ever written, with a failure that gives no hint
+why. Treat every line of `canonicalize` as load-bearing.
 
 The contract (documented in meta.schema.yaml § ratification_semantics, translated
 from Chronium's tools/lib/node-hash.mjs — the implementation this one replaces):
@@ -105,17 +106,46 @@ def content_hash(raw: str) -> str:
 # NOT YET LOAD-BEARING: no eval_result records this hash until Continuity's
 # eval-writer lands. It becomes as permanent as canonicalize() the moment the
 # first eval_result embeds one — change it before that, never after.
+#
+# Re-pointed 2026-07-18 (schema v1.15) off the `## Expected Outcomes` prose and
+# onto the header array, under exactly that rule: the eval-writer is two steps
+# away, no eval_result exists in any universe, so nothing recorded moves. This
+# was the last moment the scope could be corrected. It is now closed.
+# Contract: meta.schema.yaml § ratification_semantics.outcome_block_canonicalization.
+
+# Fields covered by the outcome-block hash. See OUTCOME_BLOCK_FIELDS' three-line
+# justification below; fixed permanently from the first eval_result written.
+OUTCOME_BLOCK_FIELDS = ("expected_outcomes", "world_change", "pass_threshold")
+
 
 def outcome_canonicalize(raw: str) -> str:
     """The canonical string for a scene's conformance-relevant slice.
 
-    Covers exactly what an eval_result's claim depends on: the structured
-    outcome contract (`world_change`, key-sorted like the header) and the
-    declared `pass_threshold`, plus the `## Expected Outcomes` prose section —
-    the assertion list Continuity derives its checks from — normalized with the
-    same whitespace rules as the node body. Everything else in the scene
-    (setup prose, character state, connections) can change without invalidating
-    a conformance claim, and therefore stays out of the hash.
+    Covers exactly what an eval_result's claim depends on, all from the header:
+    `expected_outcomes` (the assertion list Layer 3 matches against by stable ID),
+    `world_change` (the outcome contract), and the declared `pass_threshold`.
+    Key-sorted by the same `_stable_json` the node hash uses, so insignificant
+    JSON re-formatting never rots a recorded hash.
+
+    **No prose.** This scope originally covered the `## Expected Outcomes` prose
+    section, written when prose was the only place outcomes lived; schema v1.13
+    moved the machine-readable outcomes into `expected_outcomes[]`, and that array
+    — not the prose — is what Layer 3 reads. The prose is the human mirror of it.
+    Hashing the mirror would report stale on a reworded bullet and stay silent on
+    an `assertion_expression` that changed underneath the claim, and a staleness
+    signal that fires on cosmetic edits is one authors learn to ignore (BR-G14).
+
+    The consequence is accepted deliberately: on a prose-only scene, editing the
+    outcomes prose no longer invalidates the eval. Such a scene has no stable
+    outcome IDs, so Layer 3 cannot run on it and its conformance state is already
+    *unknown* — there is no claim there to invalidate.
+
+    The **whole** `expected_outcomes` array is covered, not a chosen subset. The
+    two errors are not symmetric under permanence: hashing too much causes a false
+    *stale* (an unnecessary re-run), hashing too little causes a false *valid* (a
+    conformance claim silently wrong about the current spec). Prefer the
+    conservative error, and prefer a rule statable in one sentence — a rule nobody
+    can restate is one that gets re-derived differently later.
     """
     norm = raw.replace("\r\n", "\n")
     m = _JSON_BLOCK_RE.search(norm)
@@ -130,21 +160,11 @@ def outcome_canonicalize(raw: str) -> str:
             f"JSON header is a {type(header).__name__}, expected an object"
         )
 
-    contract = {
-        "world_change":   header.get("world_change"),
-        "pass_threshold": header.get("pass_threshold"),
-    }
+    # An absent field hashes as null rather than being omitted: a scene that drops
+    # `pass_threshold` must not collide with one that never had it.
+    contract = {field: header.get(field) for field in OUTCOME_BLOCK_FIELDS}
 
-    body = norm[m.end():]
-    section = re.search(
-        r"^##\s+Expected Outcomes\s*\n(.*?)(?=^##\s|\Z)", body,
-        re.MULTILINE | re.DOTALL,
-    )
-    outcomes_prose = section.group(1) if section else ""
-    outcomes_prose = re.sub(r"[ \t]+\n", "\n", outcomes_prose)
-    outcomes_prose = re.sub(r"\n+$", "\n", outcomes_prose) if outcomes_prose else ""
-
-    return _stable_json(contract) + "\n OUTCOMES \n" + outcomes_prose
+    return _stable_json(contract)
 
 
 def outcome_block_hash(raw: str) -> str:
