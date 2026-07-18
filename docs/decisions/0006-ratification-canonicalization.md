@@ -38,7 +38,36 @@ failure; git authorship remains the audit trail for who was involved.
 ## One fingerprint, two consumers
 
 BR-CT6 (Continuity staleness) is the same primitive at outcome-block scope:
-`outcome_block_hash` covers `world_change` + `pass_threshold` + the
-`## Expected Outcomes` section. Defined beside `content_hash` so no eval-writer
-invents a second scheme. **Not yet load-bearing** — it becomes as permanent as
-the node hash the moment the first `eval_result` embeds one, never after.
+`outcome_block_hash` covers `expected_outcomes` + `world_change` +
+`pass_threshold`, read from the header and key-sorted by the same
+`_stable_json` the node hash uses. Defined beside `content_hash` so no
+eval-writer invents a second scheme. **Not yet load-bearing** — it becomes as
+permanent as the node hash the moment the first `eval_result` embeds one,
+never after.
+
+**Re-pointed 2026-07-18, before the eval-writer, and never again.** The scope
+was originally `world_change` + `pass_threshold` + the `## Expected Outcomes`
+*prose section*, written when prose was the only place outcomes existed. Schema
+v1.13 moved the machine-readable outcomes into the `expected_outcomes[]` header
+array, and that array — not the prose — is what Layer 3 matches against. A
+fingerprint that hashes the human mirror while the checker reads the contract is
+a fingerprint pointed at the wrong object; it would report stale on a typo fix
+and silent on an outcome whose `assertion_expression` changed underneath it.
+
+**Prose is out of the hash on purpose.** The two are meant to mirror each other,
+and where they drift the header is authoritative for conformance. Hashing the
+prose too would mean every cosmetic edit — a reworded bullet, a fixed typo —
+invalidates every conformance claim on that scene. A staleness signal that fires
+on cosmetic edits is one authors learn to ignore, which is the erosion BR-G14
+names. The cost is real and accepted: on a prose-only scene, editing the
+outcomes prose no longer invalidates the eval. Such a scene has no stable
+outcome IDs, so Layer 3 cannot run on it and its conformance state is already
+*unknown* — there is no claim there to invalidate.
+
+**The whole `expected_outcomes[]` array is hashed, not a chosen subset.** The
+scope freezes permanently, and the two errors are not symmetric: hashing too
+much causes a false *stale* (an unnecessary re-run), hashing too little causes a
+false *valid* (a conformance claim that is silently wrong about the current
+spec). Under permanence, prefer the conservative error — and prefer a rule that
+can be stated in one sentence, because a rule nobody can restate is one that
+gets re-derived differently later.
