@@ -36,6 +36,19 @@ across all of them; the backfill added content, not findings.
   whole-header reformatting. Strips both reference severity conventions
   (`` `severity: X` `` and `**Severity: X** —`) from outcome text.
 - Self-model: `object.nsm-validator` gained the `outcome-id-malformed-blocked` outcome.
+- **[ADR 0007](decisions/0007-continuity-not-marionette.md)** — the conformance arms are
+  renamed **Continuity** (Test / Architecture / Experience Continuity), retiring
+  "Marionette". The old name described the artifact under test, not the thing testing it,
+  and its puppetry metaphor claimed control over generation that the product boundary
+  explicitly disclaims. Decision only; the corpus rename is a Repository Health item and
+  must land before Priority 7 writes its first fixture, while every BR-M rule is still GAP.
+- **[`research/modelling-standards-map.md`](research/modelling-standards-map.md)** — what
+  to borrow from existing modelling standards and in what order: vocabulary first (Design
+  by Contract, guards, Event Modelling, SHACL shapes, EARS, C4), positioning second (lead
+  with conformance harness, never with typed graph), interop last and demand-driven
+  (Gherkin, ReqIF, SCXML as export targets, never as internal representation). Includes
+  the prepared answer to "isn't this extended UML?" — the overlap is notation; the
+  difference is direction of proof.
 
 ### Changed
 - The eight reference universes: 135 scenes gained an `expected_outcomes[]` array
