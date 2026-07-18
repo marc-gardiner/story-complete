@@ -7,7 +7,7 @@
   "owned_by": "story-complete-team",
   "primary_character": "character.engineering-lead",
   "location": "location.conformance-check",
-  "object": "object.test-suite-validator",
+  "object": "object.test-continuity",
   "scene_type": "threshold",
   "coverage_role": "happy-path",
   "pass_threshold": 0.9,
@@ -39,7 +39,7 @@
   "tags": [
     "story-complete",
     "product-governance",
-    "marionette",
+    "continuity",
     "happy-path"
   ],
   "expected_outcomes": [
@@ -81,7 +81,7 @@
 
 The universe has been validated and serialized (`scene.universe-serialized` outcome `export-produced`). {{character.name}}'s team has an implementation generated from that spec by an AI harness. What does not yet exist is the connective tissue: a test suite whose shape is determined by the spec graph rather than by the harness's own idea of what matters.
 
-{{character.name}} runs the test suite validator in generation mode against the serialized universe. No LLM is invoked. The tool reads the graph.
+{{character.name}} runs the Test Continuity validator in generation mode against the serialized universe. No LLM is invoked. The tool reads the graph.
 
 ## The Interaction
 
@@ -114,4 +114,4 @@ After this scene, `test-stubs-emitted` and `coverage-map-computed` hold. The sui
 
 ## Connections
 
-This scene follows from `scene.universe-serialized` — the serialized graph is Marionette's spec-side input. It leads to `scene.conformance-gap-detected`, where the generated suite meets the implementation's actual behaviour.
+This scene follows from `scene.universe-serialized` — the serialized graph is Continuity's spec-side input. It leads to `scene.conformance-gap-detected`, where the generated suite meets the implementation's actual behaviour.

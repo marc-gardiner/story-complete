@@ -1,6 +1,6 @@
 ```json
 {
-  "id": "object.test-suite-validator",
+  "id": "object.test-continuity",
   "type": "object",
   "version": "1.0",
   "status": "active",
@@ -26,7 +26,7 @@
     "stale-eval-detected"
   ],
   "depends_on": ["object.serialized-universe"],
-  "tags": ["story-complete", "product-governance", "marionette"],
+  "tags": ["story-complete", "product-governance", "continuity"],
   "connections": {
     "scenes": [
       "scene.test-suite-generated",
@@ -38,13 +38,13 @@
 }
 ```
 
-# Object: The Test Suite Validator (Marionette, first arm)
+# Object: The Test Continuity (Continuity, first arm)
 
 ## What This Does
 
-The test suite validator is the first arm of Marionette — the conformance triad that checks generated implementation artifacts against the spec graph. AI harnesses generate; Marionette validates. The implementation is the marionette.
+The Test Continuity validator is the first arm of Continuity — the conformance triad that checks generated implementation artifacts against the spec graph. AI harnesses generate; Continuity checks. The spec is the script the implementation is checked against.
 
-This arm answers one question deterministically: **does the implementation's test suite cover and pass what the spec declares?** It reads the serialized universe (`object.serialized-universe`) — never raw markdown — and runs the five-layer sequence defined in `docs/ARCHITECTURE.md` § The Marionette layer taxonomy:
+This arm answers one question deterministically: **does the implementation's test suite cover and pass what the spec declares?** It reads the serialized universe (`object.serialized-universe`) — never raw markdown — and runs the five-layer sequence defined in `docs/ARCHITECTURE.md` § The continuity layer taxonomy:
 
 - **Layer 0 — Extraction.** The test manifest is derived from the implementation artifact by deterministic extraction (test collection), never accepted as an unverified self-description. A manifest without extraction provenance is rejected. Observed behaviour over described behaviour.
 - **Layer 1 — Manifest conformance.** The extracted manifest parses and conforms to its format spec.
@@ -72,4 +72,4 @@ It does not judge whether a test is well-written — that is Layer 4, and Layer 
 
 ## What It Depends On
 
-`object.serialized-universe` — the serialized graph is the spec-side input to every Marionette run. The spec is consumed in its validated, machine-readable form, so a universe that fails validation can never be a conformance baseline.
+`object.serialized-universe` — the serialized graph is the spec-side input to every Continuity run. The spec is consumed in its validated, machine-readable form, so a universe that fails validation can never be a conformance baseline.

@@ -65,7 +65,7 @@ This is BR-G12 at the front door. There, a universe root that is declared but ab
 
 The rule is therefore stated as a *guarantee about the schema*, not about three specific fields: **any field that declares a controlled vocabulary is enforced against it.** New vocabularies are enforced by adding one row to `enum_enforcement` — they are not enforced by remembering to write a new check. BR-G13 keeps the registry that BR-S17 reads from drifting away from the taxonomy and domain vocabulary that define the terms.
 
-**BR-S20 protects the identifier the whole Marionette claim rests on.** The structured outcome format (schema v1.13) gives every `## Expected Outcomes` entry a stable ID of the form `{scene-id}/o{n}`, carried in the scene's `expected_outcomes[]` header array. That ID is the join key for every downstream Marionette capability: the requirements export keys on it, the conformance ledger records coverage against it, the delta view diffs it, and the strict matcher — if the probe says build it — matches assertions to outcomes by it. If the join key is malformed or duplicated the join silently produces the wrong answer, which is the same failure BR-S17 names one field over: a declared contract with no check is worse than no contract, because its silence reads as conformance. So BR-S20 blocks at Pass 1 on any `expected_outcomes[].id` that is not `{scene-id}/o{n}` with a positive-integer suffix, or that collides with another entry in the same scene. It is deliberately narrow in two ways. It does **not** require the numeric suffix to equal list position — the ID is stamped once by the mechanical backfill and is thereafter stable under reordering or deletion, so `o1, o2, o5` is well-formed. And it fires **only when `expected_outcomes` is present**: the field is optional, a scene that carries prose-only outcomes is un-migrated, not invalid, and the Marionette report says *conformance unknown* for it rather than the schema blocking it. Enforced by a `PASS1_CHECKS` registry row, the same seam as every other per-node Pass 1 check.
+**BR-S20 protects the identifier the whole Continuity claim rests on.** The structured outcome format (schema v1.13) gives every `## Expected Outcomes` entry a stable ID of the form `{scene-id}/o{n}`, carried in the scene's `expected_outcomes[]` header array. That ID is the join key for every downstream Continuity capability: the requirements export keys on it, the conformance ledger records coverage against it, the delta view diffs it, and the strict matcher — if the probe says build it — matches assertions to outcomes by it. If the join key is malformed or duplicated the join silently produces the wrong answer, which is the same failure BR-S17 names one field over: a declared contract with no check is worse than no contract, because its silence reads as conformance. So BR-S20 blocks at Pass 1 on any `expected_outcomes[].id` that is not `{scene-id}/o{n}` with a positive-integer suffix, or that collides with another entry in the same scene. It is deliberately narrow in two ways. It does **not** require the numeric suffix to equal list position — the ID is stamped once by the mechanical backfill and is thereafter stable under reordering or deletion, so `o1, o2, o5` is well-formed. And it fires **only when `expected_outcomes` is present**: the field is optional, a scene that carries prose-only outcomes is un-migrated, not invalid, and the continuity report says *conformance unknown* for it rather than the schema blocking it. Enforced by a `PASS1_CHECKS` registry row, the same seam as every other per-node Pass 1 check.
 
 ---
 
@@ -234,28 +234,28 @@ Process and architectural rules that cannot be machine-enforced by the validator
 
 ---
 
-## Category 11 — Marionette Conformance (planned)
+## Category 11 — Continuity Conformance (planned)
 
-Rules governing the spec-to-implementation conformance check — the Marionette triad
+Rules governing the spec-to-implementation conformance check — the Continuity triad
 (Test Suite / Architecture / UI Design validators). Layer taxonomy defined in
-`docs/ARCHITECTURE.md` § The Marionette layer taxonomy; build plan in `docs/ROADMAP.md` § 9;
-self-model spec in `universes/story-complete/` (`object.test-suite-validator`,
-`story.marionette-conformance`). **Every rule below is GAP by design**: the
-fixture-before-code discipline means none may go ACTIVE until its `nsm/test/test.marionette-*`
-fixture exists. The severity column is itself a rule (BR-M7): deterministic layers block,
+`docs/ARCHITECTURE.md` § The continuity layer taxonomy; build plan in `docs/ROADMAP.md` § 9;
+self-model spec in `universes/story-complete/` (`object.test-continuity`,
+`story.continuity-conformance`). **Every rule below is GAP by design**: the
+fixture-before-code discipline means none may go ACTIVE until its `nsm/test/test.continuity-*`
+fixture exists. The severity column is itself a rule (BR-CT7): deterministic layers block,
 the semantic layer warns.
 
 | BR ID | Validator Rule | Source | Layer | Sev | Condition | Fixture | Status |
 |---|---|---|---|---|---|---|---|
-| BR-M1 | manifest is extracted, not self-reported | `docs/ARCHITECTURE.md` § layer taxonomy | 0 | block | A conformance run is requested against a manifest that was not produced by the deterministic extractor (no extraction provenance record) | `test.marionette-unextracted-manifest` | GAP |
-| BR-M2 | every active scene has a covering test | `docs/ROADMAP.md` § 9 | 2 | block | An active, non-stub scene in the spec graph has no test entry carrying its scene ID | `test.marionette-uncovered-scene` | GAP |
-| BR-M3 | every blocking outcome maps to an assertion | structured outcome format spec (ROADMAP § 9) | 3 | block | A `severity: blocking` expected outcome's stable outcome ID appears in no test assertion | `test.marionette-unasserted-outcome` | GAP |
-| BR-M4 | adversarial cases have negative tests | `docs/ROADMAP.md` § 9 | 3 | warn | A `## When It Goes Wrong` case has no covering negative test | `test.marionette-uncovered-adversarial` | GAP |
-| BR-M5 | rules_in_effect NFR checks present | `docs/ROADMAP.md` § 9 | 3 | warn | A scene's `rules_in_effect` rule has no corresponding NFR check in the suite | `test.marionette-uncovered-nfr` | GAP |
-| BR-M6 | stale eval_result is conformance unknown | `docs/ARCHITECTURE.md` § layer taxonomy | 3 | warn | The scene's latest `eval_result` records an outcome-block hash that no longer matches the scene — the conformance claim predates the current spec | `test.marionette-stale-eval` | GAP |
-| BR-M7 | LLM findings never block | `docs/ARCHITECTURE.md` § severity policy | 4 | block (meta) | A Layer 4 (semantic) finding is emitted at blocking severity — the report generator itself violates the determinism boundary | `test.marionette-semantic-severity` | GAP |
+| BR-CT1 | manifest is extracted, not self-reported | `docs/ARCHITECTURE.md` § layer taxonomy | 0 | block | A conformance run is requested against a manifest that was not produced by the deterministic extractor (no extraction provenance record) | `test.continuity-unextracted-manifest` | GAP |
+| BR-CT2 | every active scene has a covering test | `docs/ROADMAP.md` § 9 | 2 | block | An active, non-stub scene in the spec graph has no test entry carrying its scene ID | `test.continuity-uncovered-scene` | GAP |
+| BR-CT3 | every blocking outcome maps to an assertion | structured outcome format spec (ROADMAP § 9) | 3 | block | A `severity: blocking` expected outcome's stable outcome ID appears in no test assertion | `test.continuity-unasserted-outcome` | GAP |
+| BR-CT4 | adversarial cases have negative tests | `docs/ROADMAP.md` § 9 | 3 | warn | A `## When It Goes Wrong` case has no covering negative test | `test.continuity-uncovered-adversarial` | GAP |
+| BR-CT5 | rules_in_effect NFR checks present | `docs/ROADMAP.md` § 9 | 3 | warn | A scene's `rules_in_effect` rule has no corresponding NFR check in the suite | `test.continuity-uncovered-nfr` | GAP |
+| BR-CT6 | stale eval_result is conformance unknown | `docs/ARCHITECTURE.md` § layer taxonomy | 3 | warn | The scene's latest `eval_result` records an outcome-block hash that no longer matches the scene — the conformance claim predates the current spec | `test.continuity-stale-eval` | GAP |
+| BR-CT7 | LLM findings never block | `docs/ARCHITECTURE.md` § severity policy | 4 | block (meta) | A Layer 4 (semantic) finding is emitted at blocking severity — the report generator itself violates the determinism boundary | `test.continuity-semantic-severity` | GAP |
 
-**Prerequisite — SHIPPED (schema v1.13, Priority 7 slice 1).** BR-M3 requires the
+**Prerequisite — SHIPPED (schema v1.13, Priority 7 slice 1).** BR-CT3 requires the
 structured outcome format — every outcome carries a stable ID (`{scene-id}/o{n}`) in the
 scene's `expected_outcomes[]` header array, and generated tests carry the ID they cover,
 so traceability reduces to set arithmetic. That format now exists: the field is
@@ -278,10 +278,10 @@ Rules defined in authoritative sources where the validator check is not yet impl
 |---|---|---|---|---|
 | BR-S10 | character_state_after required with character_state | Schema | No (warn) | Pass 3 equivalent (BR-I14) is ACTIVE; Pass 1 check not yet implemented |
 | BR-S11 | emotional vocabulary term valid | Schema | No (warn) | Pass 3 equivalent (BR-I16) is ACTIVE; Pass 1 check not yet implemented |
-| BR-M1…BR-M7 | Marionette conformance (Category 11) | Marionette | Mixed | Planned capability, not implementation drift — specced in the self-model (`object.test-suite-validator`, `story.marionette-conformance`) before any code exists, per the required sequence. Each promotes to ACTIVE when its `test.marionette-*` fixture and the check that passes it land together. BR-M6 (staleness) consumes the canonicalization primitive BR-S19 defined (`nsm/_canonical.py`) at outcome-block scope — the fingerprint exists; the Marionette consumer does not yet. The structured outcome format the consumer reads shipped in Priority 7 slice 1 (schema v1.13; stable IDs enforced by BR-S20), so the remaining BR-M gap is the consumer alone |
+| BR-CT1…BR-CT7 | Continuity conformance (Category 11) | Continuity | Mixed | Planned capability, not implementation drift — specced in the self-model (`object.test-continuity`, `story.continuity-conformance`) before any code exists, per the required sequence. Each promotes to ACTIVE when its `test.continuity-*` fixture and the check that passes it land together. BR-CT6 (staleness) consumes the canonicalization primitive BR-S19 defined (`nsm/_canonical.py`) at outcome-block scope — the fingerprint exists; the Continuity consumer does not yet. The structured outcome format the consumer reads shipped in Priority 7 slice 1 (schema v1.13; stable IDs enforced by BR-S20), so the remaining BR-M gap is the consumer alone |
 
 The two kinds of gap are different in nature: BR-S10/S11 are *implementation drift* (the
-rule is enforced elsewhere; a duplicate check is missing), while BR-M1…M7 are
+rule is enforced elsewhere; a duplicate check is missing), while BR-CT1…M7 are
 *planned capability* (the rule is catalogued and specced ahead of its implementation —
 the documentation-first sequence working as intended). BR-S19 followed that same path
 end to end: catalogued as GAP in PR #137, promoted to ACTIVE when the field, fixture,
@@ -289,7 +289,7 @@ check, and signer landed together.
 
 **No blocking gaps remain from implementation drift.** All 13 previously-GAP rules (BR-S8, BR-I6, BR-I9, BR-I10, BR-I11, BR-I12, BR-I13, BR-I14, BR-I15, BR-I16, BR-IV4, BR-C3, BR-C4) were promoted to ACTIVE in the Goal #0 push. BR-S12 was DEPRECATED. BR-S14 and BR-S15 were added to enforce the character provenance fields and story structural fields respectively, closing the schema enforcement gap opened by commit 3adfff4 (which added authoring requirements without validator changes). BR-S15 enforces `character` and `scenes` as blocking; `story_type` is authoring guidance (its absence prevents INVEST checks but does not block Pass 1). Of the drift gaps, only BR-S10 and BR-S11 remain — their Pass 3 equivalents (BR-I14 and BR-I16) are fully implemented; the remaining gap is the Pass 1 schema-level duplicate check.
 
-The blocking gaps that do remain (BR-M1, BR-M2, BR-M3, BR-M7) are all planned capability, and their severity is a statement of what the rule *will* do once built, not a defect that is live today. The distinction matters when reading this section: a blocking drift gap means the validator is failing to enforce something it claims to enforce; a blocking planned-capability gap means the rule has been written down before the code, which is the sequence working.
+The blocking gaps that do remain (BR-CT1, BR-CT2, BR-CT3, BR-CT7) are all planned capability, and their severity is a statement of what the rule *will* do once built, not a defect that is live today. The distinction matters when reading this section: a blocking drift gap means the validator is failing to enforce something it claims to enforce; a blocking planned-capability gap means the rule has been written down before the code, which is the sequence working.
 
 ---
 

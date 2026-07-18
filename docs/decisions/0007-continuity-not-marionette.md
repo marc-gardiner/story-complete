@@ -1,6 +1,6 @@
 # ADR 0007 — The conformance arms are Continuity, not Marionette
 
-**Status:** permanent · **Renames:** BR-M1…BR-M7 → BR-C1…BR-C7 · **Governs:** Priority 7; Goal #9; `object.test-suite-validator`; `story.marionette-conformance`
+**Status:** permanent · **Renames:** BR-M1…BR-M7 → BR-CT1…BR-CT7 · **Governs:** Priority 7; Goal #9; `object.test-continuity`; `story.continuity-conformance`
 
 ## Decision
 
@@ -50,7 +50,7 @@ the non-overridable spine well, but needs a paragraph before it lands).
 | Test Suite Validator / Architecture Validator / UI Design Validator | Test Continuity / Architecture Continuity / Experience Continuity |
 | Marionette report | continuity report |
 | Marionette violation | continuity error |
-| BR-M1…BR-M7 | BR-C1…BR-C7 |
+| BR-M1…BR-M7 | BR-CT1…BR-CT7 |
 | `test.marionette-*` | `test.continuity-*` |
 | `story.marionette-conformance` | `story.continuity-conformance` |
 | tag `marionette` | tag `continuity` |
@@ -58,6 +58,13 @@ the non-overridable spine well, but needs a paragraph before it lands).
 "Marionette layer taxonomy" becomes "the continuity layer taxonomy". The five-layer
 sequence, the severity policy, and the BR text itself are unchanged — this ADR renames
 and does not redefine.
+
+**BR-CT, not BR-C.** `BR-C` is already Category 8 (Connection Governance) — eight ACTIVE
+rules with live fixtures. The obvious prefix was taken, and taking it anyway collided
+seven IDs into a category that had them. Worth recording because the collision was not
+caught by anything: `nsm/check_rule_coverage.py` parses BR IDs into a `set`, so seven
+duplicate IDs silently *deduplicated* and the machine-enforced count fell 85 → 78 with a
+green PASS. A BR ID is an identity, and nothing currently enforces that it is unique.
 
 **Experience Continuity, not UI Continuity.** The arm validates what the spec declares
 observable (`object.exposes`, `character_state`, `location.spine_function`), which is

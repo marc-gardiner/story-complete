@@ -20,7 +20,7 @@
     "story.plugin-assisted-authoring": "Helper",
     "story.delivery-export": "Helper",
     "story.ratification": "Helper",
-    "story.marionette-conformance": "Helper"
+    "story.continuity-conformance": "Helper"
   },
   "tags": ["story-complete", "product-governance"]
 }

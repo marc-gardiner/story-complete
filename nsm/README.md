@@ -37,7 +37,7 @@ validator. Decision rationale lives in [docs/decisions/](../docs/decisions/READM
 | `_pass2.py` | Reference resolution |
 | `_pass3.py` | Pass 3 orchestration + `PASS3_CHECKS` registry (checks live in `_pass3_*.py`) |
 | `_pass4.py` | Universe fixture assertions |
-| `_canonical.py` | The fingerprint: `content_hash` (BR-S19), `outcome_block_hash` (BR-M6, ADR 0006) |
+| `_canonical.py` | The fingerprint: `content_hash` (BR-S19), `outcome_block_hash` (BR-CT6, ADR 0006) |
 | `_ratify.py` | `nsm-ratify` — sign / unsign |
 | `_node_write.py` | The one way the engine writes a fact into a node header |
 | `_version.py` | Engine + schema version reporting |

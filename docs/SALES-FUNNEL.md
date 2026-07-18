@@ -30,16 +30,16 @@ flowchart TD
         E4["📤 Serialized export\nuniverse.json consumed by AI agents"]
     end
 
-    subgraph CONVERSION["④ CONVERSION — the Marionette moment"]
+    subgraph CONVERSION["④ CONVERSION — the Continuity moment"]
         C1["🚦 Implementation ships\nCode written against the spec"]
         C2["❓ Does it match the spec?\nWant conformance evidence"]
-        C3["🔑 Get API key\nHosted validation + Marionette"]
-        C4["📋 Marionette report\nTest suite + architecture + UI validated"]
+        C3["🔑 Get API key\nHosted validation + Continuity"]
+        C4["📋 continuity report\ntest + architecture + experience validated"]
     end
 
     subgraph RETENTION["⑤ RETENTION — flywheel"]
         R1["📊 eval_result nodes\nImmutable run records written back to universe"]
-        R2["🔁 Spec–impl loop\nEach sprint: update spec → validate → Marionette"]
+        R2["🔁 Spec–impl loop\nEach sprint: update spec → validate → Continuity"]
         R3["🏢 Portal + team expansion\nAPI key mgmt, usage dashboard, more universes"]
         R4["🌐 Multi-universe\nNew product lines added to same account"]
     end
@@ -73,9 +73,9 @@ The gate between free and paid is precisely defined by one rule: **any server-si
 |---|---|---|---|
 | **Local / Open Source** | None | Pass 1–3 validation, serialization, context export — runs against local files | You (your machine) |
 | **Hosted API (free quota)** | API key | Same via REST API or MCP against hosted universe content | Story Complete (validator only — near zero per call) |
-| **Hosted API (paid)** | API key + paid tier | Pass 4 reasoning modules + Marionette conformance reports | Story Complete (Anthropic API cost, passed through subscription) |
+| **Hosted API (paid)** | API key + paid tier | Pass 4 reasoning modules + Continuity conformance reports | Story Complete (Anthropic API cost, passed through subscription) |
 
-**Conversion trigger**: The moment the user wants a Marionette report — conformance evidence that their implementation matches their spec — they cross the gate. There is no node limit, universe limit, or validation-call limit on the free tier. The only gate is which operations consume server-side LLM compute.
+**Conversion trigger**: The moment the user wants a continuity report — conformance evidence that their implementation matches their spec — they cross the gate. There is no node limit, universe limit, or validation-call limit on the free tier. The only gate is which operations consume server-side LLM compute.
 
 ---
 
@@ -90,14 +90,14 @@ graph LR
     end
 
     subgraph PAID["Paid (API key required)"]
-        MARIO["Marionette reports\nTest suite + architecture + UI\nconformance — callable via\nMCP, REST API, or GitHub Action"]
-        PORTAL["Universe Portal\nAdmin dashboard:\nAPI key mgmt · usage · history\nMarionette report browser"]
+        CONT["continuity reports\ntest + architecture + experience\nconformance — callable via\nMCP, REST API, or GitHub Action"]
+        PORTAL["Universe Portal\nAdmin dashboard:\nAPI key mgmt · usage · history\ncontinuity report browser"]
     end
 
-    MCP -->|"Marionette moment"| MARIO
+    MCP -->|"Continuity moment"| CONT
     CLI -->|"team CI need → GitHub Action"| GHA
-    GHA -->|"Marionette moment"| MARIO
-    MARIO --> PORTAL
+    GHA -->|"Continuity moment"| CONT
+    CONT --> PORTAL
 ```
 
 **Why the GitHub Action is the primary channel**: authors reference `uses: marc-gardiner/story-complete-action@v1` in one workflow file. Their universe files are sent to the hosted MCP server per call (stateless). Validation logic never runs on their machine. This is the adoption surface — not an Obsidian plugin, not a web app.
@@ -113,8 +113,8 @@ graph LR
 | **First validation → 10 nodes** | Universe size at D+7 | > 10 nodes = retained |
 | **10 nodes → GitHub Action added** | Action appears in repo `.github/workflows/` | High-intent signal |
 | **Action → API key issued** | First hosted API call | Conversion (free tier) |
-| **API key → Marionette request** | First `marionette_*` MCP tool call | Conversion (paid tier) |
-| **Marionette → second run** | Second eval_result in 30 days | Retained paying customer |
+| **API key → Continuity request** | First `continuity_*` MCP tool call | Conversion (paid tier) |
+| **Continuity → second run** | Second eval_result in 30 days | Retained paying customer |
 
 ---
 

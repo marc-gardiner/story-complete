@@ -8,7 +8,7 @@ NSM — canonicalization and content hashing for ratification signatures.
 
 One fingerprint, two consumers. A ratification signature (`ratified: { by, on, sha }`,
 BR-S19) is a hash of a node's CONTENT taken at the moment a person signs it, and
-BR-M6 (Marionette staleness) is the same primitive at outcome-block scope. Both read
+BR-CT6 (Continuity staleness) is the same primitive at outcome-block scope. Both read
 this module; neither restates the contract. The canonical form is FIXED PERMANENTLY —
 changing anything here breaks every signature ever written, with a failure that gives
 no hint why. Treat every line of `canonicalize` as load-bearing.
@@ -92,17 +92,17 @@ def content_hash(raw: str) -> str:
     return hashlib.sha256(canonicalize(raw).encode("utf-8")).hexdigest()
 
 
-# ─── The second consumer: Marionette staleness (BR-M6) ──────────────────────
+# ─── The second consumer: Continuity staleness (BR-CT6) ──────────────────────
 #
 # Same primitive, different scope. BR-S19 hashes a whole node when a human
-# approves it; BR-M6 hashes a scene's conformance-relevant slice when an eval
+# approves it; BR-CT6 hashes a scene's conformance-relevant slice when an eval
 # runs, so a later spec edit makes the eval_result's claim visibly stale
 # ("conformance unknown", ARCHITECTURE.md § staleness). Defining the scope here,
 # beside content_hash, is what keeps "one fingerprint, two consumers" true —
 # an eval-writer that invented its own hash would be a second scheme to
 # reconcile forever.
 #
-# NOT YET LOAD-BEARING: no eval_result records this hash until Marionette's
+# NOT YET LOAD-BEARING: no eval_result records this hash until Continuity's
 # eval-writer lands. It becomes as permanent as canonicalize() the moment the
 # first eval_result embeds one — change it before that, never after.
 
@@ -112,7 +112,7 @@ def outcome_canonicalize(raw: str) -> str:
     Covers exactly what an eval_result's claim depends on: the structured
     outcome contract (`world_change`, key-sorted like the header) and the
     declared `pass_threshold`, plus the `## Expected Outcomes` prose section —
-    the assertion list Marionette derives its checks from — normalized with the
+    the assertion list Continuity derives its checks from — normalized with the
     same whitespace rules as the node body. Everything else in the scene
     (setup prose, character state, connections) can change without invalidating
     a conformance claim, and therefore stays out of the hash.
@@ -148,5 +148,5 @@ def outcome_canonicalize(raw: str) -> str:
 
 
 def outcome_block_hash(raw: str) -> str:
-    """The BR-M6 fingerprint: sha256 of the outcome-scope canonical string, hex."""
+    """The BR-CT6 fingerprint: sha256 of the outcome-scope canonical string, hex."""
     return hashlib.sha256(outcome_canonicalize(raw).encode("utf-8")).hexdigest()

@@ -187,7 +187,7 @@ def _p1_check_character_gate(node_id: str, h: dict, issues: list[Issue]) -> None
 def _p1_check_outcome_ids(node_id: str, h: dict, issues: list[Issue]) -> None:
     """1m. expected_outcomes[].id must be well-formed and unique within the scene (BR-S20).
 
-    The stable outcome ID is the join key every Marionette conformance capability reads —
+    The stable outcome ID is the join key every Continuity conformance capability reads —
     the requirements export keys on it, the ledger records coverage against it, --diff
     diffs it. A malformed or colliding key makes the join silently wrong, so it blocks at
     Pass 1 rather than corrupting a coverage computation downstream. The rule fires only
