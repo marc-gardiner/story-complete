@@ -56,8 +56,8 @@ domain_terms:
     note: "The output of a scene transition — what is different in the world after the scene completes."
 
   - canonical: "precondition"
-    also_known_as: ["preconditions"]
-    note: "The guard condition that must be satisfied for a scene to occur. Must be producible by some earlier scene's world change."
+    also_known_as: ["preconditions", "guard"]
+    note: "The guard condition that must be satisfied for a scene to occur. Must be producible by some earlier scene's world change. This is the Design by Contract precondition and the statechart guard — see borrowed_vocabulary."
 
   - canonical: "NSM validator"
     universe_id: "object.nsm-validator"
@@ -96,6 +96,51 @@ domain_terms:
   - canonical: "determinism boundary"
     universe_id: "rule.determinism-boundary"
     note: "The rule that all Claude API calls occur only within registered reasoning modules. The graph parser and validator are always deterministic."
+
+borrowed_vocabulary:
+  # Concepts Story Complete arrived at independently that already have durable names
+  # elsewhere. Adopting the established term costs nothing and buys recognition from a
+  # reader who has met the concept before. Rationale and the full standards map:
+  # docs/research/modelling-standards-map.md § 2.
+  #
+  # These are naming conventions for prose, not schema fields. Nothing in the validator
+  # reads this file — it is authoritative by convention, the way the rest of this
+  # glossary is.
+
+  - canonical: "precondition / postcondition / invariant"
+    borrowed_from: "Design by Contract (Bertrand Meyer, Eiffel, 1986)"
+    maps_to: "scene.preconditions / scene.world_change / rule nodes"
+    note: "The highest-value borrowing. A scene is a contract: preconditions are what must hold before it, world_change is what it guarantees after, and rule nodes are the invariants that hold across every scene they govern. Naming this reframes Rule #6 (world changes must be satisfiable) from a bespoke narrative constraint into established practice, and explains Rule #3 in one line — invariants are declared separately from the things they constrain, or they are not invariants."
+
+  - canonical: "guard"
+    borrowed_from: "Harel statecharts (1987); W3C SCXML"
+    maps_to: "scene.preconditions"
+    note: "A boolean condition on a transition. Precise, universally understood, and already used informally in CLAUDE.md. Use it interchangeably with 'precondition' when the state-machine reading is the clearer one."
+
+  - canonical: "event"
+    borrowed_from: "Event Modeling (Adam Dymitruk); Event Storming (Alberto Brandolini)"
+    maps_to: "scene.world_change[].sets"
+    note: "What a scene emits. Paired with 'read model' below, this is the framing that lands fastest with product and engineering audiences — prefer it over 'state machine' when explaining the model to someone new."
+
+  - canonical: "read model"
+    borrowed_from: "Event Modeling; CQRS"
+    maps_to: "condition. nodes"
+    note: "The queryable world state downstream scenes read, produced by upstream events. A condition node is a read model over the event stream that follows_from describes."
+
+  - canonical: "shape"
+    borrowed_from: "W3C SHACL (Shapes Constraint Language)"
+    maps_to: "docs/BUSINESS-RULES.md entries; the Pass 1-3 checks"
+    note: "A declared constraint a graph is validated against. The BR catalogue is a shape catalogue and the validator is a shape engine. The term gives Passes 1-3 a recognised lineage; it does not imply adopting RDF, triples, or SHACL tooling, and must not be read as a plan to."
+
+  - canonical: "EARS"
+    borrowed_from: "Easy Approach to Requirements Syntax (Mavin et al., Rolls-Royce)"
+    maps_to: "rule.assertion prose"
+    note: "Constrains a requirement sentence to a small set of testable templates. Preferred phrasing for NFR assertions: it makes the text mechanically checkable, and the buyer has already met it elsewhere in the category."
+
+  - canonical: "C4"
+    borrowed_from: "C4 model (Simon Brown)"
+    maps_to: "Architecture Continuity (planned)"
+    note: "Context / container / component / code. The altitude vocabulary for the Architecture Continuity arm — settle which level object.depends_on constrains before that arm is built."
 
 locations:
   - canonical: "authoring environment"

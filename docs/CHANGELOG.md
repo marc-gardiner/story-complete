@@ -59,6 +59,15 @@ across all of them; the backfill added content, not findings.
   (Gherkin, ReqIF, SCXML as export targets, never as internal representation). Includes
   the prepared answer to "isn't this extended UML?" — the overlap is notation; the
   difference is direction of proof.
+- **`borrowed_vocabulary`** in `universes/story-complete/canonical-glossary.yaml` — seven
+  concepts Story Complete arrived at independently that already have durable names, each
+  mapped to its origin and the field it describes: Design by Contract's
+  precondition/postcondition/invariant (`preconditions` / `world_change` / rule nodes),
+  the statechart **guard**, Event Modelling's **event** and **read model**
+  (`world_change[].sets` / `condition.` nodes), SHACL **shapes** (the BR catalogue), EARS
+  (`rule.assertion` phrasing), and C4 (Architecture Continuity's altitude). CLAUDE.md
+  Rules #3 and #6 now name the contract explicitly. Prose convention only — no schema
+  field, no validator change.
 
 ### Changed
 - The eight reference universes: 135 scenes gained an `expected_outcomes[]` array

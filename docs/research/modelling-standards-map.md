@@ -208,14 +208,21 @@ the export should be deleted rather than reconciled.
 
 ## 6. What to do next
 
-1. **Canonical glossary** — add contract, guard, invariant, event, read model, shape to
-   `universes/story-complete/canonical-glossary.yaml`, cross-referenced to the
-   established term. BR-S17 already enforces declared vocabularies (ADR 0005); this puts
-   the borrowed words under that enforcement.
-2. **Positioning block** — put § 3's three-sentence position and the UML answer into
+1. ~~**Canonical glossary**~~ — **done.** `borrowed_vocabulary` in
+   `universes/story-complete/canonical-glossary.yaml` carries all seven terms, each with
+   its origin and the field it maps to.
+   *Correction to an earlier draft of this document:* BR-S17 does **not** enforce this
+   file. BR-S17 governs `enum_enforcement` in `meta.schema.yaml` — declared enum
+   vocabularies like tags and `story_type`. The canonical glossary is read by authors and
+   skills, not by the validator; nothing in `nsm/` parses it. It is authoritative by
+   convention, which is the same standing the rest of the glossary has always had. If
+   that is not enough, the honest fix is a Pass 3 prose-vocabulary check — a real piece
+   of work, not a claim to make in passing.
+2. ~~**Design by Contract framing**~~ — **done**, in `CLAUDE.md` Rules #3 and #6.
+   *Correction:* an earlier draft named `docs/PRINCIPLES.md`. The two rules live in
+   CLAUDE.md's Non-Negotiable Rules; PRINCIPLES.md's numbered items are a different list.
+3. **Positioning block** — put § 3's three-sentence position and the UML answer into
    `docs/README.md` and `docs/SALES-FUNNEL.md`, so there is one prepared answer rather
-   than an improvised one per conversation.
-3. **Design by Contract framing** — restate Rules #3 and #6 in `docs/PRINCIPLES.md` using
-   precondition / postcondition / invariant.
+   than an improvised one per conversation. **Still open.**
 4. **Nothing else until a buyer asks.** The export formats in § 4 are levers, and a lever
    pulled before anyone is standing on it moves nothing.
