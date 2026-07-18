@@ -10,6 +10,68 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — Continuity Priority 7, slice 3 steps 7/10: the write-back] — 2026-07-18
+
+The loop closes. **BR-CT6 promotes GAP → ACTIVE; BR-S21 is new.** Steps 7 and 10 land
+together because step 10 enforces immutability of what step 7 writes — shipping the
+writer first would put unpoliced records in the corpus.
+
+### Added
+- **Schema v1.16 — `eval_result.outcome_block_sha`, required.** The scene's outcome-block
+  hash at run time, and the entire mechanism of BR-CT6. Required rather than optional
+  because an eval_result without one records a conformance claim with **no way to tell
+  whether it still describes the scene** — a claim that can never expire and therefore
+  can never be trusted.
+- **Schema v1.16 — `eval_result.sealed`, optional** — `{ on, sha }`, the node's own
+  content hash at write time, enforcing BR-S21.
+- **BR-CT6 (Pass 3, warn)** — a scene whose latest `eval_result` hash no longer matches
+  its current outcome block is *conformance unknown*, never passing. **Warn, not block,
+  and the distinction is the point**: a stale claim is not a false one. The spec moved and
+  the evidence has not caught up, which is answered by re-running the suite rather than by
+  correcting a defect. What must never happen is the scene reading as *passing* on
+  evidence about a different version of it.
+- **BR-S21 (Pass 1, block)** — an `eval_result` whose `sealed.sha` no longer matches its
+  content was edited after it was written. Narrow in the same way BR-S19 is: an *unsealed*
+  record is a fact, not a defect.
+- **`tools/eval_writer.py`** — one immutable node per evaluated scene. Only scenes the run
+  actually judged get a record: a run that never reached Layer 3, or a
+  conformance-unknown scene, records nothing, because writing one would **manufacture
+  evidence of a run that did not happen** — the self-report Layer 0 exists to refuse. An
+  unasserted outcome is recorded `skip`, never `pass`. A second run on the same day writes
+  `-002`, because overwriting is the one thing an immutable record must not do.
+
+### Closed — a claim the self-model was making that nothing enforced
+`object.test-continuity` and `scene.conformance-report-produced` both stated that an
+`eval_result` is never edited after creation. Nothing checked it, which made it
+documentation rather than a rule — exactly the drift the required sequence exists to
+catch, found in the self-model rather than in code. BR-S21 closes it.
+
+### The exclusion-list change, and why it is not the change ADR 0006 forbids
+`sealed` joins `ratified` and `status` in the fields excluded from the content hash, for
+precisely the reason `ratified` is excluded: **a hash cannot include itself.**
+
+ADR 0006 fixes the canonicalization permanently because changing it breaks every
+signature ever written. Adding an exclusion is not that change: the exclusion is a dict
+filter, so a node that does not carry the key hashes **identically** before and after.
+Two tests hold this down — one runs the real canonicalizer with the pre-v1.16 exclusion
+list restored and requires the same digest, and one asserts no non-`eval_result` node in
+the corpus declares the field. Verified before the change: none did.
+
+### Backfill
+`outcome_block_sha` is a new required field, so the two existing fixtures carrying
+`eval_result` nodes were backfilled. `test.spec-root-cause-chain` gets its scene's **real**
+hash, so it does not become accidentally stale. `test.broken-eval-result-ref` gets a
+placeholder: its `scene_id` deliberately does not resolve, and BR-CT6 correctly stays
+silent there rather than piling a staleness finding on top of the broken reference Pass 2
+exists to report.
+
+### Verified end to end
+`continuity_plan.py` → `continuity_check.py` → `eval_writer.py` against `plausible`:
+4/4 scenes, 17/17 outcomes, `result: pass`, and four immutable `eval_result` nodes that
+themselves validate clean under the new required field.
+
+---
+
 ## [Unreleased — Continuity Priority 7, slice 3 steps 5/6/8: the checker] — 2026-07-18
 
 The enforcement core. **BR-CT2, BR-CT3, BR-CT4, BR-CT5 promote GAP → ACTIVE; BR-CT8 is

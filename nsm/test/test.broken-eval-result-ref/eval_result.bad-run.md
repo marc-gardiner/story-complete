@@ -8,6 +8,7 @@
   "pass_rate": 0.6,
   "threshold": 0.8,
   "result": "fail",
+  "outcome_block_sha": "0000000000000000000000000000000000000000000000000000000000000000",
   "owned_by": "test-harness",
   "tags": [
     "test-corpus"

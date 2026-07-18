@@ -18,8 +18,10 @@ The contract (documented in meta.schema.yaml § ratification_semantics, translat
 from Chronium's tools/lib/node-hash.mjs — the implementation this one replaces):
 
   - Editing the node's content must invalidate the signature; re-signing or a status
-    flip must NOT. So two header fields are excluded from the hash:
+    flip must NOT. So three header fields are excluded from the hash:
       `ratified` — the signature block itself (a hash cannot include itself);
+      `sealed`   — the same reason, for the self-hash an eval_result carries to make
+                   BR-S21 immutability checkable (schema v1.16);
       `status`   — authoring completeness is orthogonal to approval, and in repos
                    that couple the two (Chronium's campaign) the flip IS the act of
                    signing; hashing it would make every signature self-invalidating.
@@ -37,7 +39,14 @@ import json
 import re
 
 # Fields excluded from the content hash. See module docstring. Fixed permanently.
-UNHASHED_HEADER_FIELDS = ("ratified", "status")
+#
+# `sealed` joined this list in schema v1.16 for exactly the reason `ratified` is on it:
+# it carries a hash of the node it sits in, and a hash cannot include itself. Adding it
+# is NOT a canonicalization change in the sense ADR 0006 forbids — the exclusion is a
+# dict filter, so filtering a key that no existing node carries is a no-op and every
+# signature written before v1.16 still verifies. Verified against the corpus at the time:
+# no node header declared `sealed`.
+UNHASHED_HEADER_FIELDS = ("ratified", "sealed", "status")
 
 # The same fence the node parser recognises (_node_io._JSON_BLOCK_RE): the first
 # ```json block in the file is the header, everything after its closing fence is

@@ -41,7 +41,25 @@ Rules enforced by field inspection of each node file. Pass 1 blocks on any viola
 
 | BR-S18 | node file header must parse | `meta.schema.yaml` § node_types + `CLAUDE.md` § File Naming Convention | block | A file whose name carries a node prefix (`scene.`, `character.`, `object.`, …) has no ` ```json ` header block, a header that is not valid JSON, a header that is not a JSON object, or a header with no `id`/`type`. A file whose name carries no node prefix (`README.md`, planning docs) is not a node and is not checked | `test.unparseable-node-header` | ACTIVE |
 | BR-S19 | a signature still matches the node it sits on | `meta.schema.yaml` § ratification_semantics | block | A node carries a `ratified` block whose `sha` does not match a content hash of the node computed with the `ratified` block excluded — the node was edited after it was signed, so the signature describes content that is no longer there. A `ratified` block with no verifiable `sha` also blocks: a signature that cannot be verified asserts nothing checkable. An *absent* `ratified` block is not a violation: the node is unsigned, which is a fact, not a defect | `test.stale-ratification-signature` | ACTIVE |
+| BR-S21 | an eval_result is immutable after it is written | `meta.schema.yaml` § eval_result | block | An `eval_result` node carries a `sealed` block whose `sha` does not match the node's current content hash — the run record was edited after it was written. An eval_result is evidence, not a design artefact: a new run writes a new node. An *absent* `sealed` block is not a violation, exactly as an absent `ratified` block is not | `test.eval-result-mutated` | ACTIVE |
 | BR-S20 | outcome IDs are well-formed and unique | `meta.schema.yaml` § scene.expected_outcomes | block | A scene's `expected_outcomes[]` entry carries an `id` that is not of the form `{scene-id}/o{n}` (n a positive integer), or two entries in the same scene share an `id`. Fires only when the optional `expected_outcomes` field is present — an absent field is not a finding | `test.outcome-id-wellformed`, `test.outcome-id-duplicate` | ACTIVE |
+
+**BR-S21 closes a claim the self-model was already making.** `object.test-continuity`
+and `scene.conformance-report-produced` both state that an `eval_result` is never edited
+after creation — and until now nothing enforced it, which made the claim documentation
+rather than a rule. That is the drift the required sequence exists to catch, found in the
+self-model rather than in code.
+
+It reuses BR-S19's primitive exactly: the same `content_hash`, the same canonicalization,
+one more excluded field. `sealed: { on, sha }` records the node's own hash at write time,
+and `sealed` joins `ratified` and `status` in the exclusion list **for the same reason
+`ratified` is excluded — a hash cannot include itself**. Adding it moves no existing hash:
+the exclusion is a dict filter, and filtering a key no node carries is a no-op, so every
+signature written before this rule existed still verifies.
+
+The rule is narrow in the same way BR-S19 is. An *unsealed* eval_result is not a
+violation — it is unsealed, which is a fact. What blocks is the one false claim available:
+a node asserting "this is the run record as written" when it is not.
 
 **BR-S19 was catalogued as GAP ahead of its implementation** — written down first (PR #137) for the same reason Category 11 was: the rule does not exist until it is written down, and writing it down is what made the decision visible rather than deferred. It promoted to ACTIVE when the schema field (`ratified: { by, on, sha }`, schema v1.12), the fixture, and the Pass 1 check landed together with the signer itself: `nsm-ratify <node-id>` writes the signature, `nsm-ratify --unsign` revokes it, and both the signer and the check read the one canonicalization module (`nsm/_canonical.py`), so the record and the check cannot drift apart by construction. When a universe contains at least one signed node, Pass 1 also emits a coverage inform (N of M nodes signed) — the engine reports the number; the consuming repo's CI sets the bar, the same split BR-T4 makes.
 
@@ -272,7 +290,7 @@ shape as the refusal for a universe that does not validate, and the same princip
 | BR-CT3 | every outcome maps to an assertion | structured outcome format spec (ROADMAP § 9) | 3 | block | An `expected_outcomes[]` entry's stable outcome ID appears in no test assertion. Every outcome is load-bearing ([ADR 0008](decisions/0008-every-outcome-is-load-bearing.md)) — there is no severity to exempt one | `test.continuity-unasserted-outcome` | ACTIVE |
 | BR-CT4 | adversarial cases have negative tests | `docs/ROADMAP.md` § 9 | 3 | warn | A scene declaring `## When It Goes Wrong` cases has no covering test of `kind: adversarial` | `test.continuity-uncovered-adversarial` | ACTIVE |
 | BR-CT5 | rules_in_effect NFR checks present | `docs/ROADMAP.md` § 9 | 3 | warn | A scene's `rules_in_effect` rule appears in no covering test's `nfr_checks[]` | `test.continuity-uncovered-nfr` | ACTIVE |
-| BR-CT6 | stale eval_result is conformance unknown | `docs/ARCHITECTURE.md` § layer taxonomy | 3 | warn | The scene's latest `eval_result` records an outcome-block hash that no longer matches the scene — the conformance claim predates the current spec. Scope of the hash is `expected_outcomes` + `world_change` + `pass_threshold`, fixed permanently ([ADR 0006](decisions/0006-ratification-canonicalization.md); `meta.schema.yaml` § `outcome_block_canonicalization`) | `test.continuity-stale-eval` | GAP |
+| BR-CT6 | stale eval_result is conformance unknown | `docs/ARCHITECTURE.md` § layer taxonomy | 3 | warn | The scene's latest `eval_result` records an outcome-block hash that no longer matches the scene — the conformance claim predates the current spec. Scope of the hash is `expected_outcomes` + `world_change` + `pass_threshold`, fixed permanently ([ADR 0006](decisions/0006-ratification-canonicalization.md); `meta.schema.yaml` § `outcome_block_canonicalization`) | `test.continuity-stale-eval` | ACTIVE |
 | BR-CT8 | the declared pass_threshold is met | `docs/ARCHITECTURE.md` § layer taxonomy | 3 | block | A scene's covering tests were run and their pass rate is below the scene's declared `pass_threshold`. Fires only when the manifest carries `results[]` — a collection-only manifest is reported as such, never as passing | `test.continuity-threshold-unmet` | ACTIVE |
 | BR-CT7 | LLM findings never block | `docs/ARCHITECTURE.md` § severity policy | 4 | block (meta) | A Layer 4 (semantic) finding is emitted at blocking severity — the report generator itself violates the determinism boundary | `test.continuity-semantic-severity` | GAP |
 
