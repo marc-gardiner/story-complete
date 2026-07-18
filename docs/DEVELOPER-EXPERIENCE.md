@@ -117,7 +117,7 @@ flowchart LR
 
 ## 3 · Production Solution Architecture
 
-The full stack, from authoring surface to Marionette validation.
+The full stack, from authoring surface to Continuity validation.
 
 ```mermaid
 flowchart TD
@@ -130,7 +130,7 @@ flowchart TD
 
     subgraph INTERFACES["Platform Interfaces (Fly.io hosted)"]
         direction LR
-        MCP_SRV["MCP Server\nmcp_server.py\nTools: validate_universe,\nserialize_universe, export_context,\nget_schema, marionette_*"]
+        MCP_SRV["MCP Server\nmcp_server.py\nTools: validate_universe,\nserialize_universe, export_context,\nget_schema, continuity_*"]
         REST["REST API\nSame capabilities\nas MCP; used by\nGitHub Action + direct callers"]
     end
 
@@ -176,14 +176,14 @@ flowchart TD
         PK["API key management\nissue · label · revoke · last-used"]
         PU["Usage dashboard\ncalls / quota / tier / per-tool breakdown"]
         PH["Validation history\npast runs · pass/fail · issue lists"]
-        PM["Marionette report browser\nconformance reports per universe per run"]
+        PM["continuity report browser\nconformance reports per universe per run"]
     end
 
-    subgraph MARIONETTE["Marionette — validates implementation against spec (Phase 5, paid)"]
+    subgraph CONTINUITY["Continuity — validates implementation against spec (Phase 5, paid)"]
         direction LR
-        TSV["Test Suite Validator\nscene preconditions → fixture inputs\nexpected outcomes → test assertions"]
-        ARCHV["Architecture Validator\nobjects → service boundaries\nrules → code paths"]
-        UIV["UI Design Validator\nscenes → UI state flows\ncharacter states → UX"]
+        TSV["Test Continuity\nscene preconditions → fixture inputs\nexpected outcomes → test assertions"]
+        ARCHV["Architecture Continuity\nobjects → service boundaries\nrules → code paths"]
+        UIV["Experience Continuity\nscenes → UI state flows\ncharacter states → UX"]
         ER["eval_result nodes\n(immutable run records\nwritten back to universe)"]
         TSV & ARCHV & UIV --> ER
     end
@@ -196,8 +196,8 @@ flowchart TD
     GIT --> NSM_CORE
     NSM_CORE --> LLM_BOUND
     NSM_CORE -->|"passing"| EXPORT
-    EXPORT --> MARIONETTE
-    MARIONETTE --> GIT
+    EXPORT --> CONTINUITY
+    CONTINUITY --> GIT
     AUTH --> PORTAL
     STATEFUL -.->|"Phase 5+:\nstored universe baseline"| NSM_CORE
 
@@ -210,7 +210,7 @@ flowchart TD
     style LLM_BOUND fill:#fdf4ff,stroke:#9333ea
     style EXPORT fill:#fff7ed,stroke:#ea580c
     style PORTAL fill:#f0f9ff,stroke:#2563eb
-    style MARIONETTE fill:#f5f3ff,stroke:#7c3aed
+    style CONTINUITY fill:#f5f3ff,stroke:#7c3aed
 ```
 
 **Phase 4 is stateless**: the GitHub Action and any API client send all universe `.md` files as `universe_content` per call. Nothing is stored server-side. The largest current universe is ~300KB — trivially small for an HTTP call. The Phase 5 stateful model (baseline diff, incremental Pass 1) is an optimization, not a Phase 4 blocker.
@@ -258,19 +258,19 @@ flowchart LR
 
     IMPL["Story Complete\nimplementation\n(validate.py, serialize.py,\nmcp_server.py, REST API, etc.)"]
 
-    MARIO["Marionette\nruns against story-complete\nuniverse as the spec graph"]
+    CONT["Continuity\nruns against story-complete\nuniverse as the spec graph"]
 
     ER2["eval_result nodes\nwritten back to\nuniverse/story-complete/"]
 
     SPEC -->|"specifies"| IMPL
-    IMPL -->|"produces artifacts"| MARIO
-    MARIO -->|"validates"| IMPL
-    MARIO -->|"writes"| ER2
+    IMPL -->|"produces artifacts"| CONT
+    CONT -->|"validates"| IMPL
+    CONT -->|"writes"| ER2
     ER2 -->|"feeds back into"| SPEC
 
     style SPEC fill:#dbeafe,stroke:#2563eb
-    style MARIO fill:#f5f3ff,stroke:#7c3aed
+    style CONT fill:#f5f3ff,stroke:#7c3aed
     style ER2 fill:#dcfce7,stroke:#15803d
 ```
 
-Story Complete is the first and highest-priority Marionette target precisely because its spec already exists, is maintained, and is machine-checkable. Implementing Marionette means it can be immediately turned inward.
+Story Complete is the first and highest-priority Continuity target precisely because its spec already exists, is maintained, and is machine-checkable. Implementing Continuity means it can be immediately turned inward.

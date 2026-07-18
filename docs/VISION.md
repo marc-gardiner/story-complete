@@ -38,7 +38,7 @@ This is a design constraint, not a feature: if a user has to learn the format, t
 
 An open-source Story Complete MCP server connects to Claude Desktop in one click. Users get the full conversational authoring experience: describe a product, graph builds invisibly, Pass 1–3 validation feedback surfaces in the conversation. The user's Claude subscription covers the LLM cost. Story Complete's server cost is the validator only — near zero per user. This channel is self-selecting: the people who configure an MCP server are technical early adopters who evangelize. They do the marketing.
 
-Conversion point: when the user wants to check their implementation against the spec, they hit the hosted SaaS for the Marionette report. That is the moment the MCP user becomes a paying customer.
+Conversion point: when the user wants to check their implementation against the spec, they hit the hosted SaaS for the continuity report. That is the moment the MCP user becomes a paying customer.
 
 **Hosted SaaS chat — monetizable surface**
 
@@ -48,7 +48,7 @@ For users without Claude Desktop or who prefer zero setup, the SaaS hosts the sa
 
 The authoring loop is cheap because Story Complete never pays for authoring tokens.
 
-When Claude Code, Claude Desktop, or Cursor is the authoring surface, the user's subscription or API key covers the LLM cost. Story Complete provides the guardrails — the MCP tools, the schema, the validator — that make the LLM's output coherent. The platform carries no token cost for authoring at all. The only costs Story Complete carries are: Supabase (cents per organisation), the MCP server (stateless, near-zero per call), and Marionette report generation (one deterministic pass, no LLM required for Layers 1–3).
+When Claude Code, Claude Desktop, or Cursor is the authoring surface, the user's subscription or API key covers the LLM cost. Story Complete provides the guardrails — the MCP tools, the schema, the validator — that make the LLM's output coherent. The platform carries no token cost for authoring at all. The only costs Story Complete carries are: Supabase (cents per organisation), the MCP server (stateless, near-zero per call), and continuity report generation (one deterministic pass, no LLM required for Layers 1–3).
 
 This is not a cost optimisation. It is the architecture. When an MCP tool response requires LLM reasoning — node scaffolding, contradiction resolution, narrative feedback — Story Complete returns a structured delegation prompt rather than calling a model itself. The calling agent (Claude Code, Cursor, or any MCP client) executes that prompt locally using its own model. Story Complete constructs the prompt from the graph; the agent pays to run it. The server is a deterministic graph service. It does not hold an LLM conversation.
 
@@ -62,7 +62,7 @@ The iteration loop — describe → scaffold → validate → revise — costs o
 
 ### API tier
 
-Programmatic access to the Marionette report. Teams pipe their implementation through the endpoint, receive a structured JSON report, display it in their own dashboard or CI pipeline. Story Complete never sees their code. Cost per call is one Marionette run. Priced per call or per month with a run limit — predictable margin from day one.
+Programmatic access to the continuity report. Teams pipe their implementation through the endpoint, receive a structured JSON report, display it in their own dashboard or CI pipeline. Story Complete never sees their code. Cost per call is one Continuity run. Priced per call or per month with a run limit — predictable margin from day one.
 
 ---
 
@@ -92,14 +92,14 @@ Story Complete operates as a hosted service. The deterministic validation layer 
 | Serialize, export context | Free | Deterministic — no LLM involved |
 | Delegation prompts (scaffold, resolve, review) | Free | Agent runs the prompt locally; Story Complete pays nothing |
 | Pass 4 reasoning | Paid | Server-side LLM call |
-| Marionette AI-assisted layer (Layer 4 — semantic alignment) | Paid | Server-side LLM call |
-| Full Marionette report (all layers) | Paid | Includes the server-side LLM layer |
+| Continuity AI-assisted layer (Layer 4 — semantic alignment) | Paid | Server-side LLM call |
+| Full continuity report (all layers) | Paid | Includes the server-side LLM layer |
 
 | Tier | What's included | Price |
 |---|---|---|
 | **Free** | Pass 1–3 validation; serialize; export context; all delegation prompt tools; MCP server (local and hosted) | $0 |
-| **Pro** | All free features + Pass 4 reasoning; full Marionette reports (Test Suite + Architecture + UI Design) | Subscription (TBD) |
-| **API** | Programmatic Marionette report generation; structured JSON output; CI/CD integration | Per call or monthly run limit (TBD) |
+| **Pro** | All free features + Pass 4 reasoning; full continuity reports (Test + Architecture + Experience Continuity) | Subscription (TBD) |
+| **API** | Programmatic continuity report generation; structured JSON output; CI/CD integration | Per call or monthly run limit (TBD) |
 
 The gate is self-explaining to users: "If Story Complete is doing the thinking, you're on a paid tier. If your own LLM is doing the thinking, it's free."
 
@@ -110,7 +110,7 @@ Claude Desktop + MCP server (free, zero setup for existing Claude users)
      ↓
 Describe product in natural language → graph builds invisibly → validation feedback in chat
      ↓
-Implementation is ready → want to check conformance → Marionette report
+Implementation is ready → want to check conformance → continuity report
      ↓
 Sign up for Pro → first report → conversion
 ```
@@ -122,10 +122,10 @@ Hosted SaaS chat (free tier, no account required initially)
      ↓
 Limited authoring sessions → hit the limit → upgrade prompt
      ↓
-Pro tier unlocks unlimited authoring + Marionette reports
+Pro tier unlocks unlimited authoring + continuity reports
 ```
 
-**Result:** The MCP channel self-selects technical early adopters at zero acquisition cost. The hosted SaaS converts everyone else. Both paths converge on the Marionette report as the conversion moment.
+**Result:** The MCP channel self-selects technical early adopters at zero acquisition cost. The hosted SaaS converts everyone else. Both paths converge on the continuity report as the conversion moment.
 
 ---
 
@@ -291,7 +291,7 @@ The GitHub repository is the reference implementation. The articles drive reader
 
 ```
 [Author — Natural Language Chat]  →  [Validate — NSM Engine]  →  [Report]
-MCP server (free)                      Pass 1–3 (deterministic)     Marionette Report (paid)
+MCP server (free)                      Pass 1–3 (deterministic)     Continuity Report (paid)
 Hosted SaaS chat (free + paid)         Pass 4 (AI reasoning)        API (paid)
 ```
 
@@ -301,12 +301,12 @@ Users describe. The engine validates. The report is the output. The NSM format i
 
 **The governance assistant persona:** Naming deferred until the chat interface is closer to shipping. The name should reference authoring or narrative, not governance or validation.
 
-**Open source strategy:** Open source the schema and the validator; sell the authoring experience and the Marionette report.
+**Open source strategy:** Open source the schema and the validator; sell the authoring experience and the continuity report.
 
 - `nsm/meta.*.yaml` files: public, versioned, forkable. The schema is the methodology. It gets cited. Anyone can read it — but no one who uses the SaaS needs to.
 - Validation CLI: open source. The engine validates the open schema. Power users and contributors run it directly.
 - MCP server: open source. Zero-cost distribution to Claude Desktop users.
-- Authoring chat surface and Marionette report: the product. Hosted, subscription-gated.
+- Authoring chat surface and continuity report: the product. Hosted, subscription-gated.
 
 ---
 
@@ -617,18 +617,18 @@ Story Complete targets hobbyists, indie developers, startups, and small teams. T
 
 **Pro (subscription):**
 - Unlimited hosted SaaS authoring sessions
-- Marionette reports: Test Suite Validator + Architecture Validator + UI Design Validator
+- continuity reports: Test Continuity + Architecture Continuity + Experience Continuity
 - Pass 4 semantic reasoning (contradiction resolution, INVEST/SPIDR, emotional arc review)
 - Report history and diff across commits
 
 **API:**
-- Programmatic Marionette report generation
+- Programmatic continuity report generation
 - Structured JSON output for CI/CD integration and custom dashboards
 - Priced per call or monthly run limit
 
-### Why the Marionette report is the right paid gate
+### Why the continuity report is the right paid gate
 
-The free tier delivers the authoring value: users get a validated spec graph through natural language conversation at no cost. The paid tier delivers the conformance value: proof that the implementation matches the spec. These are distinct moments in the workflow — the authoring happens once per feature, the conformance check happens on every meaningful commit. The recurring nature of the Marionette check is what justifies a recurring subscription.
+The free tier delivers the authoring value: users get a validated spec graph through natural language conversation at no cost. The paid tier delivers the conformance value: proof that the implementation matches the spec. These are distinct moments in the workflow — the authoring happens once per feature, the conformance check happens on every meaningful commit. The recurring nature of the Continuity check is what justifies a recurring subscription.
 
 ### Why Not BYOK
 

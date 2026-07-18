@@ -33,7 +33,7 @@ Story Complete is a **validation service**. It does not provide an authoring too
 | 1 | Story Taxonomy + Readiness Framework | ✅ Complete |
 | 3 | Validation Pipeline | ✅ Complete |
 | 4 | Hosted Validation Service | **Active** |
-| 5 | Marionette | Planned |
+| 5 | Continuity | Planned |
 | 6 | Execution Connectors | Planned |
 
 ---
@@ -50,7 +50,7 @@ Story Complete is a **validation service**. It does not provide an authoring too
 | ~~4~~ | ~~Drift-detection minimum (Goal #13, first item)~~ | — | ✅ Complete 2026-07-11 — gate specs and gate code share one rule identity; divergence fails CI (BR-G11) |
 | ~~5~~ | ~~Ratification — Story Complete as the single signer (Goal #15)~~ | — | ✅ Complete 2026-07-17 — `ratified: { by, on, sha }` (schema v1.12), `nsm-ratify` / `--unsign`, BR-S19 ACTIVE, coverage inform; canonicalization fixed in `nsm/_canonical.py`. Chronium migration remains (Goal #15) |
 | **6** | Pilot universe + team onboarding (Goal #15) | **Author** | **Next.** Build side unblocked. **Gated on the prior-inventions exclusion** (Goal #15 governance prerequisite) — the license now permits company use; the IP-ownership question does not |
-| **7** | Marionette Test Suite Validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #6 for a live target. Inherits the fingerprint from #5 rather than defining a second one |
+| **7** | Test Continuity validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #6 for a live target. Inherits the fingerprint from #5 rather than defining a second one. Named per [ADR 0007](decisions/0007-continuity-not-marionette.md) |
 | **8** | Cowork connector (Goal #10): hosted MCP vs sandbox-local | **Decide → Build** | The only tier that transmits universe content; Supabase + Fly.io provisioning are conditional on this decision |
 
 *Removed from the stack (2026-07-10):* Product Pass ROI gate (Goal #12 — dissolved under company procurement), Universe Management Portal (Goal #11 — deferred; a key-issuance script suffices for one team), public presence (deferred — no external users on this track).
@@ -62,12 +62,15 @@ Story Complete is a **validation service**. It does not provide an authoring too
 *Constant priority — reviewed on every PR cycle, not deferred to a scheduled pass.*
 
 **This quarter:**
+- [ ] **A BR ID is an identity, and nothing enforces that it is unique.** Surfaced by the ADR 0007 rename: seven IDs were briefly collided into an existing category and `nsm/check_rule_coverage.py` absorbed them silently — its `set` deduplicated the duplicates and the machine-enforced count fell 85 → 78 under a green PASS. A duplicate BR ID should be a blocking parse error in the coverage checker, not a silent merge of two rules. Same shape as BR-S20's uniqueness rule for outcome IDs, one level up
+- [ ] Positioning per [`research/modelling-standards-map.md`](research/modelling-standards-map.md) § 6 item 3 — the three-sentence position and the prepared UML answer into `docs/README.md` and `docs/SALES-FUNNEL.md`, so there is one prepared answer rather than an improvised one per conversation. (The vocabulary half is done: `borrowed_vocabulary` in the canonical glossary, and Rules #3/#6 restated as Design by Contract in CLAUDE.md)
+- [ ] The canonical glossary is authoritative by convention only — nothing in `nsm/` parses it, so a term can drift out of the prose without any signal. A Pass 3 prose-vocabulary check would close it. Sizeable work; noted here so the gap is not mistaken for enforcement that exists
 - [ ] `universes/curse-of-strahd` — promote the 5 stub objects (`object.barovia-roads`, `object.castle-domain`, `object.castle-entrance`, `object.refuge-sought`, `object.village-settlement`) when design is ready
 - [ ] `templates/spec-repo/pre-commit` uses `realpath --relative-to`, which is GNU coreutils. Works in Git Bash and on Linux CI; a colleague on macOS with BSD `realpath` would hit it. Not a problem for a solo Windows author; it is one at the pilot
 - [ ] `universes/career-compass` — four stories now warn on `propp.acquisition-outcome-required`: `story.applying-to-a-match`, `story.career-path-exploration`, `story.skills-gap-exploration`, `story.return-visit-job-search`. Each is a `core-journey` that produces no `outcome_type: signal` outcome — it delivers nothing the character can act on. The finding was always true and was unreachable until v0.3.0, because the stories carried unregistered `story_type` values (`transactional`, `exploratory`, `return-visit`) and `_pass3_propp` silently skips a type it cannot resolve. Two candidate resolutions, and the choice is the authoring decision: author the missing signal outcomes, or conclude these are not core journeys and that the taxonomy needs a type for a secondary value path (the remap to `core-journey` was the closest honest fit among registered types, not a comfortable one)
 
 **Deferred:**
-- Arc node type (`arc.` prefix, `arcs/` folder) is in the schema and naming convention table but unused — deferred to Phase 5; natural introduction point is Marionette arc-level conformance checking
+- Arc node type (`arc.` prefix, `arcs/` folder) is in the schema and naming convention table but unused — deferred to Phase 5; natural introduction point is Continuity arc-level conformance checking
 - `tools/serialize.py` — at ~375 lines; no further split needed until next extension
 
 ---
@@ -171,58 +174,58 @@ Story Complete is the validation layer that makes SDD guarantees computable — 
 
 ---
 
-### 9. Marionette — The Spec-Driven Validation Triad
+### 9. Continuity — The Spec-Driven Validation Triad
 
-**Resequenced (2026-07-10):** the Test Suite Validator arm is promoted to the Active Priority Stack (Priority 7) as the enforcement mechanism, per Goal #14's argument that conformance checking is existential rather than a paid-tier feature. It ships with closed-loop regeneration (violation → precise next instruction). The Architecture and UI arms remain Phase 5.
+**Resequenced (2026-07-10):** the Test Continuity arm is promoted to the Active Priority Stack (Priority 7) as the enforcement mechanism, per Goal #14's argument that conformance checking is existential rather than a paid-tier feature. It ships with closed-loop regeneration (violation → precise next instruction). The Architecture and UI arms remain Phase 5.
 
 **Reshaped (2026-07-17) — the ledger before the matcher.** Goal #9 was written matcher-first (the strict Layer 0–3 test↔outcome matcher as the headline). The adoption analysis inverted that: each capability must pay for itself before the next is built, so Priority 7 ships in slices, and the strict matcher is **last and probe-gated**. The order a user meets it: (1) EXTRAPOLATE — a deterministic export of what must be tested and observed per scene; (2) LEDGER — is the universe implemented at all, per scene, honestly degraded (a spec edit flips a claim to *conformance unknown*, never silently green); (3) ROADMAP VIEW — how a new capability fits incrementally (`--diff` graph delta + node lifecycle). The strict Layer 0–3 matcher and closed-loop regeneration come only if a mappability probe (≥ ~70% of a 15-scene sample's outcomes deterministically assertable) says build them. The slices:
 1. **Structured outcome format** — ✅ shipped (schema v1.13; see below and CHANGELOG).
 2. **Requirements export** — per-scene deterministic view: required tests (setup chain, assertion targets by outcome ID, adversarial cases, NFR checks, threshold) + required observability signals (telemetry bindings). Scopes the telemetry pass to the universe that owns the instrumentation registry.
-3. **The ledger** — eval-writer (runner adapter = the pilot's stack; fired by a runner hook), `eval_result` write-back through `_node_write`, BR-M6 staleness via `outcome_block_hash` (re-scoped onto `expected_outcomes[]` first — see slice-1 note), implementation-coverage inform. First Chronium run is BASELINE mode: report, block nothing.
+3. **The ledger** — eval-writer (runner adapter = the pilot's stack; fired by a runner hook), `eval_result` write-back through `_node_write`, BR-CT6 staleness via `outcome_block_hash` (re-scoped onto `expected_outcomes[]` first — see slice-1 note), implementation-coverage inform. First Chronium run is BASELINE mode: report, block nothing.
 4. **The roadmap view** — `--diff` (reachability regressions, new contradictions, downstream confidence, coverage regressions) + a per-node lifecycle report (stub → draft → active → ratified → verified). Run the mappability probe; record the numbers.
 5. **CONDITIONAL (probe-gated)** — strict Layer 0–3 matching + closed-loop violation contract + `--format agent`, promoting the remaining BR-M rules.
 6. **Chronium end-to-end** — export consumed by its harness, ledger populated from real test runs, delta exercised on a real change; findings filed upstream as engine gaps.
 
-**The thesis:** The Story Complete universe is the single source of truth for what an implementation must do, how it must be structured, and how it must be experienced. Marionette is the name for the three conformance validators that check generated artifacts against that source of truth. AI harnesses generate; Marionette validates. The implementation is the marionette.
+**The thesis:** The Story Complete universe is the single source of truth for what an implementation must do, how it must be structured, and how it must be experienced. Continuity is the name for the three conformance validators that check generated artifacts against that source of truth. AI harnesses generate; Continuity checks. The spec is the script the implementation is checked against.
 
 **Three arms. One graph.**
 
 | Arm | Validates | Primary graph material |
 |---|---|---|
-| **Test Suite Validator** | Does the test suite cover what the spec declares? | `scene.expected_outcomes`, `pass_threshold`, `rules_in_effect`, `world_change[].sets`, `contrasts_with` |
-| **Architecture Validator** | Does the service structure match the object graph? | `object.depends_on`, `object.outcomes`, `rule.assertion`, `follows_from` chains |
-| **UI Design Validator** | Does the UI surface what the spec declares observable? | `object.exposes`, `character_state`, `location.spine_function`, `scene.expected_outcomes` |
+| **Test Continuity** | Does the test suite cover what the spec declares? | `scene.expected_outcomes`, `pass_threshold`, `rules_in_effect`, `world_change[].sets`, `contrasts_with` |
+| **Architecture Continuity** | Does the service structure match the object graph? | `object.depends_on`, `object.outcomes`, `rule.assertion`, `follows_from` chains |
+| **Experience Continuity** | Does the UI surface what the spec declares observable? | `object.exposes`, `character_state`, `location.spine_function`, `scene.expected_outcomes` |
 
-**The layer taxonomy (all arms):** the five-layer sequence (deterministic Layers 0–3, delegated warn-only Layer 4) is defined in `docs/ARCHITECTURE.md` § Marionette layer taxonomy and catalogued as BR-M1…BR-M7. Self-model spec: `object.test-suite-validator`, `story.marionette-conformance`. BR-M6 consumes `nsm/_canonical.py::outcome_block_hash` — the fingerprint already exists (ADR 0006).
+**The layer taxonomy (all arms):** the five-layer sequence (deterministic Layers 0–3, delegated warn-only Layer 4) is defined in `docs/ARCHITECTURE.md` § continuity layer taxonomy and catalogued as BR-CT1…BR-CT7. Self-model spec: `object.test-continuity`, `story.continuity-conformance`. BR-CT6 consumes `nsm/_canonical.py::outcome_block_hash` — the fingerprint already exists (ADR 0006).
 
-#### Test Suite Validator
+#### Test Continuity
 
 **Critical-path dependency — ✅ shipped (slice 1, schema v1.13):** the structured outcome format. Every outcome carries a stable ID `{scene-id}/o{n}` in `scene.expected_outcomes[]`, enforced well-formed and unique by BR-S20, mechanically backfilled across the reference universes (`tools/backfill_outcome_ids.py`). This was the dependency the entire enforcement claim rests on — without stable IDs, test↔outcome matching is inherently semantic and Layer 3 collapses into Layer 4. See CHANGELOG. Everything below is the consumer (slices 2–6).
 
 **What needs to be built:**
-- [ ] Layer 0 extraction spec — the test manifest is derived from the implementation artifact by deterministic test collection (e.g. runner-native discovery), carrying an extraction provenance record; a manifest without provenance is rejected (BR-M1). Extraction runs client-side — Story Complete never sees the consumer's code
-- [ ] `tools/test-suite-validator.py` — reads serialized universe graph; emits one test stub per scene; injects setup chain (from typed preconditions), assertions (from `## Expected Outcomes`, by stable outcome ID), adversarial cases (from `## When It Goes Wrong`), NFR checks (from `rules_in_effect`), pass threshold (BR-M2…BR-M5)
-- [ ] `tools/eval-writer.py` — accepts test runner output; writes `eval_result.*` nodes back to the universe; fields: `scene_id`, `run_date`, `pass_rate`, `threshold`, `result`, `outcome_detail[]`, plus a **content hash of the scene's outcome block at run time** — the staleness anchor (BR-M6)
-- [ ] Staleness check — a scene whose latest `eval_result` hash mismatches its current outcome block is reported *conformance unknown*, never passing (BR-M6)
+- [ ] Layer 0 extraction spec — the test manifest is derived from the implementation artifact by deterministic test collection (e.g. runner-native discovery), carrying an extraction provenance record; a manifest without provenance is rejected (BR-CT1). Extraction runs client-side — Story Complete never sees the consumer's code
+- [ ] `tools/test-suite-validator.py` — reads serialized universe graph; emits one test stub per scene; injects setup chain (from typed preconditions), assertions (from `## Expected Outcomes`, by stable outcome ID), adversarial cases (from `## When It Goes Wrong`), NFR checks (from `rules_in_effect`), pass threshold (BR-CT2…BR-CT5)
+- [ ] `tools/eval-writer.py` — accepts test runner output; writes `eval_result.*` nodes back to the universe; fields: `scene_id`, `run_date`, `pass_rate`, `threshold`, `result`, `outcome_detail[]`, plus a **content hash of the scene's outcome block at run time** — the staleness anchor (BR-CT6)
+- [ ] Staleness check — a scene whose latest `eval_result` hash mismatches its current outcome block is reported *conformance unknown*, never passing (BR-CT6)
 - [ ] Closed-loop violation contract — every Layer 0–3 violation is a machine-readable object (rule id, scene id, outcome id, expected/actual) rendered into the next instruction by a deterministic template; instruction text is never LLM-generated
-- [ ] Severity policy enforcement — the report generator refuses to emit a Layer 4 finding at blocking severity (BR-M7)
-- [ ] Regression fixtures: `test.test-suite-validator-three-pigs` (golden output for the Three Little Pigs universe) + the `test.marionette-*` fixtures that promote BR-M1…BR-M7 from GAP to ACTIVE
+- [ ] Severity policy enforcement — the report generator refuses to emit a Layer 4 finding at blocking severity (BR-CT7)
+- [ ] Regression fixtures: `test.test-suite-validator-three-pigs` (golden output for the Three Little Pigs universe) + the `test.continuity-*` fixtures that promote BR-CT1…BR-CT7 from GAP to ACTIVE
 - [ ] `pass_threshold` semantics clarification — for deterministically evaluated scenes the threshold must be 1.0 (sub-1.0 legitimizes flakiness); sub-1.0 thresholds are meaningful only for stochastic/LLM-backed features. Schema description change (protected file; follows the schema-change checklist)
 
-#### Architecture Validator
+#### Architecture Continuity
 
 **What needs to be built:**
 - [ ] Architecture manifest format spec — structured description of services, dependencies, and event contracts; each service entry maps to an `object.*` node ID
-- [ ] Layer 0 extraction spec — the manifest is derived from the implementation by deterministic static analysis (import graph, service registry, event contract definitions), not accepted as an AI-generated self-description; a manifest that conforms to the spec proves nothing about the code unless it is mechanically derived from the code (BR-M1)
+- [ ] Layer 0 extraction spec — the manifest is derived from the implementation by deterministic static analysis (import graph, service registry, event contract definitions), not accepted as an AI-generated self-description; a manifest that conforms to the spec proves nothing about the code unless it is mechanically derived from the code (BR-CT1)
 - [ ] `tools/architecture-validator.py` — reads serialized universe graph + extracted architecture manifest; checks service boundaries, dependency direction, event contracts, NFR satisfaction
 - [ ] `module.architecture-conformance` — reasoning module for semantic scope checks (Layer 4, warn-only)
 - [ ] `--slice architecture` enhancement on `serialize.py` — ensure architecture slice emits all fields needed by the validator
 
-#### UI Design Validator
+#### Experience Continuity
 
 **What needs to be built:**
 - [ ] UI design manifest format spec — structured description of what each screen exposes, how it navigates, and what error states it handles; each screen maps to a `scene.*` or `location.*` node ID
-- [ ] Layer 0 extraction spec — the manifest is derived from the implementation by deterministic extraction (route table, component tree, error boundary registry) where the UI stack permits; where it does not, the manifest is flagged as described-not-observed and the report says so (BR-M1, degraded mode)
+- [ ] Layer 0 extraction spec — the manifest is derived from the implementation by deterministic extraction (route table, component tree, error boundary registry) where the UI stack permits; where it does not, the manifest is flagged as described-not-observed and the report says so (BR-CT1, degraded mode)
 - [ ] `tools/ui-validator.py` — reads serialized universe graph + extracted UI manifest; checks observability, navigation, error coverage, outcome completeness
 - [ ] `module.ui-conformance` — reasoning module for emotional tone alignment and micro-copy appropriateness (Layer 4, warn-only — this arm is the most Layer 4-heavy by nature, which is precisely why its semantic findings must never block)
 - [ ] `--slice ui` enhancement on `serialize.py` — ensure UI slice emits all fields needed by the validator
@@ -242,7 +245,7 @@ Story Complete is the validation layer that makes SDD guarantees computable — 
 | Tier | Auth | Capabilities | Cost model |
 |---|---|---|---|
 | **Local / Open Source** | None | Validate (Pass 1–3), serialize, export context — runs against local files | $0, self-hosted |
-| **Hosted / API** | API key | Same + Pass 4 reasoning, Marionette reports, hosted universe storage | Free tier / Pro / per-call API |
+| **Hosted / API** | API key | Same + Pass 4 reasoning, continuity reports, hosted universe storage | Free tier / Pro / per-call API |
 
 **MCP tools inventory:**
 
@@ -252,9 +255,9 @@ Story Complete is the validation layer that makes SDD guarantees computable — 
 | `serialize_universe` | Deterministic graph JSON | `tools/serialize.py --slice <slice>` | Free / Hosted |
 | `export_context` | Deterministic context package | `tools/nsm_context.py export` | Free / Hosted |
 | `get_schema` | Schema content | `nsm/meta.schema.yaml` contents | Free |
-| `marionette_test_suite` | Conformance report | `tools/test-suite-validator.py` | API key required |
-| `marionette_architecture` | Conformance report | `tools/architecture-validator.py` | API key required |
-| `marionette_ui` | Conformance report | `tools/ui-validator.py` | API key required |
+| `continuity_test_suite` | Conformance report | `tools/test-suite-validator.py` | API key required |
+| `continuity_architecture` | Conformance report | `tools/architecture-validator.py` | API key required |
+| `continuity_ui` | Conformance report | `tools/ui-validator.py` | API key required |
 | `scaffold_node` | Proposal → validate → write loop | `tools/scaffold.py` (Phase 5) | Free |
 | `propose_edit` | Partial node update; merges patches, runs Pass 1+2, writes on pass | `tools/scaffold.py` (Phase 5) | Free |
 | `resolve_contradiction` | Graph analysis + delegation prompt | (Phase 5) | Free |
@@ -276,7 +279,7 @@ Completed: `Dockerfile`, inline universe content support, `fly.toml`, API key au
 1. - [ ] GitHub Actions deploy workflow — triggered on push to `main`; gates on `python nsm/validate.py --test`; builds image and deploys to Fly.io; requires `FLY_API_TOKEN` GitHub secret
 4. - [ ] **Story Complete GitHub Action** (reusable) — the distribution channel; authors add one workflow file to their universe repo, store their API key as a GitHub secret; the action reads all `.md` files, sends them as `universe_content` to the hosted MCP server, and reports pass/fail as a CI check; validation logic never runs locally; this is the product's primary adoption surface
    - **Distribution:** the action must live in a dedicated public GitHub repository (e.g. `marc-gardiner/story-complete-action`) with its own `action.yml`; once published, submit to the GitHub Marketplace for discoverability; authors reference it as `uses: marc-gardiner/story-complete-action@v1` in their workflow files
-5. - [ ] Marionette tools behind key auth middleware
+5. - [ ] Continuity tools behind key auth middleware
 6. - [ ] Usage metering: calls per key per month, emitted to Supabase `usage_events` for billing tier enforcement
 
 **Supabase schema:** see [reference/supabase-schema.md](reference/supabase-schema.md) (api_keys + usage_events, RLS, hash-only key storage).
@@ -300,7 +303,7 @@ A web dashboard for managing the hosted validation service. Not an authoring too
 - API key issuance and management (create, label, revoke, view last-used)
 - Usage dashboard: calls per tool per month, quota remaining, tier status
 - Validation history: past `validate_universe` runs with pass/fail and issue lists
-- Marionette report browser: stored conformance reports per universe, per run
+- continuity report browser: stored conformance reports per universe, per run
 - Universe registry: named universe identifiers for MCP calls (stateful model, Phase 5+)
 
 **Technology:** Supabase auth + data; lightweight frontend (Next.js or plain HTML + Supabase JS client). No custom backend — the portal talks directly to Supabase via the client SDK; key issuance and usage writes go through Supabase RLS and server-side functions.
@@ -351,8 +354,8 @@ Source: `docs/research/spec-harness-state-of-the-art.md` — an external survey 
 
 The memo's priority-ordered gap list (§5.4), reconciled against what's already designed elsewhere so nothing here duplicates existing work:
 
-- [ ] **Prioritize Marionette (Goal #9) as the enforcement mechanism, not just a paid-tier feature.** A conformance check that runs after generation and fails loudly is "the antidote to stubbornness" — the deterministic catch is what makes the spine non-overridable. **Resequenced 2026-07-10:** the Test Suite Validator arm is now Priority 7 in the Active Priority Stack.
-- [ ] **Design closed-loop regeneration** — when a Marionette/validator check fails, feed the *specific* violation back as the next instruction (e.g. "`scene.X` precondition `Y` is no longer satisfiable; revise") rather than a generic "follow the spec." **Scheduled 2026-07-10:** ships alongside the Test Suite Validator at Priority 7 (an `--format agent` rendering of the already-structured violation list).
+- [ ] **Prioritize Continuity (Goal #9) as the enforcement mechanism, not just a paid-tier feature.** A conformance check that runs after generation and fails loudly is "the antidote to stubbornness" — the deterministic catch is what makes the spine non-overridable. **Resequenced 2026-07-10:** the Test Continuity arm is now Priority 7 in the Active Priority Stack.
+- [ ] **Design closed-loop regeneration** — when a Continuity/validator check fails, feed the *specific* violation back as the next instruction (e.g. "`scene.X` precondition `Y` is no longer satisfiable; revise") rather than a generic "follow the spec." **Scheduled 2026-07-10:** ships alongside the Test Continuity at Priority 7 (an `--format agent` rendering of the already-structured violation list).
 - [ ] **Build stability detection** — already designed in `docs/VISION.md` (Pass 4 audit logging: diff a node's Pass 4 output across two consecutive runs on an unchanged file; significant divergence flags an underspecified prompt or genuinely ambiguous prose). Designed, not built or scheduled.
 - [ ] **Push schema-constrained generation as far up the authoring loop as possible** — already part of the Scaffolding tool design (`docs/VISION.md`: JSON-constrained generation for node authoring). Not yet scheduled as a standalone milestone.
 
@@ -369,7 +372,7 @@ Everything required for a product & software engineering team to author and vali
 **Local tier (enforcement layer — no Docker; Pass 1–3 is stdlib + PyYAML):** ✅ Complete (2026-07-11) — `pyproject.toml` + three console entrypoints installable from a pinned tag; `docs/VERSIONING.md` release policy; PostToolUse hook generalized to spec repos; pre-commit hook template. See [CHANGELOG.md](CHANGELOG.md).
 
 **PR gate:** composite Action ✅ Complete (2026-07-11) — `action.yml`; engine installed from an immutable wheel published per release; `contradicts` merge-block via branch protection. See [CHANGELOG.md](CHANGELOG.md).
-- [ ] CI bot identity + write-back mechanics for `eval_result` nodes (Marionette output committed back to the spec repo — direct commit vs bot PR)
+- [ ] CI bot identity + write-back mechanics for `eval_result` nodes (Continuity output committed back to the spec repo — direct commit vs bot PR)
 
 **Open schema decision — `rule.category` has no home for business logic** `[surfaced by Chronium, 2026-07-14]`
 
@@ -381,7 +384,7 @@ This is a genuine question about what a `rule.` node *is*, not a missing enum va
 
 **Ratification — Story Complete is the single signer** `[surfaced by Chronium 2026-07-16; DECIDED 2026-07-16; engine side ✅ Complete 2026-07-17]`
 
-The engine side shipped 2026-07-17 (see [CHANGELOG.md](CHANGELOG.md)): `ratified: { by, on, sha }` on every node type (schema v1.12), `nsm-ratify <node-id>` / `--unsign` as the fourth console entrypoint, BR-S19 ACTIVE (stale signature blocks; absent block is not a finding), the signature-coverage inform, and the canonicalization fixed permanently in `nsm/_canonical.py` — one fingerprint, shared with BR-M6 (Marionette staleness) when Priority 7 builds its consumer. The design decisions (orthogonal to `status`; unsigned-is-not-a-violation; policy-vs-rule split; convention-not-cryptography limit) are recorded in `meta.schema.yaml` § ratification_semantics and the BR-S19 prose block in [BUSINESS-RULES.md](BUSINESS-RULES.md).
+The engine side shipped 2026-07-17 (see [CHANGELOG.md](CHANGELOG.md)): `ratified: { by, on, sha }` on every node type (schema v1.12), `nsm-ratify <node-id>` / `--unsign` as the fourth console entrypoint, BR-S19 ACTIVE (stale signature blocks; absent block is not a finding), the signature-coverage inform, and the canonicalization fixed permanently in `nsm/_canonical.py` — one fingerprint, shared with BR-CT6 (Continuity staleness) when Priority 7 builds its consumer. The design decisions (orthogonal to `status`; unsigned-is-not-a-violation; policy-vs-rule split; convention-not-cryptography limit) are recorded in `meta.schema.yaml` § ratification_semantics and the BR-S19 prose block in [BUSINESS-RULES.md](BUSINESS-RULES.md).
 
 Remaining:
 
@@ -421,7 +424,7 @@ Source: `docs/research/context-substrate-landscape.md` — a survey of adjacent 
 | 2 | Derived contradiction detection (SMT) | Kiro deep spec analysis | Symbolic core strength | High |
 | 3 | Task-scoped context export by default | Repository-context-file study; own `CLAUDE.md` | Authoring cost; context rot | Low |
 | 4 | Selective validation (changed nodes + downstream closure) | dbt `state:modified+` | Gate latency → adoption | Low |
-| 5 | Conformance ledger + `can-i-merge` | Pact Broker `can-i-deploy` | Turns Marionette from report into gate | Medium |
+| 5 | Conformance ledger + `can-i-merge` | Pact Broker `can-i-deploy` | Turns Continuity from report into gate | Medium |
 | 6 | Declarative rule language (genre profiles as data) | SHACL; Cedar's legibility | Platform vs. linter | High |
 | 7 | Semantic entropy ambiguity gate | Kiro | Symbolic core strength | Medium |
 | 8 | `assumption.` as a typed node | GSN / SACM assurance cases | The buyer's product-health report | Medium |
@@ -535,9 +538,9 @@ Phases 0, 0.5, 1, and 3 are ✅ complete — one-line summaries live in the Phas
 
 Hosted MCP server, API key issuance, Supabase auth + billing, GitHub Actions deploy pipeline. See Goal #10 for full checklist.
 
-### Phase 5 — Marionette `[planned]`
+### Phase 5 — Continuity `[planned]`
 
-Test Suite Validator, Architecture Validator, UI Design Validator. Stateful hosted universe model. See Goal #9 for full checklist.
+Test Continuity, Architecture Continuity, Experience Continuity. Stateful hosted universe model. See Goal #9 for full checklist.
 
 ### Phase 6 — Execution Connectors `[planned]`
 

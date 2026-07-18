@@ -108,7 +108,7 @@ def _result_from_issues(issues: list[Issue], skip: bool = False) -> str:
 # reports fail or skip), and how to invoke it against the loaded nodes plus the
 # universe context (genre profile, depth) and the issues of earlier passes.
 #
-# This is the extension seam: a new pass — Marionette's deterministic
+# This is the extension seam: a new pass — Continuity's deterministic
 # conformance layers are the intended next occupant — registers a row here
 # instead of forking the orchestrator. validate_universe knows how to run a
 # table of passes; it no longer knows what the passes are.

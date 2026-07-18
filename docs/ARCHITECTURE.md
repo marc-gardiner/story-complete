@@ -37,10 +37,10 @@ flowchart TD
         UIM[UI Design Manifest]
     end
 
-    subgraph MARIONETTE[Marionette - validates artifacts against spec]
-        TSV[Test Suite Validator]
-        ARCHV[Architecture Validator]
-        UIV[UI Design Validator]
+    subgraph CONTINUITY[Continuity - validates artifacts against spec]
+        TSV[Test Continuity]
+        ARCHV[Architecture Continuity]
+        UIV[Experience Continuity]
         ER[(eval_result nodes)]
     end
 
@@ -84,7 +84,7 @@ flowchart TD
 | **MCP Server** | Exposes platform tools to AI agents via stdio | `tools/mcp_server.py` |
 | **Radial visualizer** | Interactive HTML radial graph from serialized universe | `tools/visualize_radial.py` |
 | **Mermaid graph** | Mermaid diagram export from serialized universe | `tools/mermaid_graph.py` |
-| **Marionette** | Validates implementation artifacts against the spec | `tools/{test,architecture,ui}-validator.py` (planned) |
+| **Continuity** | Validates implementation artifacts against the spec | `tools/{test,architecture,experience}-continuity.py` (planned) |
 
 ---
 
@@ -95,7 +95,7 @@ no randomness. The only LLM-touching path is Pass 4 reasoning modules, which are
 explicitly registered in `nsm/meta.reasoning-modules.yaml` and invoked through a
 controlled interface.
 
-Marionette validators are deterministic for Layers 0-3 of each arm. Layer 4
+Continuity validators are deterministic for Layers 0-3 of each arm. Layer 4
 (semantic alignment checks) is the only LLM-touching layer, and it uses a delegation
 prompt pattern: the validator constructs the prompt, the calling agent executes it
 locally at its own cost. The server never consumes tokens.
@@ -104,11 +104,11 @@ locally at its own cost. The server never consumes tokens.
 Layer 3 as AI-assisted, contradicting this section. Resolved in favour of Layer 3
 determinism: assertion matching is set arithmetic over stable outcome IDs (the
 structured outcome format), not an LLM judgment. The deterministic boundary of
-Marionette mirrors the validator's own — Passes 1-3 deterministic, Pass 4 reasoning.
+Continuity mirrors the validator's own — Passes 1-3 deterministic, Pass 4 reasoning.
 
 ---
 
-## The Marionette layer taxonomy
+## The continuity layer taxonomy
 
 Each arm runs the same five-layer sequence, mirroring the validator's pass
 architecture. The determinism boundary sits between Layer 3 and Layer 4.
@@ -123,7 +123,7 @@ architecture. The determinism boundary sits between Layer 3 and Layer 4.
 
 **Severity policy across the boundary:** deterministic findings (Layers 0-3) block;
 semantic findings (Layer 4) warn. An LLM judgment never gates a merge. This is the
-enforcement principle applied to Marionette itself — the same reason Pass 4 reasoning
+enforcement principle applied to Continuity itself — the same reason Pass 4 reasoning
 cannot override Pass 1-3 structure.
 
 **Observed over described:** Layer 0 exists because two of the three arms would
@@ -148,7 +148,7 @@ LLM-generated — precision is what makes models comply, and templates preserve 
 
 ---
 
-## Marionette and the self-model
+## Continuity and the self-model
 
 `universes/story-complete/` specifies Story Complete's own implementation using the
 same NSM schema as every other universe. This creates a closed loop:
@@ -158,10 +158,10 @@ same NSM schema as every other universe. This creates a closed loop:
 2. The AI harness generates implementation artifacts for Story Complete (test suites
    from `scene.pass1-passed`, architecture manifests from `object.nsm-validator`,
    UI manifests from the Obsidian plugin scenes).
-3. Marionette runs against those artifacts using the story-complete universe as the
+3. Continuity runs against those artifacts using the story-complete universe as the
    spec graph.
 4. `eval_result.*` nodes are written back into `universes/story-complete/`.
 
-Story Complete is the first and highest-priority Marionette target precisely because
-its spec already exists and is maintained. Implementing Marionette means it can
+Story Complete is the first and highest-priority Continuity target precisely because
+its spec already exists and is maintained. Implementing Continuity means it can
 immediately be turned inward.

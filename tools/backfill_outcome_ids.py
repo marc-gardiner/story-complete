@@ -7,7 +7,7 @@
 Stamp stable outcome IDs into scene `expected_outcomes[]` — Priority 7, slice 1.
 
 The structured outcome format (schema v1.13) gives every expected outcome a stable ID of
-the form `{scene-id}/o{n}` — the join key every Marionette conformance capability reads.
+the form `{scene-id}/o{n}` — the join key every Continuity conformance capability reads.
 Nobody hand-numbers ~250 scenes, so this tool does it mechanically and deterministically.
 
 For each scene:

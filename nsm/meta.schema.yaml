@@ -13,7 +13,7 @@ changelog:
   "1.13": >
     Documented scene.expected_outcomes as an optional structured header field — the
     machine-readable mirror of the ## Expected Outcomes prose section and the assertion
-    list the Marionette Test Suite Validator reads (Priority 7 slice 1; ROADMAP Goal #9).
+    list the Test Continuity validator reads (Priority 7 slice 1; ROADMAP Goal #9).
     The field was already used by two career-compass scenes and read by the Pass 3
     telemetry checks, but undocumented — the same situation decision_log was in before
     v1.9. Each entry carries { id, outcome, severity?, assertion_expression?, telemetry? }.
@@ -29,7 +29,7 @@ changelog:
     (tools/backfill_outcome_ids.py), which stamps id + outcome from the prose bullets in
     list order; severity and telemetry are populated into the header in slice 2 alongside
     the export that first consumes them.
-    SLICE 3 DEPENDENCY: the BR-M6 staleness fingerprint (nsm/_canonical.py
+    SLICE 3 DEPENDENCY: the BR-CT6 staleness fingerprint (nsm/_canonical.py
     outcome_block_hash) currently hashes the ## Expected Outcomes PROSE section. Now that
     the machine-readable outcomes live in this header field, that scope must be re-pointed
     at expected_outcomes before the first eval_result embeds a hash — after the first
@@ -49,7 +49,7 @@ changelog:
     documented in ratification_semantics: parsed key-sorted header, ratified and status
     excluded, LF line endings, per-line trailing whitespace stripped, trailing newlines
     collapsed; shared by the nsm-ratify signer and the BR-S19 checker (nsm/_canonical.py),
-    and defined once ahead of BR-M6 (Marionette staleness), which consumes the same
+    and defined once ahead of BR-CT6 (Continuity staleness), which consumes the same
     primitive at outcome-block scope. When a universe contains at least one signed node,
     Pass 1 additionally emits a signature-coverage inform (N of M nodes signed) — the
     engine reports the number, the consuming repo's CI sets the bar. Additive: no existing
@@ -311,7 +311,7 @@ ratification_semantics:
     only for line endings (CRLF to LF), per-line trailing whitespace, and trailing
     newlines (collapsed to one). No Unicode normalization, no reflowing: the bytes the
     human read are the bytes the hash covers. Implemented once in nsm/_canonical.py and
-    shared by the signer (nsm-ratify) and the checker (BR-S19); BR-M6 (Marionette
+    shared by the signer (nsm-ratify) and the checker (BR-S19); BR-CT6 (Continuity
     staleness) consumes the same primitive at outcome-block scope.
   validation_rules:
     pass_1:
@@ -753,8 +753,8 @@ node_types:
       expected_outcomes:
         description: >
           Structured array of the scene's expected outcomes — the machine-readable mirror
-          of the ## Expected Outcomes prose section and the assertion list the Marionette
-          Test Suite Validator reads. Each entry carries a stable outcome ID that is the
+          of the ## Expected Outcomes prose section and the assertion list the Test
+          Continuity validator reads. Each entry carries a stable outcome ID that is the
           join key for every downstream conformance capability: the requirements export
           keys on it, the conformance ledger records coverage against it, and --diff diffs
           it. Optional — a scene that carries only the prose section is un-migrated, not
@@ -786,7 +786,7 @@ node_types:
             type: string
             description: >
               Whether this outcome is load-bearing. A blocking outcome must map to a covering
-              assertion for the scene to conform (BR-M3); a warning outcome is advisory.
+              assertion for the scene to conform (BR-CT3); a warning outcome is advisory.
               Optional; absent severity is treated as blocking by conformance consumers — an
               outcome the author did not explicitly downgrade is load-bearing. Validated
               against enum_values.outcome_severity at Pass 1 (BR-S17) when present.

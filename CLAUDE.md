@@ -47,7 +47,7 @@ The folder structure is the ontology. Each subfolder corresponds to one node typ
 
 ## The Enforcement Principle
 
-Stop thinking of the spine as something the model should respect. Start thinking of it as something the model cannot violate without being caught. Make every override a deterministic, catchable graph violation — that is what the Marionette conformance check is for, and it is the thing only a graph can give you. **Persuasion → enforcement.**
+Stop thinking of the spine as something the model should respect. Start thinking of it as something the model cannot violate without being caught. Make every override a deterministic, catchable graph violation — that is what the Continuity conformance check is for, and it is the thing only a graph can give you. **Persuasion → enforcement.**
 
 This is the load-bearing idea behind the architecture. An LLM will reliably revert to its training priors over any context you give it — the "knowledge conflict" failure mode is documented and universal, and it is the central unsolved problem of every spec-driven tool in the field. Story Complete does not try to win that fight by prompting harder. It wins by making the typed graph the authority: when generated output overrides the spine, the deterministic validator catches the resulting violation (unsatisfiable precondition, contradicted outcome, orphaned scene) and rejects it. The determinism boundary (Rule #1) is not a performance optimisation — it is what makes the spine non-overridable.
 
@@ -67,6 +67,8 @@ The scene's `## Setup` section is the fixture. The `## Expected Outcomes` sectio
 ### 3. Rules govern objects, not the reverse
 Rule nodes declare `applies_to` pointing at object node IDs.
 Object nodes do not define performance thresholds or security constraints inline.
+This is Design by Contract's **invariant**: a constraint is declared separately from the
+thing it constrains, or it is not an invariant — it is just another field on the object.
 
 ### 4. Contradictions must be resolved before merge
 Any scene with a `contradicts` connection is merge-blocked.
@@ -78,6 +80,12 @@ Always read `nsm/meta.schema.yaml` and `nsm/meta.connection-types.yaml` before a
 
 ### 6. World changes must be satisfiable
 Every scene `precondition` must be producible by the `world_change` of some earlier scene in a story containing this scene. Unsatisfiable preconditions are orphaned scenes.
+A scene is a **contract** in Meyer's sense: `preconditions` are what must hold before it
+(the statechart **guard**), `world_change` is what it guarantees after (the
+**postcondition**), and rule nodes are the **invariants** across both. What Story Complete
+adds is that satisfiability is checked *across the path* — whether some upstream
+postcondition can produce this guard at all. Full vocabulary map:
+`universes/story-complete/canonical-glossary.yaml` § `borrowed_vocabulary`.
 
 ### 7. Graph flatness over permutative branching
 When authoring any story arc that could produce multiple branches, prefer world-state conditions (`condition.` nodes) that keep the graph flat over branching paths that create combinatorial explosion. The Tarokka card reading in Curse of Strahd is the canonical example: the obligation to gather artifacts is constant; only the world-state variable (location) differs. Model this as: one `story.tarokka-reading` that sets `condition.artifact-location-known`, then downstream stories that reference the condition as a typed precondition. This avoids N×M path proliferation while preserving NSM integrity.
