@@ -73,7 +73,7 @@ domain_terms:
 
   - canonical: "universe graph"
     universe_id: "object.universe-graph"
-    note: "The in-memory representation of a universe as a directed graph of typed edges."
+    note: "The author's directory of markdown node files — the work product the spec-author builds, the validator evaluates and the serializer exports. Not a data structure and not a database: the graph structure is derived at evaluation time and no persistent graph state exists (ADR 0009)."
 
   - canonical: "LLM authoring layer"
     universe_id: "object.llm-authoring-layer"

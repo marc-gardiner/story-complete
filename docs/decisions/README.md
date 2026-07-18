@@ -16,3 +16,4 @@ telling is the defect; move it here and link.
 | [0006](0006-ratification-canonicalization.md) | The ratification canonicalization is permanent | BR-S19, BR-CT6; nsm/_canonical.py |
 | [0007](0007-continuity-not-marionette.md) | The conformance arms are Continuity, not Marionette | Priority 7; Goal #9; BR-CT1…BR-CT7 |
 | [0008](0008-every-outcome-is-load-bearing.md) | Every expected outcome is load-bearing | BR-T1 (retired), BR-T4, BR-CT3; schema v1.14 |
+| [0009](0009-the-universe-graph-is-the-directory.md) | The universe graph is the directory, not an in-memory object | `object.universe-graph`; cancels the slice-3 `UniverseGraph` refactor |
