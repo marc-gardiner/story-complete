@@ -62,7 +62,6 @@ Story Complete is a **validation service**. It does not provide an authoring too
 *Constant priority — reviewed on every PR cycle, not deferred to a scheduled pass.*
 
 **This quarter:**
-- [ ] **A BR ID is an identity, and nothing enforces that it is unique.** Surfaced by the ADR 0007 rename: seven IDs were briefly collided into an existing category and `nsm/check_rule_coverage.py` absorbed them silently — its `set` deduplicated the duplicates and the machine-enforced count fell 85 → 78 under a green PASS. A duplicate BR ID should be a blocking parse error in the coverage checker, not a silent merge of two rules. Same shape as BR-S20's uniqueness rule for outcome IDs, one level up
 - [ ] Positioning per [`research/modelling-standards-map.md`](research/modelling-standards-map.md) § 6 item 3 — the three-sentence position and the prepared UML answer into `docs/README.md` and `docs/SALES-FUNNEL.md`, so there is one prepared answer rather than an improvised one per conversation. (The vocabulary half is done: `borrowed_vocabulary` in the canonical glossary, and Rules #3/#6 restated as Design by Contract in CLAUDE.md)
 - [ ] The canonical glossary is authoritative by convention only — nothing in `nsm/` parses it, so a term can drift out of the prose without any signal. A Pass 3 prose-vocabulary check would close it. Sizeable work; noted here so the gap is not mistaken for enforcement that exists
 - [ ] `universes/curse-of-strahd` — promote the 5 stub objects (`object.barovia-roads`, `object.castle-domain`, `object.castle-entrance`, `object.refuge-sought`, `object.village-settlement`) when design is ready
@@ -204,12 +203,13 @@ Story Complete is the validation layer that makes SDD guarantees computable — 
 
 **What needs to be built:**
 - [ ] Layer 0 extraction spec — the test manifest is derived from the implementation artifact by deterministic test collection (e.g. runner-native discovery), carrying an extraction provenance record; a manifest without provenance is rejected (BR-CT1). Extraction runs client-side — Story Complete never sees the consumer's code
-- [ ] `tools/test-suite-validator.py` — reads serialized universe graph; emits one test stub per scene; injects setup chain (from typed preconditions), assertions (from `## Expected Outcomes`, by stable outcome ID), adversarial cases (from `## When It Goes Wrong`), NFR checks (from `rules_in_effect`), pass threshold (BR-CT2…BR-CT5)
+- [x] **`tools/continuity_plan.py` — SHIPPED (slice 2).** Generation mode: reads the serialized universe (never raw markdown), emits a **language-neutral test plan** — per scene the setup chain (typed preconditions resolved through upstream `world_change`), one assertion per `expected_outcomes[]` entry carrying its stable outcome ID, adversarial cases from `## When It Goes Wrong`, NFR checks from `rules_in_effect`, and the declared `pass_threshold` — plus the coverage map (scene → tests, outcome ID → assertions). Deterministic, no LLM, no wall-clock stamp. Validates in-process and refuses to generate from a universe with blocking findings. Runs clean across all eight universes: 146 scenes, 483 assertions, all traceable. Module is `continuity_plan.py`, not `test-continuity.py` — pytest collects `test_*.py`, and a tool that becomes a test module on import is a trap
 - [ ] `tools/eval-writer.py` — accepts test runner output; writes `eval_result.*` nodes back to the universe; fields: `scene_id`, `run_date`, `pass_rate`, `threshold`, `result`, `outcome_detail[]`, plus a **content hash of the scene's outcome block at run time** — the staleness anchor (BR-CT6)
 - [ ] Staleness check — a scene whose latest `eval_result` hash mismatches its current outcome block is reported *conformance unknown*, never passing (BR-CT6)
 - [ ] Closed-loop violation contract — every Layer 0–3 violation is a machine-readable object (rule id, scene id, outcome id, expected/actual) rendered into the next instruction by a deterministic template; instruction text is never LLM-generated
 - [ ] Severity policy enforcement — the report generator refuses to emit a Layer 4 finding at blocking severity (BR-CT7)
-- [ ] Regression fixtures: `test.test-suite-validator-three-pigs` (golden output for the Three Little Pigs universe) + the `test.continuity-*` fixtures that promote BR-CT1…BR-CT7 from GAP to ACTIVE
+- [x] Golden fixture — `tests/golden/continuity-plan-three-pigs.json`, pinned and diffed by `tests/test_continuity_plan.py`. It is a pytest golden rather than an `nsm/test/` fixture because the generator is a tool, not a validator pass, and the `nsm/test/` harness runs universes through the passes. The `test.continuity-*` fixtures that promote BR-CT1…BR-CT7 arrive with the checks themselves (slice 3+)
+- [ ] **Slice 3 is blocked on a corpus fact: only 8 of 483 assertions declare a severity.** BR-CT3 — the load-bearing Layer 3 rule — fires on `severity: blocking`. Today it would govern almost nothing. The generator reports `severity` as declared-or-not rather than defaulting, because defaulting to `blocking` invents a claim the spec never made and defaulting to `warning` quietly guts BR-CT3. Decide the policy, then either backfill severity across the corpus or define what an undeclared severity means to Layer 3 — but decide it before writing the matcher, not inside it
 - [ ] `pass_threshold` semantics clarification — for deterministically evaluated scenes the threshold must be 1.0 (sub-1.0 legitimizes flakiness); sub-1.0 thresholds are meaningful only for stochastic/LLM-backed features. Schema description change (protected file; follows the schema-change checklist)
 
 #### Architecture Continuity
@@ -217,7 +217,7 @@ Story Complete is the validation layer that makes SDD guarantees computable — 
 **What needs to be built:**
 - [ ] Architecture manifest format spec — structured description of services, dependencies, and event contracts; each service entry maps to an `object.*` node ID
 - [ ] Layer 0 extraction spec — the manifest is derived from the implementation by deterministic static analysis (import graph, service registry, event contract definitions), not accepted as an AI-generated self-description; a manifest that conforms to the spec proves nothing about the code unless it is mechanically derived from the code (BR-CT1)
-- [ ] `tools/architecture-validator.py` — reads serialized universe graph + extracted architecture manifest; checks service boundaries, dependency direction, event contracts, NFR satisfaction
+- [ ] `tools/architecture-continuity.py` — reads serialized universe graph + extracted architecture manifest; checks service boundaries, dependency direction, event contracts, NFR satisfaction
 - [ ] `module.architecture-conformance` — reasoning module for semantic scope checks (Layer 4, warn-only)
 - [ ] `--slice architecture` enhancement on `serialize.py` — ensure architecture slice emits all fields needed by the validator
 
@@ -226,7 +226,7 @@ Story Complete is the validation layer that makes SDD guarantees computable — 
 **What needs to be built:**
 - [ ] UI design manifest format spec — structured description of what each screen exposes, how it navigates, and what error states it handles; each screen maps to a `scene.*` or `location.*` node ID
 - [ ] Layer 0 extraction spec — the manifest is derived from the implementation by deterministic extraction (route table, component tree, error boundary registry) where the UI stack permits; where it does not, the manifest is flagged as described-not-observed and the report says so (BR-CT1, degraded mode)
-- [ ] `tools/ui-validator.py` — reads serialized universe graph + extracted UI manifest; checks observability, navigation, error coverage, outcome completeness
+- [ ] `tools/experience-continuity.py` — reads serialized universe graph + extracted UI manifest; checks observability, navigation, error coverage, outcome completeness
 - [ ] `module.ui-conformance` — reasoning module for emotional tone alignment and micro-copy appropriateness (Layer 4, warn-only — this arm is the most Layer 4-heavy by nature, which is precisely why its semantic findings must never block)
 - [ ] `--slice ui` enhancement on `serialize.py` — ensure UI slice emits all fields needed by the validator
 
@@ -255,9 +255,9 @@ Story Complete is the validation layer that makes SDD guarantees computable — 
 | `serialize_universe` | Deterministic graph JSON | `tools/serialize.py --slice <slice>` | Free / Hosted |
 | `export_context` | Deterministic context package | `tools/nsm_context.py export` | Free / Hosted |
 | `get_schema` | Schema content | `nsm/meta.schema.yaml` contents | Free |
-| `continuity_test_suite` | Conformance report | `tools/test-suite-validator.py` | API key required |
-| `continuity_architecture` | Conformance report | `tools/architecture-validator.py` | API key required |
-| `continuity_ui` | Conformance report | `tools/ui-validator.py` | API key required |
+| `continuity_test_suite` | Conformance report | `tools/test-continuity.py` | API key required |
+| `continuity_architecture` | Conformance report | `tools/architecture-continuity.py` | API key required |
+| `continuity_ui` | Conformance report | `tools/experience-continuity.py` | API key required |
 | `scaffold_node` | Proposal → validate → write loop | `tools/scaffold.py` (Phase 5) | Free |
 | `propose_edit` | Partial node update; merges patches, runs Pass 1+2, writes on pass | `tools/scaffold.py` (Phase 5) | Free |
 | `resolve_contradiction` | Graph analysis + delegation prompt | (Phase 5) | Free |

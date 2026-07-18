@@ -20,7 +20,8 @@
     "universe-root-resolved": "the engine locates the universes it governs without dictating the repository's layout — a spec repo may declare universes_root in .story-complete.toml, and a root that is declared but absent is a blocking failure rather than a run that silently validates nothing",
     "stale-signature-blocked": "a node carrying a ratified block whose sha no longer matches the node's current content hash is a blocking Pass 1 failure naming the node — the file asserts a human approved this content, and this is not the content they approved (BR-S19); an absent ratified block is not a finding",
     "signature-coverage-reported": "when a universe contains at least one signed node, Pass 1 emits an inform stating how many of its nodes carry a valid ratified block (N of M signed) — the engine reports the number, the consuming repo's CI sets the bar",
-    "outcome-id-malformed-blocked": "a scene expected_outcomes[] entry whose id is not of the form {scene-id}/o{n}, or that duplicates another entry's id in the same scene, is a blocking Pass 1 failure — the stable outcome ID is the join key every Continuity capability reads, so a malformed or colliding key makes the join silently wrong (BR-S20); the field is optional, so an absent expected_outcomes block is not a finding"
+    "outcome-id-malformed-blocked": "a scene expected_outcomes[] entry whose id is not of the form {scene-id}/o{n}, or that duplicates another entry's id in the same scene, is a blocking Pass 1 failure — the stable outcome ID is the join key every Continuity capability reads, so a malformed or colliding key makes the join silently wrong (BR-S20); the field is optional, so an absent expected_outcomes block is not a finding",
+    "duplicate-rule-id-blocked": "two rows of the business-rule catalogue claiming the same BR ID halt the coverage check naming the ID and every row that claims it — a BR ID is an identity, and parsing identities into a set merges duplicates instead of colliding them, so the catalogue documents two rules while the report counts one and the run stays green (BR-G17)"
   },
   "exposes": ["validation-passed", "validation-warned", "advisory-reported", "validation-failed", "unreadable-node-rejected", "unreadable-registry-rejected", "version-reported", "contradiction-flagged", "engine-installed", "merge-gate-enforced", "universe-root-resolved", "stale-signature-blocked", "signature-coverage-reported", "outcome-id-malformed-blocked"],
   "tags": ["story-complete", "product-governance"],
@@ -126,6 +127,8 @@ That makes divergence catchable, which is the point — the drift check (BR-G11)
 3. Every declared rule is exercised by at least one regression fixture (nothing implemented but untested).
 
 Genre profiles may still override the severity of the three rules that declare an override key. The override key itself must exist in `meta.genre-profiles.yaml` — a profile cannot override a check that does not exist, and a check cannot claim an override key that is not registered.
+
+The third of those agreements only holds if a BR ID means one rule (BR-G17). The coverage check reads the catalogue's IDs into a set, and a set does not collide duplicates — it absorbs them. Two rows claiming the same ID become one rule that has inherited the other's fixture, so the report says covered and nothing exercises it. Nothing about that is visible: the run is green, and the only symptom is a total that drops. It is the same shape as BR-S20 one level down — there a duplicate outcome ID makes the test↔outcome join silently wrong, here a duplicate BR ID makes the rule↔fixture join silently wrong. A duplicate is now fatal at parse time, naming the ID and every row that claims it.
 
 ## The Merge Gate
 
