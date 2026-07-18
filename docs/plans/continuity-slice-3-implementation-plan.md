@@ -84,6 +84,16 @@ Update ADR 0006's "one fingerprint, two consumers" note. Fixture:
 
 ### 0.3 There is no graph object — and the self-model says there is
 
+> **CANCELLED — see [ADR 0009](../decisions/0009-the-universe-graph-is-the-directory.md).**
+> All three claims below were checked against the code and do not hold. The partitions
+> already exist (`_pass3.py` builds them once into `_Ctx`); adjacency construction is
+> confined to `_pass3_graph.py` in three places that share no traversal; and
+> `object.universe-graph` describes the author's *directory of markdown files*, not an
+> in-memory object — so the drift was between the glossary note and the node, and the
+> note was the wrong one. The refactor adds lines rather than removing them, which is
+> this section's own abandonment criterion. Retained below as the record of what was
+> proposed and why it was not built.
+
 **What exists.** One thin file-level type: `NodeFile`, a dataclass of
 `path, node_id, node_type, header: dict, prose`. Plus `Issue`. That is the whole object
 layer.
@@ -290,7 +300,7 @@ fixture → code.
 |---|---|---|---|
 | 1 | ~~Genre gate + golden moved to plausible; story-complete invariants~~ **SHIPPED** (PR #146) | — | § 0.1; small, unblocks honest fixtures |
 | 2 | ~~Re-point the BR-CT6 fingerprint~~ **SHIPPED** (schema v1.15) | — | § 0.2; **must precede step 7** — scope now frozen |
-| 3 | `UniverseGraph` read model | — | § 0.3; refactor, must be output-identical |
+| 3 | ~~`UniverseGraph` read model~~ **CANCELLED** ([ADR 0009](../decisions/0009-the-universe-graph-is-the-directory.md)) | — | § 0.3; the premise did not survive contact with the code |
 | 4 | Manifest format spec + pytest extractor | BR-CT1 | § 1; the format is the contract |
 | 5 | `continuity_check.py` Layers 1–2 | BR-CT2 | short-circuits before matching |
 | 6 | Layer 3 matching | BR-CT3, CT4, CT5 | set arithmetic over stable IDs |
@@ -299,9 +309,7 @@ fixture → code.
 | 9 | Layer 4 + BR-CT7 | BR-CT7 | **slice 4** — deferred |
 | 10 | BR-S21 — eval_result immutability enforced | BR-S21 | § 4; closes existing self-model drift |
 
-Steps 1–3 are prerequisites. Step 3 is a pure refactor and lands on its own PR with a
-baseline diff — it must not be mixed with steps 4+, or "did the output change?" becomes
-unanswerable. Steps 4–6 are the enforcement core. Step 7 is the one with a permanent
+Steps 1–2 are the prerequisites that survived; step 3 is cancelled (ADR 0009). Steps 4–6 are the enforcement core. Step 7 is the one with a permanent
 consequence.
 
 ---
