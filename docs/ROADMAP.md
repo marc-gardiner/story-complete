@@ -201,17 +201,34 @@ Story Complete is the validation layer that makes SDD guarantees computable — 
 
 **Critical-path dependency — ✅ shipped (slice 1, schema v1.13):** the structured outcome format. Every outcome carries a stable ID `{scene-id}/o{n}` in `scene.expected_outcomes[]`, enforced well-formed and unique by BR-S20, mechanically backfilled across the reference universes (`tools/backfill_outcome_ids.py`). This was the dependency the entire enforcement claim rests on — without stable IDs, test↔outcome matching is inherently semantic and Layer 3 collapses into Layer 4. See CHANGELOG. Everything below is the consumer (slices 2–6).
 
+**Shipped — slices 1–3 (see CHANGELOG).** The structured outcome format and stable
+outcome IDs (schema v1.13, BR-S20); generation mode `tools/continuity_plan.py` gated to
+the `product-spec` genre; the manifest format and its pytest reference extractor
+(BR-CT1); `tools/continuity_check.py` running Layers 0–3 (BR-CT2, CT3, CT4, CT5, CT8)
+with the machine-readable violation contract and `--format agent`; and the write-back
+`tools/eval_writer.py` with staleness (BR-CT6) and enforced immutability (BR-S21,
+schema v1.16). BR-CT1…BR-CT6 and BR-CT8 are ACTIVE.
+
 **What needs to be built:**
-- [ ] Layer 0 extraction spec — the test manifest is derived from the implementation artifact by deterministic test collection (e.g. runner-native discovery), carrying an extraction provenance record; a manifest without provenance is rejected (BR-CT1). Extraction runs client-side — Story Complete never sees the consumer's code
-- [x] **`tools/continuity_plan.py` — SHIPPED (slice 2).** Generation mode: reads the serialized universe (never raw markdown), emits a **language-neutral test plan** — per scene the setup chain (typed preconditions resolved through upstream `world_change`), one assertion per `expected_outcomes[]` entry carrying its stable outcome ID, adversarial cases from `## When It Goes Wrong`, NFR checks from `rules_in_effect`, and the declared `pass_threshold` — plus the coverage map (scene → tests, outcome ID → assertions). Deterministic, no LLM, no wall-clock stamp. Validates in-process and refuses to generate from a universe with blocking findings. Runs clean across all eight universes: 146 scenes, 483 assertions, all traceable. Module is `continuity_plan.py`, not `test-continuity.py` — pytest collects `test_*.py`, and a tool that becomes a test module on import is a trap
-- [ ] `tools/eval-writer.py` — accepts test runner output; writes `eval_result.*` nodes back to the universe; fields: `scene_id`, `run_date`, `pass_rate`, `threshold`, `result`, `outcome_detail[]`, plus a **content hash of the scene's outcome block at run time** — the staleness anchor (BR-CT6)
-- [ ] Staleness check — a scene whose latest `eval_result` hash mismatches its current outcome block is reported *conformance unknown*, never passing (BR-CT6)
-- [ ] Closed-loop violation contract — every Layer 0–3 violation is a machine-readable object (rule id, scene id, outcome id, expected/actual) rendered into the next instruction by a deterministic template; instruction text is never LLM-generated
-- [ ] Severity policy enforcement — the report generator refuses to emit a Layer 4 finding at blocking severity (BR-CT7)
-- [x] Golden fixture (`test.continuity-plausible`) — `tests/golden/continuity-plan-plausible.json`, pinned and diffed by `tests/test_continuity_plan.py`. It is a pytest golden rather than an `nsm/test/` fixture because the generator is a tool, not a validator pass, and the `nsm/test/` harness runs universes through the passes. Moved off three-pigs in slice 3: Continuity applies to `product-spec` only, so the old golden pinned a universe the generator now refuses. `story-complete` is the real target but is asserted by **invariants, not bytes** — CLAUDE.md mandates it changes on every capability PR, and a golden regenerated reflexively has stopped catching anything. The `test.continuity-*` fixtures that promote BR-CT1…BR-CT7 arrive with the checks themselves (slice 3+)
-- [x] **Genre gate — SHIPPED (slice 3, step 1).** Continuity applies to the `product-spec` genre only, gated by `continuity_applies` in `meta.genre-profiles.yaml` § `check_override_keys` (v1.5). A universe outside the genre is refused by name, stating its genre — never answered with an empty plan, which reads as a clean one. Not a universe-level opt-in field: genre already records what kind of thing a universe is, and a field added speculatively is a field to support forever
-- [ ] Slice 3 — Layers 0-3: extraction, manifest conformance, reference resolution, assertion matching. Unblocked: [ADR 0008](decisions/0008-every-outcome-is-load-bearing.md) settled the severity question by removing it. Every outcome is load-bearing, so BR-CT3 governs all 483 corpus assertions rather than the 8 that had opted in — there is no default to invent and no policy left to decide inside the matcher
-- [ ] `pass_threshold` semantics clarification — for deterministically evaluated scenes the threshold must be 1.0 (sub-1.0 legitimizes flakiness); sub-1.0 thresholds are meaningful only for stochastic/LLM-backed features. Schema description change (protected file; follows the schema-change checklist)
+- [ ] **Slice 4 — Layer 4 (semantic adequacy) and BR-CT7.** Does the covering test
+  meaningfully exercise the outcome, or does it assert emptily? Warn-only by
+  construction, and it **must** be a registered reasoning module in
+  `meta.reasoning-modules.yaml` (Rule #1): `module.test-adequacy`, with an
+  `input_contract`, an `output_contract`, a `prompt_version`, and an eval baseline.
+  BR-CT7 is the guard — the report generator refuses to emit a Layer 4 finding at
+  blocking severity, and `test.continuity-semantic-severity` asserts it *raises* rather
+  than silently downgrading, which would be the same class of defect as the severity
+  filter ADR 0008 removed. `continuity_check.py` already reports
+  `semantic_layer: not-run` so its absence is stated rather than inferred
+- [ ] Self-model test coverage — the first Continuity run against `story-complete`
+  reports **2/23 scenes covered, 5/97 outcomes**. That number is a finding about this
+  repo, not about the checker: the suite tests the engine thoroughly but few tests
+  declare the scene they cover. Tagging them with `@pytest.mark.scene(...)` is what
+  turns an existing suite into a conformance claim
+- [ ] `pass_threshold` semantics clarification — for deterministically evaluated scenes
+  the threshold must be 1.0 (sub-1.0 legitimizes flakiness); sub-1.0 thresholds are
+  meaningful only for stochastic/LLM-backed features. Schema description change
+  (protected file; follows the schema-change checklist)
 
 #### Architecture Continuity
 
