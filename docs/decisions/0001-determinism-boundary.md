@@ -20,5 +20,5 @@ makes the spine non-overridable (persuasion → enforcement).
 ## Consequences
 
 - Pass 1–3 run on stdlib + PyYAML, no network, no keys — the local tier installs anywhere.
-- LLM judgment (Pass 4 prose review, Marionette Layer 4) is registered, versioned, and eval-baselined; everything else is replayable.
+- LLM judgment (Pass 4 prose review, Continuity Layer 4) is registered, versioned, and eval-baselined; everything else is replayable.
 - Any proposal that adds model judgment to a pass is a determinism-boundary change and needs this ADR revisited, not just a PR.

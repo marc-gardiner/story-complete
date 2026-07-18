@@ -7,7 +7,7 @@
   "owned_by": "story-complete-team",
   "primary_character": "character.engineering-lead",
   "location": "location.conformance-check",
-  "object": "object.test-suite-validator",
+  "object": "object.test-continuity",
   "scene_type": "standard",
   "coverage_role": "adversarial",
   "pass_threshold": 0.95,
@@ -39,7 +39,7 @@
   "tags": [
     "story-complete",
     "product-governance",
-    "marionette"
+    "continuity"
   ],
   "expected_outcomes": [
     {

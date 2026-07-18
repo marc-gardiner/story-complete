@@ -18,6 +18,6 @@
 
 The defect BR-S20 exists to catch. This scene declares an `expected_outcomes[]` entry
 whose `id` is `not-the-right-shape` — it is not of the form `scene.malformed-outcome-id/o{n}`.
-The stable outcome ID is the join key every Marionette capability reads, so a malformed
+The stable outcome ID is the join key every Continuity capability reads, so a malformed
 key would silently produce the wrong coverage or delta answer downstream. Pass 1 must
 block, naming the field `expected_outcomes[0].id`.

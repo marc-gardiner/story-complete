@@ -1,6 +1,6 @@
 ```json
 {
-  "id": "story.marionette-conformance",
+  "id": "story.continuity-conformance",
   "type": "story",
   "version": "1.0",
   "status": "active",
@@ -20,14 +20,14 @@
     "a conformance report exists proving, per scene and per blocking outcome, whether the implementation matches the spec",
     "immutable eval_result nodes exist in the universe, hash-anchored to the spec state each run proved against"
   ],
-  "tags": ["story-complete", "product-governance", "marionette"],
+  "tags": ["story-complete", "product-governance", "continuity"],
   "connections": {
     "follows_from": ["story.export-and-consume"]
   }
 }
 ```
 
-# Story: Marionette Conformance
+# Story: Continuity Conformance
 
 ## The Journey
 
@@ -50,4 +50,4 @@ The dangerous failure is not a red report — red reports are the system working
 
 ## Connections
 
-This story follows from `story.export-and-consume` — the serialized universe is Marionette's spec-side input, so conformance checking begins where export ends. It has no outgoing story edges yet; the Architecture and UI Marionette arms will follow from it when they are authored.
+This story follows from `story.export-and-consume` — the serialized universe is Continuity's spec-side input, so conformance checking begins where export ends. It has no outgoing story edges yet; the Architecture and UI Continuity arms will follow from it when they are authored.

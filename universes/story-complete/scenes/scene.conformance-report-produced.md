@@ -7,7 +7,7 @@
   "owned_by": "story-complete-team",
   "primary_character": "character.engineering-lead",
   "location": "location.conformance-check",
-  "object": "object.test-suite-validator",
+  "object": "object.test-continuity",
   "scene_type": "resolution",
   "coverage_role": "happy-path",
   "pass_threshold": 0.9,
@@ -45,7 +45,7 @@
   "tags": [
     "story-complete",
     "product-governance",
-    "marionette",
+    "continuity",
     "happy-path"
   ],
   "expected_outcomes": [

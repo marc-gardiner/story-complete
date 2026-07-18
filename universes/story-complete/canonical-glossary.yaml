@@ -79,15 +79,15 @@ domain_terms:
     universe_id: "object.llm-authoring-layer"
     note: "The capability that invokes registered reasoning modules. Bounded by the determinism boundary."
 
-  - canonical: "Marionette"
-    note: "The spec-to-implementation conformance triad (Test Suite, Architecture, UI Design validators). AI harnesses generate; Marionette validates; the implementation is the marionette. Layers 0-3 are deterministic and block; Layer 4 (semantic adequacy) is delegated LLM and warns only. Layer taxonomy defined in docs/ARCHITECTURE.md."
+  - canonical: "Continuity"
+    note: "The spec-to-implementation conformance triad (Test, Architecture, and Experience Continuity). AI harnesses generate; Continuity checks; the spec is the script the implementation is checked against. Layers 0-3 are deterministic and block; Layer 4 (semantic adequacy) is delegated LLM and warns only. Layer taxonomy defined in docs/ARCHITECTURE.md."
 
-  - canonical: "test suite validator"
-    universe_id: "object.test-suite-validator"
-    note: "The first Marionette arm. Checks that the implementation's extracted test suite covers and passes what the spec declares — coverage and assertion matching by stable outcome ID (set arithmetic, not judgment). Writes immutable eval_result nodes back with outcome-block hashes."
+  - canonical: "Test Continuity validator"
+    universe_id: "object.test-continuity"
+    note: "The first Continuity arm. Checks that the implementation's extracted test suite covers and passes what the spec declares — coverage and assertion matching by stable outcome ID (set arithmetic, not judgment). Writes immutable eval_result nodes back with outcome-block hashes."
 
   - canonical: "conformance report"
-    note: "The structured output of a Marionette run: per scene and per blocking outcome — covered, passed, violated, or unknown. A scene whose latest eval_result hash mismatches its current outcome block is conformance unknown, never passing."
+    note: "The structured output of a Continuity run: per scene and per blocking outcome — covered, passed, violated, or unknown. A scene whose latest eval_result hash mismatches its current outcome block is conformance unknown, never passing."
 
   - canonical: "node schema"
     universe_id: "object.node-schema"

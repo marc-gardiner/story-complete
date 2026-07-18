@@ -189,7 +189,7 @@ def test_no_inform_when_nothing_is_signed(tmp_path):
                 if i.rule_id == "schema.ratification-coverage"]
 
 
-# ─── The outcome-block scope (BR-M6 — defined ahead of its consumer) ─────────
+# ─── The outcome-block scope (BR-CT6 — defined ahead of its consumer) ─────────
 
 SCENE = """```json
 {

@@ -7,12 +7,12 @@
   "owned_by": "story-complete-team",
   "spine_function": "resolution",
   "system_state": "{ serialized_universe_present: true, implementation_artifacts_present: true, conformance_report_pending: true }",
-  "tags": ["story-complete", "product-governance", "marionette"],
+  "tags": ["story-complete", "product-governance", "continuity"],
   "connections": {
     "reached_from": ["location.serialized-output"],
     "leads_to": ["location.authoring-environment"],
     "characters_who_visit": ["character.engineering-lead"],
-    "objects_present": ["object.test-suite-validator"],
+    "objects_present": ["object.test-continuity"],
     "rules_in_effect": ["rule.determinism-boundary"]
   }
 }
@@ -22,7 +22,7 @@
 
 ## What This Place Is
 
-The conformance check is where the implementation meets the spec. The validation pipeline judges the spec against itself — is the graph internally coherent? This place asks the question the whole architecture exists to answer: **does the thing that was built match the thing that was specified?** In practice it is a CI job or a report endpoint, but the location is the state of proof. The serialized universe is on one side, the extracted implementation artifacts on the other, and Marionette between them.
+The conformance check is where the implementation meets the spec. The validation pipeline judges the spec against itself — is the graph internally coherent? This place asks the question the whole architecture exists to answer: **does the thing that was built match the thing that was specified?** In practice it is a CI job or a report endpoint, but the location is the state of proof. The serialized universe is on one side, the extracted implementation artifacts on the other, and Continuity between them.
 
 This is the resolution point of the product's narrative spine. The engineering-lead's original lack — specs that drift silently from implementations, discovered in staging — is resolved here, or definitively not resolved. Both are valid endings; what this place forbids is not knowing.
 
@@ -34,7 +34,7 @@ Staleness has a presence here. A scene edited after its last eval run is not pas
 
 ## What Is Present Here
 
-The test suite validator (`object.test-suite-validator`) is the only object — the first Marionette arm. It reads the serialized universe, extracts the test manifest from the implementation (Layer 0 — never trusting a self-report), resolves coverage (Layer 2), matches assertions by stable outcome ID (Layer 3), and delegates semantic adequacy to the calling agent (Layer 4). It writes immutable `eval_result` nodes back into the universe when it is done.
+The Test Continuity validator (`object.test-continuity`) is the only object — the first Continuity arm. It reads the serialized universe, extracts the test manifest from the implementation (Layer 0 — never trusting a self-report), resolves coverage (Layer 2), matches assertions by stable outcome ID (Layer 3), and delegates semantic adequacy to the calling agent (Layer 4). It writes immutable `eval_result` nodes back into the universe when it is done.
 
 ## How You Arrive
 

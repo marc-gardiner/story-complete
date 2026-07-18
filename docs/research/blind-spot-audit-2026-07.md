@@ -3,7 +3,7 @@
 **Provenance:** strategic risk analysis conducted 2026-07-16, prompted by the founder's
 observation that "nobody seems to be working on anything like this." Grounded in a
 same-day landscape check (sources at bottom) and in first-hand authoring-cost data from
-the Marionette self-model PR (#134).
+the Continuity self-model PR (#134).
 
 **Relation to other research docs:** partially supersedes
 `spec-harness-state-of-the-art.md` on one point — the "unclaimed product" claim
@@ -24,7 +24,7 @@ drift-enforced architecture ([Spec Growth Engine, arXiv 2606.27045](https://arxi
 Those are this project's coordinates, including the word *spine*. A second paper
 formalizes "governing generated software through invariants and continuous evidence"
 ([Protocol-Driven Development, arXiv 2605.12981](https://arxiv.org/pdf/2605.12981)) —
-which is Marionette-shaped. A third gives the category a working taxonomy —
+which is Continuity-shaped. A third gives the category a working taxonomy —
 spec-first / spec-anchored / spec-as-source
 ([From Code to Contract, arXiv 2602.00180](https://arxiv.org/html/2602.00180v1)) —
 in which Story Complete is a spec-anchored tool with conformance enforcement.
@@ -95,10 +95,10 @@ non-founder human that passes the merge gate without founder assistance.
 ## 3. The determinism paradox: the pricing model and the architecture are now in tension
 
 The freemium gate is one rule: *"any server-side token consumption is a paid feature;
-deterministic is free."* The Marionette spec work (PR #134) made the enforcement layers
+deterministic is free."* The Continuity spec work (PR #134) made the enforcement layers
 (0–3) deterministic and **blocking**, and made Layer 4 (semantic adequacy) **warn-only**.
 
-Follow the gate logic to its conclusion: the entire enforcement value of Marionette now
+Follow the gate logic to its conclusion: the entire enforcement value of Continuity now
 belongs to the free tier, and the paid layer is definitionally the one CI can ignore.
 Every future strengthening of the determinism story — which the project's bias will
 keep producing — weakens the monetization story. This tension will not resolve itself;

@@ -1,6 +1,6 @@
 # ADR 0006 — The ratification canonicalization is permanent
 
-**Status:** permanent · **Enforced by:** BR-S19 (BR-M6 pending) · **Shipped:** v0.5.0 (schema v1.12) · **Code:** `nsm/_canonical.py`
+**Status:** permanent · **Enforced by:** BR-S19 (BR-CT6 pending) · **Shipped:** v0.5.0 (schema v1.12) · **Code:** `nsm/_canonical.py`
 
 ## Decision
 
@@ -37,7 +37,7 @@ failure; git authorship remains the audit trail for who was involved.
 
 ## One fingerprint, two consumers
 
-BR-M6 (Marionette staleness) is the same primitive at outcome-block scope:
+BR-CT6 (Continuity staleness) is the same primitive at outcome-block scope:
 `outcome_block_hash` covers `world_change` + `pass_threshold` + the
 `## Expected Outcomes` section. Defined beside `content_hash` so no eval-writer
 invents a second scheme. **Not yet load-bearing** — it becomes as permanent as
