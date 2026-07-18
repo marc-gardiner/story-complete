@@ -252,7 +252,9 @@ instruction; `--format json` emits the objects.
 per evaluated scene via `nsm/_node_write.py` (already extracted for this purpose).
 
 Fields exist in the schema except one: **the outcome-block hash has no home**. Schema
-v1.15 adds `outcome_block_sha` to `eval_result.required_header_fields`, and
+v1.16 adds `outcome_block_sha` to `eval_result.required_header_fields`, and
+(v1.15 was taken by step 2's fingerprint re-point — documenting a permanent hash
+contract is a schema semantics change and the checklist requires the bump), and
 `outcome_detail[]` keys on `outcome_id` (already corrected in v1.14's example).
 
 **Immutability needs enforcing, not just asserting.** `scene.conformance-report-produced`
@@ -286,8 +288,8 @@ fixture → code.
 
 | # | Work | Promotes | Notes |
 |---|---|---|---|
-| 1 | Genre gate + golden moved to plausible; story-complete invariants | — | § 0.1; small, unblocks honest fixtures |
-| 2 | Re-point the BR-CT6 fingerprint | — | § 0.2; **must precede step 7** |
+| 1 | ~~Genre gate + golden moved to plausible; story-complete invariants~~ **SHIPPED** (PR #146) | — | § 0.1; small, unblocks honest fixtures |
+| 2 | ~~Re-point the BR-CT6 fingerprint~~ **SHIPPED** (schema v1.15) | — | § 0.2; **must precede step 7** — scope now frozen |
 | 3 | `UniverseGraph` read model | — | § 0.3; refactor, must be output-identical |
 | 4 | Manifest format spec + pytest extractor | BR-CT1 | § 1; the format is the contract |
 | 5 | `continuity_check.py` Layers 1–2 | BR-CT2 | short-circuits before matching |

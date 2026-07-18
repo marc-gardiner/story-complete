@@ -10,6 +10,57 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — Continuity Priority 7, slice 3 step 2: the fingerprint re-point] — 2026-07-18
+
+The second of slice 3's three prerequisites, and the one with a permanent consequence
+(`docs/plans/continuity-slice-3-implementation-plan.md` § 0.2). `nsm/test/baseline.py diff`
+byte-identical across all eight universes.
+
+### Changed
+- **Schema v1.15 — the BR-CT6 outcome-block fingerprint re-pointed.**
+  `nsm/_canonical.py::outcome_canonicalize` covered `world_change` + `pass_threshold` +
+  the `## Expected Outcomes` **prose section**. It now covers **`expected_outcomes` +
+  `world_change` + `pass_threshold`**, read from the header, with no prose at all.
+  Schema v1.13 moved the machine-readable outcomes into the header array, and that array
+  — not the prose — is what Layer 3 matches against, so the fingerprint was pointed at
+  the human mirror while the checker read the contract. It would have reported stale on
+  a typo fix and stayed silent on an `assertion_expression` that changed underneath a
+  claim.
+  **The timing is the whole point.** [ADR 0006](decisions/0006-ratification-canonicalization.md)
+  freezes this scope permanently at the first `eval_result` that embeds a hash, and the
+  eval-writer is two steps away. No `eval_result` node exists in any universe, so nothing
+  recorded moves and no conformance claim is invalidated — this was the last moment the
+  scope could be corrected, and it is now closed. ADR 0008 had already moved every
+  prose-derived hash once by stripping 294 prose severity markers.
+- **The contract has a home in the meta file**, not only an ADR:
+  `meta.schema.yaml` § `ratification_semantics.outcome_block_canonicalization` states the
+  scope, the reason prose is excluded, and the reason the whole array is covered. A rule
+  that can never change belongs where the schema is authoritative (Rule #5).
+- **Corpus schema pin** `nsm/test/CORPUS.yaml` → 1.15, and
+  `docs/AUTHORING-GUIDE.generated.md` regenerated (BR-G10). One pin for 100 fixtures,
+  which is what that file exists to make cheap.
+
+### Why prose left the hash
+The prose section and `expected_outcomes[]` are meant to mirror each other, and where
+they drift the header is authoritative for conformance. Hashing the prose too would mean
+every cosmetic edit — a reworded bullet, a fixed typo — invalidates every conformance
+claim on that scene, and **a staleness signal that fires on cosmetic edits is one authors
+learn to ignore**: the erosion BR-G14 names, arriving through the door BR-CT6 opens. The
+cost is accepted explicitly: on a prose-only scene an outcomes edit no longer invalidates
+the eval, but such a scene has no stable outcome IDs, so Layer 3 cannot run on it and its
+conformance state is already *unknown* — there is no claim there to invalidate.
+
+The **whole** `expected_outcomes` array is hashed rather than a chosen subset, because
+under permanence the two errors are not symmetric: hashing too much causes a false
+*stale* (one unnecessary re-run), hashing too little causes a false *valid* (a
+conformance claim silently wrong about the current spec).
+
+**Note for slice 3 step 7:** the plan reserved v1.15 for `eval_result.outcome_block_sha`.
+That field now lands as **v1.16** — this change took v1.15, because documenting a
+permanent hash contract is a schema semantics change and the checklist requires the bump.
+
+---
+
 ## [Unreleased — Continuity Priority 7, slice 3 step 1: the genre gate] — 2026-07-18
 
 The first of slice 3's three prerequisites (`docs/plans/continuity-slice-3-implementation-plan.md` § 0.1).

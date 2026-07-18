@@ -74,7 +74,7 @@ A violation is not a red X. Every Layer 0-3 finding is a machine-readable object
 
 ## The Write-Back Contract
 
-Runs conclude by writing immutable `eval_result` nodes into the universe: scene id, run date, pass rate, declared threshold, result, and a content hash of the scene's outcome block at run time. The hash is what closes the loop deterministically — a scene edited after its last eval is *conformance unknown*, not passing, and the stale-eval check reports it without any process discipline required. An `eval_result` node is never edited after creation; a new run writes a new node.
+Runs conclude by writing immutable `eval_result` nodes into the universe: scene id, run date, pass rate, declared threshold, result, and a content hash of the scene's outcome block at run time. The **outcome block** is exactly `expected_outcomes` + `world_change` + `pass_threshold` — the header fields a conformance claim depends on, and no prose. The prose section is the human mirror of the outcome array; hashing it too would report stale on a reworded bullet, and a staleness signal that fires on cosmetic edits is one authors learn to ignore. That scope is fixed permanently from the first `eval_result` written (ADR 0006). The hash is what closes the loop deterministically — a scene edited after its last eval is *conformance unknown*, not passing, and the stale-eval check reports it without any process discipline required. An `eval_result` node is never edited after creation; a new run writes a new node.
 
 ## What It Does Not Do
 
