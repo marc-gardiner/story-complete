@@ -1,5 +1,5 @@
 id: meta.genre-profiles
-version: "1.4"
+version: "1.5"
 description: >
   Registry of named genre profiles for Story Complete universes.
   Each profile declares check overrides and genre-level rules.
@@ -11,6 +11,13 @@ owned_by: meta
 review_trigger: any new universe genre proposed, or when a genre's check overrides are disputed
 
 changelog:
+  "1.5": >
+    Added continuity_applies override key, gating the Continuity arm by genre
+    (Priority 7 slice 3). Default suppressed; product-spec opts in as blocking.
+    This is the first key that governs whether a capability runs at all rather
+    than the severity of a finding, so it is the first to narrow allowed_values:
+    a refusal is binary, and a "warning" value would name a half-run that does
+    not exist. Nothing else changes — no existing profile's behaviour moves.
   "1.4": >
     Added happy_path_required override key governing INVEST V severity
     (invest.v-no-happy-path) — parity with adversarial_scene_required, which has
@@ -45,10 +52,30 @@ changelog:
 # Registry of valid check_overrides keys.
 # Every key a genre profile may declare in its check_overrides: block must appear
 # here. Keys absent from this registry are silently ignored by the validator.
-# All keys accept the same three values: warning | blocking | suppressed.
+# Most keys accept the same three values: warning | blocking | suppressed, and a key
+# that governs a finding's severity always does. A key may narrow its own allowed_values
+# where a value would name a behaviour that does not exist — see continuity_applies.
 # B3b and B3c keys default to suppressed when absent from a profile.
 
 check_override_keys:
+
+  continuity_applies:
+    description: >
+      Governs whether the Continuity arm runs against a universe at all. Continuity
+      checks a spec against a running implementation, so a genre with no implementation
+      to check has nothing for it to say: a game campaign has no test suite, and every
+      scene would be reported uncovered by a suite that was never meant to exist. That
+      is the category error ADR 0008 corrected for telemetry, one level up.
+      Unlike every other key here this one is not a severity — it decides whether the
+      capability applies, so its values are only blocking (the arm runs, and refusing an
+      out-of-genre universe is a hard refusal) or suppressed (the arm does not apply).
+      There is no warning value because there is no half-run to name.
+      A universe outside the genre is refused by name, stating the genre. It is never
+      silently skipped: an empty result is indistinguishable from a clean one, and
+      reading absence as approval is the failure BR-G12 exists to name.
+    default: suppressed
+    allowed_values: [blocking, suppressed]
+    controls: tools/continuity_plan.py::generate (Continuity generation mode, BR-CT1..CT7)
 
   telemetry_binding_required:
     description: >
@@ -172,6 +199,7 @@ genre_profiles:
       propp_sequence_check: blocking
       propp_acquisition_check: warning
       telemetry_binding_required: warning
+      continuity_applies: blocking
 
   serialized-drama:
     description: >

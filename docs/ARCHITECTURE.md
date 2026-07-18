@@ -118,7 +118,7 @@ architecture. The determinism boundary sits between Layer 3 and Layer 4.
 | **0 — Extraction** | The manifest is derived from the implementation artifact by deterministic extraction (test collection, import graph, route table) — never accepted as an unverified self-description | Deterministic | block |
 | **1 — Manifest conformance** | The manifest parses and conforms to its format spec | Deterministic | block |
 | **2 — Reference resolution** | Every manifest entry maps to an existing node ID; every active scene has at least one covering entry | Deterministic | block |
-| **3 — Assertion matching** | Every blocking expected outcome maps to at least one assertion (by stable outcome ID); adversarial cases and `rules_in_effect` NFR checks are covered; `pass_threshold` is respected | Deterministic | block |
+| **3 — Assertion matching** | Every expected outcome maps to at least one assertion (by stable outcome ID) — every outcome is load-bearing, and there is no severity to exempt one (ADR 0008); adversarial cases and `rules_in_effect` NFR checks are covered; `pass_threshold` is respected | Deterministic | block |
 | **4 — Semantic adequacy** | Does the covering test meaningfully exercise the outcome; tone and micro-copy alignment (UI arm) | Delegated LLM | warn — never block |
 
 **Severity policy across the boundary:** deterministic findings (Layers 0-3) block;

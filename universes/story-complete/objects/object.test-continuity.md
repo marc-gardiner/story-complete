@@ -7,10 +7,11 @@
   "owned_by": "story-complete-team",
   "outcomes": {
     "test-stubs-emitted": "one test stub exists per active scene in the spec graph — setup chain derived from typed preconditions, assertions from Expected Outcomes (by stable outcome ID), adversarial cases from When It Goes Wrong, NFR checks from rules_in_effect, pass threshold carried from the scene header",
-    "coverage-map-computed": "a deterministic map exists from every active scene and every blocking expected outcome to the test entries that cover them — traceability is set arithmetic over stable IDs, not a semantic judgment",
+    "coverage-map-computed": "a deterministic map exists from every active scene and every expected outcome to the test entries that cover them — traceability is set arithmetic over stable IDs, not a semantic judgment",
+    "out-of-genre-refused": "a universe whose genre declares no implementation to check is refused by name, stating the genre — the arm does not run and does not return an empty result that reads as clean",
     "violation-reported": "a conformance violation is reported as a machine-readable object: rule id, scene id, outcome id, expected versus actual — the deterministic layers (0-3) block; only Layer 4 semantic findings warn",
     "next-instruction-emitted": "every deterministic violation carries a precise, templated next instruction naming the exact node, outcome, and gap to close — the closed-loop regeneration contract; the instruction text is never LLM-generated",
-    "conformance-report-produced": "a structured conformance report exists stating, per scene and per blocking outcome, whether the implementation's test suite covers and passes what the spec declares",
+    "conformance-report-produced": "a structured conformance report exists stating, per scene and per expected outcome, whether the implementation's test suite covers and passes what the spec declares",
     "conformance-format-explained": "the report's structure is documented: layers run, findings per layer with severity, coverage ratios, and the eval_result records produced — the same validated inputs always produce the same report",
     "eval-result-written": "immutable eval_result nodes are written back into the universe, each recording scene id, run date, pass rate, declared threshold, result, and a content hash of the scene's outcome block at run time",
     "stale-eval-detected": "a scene whose latest eval_result hash no longer matches its current outcome block is reported as conformance unknown — an edited spec deterministically invalidates its own conformance claim"
@@ -18,6 +19,7 @@
   "exposes": [
     "test-stubs-emitted",
     "coverage-map-computed",
+    "out-of-genre-refused",
     "violation-reported",
     "next-instruction-emitted",
     "conformance-report-produced",
@@ -51,10 +53,16 @@ This arm answers one question deterministically: **does the implementation's tes
 - **Layer 0 — Extraction.** The test manifest is derived from the implementation artifact by deterministic extraction (test collection), never accepted as an unverified self-description. A manifest without extraction provenance is rejected. Observed behaviour over described behaviour.
 - **Layer 1 — Manifest conformance.** The extracted manifest parses and conforms to its format spec.
 - **Layer 2 — Reference resolution.** Every manifest entry maps to an existing node ID; every active scene has at least one covering test.
-- **Layer 3 — Assertion matching.** Every blocking expected outcome maps to at least one assertion by stable outcome ID; adversarial cases and `rules_in_effect` NFR checks are covered; the scene's `pass_threshold` is respected. Set arithmetic, not judgment.
+- **Layer 3 — Assertion matching.** Every expected outcome maps to at least one assertion by stable outcome ID; adversarial cases and `rules_in_effect` NFR checks are covered; the scene's `pass_threshold` is respected. Set arithmetic, not judgment. There is no severity to exempt an outcome from this — every entry in `expected_outcomes[]` is load-bearing (ADR 0008).
 - **Layer 4 — Semantic adequacy.** Does the covering test meaningfully exercise the outcome? Delegated to the calling agent's LLM. Findings warn; they never block.
 
 The determinism boundary sits between Layer 3 and Layer 4, mirroring the validator's own Pass 1-3 / Pass 4 split. Deterministic findings block. An LLM judgment never gates a merge.
+
+## What It Applies To
+
+Continuity checks a spec against a running implementation, so it applies to the **`product-spec` genre only**. A game campaign and a serialized drama have no implementation to check; asking them for a covering test per scene is a category error, and the answer would be a report full of findings no author could ever clear.
+
+The gate is the genre profile — `meta.genre-profiles.yaml` § `check_override_keys` → `continuity_applies` — because genre is where this project already records what kind of thing a universe is, and a second opt-in field would be a second answer to the same question. A universe outside the genre is **refused by name, stating the genre**. It is not quietly skipped and it does not return an empty plan: an empty result is indistinguishable from a clean one, and reading absence as approval is the failure BR-G12 exists to name.
 
 ## The Fixture Is Already Written
 

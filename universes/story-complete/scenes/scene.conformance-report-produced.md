@@ -28,7 +28,7 @@
   "world_change": [
     {
       "id": "conformance-report-produced",
-      "description": "A structured conformance report exists stating, per scene and per blocking outcome, that the implementation's extracted test suite covers and passes what the spec declares — deterministic layers clean, semantic layer findings listed as warnings",
+      "description": "A structured conformance report exists stating, per scene and per expected outcome, that the implementation's extracted test suite covers and passes what the spec declares — deterministic layers clean, semantic layer findings listed as warnings",
       "outcome_type": "signal"
     },
     {
