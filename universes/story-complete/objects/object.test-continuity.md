@@ -9,6 +9,7 @@
     "test-stubs-emitted": "one test stub exists per active scene in the spec graph — setup chain derived from typed preconditions, assertions from Expected Outcomes (by stable outcome ID), adversarial cases from When It Goes Wrong, NFR checks from rules_in_effect, pass threshold carried from the scene header",
     "coverage-map-computed": "a deterministic map exists from every active scene and every expected outcome to the test entries that cover them — traceability is set arithmetic over stable IDs, not a semantic judgment",
     "out-of-genre-refused": "a universe whose genre declares no implementation to check is refused by name, stating the genre — the arm does not run and does not return an empty result that reads as clean",
+    "manifest-provenance-required": "a test manifest carrying no extraction provenance is rejected unread — no later layer runs against a self-report, and the extractor that collected the tests is the tool that signs for them",
     "violation-reported": "a conformance violation is reported as a machine-readable object: rule id, scene id, outcome id, expected versus actual — the deterministic layers (0-3) block; only Layer 4 semantic findings warn",
     "next-instruction-emitted": "every deterministic violation carries a precise, templated next instruction naming the exact node, outcome, and gap to close — the closed-loop regeneration contract; the instruction text is never LLM-generated",
     "conformance-report-produced": "a structured conformance report exists stating, per scene and per expected outcome, whether the implementation's test suite covers and passes what the spec declares",
@@ -20,6 +21,7 @@
     "test-stubs-emitted",
     "coverage-map-computed",
     "out-of-genre-refused",
+    "manifest-provenance-required",
     "violation-reported",
     "next-instruction-emitted",
     "conformance-report-produced",
@@ -50,7 +52,7 @@ Its output in generation mode is a **language-neutral test plan**, not runnable 
 
 This arm answers one question deterministically: **does the implementation's test suite cover and pass what the spec declares?** It reads the serialized universe (`object.serialized-universe`) — never raw markdown — and runs the five-layer sequence defined in `docs/ARCHITECTURE.md` § The continuity layer taxonomy:
 
-- **Layer 0 — Extraction.** The test manifest is derived from the implementation artifact by deterministic extraction (test collection), never accepted as an unverified self-description. A manifest without extraction provenance is rejected. Observed behaviour over described behaviour.
+- **Layer 0 — Extraction.** The test manifest is derived from the implementation artifact by deterministic extraction (test collection), never accepted as an unverified self-description. A manifest without extraction provenance is rejected **unread** — no later layer runs, because matching assertions against a self-report produces a confident answer to the wrong question. Observed behaviour over described behaviour. The format is `docs/CONTINUITY-MANIFEST.md`; the provenance block names the extractor that collected the tests, which is what makes the claim auditable. It is deliberately weak — a determined harness can fabricate it — and catches the failure that happens by default rather than by malice: a harness summarising its own work instead of collecting it.
 - **Layer 1 — Manifest conformance.** The extracted manifest parses and conforms to its format spec.
 - **Layer 2 — Reference resolution.** Every manifest entry maps to an existing node ID; every active scene has at least one covering test.
 - **Layer 3 — Assertion matching.** Every expected outcome maps to at least one assertion by stable outcome ID; adversarial cases and `rules_in_effect` NFR checks are covered; the scene's `pass_threshold` is respected. Set arithmetic, not judgment. There is no severity to exempt an outcome from this — every entry in `expected_outcomes[]` is load-bearing (ADR 0008).

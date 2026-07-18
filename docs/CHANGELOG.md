@@ -10,6 +10,77 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — Continuity Priority 7, slice 3 step 4: the manifest and its extractor] — 2026-07-18
+
+The implementation-side input to a Continuity run, and the first honest producer of one.
+**BR-CT1 promotes GAP → ACTIVE.**
+
+### Added
+- **`docs/CONTINUITY-MANIFEST.md`** — the manifest format spec. `provenance`, `tests[]`,
+  optional `results[]`. Its spec-side counterpart is the plan `continuity_plan.py` emits;
+  a conformance run is those two documents matched against each other.
+- **`tools/continuity_manifest.py`** — Layers 0 and 1. **BR-CT1 (Layer 0) runs first and
+  alone**: a manifest with no extraction provenance is rejected *unread*, because every
+  later layer would otherwise be validating a self-report. The same harness that can
+  override the spine can write a flattering manifest, and checking assertions against one
+  produces a confident answer to the wrong question. Layer 1 is format conformance, and
+  carries no BR ID — a manifest that does not parse is a malformed input, not a spec
+  violation.
+- **`tools/extract_pytest.py`** — the reference extractor, ~250 lines, client-side. Two
+  rules an extractor for another runner should copy: *ask the runner, do not read the
+  source* (`pytest --collect-only` reports what pytest will actually run), and *stamp your
+  own provenance* (the tool that collected is the tool that signs). Maps tests to scenes
+  via a `@pytest.mark.scene(...)` marker, falling back to outcome IDs in the docstring —
+  the convention this repo's own suite already uses. **A test whose scene cannot be
+  determined is omitted, never guessed**: a guessed mapping produces a green Layer 2 over
+  a suite that does not cover what the report claims, which is the exact failure this
+  layer exists to prevent.
+- **The `scene` pytest marker registered** in `tests/conftest.py`, so the convention the
+  engine ships has a canonical spelling.
+
+### Decided — the manifest `kind` vocabulary (plan § 9, open until now)
+**Reuse `coverage_role`'s vocabulary**, read from `enum_values.coverage_role` rather than
+restated. `coverage_role` already answers exactly the question BR-CT4 asks — *what kind of
+coverage is this?* — on the spec side. A manifest-side vocabulary would be a second
+statement of the same distinction, and would need a translation table between spec-side
+`adversarial` and implementation-side `negative` forever; the translation table is where
+the drift would live (ADR 0005).
+
+One vocabulary, one registry, **two enforcement points**: Pass 1 checks node headers
+(BR-S16), Layer 1 checks the manifest, because a manifest is not a node and Pass 1 never
+sees one. Adding a coverage role enforces it in both places.
+
+### Changed — the BR coverage checker learned a second fixture home
+`nsm/check_rule_coverage.py` scanned only `nsm/test/*/expected.yaml`, so an ACTIVE rule
+whose fixture is a pytest module read as uncovered. Left alone, that forces an
+implemented and enforced rule to be catalogued GAP — a false entry in the document that
+is the single source of truth for what the engine enforces.
+
+A pytest module now declares its rules with a module-level `BUSINESS_RULES = [...]`, the
+direct parallel of `business_rule:` in an `expected.yaml`. **The rule is "every
+machine-enforced rule has a covering fixture"; where the fixture lives is an
+implementation detail of the check it covers.** Read by regex, not by import, so the
+checker can still report on a module that does not import cleanly — which is when the
+report matters most. A module with no declaration is not a failure: most test modules
+cover engine behaviour carrying no BR ID, and `nsm/test/` fixtures stay under the
+stricter rule because a universe fixture exists *only* to exercise a catalogued rule.
+
+Machine-enforced count 84 → 85.
+
+### Notes
+- `method: static-analysis` is accepted but recorded as the weaker claim it is, for stacks
+  with no collection API. The report says which was used rather than treating the two as
+  equivalent.
+- A manifest with no `results` is **collection-only**: it answers "does the suite cover
+  what the spec declares?" but not "does it pass?". Recorded explicitly so an unrun suite
+  cannot read as a clean one.
+- The junit reader uses the stdlib XML parser rather than a regex. A self-closing
+  `<testcase/>` (pytest's shape for a pass) has no children, and a regex scanning forward
+  for `</testcase>` reads the *next* test's `<failure>` as this one's — reporting a passing
+  test as failed. Caught by the extractor's own fixture.
+
+---
+
 ## [Unreleased — Continuity Priority 7, slice 3 step 2: the fingerprint re-point] — 2026-07-18
 
 The second of slice 3's three prerequisites, and the one with a permanent consequence
