@@ -27,7 +27,7 @@
   "world_change": [
     {
       "id": "violation-reported",
-      "description": "The conformance report contains a blocking finding as a machine-readable object: the layer that caught it, the scene ID, the blocking outcome ID with no covering assertion, and expected versus actual — a fact about set membership, not an opinion",
+      "description": "The conformance report contains a blocking finding as a machine-readable object: the layer that caught it, the scene ID, the outcome ID with no covering assertion, and expected versus actual — a fact about set membership, not an opinion",
       "outcome_type": "state-change"
     },
     {
@@ -44,7 +44,7 @@
   "expected_outcomes": [
     {
       "id": "scene.conformance-gap-detected/o1",
-      "outcome": "**The uncovered blocking outcome is reported, and the report blocks** — a deterministic-layer finding gates the run; it is never downgraded to advice."
+      "outcome": "**The uncovered outcome is reported, and the report blocks** — a deterministic-layer finding gates the run; it is never downgraded to advice."
     },
     {
       "id": "scene.conformance-gap-detected/o2",
@@ -87,7 +87,7 @@ The run's Layer 0 extracts the test manifest from the implementation artifact it
 
 ## The Interaction
 
-Layers run in order. Layer 1 passes: the extracted manifest parses. Layer 2 passes: every manifest entry maps to a real node ID, every active scene has at least one covering test. Layer 3 fails: one scene's blocking expected outcome — present in the coverage map, carrying its stable outcome ID — appears in no assertion in the extracted manifest. The harness generated a test for the scene but quietly dropped the outcome its training priors found implausible. This is the spine-override failure mode, caught as a set-membership fact.
+Layers run in order. Layer 1 passes: the extracted manifest parses. Layer 2 passes: every manifest entry maps to a real node ID, every active scene has at least one covering test. Layer 3 fails: one scene's expected outcome — present in the coverage map, carrying its stable outcome ID — appears in no assertion in the extracted manifest. The harness generated a test for the scene but quietly dropped the outcome its training priors found implausible. This is the spine-override failure mode, caught as a set-membership fact.
 
 The report blocks. The finding is a machine-readable object: layer, scene ID, outcome ID, expected versus actual. Rendered through the deterministic template, it becomes the next instruction — naming the exact assertion to add and the outcome ID it must carry. No LLM wrote any of this text. Layer 4 never ran; a run that fails a deterministic layer has nothing for the semantic layer to adjudicate.
 
@@ -95,7 +95,7 @@ The report blocks. The finding is a machine-readable object: layer, scene ID, ou
 
 ## Expected Outcomes
 
-- **The uncovered blocking outcome is reported, and the report blocks** — a deterministic-layer finding gates the run; it is never downgraded to advice.
+- **The uncovered outcome is reported, and the report blocks** — a deterministic-layer finding gates the run; it is never downgraded to advice.
 - **The finding is machine-readable and names the exact scene ID and outcome ID** — never a prose summary that the receiving harness must interpret.
 - **The next instruction is rendered from the violation object by template** — deterministic, reproducible, and free of LLM-generated text.
 - **Detection is reproducible** — the same manifest and the same serialized universe produce the same finding on every run.

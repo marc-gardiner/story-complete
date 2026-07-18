@@ -12,6 +12,18 @@ plan itself carries.
 
     WIGW-1  refuses to generate from a universe that does not validate
     WIGW-2  outcomes without stable IDs are marked untraceable, not dropped
+    WIGW-3  refuses a universe whose genre is not product-spec, naming the genre
+
+The golden universe is **plausible**, not three-pigs. Continuity applies to the
+`product-spec` genre only (`object.test-continuity` § What It Applies To), and
+three-pigs is `serialized-drama` — the universe this fixture used to pin is one the
+generator now refuses. plausible is product-spec, small (4 scenes, 17 outcomes), and
+external, so it is stable enough to pin byte-for-byte.
+
+`story-complete` is the real Continuity target, and it is asserted by **invariants, not
+bytes**: CLAUDE.md mandates the self-model changes on every capability PR, so a
+byte-pinned golden over it would be regenerated reflexively, and a golden regenerated
+reflexively has stopped catching anything.
 """
 import json
 from pathlib import Path
@@ -19,18 +31,20 @@ from pathlib import Path
 import pytest
 
 from tools.continuity_plan import (
+    GenreNotApplicableError,
     SpecNotValidError,
     build_plan,
     generate,
 )
 
 _ROOT = Path(__file__).resolve().parent.parent
-_THREE_PIGS = _ROOT / "universes" / "three-pigs"
+_PLAUSIBLE = _ROOT / "universes" / "plausible"
+_STORY_COMPLETE = _ROOT / "universes" / "story-complete"
 
 
 @pytest.fixture(scope="module")
 def plan() -> dict:
-    return generate(_THREE_PIGS, "three-pigs")
+    return generate(_PLAUSIBLE, "plausible")
 
 
 def _scenes(universe_dir: Path) -> list[dict]:
@@ -47,7 +61,7 @@ def _scenes(universe_dir: Path) -> list[dict]:
 def test_every_active_scene_has_a_stub(plan):
     """scene.test-suite-generated/o1 — no scene is silently skipped."""
     covered = [t["scene"] for t in plan["tests"]]
-    expected = {s["id"] for s in _scenes(_THREE_PIGS)}
+    expected = {s["id"] for s in _scenes(_PLAUSIBLE)}
     assert set(covered) == expected, (
         f"missing stubs: {expected - set(covered)}; "
         f"unexpected stubs: {set(covered) - expected}"
@@ -105,8 +119,8 @@ def test_coverage_map_is_set_arithmetic_over_stable_ids(plan):
 
 def test_generation_is_deterministic():
     """scene.test-suite-generated/o3 — same universe, same bytes, every run."""
-    a = generate(_THREE_PIGS, "three-pigs")
-    b = generate(_THREE_PIGS, "three-pigs")
+    a = generate(_PLAUSIBLE, "plausible")
+    b = generate(_PLAUSIBLE, "plausible")
     assert json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
 
 
@@ -202,22 +216,74 @@ def test_prose_only_outcomes_are_marked_untraceable(tmp_path):
 def test_structured_outcomes_are_traceable(plan):
     """The counterpart: a migrated scene is Layer 3 ready."""
     ready = [t for t in plan["tests"] if t["layer_3_ready"]]
-    assert ready, "three-pigs is migrated; some scene must be Layer 3 ready"
+    assert ready, "plausible is migrated; some scene must be Layer 3 ready"
 
 
-# ── Golden: the plan for three-pigs is pinned ────────────────────────────────
+# ── WIGW-3: refuses a universe outside the product-spec genre ────────────────
 
-_GOLDEN = _ROOT / "tests" / "golden" / "continuity-plan-three-pigs.json"
+@pytest.mark.parametrize("name,genre", [
+    ("three-pigs", "serialized-drama"),
+    ("curriculum-unit", "serialized-drama"),
+    ("curse-of-strahd", "game-campaign"),
+    ("requirements-conflict", "contract"),
+    ("issue-triage", "maintenance-service"),
+])
+def test_refuses_a_universe_outside_the_product_spec_genre(name, genre):
+    """Continuity checks a spec against a running implementation; these have none.
+
+    The refusal names the genre. A universe that cannot be checked must not come back
+    as an empty plan — an empty result is indistinguishable from a clean one, and that
+    is BR-G12's failure (absence read as approval).
+    """
+    with pytest.raises(GenreNotApplicableError) as exc:
+        generate(_ROOT / "universes" / name, name)
+
+    message = str(exc.value)
+    assert genre in message, f"the refusal must name the genre it refused: {message}"
+    assert "product-spec" in message, "the refusal must name the genre that does apply"
+
+
+def test_the_genre_gate_is_read_from_the_meta_file_not_hardcoded():
+    """Rule #5: meta files are the source of truth.
+
+    The gate is `continuity_applies` in meta.genre-profiles.yaml. If a genre's profile
+    were to opt in tomorrow, the tool must follow without a code change — which is only
+    true if it reads the registry rather than comparing against a literal.
+    """
+    from nsm._common import _get_genre_profile, _load_check_override_keys
+
+    registry = _load_check_override_keys()
+    assert "continuity_applies" in registry, (
+        "the gate key is not registered; a profile declaring it would be silently ignored"
+    )
+    assert registry["continuity_applies"]["default"] == "suppressed", (
+        "the default must be suppressed — a new genre opts in deliberately, never by "
+        "inheriting a capability that does not apply to it"
+    )
+    # There is no half-run, so there is no `warning` value to name one.
+    assert set(registry["continuity_applies"]["allowed_values"]) == {"blocking", "suppressed"}
+
+    overrides = _get_genre_profile("product-spec").get("check_overrides") or {}
+    assert overrides.get("continuity_applies") == "blocking"
+
+
+# ── Golden: the plan for plausible is pinned ─────────────────────────────────
+
+_GOLDEN = _ROOT / "tests" / "golden" / "continuity-plan-plausible.json"
 
 
 def test_matches_golden_plan(plan):
-    """test.test-continuity-three-pigs — the pinned plan for the canonical universe.
+    """test.continuity-plausible — the pinned plan for the golden universe.
+
+    plausible is the golden because it is product-spec (so Continuity runs against it),
+    small, and external — nothing in this repo's own development churns it. The
+    self-model is deliberately *not* pinned this way; see the invariant tests below.
 
     Regenerate deliberately, never reflexively:
         python -c "import json,pathlib,sys; sys.path.insert(0,'.'); \
 from tools.continuity_plan import generate; \
-p=generate(pathlib.Path('universes/three-pigs'),'three-pigs'); \
-pathlib.Path('tests/golden/continuity-plan-three-pigs.json').write_text( \
+p=generate(pathlib.Path('universes/plausible'),'plausible'); \
+pathlib.Path('tests/golden/continuity-plan-plausible.json').write_text( \
 json.dumps(p,ensure_ascii=False,indent=2,sort_keys=True)+chr(10),encoding='utf-8')"
 
     A diff here means the plan the harness consumes has changed. That is sometimes
@@ -263,10 +329,67 @@ def test_untyped_string_preconditions_become_conditions():
 
 
 def test_generates_for_every_reference_universe():
-    """The generator runs against the whole corpus, not just the canonical universe."""
+    """The generator meets the whole corpus, not just the golden universe.
+
+    Slice 2's only real bug was invisible to the golden and obvious the moment every
+    universe ran. Every universe must produce one of exactly two answers — a non-empty
+    plan, or a refusal naming its genre. A third outcome (a crash, or an empty plan) is
+    the failure this test exists to catch.
+    """
     root = _ROOT / "universes"
     universes = sorted(p.name for p in root.iterdir() if (p / "scenes").is_dir())
     assert len(universes) >= 8, f"expected the full corpus, found {universes}"
+
+    planned, refused = [], []
     for name in universes:
-        plan = generate(root / name, name)
+        try:
+            plan = generate(root / name, name)
+        except GenreNotApplicableError:
+            refused.append(name)
+            continue
         assert plan["tests"], f"{name}: generated an empty plan"
+        assert plan["universe"]["genre"] == "product-spec", (
+            f"{name}: a plan was generated for a genre Continuity does not apply to"
+        )
+        planned.append(name)
+
+    assert planned == ["career-compass", "plausible", "story-complete"], planned
+    assert refused, "no universe was refused; the genre gate is not running"
+
+
+# ── story-complete: the real target, asserted by invariants rather than bytes ──
+
+@pytest.fixture(scope="module")
+def self_model_plan() -> dict:
+    return generate(_STORY_COMPLETE, "story-complete")
+
+
+def test_self_model_covers_every_active_scene(self_model_plan):
+    """The self-model is the first Continuity target (ARCHITECTURE § Continuity and
+    the self-model). Its plan must cover every active scene — but it is asserted here,
+    not pinned to bytes: CLAUDE.md mandates the self-model changes on every capability
+    PR, and a golden regenerated on every PR has stopped catching anything."""
+    covered = {t["scene"] for t in self_model_plan["tests"]}
+    expected = {s["id"] for s in _scenes(_STORY_COMPLETE)}
+    assert covered == expected, f"uncovered: {expected - covered}"
+
+
+def test_self_model_outcomes_are_all_traceable(self_model_plan):
+    """Every outcome in the self-model carries a stable ID, so Layer 3 can run against
+    the whole of it. A scene that slips back to prose-only outcomes would make the
+    product unable to check itself — worth failing loudly rather than degrading."""
+    assert self_model_plan["summary"]["untraceable_scenes"] == []
+    assert (
+        self_model_plan["summary"]["traceable_assertions"]
+        == self_model_plan["summary"]["assertions"]
+    )
+
+
+def test_self_model_plan_has_no_unresolved_templates(self_model_plan):
+    assert "{{" not in json.dumps(self_model_plan)
+
+
+def test_self_model_generation_is_deterministic():
+    a = generate(_STORY_COMPLETE, "story-complete")
+    b = generate(_STORY_COMPLETE, "story-complete")
+    assert json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)

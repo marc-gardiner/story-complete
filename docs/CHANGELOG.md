@@ -10,6 +10,64 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — Continuity Priority 7, slice 3 step 1: the genre gate] — 2026-07-18
+
+The first of slice 3's three prerequisites (`docs/plans/continuity-slice-3-implementation-plan.md` § 0.1).
+No validation finding changed on any universe — `nsm/test/baseline.py diff` is byte-identical
+across all eight. The change is to a tool's applicability, not to the validator.
+
+### Added
+- **`continuity_applies` genre override key** (`meta.genre-profiles.yaml` v1.5) — gates the
+  Continuity arm by genre. Default `suppressed`; `product-spec` opts in as `blocking`.
+  Continuity checks a spec against a running implementation, so a genre with no
+  implementation has nothing for it to say: a game campaign has no test suite, and every
+  scene would be reported uncovered by a suite that was never meant to exist. That is the
+  category error [ADR 0008](decisions/0008-every-outcome-is-load-bearing.md) corrected for
+  telemetry, one level up. It is the first key governing *whether a capability runs* rather
+  than a finding's severity, so it is the first to narrow `allowed_values` — a refusal is
+  binary, and a `warning` value would name a half-run that does not exist.
+- **`GenreNotApplicableError`**, alongside `SpecNotValidError` under a new
+  `ContinuityRefused` base. A universe outside the genre is refused **by name, stating its
+  genre and the genres that do apply** — never answered with an empty plan. An empty result
+  is indistinguishable from a clean one, which is BR-G12's failure (absence read as
+  approval) reached through a different door. The applicable-genre list in the message is
+  derived from the registry, so it cannot drift from what it quotes.
+- **story-complete invariant tests** — the self-model is the first and highest-priority
+  Continuity target, asserted by invariants rather than bytes: every active scene covered,
+  every outcome traceable, no unresolved templates, generation deterministic.
+
+### Changed
+- **The golden fixture moved from `three-pigs` to `plausible`** —
+  `tests/golden/continuity-plan-plausible.json`, and the ROADMAP fixture name becomes
+  `test.continuity-plausible`. Slice 2 shipped the golden before the genre constraint
+  existed, so the canonical Continuity fixture was a `serialized-drama` universe the arm
+  now refuses. `plausible` is `product-spec`, small (4 scenes, 17 outcomes), and external,
+  so nothing in this repo's development churns it. The retired three-pigs golden is
+  replaced by the more valuable assertion: that three-pigs is *refused*.
+  `story-complete` was deliberately not made the golden — CLAUDE.md mandates it changes on
+  every capability PR, and a golden regenerated reflexively has stopped catching anything.
+- **The corpus sweep now asserts a two-valued outcome** — every universe must produce
+  either a non-empty plan or a refusal naming its genre. Slice 2's only real bug was
+  invisible to the golden and obvious the moment the whole corpus ran.
+- **Category 11 preamble corrected** on two counts: the fixtures are pytest fixtures, not
+  `nsm/test/test.continuity-*` universe fixtures (an `nsm/test/` fixture is a universe run
+  through the passes, and Continuity is a tool taking *two* inputs — no universe directory
+  can express a manifest), and the genre scope is now stated where the rules are.
+
+### Fixed
+- **ADR 0008 vocabulary drift in the Continuity spec.** `object.test-continuity`,
+  `scene.test-suite-generated`, `scene.conformance-gap-detected`,
+  `scene.conformance-report-produced`, `canonical-glossary.yaml`, and
+  `docs/ARCHITECTURE.md` § layer taxonomy each still said "every **blocking** expected
+  outcome" — a severity that no longer exists. Left standing it would have been read as
+  the spec by whoever implements Layer 3 next. Every outcome is load-bearing; BR-CT3
+  governs all of them.
+- **Two surviving `BR-M` references** in `docs/BUSINESS-RULES.md` (ADR 0007's known limit:
+  a rename that leaves a reference in the catalogue teaches the next author that both
+  names are live). Released CHANGELOG entries keep the historical name by design.
+
+---
+
 ## [Unreleased — Continuity Priority 7, slice 1: the structured outcome format] — 2026-07-17
 
 The first slice of the Test Suite Validator (Goal #9), reshaped 2026-07-17 to the

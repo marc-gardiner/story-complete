@@ -24,6 +24,10 @@ rendering to whatever runner the consumer already has.
 No LLM is invoked. Generation is deterministic: the same universe produces byte-identical
 output on every run, which is what makes the golden fixture possible and what lets a
 later run diff its coverage against this one.
+
+Continuity applies to the **product-spec genre only**, gated by `continuity_applies` in
+`meta.genre-profiles.yaml`. A universe outside it is refused by name; it is never
+answered with an empty plan, which would be indistinguishable from a clean one.
 """
 
 from __future__ import annotations
@@ -54,7 +58,16 @@ _UNTESTABLE_STATUSES = frozenset({"stub", "deprecated"})
 _PLAN_VERSION = "1.0"
 
 
-class SpecNotValidError(Exception):
+class ContinuityRefused(Exception):
+    """Base for every reason generation refuses to run.
+
+    A refusal is always raised, never returned as an empty plan: an empty result is
+    indistinguishable from a clean one, and reading absence as approval is the failure
+    BR-G12 names at the universe root.
+    """
+
+
+class SpecNotValidError(ContinuityRefused):
     """The universe does not validate, so it cannot be a conformance baseline.
 
     Stubs generated from an incoherent graph assert incoherent things — an
@@ -62,6 +75,44 @@ class SpecNotValidError(Exception):
     the resulting suite is green about the wrong world. Refusing is the only honest
     outcome (`scene.test-suite-generated` § When It Goes Wrong).
     """
+
+
+class GenreNotApplicableError(ContinuityRefused):
+    """The universe's genre declares no implementation for Continuity to check.
+
+    Continuity checks a spec against a running implementation. A game campaign and a
+    serialized drama have none, so every scene would be reported uncovered by a test
+    suite that was never supposed to exist — the category error ADR 0008 corrected for
+    telemetry, one level up (`scene.test-suite-generated` § When It Goes Wrong).
+    """
+
+
+def _continuity_applies(genre: str) -> bool:
+    """Whether the Continuity arm runs for this genre, per the genre profile registry.
+
+    The genre is read, never assumed: `continuity_applies` lives in
+    `meta.genre-profiles.yaml` § check_override_keys, so a genre that opts in later
+    needs no change here (Rule #5 — meta files are the source of truth for schemas).
+    Absent from a profile it defaults to suppressed, which also covers a universe with
+    no genre at all: a capability is opted into, never inherited.
+    """
+    from nsm._common import _get_genre_profile, _load_check_override_keys
+
+    registry = _load_check_override_keys()
+    default = (registry.get("continuity_applies") or {}).get("default", "suppressed")
+    overrides = _get_genre_profile(genre).get("check_overrides") or {}
+    return overrides.get("continuity_applies", default) != "suppressed"
+
+
+def _applicable_genres() -> list[str]:
+    """The genres whose profiles opt into Continuity — named in the refusal message.
+
+    Derived rather than listed, so the refusal cannot claim a set that has drifted from
+    the registry it is quoting.
+    """
+    from nsm._common import _load_genre_profiles
+
+    return sorted(g for g in _load_genre_profiles() if _continuity_applies(g))
 
 
 def _prose_bullets(section: str) -> list[str]:
@@ -285,6 +336,23 @@ def generate(universe_dir: Path, universe_name: str) -> dict:
     universe_meta, serialized_nodes, edges = build_universe_payload(
         universe_dir, universe_name, resolve_templates=True
     )
+
+    # The genre gate runs *after* validation, not before, because an unvalidated genre
+    # is not a fact: `universe.genre` must name a registered profile, and Pass 1 blocks
+    # when it does not. Gating first would answer a broken universe with "your genre is
+    # ''", which diagnoses the symptom instead of the defect.
+    genre = universe_meta.get("genre", "")
+    if not _continuity_applies(genre):
+        applicable = ", ".join(_applicable_genres())
+        raise GenreNotApplicableError(
+            f"{universe_name} is genre '{genre or '(none declared)'}', and Continuity "
+            f"applies to: {applicable}. Continuity checks a spec against a running "
+            f"implementation; this universe declares none, so every scene would be "
+            f"reported uncovered by a test suite that was never meant to exist. "
+            f"Refusing by name rather than returning an empty plan — an empty plan "
+            f"reads as a clean one."
+        )
+
     return build_plan(
         {"universe": universe_meta, "nodes": serialized_nodes, "edges": edges}
     )
@@ -310,7 +378,7 @@ def main() -> None:
 
     try:
         plan = generate(universe_dir, args.universe)
-    except SpecNotValidError as exc:
+    except ContinuityRefused as exc:
         print(f"REFUSED: {exc}", file=sys.stderr)
         raise SystemExit(1)
 
