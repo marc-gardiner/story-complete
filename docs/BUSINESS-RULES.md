@@ -267,13 +267,23 @@ shape as the refusal for a universe that does not validate, and the same princip
 
 | BR ID | Validator Rule | Source | Layer | Sev | Condition | Fixture | Status |
 |---|---|---|---|---|---|---|---|
-| BR-CT1 | manifest is extracted, not self-reported | `docs/ARCHITECTURE.md` § layer taxonomy | 0 | block | A conformance run is requested against a manifest that was not produced by the deterministic extractor (no extraction provenance record) | `test.continuity-unextracted-manifest` | GAP |
+| BR-CT1 | manifest is extracted, not self-reported | `docs/ARCHITECTURE.md` § layer taxonomy; format spec `docs/CONTINUITY-MANIFEST.md` | 0 | block | A conformance run is requested against a manifest with no `provenance` block, a `provenance` that is not an object, or one missing any of `extractor`, `method`, `collected_at`. Rejected unread — no other layer runs | `test.continuity-unextracted-manifest` | ACTIVE |
 | BR-CT2 | every active scene has a covering test | `docs/ROADMAP.md` § 9 | 2 | block | An active, non-stub scene in the spec graph has no test entry carrying its scene ID | `test.continuity-uncovered-scene` | GAP |
 | BR-CT3 | every outcome maps to an assertion | structured outcome format spec (ROADMAP § 9) | 3 | block | An `expected_outcomes[]` entry's stable outcome ID appears in no test assertion. Every outcome is load-bearing ([ADR 0008](decisions/0008-every-outcome-is-load-bearing.md)) — there is no severity to exempt one | `test.continuity-unasserted-outcome` | GAP |
 | BR-CT4 | adversarial cases have negative tests | `docs/ROADMAP.md` § 9 | 3 | warn | A `## When It Goes Wrong` case has no covering negative test | `test.continuity-uncovered-adversarial` | GAP |
 | BR-CT5 | rules_in_effect NFR checks present | `docs/ROADMAP.md` § 9 | 3 | warn | A scene's `rules_in_effect` rule has no corresponding NFR check in the suite | `test.continuity-uncovered-nfr` | GAP |
 | BR-CT6 | stale eval_result is conformance unknown | `docs/ARCHITECTURE.md` § layer taxonomy | 3 | warn | The scene's latest `eval_result` records an outcome-block hash that no longer matches the scene — the conformance claim predates the current spec. Scope of the hash is `expected_outcomes` + `world_change` + `pass_threshold`, fixed permanently ([ADR 0006](decisions/0006-ratification-canonicalization.md); `meta.schema.yaml` § `outcome_block_canonicalization`) | `test.continuity-stale-eval` | GAP |
 | BR-CT7 | LLM findings never block | `docs/ARCHITECTURE.md` § severity policy | 4 | block (meta) | A Layer 4 (semantic) finding is emitted at blocking severity — the report generator itself violates the determinism boundary | `test.continuity-semantic-severity` | GAP |
+
+**The manifest `kind` vocabulary reuses `coverage_role`.** BR-CT4 has to know which
+tests are negative tests, and `coverage_role` already answers exactly that question on the
+spec side. A manifest-side vocabulary would be a second statement of the same distinction
+— and would need a translation table between spec-side `adversarial` and
+implementation-side `negative` forever, which is where the drift would live (ADR 0005).
+One vocabulary, one registry (`enum_values.coverage_role`), **two enforcement points**:
+Pass 1 checks node headers (BR-S16), Layer 1 checks the manifest, because a manifest is
+not a node and Pass 1 never sees one. The checker reads the registry rather than restating
+it, so a new coverage role is enforced in both places by adding it once.
 
 **Prerequisite — SHIPPED (schema v1.13, Priority 7 slice 1).** BR-CT3 requires the
 structured outcome format — every outcome carries a stable ID (`{scene-id}/o{n}`) in the
