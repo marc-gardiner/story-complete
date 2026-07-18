@@ -33,7 +33,7 @@ Test fixture — minimal content.
 Test fixture — minimal content.
 
 ## Expected Outcomes
-- outcome: profile-status is set to complete. `severity: blocking`
+- outcome: profile-status is set to complete.
 
 ## When It Goes Wrong
 scene.set-incomplete also runs and sets a conflicting value.

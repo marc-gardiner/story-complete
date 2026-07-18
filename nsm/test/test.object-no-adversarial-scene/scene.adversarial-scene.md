@@ -26,7 +26,7 @@ Test fixture — not evaluated for prose quality.
 Test fixture.
 
 ## Expected Outcomes
-- The adversarial condition is surfaced. `severity: blocking`
+- The adversarial condition is surfaced.
 
 ## When It Goes Wrong
 Test fixture.

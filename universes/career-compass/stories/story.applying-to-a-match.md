@@ -55,10 +55,10 @@ In `scene.application-action`, she returns to her saved result and clicks throug
 
 ## How We Know It Worked
 
-1. **Character saved at least one result** — `scene.saving-a-result` world_change recorded. `severity: blocking`
-2. **Character initiated an external application** — `scene.application-action` world_change recorded. `severity: blocking`
-3. **The external posting matched the saved result** — title, employer, and role type consistent. `severity: blocking`
-4. **`rule.data-privacy` enforced at the handoff** — no profile data transmitted to the external employer. `severity: blocking`
+1. **Character saved at least one result** — `scene.saving-a-result` world_change recorded.
+2. **Character initiated an external application** — `scene.application-action` world_change recorded.
+3. **The external posting matched the saved result** — title, employer, and role type consistent.
+4. **`rule.data-privacy` enforced at the handoff** — no profile data transmitted to the external employer.
 
 ## Where It Can Go Wrong
 

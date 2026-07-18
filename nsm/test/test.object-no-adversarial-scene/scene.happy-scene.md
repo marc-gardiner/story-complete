@@ -26,7 +26,7 @@ Test fixture — not evaluated for prose quality.
 Test fixture.
 
 ## Expected Outcomes
-- Character successfully interacts with the object. `severity: blocking`
+- Character successfully interacts with the object.
 
 ## When It Goes Wrong
 Test fixture.

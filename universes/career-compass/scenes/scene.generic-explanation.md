@@ -58,6 +58,6 @@ The explanation reads: "Your healthcare background is relevant to this healthcar
 
 ## Expected Outcomes (adversarial verification)
 
-- **The character cannot extract specific evidence from the explanation** — a character who reads the explanation and cannot identify which of her profile entries drove the ranking has received a generic explanation. `severity: blocking`
-- **The character's trust level has not advanced** — `explanation-generic` is recorded, not `trust-conditional`. `severity: blocking`
-- **The system has not poisoned the well beyond recovery** — one generic explanation should not cause the character to abandon the product; the recovery path (running another search, reviewing a different result) must remain open. `severity: warning`
+- **The character cannot extract specific evidence from the explanation** — a character who reads the explanation and cannot identify which of her profile entries drove the ranking has received a generic explanation.
+- **The character's trust level has not advanced** — `explanation-generic` is recorded, not `trust-conditional`.
+- **The system has not poisoned the well beyond recovery** — one generic explanation should not cause the character to abandon the product; the recovery path (running another search, reviewing a different result) must remain open.

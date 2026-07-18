@@ -21,7 +21,7 @@ Test fixture — not evaluated for prose quality.
 ## The Interaction
 Test fixture.
 ## Expected Outcomes
-- Test fixture. `severity: blocking`
+- Test fixture.
 ## When It Goes Wrong
 Test fixture.
 ## World Change

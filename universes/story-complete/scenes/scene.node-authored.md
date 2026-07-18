@@ -95,11 +95,11 @@ The file is saved. The node is ready for the validator.
 
 ## Expected Outcomes
 
-- **The node file has all required fields populated with valid values** — no empty required fields, no invalid enum values. `severity: blocking`
-- **The node file has all required prose sections** — correct header text, content present, not placeholder. `severity: blocking`
-- **All node IDs referenced in `connections` exist as files in the universe** — no forward references to nodes not yet authored. `severity: blocking`
-- **The `id` field matches the file prefix and the kebab-case filename** — `character.spec-author` in a file named `character.spec-author.md`. `severity: blocking`
-- **The prose in the Setup section is specific enough to serve as a fixture input** — not "the character has done some things" but a reference to specific prior scenes, outcomes, or world-state conditions. `severity: warning`
+- **The node file has all required fields populated with valid values** — no empty required fields, no invalid enum values.
+- **The node file has all required prose sections** — correct header text, content present, not placeholder.
+- **All node IDs referenced in `connections` exist as files in the universe** — no forward references to nodes not yet authored.
+- **The `id` field matches the file prefix and the kebab-case filename** — `character.spec-author` in a file named `character.spec-author.md`.
+- **The prose in the Setup section is specific enough to serve as a fixture input** — not "the character has done some things" but a reference to specific prior scenes, outcomes, or world-state conditions.
 
 ## When It Goes Wrong
 

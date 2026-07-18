@@ -111,10 +111,10 @@ This scene completes when all three shelters are built and all three pigs are at
 
 ## Expected Outcomes
 
-- **Each pig's material choice is traceable to a distinct but coherent reasoning** — efficiency, proportionality, maximum caution — none of which is framed as foolish. `severity: blocking`
-- **The three shelters are built** — world_change `shelters_built: 3` is produced; this is the precondition for the entry conditions of `story.three-pigs-survival`. `severity: blocking`
-- **{{primary_character.name}}'s invitation is explicit** — "if yours falls, come to mine" must be said (or clearly implied); it is the narrative permission that enables the later preconditions `first-pig-escaped` and `both-pigs-escaped`. `severity: blocking`
-- **`rule.structural-integrity` is present but not yet activated** — the rule governs what will happen; the pigs cannot query it; the scene acknowledges the rule's existence in the world without making it visible to the characters. `severity: warning`
+- **Each pig's material choice is traceable to a distinct but coherent reasoning** — efficiency, proportionality, maximum caution — none of which is framed as foolish.
+- **The three shelters are built** — world_change `shelters_built: 3` is produced; this is the precondition for the entry conditions of `story.three-pigs-survival`.
+- **{{primary_character.name}}'s invitation is explicit** — "if yours falls, come to mine" must be said (or clearly implied); it is the narrative permission that enables the later preconditions `first-pig-escaped` and `both-pigs-escaped`.
+- **`rule.structural-integrity` is present but not yet activated** — the rule governs what will happen; the pigs cannot query it; the scene acknowledges the rule's existence in the world without making it visible to the characters.
 
 ## When It Goes Wrong
 

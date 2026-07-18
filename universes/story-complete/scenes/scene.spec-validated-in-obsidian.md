@@ -102,10 +102,10 @@ The feedback loop is complete: the spec-author authored, corrected, and validate
 
 ## Expected Outcomes
 
-- **Validation failures are displayed inline within 2 seconds of file save** — the feedback latency does not force a terminal context switch to remain efficient. `severity: blocking`
-- **Every inline annotation includes the node ID, field path, and issue reason** — the annotation is actionable; the spec-author does not need to open the validator report to understand the issue. `severity: blocking`
-- **Re-saving after a correction clears the resolved annotation** — the plugin does not persist stale results; each save produces a fresh validation run. `severity: blocking`
-- **The spec-author corrects at least one issue without opening a terminal** — the closed feedback loop is demonstrated, not just available. `severity: warning`
+- **Validation failures are displayed inline within 2 seconds of file save** — the feedback latency does not force a terminal context switch to remain efficient.
+- **Every inline annotation includes the node ID, field path, and issue reason** — the annotation is actionable; the spec-author does not need to open the validator report to understand the issue.
+- **Re-saving after a correction clears the resolved annotation** — the plugin does not persist stale results; each save produces a fresh validation run.
+- **The spec-author corrects at least one issue without opening a terminal** — the closed feedback loop is demonstrated, not just available.
 
 ## When It Goes Wrong
 

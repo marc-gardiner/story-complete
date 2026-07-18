@@ -100,10 +100,10 @@ The character is not converting these insights into action. They are not A/B tes
 
 ## Expected Outcomes
 
-- **The character can identify at least one specific, non-obvious insight from the dashboard without applying any filters** — a referrer they did not expect, a page getting unexpected traffic, a country that surprises them. The insight must come from the data, not be inferable without it. `severity: blocking`
-- **The character reads the full dashboard in under two minutes** — legibility is a product requirement; the dashboard does not require training to interpret. `severity: blocking`
-- **The character's question ("what happened this week?") is answered** — not necessarily completely, but meaningfully; they leave with more useful understanding than they arrived with. `severity: blocking`
-- **The character does not feel surveilled by their own tool** — they understand exactly what the tool collected; there is no data they did not expect to see; no metric prompts the thought "wait, how does it know that?" `severity: warning`
+- **The character can identify at least one specific, non-obvious insight from the dashboard without applying any filters** — a referrer they did not expect, a page getting unexpected traffic, a country that surprises them. The insight must come from the data, not be inferable without it.
+- **The character reads the full dashboard in under two minutes** — legibility is a product requirement; the dashboard does not require training to interpret.
+- **The character's question ("what happened this week?") is answered** — not necessarily completely, but meaningfully; they leave with more useful understanding than they arrived with.
+- **The character does not feel surveilled by their own tool** — they understand exactly what the tool collected; there is no data they did not expect to see; no metric prompts the thought "wait, how does it know that?"
 
 ## When It Goes Wrong
 

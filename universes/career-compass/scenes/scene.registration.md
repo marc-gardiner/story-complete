@@ -69,9 +69,9 @@ The form presents two required fields: email address and password. {{primary_cha
 
 ## Expected Outcomes
 
-- **`registration-submitted` outcome recorded** — an unverified account exists for the character's email. `severity: blocking`
-- **The form required only email and password** — job title, current employer, and career goals are not asked here. `severity: blocking`
-- **The system communicated that a verification email was sent** — the handoff to the next step must be explicit. `severity: blocking`
+- **`registration-submitted` outcome recorded** — an unverified account exists for the character's email.
+- **The form required only email and password** — job title, current employer, and career goals are not asked here.
+- **The system communicated that a verification email was sent** — the handoff to the next step must be explicit.
 
 ## When It Goes Wrong
 

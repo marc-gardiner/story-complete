@@ -32,7 +32,7 @@ Scene executes after state-x is in the world.
 
 ## Expected Outcomes
 
-- The typed precondition resolves. `severity: blocking`
+- The typed precondition resolves.
 
 ## When It Goes Wrong
 

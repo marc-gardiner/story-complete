@@ -73,12 +73,32 @@ def test_t2_non_telemetry_criteria_skipped():
 
 # ─── T3: blocking outcome without telemetry ───────────────────────────────────
 
-def test_t3_blocking_outcome_without_telemetry_warns():
+def test_unbound_outcome_produces_no_per_outcome_finding():
+    """BR-T1 was retired (ADR 0008): one number, not one warning per outcome.
+
+    97 individually unclearable warnings on a single universe is the erosion BR-G14
+    exists to prevent. The specifics stay reachable via --telemetry-gaps.
+    """
     scene = _make_node("scene.a", extra={
-        "expected_outcomes": [{"severity": "blocking", "outcome": "something happens"}]
+        "expected_outcomes": [{"id": "scene.a/o1", "outcome": "x"}]
     })
-    issues = _run(scenes={"scene.a": scene}, registry={"x": {}})
-    assert any(i.severity == "warn" and "no telemetry" in i.reason for i in issues)
+    issues = _run(scenes={"scene.a": scene}, registry={"e": {}})
+    assert not [i for i in issues if i.field.endswith(".telemetry")], (
+        "an uninstrumented outcome is a coverage fact, not a per-outcome finding"
+    )
+
+
+def test_telemetry_gaps_lists_the_unbound_outcomes():
+    """The detail behind the number, so the gap stays actionable."""
+    from nsm._pass3_telemetry import telemetry_gaps
+
+    scene = _make_node("scene.a", extra={
+        "expected_outcomes": [
+            {"id": "scene.a/o1", "outcome": "bound", "telemetry": {"event": "e"}},
+            {"id": "scene.a/o2", "outcome": "unbound"},
+        ]
+    })
+    assert telemetry_gaps({"scene.a": scene}) == [("scene.a", "scene.a/o2")]
 
 
 def test_t3_blocking_outcome_with_telemetry_no_warn():
@@ -105,9 +125,22 @@ def test_t4_coverage_inform_emitted_when_blocking_outcomes_present():
     assert any(i.severity == "inform" and "telemetry coverage" in i.reason for i in issues)
 
 
-def test_t4_no_blocking_outcomes_no_inform():
-    scene = _make_node("scene.a", extra={
-        "expected_outcomes": [{"severity": "warn", "outcome": "x"}]
-    })
+def test_t4_no_structured_outcomes_no_inform():
+    """The summary describes structured outcomes; with none there is nothing to report."""
+    scene = _make_node("scene.a", extra={})
     issues = _run(scenes={"scene.a": scene}, registry={"x": {}})
     assert not any("telemetry coverage" in i.reason for i in issues)
+
+
+def test_t4_counts_every_outcome_not_just_opted_in_ones():
+    """Every outcome is load-bearing (ADR 0008) — there is no severity to opt in with."""
+    scene = _make_node("scene.a", extra={
+        "expected_outcomes": [
+            {"id": "scene.a/o1", "outcome": "bound", "telemetry": {"event": "e"}},
+            {"id": "scene.a/o2", "outcome": "unbound"},
+        ]
+    })
+    issues = _run(scenes={"scene.a": scene}, registry={"e": {}})
+    inform = next(i for i in issues if "telemetry coverage" in i.reason)
+    assert "1/2" in inform.reason
+    assert "--telemetry-gaps" in inform.reason, "the number must name how to get the detail"

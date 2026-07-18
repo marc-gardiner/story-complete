@@ -26,7 +26,7 @@ Test fixture — not evaluated for prose quality.
 Test fixture.
 
 ## Expected Outcomes
-- Character enters the story. `severity: blocking`
+- Character enters the story.
 
 ## When It Goes Wrong
 Test fixture.

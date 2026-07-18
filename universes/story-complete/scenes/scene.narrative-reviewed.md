@@ -118,11 +118,11 @@ One question emerges: the stub objects (`object.llm-authoring-layer`, `object.ob
 
 ## Expected Outcomes
 
-- **{{character.name}} can name the bounded context candidates from the object nodes** — without prompting from the spec-author. `severity: blocking`
-- **{{character.name}} can trace at least one complete event flow from the world_change chain** — the validation pipeline event flow is the primary example. `severity: blocking`
-- **{{character.name}} can state every rule assertion as a measurable NFR contract** — not as prose aspiration but as the exact assertion field value. `severity: blocking`
-- **The review produces no open questions that should have been in the spec** — questions about design decisions are expected; questions about what the spec means are spec failures. `severity: warning`
-- **{{character.name}} distinguishes active and stub capabilities without the spec-author having to explain the stub concept** — the status field is self-explanatory in context. `severity: warning`
+- **{{character.name}} can name the bounded context candidates from the object nodes** — without prompting from the spec-author.
+- **{{character.name}} can trace at least one complete event flow from the world_change chain** — the validation pipeline event flow is the primary example.
+- **{{character.name}} can state every rule assertion as a measurable NFR contract** — not as prose aspiration but as the exact assertion field value.
+- **The review produces no open questions that should have been in the spec** — questions about design decisions are expected; questions about what the spec means are spec failures.
+- **{{character.name}} distinguishes active and stub capabilities without the spec-author having to explain the stub concept** — the status field is self-explanatory in context.
 
 ## When It Goes Wrong
 

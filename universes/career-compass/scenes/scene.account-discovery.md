@@ -76,9 +76,9 @@ The `account-creation-intent` outcome is not recorded in any system state. It is
 
 ## Expected Outcomes
 
-- **Character proceeds to registration** — the threshold was crossed; she did not leave. `severity: blocking`
-- **The landing view did not require category self-selection** — a dropdown asking "What kind of job seeker are you?" before she has given the product any context would misrepresent the product's matching capability. `severity: blocking`
-- **The product framing was honest about what it does** — "AI-powered career matching" is acceptable; overclaiming ("we guarantee interviews") is not; the character who is told a system is smarter than it is will distrust it more when it underdelivers. `severity: warning`
+- **Character proceeds to registration** — the threshold was crossed; she did not leave.
+- **The landing view did not require category self-selection** — a dropdown asking "What kind of job seeker are you?" before she has given the product any context would misrepresent the product's matching capability.
+- **The product framing was honest about what it does** — "AI-powered career matching" is acceptable; overclaiming ("we guarantee interviews") is not; the character who is told a system is smarter than it is will distrust it more when it underdelivers.
 
 ## When It Goes Wrong
 

@@ -32,7 +32,7 @@ Test fixture — not evaluated for prose quality.
 
 ## Expected Outcomes
 
-- Not reached — Pass 1 blocks. `severity: blocking`
+- Not reached — Pass 1 blocks.
 
 ## When It Goes Wrong
 

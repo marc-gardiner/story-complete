@@ -61,25 +61,21 @@
     {
       "id": "scene.profile-completion/o1",
       "outcome": "object.onboarding outcome profile-saved is recorded",
-      "severity": "blocking",
       "telemetry": { "event": "profile.completed" }
     },
     {
       "id": "scene.profile-completion/o2",
       "outcome": "The system accepted the caregiving gap without friction or penalty",
-      "severity": "blocking",
       "telemetry": { "event": "profile.gap-accepted" }
     },
     {
       "id": "scene.profile-completion/o3",
       "outcome": "Character understands what happens next after submitting",
-      "severity": "blocking",
       "telemetry": { "event": "profile.submission-confirmed" }
     },
     {
       "id": "scene.profile-completion/o4",
       "outcome": "character.profile_entries meets the completeness threshold for confident matching",
-      "severity": "blocking",
       "telemetry": { "event": "profile.completed" }
     }
   ]
@@ -114,12 +110,12 @@ She submits. The profile has `profile_entries >= {{object.completeness_threshold
 
 ## Expected Outcomes
 
-- **`object.onboarding outcome: profile-saved` is recorded** — this is the primary postcondition; without it, `scene.first-match-encounter` is unreachable. `severity: blocking`
-- **`character.profile_entries >= {{object.completeness_thresholds.complete_threshold}}`** — the threshold that distinguishes this scene from the sparse path. `severity: blocking`
-- **The system accepted the caregiving gap without friction** — a field that asks "what were you doing during this period?" must not penalise an honest answer. Any system behaviour that makes {{primary_character.name}} feel she should hide the gap is a failure of this scene. `severity: blocking`
-- **{{primary_character.name}} understands what happens next** — she submitted her profile; she should see a clear signal that the system is now doing something with it. Submitting to a black box is not a resolved interaction. `severity: blocking`
-- **The form communicated why the requested data matters** — not in a modal or tooltip, but in the framing of the questions themselves; {{primary_character.name}} should leave knowing roughly how her inputs map to her results. `severity: warning`
-- **The tone of the interface matched {{primary_character.name}}'s scepticism without amplifying it** — clinical and neutral is better than cheerful and generic. `severity: warning`
+- **`object.onboarding outcome: profile-saved` is recorded** — this is the primary postcondition; without it, `scene.first-match-encounter` is unreachable.
+- **`character.profile_entries >= {{object.completeness_thresholds.complete_threshold}}`** — the threshold that distinguishes this scene from the sparse path.
+- **The system accepted the caregiving gap without friction** — a field that asks "what were you doing during this period?" must not penalise an honest answer. Any system behaviour that makes {{primary_character.name}} feel she should hide the gap is a failure of this scene.
+- **{{primary_character.name}} understands what happens next** — she submitted her profile; she should see a clear signal that the system is now doing something with it. Submitting to a black box is not a resolved interaction.
+- **The form communicated why the requested data matters** — not in a modal or tooltip, but in the framing of the questions themselves; {{primary_character.name}} should leave knowing roughly how her inputs map to her results.
+- **The tone of the interface matched {{primary_character.name}}'s scepticism without amplifying it** — clinical and neutral is better than cheerful and generic.
 
 ## When It Goes Wrong
 

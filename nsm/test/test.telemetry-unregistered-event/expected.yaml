@@ -14,7 +14,7 @@ warnings:
     field: expected_outcomes[0].telemetry.event
     severity: warn
 informs:
-  - node_id: universe
+  - node_id: universe.test-product
     pass: 3
     field: instrumentation
     severity: inform

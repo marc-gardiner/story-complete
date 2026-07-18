@@ -97,10 +97,10 @@ Alongside the stubs, the validator computes the coverage map: scene ID → cover
 
 ## Expected Outcomes
 
-- **Every active scene in the serialized universe has exactly one emitted stub** — no scene is silently skipped; stubs are deduplicated. `severity: blocking`
-- **Every assertion in every stub carries the stable outcome ID of the Expected Outcomes entry it covers** — traceability is established at generation time, not reconstructed later. `severity: blocking`
-- **Generation is deterministic** — the same serialized universe produces the same stubs and the same coverage map on every run. `severity: blocking`
-- **Adversarial cases and NFR checks appear in the stub whenever the scene declares them** — When It Goes Wrong entries and rules_in_effect are carried through, not dropped. `severity: warning`
+- **Every active scene in the serialized universe has exactly one emitted stub** — no scene is silently skipped; stubs are deduplicated.
+- **Every assertion in every stub carries the stable outcome ID of the Expected Outcomes entry it covers** — traceability is established at generation time, not reconstructed later.
+- **Generation is deterministic** — the same serialized universe produces the same stubs and the same coverage map on every run.
+- **Adversarial cases and NFR checks appear in the stub whenever the scene declares them** — When It Goes Wrong entries and rules_in_effect are carried through, not dropped.
 
 ## When It Goes Wrong
 
