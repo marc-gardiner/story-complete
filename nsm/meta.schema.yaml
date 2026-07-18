@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.14"
+version: "1.15"
 description: >
   Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,20 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.15": >
+    Re-pointed the BR-CT6 outcome-block fingerprint and documented its scope permanently
+    in ratification_semantics.outcome_block_canonicalization. It covered world_change +
+    pass_threshold + the ## Expected Outcomes PROSE section; it now covers
+    expected_outcomes + world_change + pass_threshold, read from the header, and no prose
+    at all. The v1.13 entry below flagged this as a slice-3 dependency: the
+    machine-readable outcomes moved into the header array in v1.13, and that array is
+    what Layer 3 matches against, so the fingerprint was pointed at the human mirror
+    while the checker read the contract.
+    Timing is the whole point. Per ADR 0006 the scope freezes permanently at the first
+    eval_result that embeds a hash, so this is the last moment it can be corrected —
+    the eval-writer lands two steps later. NOT BREAKING: no eval_result node exists in
+    any universe, so no recorded hash changes and no conformance claim is invalidated.
+    No node requires a change; no field was added or removed. Schema documentation only.
   "1.14": >
     REMOVED expected_outcomes[].severity and enum_values.outcome_severity, with the
     expected_outcomes[].severity row in enum_enforcement. Every expected outcome is
@@ -325,7 +339,26 @@ ratification_semantics:
     newlines (collapsed to one). No Unicode normalization, no reflowing: the bytes the
     human read are the bytes the hash covers. Implemented once in nsm/_canonical.py and
     shared by the signer (nsm-ratify) and the checker (BR-S19); BR-CT6 (Continuity
-    staleness) consumes the same primitive at outcome-block scope.
+    staleness) consumes the same primitive at outcome-block scope, defined below.
+  outcome_block_canonicalization: >
+    The BR-CT6 fingerprint — the second consumer of the one fingerprint. Scope: the
+    scene header's expected_outcomes, world_change and pass_threshold, key-sorted by the
+    same deterministic serializer the node hash uses. Nothing else. An eval_result
+    records this hash at run time, and a scene whose current hash no longer matches is
+    reported conformance unknown, never passing (ARCHITECTURE.md § staleness).
+    Fixed permanently from the first eval_result that embeds one, exactly as the node
+    canonicalization is fixed from the first signature (ADR 0006).
+    Prose is deliberately excluded, including the ## Expected Outcomes section this scope
+    originally covered. expected_outcomes[] is what Layer 3 matches against; the prose is
+    the human mirror of it. Hashing the mirror would report stale on a reworded bullet
+    and stay silent on an assertion_expression that changed underneath the claim — and a
+    staleness signal that fires on cosmetic edits is one authors learn to ignore (BR-G14).
+    On a prose-only scene this means an outcomes edit no longer invalidates the eval;
+    that scene has no stable outcome IDs, so its conformance state is already unknown and
+    there is no claim there to invalidate.
+    The whole expected_outcomes array is covered, not a chosen subset: hashing too much
+    costs a needless re-run, hashing too little makes a conformance claim silently wrong
+    about the current spec. Under permanence, prefer the conservative error.
   validation_rules:
     pass_1:
       stale_signature:
