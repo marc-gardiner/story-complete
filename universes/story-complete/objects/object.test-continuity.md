@@ -44,6 +44,8 @@
 
 The Test Continuity validator is the first arm of Continuity — the conformance triad that checks generated implementation artifacts against the spec graph. AI harnesses generate; Continuity checks. The spec is the script the implementation is checked against.
 
+Its output in generation mode is a **language-neutral test plan**, not runnable test code. The plan names, per scene, the setup chain, the assertions with their stable outcome IDs, the adversarial cases, the NFR checks, and the pass bar; rendering it into a runner is the harness's work, not this validator's. That boundary is the product's own — Story Complete produces validated input, harnesses generate artifacts — and it is also practical: Layer 0 extraction is runner-native and client-side, so the consumer's stack is not knowable here.
+
 This arm answers one question deterministically: **does the implementation's test suite cover and pass what the spec declares?** It reads the serialized universe (`object.serialized-universe`) — never raw markdown — and runs the five-layer sequence defined in `docs/ARCHITECTURE.md` § The continuity layer taxonomy:
 
 - **Layer 0 — Extraction.** The test manifest is derived from the implementation artifact by deterministic extraction (test collection), never accepted as an unverified self-description. A manifest without extraction provenance is rejected. Observed behaviour over described behaviour.
