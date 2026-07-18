@@ -38,6 +38,16 @@ MANUAL_ONLY_PREFIXES = ("BR-G",)
 SEV1_BROKEN: set[str] = set()  # No rules currently classified SEV-1
 
 
+class DuplicateRuleIdError(Exception):
+    """Two catalogue rows claim the same BR ID — BR-G17.
+
+    A BR ID is an identity. Parsing identities into a set merges duplicates rather
+    than colliding them, so the catalogue documents two rules while the report counts
+    one, one of them silently inherits the other's fixture coverage, and the run stays
+    green. Fatal at parse time, naming every row that claims the ID.
+    """
+
+
 def _is_manual(br_id: str) -> bool:
     return any(br_id.startswith(pfx) for pfx in MANUAL_ONLY_PREFIXES)
 
@@ -51,6 +61,25 @@ def _find_project_root(start: Path) -> Path:
         if parent == current:
             break
     return Path.cwd()
+
+
+_CATEGORY_HEADING = re.compile(r"^##\s+Category\b.*$", re.MULTILINE)
+_ANY_H2 = re.compile(r"^##\s+.*$", re.MULTILINE)
+
+
+def _category_spans(text: str) -> list[tuple[int, int]]:
+    """Character ranges of the `## Category N` sections — where rules are defined.
+
+    A rule is defined once, in a category table. The Gap Summary and any other H2
+    section may reference the same ID; those are cross-references, not definitions,
+    and BR-G17 does not apply to them.
+    """
+    boundaries = [m.start() for m in _ANY_H2.finditer(text)] + [len(text)]
+    spans: list[tuple[int, int]] = []
+    for m in _CATEGORY_HEADING.finditer(text):
+        end = next(b for b in boundaries if b > m.start())
+        spans.append((m.start(), end))
+    return spans
 
 
 def extract_br_ids_from_catalog(
@@ -71,14 +100,38 @@ def extract_br_ids_from_catalog(
 
     all_ids: set[str] = set()
     gap_ids: set[str] = set()
+    # BR-G17: an ID is an identity. Track every row that *defines* one, so a duplicate
+    # collides here rather than being absorbed by the set below.
+    #
+    # Scope is the `## Category N` tables — those are where a rule is defined. The Gap
+    # Summary lists some of the same IDs again as cross-references; a rule appearing in
+    # both is the document working, not a collision.
+    claimed_at: dict[str, list[int]] = {}
+    definition_spans = _category_spans(text)
 
     for m in row_pattern.finditer(text):
         br_id = m.group(1)
         rest = m.group(2)
+        if any(start <= m.start() < end for start, end in definition_spans):
+            line_no = text.count("\n", 0, m.start()) + 1
+            claimed_at.setdefault(br_id, []).append(line_no)
         all_ids.add(br_id)
         # Exclude GAP rules (not yet implemented) and DEPRECATED rules (retired)
         if re.search(r"\|\s*(GAP|DEPRECATED)\s*\|?\s*$", rest):
             gap_ids.add(br_id)
+
+    duplicates = {bid: lines for bid, lines in claimed_at.items() if len(lines) > 1}
+    if duplicates:
+        detail = "; ".join(
+            f"{bid} claimed on lines {', '.join(str(n) for n in lines)}"
+            for bid, lines in sorted(duplicates.items())
+        )
+        raise DuplicateRuleIdError(
+            f"{catalog_path}: a BR ID identifies exactly one rule, but {detail}. "
+            "Two rows sharing an ID merge into one rule that inherits the other's "
+            "fixture coverage, and the run stays green (BR-G17). Give each rule its "
+            "own ID."
+        )
 
     machine_ids: set[str] = {
         bid for bid in all_ids
@@ -148,7 +201,13 @@ def check_coverage(
     """
     messages: list[str] = []
 
-    all_ids, machine_ids, gap_ids = extract_br_ids_from_catalog(catalog_path)
+    try:
+        all_ids, machine_ids, gap_ids = extract_br_ids_from_catalog(catalog_path)
+    except DuplicateRuleIdError as exc:
+        # The parser raises so callers can catch the type; the CLI renders it as a
+        # normal blocking failure rather than a traceback (BR-G17).
+        return False, [f"[coverage] FAIL: {exc}"]
+
     if not all_ids:
         messages.append(
             f"[coverage] WARN: no BR IDs found in {catalog_path} — "
