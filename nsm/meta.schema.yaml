@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.15"
+version: "1.16"
 description: >
   Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,20 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.16": >
+    Continuity write-back. Added eval_result.outcome_block_sha (REQUIRED) — the scene's
+    outcome-block hash at run time, which is what makes BR-CT6 staleness checkable: a
+    scene whose current hash no longer matches its latest eval_result is conformance
+    unknown, never passing. This is the field ADR 0006 has been waiting for, and writing
+    the first one freezes the v1.15 fingerprint scope permanently.
+    Added eval_result.sealed (optional) — { on, sha }, the node's own content hash at
+    write time, enforcing BR-S21 immutability. `sealed` is added to the fields excluded
+    from the content hash, alongside ratified and status, for the same reason ratified is
+    excluded: a hash cannot include itself. THIS IS NOT A CANONICALIZATION CHANGE in the
+    sense ADR 0006 forbids — the exclusion is a dict filter, and filtering a key that no
+    existing node carries is a no-op, so every signature written before this version
+    still verifies. Verified against the corpus: no node declares `sealed`.
+    BREAKING only for eval_result nodes, of which the corpus contains none.
   "1.15": >
     Re-pointed the BR-CT6 outcome-block fingerprint and documented its scope permanently
     in ratification_semantics.outcome_block_canonicalization. It covered world_change +
@@ -332,7 +346,8 @@ ratification_semantics:
     Fixed permanently — changing it breaks every signature ever written, with a failure
     that gives no hint why. The canonical form is: the JSON header parsed and
     re-serialized deterministically (keys sorted recursively, 2-space indent, non-ASCII
-    unescaped) with two fields excluded — ratified (a hash cannot include itself) and
+    unescaped) with three fields excluded — ratified (a hash cannot include itself),
+    sealed (the same reason, for the BR-S21 self-hash an eval_result carries), and
     status (authoring completeness is orthogonal to approval; a status flip carries no
     content and must not invalidate a signature) — joined to the prose body normalized
     only for line endings (CRLF to LF), per-line trailing whitespace, and trailing
@@ -1335,7 +1350,28 @@ node_types:
           inconclusive — run was interrupted or inputs did not satisfy preconditions.
       owned_by:
         description: Team or pipeline that produced this result
+      outcome_block_sha:
+        type: string
+        description: >
+          The scene's outcome-block hash at run time — sha256 over expected_outcomes +
+          world_change + pass_threshold (ratification_semantics.outcome_block_canonicalization).
+          Required, because it is the entire mechanism of BR-CT6: an eval_result without
+          one records a conformance claim with no way to tell whether it still describes
+          the scene, which is a claim that can never expire and therefore never be
+          trusted. A scene whose current hash differs from its latest eval_result's is
+          reported conformance unknown, never passing.
     optional_header_fields:
+      sealed:
+        description: >
+          The node's own content hash at write time — { on, sha } — recording that this
+          is the run record as originally written. An eval_result is evidence, not a
+          design artefact: it is never edited, and a new run writes a new node. A sha
+          that no longer matches blocks at Pass 1 (BR-S21); an absent block is not a
+          finding, exactly as an absent ratified block is not.
+          Computed by the same content_hash as a ratification signature, with `sealed`
+          excluded alongside `ratified` and `status` — a hash cannot include itself.
+        type: object
+        example: '{ "on": "2026-07-18", "sha": "4c1b…" }'
       ratified:
         description: >
           Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
@@ -1788,7 +1824,7 @@ pass1_required:
   object:      [version, owned_by, status]
   rule:        [version, owned_by, status, category, assertion, applies_to, review_frequency]
   condition:   [version, owned_by, status, assertion, satisfied_by]
-  eval_result: [version, owned_by, scene_id, run_date, pass_rate, threshold, result]
+  eval_result: [version, owned_by, scene_id, run_date, pass_rate, threshold, result, outcome_block_sha]
   arc:         [version, owned_by, status, stories]
   universe:    [version, owned_by, status, genre, universe_role]
 
