@@ -10,6 +10,64 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — Continuity Priority 7, slice 3 steps 5/6/8: the checker] — 2026-07-18
+
+The enforcement core. **BR-CT2, BR-CT3, BR-CT4, BR-CT5 promote GAP → ACTIVE; BR-CT8 is
+new.** Steps 5, 6 and 8 land together because a checker with no report format cannot emit
+anything, and a report format with nothing to report cannot be tested.
+
+### Added
+- **`tools/continuity_check.py`** — plan in, manifest in, report out. Pure and
+  deterministic: no filesystem, no clock, no network, no LLM, the same shape `build_plan`
+  has and for the same reason. A conformance claim that cannot be reproduced is not
+  evidence.
+- **Layer 2 (BR-CT2, block)** — references resolve **in both directions**. Every active
+  scene needs a covering test, *and* a manifest entry naming a scene the spec does not
+  contain is a broken reference rather than extra credit: it usually means the harness
+  invented a scene ID, and the tests hanging off it cover nothing the spec asked for.
+- **Layer 3** — **BR-CT3** (block) every outcome ID appears in some `asserts[]`;
+  **BR-CT4** (warn) a scene with When It Goes Wrong cases has a covering test of
+  `kind: adversarial`; **BR-CT5** (warn) every `rules_in_effect` rule is checked by a
+  covering test; **BR-CT8** (block) the declared `pass_threshold` is met.
+- **The violation contract** — every finding is a machine-readable object with a fixed
+  field order (`rule`, `layer`, `severity`, `scene`, `outcome_id`, `expected`, `actual`),
+  so two runs producing the same findings serialize identically and a consuming diff does
+  not churn. `--format json` emits the objects; `--format agent` renders each to its next
+  instruction **by deterministic template**; `--format text` is the same report without
+  the imperative, because a person reading their own repo already knows how to add a test.
+  The instruction text is never LLM-generated — a test asserts the rendering is a pure
+  function of the findings, which is what that promise has to mean mechanically.
+
+### Added — BR-CT8, because the plan named a check no rule owned
+The layer taxonomy has always said Layer 3 respects the scene's declared
+`pass_threshold`, but the catalogue had no ID for it. The one Layer 3 check that answers
+*"does the suite pass?"* rather than *"does it cover?"* would have been implemented
+against no rule — the drift the required sequence exists to prevent. It fires **only when
+the manifest carries `results[]`**: a collection-only manifest can answer coverage but not
+pass/fail, and reporting an unrun suite as passing is BR-G12's failure through another
+door. A skip is not a pass.
+
+### Notes
+- **Layers short-circuit.** A Layer 2 failure stops the run before Layer 3, mirroring "if
+  Pass 2 fails, Pass 3 is skipped". Otherwise every outcome of an unresolvable scene
+  reports unasserted, burying the single reference error that caused all of them.
+- **Conformance unknown is a state, not a pass.** A scene with no stable outcome IDs
+  cannot be Layer-3 checked; it is listed under `conformance_unknown` and the run does not
+  report `pass`.
+- **Layer 4 is stated as `not-run`, not omitted.** An absent semantic layer must not read
+  as a clean one. BR-CT7 ships with the layer it governs, in slice 4.
+- **Exit code 1 on block, 0 on warn** — deterministic findings gate a merge; nothing else
+  does (ADR 0003).
+
+### Verified against Story Complete itself
+The self-model is the first Continuity target, and the loop now closes on it end to end:
+`continuity_plan.py` → `extract_pytest.py` → `continuity_check.py` reports **2/23 scenes
+covered, 5/97 outcomes**, 21 blocking findings, each carrying the exact scene ID and a
+templated instruction. That number is the honest current state of the self-model's test
+coverage, and it is the first time the product has been able to say it.
+
+---
+
 ## [Unreleased — Continuity Priority 7, slice 3 step 4: the manifest and its extractor] — 2026-07-18
 
 The implementation-side input to a Continuity run, and the first honest producer of one.

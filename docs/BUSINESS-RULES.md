@@ -268,12 +268,28 @@ shape as the refusal for a universe that does not validate, and the same princip
 | BR ID | Validator Rule | Source | Layer | Sev | Condition | Fixture | Status |
 |---|---|---|---|---|---|---|---|
 | BR-CT1 | manifest is extracted, not self-reported | `docs/ARCHITECTURE.md` § layer taxonomy; format spec `docs/CONTINUITY-MANIFEST.md` | 0 | block | A conformance run is requested against a manifest with no `provenance` block, a `provenance` that is not an object, or one missing any of `extractor`, `method`, `collected_at`. Rejected unread — no other layer runs | `test.continuity-unextracted-manifest` | ACTIVE |
-| BR-CT2 | every active scene has a covering test | `docs/ROADMAP.md` § 9 | 2 | block | An active, non-stub scene in the spec graph has no test entry carrying its scene ID | `test.continuity-uncovered-scene` | GAP |
-| BR-CT3 | every outcome maps to an assertion | structured outcome format spec (ROADMAP § 9) | 3 | block | An `expected_outcomes[]` entry's stable outcome ID appears in no test assertion. Every outcome is load-bearing ([ADR 0008](decisions/0008-every-outcome-is-load-bearing.md)) — there is no severity to exempt one | `test.continuity-unasserted-outcome` | GAP |
-| BR-CT4 | adversarial cases have negative tests | `docs/ROADMAP.md` § 9 | 3 | warn | A `## When It Goes Wrong` case has no covering negative test | `test.continuity-uncovered-adversarial` | GAP |
-| BR-CT5 | rules_in_effect NFR checks present | `docs/ROADMAP.md` § 9 | 3 | warn | A scene's `rules_in_effect` rule has no corresponding NFR check in the suite | `test.continuity-uncovered-nfr` | GAP |
+| BR-CT2 | every active scene has a covering test | `docs/ROADMAP.md` § 9 | 2 | block | An active, non-stub scene in the spec graph has no test entry carrying its scene ID, or a manifest entry names a scene the plan does not contain | `test.continuity-uncovered-scene` | ACTIVE |
+| BR-CT3 | every outcome maps to an assertion | structured outcome format spec (ROADMAP § 9) | 3 | block | An `expected_outcomes[]` entry's stable outcome ID appears in no test assertion. Every outcome is load-bearing ([ADR 0008](decisions/0008-every-outcome-is-load-bearing.md)) — there is no severity to exempt one | `test.continuity-unasserted-outcome` | ACTIVE |
+| BR-CT4 | adversarial cases have negative tests | `docs/ROADMAP.md` § 9 | 3 | warn | A scene declaring `## When It Goes Wrong` cases has no covering test of `kind: adversarial` | `test.continuity-uncovered-adversarial` | ACTIVE |
+| BR-CT5 | rules_in_effect NFR checks present | `docs/ROADMAP.md` § 9 | 3 | warn | A scene's `rules_in_effect` rule appears in no covering test's `nfr_checks[]` | `test.continuity-uncovered-nfr` | ACTIVE |
 | BR-CT6 | stale eval_result is conformance unknown | `docs/ARCHITECTURE.md` § layer taxonomy | 3 | warn | The scene's latest `eval_result` records an outcome-block hash that no longer matches the scene — the conformance claim predates the current spec. Scope of the hash is `expected_outcomes` + `world_change` + `pass_threshold`, fixed permanently ([ADR 0006](decisions/0006-ratification-canonicalization.md); `meta.schema.yaml` § `outcome_block_canonicalization`) | `test.continuity-stale-eval` | GAP |
+| BR-CT8 | the declared pass_threshold is met | `docs/ARCHITECTURE.md` § layer taxonomy | 3 | block | A scene's covering tests were run and their pass rate is below the scene's declared `pass_threshold`. Fires only when the manifest carries `results[]` — a collection-only manifest is reported as such, never as passing | `test.continuity-threshold-unmet` | ACTIVE |
 | BR-CT7 | LLM findings never block | `docs/ARCHITECTURE.md` § severity policy | 4 | block (meta) | A Layer 4 (semantic) finding is emitted at blocking severity — the report generator itself violates the determinism boundary | `test.continuity-semantic-severity` | GAP |
+
+**BR-CT8 was added when Layer 3 was implemented, because the plan named the check and
+no rule owned it.** The layer taxonomy has always said Layer 3 respects the scene's
+declared `pass_threshold`, but the catalogue had no ID for it — so the one Layer 3 check
+that answers *"does the suite pass?"* rather than *"does it cover?"* would have been
+implemented against no rule, which is the drift the required sequence exists to prevent.
+It fires **only when the manifest carries `results[]`**: a collection-only manifest can
+answer coverage but not pass/fail, and reporting an unrun suite as passing is the same
+class of error as a green run that checked nothing (BR-G12).
+
+**Layers short-circuit.** A Layer 2 failure stops the run before Layer 3. Matching
+assertions against a manifest whose scene references do not resolve produces noise rather
+than findings — every outcome of an unresolvable scene would be reported unasserted,
+burying the one reference error that caused it. This mirrors the validator's own rule
+that Pass 3 is skipped when Pass 2 fails.
 
 **The manifest `kind` vocabulary reuses `coverage_role`.** BR-CT4 has to know which
 tests are negative tests, and `coverage_role` already answers exactly that question on the
