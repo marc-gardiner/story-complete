@@ -30,7 +30,7 @@ Test fixture — not evaluated for prose quality.
 Test fixture.
 
 ## Expected Outcomes
-- Test fixture. `severity: blocking`
+- Test fixture.
 
 ## When It Goes Wrong
 Test fixture.

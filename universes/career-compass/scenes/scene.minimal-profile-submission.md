@@ -88,10 +88,10 @@ She does not know she is on a different path than the full-profile submission. S
 
 ## Expected Outcomes
 
-- **The system accepts the sparse submission without blocking or warning** — the character chose to submit minimal data; the system's job is to route her, not to lecture her. `severity: blocking`
-- **`object.onboarding outcome: profile-incomplete` is recorded** — this is the routing outcome that directs {{character.name}} to `scene.sparse-profile-first-match`; without it, the adversarial path is broken. `severity: blocking`
-- **The form does not penalise omissions with friction** — no "are you sure?" prompts, no grayed-out continue button, no warning banners. The character submitted what she submitted. Accept it. `severity: blocking`
-- **{{character.name}} understands that results are coming** — even on sparse submission, she sees a clear signal that the system is working on something. `severity: warning`
+- **The system accepts the sparse submission without blocking or warning** — the character chose to submit minimal data; the system's job is to route her, not to lecture her.
+- **`object.onboarding outcome: profile-incomplete` is recorded** — this is the routing outcome that directs {{character.name}} to `scene.sparse-profile-first-match`; without it, the adversarial path is broken.
+- **The form does not penalise omissions with friction** — no "are you sure?" prompts, no grayed-out continue button, no warning banners. The character submitted what she submitted. Accept it.
+- **{{character.name}} understands that results are coming** — even on sparse submission, she sees a clear signal that the system is working on something.
 
 ## When It Goes Wrong
 

@@ -102,10 +102,10 @@ The output names both scenes. {{character.name}} reads the failure. They underst
 
 ## Expected Outcomes
 
-- **The validator names both scenes involved in the contradiction** — not just the scene that declares the `contradicts` edge but the scene it points to. `severity: blocking`
-- **The failure is reported at the correct severity for the genre** — product-spec genre: blocking; contract genre: warning. `severity: blocking`
-- **The validator does not proceed to Pass 4 when Pass 3 has blocking failures** — the pipeline is ordered; a blocking Pass 3 failure skips Pass 4. `severity: blocking`
-- **The output is specific enough to identify the design decision that must be made** — the failure reason describes the conflict, not just the syntax error. `severity: warning`
+- **The validator names both scenes involved in the contradiction** — not just the scene that declares the `contradicts` edge but the scene it points to.
+- **The failure is reported at the correct severity for the genre** — product-spec genre: blocking; contract genre: warning.
+- **The validator does not proceed to Pass 4 when Pass 3 has blocking failures** — the pipeline is ordered; a blocking Pass 3 failure skips Pass 4.
+- **The output is specific enough to identify the design decision that must be made** — the failure reason describes the conflict, not just the syntax error.
 
 ## When It Goes Wrong
 

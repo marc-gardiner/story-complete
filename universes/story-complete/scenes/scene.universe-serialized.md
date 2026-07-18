@@ -108,11 +108,11 @@ The file is gitignored — it is a derived artifact, not source. It is regenerat
 
 ## Expected Outcomes
 
-- **The JSON file is valid and parseable** — `json.loads()` succeeds; all fields are present. `severity: blocking`
-- **Every node in the universe directory appears in the `nodes` array** — no nodes are silently omitted. `severity: blocking`
-- **Every edge is represented** — the edge list includes all connections block entries, all shorthand structural fields, and all typed precondition sources. `severity: blocking`
-- **The `sections` dictionary for each node contains the prose sections keyed by normalised heading** — a scene node's sections dict has `setup`, `the_interaction`, `expected_outcomes`, `when_it_goes_wrong`, `world_change`, `connections`. `severity: warning`
-- **The serializer is deterministic** — running it twice on the same input produces the same output (excluding `generated_at`). `severity: blocking`
+- **The JSON file is valid and parseable** — `json.loads()` succeeds; all fields are present.
+- **Every node in the universe directory appears in the `nodes` array** — no nodes are silently omitted.
+- **Every edge is represented** — the edge list includes all connections block entries, all shorthand structural fields, and all typed precondition sources.
+- **The `sections` dictionary for each node contains the prose sections keyed by normalised heading** — a scene node's sections dict has `setup`, `the_interaction`, `expected_outcomes`, `when_it_goes_wrong`, `world_change`, `connections`.
+- **The serializer is deterministic** — running it twice on the same input produces the same output (excluding `generated_at`).
 
 ## When It Goes Wrong
 

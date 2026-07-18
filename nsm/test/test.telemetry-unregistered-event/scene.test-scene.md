@@ -18,7 +18,6 @@
     {
       "id": "scene.test-scene/o1",
       "outcome": "User sees their result",
-      "severity": "blocking",
       "telemetry": {
         "event": "event.not.in.registry"
       }
@@ -52,7 +51,7 @@ Test fixture.
 
 ## Expected Outcomes
 
-- **Primary outcome** — user sees their result. `severity: blocking`
+- **Primary outcome** — user sees their result.
 
 ## When It Goes Wrong
 

@@ -46,7 +46,7 @@ Test fixture — not evaluated for prose quality.
 
 ## Expected Outcomes
 
-- State changes. `severity: blocking`
+- State changes.
 
 ## When It Goes Wrong
 

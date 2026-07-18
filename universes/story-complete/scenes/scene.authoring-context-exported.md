@@ -107,11 +107,11 @@ The file is gitignored — it is a derived authoring aid, not source. It is rege
 
 ## Expected Outcomes
 
-- **The context file is produced without error** — the command exits 0; the file exists and is non-empty. `severity: blocking`
-- **Section 1 contains an entry for every character who appears in at least one non-stub scene** — no character is silently omitted. `severity: blocking`
-- **Section 2 contains every world_change entry from every non-stub scene** — a typed precondition referencing any listed pair will satisfy Pass 3. `severity: blocking`
-- **Section 3 lists every stub node referenced by a non-stub node** — the gap list is complete relative to the current universe. `severity: blocking`
-- **The output is sized for system prompt injection** — a medium universe (8–12 scenes) produces output under 8 KB; a large universe (30+ scenes) may produce up to 50 KB but remains structurally parseable. `severity: warning`
+- **The context file is produced without error** — the command exits 0; the file exists and is non-empty.
+- **Section 1 contains an entry for every character who appears in at least one non-stub scene** — no character is silently omitted.
+- **Section 2 contains every world_change entry from every non-stub scene** — a typed precondition referencing any listed pair will satisfy Pass 3.
+- **Section 3 lists every stub node referenced by a non-stub node** — the gap list is complete relative to the current universe.
+- **The output is sized for system prompt injection** — a medium universe (8–12 scenes) produces output under 8 KB; a large universe (30+ scenes) may produce up to 50 KB but remains structurally parseable.
 
 ## When It Goes Wrong
 

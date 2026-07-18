@@ -29,7 +29,7 @@ Test fixture — not evaluated for prose quality.
 Test fixture.
 
 ## Expected Outcomes
-- The character achieves outcome Y (contradicts outcome X declared in scene.scene-a). `severity: blocking`
+- The character achieves outcome Y (contradicts outcome X declared in scene.scene-a).
 
 ## When It Goes Wrong
 Test fixture.

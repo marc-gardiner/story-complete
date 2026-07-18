@@ -48,9 +48,9 @@ In `scene.return-visit-search`, she runs a new search against her existing profi
 
 ## How We Know It Worked
 
-1. **A new search was completed** — `return-search-completed` recorded. `severity: blocking`
-2. **Results were current** — the result set reflects the current job index state, not a cached prior set. `severity: blocking`
-3. **The product preserved her prior context** — saved results and search history accessible without re-onboarding. `severity: blocking`
+1. **A new search was completed** — `return-search-completed` recorded.
+2. **Results were current** — the result set reflects the current job index state, not a cached prior set.
+3. **The product preserved her prior context** — saved results and search history accessible without re-onboarding.
 
 ## Where It Can Go Wrong
 

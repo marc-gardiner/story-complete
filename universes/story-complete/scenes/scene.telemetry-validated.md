@@ -16,17 +16,17 @@
   ],
   "character_state": {
     "emotional": "trusting",
-    "expectation": "The semantic graph is valid; now the telemetry check should confirm that the blocking outcomes the spec promises are actually observable in production",
-    "fear": "A blocking outcome that no telemetry event can witness — a promise the running product can never be measured against"
+    "expectation": "The semantic graph is valid; now the telemetry check should confirm that the outcomes the spec promises are actually observable in production",
+    "fear": "An outcome that no telemetry event can witness — a promise the running product can never be measured against"
   },
   "character_state_after": {
     "emotional": "confident",
-    "shift": "Every blocking outcome is bound to a registered telemetry event; the coverage summary confirms the spec is observable, not just internally coherent"
+    "shift": "Every outcome is bound to a registered telemetry event; the coverage summary confirms the spec is observable, not just internally coherent"
   },
   "world_change": [
     {
       "id": "telemetry-coverage-confirmed",
-      "description": "Pass 3 has run the instrumentation-registry checks (T1 unregistered event, T2 success-criteria event, T3 unobservable blocking outcome) and reported a coverage summary (T4); every telemetry.event reference resolves to nsm/meta.instrumentation-registry.yaml and the proportion of instrumented blocking outcomes is reported at the universe level",
+      "description": "Pass 3 has run the instrumentation-registry checks (T1 unobservable outcome, T2 unregistered event, T3 success-criteria event) and reported a coverage summary (T4); every telemetry.event reference resolves to nsm/meta.instrumentation-registry.yaml and the proportion of instrumented outcomes is reported at the universe level",
       "outcome_type": "verification"
     },
     {
@@ -85,10 +85,10 @@ For this self-model universe the registry exists globally, but the self-model's 
 
 ## Expected Outcomes
 
-- **Every referenced telemetry event resolves to the registry** — no scene or story names a `telemetry.event` absent from `nsm/meta.instrumentation-registry.yaml`. `severity: blocking`
-- **No blocking outcome is unobservable** — every blocking expected outcome that should be measured in production carries a telemetry binding, or its absence is a deliberate, reviewed choice. `severity: warning`
-- **The coverage summary is emitted and actionable** — the universe-level inform reports the instrumented proportion of blocking outcomes, and each gap names a node ID and field path. `severity: warning`
-- **The telemetry pass is deterministic** — it reads only the static registry; no API call is made inside Pass 3. `severity: blocking`
+- **Every referenced telemetry event resolves to the registry** — no scene or story names a `telemetry.event` absent from `nsm/meta.instrumentation-registry.yaml`.
+- **No blocking outcome is unobservable** — every blocking expected outcome that should be measured in production carries a telemetry binding, or its absence is a deliberate, reviewed choice.
+- **The coverage summary is emitted and actionable** — the universe-level inform reports the instrumented proportion of blocking outcomes, and each gap names a node ID and field path.
+- **The telemetry pass is deterministic** — it reads only the static registry; no API call is made inside Pass 3.
 
 ## When It Goes Wrong
 

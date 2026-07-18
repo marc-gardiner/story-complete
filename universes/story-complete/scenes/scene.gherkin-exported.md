@@ -95,7 +95,7 @@ The Gherkin connector reads the serialized universe JSON. For each scene node, i
 
 **When** — derived from the scene's `## The Interaction` section heading plus the scene ID. A short summary of the interaction is extracted from the first sentence of the interaction prose. The When clause names the action: "When the spec-author authors a new node file."
 
-**Then** — derived from `## Expected Outcomes`. Each outcome bullet becomes a Then clause. The `severity: blocking` outcomes are marked as critical scenarios; `severity: warning` outcomes become tagged as warnings. "Then the node file has all required fields populated with valid values."
+**Then** — derived from `## Expected Outcomes`. Each outcome bullet becomes a Then clause. The outcomes are marked as critical scenarios; outcomes become tagged as warnings. "Then the node file has all required fields populated with valid values."
 
 The connector writes the `.feature` file to `gherkin/{universe}/scene.{name}.feature`. It logs the mapping: scene ID → feature file path, precondition count → Given clause count, outcome count → Then clause count.
 
@@ -103,10 +103,10 @@ The connector writes the `.feature` file to `gherkin/{universe}/scene.{name}.fea
 
 ## Expected Outcomes
 
-- **One .feature file exists for each active, non-stub scene in the universe** — stubs are excluded; only active scenes produce Gherkin output. `severity: blocking`
-- **Each .feature file is syntactically valid Gherkin** — parseable by Cucumber, Behave, and SpecFlow without modification. `severity: blocking`
-- **Every Then clause corresponds directly to a listed expected outcome in the source scene** — no outcomes are invented, no outcomes are omitted. `severity: blocking`
-- **The Given clauses are specific enough to identify what setup is required** — "Given the universe has been serialized" is sufficient; "Given some prior steps have been completed" is not. `severity: warning`
+- **One .feature file exists for each active, non-stub scene in the universe** — stubs are excluded; only active scenes produce Gherkin output.
+- **Each .feature file is syntactically valid Gherkin** — parseable by Cucumber, Behave, and SpecFlow without modification.
+- **Every Then clause corresponds directly to a listed expected outcome in the source scene** — no outcomes are invented, no outcomes are omitted.
+- **The Given clauses are specific enough to identify what setup is required** — "Given the universe has been serialized" is sufficient; "Given some prior steps have been completed" is not.
 
 ## When It Goes Wrong
 

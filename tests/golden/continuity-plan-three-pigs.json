@@ -92,7 +92,6 @@
     "assertions": 22,
     "layer_3_ready_scenes": 5,
     "nfr_checks": 5,
-    "outcomes_without_declared_severity": 22,
     "scenes": 5,
     "traceable_assertions": 22,
     "untraceable_scenes": []
@@ -117,36 +116,26 @@
         {
           "outcome": "**All three pigs acknowledge what happened without blame** — the first two pigs' choices are acknowledged as choices that did not hold, not as mistakes of character; Brix's choice is acknowledged as having worked, without framing it as superiority.",
           "outcome_id": "scene.aftermath-in-the-brick-house/o1",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**Brix's invitation is honoured** — the shelter is shared; the world state from `scene.pigs-choose-materials` (\"come to mine if yours falls\") is resolved here.",
           "outcome_id": "scene.aftermath-in-the-brick-house/o2",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**The wolf's departure is confirmed as permanent for now** — the pigs do not know if the wolf will return; the scene acknowledges this uncertainty without leaving it as unresolved tension; for now, they are safe.",
           "outcome_id": "scene.aftermath-in-the-brick-house/o3",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**The emotional resolution is relief, not triumph** — the brick house held because of good design under uncertainty; the tone acknowledges that a different bet — a stronger wolf, a weaker batch of bricks — could have produced a different outcome.",
           "outcome_id": "scene.aftermath-in-the-brick-house/o4",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**The story's claim about `rule.structural-integrity` is fully demonstrated** — the rule has now been tested across three inputs (straw failed, sticks failed, brick held); the world_effects of `story.three-pigs-survival` are complete.",
           "outcome_id": "scene.aftermath-in-the-brick-house/o5",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         }
       ],
@@ -192,29 +181,21 @@
         {
           "outcome": "**Each pig's material choice is traceable to a distinct but coherent reasoning** — efficiency, proportionality, maximum caution — none of which is framed as foolish.",
           "outcome_id": "scene.pigs-choose-materials/o1",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**The three shelters are built** — world_change `shelters_built: 3` is produced; this is the precondition for the entry conditions of `story.three-pigs-survival`.",
           "outcome_id": "scene.pigs-choose-materials/o2",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**Brix's invitation is explicit** — \"if yours falls, come to mine\" must be said (or clearly implied); it is the narrative permission that enables the later preconditions `first-pig-escaped` and `both-pigs-escaped`.",
           "outcome_id": "scene.pigs-choose-materials/o3",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**`rule.structural-integrity` is present but not yet activated** — the rule governs what will happen; the pigs cannot query it; the scene acknowledges the rule's existence in the world without making it visible to the characters.",
           "outcome_id": "scene.pigs-choose-materials/o4",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         }
       ],
@@ -258,36 +239,26 @@
         {
           "outcome": "**The brick house holds** — `material_strength (5) > breath_load (3)`.",
           "outcome_id": "scene.wolf-challenges-brick-house/o1",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**All three pigs are inside the house when the wolf stops** — the scene's success condition includes all refugees, not only the primary character.",
           "outcome_id": "scene.wolf-challenges-brick-house/o2",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**The wolf stops applying load and leaves** — the threat has reached its capability ceiling.",
           "outcome_id": "scene.wolf-challenges-brick-house/o3",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**Brix does not claim credit in a way that diminishes the siblings** — the emotional resolution requires acknowledgement, not vindication.",
           "outcome_id": "scene.wolf-challenges-brick-house/o4",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**The scene's tone is relief, not triumph** — the house held because of good design, not luck. The pigs are alive. That is enough. A triumphant scene here misreads what was at stake.",
           "outcome_id": "scene.wolf-challenges-brick-house/o5",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         }
       ],
@@ -341,29 +312,21 @@
         {
           "outcome": "**The stick house collapses** — `material_strength (2) <= breath_load (3)`.",
           "outcome_id": "scene.wolf-challenges-stick-house/o1",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**Both pigs escape** — Reed and Pip both reach `scene.wolf-challenges-brick-house`.",
           "outcome_id": "scene.wolf-challenges-stick-house/o2",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**The scene correctly represents the increased resistance** — the stick house holds longer than the straw house before failing; the experience of the collapse is different even if the outcome is the same.",
           "outcome_id": "scene.wolf-challenges-stick-house/o3",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**Reed's moment of hope is present** — the brief pause before collapse is the scene's emotional core. A scene that collapses immediately, without that moment, fails to distinguish this from the straw scene.",
           "outcome_id": "scene.wolf-challenges-stick-house/o4",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         }
       ],
@@ -412,29 +375,21 @@
         {
           "outcome": "**The straw house collapses** — the rule assertion `material_strength (1) <= breath_load (3)` produces `structural_status: collapsed`.",
           "outcome_id": "scene.wolf-challenges-straw-house/o1",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**Pip escapes** — the character is not captured; only the shelter fails.",
           "outcome_id": "scene.wolf-challenges-straw-house/o2",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**The scene transitions to `scene.wolf-challenges-stick-house`** — the world state after this scene sets the preconditions for the next challenge.",
           "outcome_id": "scene.wolf-challenges-straw-house/o3",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         },
         {
           "outcome": "**The wolf does not pursue** — the threat is stationary (breath-based, not chase-based).",
           "outcome_id": "scene.wolf-challenges-straw-house/o4",
-          "severity": null,
-          "severity_declared": false,
           "traceable": true
         }
       ],

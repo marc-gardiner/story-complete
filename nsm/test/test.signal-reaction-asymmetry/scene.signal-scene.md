@@ -34,7 +34,7 @@ Test fixture — not evaluated for prose quality.
 
 ## Expected Outcomes
 
-- Match signal is emitted. `severity: blocking`
+- Match signal is emitted.
 
 ## When It Goes Wrong
 

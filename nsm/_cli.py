@@ -58,7 +58,8 @@ def _overall(result: dict) -> str:
     return "pass"
 
 
-def _format_json(results: list[tuple[str, dict]], genre_report: bool = False) -> str:
+def _format_json(results: list[tuple[str, dict]], genre_report: bool = False,
+                 telemetry_gaps_by_universe: dict | None = None) -> str:
     universes = []
     summary: dict[str, int] = {"total": 0, "pass": 0, "warn": 0, "fail": 0}
     for name, result in results:
@@ -73,6 +74,11 @@ def _format_json(results: list[tuple[str, dict]], genre_report: bool = False) ->
             "overall":  overall,
             "issues":   [_issue_to_dict(i) for i in result["all_issues"]],
         }
+        if telemetry_gaps_by_universe and name in telemetry_gaps_by_universe:
+            entry["telemetry_gaps"] = [
+                {"scene": s, "outcome_id": o}
+                for s, o in telemetry_gaps_by_universe[name]
+            ]
         if genre_report:
             entry["genre_report"] = _genre_report_json(
                 result.get("genre", ""), result.get("genre_overrides", {})
@@ -117,6 +123,50 @@ def _genre_report_rows(genre: str, genre_overrides: dict) -> list[dict]:
             "status":   status,
         })
     return rows
+
+
+def _gaps_map(name: str, nodes: dict) -> dict:
+    from ._pass3_telemetry import telemetry_gaps
+    scenes = {nid: n for nid, n in nodes.items() if n.node_type == "scene"}
+    return {name: telemetry_gaps(scenes)}
+
+
+def _print_telemetry_gaps(nodes: dict, result: dict) -> None:
+    """Print the outcomes behind the coverage number, grouped by scene."""
+    from ._pass3_telemetry import telemetry_gaps
+
+    scenes = {nid: n for nid, n in nodes.items() if n.node_type == "scene"}
+    gaps = telemetry_gaps(scenes)
+    width = 72
+    # Honour the genre gate: if observability is suppressed for this genre the run
+    # reports no coverage number, so listing gaps would describe a check that is not
+    # running. Say that instead (ADR 0008).
+    override = (result.get("genre_overrides") or {}).get(
+        "telemetry_binding_required", "suppressed")
+    if override == "suppressed":
+        print("=" * width)
+        print("TELEMETRY GAPS")
+        print("=" * width)
+        print(f"  not applicable — genre '{result.get('genre') or '(none)'}' does not "
+              f"require telemetry bindings")
+        print(f"  ({len(gaps)} outcome(s) carry none; the check is suppressed for this genre)")
+        print("=" * width)
+        return
+    print("\n" + "=" * width)
+    print("TELEMETRY GAPS — outcomes with no telemetry binding")
+    print("=" * width)
+    if not gaps:
+        print("  none — every structured outcome carries a telemetry binding")
+        print("=" * width + "\n")
+        return
+    current = None
+    for scene_id, outcome_id in gaps:
+        if scene_id != current:
+            print(f"\n  {scene_id}")
+            current = scene_id
+        print(f"    {outcome_id}")
+    print(f"\n  {len(gaps)} unbound outcome(s) across {len({g[0] for g in gaps})} scene(s)")
+    print("=" * width + "\n")
 
 
 def _print_genre_report(genre: str, genre_overrides: dict) -> None:
@@ -300,6 +350,16 @@ def _main() -> int:
         ),
     )
     parser.add_argument(
+        "--telemetry-gaps",
+        action="store_true",
+        dest="telemetry_gaps",
+        help=(
+            "List every expected outcome with no telemetry binding. The validator "
+            "reports coverage as one number; this is the detail behind it. "
+            "Requires --universe or --path."
+        ),
+    )
+    parser.add_argument(
         "--perspective",
         metavar="TAG",
         help=(
@@ -317,6 +377,7 @@ def _main() -> int:
 
     perspective = getattr(args, "perspective", None)
     genre_report = getattr(args, "genre_report", False)
+    show_gaps = getattr(args, "telemetry_gaps", False)
 
     if args.path:
         target = Path(args.path).resolve()
@@ -329,10 +390,14 @@ def _main() -> int:
         result = validate_universe(nodes, as_of=args.as_of, depth=args.depth,
                                    perspective=perspective)
         if use_json:
-            print(_format_json([(name, result)], genre_report=genre_report))
+            print(_format_json(
+                [(name, result)], genre_report=genre_report,
+                telemetry_gaps_by_universe=_gaps_map(name, nodes) if show_gaps else None))
         else:
             if genre_report:
                 _print_genre_report(result.get("genre", ""), result.get("genre_overrides", {}))
+            if show_gaps:
+                _print_telemetry_gaps(nodes, result)
             _print_result(result, name=name)
         return 0 if _overall(result) != "fail" else 1
 
@@ -355,10 +420,14 @@ def _main() -> int:
         result = validate_universe(nodes, as_of=args.as_of, depth=args.depth,
                                    perspective=perspective)
         if use_json:
-            print(_format_json([(args.universe, result)], genre_report=genre_report))
+            print(_format_json(
+                [(args.universe, result)], genre_report=genre_report,
+                telemetry_gaps_by_universe=_gaps_map(args.universe, nodes) if show_gaps else None))
         else:
             if genre_report:
                 _print_genre_report(result.get("genre", ""), result.get("genre_overrides", {}))
+            if show_gaps:
+                _print_telemetry_gaps(nodes, result)
             _print_result(result, name=args.universe)
         return 0 if _overall(result) != "fail" else 1
 

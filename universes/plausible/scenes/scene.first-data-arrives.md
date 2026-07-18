@@ -106,10 +106,10 @@ The location transitions: `has_data` moves from `false` to `true`. The character
 
 ## Expected Outcomes
 
-- **At least one pageview appears in the dashboard without a manual page refresh trigger** — the data arrives; the empty state resolves. `severity: blocking`
-- **The data is interpretable without instructions** — the character can read the top-pages entry and understand what it means without consulting documentation. `severity: blocking`
-- **No visitor-identifying information is visible** — there is no IP address, no device identifier, no name, no email in the dashboard. The visit is a count, not a record. `severity: blocking`
-- **The referrer, if present, is a domain — not a full URL with query parameters** — referrer data is not being over-collected; the tracker is not capturing UTM parameters from personal links. `severity: warning`
+- **At least one pageview appears in the dashboard without a manual page refresh trigger** — the data arrives; the empty state resolves.
+- **The data is interpretable without instructions** — the character can read the top-pages entry and understand what it means without consulting documentation.
+- **No visitor-identifying information is visible** — there is no IP address, no device identifier, no name, no email in the dashboard. The visit is a count, not a record.
+- **The referrer, if present, is a domain — not a full URL with query parameters** — referrer data is not being over-collected; the tracker is not capturing UTM parameters from personal links.
 
 ## When It Goes Wrong
 

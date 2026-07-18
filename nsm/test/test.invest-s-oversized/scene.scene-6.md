@@ -25,7 +25,7 @@ Test fixture.
 ## The Interaction
 Test fixture.
 ## Expected Outcomes
-- Scene completes. `severity: blocking`
+- Scene completes.
 ## When It Goes Wrong
 N/A.
 ## World Change

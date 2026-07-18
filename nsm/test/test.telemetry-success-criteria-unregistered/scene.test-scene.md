@@ -44,7 +44,7 @@ Test fixture.
 
 ## Expected Outcomes
 
-- **Primary outcome** — user sees their result. `severity: blocking`
+- **Primary outcome** — user sees their result.
 
 ## When It Goes Wrong
 

@@ -96,10 +96,10 @@ The character may visit their own site once, immediately, to confirm the script 
 
 ## Expected Outcomes
 
-- **The script tag is present and deployed on the target site** — verifiable by viewing source; the Plausible script URL is in the `<head>`. `severity: blocking`
-- **The Plausible dashboard updates when the character visits their own site** — the installation self-test passes; at least one pageview appears within 30 seconds. `severity: blocking`
-- **No cookies are present in the character's browser after loading the tracked page** — `document.cookie` is empty; local storage contains no Plausible keys. `severity: blocking`
-- **The character's own test visit is not distinguishable from any other visit** — the dashboard shows a pageview; it does not show which visitor triggered it. `severity: warning`
+- **The script tag is present and deployed on the target site** — verifiable by viewing source; the Plausible script URL is in the `<head>`.
+- **The Plausible dashboard updates when the character visits their own site** — the installation self-test passes; at least one pageview appears within 30 seconds.
+- **No cookies are present in the character's browser after loading the tracked page** — `document.cookie` is empty; local storage contains no Plausible keys.
+- **The character's own test visit is not distinguishable from any other visit** — the dashboard shows a pageview; it does not show which visitor triggered it.
 
 ## When It Goes Wrong
 

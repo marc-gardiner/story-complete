@@ -102,12 +102,12 @@ The scene succeeds when {{character.name}} leaves with a clear understanding tha
 
 ## Expected Outcomes
 
-- **The system returns at least one result** — empty results are a blocking failure regardless of profile sparsity. `severity: blocking`
-- **The system does not error, time out, or display an unhandled exception** — sparse input is expected, not an edge case. `severity: blocking`
-- **The relevance signals are visibly lower than full-profile results produce** — the system communicates uncertainty honestly; a high-confidence signal on a sparse profile is a worse failure than a low-confidence one. `severity: blocking`
-- **The system offers a specific path to improve results** — not "tell us more about yourself" but a named, actionable prompt; the improvement path references what specific data is missing. `severity: blocking`
-- **The top result is in or adjacent to {{character.name}}'s declared target domain** — even with sparse data, the system must use the target-field declaration. `severity: warning`
-- **No result in the top three is a clearly implausible match** — sparse data degrades quality; it does not justify surfacing irrelevant results. `severity: warning`
+- **The system returns at least one result** — empty results are a blocking failure regardless of profile sparsity.
+- **The system does not error, time out, or display an unhandled exception** — sparse input is expected, not an edge case.
+- **The relevance signals are visibly lower than full-profile results produce** — the system communicates uncertainty honestly; a high-confidence signal on a sparse profile is a worse failure than a low-confidence one.
+- **The system offers a specific path to improve results** — not "tell us more about yourself" but a named, actionable prompt; the improvement path references what specific data is missing.
+- **The top result is in or adjacent to {{character.name}}'s declared target domain** — even with sparse data, the system must use the target-field declaration.
+- **No result in the top three is a clearly implausible match** — sparse data degrades quality; it does not justify surfacing irrelevant results.
 
 ## When It Goes Wrong
 

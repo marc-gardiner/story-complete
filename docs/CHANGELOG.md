@@ -112,6 +112,32 @@ across all of them; the backfill added content, not findings.
   an in-process consumer can read the serialized form without a filesystem round trip.
   Behaviour-preserving; `serialize_universe` now calls it.
 
+- **Schema v1.14 — `expected_outcomes[].severity` removed ([ADR 0008](decisions/0008-every-outcome-is-load-bearing.md)).**
+  Every expected outcome is load-bearing: it must be asserted and, in a product genre, it
+  must be observable. A severity gradient is an author-controlled opt-out from the
+  enforcement the architecture exists to provide. Removed with it: the `outcome_severity`
+  enum, its `enum_enforcement` row, 10 header declarations, and 294 prose `severity:`
+  markers. If an outcome is not worth asserting it is not an expected outcome — delete it
+  from the array and leave it in the prose.
+- **`telemetry_binding_required` genre override** — observability is now opt-in per genre,
+  defaulting to `suppressed`; only `product-spec` turns it on. The removed severity filter
+  had been acting as an accidental opt-in: without it the telemetry check demanded
+  production instrumentation for 401 outcomes in Curse of Strahd, a D&D campaign.
+- **`nsm-validate --telemetry-gaps`** — lists every outcome with no telemetry binding,
+  grouped by scene, in text or under a `telemetry_gaps` key in `--format json`. The
+  actionable detail behind the BR-T4 coverage number. Honours the genre gate: where
+  observability is suppressed it says so rather than listing a check that is not running.
+
+### Removed
+- **BR-T1 (`telemetry.unobservable-outcome`) retired.** It emitted one warning per outcome
+  with no telemetry binding. Once every outcome counted, that was 165 warnings across the
+  three product universes — 97 on the self-model alone at 0/97 instrumented — none
+  clearable without authoring 97 bindings. That is the erosion BR-G14 names. BR-S19 had
+  already decided this shape for the identical problem: an unsigned node produces a
+  coverage inform, not a per-node finding, because it is a fact rather than a defect. An
+  uninstrumented outcome is the same. BR-T4 reports the number; `--telemetry-gaps` lists
+  the specifics.
+
 ### Changed
 - The eight reference universes: 135 scenes gained an `expected_outcomes[]` array
   (`id` + `outcome`). career-compass's two hand-authored scenes were restamped from

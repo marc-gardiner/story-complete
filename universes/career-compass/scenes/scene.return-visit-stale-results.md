@@ -58,8 +58,8 @@ The result set is identical — or nearly identical — to her last session. Rol
 
 ## Expected Outcomes (adversarial verification)
 
-- **The system surfaced a data freshness indicator** — if results are cached, the character must be told when the data was last refreshed. `severity: blocking`
-- **Stale results were marked distinctly from fresh results** — closed roles should be visually distinct from open roles; the character must not click through to a filled position without warning. `severity: blocking`
+- **The system surfaced a data freshness indicator** — if results are cached, the character must be told when the data was last refreshed.
+- **Stale results were marked distinctly from fresh results** — closed roles should be visually distinct from open roles; the character must not click through to a filled position without warning.
 
 ## Impact
 

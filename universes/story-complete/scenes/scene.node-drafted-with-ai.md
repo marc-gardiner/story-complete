@@ -104,10 +104,10 @@ The spec-author rewrites the prose, saves the file, and proceeds to `scene.pass1
 
 ## Expected Outcomes
 
-- **The generated draft has all required fields populated with syntactically valid values** — no empty required fields, no invalid enum values. `severity: blocking`
-- **The generated draft has all required prose sections with correct headings** — the section structure matches the schema's `required_narrative_sections` for this node type. `severity: blocking`
-- **The spec-author can identify at least one specific prose section that requires substantial rewriting** — confirming the draft is a starting point and the spec-author is applying critical review rather than accepting the output as finished. `severity: warning`
-- **The spec-author does not need to add or rename required fields** — the module's structural scaffolding was correct; the spec-author's additions were content, not schema corrections. `severity: warning`
+- **The generated draft has all required fields populated with syntactically valid values** — no empty required fields, no invalid enum values.
+- **The generated draft has all required prose sections with correct headings** — the section structure matches the schema's `required_narrative_sections` for this node type.
+- **The spec-author can identify at least one specific prose section that requires substantial rewriting** — confirming the draft is a starting point and the spec-author is applying critical review rather than accepting the output as finished.
+- **The spec-author does not need to add or rename required fields** — the module's structural scaffolding was correct; the spec-author's additions were content, not schema corrections.
 
 ## When It Goes Wrong
 

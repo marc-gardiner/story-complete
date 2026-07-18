@@ -28,7 +28,7 @@ Test fixture — not evaluated for prose quality.
 
 ## Expected Outcomes
 
-- Scene completes normally. `severity: blocking`
+- Scene completes normally.
 
 ## When It Goes Wrong
 

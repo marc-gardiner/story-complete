@@ -32,7 +32,7 @@ Test fixture — not evaluated for prose quality.
 
 ## Expected Outcomes
 
-- The failure is handled as specified. `severity: blocking`
+- The failure is handled as specified.
 
 ## When It Goes Wrong
 

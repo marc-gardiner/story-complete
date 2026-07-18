@@ -101,10 +101,10 @@ Pass 3: PASS
 
 ## Expected Outcomes
 
-- **The `contradicts` connection is removed from both scenes** — a unidirectional removal is not sufficient; both endpoints must be updated. `severity: blocking`
-- **The design decision is documented in prose** — the resolution is legible to a reader who arrives at the corrected scene without knowing its history. `severity: blocking`
-- **The validator passes Pass 3 after the resolution** — the correction has not introduced a new failure. `severity: blocking`
-- **The corrected scene's expected outcomes are internally consistent** — the revision did not create a new contradiction with a third scene. `severity: warning`
+- **The `contradicts` connection is removed from both scenes** — a unidirectional removal is not sufficient; both endpoints must be updated.
+- **The design decision is documented in prose** — the resolution is legible to a reader who arrives at the corrected scene without knowing its history.
+- **The validator passes Pass 3 after the resolution** — the correction has not introduced a new failure.
+- **The corrected scene's expected outcomes are internally consistent** — the revision did not create a new contradiction with a third scene.
 
 ## When It Goes Wrong
 

@@ -1,19 +1,19 @@
 id: test.telemetry-unobservable-outcome
-business_rule: [BR-T1, BR-T4]
+business_rule: [BR-T4]
 description: >
-  Scene with a blocking expected_outcome that has no telemetry binding. Pass 3 T3
-  warns: outcome cannot be observed in production. T4 informs on coverage (0/1 = 0%).
+  Scene with an expected_outcome that has no telemetry binding, in a product-spec
+  universe (the genre that opts in to observability). Pass 3 reports it as a coverage
+  number only — 0/1 = 0% — and emits no per-outcome finding: an uninstrumented outcome
+  is a coverage fact, not a graph defect (ADR 0008). The specifics stay reachable via
+  --telemetry-gaps. The run stays green, because an inform never colours the result
+  (BR-G14).
 pass_1_result: pass
 pass_2_result: pass
-pass_3_result: warn
+pass_3_result: pass
 failures: []
-warnings:
-  - node_id: scene.test-scene
-    pass: 3
-    field: expected_outcomes[0].telemetry
-    severity: warn
+warnings: []
 informs:
-  - node_id: universe
+  - node_id: universe.test-product
     pass: 3
     field: instrumentation
     severity: inform

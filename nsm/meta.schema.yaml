@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.13"
+version: "1.14"
 description: >
   Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,19 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.14": >
+    REMOVED expected_outcomes[].severity and enum_values.outcome_severity, with the
+    expected_outcomes[].severity row in enum_enforcement. Every expected outcome is
+    load-bearing: it must be asserted and it must be observable (ADR 0008). A severity
+    gradient is an author-controlled opt-out from the enforcement the architecture
+    exists to provide, and it was already causing silent under-enforcement --
+    _pass3_telemetry filtered on severity == "blocking", which 8 of the corpus's 483
+    outcomes declared, so BR-T1/T4 evaluated 8 outcomes and seven of eight universes
+    emitted no telemetry finding at all. An outcome not worth asserting is not an
+    expected outcome; delete it from the array and leave it in the prose section.
+    BREAKING for any node carrying the field: the 8 declarations in career-compass were
+    removed in the same PR, along with the 492 prose `severity:` markers in ## Expected
+    Outcomes sections that stated the same distinction in the body.
   "1.13": >
     Documented scene.expected_outcomes as an optional structured header field — the
     machine-readable mirror of the ## Expected Outcomes prose section and the assertion
@@ -761,8 +774,8 @@ node_types:
           invalid, and the conformance report says conformance unknown for it. Populate
           mechanically from the prose bullets (tools/backfill_outcome_ids.py); IDs are
           stamped once from list order and are stable thereafter. Well-formedness and
-          uniqueness of id are enforced at Pass 1 (BR-S20, block); severity is validated
-          against enum_values.outcome_severity when present (BR-S17).
+          uniqueness of id are enforced at Pass 1 (BR-S20, block). Every entry is
+          load-bearing — there is no severity field to exempt one (ADR 0008).
         type: list of objects
         item_shape:
           id:
@@ -782,16 +795,6 @@ node_types:
               The observable result, stated as an assertion — the human-readable text,
               mirroring the corresponding ## Expected Outcomes bullet. May contain markdown
               and {{variable}} injection tokens.
-          severity:
-            type: string
-            description: >
-              Whether this outcome is load-bearing. A blocking outcome must map to a covering
-              assertion for the scene to conform (BR-CT3); a warning outcome is advisory.
-              Optional; absent severity is treated as blocking by conformance consumers — an
-              outcome the author did not explicitly downgrade is load-bearing. Validated
-              against enum_values.outcome_severity at Pass 1 (BR-S17) when present.
-            values: [blocking, warning]
-            example: "blocking"
           assertion_expression:
             type: string
             description: >
@@ -1315,14 +1318,14 @@ node_types:
       outcome_detail:
         type: list
         description: >
-          Per-outcome results. Each item names the outcome, declares its severity,
-          and records pass/fail/skip for this run.
+          Per-outcome results. Each item names the outcome by its stable outcome ID
+          and records pass/fail/skip for this run. No severity: every outcome is
+          load-bearing (ADR 0008), so a run reports what happened, not how much it
+          mattered.
         example:
-          - outcome: "The character can identify at least one specific, actionable next step"
-            severity: blocking
+          - outcome_id: "scene.first-match-encounter/o1"
             result: pass
-          - outcome: "The response acknowledges the character's prior experience"
-            severity: warning
+          - outcome_id: "scene.first-match-encounter/o2"
             result: fail
       tags:
         type: list
@@ -1643,7 +1646,6 @@ enum_values:
   outcome_type: [signal, explanation, state-change, verification]
   story_type: [onboarding, core-journey, recovery, adversarial, migration, accessibility, side-quest]
   scene_type: [threshold, standard, interlude, resolution, happy-path, adversarial, edge-case, discovery, decision]
-  outcome_severity: [blocking, warning]
 
 ---
 
@@ -1731,14 +1733,6 @@ enum_enforcement:
     registry_file: meta.story-taxonomy.yaml
     business_rule: BR-S17
 
-  # The structured outcome format (v1.13). severity validates through the same generic
-  # walker; the id's well-formedness is BR-S20 (a dedicated Pass 1 check, not an enum).
-  - field: expected_outcomes[].severity
-    node_types: [scene]
-    enum: outcome_severity
-    severity: block
-    message: allowed_set
-    business_rule: BR-S17
 
 ---
 
