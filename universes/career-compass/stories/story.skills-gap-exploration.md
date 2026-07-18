@@ -55,10 +55,10 @@ In `scene.profile-improvement-prompt`, the system surfaces what additional data 
 
 ## How We Know It Worked
 
-1. **The explanation named specific profile elements** — not "your background is relevant" but "your clinical records experience and data analytics certificate drove this ranking." `severity: blocking`
-2. **The explanation was interpretable without jargon** — {{character.name}}'s `{{character.context.technical_comfort}}` technical comfort means the explanation must be readable by a non-technical user. `severity: blocking`
-3. **The improvement prompt named specific missing fields** — generic "complete your profile" messaging does not satisfy this criterion. `severity: blocking`
-4. **The character left with a concrete understanding of the gap** — she knows what she is missing and what adding it would do. `severity: warning`
+1. **The explanation named specific profile elements** — not "your background is relevant" but "your clinical records experience and data analytics certificate drove this ranking."
+2. **The explanation was interpretable without jargon** — {{character.name}}'s `{{character.context.technical_comfort}}` technical comfort means the explanation must be readable by a non-technical user.
+3. **The improvement prompt named specific missing fields** — generic "complete your profile" messaging does not satisfy this criterion.
+4. **The character left with a concrete understanding of the gap** — she knows what she is missing and what adding it would do.
 
 ## Where It Can Go Wrong
 

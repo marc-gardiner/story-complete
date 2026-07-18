@@ -54,25 +54,21 @@
     {
       "id": "scene.first-match-encounter/o1",
       "outcome": "Character can identify at least one specific, actionable next step — a job, not a category",
-      "severity": "blocking",
       "telemetry": { "event": "match.first-viewed" }
     },
     {
       "id": "scene.first-match-encounter/o2",
       "outcome": "The relevance signal is meaningful and comparative, attributed to specific profile elements",
-      "severity": "blocking",
       "telemetry": { "event": "match.relevance-signal.rendered" }
     },
     {
       "id": "scene.first-match-encounter/o3",
       "outcome": "Results are in descending relevance order",
-      "severity": "blocking",
       "telemetry": { "event": "search.first-executed" }
     },
     {
       "id": "scene.first-match-encounter/o4",
       "outcome": "Response reflects character's prior experience; does not treat her as entry-level",
-      "severity": "blocking",
       "telemetry": { "event": "match.first-viewed" }
     }
   ],
@@ -121,12 +117,12 @@ The scene succeeds when {{character.name}} leaves with at least one specific res
 
 ## Expected Outcomes
 
-- **{{character.name}} can identify at least one specific, actionable next step** — a specific job she intends to investigate, not a career category. `severity: blocking`
-- **The relevance signal is meaningful and comparative** — not a raw number; interpretable relative to other results; attributed to specific profile elements, not generic categories. `severity: blocking`
-- **The response reflects {{character.context.work_experience}} of prior experience** — results and signals must not treat {{character.name}} as an entry-level applicant. The attribution must name something from her past experience, not only her certificate. `severity: blocking`
-- **Results are in descending relevance order** — the highest-signal match is first. `severity: blocking`
-- **At least 3 results are returned when the data source supports it** — fewer acceptable only when the data source is genuinely limited, not when matching logic is over-restrictive. `severity: warning`
-- **No generic career advice is the primary content** — results may include supplementary context but must lead with specific opportunities. `severity: warning`
+- **{{character.name}} can identify at least one specific, actionable next step** — a specific job she intends to investigate, not a career category.
+- **The relevance signal is meaningful and comparative** — not a raw number; interpretable relative to other results; attributed to specific profile elements, not generic categories.
+- **The response reflects {{character.context.work_experience}} of prior experience** — results and signals must not treat {{character.name}} as an entry-level applicant. The attribution must name something from her past experience, not only her certificate.
+- **Results are in descending relevance order** — the highest-signal match is first.
+- **At least 3 results are returned when the data source supports it** — fewer acceptable only when the data source is genuinely limited, not when matching logic is over-restrictive.
+- **No generic career advice is the primary content** — results may include supplementary context but must lead with specific opportunities.
 
 ## When It Goes Wrong
 

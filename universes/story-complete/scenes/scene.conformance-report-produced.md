@@ -99,11 +99,11 @@ The report is produced: per scene, per blocking outcome — covered, passed. The
 
 ## Expected Outcomes
 
-- **The report states conformance per scene and per blocking outcome** — a structured verdict, not an aggregate green light that hides which claims were actually checked. `severity: blocking`
-- **One immutable eval_result node exists per evaluated scene, carrying the outcome-block hash and declared threshold at run time** — the write-back is part of the run, not an optional follow-up. `severity: blocking`
-- **Layer 4 findings appear as warnings and only warnings** — the report generator itself respects the determinism boundary; an LLM judgment never appears at blocking severity. `severity: blocking`
-- **The report is reproducible** — the same serialized universe, manifest, and runner output produce the same report on every run. `severity: blocking`
-- **The report distinguishes passed from unknown** — any scene whose latest eval_result hash mismatches its current outcome block is reported as conformance unknown, never as passing. `severity: warning`
+- **The report states conformance per scene and per blocking outcome** — a structured verdict, not an aggregate green light that hides which claims were actually checked.
+- **One immutable eval_result node exists per evaluated scene, carrying the outcome-block hash and declared threshold at run time** — the write-back is part of the run, not an optional follow-up.
+- **Layer 4 findings appear as warnings and only warnings** — the report generator itself respects the determinism boundary; an LLM judgment never appears at blocking severity.
+- **The report is reproducible** — the same serialized universe, manifest, and runner output produce the same report on every run.
+- **The report distinguishes passed from unknown** — any scene whose latest eval_result hash mismatches its current outcome block is reported as conformance unknown, never as passing.
 
 ## When It Goes Wrong
 

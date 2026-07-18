@@ -26,7 +26,7 @@ Test fixture — not evaluated for prose quality.
 Test fixture.
 
 ## Expected Outcomes
-- Character encounters an interlude mid-journey. `severity: blocking`
+- Character encounters an interlude mid-journey.
 
 ## When It Goes Wrong
 Test fixture.

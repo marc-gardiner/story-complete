@@ -37,7 +37,7 @@ Test fixture — not evaluated for prose quality.
 
 ## Expected Outcomes
 
-- Primary value delivered. `severity: blocking`
+- Primary value delivered.
 
 ## When It Goes Wrong
 

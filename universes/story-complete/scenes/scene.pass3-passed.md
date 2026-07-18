@@ -98,10 +98,10 @@ One INVEST I warning fires: `story.validation-driven-iteration` has a `follows_f
 
 ## Expected Outcomes
 
-- **No blocking failures in Pass 3** — no circular loops, no unsatisfiable preconditions, no INVEST E or SPIDR hard blocks, no blocking genre-profile checks. `severity: blocking`
-- **The validator identifies and reports all warnings with specific node IDs and field paths** — each warning is actionable: it names the node, the field, and the failure reason. `severity: blocking`
-- **The INVEST and SPIDR warnings reflect genuine design choices, not errors** — a story with a `follows_from` connection that is genuinely sequential earns the INVEST I warning and no correction is needed. `severity: warning`
-- **Coverage checks confirm every declared object, character, and rule is exercised** — no orphaned nodes. `severity: warning`
+- **No blocking failures in Pass 3** — no circular loops, no unsatisfiable preconditions, no INVEST E or SPIDR hard blocks, no blocking genre-profile checks.
+- **The validator identifies and reports all warnings with specific node IDs and field paths** — each warning is actionable: it names the node, the field, and the failure reason.
+- **The INVEST and SPIDR warnings reflect genuine design choices, not errors** — a story with a `follows_from` connection that is genuinely sequential earns the INVEST I warning and no correction is needed.
+- **Coverage checks confirm every declared object, character, and rule is exercised** — no orphaned nodes.
 
 ## When It Goes Wrong
 

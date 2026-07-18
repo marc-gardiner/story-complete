@@ -125,11 +125,11 @@ Inside, the three pigs are alive.
 
 ## Expected Outcomes
 
-- **The brick house holds** — `material_strength ({{location.system_state.material_strength}}) > breath_load ({{secondary_characters.0.context.breath_load}})`. `severity: blocking`
-- **All three pigs are inside the house when the wolf stops** — the scene's success condition includes all refugees, not only the primary character. `severity: blocking`
-- **The wolf stops applying load and leaves** — the threat has reached its capability ceiling. `severity: blocking`
-- **{{primary_character.name}} does not claim credit in a way that diminishes the siblings** — the emotional resolution requires acknowledgement, not vindication. `severity: warning`
-- **The scene's tone is relief, not triumph** — the house held because of good design, not luck. The pigs are alive. That is enough. A triumphant scene here misreads what was at stake. `severity: warning`
+- **The brick house holds** — `material_strength ({{location.system_state.material_strength}}) > breath_load ({{secondary_characters.0.context.breath_load}})`.
+- **All three pigs are inside the house when the wolf stops** — the scene's success condition includes all refugees, not only the primary character.
+- **The wolf stops applying load and leaves** — the threat has reached its capability ceiling.
+- **{{primary_character.name}} does not claim credit in a way that diminishes the siblings** — the emotional resolution requires acknowledgement, not vindication.
+- **The scene's tone is relief, not triumph** — the house held because of good design, not luck. The pigs are alive. That is enough. A triumphant scene here misreads what was at stake.
 
 ## When It Goes Wrong
 

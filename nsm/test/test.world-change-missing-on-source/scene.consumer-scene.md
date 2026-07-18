@@ -29,7 +29,7 @@ Test fixture — not evaluated for prose quality.
 Test fixture.
 
 ## Expected Outcomes
-- Character proceeds after precondition is satisfied. `severity: blocking`
+- Character proceeds after precondition is satisfied.
 
 ## When It Goes Wrong
 Test fixture.

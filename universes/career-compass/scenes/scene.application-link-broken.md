@@ -61,9 +61,9 @@ In all three cases, `application-blocked` is recorded. No application was initia
 
 ## Expected Outcomes (adversarial verification)
 
-- **Career Compass surfaces a staleness indicator** — if the system knows the posting is no longer active, it must surface this before the character invests in clicking. `severity: blocking`
-- **The character is not silently routed to a broken link** — if the posting is unavailable, a clear message is shown rather than a 404 or empty page. `severity: blocking`
-- **No profile data was transmitted** — even in failure, `rule.data-privacy` governs the handoff. `severity: blocking`
+- **Career Compass surfaces a staleness indicator** — if the system knows the posting is no longer active, it must surface this before the character invests in clicking.
+- **The character is not silently routed to a broken link** — if the posting is unavailable, a clear message is shown rather than a 404 or empty page.
+- **No profile data was transmitted** — even in failure, `rule.data-privacy` governs the handoff.
 
 ## Mitigation
 

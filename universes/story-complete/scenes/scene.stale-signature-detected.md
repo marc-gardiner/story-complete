@@ -95,10 +95,10 @@ The resolution is a human decision, not a mechanical one: either the edit was wr
 
 ## Expected Outcomes
 
-- **Pass 1 blocks, naming the node and the field (`ratified.sha`)** — a stale signature is the one false claim in the model, and it is unmergeable until resolved. `severity: blocking`
-- **Nodes with no `ratified` block produce no finding** — unsigned is a fact, not a defect; the rule is deliberately narrower than the gap it addresses. `severity: blocking`
-- **Nodes whose signature still matches produce no finding** — a valid signature is silent; the check speaks only when the record and the content disagree. `severity: blocking`
-- **Re-signing the edited node clears the block** — a fresh `sha` over the current content restores the claim to truth. `severity: blocking`
+- **Pass 1 blocks, naming the node and the field (`ratified.sha`)** — a stale signature is the one false claim in the model, and it is unmergeable until resolved.
+- **Nodes with no `ratified` block produce no finding** — unsigned is a fact, not a defect; the rule is deliberately narrower than the gap it addresses.
+- **Nodes whose signature still matches produce no finding** — a valid signature is silent; the check speaks only when the record and the content disagree.
+- **Re-signing the edited node clears the block** — a fresh `sha` over the current content restores the claim to truth.
 
 ## When It Goes Wrong
 

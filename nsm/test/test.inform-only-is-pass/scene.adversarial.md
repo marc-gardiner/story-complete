@@ -45,7 +45,7 @@ Test fixture — not evaluated for prose quality.
 
 ## Expected Outcomes
 
-- The interaction is refused and the refusal is reported. `severity: blocking`
+- The interaction is refused and the refusal is reported.
 
 ## When It Goes Wrong
 

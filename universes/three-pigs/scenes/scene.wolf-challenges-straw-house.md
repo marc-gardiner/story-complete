@@ -105,10 +105,10 @@ The wolf does not follow. The wolf is not fast and the pig is. The wolf's capabi
 
 ## Expected Outcomes
 
-- **The straw house collapses** — the rule assertion `material_strength ({{location.system_state.material_strength}}) <= breath_load ({{secondary_characters.0.context.breath_load}})` produces `structural_status: collapsed`. `severity: blocking`
-- **{{primary_character.name}} escapes** — the character is not captured; only the shelter fails. `severity: blocking`
-- **The scene transitions to `{{connections.leads_to.0}}`** — the world state after this scene sets the preconditions for the next challenge. `severity: blocking`
-- **The wolf does not pursue** — the threat is stationary (breath-based, not chase-based). `severity: warning`
+- **The straw house collapses** — the rule assertion `material_strength ({{location.system_state.material_strength}}) <= breath_load ({{secondary_characters.0.context.breath_load}})` produces `structural_status: collapsed`.
+- **{{primary_character.name}} escapes** — the character is not captured; only the shelter fails.
+- **The scene transitions to `{{connections.leads_to.0}}`** — the world state after this scene sets the preconditions for the next challenge.
+- **The wolf does not pursue** — the threat is stationary (breath-based, not chase-based).
 
 ## When It Goes Wrong
 

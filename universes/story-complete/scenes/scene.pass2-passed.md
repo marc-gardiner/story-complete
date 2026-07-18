@@ -95,10 +95,10 @@ Every reference resolves. The graph is connected.
 
 ## Expected Outcomes
 
-- **Pass 2 reports PASS with no blocking failures** — every connection ID resolves to an existing node. `severity: blocking`
-- **Every typed precondition resolves to a declared outcome** — `{ source, outcome }` pairs are verified against the source node's `world_change[]`. `severity: blocking`
-- **No active story references a stub scene in its `scenes[]`** — stub scenes in active stories are a blocking failure. `severity: blocking`
-- **Stub nodes referenced in `foreshadows` are reported as warnings, not failures** — the foreshadows connection type is designed for planned-but-not-yet-authored nodes. `severity: warning`
+- **Pass 2 reports PASS with no blocking failures** — every connection ID resolves to an existing node.
+- **Every typed precondition resolves to a declared outcome** — `{ source, outcome }` pairs are verified against the source node's `world_change[]`.
+- **No active story references a stub scene in its `scenes[]`** — stub scenes in active stories are a blocking failure.
+- **Stub nodes referenced in `foreshadows` are reported as warnings, not failures** — the foreshadows connection type is designed for planned-but-not-yet-authored nodes.
 
 ## When It Goes Wrong
 

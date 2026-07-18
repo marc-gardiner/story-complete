@@ -114,10 +114,10 @@ Two pigs run this time. They run together toward the only remaining shelter.
 
 ## Expected Outcomes
 
-- **The stick house collapses** — `material_strength ({{location.system_state.material_strength}}) <= breath_load ({{secondary_characters.0.context.breath_load}})`. `severity: blocking`
-- **Both pigs escape** — {{primary_character.name}} and {{secondary_characters.1.name}} both reach `{{connections.leads_to.0}}`. `severity: blocking`
-- **The scene correctly represents the increased resistance** — the stick house holds longer than the straw house before failing; the experience of the collapse is different even if the outcome is the same. `severity: warning`
-- **{{primary_character.name}}'s moment of hope is present** — the brief pause before collapse is the scene's emotional core. A scene that collapses immediately, without that moment, fails to distinguish this from the straw scene. `severity: warning`
+- **The stick house collapses** — `material_strength ({{location.system_state.material_strength}}) <= breath_load ({{secondary_characters.0.context.breath_load}})`.
+- **Both pigs escape** — {{primary_character.name}} and {{secondary_characters.1.name}} both reach `{{connections.leads_to.0}}`.
+- **The scene correctly represents the increased resistance** — the stick house holds longer than the straw house before failing; the experience of the collapse is different even if the outcome is the same.
+- **{{primary_character.name}}'s moment of hope is present** — the brief pause before collapse is the scene's emotional core. A scene that collapses immediately, without that moment, fails to distinguish this from the straw scene.
 
 ## When It Goes Wrong
 

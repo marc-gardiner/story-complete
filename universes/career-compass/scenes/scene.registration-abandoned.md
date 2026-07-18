@@ -61,8 +61,8 @@ One of three failure conditions occurs:
 
 ## Expected Outcomes (adversarial verification)
 
-- **No account was created** — the character did not complete registration; the system must not have a partial account in an undefined state. `severity: blocking`
-- **The system did not retain form data after abandonment** — if she returns, she starts fresh; the half-completed form should not persist in a way that creates confusion. `severity: warning`
+- **No account was created** — the character did not complete registration; the system must not have a partial account in an undefined state.
+- **The system did not retain form data after abandonment** — if she returns, she starts fresh; the half-completed form should not persist in a way that creates confusion.
 
 ## When It Goes Right (recovery path)
 

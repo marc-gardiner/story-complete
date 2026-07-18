@@ -55,10 +55,10 @@ In `scene.career-path-discovery`, `object.match-explanation` surfaces roles adja
 
 ## How We Know It Worked
 
-1. **Character reviewed a specific match explanation** — `explanation-reviewed` outcome recorded. `severity: blocking`
-2. **Character identified at least one adjacent path she had not considered** — `adjacent-path-identified` recorded. `severity: blocking`
-3. **Adjacent paths were derived from her specific profile signals** — not generic lateral moves. `severity: blocking`
-4. **Character has an expanded mental model of her opportunity space** — the story's terminal state is a cognitive outcome, not just a click. `severity: warning`
+1. **Character reviewed a specific match explanation** — `explanation-reviewed` outcome recorded.
+2. **Character identified at least one adjacent path she had not considered** — `adjacent-path-identified` recorded.
+3. **Adjacent paths were derived from her specific profile signals** — not generic lateral moves.
+4. **Character has an expanded mental model of her opportunity space** — the story's terminal state is a cognitive outcome, not just a click.
 
 ## Where It Can Go Wrong
 

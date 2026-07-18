@@ -37,7 +37,7 @@ Test fixture — minimal content.
 Test fixture — minimal content.
 
 ## Expected Outcomes
-- outcome: output-a is produced. `severity: blocking`
+- outcome: output-a is produced.
 
 ## When It Goes Wrong
 Milestone v1.1 is deferred.

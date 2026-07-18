@@ -48,7 +48,7 @@ Test fixture — not evaluated for prose quality.
 
 ## Expected Outcomes
 
-- The interaction completes. `severity: blocking`
+- The interaction completes.
 
 ## When It Goes Wrong
 

@@ -50,6 +50,20 @@ changelog:
 
 check_override_keys:
 
+  telemetry_binding_required:
+    description: >
+      Governs BR-T1 severity (Pass 3). Controls whether an expected outcome with no
+      telemetry binding is flagged as unobservable, and whether the BR-T4 coverage
+      summary is emitted. Default suppressed: production instrumentation is a
+      product concern, and demanding it of a game campaign or a serialized drama is
+      a category error. Genres that model a running product opt in.
+      Before ADR 0008 this was gated accidentally by expected_outcomes[].severity —
+      the check only ever saw outcomes that declared "blocking", which 8 of the
+      corpus's 483 did. Removing severity made the real scoping question visible.
+    default: suppressed
+    allowed_values: [warning, blocking, suppressed]
+    controls: _p3_check_telemetry (T1 unobservable outcome, T4 coverage summary)
+
   adversarial_scene_required:
     description: >
       Governs INVEST T severity (Pass 3). Controls whether a story with no
@@ -157,6 +171,7 @@ genre_profiles:
       precondition_satisfiability: blocking
       propp_sequence_check: blocking
       propp_acquisition_check: warning
+      telemetry_binding_required: warning
 
   serialized-drama:
     description: >

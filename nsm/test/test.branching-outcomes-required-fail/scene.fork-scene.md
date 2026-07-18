@@ -46,7 +46,7 @@ Test fixture — not evaluated for prose quality.
 
 ## Expected Outcomes
 
-- The diagnostic step was attempted. `severity: blocking`
+- The diagnostic step was attempted.
 
 ## When It Goes Wrong
 

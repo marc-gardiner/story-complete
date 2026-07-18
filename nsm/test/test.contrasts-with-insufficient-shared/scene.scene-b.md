@@ -32,7 +32,7 @@ Test fixture — not evaluated for prose quality.
 Test fixture.
 
 ## Expected Outcomes
-- Character achieves outcome B. `severity: blocking`
+- Character achieves outcome B.
 
 ## When It Goes Wrong
 Test fixture.

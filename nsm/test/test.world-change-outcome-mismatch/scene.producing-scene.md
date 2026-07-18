@@ -35,7 +35,7 @@ Scene executes and produces state-x (only).
 
 ## Expected Outcomes
 
-- The scene produces outcome state-x. `severity: blocking`
+- The scene produces outcome state-x.
 
 ## When It Goes Wrong
 

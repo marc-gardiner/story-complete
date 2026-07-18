@@ -69,9 +69,9 @@ The verification email arrives within the session window. {{primary_character.na
 
 ## Expected Outcomes
 
-- **`identity-verified` outcome recorded** — the account is active. `severity: blocking`
-- **The verification email arrived within the session** — if the email takes longer than 60 seconds, the character's attention has left the product. `severity: blocking`
-- **The link routed her back to an active session** — not to a login screen, not to the landing page, not to a "verification complete" dead end. `severity: blocking`
+- **`identity-verified` outcome recorded** — the account is active.
+- **The verification email arrived within the session** — if the email takes longer than 60 seconds, the character's attention has left the product.
+- **The link routed her back to an active session** — not to a login screen, not to the landing page, not to a "verification complete" dead end.
 
 ## When It Goes Wrong
 

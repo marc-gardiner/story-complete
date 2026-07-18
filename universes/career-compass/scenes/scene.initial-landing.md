@@ -77,9 +77,9 @@ This scene closes the account-creation loop. `story.account-creation` is complet
 
 ## Expected Outcomes
 
-- **Character is at `location.profile-setup`** — the routing is correct; she did not land on a generic home page or an empty dashboard. `severity: blocking`
-- **`onboarding-entry-confirmed` recorded** — the precondition for `scene.profile-completion` is now satisfiable. `severity: blocking`
-- **The interface communicates the next step without requiring exploration** — she should not need to navigate to find where to build her profile. `severity: blocking`
+- **Character is at `location.profile-setup`** — the routing is correct; she did not land on a generic home page or an empty dashboard.
+- **`onboarding-entry-confirmed` recorded** — the precondition for `scene.profile-completion` is now satisfiable.
+- **The interface communicates the next step without requiring exploration** — she should not need to navigate to find where to build her profile.
 
 ## When It Goes Wrong
 

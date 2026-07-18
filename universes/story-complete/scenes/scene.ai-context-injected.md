@@ -99,10 +99,10 @@ The response is grounded. It could only have been produced from this universe.
 
 ## Expected Outcomes
 
-- **The AI tool's response names specific node IDs from the universe** — not generic product architecture language, but the actual scene and object IDs from the spec. `severity: blocking`
-- **The AI tool cites world_change outcome IDs when describing event flows** — `schema-conformant`, `references-resolved`, `semantic-graph-valid`, not "the validation completes." `severity: blocking`
-- **The response does not contradict any rule node's assertion** — the AI's recommendations must be consistent with `rule.determinism-boundary`, `rule.scene-as-fixture`, etc. `severity: warning`
-- **The AI tool distinguishes between active and stub nodes** — it does not describe `object.llm-authoring-layer` capabilities as present in the current product. `severity: warning`
+- **The AI tool's response names specific node IDs from the universe** — not generic product architecture language, but the actual scene and object IDs from the spec.
+- **The AI tool cites world_change outcome IDs when describing event flows** — `schema-conformant`, `references-resolved`, `semantic-graph-valid`, not "the validation completes."
+- **The response does not contradict any rule node's assertion** — the AI's recommendations must be consistent with `rule.determinism-boundary`, `rule.scene-as-fixture`, etc.
+- **The AI tool distinguishes between active and stub nodes** — it does not describe `object.llm-authoring-layer` capabilities as present in the current product.
 
 ## When It Goes Wrong
 

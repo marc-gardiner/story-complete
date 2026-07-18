@@ -110,11 +110,11 @@ The generated brief is structured:
 
 ## Expected Outcomes
 
-- **Every bounded context candidate in the brief cites a specific object node ID** — claims like "the validation service" are insufficient; the claim must cite `object.nsm-validator`. `severity: blocking`
-- **Every event flow step cites a specific world_change outcome ID** — the flow is traceable to the spec's world_change declarations, not inferred from prose. `severity: blocking`
-- **Every NFR contract quotes the rule node's assertion field verbatim** — the engineering lead can cross-reference the brief against the rule file to confirm accuracy. `severity: blocking`
-- **The dependency graph reflects the objects' depends_on declarations** — no dependencies are invented; all declared dependencies are included. `severity: blocking`
-- **The brief does not claim capabilities for stub objects** — `object.obsidian-plugin` and `object.execution-connectors` are noted as Phase 5-6 planned boundaries, not current capabilities. `severity: warning`
+- **Every bounded context candidate in the brief cites a specific object node ID** — claims like "the validation service" are insufficient; the claim must cite `object.nsm-validator`.
+- **Every event flow step cites a specific world_change outcome ID** — the flow is traceable to the spec's world_change declarations, not inferred from prose.
+- **Every NFR contract quotes the rule node's assertion field verbatim** — the engineering lead can cross-reference the brief against the rule file to confirm accuracy.
+- **The dependency graph reflects the objects' depends_on declarations** — no dependencies are invented; all declared dependencies are included.
+- **The brief does not claim capabilities for stub objects** — `object.obsidian-plugin` and `object.execution-connectors` are noted as Phase 5-6 planned boundaries, not current capabilities.
 
 ## When It Goes Wrong
 

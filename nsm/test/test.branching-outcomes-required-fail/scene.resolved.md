@@ -50,4 +50,4 @@ Test fixture — not evaluated for prose quality.
 
 ## Expected Outcomes
 
-- The issue is resolved. `severity: blocking`
+- The issue is resolved.

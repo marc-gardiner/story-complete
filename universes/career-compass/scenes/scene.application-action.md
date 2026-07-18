@@ -82,10 +82,10 @@ The `application-initiated` outcome is recorded: character has navigated to the 
 
 ## Expected Outcomes
 
-- **`application-initiated` recorded** — the character followed the link to the external posting. `severity: blocking`
-- **The external posting matched the saved result** — title, employer, and role type are consistent. `severity: blocking`
-- **No profile data transmitted to the external site** — `rule.data-privacy` enforced at the handoff boundary. `severity: blocking`
-- **Career Compass context was preserved** — returning to the Career Compass tab after opening the posting does not lose her place in `location.saved-jobs`. `severity: warning`
+- **`application-initiated` recorded** — the character followed the link to the external posting.
+- **The external posting matched the saved result** — title, employer, and role type are consistent.
+- **No profile data transmitted to the external site** — `rule.data-privacy` enforced at the handoff boundary.
+- **Career Compass context was preserved** — returning to the Career Compass tab after opening the posting does not lose her place in `location.saved-jobs`.
 
 ## When It Goes Wrong
 

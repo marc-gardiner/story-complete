@@ -106,10 +106,10 @@ No failures. Every node's structure conforms to the schema. If any character nod
 
 ## Expected Outcomes
 
-- **Pass 1 reports PASS with no failures** — every node has all required fields with valid values. `severity: blocking`
-- **The validator names the universe and the pass in its output** — the output is unambiguous about which universe was validated. `severity: blocking`
-- **The output is deterministic** — running the validator again immediately produces the same result. `severity: blocking`
-- **The time to complete Pass 1 is under 1 second for universes with fewer than 50 nodes** — Pass 1 is a structural scan, not a graph traversal; it must be fast enough not to interrupt the authoring flow. `severity: warning`
+- **Pass 1 reports PASS with no failures** — every node has all required fields with valid values.
+- **The validator names the universe and the pass in its output** — the output is unambiguous about which universe was validated.
+- **The output is deterministic** — running the validator again immediately produces the same result.
+- **The time to complete Pass 1 is under 1 second for universes with fewer than 50 nodes** — Pass 1 is a structural scan, not a graph traversal; it must be fast enough not to interrupt the authoring flow.
 
 ## When It Goes Wrong
 
