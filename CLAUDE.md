@@ -24,7 +24,7 @@ Eight universes live in `universes/`:
 - `templates/` — CLAUDE.md (implementation projects), spec-repo-CLAUDE.md (authoring), cowork-project-instructions.md, `spec-repo/` (hooks + CI merge gate)
 - `action.yml` — the composite GitHub Action; the in-runner merge gate
 - `nsm/` — meta.\* schema files, reasoning module registry, and validation test fixtures (the governance framework)
-  - `meta.schema.yaml` — node type definitions and required fields (v1.10)
+  - `meta.schema.yaml` — node type definitions and required fields (v1.16)
   - `meta.domain-vocabulary.yaml` — canonical term definitions (authoritative for all prose usage)
   - `meta.story-taxonomy.yaml` — story and scene type registry; coverage rules; INVEST gate reference
   - `meta.invest-gate.yaml` — INVEST quality gate spec; Pass 3 structural checks; Pass 4 module reference

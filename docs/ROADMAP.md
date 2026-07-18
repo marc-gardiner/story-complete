@@ -67,6 +67,8 @@ Story Complete is a **validation service**. It does not provide an authoring too
 - [ ] `universes/curse-of-strahd` — promote the 5 stub objects (`object.barovia-roads`, `object.castle-domain`, `object.castle-entrance`, `object.refuge-sought`, `object.village-settlement`) when design is ready
 - [ ] `templates/spec-repo/pre-commit` uses `realpath --relative-to`, which is GNU coreutils. Works in Git Bash and on Linux CI; a colleague on macOS with BSD `realpath` would hit it. Not a problem for a solo Windows author; it is one at the pilot
 - [ ] `universes/career-compass` — four stories now warn on `propp.acquisition-outcome-required`: `story.applying-to-a-match`, `story.career-path-exploration`, `story.skills-gap-exploration`, `story.return-visit-job-search`. Each is a `core-journey` that produces no `outcome_type: signal` outcome — it delivers nothing the character can act on. The finding was always true and was unreachable until v0.3.0, because the stories carried unregistered `story_type` values (`transactional`, `exploratory`, `return-visit`) and `_pass3_propp` silently skips a type it cannot resolve. Two candidate resolutions, and the choice is the authoring decision: author the missing signal outcomes, or conclude these are not core journeys and that the taxonomy needs a type for a secondary value path (the remap to `core-journey` was the closest honest fit among registered types, not a comfortable one)
+- [ ] **Strategy-doc contradiction (found 2026-07-18):** `PRINCIPLES.md` § Foundational Decisions #5 still states, as a closed decision, "Distribution strategy: Obsidian plugin + Claude plugin → standalone → execution connectors," and `VISION.md` spends its Phase 5 Strategy Pivot section, its Obsidian + Juggl → Cytoscape.js visualization plan, and its Knowledge-Workers/Product-Leaders go-to-market channels designing an Obsidian plugin and a Web CMS in detail. This file's own Product Direction section retired both ("users have authoring tools; building another one is the wrong bet"). The three docs disagree; needs an explicit decision (confirm the retirement and correct PRINCIPLES.md + VISION.md, or reverse the retirement here) rather than a silent read-around
+- [ ] **Two reasoning modules are committed to in prose but never registered, not even as `planned`, in `nsm/meta.reasoning-modules.yaml`:** `module.emotional-arc-review` (`PRINCIPLES.md` § Story Spine and Emotional Arc commits to this validating the `character_state`/`character_state_after`/`story.emotional_arc` fields already shipped in schema v1.3) and `module.edge-inference` (`VISION.md` Phase 4 — AI-inferred edge proposals; the natural building block for Goal #16 candidate #1, universe ingest). Register both as `planned` with an input/output contract, or explicitly drop the commitment from the docs that make it
 
 **Deferred:**
 - Arc node type (`arc.` prefix, `arcs/` folder) is in the schema and naming convention table but unused — deferred to Phase 5; natural introduction point is Continuity arc-level conformance checking
@@ -86,7 +88,7 @@ All 13 findings from the 2026-05-28 health check resolved same day. Next health 
 
 ### 1. Naming and Brand Architecture ✅ DECIDED
 
-Product = **Story Complete** (only public name); methodology = **NSM** (internal IP); schema open source, validator server-side. Open: the four claim-staking articles (Flat Backlog Problem; What a Story Complete model is; Integrity Testing for Products; Story Complete as AI Contract) → LinkedIn + Substack, anchored by the tagline, driving readers to the repo.
+Product = **Story Complete** (only public name); methodology = **NSM** (internal IP); schema open source, validator server-side. Open: the five claim-staking articles (Flat Backlog Problem; What a Story Complete model is; Integrity Testing for Products; The Cost of an Incomplete Story is a Cliffhanger; Story Complete as AI Contract) → LinkedIn + Substack, anchored by the tagline, driving readers to the repo. *(Corrected 2026-07-18: Piece 5, "The Cost of an Incomplete Story is a Cliffhanger" — VISION.md § The Writing Plan — was missing from this list.)*
 
 ---
 
@@ -229,6 +231,14 @@ schema v1.16). BR-CT1…BR-CT6 and BR-CT8 are ACTIVE.
   the threshold must be 1.0 (sub-1.0 legitimizes flakiness); sub-1.0 thresholds are
   meaningful only for stochastic/LLM-backed features. Schema description change
   (protected file; follows the schema-change checklist)
+- [ ] **Production telemetry integration** — `VISION.md` § The Graph as Multi-Purpose
+  Contract names a "Production Health Contract": `eval_result.pass_rate` propagating
+  confidence backward through the `follows_from` graph, closing the loop between a
+  declared `telemetry` binding on an `expected_outcome` and the live production signal
+  it claims to prove. Named in VISION and in the World Anvil Opportunity Map; not
+  scheduled as a slice here. Natural fit is a Test Continuity slice after the
+  mappability probe (slice 4/5), since it needs the same `eval_result` write-back
+  path BR-CT6 already established
 
 #### Architecture Continuity
 
@@ -257,6 +267,8 @@ schema v1.16). BR-CT1…BR-CT6 and BR-CT8 are ACTIVE.
 **Architecture direction:** Story Complete is hosted. The platform exposes two interfaces: a REST API for programmatic access and an MCP server for AI agents. Both are authenticated by API key. Validation logic stays server-side.
 
 **Design principle — prompt delegation:** Story Complete never calls an LLM. When a tool response requires LLM reasoning (Pass 4, contradiction resolution, INVEST/SPIDR narrative feedback), the MCP server returns a structured delegation prompt alongside the deterministic output. The calling agent executes that prompt locally using its own model and its own tokens. Story Complete supplies the guardrails; the agent supplies the intelligence.
+
+**Undecided — hosted SaaS chat (found 2026-07-18):** `VISION.md` § Authoring Surface describes a second authoring entry point alongside the MCP server: a hosted conversational chat surface, powered by the Claude API and billed by Story Complete, for users without Claude Desktop/Code. It has its own conversion funnel (§ Try-Before-You-Buy) and its own go-to-market channel (§ 3. Product Leaders). Nothing below tracks building it, and the internal-deployment pivot (Goal #15) makes Claude Code / Cowork the only authoring surfaces in scope for the near term — worth an explicit decision on whether this is shelved for the SaaS track or dropped outright, rather than left to lapse silently.
 
 **Two tiers, one server:**
 
@@ -375,7 +387,7 @@ The memo's priority-ordered gap list (§5.4), reconciled against what's already 
 - [ ] **Prioritize Continuity (Goal #9) as the enforcement mechanism, not just a paid-tier feature.** A conformance check that runs after generation and fails loudly is "the antidote to stubbornness" — the deterministic catch is what makes the spine non-overridable. **Resequenced 2026-07-10:** the Test Continuity arm is now Priority 7 in the Active Priority Stack.
 - [ ] **Design closed-loop regeneration** — when a Continuity/validator check fails, feed the *specific* violation back as the next instruction (e.g. "`scene.X` precondition `Y` is no longer satisfiable; revise") rather than a generic "follow the spec." **Scheduled 2026-07-10:** ships alongside the Test Continuity at Priority 7 (an `--format agent` rendering of the already-structured violation list).
 - [ ] **Build stability detection** — already designed in `docs/VISION.md` (Pass 4 audit logging: diff a node's Pass 4 output across two consecutive runs on an unchanged file; significant divergence flags an underspecified prompt or genuinely ambiguous prose). Designed, not built or scheduled.
-- [ ] **Push schema-constrained generation as far up the authoring loop as possible** — already part of the Scaffolding tool design (`docs/VISION.md`: JSON-constrained generation for node authoring). Not yet scheduled as a standalone milestone.
+- [ ] **Push schema-constrained generation as far up the authoring loop as possible** — the delegation-based design already resolves the authoring-ownership tension flagged in this file's "Retired: Authoring Change Set Model" note (Product Direction, above): the MCP server derives a JSON Schema constraint from `meta.schema.yaml` and returns it as part of a delegation prompt (`docs/VISION.md` § Authoring cost architecture); the *calling agent's own model* generates the constrained node draft and pays for the call — Story Complete never generates or writes. `module.llm-authoring` is already registered as `planned` (target_phase 4) in `nsm/meta.reasoning-modules.yaml` for exactly this. Not yet scheduled as a standalone milestone; needs reconciling against Goal #10's MCP tools inventory, where `scaffold_node`/`propose_edit` currently read as write-owning tools — a contradiction of the Retired note above them that this delegation model resolves once made explicit there too.
 
 **Not yet decided:** whether this becomes its own phase or folds into Goal #9 / Phase 5 — flagged here so the four items aren't lost track of, not to force a sequencing decision today. *(Partially resolved 2026-07-10: items 1–2 are scheduled at Priority 7 of the Active Priority Stack; items 3–4 remain unscheduled.)*
 
@@ -415,6 +427,7 @@ Remaining:
 - [ ] Two authoring workshops (PMs in Cowork; engineers in Claude Code consuming serializer slices + `nsm-context export`)
 - [ ] Cowork connector decision: hosted MCP (then Supabase + Fly provisioning per Goal #10) vs sandbox-local (zero hosting) — prototype sandbox-local first
 - [ ] Test-runner adapter selection for `eval-writer.py` — deferred until the pilot team's stack is known
+- [ ] **Governance adoption metrics baseline (found 2026-07-18):** `VISION.md` § Community Plugin Wave 2 names three metrics — how long a sync alignment meeting currently takes to resolve a spec question, a target ratio of spec-gap-detected-in-<5-minutes-via-harness vs. N-days-of-implementation-rework, and clarifying-questions-per-sprint before/after the spec graph is in active use. The pilot is the first place these are measurable; capture the pre-pilot baseline before the pilot starts, or the comparison has nothing to anchor to
 
 **Governance prerequisite:**
 
@@ -457,6 +470,7 @@ Source: `docs/research/context-substrate-landscape.md` — a survey of adjacent 
 
 - [ ] **Task-scoped context export (#3)** — the six-step story-scoped read sequence in `CLAUDE.md` is already specified and is better than what `nsm-context export` ships. Make `--scope story.X` the default and full-universe export the exception.
 - [ ] **Selective validation (#4)** — validate only changed nodes plus their downstream closure. Pass 2–3 are whole-graph operations (see Goal #10's note on incremental validation), so this is a *selection* optimisation over the loaded graph, not incremental validation in the Phase 5 stateful sense. Makes the merge gate fast enough to be invisible — the property that made architecture fitness functions stick where standalone validators died.
+- [ ] **Two narrower export-scoping asks named in `VISION.md` but not carried into either cheap win above (found 2026-07-18):** a `--perspective` flag on export/Pass 4 that suppresses content tagged for other audiences (e.g. `dm-only` in Curse of Strahd — the "World Anvil insight — scoped content overlay" note), and a `--depth`/`granularity` parameter bounding graph-traversal distance on export (World Anvil Opportunity Map, target phase 3). Both are scoping mechanisms adjacent to #3/#4 — fold them into that work rather than scheduling separately.
 
 **Not yet decided:** whether #1 becomes its own phase, folds into Goal #3b, or supersedes the Brownfield Test Suite Audit; whether the `z3-solver` dependency is acceptable; and whether #3 and #4 are promoted into the Active Priority Stack ahead of the pilot (Priority 6). Logged here so the candidates are not lost, not to force a sequencing decision today.
 
@@ -483,6 +497,7 @@ Authored Mermaid diagrams in `docs/` describing Story Complete's own pipeline an
 - [ ] Validator pipeline diagram: Pass 1 → Pass 2 → Pass 3 → Pass 4 flow with failure signals at each boundary
 - [ ] Tooling pipeline diagram: `validate.py` → `serialize.py` → `nsm_context.py` → consumer data flow
 - [ ] Node type relationship diagram: all node types, required fields, and permitted connection types
+- [ ] **Verify `tools/visualize.py` against `VISION.md` § Deterministic Visualized Graphs (found 2026-07-18):** that section states deterministic swimlane rendering as a hard design constraint — chronological (`follows_from` depth) as the horizontal axis, character/domain grouping vertically, node size weighted by `prominence`, `contradicts` edges in a distinct visual register, same structure always producing the same layout. Confirm the current implementation actually does this rather than force-directed layout; if it doesn't yet, this is an open capability gap, not a documentation gap
 
 ---
 
