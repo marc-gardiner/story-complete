@@ -168,3 +168,51 @@ def test_check_coverage_gap_rules_excluded(tmp_path):
     _make_fixture(test_dir, "test.foo", "business_rule: [BR-SC2]\nresult: pass\n")
     passed, messages = check_coverage(catalog, test_dir, verbose=True)
     assert passed
+
+
+# ── A fixture's home may be pytest, not nsm/test/ ────────────────────────────
+
+def test_pytest_modules_declare_the_rules_they_cover(tmp_path):
+    """Continuity's checks are tools taking two inputs, so no universe directory can
+    express their fixture. `BUSINESS_RULES = [...]` is the pytest parallel of
+    `business_rule:` in an expected.yaml."""
+    from nsm.check_rule_coverage import collect_pytest_coverage
+
+    (tmp_path / "test_thing.py").write_text(
+        'BUSINESS_RULES = ["BR-CT1", "BR-CT2"]\n\ndef test_x(): pass\n', encoding="utf-8")
+    (tmp_path / "test_undeclared.py").write_text("def test_y(): pass\n", encoding="utf-8")
+
+    coverage = collect_pytest_coverage(tmp_path)
+    assert coverage == {"BR-CT1": ["test_thing.py"], "BR-CT2": ["test_thing.py"]}
+
+
+def test_a_module_with_no_declaration_is_not_a_failure(tmp_path):
+    """Most test modules cover engine behaviour carrying no BR ID; demanding a
+    declaration from all of them would make the field noise. nsm/test/ fixtures are held
+    to the stricter rule because a universe fixture exists only to exercise a rule."""
+    from nsm.check_rule_coverage import collect_pytest_coverage
+
+    (tmp_path / "test_plain.py").write_text("def test_y(): pass\n", encoding="utf-8")
+    assert collect_pytest_coverage(tmp_path) == {}
+
+
+def test_declaration_is_read_without_importing_the_module(tmp_path):
+    """The checker must report on a module that does not import cleanly — which is
+    exactly when the report matters most."""
+    from nsm.check_rule_coverage import collect_pytest_coverage
+
+    (tmp_path / "test_broken.py").write_text(
+        'BUSINESS_RULES = ["BR-CT3"]\nimport a_module_that_does_not_exist\n',
+        encoding="utf-8")
+    assert collect_pytest_coverage(tmp_path) == {"BR-CT3": ["test_broken.py"]}
+
+
+def test_the_live_catalogue_counts_continuity_rules_as_covered():
+    """The end-to-end guarantee: BR-CT1 is ACTIVE and its pytest fixture is found."""
+    from pathlib import Path
+    from nsm.check_rule_coverage import check_coverage
+
+    root = Path(__file__).resolve().parent.parent
+    passed, messages = check_coverage(
+        root / "docs" / "BUSINESS-RULES.md", root / "nsm" / "test", verbose=True)
+    assert passed, "\n".join(messages)

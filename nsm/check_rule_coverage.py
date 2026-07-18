@@ -2,8 +2,20 @@
 Business Rule Coverage Checker.
 
 Verifies that every machine-enforced BR ID in docs/BUSINESS-RULES.md is referenced
-by at least one test fixture expected.yaml, and that every expected.yaml declares
-a business_rule field.
+by at least one test fixture, and that every expected.yaml declares a business_rule
+field.
+
+**A fixture has two possible homes, and the rule does not care which.** Most rules are
+enforced by a validator pass, so their fixture is a universe in `nsm/test/` declaring
+`business_rule:` in its `expected.yaml`. Some rules are enforced by a *tool* rather than
+a pass — Continuity takes a plan and a manifest, two inputs, which no single universe
+directory can express — so their fixture is a pytest module in `tests/` declaring a
+module-level `BUSINESS_RULES = [...]`.
+
+The check is "every machine-enforced rule has a covering fixture". Where that fixture
+lives is an implementation detail of the check it covers; requiring the `nsm/test/` home
+would force an implemented, enforced rule to be catalogued as GAP, which is a false entry
+in the catalogue that is the single source of truth for what the engine enforces.
 
 Called by validate.py --test after all fixtures pass.
 Also callable standalone: python nsm/check_rule_coverage.py
@@ -190,10 +202,44 @@ def collect_fixture_coverage(test_dir: Path) -> tuple[dict[str, list[str]], list
     return coverage, missing
 
 
+# A pytest module declares the rules it covers with a module-level
+# `BUSINESS_RULES = ["BR-CT1", ...]` — the direct parallel of `business_rule:` in an
+# expected.yaml. Read by regex rather than by import: the coverage checker must be able
+# to report on a test module that does not currently import cleanly, which is exactly
+# when the report matters most.
+_PYTEST_RULES_RE = re.compile(
+    r"^BUSINESS_RULES\s*=\s*\[(.*?)\]", re.MULTILINE | re.DOTALL
+)
+
+
+def collect_pytest_coverage(tests_dir: Path) -> dict[str, list[str]]:
+    """Read `BUSINESS_RULES = [...]` from pytest modules. { br_id -> [module, ...] }.
+
+    Unlike `collect_fixture_coverage`, a module with no declaration is not a failure:
+    most test modules cover engine behaviour that carries no BR ID, and demanding a
+    declaration from all of them would make the field noise. The `nsm/test/` fixtures
+    are held to the stricter rule because a universe fixture exists *only* to exercise
+    a catalogued rule.
+    """
+    coverage: dict[str, list[str]] = {}
+    if not tests_dir.is_dir():
+        return coverage
+
+    for module in sorted(tests_dir.glob("test_*.py")):
+        text = module.read_text(encoding="utf-8", errors="replace")
+        match = _PYTEST_RULES_RE.search(text)
+        if not match:
+            continue
+        for br_id in re.findall(r"BR-[A-Z]+\d+", match.group(1)):
+            coverage.setdefault(br_id, []).append(module.name)
+    return coverage
+
+
 def check_coverage(
     catalog_path: Path,
     test_dir: Path,
     verbose: bool = False,
+    pytest_dir: Path | None = None,
 ) -> tuple[bool, list[str]]:
     """
     Run the full coverage check. Returns (passed, messages).
@@ -216,6 +262,12 @@ def check_coverage(
         return True, messages  # Don't block if catalog unreadable
 
     coverage, missing_field = collect_fixture_coverage(test_dir)
+
+    # Rules whose check is a tool rather than a pass declare their fixture in pytest.
+    if pytest_dir is None:
+        pytest_dir = catalog_path.parent.parent / "tests"
+    for br_id, modules in collect_pytest_coverage(pytest_dir).items():
+        coverage.setdefault(br_id, []).extend(modules)
 
     # 1. Fixtures missing business_rule field
     no_field_failures = []
