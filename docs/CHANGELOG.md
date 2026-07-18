@@ -85,6 +85,33 @@ across all of them; the backfill added content, not findings.
   traceback. Fixture `tests/test_br_id_uniqueness.py`; self-model outcome
   `duplicate-rule-id-blocked` on `object.nsm-validator`.
 
+- **`tools/continuity_plan.py` — Continuity generation mode (Priority 7, slice 2).** Delivers
+  `scene.test-suite-generated`'s two world changes and nothing beyond them:
+  `test-stubs-emitted` and `coverage-map-computed`. Emits a **language-neutral test plan**
+  — per scene, the setup chain (typed preconditions resolved through upstream
+  `world_change`), one assertion per `expected_outcomes[]` entry carrying its stable
+  outcome ID, adversarial cases from `## When It Goes Wrong`, NFR checks from
+  `rules_in_effect`, and the declared `pass_threshold` — plus the coverage map that is the
+  Layer 2/3 input. Not runnable test code: Story Complete produces validated input, the
+  harness generates artifacts, and Layer 0 extraction is runner-native so the consumer's
+  stack is not knowable here. Deterministic — no LLM, no wall-clock stamp — which is what
+  makes the golden fixture possible. Validation runs **in-process** rather than trusting a
+  record stamped into the export, because a stamp in a file is a self-report and rejecting
+  self-reports is the principle Layer 0 is built on. Runs clean across all eight universes:
+  146 scenes, 483 assertions, all traceable. Golden fixture
+  `tests/golden/continuity-plan-three-pigs.json`.
+- **`tools/serialize.py::resolve_variables`** — the variable resolver now implements all
+  seven scopes `nsm/meta.variable-injection.yaml` declares. It had five, and no
+  ID-chaining, so `{{secondary_characters.0.name}}`, `{{preconditions.0.outcome}}` and
+  `{{connections.leads_to.0}}` survived into serialized prose as raw tokens. Found because
+  the test plan shipped them into assertions, where a harness cannot check them. One
+  implementation, shared by the serializer and the plan builder — two resolvers would
+  drift. Pinned by `tests/test_variable_resolution.py`. Serializer output is byte-identical
+  for existing exports (the gap only ever appeared under `--resolve-templates`).
+- **`tools/serialize.py::build_universe_payload`** — extracted from `serialize_universe` so
+  an in-process consumer can read the serialized form without a filesystem round trip.
+  Behaviour-preserving; `serialize_universe` now calls it.
+
 ### Changed
 - The eight reference universes: 135 scenes gained an `expected_outcomes[]` array
   (`id` + `outcome`). career-compass's two hand-authored scenes were restamped from

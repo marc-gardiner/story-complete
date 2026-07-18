@@ -170,23 +170,52 @@ def _get_header(nid: str | None, nodes: dict[str, NodeFile]) -> dict | None:
     return node.header if node else None
 
 
-def _resolve_templates(prose: str, self_header: dict, nodes: dict[str, NodeFile]) -> str:
-    """Replace {{scope.field}} variables with values from referenced node headers."""
-    scope_map: dict[str, dict | None] = {
+def resolve_variables(text: str, self_header: dict, headers_by_id: dict[str, dict]) -> str:
+    """Replace `{{scope.field}}` per `nsm/meta.variable-injection.yaml`.
+
+    All seven declared scopes are implemented. Three of them read the node's own
+    header (`self`, `preconditions`, `connections`); three dereference a header field
+    to another node (`character`/`primary_character`, `location`, `object`); and
+    `secondary_characters` is the ID-chaining case — index the array to get a node ID,
+    then read the remaining path on *that* node's header.
+
+    Operates on plain header dicts rather than NodeFile objects so the serializer and
+    Continuity's plan builder share one implementation. Two resolvers would drift, and
+    a variable that resolves in the export but not in the test plan is the kind of
+    divergence this repo treats as a defect.
+
+    An unresolvable variable is left written as-is. Emptying it would produce prose
+    that reads as complete and is not.
+    """
+    def deref(node_id: object) -> dict | None:
+        return headers_by_id.get(node_id) if isinstance(node_id, str) else None
+
+    scope_map: dict[str, object] = {
         "self":              self_header,
-        "primary_character": _get_header(self_header.get("primary_character"), nodes),
-        "character":         _get_header(self_header.get("character"), nodes),
-        "location":          _get_header(self_header.get("location"), nodes),
-        "object":            _get_header(self_header.get("object"), nodes),
+        "primary_character": deref(self_header.get("primary_character")),
+        "character":         deref(self_header.get("character")
+                                   or self_header.get("primary_character")),
+        "location":          deref(self_header.get("location")),
+        "object":            deref(self_header.get("object")),
+        # Self-header scopes: the field name is the scope, so the remaining path
+        # walks the value directly.
+        "preconditions":     self_header.get("preconditions"),
+        "connections":       self_header.get("connections"),
+        "secondary_characters": self_header.get("secondary_characters"),
     }
+    # ID-chaining: an indexed secondary character is a node ID to dereference.
+    chained_scopes = {"secondary_characters"}
 
     def replace(m: re.Match) -> str:
         parts = m.group(1).split(".")
-        header = scope_map.get(parts[0])
-        if not header:
+        scope = parts[0]
+        if scope not in scope_map:
             return m.group(0)
-        val: object = header
-        for key in parts[1:]:
+        val: object = scope_map[scope]
+        if val is None:
+            return m.group(0)
+
+        for i, key in enumerate(parts[1:]):
             if isinstance(val, dict):
                 val = val.get(key)
             elif isinstance(val, list):
@@ -194,13 +223,23 @@ def _resolve_templates(prose: str, self_header: dict, nodes: dict[str, NodeFile]
                     val = val[int(key)]
                 except (ValueError, IndexError):
                     return m.group(0)
+                # First index into a chained scope yields a node ID, not a value.
+                if scope in chained_scopes and i == 0 and len(parts) > 2:
+                    val = deref(val)
             else:
                 return m.group(0)
             if val is None:
                 return m.group(0)
         return str(val)
 
-    return _VAR_RE.sub(replace, prose)
+    return _VAR_RE.sub(replace, text)
+
+
+def _resolve_templates(prose: str, self_header: dict, nodes: dict[str, NodeFile]) -> str:
+    """Serializer-side adapter: NodeFile map -> header map."""
+    return resolve_variables(
+        prose, self_header, {nid: n.header for nid, n in nodes.items()}
+    )
 
 
 
@@ -210,15 +249,22 @@ def _resolve_templates(prose: str, self_header: dict, nodes: dict[str, NodeFile]
 # ---------------------------------------------------------------------------
 
 
-def serialize_universe(
+def build_universe_payload(
     universe_dir: Path,
     universe_name: str,
     resolve_templates: bool = False,
-    compact: bool = False,
-    fmt: str = "json",
-    output: Path | None = None,
     slice_mode: str | None = None,
-) -> None:
+) -> tuple[dict, list[dict], list[dict]]:
+    """Build the serialized universe in memory: (universe_meta, nodes, edges).
+
+    Extracted from `serialize_universe` so an in-process consumer can read the
+    serialized form without a round trip through the filesystem. Continuity's
+    generation mode depends on this: its self-model spec says it reads the
+    serialized universe, never raw markdown, and this is that structure.
+
+    Note `universe_meta["generated_at"]` is a wall-clock timestamp. Any consumer
+    whose output must be deterministic has to drop it.
+    """
     if not universe_dir.exists():
         print(f"Error: universe directory not found: {universe_dir}", file=sys.stderr)
         sys.exit(1)
@@ -287,6 +333,21 @@ def serialize_universe(
             })
 
     universe_meta["node_count"] = len(serialized_nodes)
+    return universe_meta, serialized_nodes, edges
+
+
+def serialize_universe(
+    universe_dir: Path,
+    universe_name: str,
+    resolve_templates: bool = False,
+    compact: bool = False,
+    fmt: str = "json",
+    output: Path | None = None,
+    slice_mode: str | None = None,
+) -> None:
+    universe_meta, serialized_nodes, edges = build_universe_payload(
+        universe_dir, universe_name, resolve_templates, slice_mode
+    )
 
     if fmt == "jsonl":
         text = "\n".join(json.dumps(n, ensure_ascii=False) for n in serialized_nodes) + "\n"
