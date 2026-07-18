@@ -1,0 +1,332 @@
+{
+  "coverage_map": {
+    "outcomes": {
+      "scene.embed-tracking-script/o1": [
+        "scene.embed-tracking-script"
+      ],
+      "scene.embed-tracking-script/o2": [
+        "scene.embed-tracking-script"
+      ],
+      "scene.embed-tracking-script/o3": [
+        "scene.embed-tracking-script"
+      ],
+      "scene.embed-tracking-script/o4": [
+        "scene.embed-tracking-script"
+      ],
+      "scene.first-data-arrives/o1": [
+        "scene.first-data-arrives"
+      ],
+      "scene.first-data-arrives/o2": [
+        "scene.first-data-arrives"
+      ],
+      "scene.first-data-arrives/o3": [
+        "scene.first-data-arrives"
+      ],
+      "scene.first-data-arrives/o4": [
+        "scene.first-data-arrives"
+      ],
+      "scene.reading-the-dashboard/o1": [
+        "scene.reading-the-dashboard"
+      ],
+      "scene.reading-the-dashboard/o2": [
+        "scene.reading-the-dashboard"
+      ],
+      "scene.reading-the-dashboard/o3": [
+        "scene.reading-the-dashboard"
+      ],
+      "scene.reading-the-dashboard/o4": [
+        "scene.reading-the-dashboard"
+      ],
+      "scene.unexplained-spike/o1": [
+        "scene.unexplained-spike"
+      ],
+      "scene.unexplained-spike/o2": [
+        "scene.unexplained-spike"
+      ],
+      "scene.unexplained-spike/o3": [
+        "scene.unexplained-spike"
+      ],
+      "scene.unexplained-spike/o4": [
+        "scene.unexplained-spike"
+      ],
+      "scene.unexplained-spike/o5": [
+        "scene.unexplained-spike"
+      ]
+    },
+    "scenes": {
+      "scene.embed-tracking-script": [
+        "scene.embed-tracking-script"
+      ],
+      "scene.first-data-arrives": [
+        "scene.first-data-arrives"
+      ],
+      "scene.reading-the-dashboard": [
+        "scene.reading-the-dashboard"
+      ],
+      "scene.unexplained-spike": [
+        "scene.unexplained-spike"
+      ]
+    }
+  },
+  "plan_version": "1.0",
+  "summary": {
+    "adversarial_cases": 12,
+    "assertions": 17,
+    "layer_3_ready_scenes": 4,
+    "nfr_checks": 4,
+    "scenes": 4,
+    "traceable_assertions": 17,
+    "untraceable_scenes": []
+  },
+  "tests": [
+    {
+      "adversarial": [
+        {
+          "case": "Wrong domain in `data-domain`.",
+          "detail": "The script fires but the request goes to the wrong site record in Plausible. The dashboard remains empty. The character checks the browser network tab and sees the request is being made — but no data appears in the dashboard. The fix is to correct the `data-domain` attribute and redeploy."
+        },
+        {
+          "case": "Content security policy blocks the script.",
+          "detail": "The character's site has a CSP header that whitelists external script sources. Plausible's script URL is not on the list. The browser silently drops the script. No pageviews are recorded. The fix requires either adding the Plausible domain to the CSP or self-hosting the script at the same origin."
+        },
+        {
+          "case": "The character visits their site from a browser with an ad blocker that blocks Plausible.",
+          "detail": "The installation test produces zero pageviews. The character concludes the installation failed. It did not — other visitors, without ad blockers, will be tracked normally. The fix is to use a browser without the relevant block list for the self-test, or to accept that some portion of traffic will never be measured."
+        }
+      ],
+      "assertions": [
+        {
+          "outcome": "**The script tag is present and deployed on the target site** — verifiable by viewing source; the Plausible script URL is in the `<head>`.",
+          "outcome_id": "scene.embed-tracking-script/o1",
+          "traceable": true
+        },
+        {
+          "outcome": "**The Plausible dashboard updates when the character visits their own site** — the installation self-test passes; at least one pageview appears within 30 seconds.",
+          "outcome_id": "scene.embed-tracking-script/o2",
+          "traceable": true
+        },
+        {
+          "outcome": "**No cookies are present in the character's browser after loading the tracked page** — `document.cookie` is empty; local storage contains no Plausible keys.",
+          "outcome_id": "scene.embed-tracking-script/o3",
+          "traceable": true
+        },
+        {
+          "outcome": "**The character's own test visit is not distinguishable from any other visit** — the dashboard shows a pageview; it does not show which visitor triggered it.",
+          "outcome_id": "scene.embed-tracking-script/o4",
+          "traceable": true
+        }
+      ],
+      "coverage_role": "",
+      "layer_3_ready": true,
+      "nfr_checks": [
+        "rule.no-personal-data"
+      ],
+      "pass_threshold": 1.0,
+      "scene": "scene.embed-tracking-script",
+      "scene_type": "threshold",
+      "setup": [
+        {
+          "condition": "character has a Plausible account or self-hosted instance"
+        },
+        {
+          "condition": "character has access to the target site's source"
+        },
+        {
+          "condition": "location.embed-config.system_state.script_installed == false"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "adversarial": [
+        {
+          "case": "The data does not arrive.",
+          "detail": "The dashboard remains empty despite confirmed visits. The tracker is not firing correctly — most likely a CSP issue, a wrong `data-domain`, or a caching layer stripping the script from the served HTML. The character must return to `scene.embed-tracking-script` and diagnose."
+        },
+        {
+          "case": "The data arrives but the character cannot read it.",
+          "detail": "The dashboard is populated but the character cannot determine which page the visitor viewed or where they came from. This is a dashboard design failure — the primary information is not legible without context. The scene fails its expected outcome."
+        },
+        {
+          "case": "The character sees their own test visit alongside real visits.",
+          "detail": "They cannot distinguish between them. This is correct behaviour — `rule.no-personal-data` ensures that the character's own visit is treated identically to every other visit. The dashboard does not say \"you visited this page.\" It says \"someone visited this page.\" If the character needs to filter their own traffic, Plausible provides an optional browser-based exclusion mechanism; it is not automatic."
+        }
+      ],
+      "assertions": [
+        {
+          "outcome": "**At least one pageview appears in the dashboard without a manual page refresh trigger** — the data arrives; the empty state resolves.",
+          "outcome_id": "scene.first-data-arrives/o1",
+          "traceable": true
+        },
+        {
+          "outcome": "**The data is interpretable without instructions** — the character can read the top-pages entry and understand what it means without consulting documentation.",
+          "outcome_id": "scene.first-data-arrives/o2",
+          "traceable": true
+        },
+        {
+          "outcome": "**No visitor-identifying information is visible** — there is no IP address, no device identifier, no name, no email in the dashboard. The visit is a count, not a record.",
+          "outcome_id": "scene.first-data-arrives/o3",
+          "traceable": true
+        },
+        {
+          "outcome": "**The referrer, if present, is a domain — not a full URL with query parameters** — referrer data is not being over-collected; the tracker is not capturing UTM parameters from personal links.",
+          "outcome_id": "scene.first-data-arrives/o4",
+          "traceable": true
+        }
+      ],
+      "coverage_role": "",
+      "layer_3_ready": true,
+      "nfr_checks": [
+        "rule.no-personal-data"
+      ],
+      "pass_threshold": 1.0,
+      "scene": "scene.first-data-arrives",
+      "scene_type": "standard",
+      "setup": [
+        {
+          "description": "tracking script tag is deployed on the target site with correct data-domain; analytics pipeline is active",
+          "from": "scene.embed-tracking-script",
+          "outcome": "script-installed"
+        },
+        {
+          "condition": "location.empty-dashboard.system_state.has_data == false"
+        },
+        {
+          "condition": "at least one visitor has loaded the tracked site"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "adversarial": [
+        {
+          "case": "The dashboard is populated but the character cannot extract an insight.",
+          "detail": "All traffic is \"Direct / None.\" No referrer is visible. The top page is the homepage. The character learns that some number of people visited, but not why or from where. This is not a product failure — it is a data failure. The traffic genuinely has no referrer. But it feels like a failure, and the character loses trust."
+        },
+        {
+          "case": "The character sees a metric they did not expect and cannot explain.",
+          "detail": "Not an anomaly in the data — an unexpected metric category. \"Session duration: 0 seconds\" for every visit. This produces confusion, not insight. The character's relationship to the dashboard becomes suspicious."
+        },
+        {
+          "case": "The character cannot remember why the referrer traffic arrived.",
+          "detail": "They published something, someone linked it, traffic came — but they did not write it down and the dashboard only shows the traffic, not the context. The tool did its job; the character's workflow did not. The insight is present but unactionable without the character's own memory."
+        }
+      ],
+      "assertions": [
+        {
+          "outcome": "**The character can identify at least one specific, non-obvious insight from the dashboard without applying any filters** — a referrer they did not expect, a page getting unexpected traffic, a country that surprises them. The insight must come from the data, not be inferable without it.",
+          "outcome_id": "scene.reading-the-dashboard/o1",
+          "traceable": true
+        },
+        {
+          "outcome": "**The character reads the full dashboard in under two minutes** — legibility is a product requirement; the dashboard does not require training to interpret.",
+          "outcome_id": "scene.reading-the-dashboard/o2",
+          "traceable": true
+        },
+        {
+          "outcome": "**The character's question (\"what happened this week?\") is answered** — not necessarily completely, but meaningfully; they leave with more useful understanding than they arrived with.",
+          "outcome_id": "scene.reading-the-dashboard/o3",
+          "traceable": true
+        },
+        {
+          "outcome": "**The character does not feel surveilled by their own tool** — they understand exactly what the tool collected; there is no data they did not expect to see; no metric prompts the thought \"wait, how does it know that?\"",
+          "outcome_id": "scene.reading-the-dashboard/o4",
+          "traceable": true
+        }
+      ],
+      "coverage_role": "",
+      "layer_3_ready": true,
+      "nfr_checks": [
+        "rule.no-personal-data"
+      ],
+      "pass_threshold": 0.85,
+      "scene": "scene.reading-the-dashboard",
+      "scene_type": [
+        "resolution",
+        "happy-path"
+      ],
+      "setup": [
+        {
+          "description": "at least one pageview appears in the analytics dashboard; the empty-dashboard state has resolved",
+          "from": "scene.first-data-arrives",
+          "outcome": "first-pageview-recorded"
+        },
+        {
+          "condition": "location.live-dashboard.system_state.has_data == true"
+        }
+      ],
+      "status": "active"
+    },
+    {
+      "adversarial": [
+        {
+          "case": "The dashboard implies that per-visitor data is available but restricted.",
+          "detail": "A \"Upgrade to Pro\" call-to-action appears on the referrer drilldown. The character now believes the data exists but costs money to access. This is a product design failure — `rule.no-personal-data` means the data does not exist; implying it does exist behind a paywall is both a lie and a privacy concern."
+        },
+        {
+          "case": "The character concludes the tool is broken.",
+          "detail": "The spike is real; the data is accurate; but the character interprets the absence of explanation as a malfunction. They file a bug report or uninstall the tool. The scene ends in churn that was caused by insufficient communication of the design model, not by a product defect."
+        },
+        {
+          "case": "The character uses external investigation to identify an individual visitor.",
+          "detail": "They cross-reference the referrer domain's public posts with the time window, find the share, identify the user who shared it. This is outside the tool's scope — the tool did not enable it. But the character now has data that `rule.no-personal-data` was designed to prevent being collected. The rule held; the world did not."
+        }
+      ],
+      "assertions": [
+        {
+          "outcome": "**The spike is clearly visible in the time-series chart** — the character can identify the anomaly without being told where to look.",
+          "outcome_id": "scene.unexplained-spike/o1",
+          "traceable": true
+        },
+        {
+          "outcome": "**The top page associated with the spike is identifiable** — the character can determine which content received the unusual traffic.",
+          "outcome_id": "scene.unexplained-spike/o2",
+          "traceable": true
+        },
+        {
+          "outcome": "**The referrer breakdown, while incomplete, is not misleading** — \"Direct / None\" is presented as \"direct or unknown,\" not as \"no referrer\"; the character understands that absence of referrer data is not the same as absence of a referrer.",
+          "outcome_id": "scene.unexplained-spike/o3",
+          "traceable": true
+        },
+        {
+          "outcome": "**The character understands that the limitation is by design, not a bug** — the dashboard does not imply that deeper data is available but hidden behind a paywall or permission wall; the design makes clear that the data does not exist.",
+          "outcome_id": "scene.unexplained-spike/o4",
+          "traceable": true
+        },
+        {
+          "outcome": "**The character does not feel betrayed by the tool** — the limitation was disclosed in the product's documentation and design; the character chose this tool knowing this was its model; encountering the limitation is uncomfortable but not surprising.",
+          "outcome_id": "scene.unexplained-spike/o5",
+          "traceable": true
+        }
+      ],
+      "coverage_role": "",
+      "layer_3_ready": true,
+      "nfr_checks": [
+        "rule.no-personal-data"
+      ],
+      "pass_threshold": 0.85,
+      "scene": "scene.unexplained-spike",
+      "scene_type": "adversarial",
+      "setup": [
+        {
+          "description": "at least one pageview appears in the analytics dashboard; the empty-dashboard state has resolved",
+          "from": "scene.first-data-arrives",
+          "outcome": "first-pageview-recorded"
+        },
+        {
+          "condition": "location.live-dashboard.system_state.has_data == true"
+        },
+        {
+          "condition": "traffic volume for a recent period is significantly above the character's baseline"
+        }
+      ],
+      "status": "active"
+    }
+  ],
+  "universe": {
+    "genre": "product-spec",
+    "id": "universe.plausible",
+    "name": "plausible",
+    "schema_version": "1.4"
+  }
+}
