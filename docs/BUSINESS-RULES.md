@@ -242,9 +242,28 @@ Rules governing the spec-to-implementation conformance check — the Continuity 
 `docs/ARCHITECTURE.md` § The continuity layer taxonomy; build plan in `docs/ROADMAP.md` § 9;
 self-model spec in `universes/story-complete/` (`object.test-continuity`,
 `story.continuity-conformance`). **Every rule below is GAP by design**: the
-fixture-before-code discipline means none may go ACTIVE until its `nsm/test/test.continuity-*`
+fixture-before-code discipline means none may go ACTIVE until its `test.continuity-*`
 fixture exists. The severity column is itself a rule (BR-CT7): deterministic layers block,
 the semantic layer warns.
+
+**The fixtures are pytest fixtures, not `nsm/test/` universe fixtures.** This preamble
+previously located them at `nsm/test/test.continuity-*`, which was wrong about what the
+checker is: an `nsm/test/` fixture is a universe the validator runs a pass over, and
+Continuity is not a pass. It is a tool taking *two* inputs — a spec-side plan and an
+implementation-side manifest — and no single universe directory can express a manifest.
+Slice 2 made the same call for the generator (`tests/test_continuity_plan.py`). The
+fixture names are unchanged; only their home is corrected.
+
+**Continuity applies to the `product-spec` genre only.** The arm checks a spec against a
+running implementation, so a genre with no implementation to check has nothing for it to
+say — a game campaign has no test suite, and demanding one is the category error ADR 0008
+already corrected for telemetry, one level up. The gate is the genre profile
+(`meta.genre-profiles.yaml` § `check_override_keys` → `continuity_applies`), not a
+universe-level opt-in field: a field added speculatively is a field to support forever,
+and there is no consumer asking for a `contract` universe to opt in. A universe outside
+the genre is **refused by name** rather than silently returning an empty result — the same
+shape as the refusal for a universe that does not validate, and the same principle
+(BR-G12: absence is not approval).
 
 | BR ID | Validator Rule | Source | Layer | Sev | Condition | Fixture | Status |
 |---|---|---|---|---|---|---|---|
@@ -279,10 +298,10 @@ Rules defined in authoritative sources where the validator check is not yet impl
 |---|---|---|---|---|
 | BR-S10 | character_state_after required with character_state | Schema | No (warn) | Pass 3 equivalent (BR-I14) is ACTIVE; Pass 1 check not yet implemented |
 | BR-S11 | emotional vocabulary term valid | Schema | No (warn) | Pass 3 equivalent (BR-I16) is ACTIVE; Pass 1 check not yet implemented |
-| BR-CT1…BR-CT7 | Continuity conformance (Category 11) | Continuity | Mixed | Planned capability, not implementation drift — specced in the self-model (`object.test-continuity`, `story.continuity-conformance`) before any code exists, per the required sequence. Each promotes to ACTIVE when its `test.continuity-*` fixture and the check that passes it land together. BR-CT6 (staleness) consumes the canonicalization primitive BR-S19 defined (`nsm/_canonical.py`) at outcome-block scope — the fingerprint exists; the Continuity consumer does not yet. The structured outcome format the consumer reads shipped in Priority 7 slice 1 (schema v1.13; stable IDs enforced by BR-S20), so the remaining BR-M gap is the consumer alone |
+| BR-CT1…BR-CT7 | Continuity conformance (Category 11) | Continuity | Mixed | Planned capability, not implementation drift — specced in the self-model (`object.test-continuity`, `story.continuity-conformance`) before any code exists, per the required sequence. Each promotes to ACTIVE when its `test.continuity-*` fixture and the check that passes it land together. BR-CT6 (staleness) consumes the canonicalization primitive BR-S19 defined (`nsm/_canonical.py`) at outcome-block scope — the fingerprint exists; the Continuity consumer does not yet. The structured outcome format the consumer reads shipped in Priority 7 slice 1 (schema v1.13; stable IDs enforced by BR-S20), so the remaining BR-CT gap is the consumer alone |
 
 The two kinds of gap are different in nature: BR-S10/S11 are *implementation drift* (the
-rule is enforced elsewhere; a duplicate check is missing), while BR-CT1…M7 are
+rule is enforced elsewhere; a duplicate check is missing), while BR-CT1…BR-CT7 are
 *planned capability* (the rule is catalogued and specced ahead of its implementation —
 the documentation-first sequence working as intended). BR-S19 followed that same path
 end to end: catalogued as GAP in PR #137, promoted to ACTIVE when the field, fixture,

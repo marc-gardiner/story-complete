@@ -32,7 +32,7 @@
     },
     {
       "id": "coverage-map-computed",
-      "description": "A deterministic map exists from every active scene and every blocking expected outcome to the test entries that cover them — computed by set arithmetic over stable IDs, reproducible on every run",
+      "description": "A deterministic map exists from every active scene and every expected outcome to the test entries that cover them — computed by set arithmetic over stable IDs, reproducible on every run",
       "outcome_type": "verification"
     }
   ],
@@ -93,7 +93,7 @@ The validator walks every active scene in the serialized universe. For each one 
 - Each **NFR check** comes from the rules named in `rules_in_effect`.
 - The **pass bar** is the scene's declared `pass_threshold`.
 
-Alongside the stubs, the validator computes the coverage map: scene ID → covering tests, blocking outcome ID → covering assertions. The map is the Layer 2/3 input for every subsequent conformance run.
+Alongside the stubs, the validator computes the coverage map: scene ID → covering tests, outcome ID → covering assertions. Every outcome is in it; there is no severity that would keep one out (ADR 0008). The map is the Layer 2/3 input for every subsequent conformance run.
 
 ## Expected Outcomes
 
@@ -105,6 +105,8 @@ Alongside the stubs, the validator computes the coverage map: scene ID → cover
 ## When It Goes Wrong
 
 **The universe was serialized from an unvalidated state.** A universe that fails validation can never be a conformance baseline — stubs generated from an incoherent graph assert incoherent things. The validator refuses to generate from a serialization that does not carry a passing validation record.
+
+**The universe is not a product spec.** Continuity checks a spec against a running implementation, and a game campaign or a serialized drama has none — every scene would be reported uncovered by a test suite that was never supposed to exist. The validator refuses the run and names the genre it refused, so the answer is *this arm does not apply to you* rather than an empty plan indistinguishable from a clean one.
 
 **Outcomes lack stable IDs.** A spec authored before the structured outcome format has prose-only Expected Outcomes. The validator emits the stubs but marks their assertions untraceable — Layer 3 cannot run on them, and the report says so rather than silently degrading to a weaker check.
 
