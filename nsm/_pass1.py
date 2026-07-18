@@ -265,6 +265,57 @@ def _p1_check_connection_keys(node_id: str, h: dict, issues: list[Issue]) -> Non
             ))
 
 
+def _p1_check_sealed(node: NodeFile, issues: list[Issue]) -> None:
+    """1m. A sealed eval_result must still match what was written (BR-S21).
+
+    An eval_result is evidence, not a design artefact: it records what a run observed,
+    and a new run writes a new node. `sealed: { on, sha }` is the node's own content
+    hash at write time, so an edit after the fact is catchable rather than merely
+    forbidden in prose — the self-model claimed immutability long before anything
+    enforced it.
+
+    Deliberately narrow, exactly as BR-S19 is: an *unsealed* eval_result is unsealed,
+    which is a fact rather than a defect, and a repo wanting every run record sealed has
+    a CI policy, not an engine rule. What blocks is the one false claim available — a
+    node asserting "this is the run record as written" when it is not.
+
+    Reuses `content_hash` with `sealed` excluded (schema v1.16), the same way `ratified`
+    is excluded: a hash cannot include itself. One primitive, three consumers.
+    """
+    block = node.header.get("sealed")
+    if block is None:
+        return
+    if not isinstance(block, dict) or not block.get("sha"):
+        issues.append(Issue(
+            node_id=node.node_id, pass_num=1, field="sealed", severity="block",
+            reason=(
+                "sealed block carries no verifiable sha — an immutability claim that "
+                "cannot be checked asserts nothing; re-write the run record or remove "
+                "the block (BR-S21)"
+            ),
+            rule_id="schema.mutated-eval-result",
+        ))
+        return
+    try:
+        actual = content_hash(node.path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, CanonicalizationError) as exc:
+        issues.append(Issue(
+            node_id=node.node_id, pass_num=1, field="sealed.sha", severity="block",
+            reason=f"sealed.sha cannot be verified — node content unreadable: {exc} (BR-S21)",
+            rule_id="schema.mutated-eval-result",
+        ))
+        return
+    if actual != block["sha"]:
+        issues.append(Issue(
+            node_id=node.node_id, pass_num=1, field="sealed.sha", severity="block",
+            reason=(
+                "sealed.sha does not match the node's current content hash — the run "
+                "record was edited after it was written (BR-S21)"
+            ),
+            rule_id="schema.mutated-eval-result",
+        ))
+
+
 def _p1_check_ratified(node: NodeFile, issues: list[Issue]) -> bool:
     """1l. A ratified block must still match the node it signs (BR-S19).
 
@@ -379,6 +430,8 @@ PASS1_CHECKS: tuple[tuple[str, tuple[str, ...], object, object], ...] = (
     # which no other check has. The row keeps its position (emission order is
     # load-bearing) and its fixture wiring.
     ("ratified", ("test.stale-ratification-signature",), None, None),
+    ("sealed", ("test.eval-result-mutated",), ("eval_result",),
+     lambda n, i: _p1_check_sealed(n, i)),
     ("character-gate", ("test.character-gate-id-ref",), ("scene",),
      lambda n, i: _p1_check_character_gate(n.node_id, n.header, i)),
     ("outcome-ids", ("test.outcome-id-wellformed", "test.outcome-id-duplicate"), ("scene",),

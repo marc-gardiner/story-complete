@@ -1,0 +1,59 @@
+id: test.continuity-stale-eval
+business_rule: [BR-CT6]
+description: >
+  A stale eval_result is conformance unknown, never passing (BR-CT6). The eval_result
+  records an outcome_block_sha that no longer matches scene.checked-thing's current
+  outcome block, so the conformance claim it carries predates the spec it claims to be
+  about.
+
+  This is what closes the loop deterministically. Editing a scene's expected_outcomes,
+  world_change or pass_threshold invalidates every conformance claim about it, with no
+  process discipline required — the proof knows when it has expired. The scope of the
+  hash is fixed permanently (ADR 0006; meta.schema.yaml §
+  ratification_semantics.outcome_block_canonicalization).
+
+  It WARNS rather than blocks, and the distinction is the point: a stale claim is not a
+  false one. The spec moved and the evidence has not caught up, which is answered by
+  re-running the suite, not by correcting a defect. What the report must never do is
+  report the scene as passing on the strength of evidence about a different version of
+  it.
+
+  The eval_result is also sealed and valid, so BR-S21 is silent here — staleness and
+  mutation are different failures and this fixture isolates the first.
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: eval_result.checked-thing-2026-07-18-001
+    pass: 3
+    field: outcome_block_sha
+    severity: warn
+    reason: >
+      outcome_block_sha no longer matches scene.checked-thing's current outcome block —
+      conformance unknown, not passing (BR-CT6)
+  - node_id: object.thing
+    pass: 3
+    field: connections.scenes
+    severity: warn
+    reason: >
+      object.thing has no adversarial scene (BR-I6) — incidental to this fixture, which
+      exists to isolate staleness; the fixture keeps one scene rather than authoring an
+      adversarial twin it would not otherwise use
+
+informs:
+  - node_id: universe.stale-eval-fixture
+    pass: 3
+    field: instrumentation
+    severity: inform
+    reason: >
+      telemetry coverage inform — product-spec genre opts into observability (ADR 0008)
+  - node_id: universe.stale-eval-fixture
+    pass: 3
+    field: universe_role
+    severity: inform
+    reason: >
+      universe_role: test-fixture inform

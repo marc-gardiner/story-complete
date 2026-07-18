@@ -30,6 +30,7 @@ _HERE = _Path(__file__).resolve().parent
 if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
+from ._canonical import CanonicalizationError, outcome_block_hash
 from ._node_io import Issue, NodeFile
 from ._common import (
     _get_connections,
@@ -232,6 +233,58 @@ def _p3_check_decision_log_missing(
                 f"to preserve design intent (scope-narrowing.undocumented)"
             ),
         ))
+
+
+def _p3_check_stale_eval(nodes: dict[str, NodeFile], issues: list[Issue]) -> None:
+    """3.13. A stale eval_result is conformance unknown, never passing (BR-CT6).
+
+    Every eval_result records the scene's outcome-block hash at run time. When the
+    scene's current hash no longer matches, the conformance claim predates the spec it
+    claims to be about: someone edited `expected_outcomes`, `world_change` or
+    `pass_threshold` after the evidence was gathered.
+
+    This is what closes the loop deterministically — editing a spec invalidates its own
+    conformance claim with no process discipline required. Proof, in this system, knows
+    when it has expired.
+
+    **Warn, not block, and the distinction is the point.** A stale claim is not a false
+    one: the spec moved and the evidence has not caught up, which is answered by
+    re-running the suite rather than by correcting a defect. What must never happen is
+    the scene being reported as *passing* on the strength of evidence about a different
+    version of it — and the report reads this warning as "conformance unknown".
+
+    Scope of the hash is fixed permanently (ADR 0006; meta.schema.yaml §
+    ratification_semantics.outcome_block_canonicalization).
+    """
+    for nid in sorted(nodes):
+        node = nodes[nid]
+        if node.node_type != "eval_result":
+            continue
+        recorded = node.header.get("outcome_block_sha")
+        if not recorded:
+            # Pass 1 already blocks on the missing required field; saying so twice
+            # would be two findings for one defect.
+            continue
+        scene_id = node.header.get("scene_id")
+        scene = nodes.get(scene_id) if scene_id else None
+        if scene is None or scene.node_type != "scene":
+            # Pass 2 reports the broken reference. An eval_result pointing at no scene
+            # has no outcome block to compare against, and inventing a staleness finding
+            # on top would bury the reference error that actually needs fixing.
+            continue
+        try:
+            current = outcome_block_hash(scene.path.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, CanonicalizationError):
+            continue
+        if current != recorded:
+            issues.append(Issue(
+                node_id=nid, pass_num=3, field="outcome_block_sha", severity="warn",
+                reason=(
+                    f"outcome_block_sha no longer matches {scene_id}'s current outcome "
+                    f"block — conformance unknown, not passing (BR-CT6)"
+                ),
+                rule_id="continuity.stale-eval-result",
+            ))
 
 
 def _p3_check_spec_root_cause(

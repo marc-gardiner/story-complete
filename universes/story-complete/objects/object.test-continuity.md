@@ -15,7 +15,8 @@
     "conformance-report-produced": "a structured conformance report exists stating, per scene and per expected outcome, whether the implementation's test suite covers and passes what the spec declares",
     "conformance-format-explained": "the report's structure is documented: layers run, findings per layer with severity, coverage ratios, and the eval_result records produced — the same validated inputs always produce the same report",
     "eval-result-written": "immutable eval_result nodes are written back into the universe, each recording scene id, run date, pass rate, declared threshold, result, and a content hash of the scene's outcome block at run time",
-    "stale-eval-detected": "a scene whose latest eval_result hash no longer matches its current outcome block is reported as conformance unknown — an edited spec deterministically invalidates its own conformance claim"
+    "stale-eval-detected": "a scene whose latest eval_result hash no longer matches its current outcome block is reported as conformance unknown — an edited spec deterministically invalidates its own conformance claim",
+    "eval-result-immutable": "an eval_result that was edited after it was written is a blocking Pass 1 failure — the record carries its own content hash, so immutability is caught rather than merely asked for"
   },
   "exposes": [
     "test-stubs-emitted",
@@ -27,7 +28,8 @@
     "conformance-report-produced",
     "conformance-format-explained",
     "eval-result-written",
-    "stale-eval-detected"
+    "stale-eval-detected",
+    "eval-result-immutable"
   ],
   "depends_on": ["object.serialized-universe"],
   "tags": ["story-complete", "product-governance", "continuity"],
@@ -76,7 +78,7 @@ A violation is not a red X. Every Layer 0-3 finding is a machine-readable object
 
 ## The Write-Back Contract
 
-Runs conclude by writing immutable `eval_result` nodes into the universe: scene id, run date, pass rate, declared threshold, result, and a content hash of the scene's outcome block at run time. The **outcome block** is exactly `expected_outcomes` + `world_change` + `pass_threshold` — the header fields a conformance claim depends on, and no prose. The prose section is the human mirror of the outcome array; hashing it too would report stale on a reworded bullet, and a staleness signal that fires on cosmetic edits is one authors learn to ignore. That scope is fixed permanently from the first `eval_result` written (ADR 0006). The hash is what closes the loop deterministically — a scene edited after its last eval is *conformance unknown*, not passing, and the stale-eval check reports it without any process discipline required. An `eval_result` node is never edited after creation; a new run writes a new node.
+Runs conclude by writing immutable `eval_result` nodes into the universe: scene id, run date, pass rate, declared threshold, result, and a content hash of the scene's outcome block at run time. The **outcome block** is exactly `expected_outcomes` + `world_change` + `pass_threshold` — the header fields a conformance claim depends on, and no prose. The prose section is the human mirror of the outcome array; hashing it too would report stale on a reworded bullet, and a staleness signal that fires on cosmetic edits is one authors learn to ignore. That scope is fixed permanently from the first `eval_result` written (ADR 0006). The hash is what closes the loop deterministically — a scene edited after its last eval is *conformance unknown*, not passing, and the stale-eval check reports it without any process discipline required. An `eval_result` node is never edited after creation; a new run writes a new node — and that is now **enforced, not asked for**: each record carries `sealed: { on, sha }`, its own content hash at write time, and a record whose hash no longer matches blocks at Pass 1 (BR-S21). The hash reuses the ratification primitive with `sealed` excluded from it, for the same reason `ratified` is excluded: a hash cannot include itself.
 
 ## What It Does Not Do
 
