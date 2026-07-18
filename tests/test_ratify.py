@@ -41,9 +41,58 @@ Some prose the human read.
 
 # ─── The canonicalization contract ───────────────────────────────────────────
 
-def test_excluded_fields_are_exactly_ratified_and_status():
-    """The exclusion list is part of the permanent contract."""
-    assert set(UNHASHED_HEADER_FIELDS) == {"ratified", "status"}
+def test_excluded_fields_are_exactly_ratified_sealed_and_status():
+    """The exclusion list is part of the permanent contract.
+
+    All three are excluded for one of two reasons: a hash cannot include itself
+    (`ratified`, `sealed`), or the field carries no content (`status`).
+    """
+    assert set(UNHASHED_HEADER_FIELDS) == {"ratified", "sealed", "status"}
+
+
+def test_adding_sealed_to_the_exclusion_list_moved_no_existing_hash(monkeypatch):
+    """ADR 0006 forbids changing the canonicalization because it breaks every signature
+    ever written. Adding an exclusion is not that change: the exclusion is a dict filter,
+    so a node that does not carry the key hashes identically before and after.
+
+    This is the guarantee, run against the real canonicalizer with the pre-v1.16
+    exclusion list restored — every node in the corpus, and every signature in every
+    consuming repo, is in exactly this position.
+    """
+    import nsm._canonical as canonical
+
+    after = content_hash(NODE)
+    monkeypatch.setattr(canonical, "UNHASHED_HEADER_FIELDS", ("ratified", "status"))
+    before = content_hash(NODE)
+    assert before == after, (
+        "adding `sealed` to the exclusion list moved the hash of a node that does not "
+        "carry the field — that would break every signature ever written"
+    )
+
+
+def test_no_corpus_node_carries_a_sealed_field():
+    """The no-op argument holds only while nothing else declares the field. If a node
+    ever does, its hash moved when v1.16 landed, and this test says so."""
+    from nsm._node_io import load_nodes
+    from nsm._root import resolve_universes_dir
+
+    root = resolve_universes_dir(_ROOT)
+    carrying = [
+        nid
+        for universe in sorted(p for p in root.iterdir() if p.is_dir())
+        for nid, node in load_nodes(universe).items()
+        if "sealed" in (node.header or {}) and node.node_type != "eval_result"
+    ]
+    assert not carrying, f"non-eval_result nodes declaring `sealed`: {carrying}"
+
+
+def test_sealed_is_excluded_from_its_own_hash():
+    """The whole point: a node can record its own content hash inside itself."""
+    sealed = NODE.replace(
+        '"owned_by": "test"',
+        '"owned_by": "test", "sealed": { "on": "2026-07-18", "sha": "abc" }',
+    )
+    assert content_hash(NODE) == content_hash(sealed)
 
 
 def test_ratified_block_does_not_change_hash():

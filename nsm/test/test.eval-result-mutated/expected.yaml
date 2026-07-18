@@ -1,0 +1,41 @@
+id: test.eval-result-mutated
+business_rule: [BR-S21]
+description: >
+  An eval_result is immutable after it is written (BR-S21). It is evidence, not a design
+  artefact: a new run writes a new node. Three eval_result nodes exercise the whole rule
+  and its deliberate limit.
+
+    -001  sealed and untouched since. The sha matches, so the node is silent. It also
+          proves the exclusion works: the sha was computed over the node as written,
+          with `sealed` itself excluded, which is why stamping the block into the file
+          did not invalidate it — the same trick `ratified` uses, for the same reason.
+    -002  sealed, then edited. pass_rate was changed from 1.0 to 0.5 after the seal was
+          stamped, so the node asserts "this is the run record as written" when it is
+          not. Pass 1 blocks naming the node and sealed.sha. This is the only false
+          claim available in the model and the only thing that blocks.
+    -003  no `sealed` block at all. NOT a finding: an unsealed eval_result is unsealed,
+          which is a fact, not a defect — the same narrowness BR-S19 has, and for the
+          same reason. A repo that wants every run record sealed has a CI policy, not an
+          engine rule.
+
+  The rule closes a claim the self-model was already making: object.test-continuity and
+  scene.conformance-report-produced both said an eval_result is never edited after
+  creation, and until BR-S21 nothing enforced it.
+
+  Passes 2-4 skip because Pass 1 failed.
+
+pass_1_result: fail
+pass_2_result: skip
+pass_3_result: skip
+
+failures:
+  - node_id: eval_result.checked-thing-2026-07-18-002
+    pass: 1
+    field: sealed.sha
+    severity: block
+    reason: >
+      sealed.sha does not match the node's current content hash — the run record was
+      edited after it was written (BR-S21)
+
+warnings: []
+informs: []
