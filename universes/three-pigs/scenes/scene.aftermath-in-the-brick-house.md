@@ -114,11 +114,11 @@ The brick house has room. {{primary_character.name}} said so at `location.buildi
 
 ## Expected Outcomes
 
-- **All three pigs acknowledge what happened without blame** — the first two pigs' choices are acknowledged as choices that did not hold, not as mistakes of character; {{primary_character.name}}'s choice is acknowledged as having worked, without framing it as superiority. `severity: blocking`
-- **{{primary_character.name}}'s invitation is honoured** — the shelter is shared; the world state from `scene.pigs-choose-materials` ("come to mine if yours falls") is resolved here. `severity: blocking`
-- **The wolf's departure is confirmed as permanent for now** — the pigs do not know if the wolf will return; the scene acknowledges this uncertainty without leaving it as unresolved tension; for now, they are safe. `severity: blocking`
-- **The emotional resolution is relief, not triumph** — the brick house held because of good design under uncertainty; the tone acknowledges that a different bet — a stronger wolf, a weaker batch of bricks — could have produced a different outcome. `severity: warning`
-- **The story's claim about `rule.structural-integrity` is fully demonstrated** — the rule has now been tested across three inputs (straw failed, sticks failed, brick held); the world_effects of `story.three-pigs-survival` are complete. `severity: warning`
+- **All three pigs acknowledge what happened without blame** — the first two pigs' choices are acknowledged as choices that did not hold, not as mistakes of character; {{primary_character.name}}'s choice is acknowledged as having worked, without framing it as superiority.
+- **{{primary_character.name}}'s invitation is honoured** — the shelter is shared; the world state from `scene.pigs-choose-materials` ("come to mine if yours falls") is resolved here.
+- **The wolf's departure is confirmed as permanent for now** — the pigs do not know if the wolf will return; the scene acknowledges this uncertainty without leaving it as unresolved tension; for now, they are safe.
+- **The emotional resolution is relief, not triumph** — the brick house held because of good design under uncertainty; the tone acknowledges that a different bet — a stronger wolf, a weaker batch of bricks — could have produced a different outcome.
+- **The story's claim about `rule.structural-integrity` is fully demonstrated** — the rule has now been tested across three inputs (straw failed, sticks failed, brick held); the world_effects of `story.three-pigs-survival` are complete.
 
 ## When It Goes Wrong
 

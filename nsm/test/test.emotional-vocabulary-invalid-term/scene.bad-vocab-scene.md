@@ -32,7 +32,7 @@ Test fixture — not evaluated for prose quality.
 Test fixture.
 
 ## Expected Outcomes
-- Character completes the interaction in an ecstatic state. `severity: blocking`
+- Character completes the interaction in an ecstatic state.
 
 ## When It Goes Wrong
 Test fixture.

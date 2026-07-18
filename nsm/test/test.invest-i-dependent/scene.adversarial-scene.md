@@ -30,7 +30,7 @@ Test fixture — not evaluated for prose quality.
 
 ## Expected Outcomes
 
-- The scene specifies a failure mode. `severity: blocking`
+- The scene specifies a failure mode.
 
 ## When It Goes Wrong
 

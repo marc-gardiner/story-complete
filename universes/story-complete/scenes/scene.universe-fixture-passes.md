@@ -106,9 +106,9 @@ The universe is fully validated. All four passes green.
 
 ## Expected Outcomes
 
-- **Pass 4 reports PASS for all universe assertions** — every declared invariant holds against the current node files. `severity: blocking`
-- **Assertion failures report the specific assertion ID, the subject node, the field, and the actual value found** — failures are actionable, not cryptic. `severity: blocking`
-- **The universe node's assertions are specific enough to catch drift** — assertions that always pass regardless of universe content are not useful assertions. At least one assertion exercises a structural constraint that could plausibly fail. `severity: warning`
+- **Pass 4 reports PASS for all universe assertions** — every declared invariant holds against the current node files.
+- **Assertion failures report the specific assertion ID, the subject node, the field, and the actual value found** — failures are actionable, not cryptic.
+- **The universe node's assertions are specific enough to catch drift** — assertions that always pass regardless of universe content are not useful assertions. At least one assertion exercises a structural constraint that could plausibly fail.
 
 ## When It Goes Wrong
 

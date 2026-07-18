@@ -37,7 +37,7 @@ Test fixture — not evaluated for prose quality.
 
 ## Expected Outcomes
 
-- The scene completes with all preconditions satisfied. `severity: blocking`
+- The scene completes with all preconditions satisfied.
 
 ## When It Goes Wrong
 

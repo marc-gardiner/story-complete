@@ -76,21 +76,14 @@ def _prose_bullets(section: str) -> list[str]:
     return bullets
 
 
-def _prose_severity(text: str) -> str | None:
-    """Read a severity marker off a prose bullet, if the author wrote one.
-
-    Both reference conventions appear in the corpus: `` `severity: blocking` `` and
-    `**Severity: blocking** —`. Returns None when neither is present, which is a
-    fact about the spec rather than a default to invent.
-    """
-    m = re.search(r"`severity:\s*(\w+)`", text) or re.search(
-        r"\*\*Severity:\s*(\w+)\*\*", text
-    )
-    return m.group(1).lower() if m else None
-
-
 def _strip_severity(text: str) -> str:
-    """Drop the trailing severity marker; it is carried as a field, not as prose."""
+    """Drop a legacy trailing `severity:` marker from outcome prose.
+
+    The field is gone (ADR 0008) and the corpus markers were stripped with it, but a
+    consuming repo may still carry the old convention in un-migrated scenes. Dropping
+    it here keeps their assertions readable rather than shipping a dead annotation
+    into the plan.
+    """
     text = re.sub(r"\s*`severity:\s*\w+`\s*$", "", text)
     return re.sub(r"\s*\*\*Severity:\s*\w+\*\*\s*[—-]?\s*$", "", text).strip()
 
@@ -110,14 +103,8 @@ def _assertions(header: dict, sections: dict) -> tuple[list[dict], bool]:
             {
                 "outcome_id": entry["id"],
                 "outcome": _strip_severity(entry.get("outcome", "")),
-                # `severity` is optional in schema v1.13 and is not yet populated
-                # across the corpus. It is reported as declared-or-not rather than
-                # defaulted: defaulting to `blocking` invents a claim the spec never
-                # made, and defaulting to `warning` quietly weakens BR-CT3. Absence
-                # is a fact for slice 3 to set policy on, not a gap to paper over
-                # here (ADR 0002 — absence is not approval).
-                "severity": entry.get("severity"),
-                "severity_declared": "severity" in entry,
+                # No severity: every outcome is load-bearing (ADR 0008). BR-CT3
+                # demands a covering assertion for all of them.
                 "traceable": True,
             }
             for entry in structured
@@ -128,8 +115,6 @@ def _assertions(header: dict, sections: dict) -> tuple[list[dict], bool]:
         {
             "outcome_id": None,
             "outcome": _strip_severity(bullet),
-            "severity": _prose_severity(bullet),
-            "severity_declared": _prose_severity(bullet) is not None,
             "traceable": False,
         }
         for bullet in _prose_bullets(prose)
@@ -264,11 +249,6 @@ def build_plan(payload: dict) -> dict:
             "nfr_checks": sum(len(t["nfr_checks"]) for t in tests),
             "layer_3_ready_scenes": sum(1 for t in tests if t["layer_3_ready"]),
             "untraceable_scenes": untraceable,
-            # Slice 3 needs this number before it can decide what an undeclared
-            # severity means to BR-CT3.
-            "outcomes_without_declared_severity": sum(
-                1 for t in tests for a in t["assertions"] if not a["severity_declared"]
-            ),
         },
     }
 

@@ -22,7 +22,7 @@ Test fixture.
 ## The Interaction
 Test fixture.
 ## Expected Outcomes
-- Scene specifies a failure mode. `severity: blocking`
+- Scene specifies a failure mode.
 ## When It Goes Wrong
 N/A.
 ## World Change

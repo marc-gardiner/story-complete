@@ -95,11 +95,11 @@ Either way, the tool has nothing more to offer. It gave them the aggregate. The 
 
 ## Expected Outcomes
 
-- **The spike is clearly visible in the time-series chart** — the character can identify the anomaly without being told where to look. `severity: blocking`
-- **The top page associated with the spike is identifiable** — the character can determine which content received the unusual traffic. `severity: blocking`
-- **The referrer breakdown, while incomplete, is not misleading** — "Direct / None" is presented as "direct or unknown," not as "no referrer"; the character understands that absence of referrer data is not the same as absence of a referrer. `severity: blocking`
-- **The character understands that the limitation is by design, not a bug** — the dashboard does not imply that deeper data is available but hidden behind a paywall or permission wall; the design makes clear that the data does not exist. `severity: blocking`
-- **The character does not feel betrayed by the tool** — the limitation was disclosed in the product's documentation and design; the character chose this tool knowing this was its model; encountering the limitation is uncomfortable but not surprising. `severity: warning`
+- **The spike is clearly visible in the time-series chart** — the character can identify the anomaly without being told where to look.
+- **The top page associated with the spike is identifiable** — the character can determine which content received the unusual traffic.
+- **The referrer breakdown, while incomplete, is not misleading** — "Direct / None" is presented as "direct or unknown," not as "no referrer"; the character understands that absence of referrer data is not the same as absence of a referrer.
+- **The character understands that the limitation is by design, not a bug** — the dashboard does not imply that deeper data is available but hidden behind a paywall or permission wall; the design makes clear that the data does not exist.
+- **The character does not feel betrayed by the tool** — the limitation was disclosed in the product's documentation and design; the character chose this tool knowing this was its model; encountering the limitation is uncomfortable but not surprising.
 
 ## When It Goes Wrong
 

@@ -32,7 +32,7 @@ Cannot execute — precondition is unresolvable.
 
 ## Expected Outcomes
 
-- This scene should never be reached. `severity: blocking`
+- This scene should never be reached.
 
 ## When It Goes Wrong
 

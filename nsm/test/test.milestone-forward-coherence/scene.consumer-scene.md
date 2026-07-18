@@ -45,7 +45,7 @@ Test fixture — minimal content.
 Test fixture — minimal content.
 
 ## Expected Outcomes
-- outcome: precondition is satisfied. `severity: blocking`
+- outcome: precondition is satisfied.
 
 ## When It Goes Wrong
 The source scene is in a later milestone — precondition is unsatisfiable at v1.0.

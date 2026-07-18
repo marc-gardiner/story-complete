@@ -104,12 +104,12 @@ She closes the panel and returns to `location.job-results-page`.
 
 ## Expected Outcomes
 
-- **The explanation names at least two specific profile elements and articulates their relevance to this job** — not "your healthcare background" but the skill within that background; not "your certificate" but the skill within that certificate. `severity: blocking`
-- **The attribution ranking reflects the role's requirements, not the character's tenure** — a role that values SQL should rank the certificate contribution correctly relative to twelve years of clinical experience; the explanation should not mechanically favour time-in-role. `severity: blocking`
-- **{{character.name}} leaves with a calibrated understanding of what the relevance signal means** — she can now interpret "Strong match" relative to "Good match" because she knows what drove the strong signal; she can use this to evaluate other results without opening each one. `severity: blocking`
-- **The explanation is readable without technical vocabulary** — {{character.name}} has moderate technical comfort; the explanation should not require her to interpret statistical language. `severity: blocking`
-- **The explanation loaded within the latency bound implied by the session** — she already waited for results; a second wait for the explanation converts patience into anxiety. `severity: warning`
-- **The panel has a clear path back to results without disrupting the results list** — she returns to where she was, with the result card in context. `severity: warning`
+- **The explanation names at least two specific profile elements and articulates their relevance to this job** — not "your healthcare background" but the skill within that background; not "your certificate" but the skill within that certificate.
+- **The attribution ranking reflects the role's requirements, not the character's tenure** — a role that values SQL should rank the certificate contribution correctly relative to twelve years of clinical experience; the explanation should not mechanically favour time-in-role.
+- **{{character.name}} leaves with a calibrated understanding of what the relevance signal means** — she can now interpret "Strong match" relative to "Good match" because she knows what drove the strong signal; she can use this to evaluate other results without opening each one.
+- **The explanation is readable without technical vocabulary** — {{character.name}} has moderate technical comfort; the explanation should not require her to interpret statistical language.
+- **The explanation loaded within the latency bound implied by the session** — she already waited for results; a second wait for the explanation converts patience into anxiety.
+- **The panel has a clear path back to results without disrupting the results list** — she returns to where she was, with the result card in context.
 
 ## When It Goes Wrong
 

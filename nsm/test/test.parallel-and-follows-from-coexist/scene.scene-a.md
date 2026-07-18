@@ -27,7 +27,7 @@ Test fixture — not evaluated for prose quality.
 Test fixture.
 
 ## Expected Outcomes
-- Character proceeds after scene B. `severity: blocking`
+- Character proceeds after scene B.
 
 ## When It Goes Wrong
 Test fixture.

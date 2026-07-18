@@ -152,6 +152,13 @@ warnings:
       story triggers 2 SPIDR dimensions (P, R) — soft split signal; consider splitting
       this story by dimension before merge (SPIDR 2-dimension warn)
 informs:
+  # Pass 3 — telemetry coverage (BR-T4). The self-model is product-spec, so it opts
+  # in to observability; 0/97 is the honest current state, reported as one number
+  # rather than 97 findings (ADR 0008). Specifics via --telemetry-gaps.
+  - node_id: universe.story-complete
+    pass: 3
+    field: instrumentation
+    severity: inform
   # Pass 3 — universe_role self-model INFORM (expected; maintenance reminder)
   - node_id: universe.story-complete
     pass: 3

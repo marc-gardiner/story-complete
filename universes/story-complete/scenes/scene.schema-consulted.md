@@ -82,10 +82,10 @@ The schema is not a style guide — it is a contract. {{character.name}} does no
 
 ## Expected Outcomes
 
-- **{{character.name}} can name every required field for the node type they plan to author** — they should not need to re-consult the schema for required fields mid-authoring. `severity: blocking`
-- **{{character.name}} can name the required prose sections for the node type** — the section headers must be correct for Pass 1 to pass. `severity: blocking`
-- **{{character.name}} understands the id prefix pattern for the node type** — a character node whose id starts with `scene.` fails Pass 1 immediately. `severity: blocking`
-- **{{character.name}} understands the directionality of at least `follows_from` and `leads_to`** — these are the most commonly misused connection types. `severity: warning`
+- **{{character.name}} can name every required field for the node type they plan to author** — they should not need to re-consult the schema for required fields mid-authoring.
+- **{{character.name}} can name the required prose sections for the node type** — the section headers must be correct for Pass 1 to pass.
+- **{{character.name}} understands the id prefix pattern for the node type** — a character node whose id starts with `scene.` fails Pass 1 immediately.
+- **{{character.name}} understands the directionality of at least `follows_from` and `leads_to`** — these are the most commonly misused connection types.
 
 ## When It Goes Wrong
 

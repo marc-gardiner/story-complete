@@ -89,10 +89,10 @@ If the decision is later reversed, `nsm-ratify --unsign object.booking` removes 
 
 ## Expected Outcomes
 
-- **The node carries a `ratified` block with `by`, `on`, and `sha`** — the approval decision is durable in the file itself, in git, with the content it approves. `severity: blocking`
-- **Re-running the validator immediately after signing reports the signature valid** — the hash the signer wrote is the hash the checker computes; both read the same canonicalization module. `severity: blocking`
-- **Re-signing an unchanged node produces the same `sha`** — the hash is deterministic; signing is idempotent on content. `severity: blocking`
-- **The validator reports signature coverage as an inform (N of M nodes signed)** — the engine reports the number; whether the number is acceptable is the consuming repo's policy, not the engine's rule. `severity: warning`
+- **The node carries a `ratified` block with `by`, `on`, and `sha`** — the approval decision is durable in the file itself, in git, with the content it approves.
+- **Re-running the validator immediately after signing reports the signature valid** — the hash the signer wrote is the hash the checker computes; both read the same canonicalization module.
+- **Re-signing an unchanged node produces the same `sha`** — the hash is deterministic; signing is idempotent on content.
+- **The validator reports signature coverage as an inform (N of M nodes signed)** — the engine reports the number; whether the number is acceptable is the consuming repo's policy, not the engine's rule.
 
 ## When It Goes Wrong
 

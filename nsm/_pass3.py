@@ -114,7 +114,7 @@ class _Ctx:
         "conditions", "has_active_stories", "genre", "genre_rule_ids",
         "coherence_model", "universe_role", "ov_contradicts", "ov_precond",
         "ov_adversarial", "ov_propp", "ov_propp_loc", "ov_propp_acq",
-        "ov_branching", "ov_invest_i", "ov_happy_path",
+        "ov_branching", "ov_invest_i", "ov_happy_path", "ov_telemetry",
     )
 
 
@@ -182,7 +182,7 @@ PASS3_CHECKS: tuple[tuple[str, tuple[str, ...], bool, object], ...] = (
     ("telemetry",
      ("test.telemetry-unregistered-event", "test.telemetry-unobservable-outcome",
       "test.telemetry-success-criteria-unregistered"), False,
-     lambda c, i: _p3_check_telemetry(c.nodes, c.scenes, c.stories, i)),
+     lambda c, i: _p3_check_telemetry(c.nodes, c.scenes, c.stories, i, c.ov_telemetry)),
     ("deep-d-stub-at-top", ("test.deep-d-stub-at-top",), False,
      lambda c, i: _p3_check_deep_d_stub_at_top(c.arcs, c.nodes, i)),
     ("deep-e-unestimateable-arc", ("test.deep-e-unestimateable-arc",), False,
@@ -268,6 +268,9 @@ def run_pass3(
         _go.get("adversarial_scene_required"),
     )
     c.ov_propp       = _apply_genre_override("block", _go.get("propp_sequence_check"))
+    # Observability is opt-in per genre (ADR 0008) — default suppressed.
+    c.ov_telemetry   = _apply_genre_override(
+        "warn", _go.get("telemetry_binding_required", "suppressed"))
     _has_genre       = bool(genre)
     c.ov_propp_loc   = _apply_genre_override(
         "warn", _go.get("propp_location_check", "suppressed")) if _has_genre else None

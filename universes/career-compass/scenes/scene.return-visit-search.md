@@ -86,10 +86,10 @@ The `return-search-completed` outcome records that a follow-up search was comple
 
 ## Expected Outcomes
 
-- **`return-search-completed` recorded** — a new search was run against her existing profile. `severity: blocking`
-- **Results differ from the prior run in at least one way** — stale results showing unchanged data from weeks ago signal that the job index is not being updated. `severity: blocking`
-- **Response time within `rule.response-latency` p95 threshold** — cached or live, the results must arrive within 2000ms. `severity: blocking`
-- **The product surfaced whether results are fresh or cached** — {{primary_character.name}} should know if she is looking at today's data or last week's. `severity: warning`
+- **`return-search-completed` recorded** — a new search was run against her existing profile.
+- **Results differ from the prior run in at least one way** — stale results showing unchanged data from weeks ago signal that the job index is not being updated.
+- **Response time within `rule.response-latency` p95 threshold** — cached or live, the results must arrive within 2000ms.
+- **The product surfaced whether results are fresh or cached** — {{primary_character.name}} should know if she is looking at today's data or last week's.
 
 ## When It Goes Wrong
 

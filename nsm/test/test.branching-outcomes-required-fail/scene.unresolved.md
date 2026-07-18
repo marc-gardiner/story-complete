@@ -49,4 +49,4 @@ Test fixture — not evaluated for prose quality.
 
 ## Expected Outcomes
 
-- The issue could not be reproduced. `severity: blocking`
+- The issue could not be reproduced.

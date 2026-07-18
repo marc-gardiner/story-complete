@@ -94,10 +94,10 @@ The assembled summary reads like a product narrative: what journey the character
 
 ## Expected Outcomes
 
-- **Every story's `the_journey` prose is extracted** — the journey narratives are the primary stakeholder artifact. `severity: blocking`
-- **Every rule's `assertion` field is extracted** — the NFR contracts are the primary engineering input. `severity: blocking`
-- **The assembled summary is readable without knowledge of the Story Complete schema** — no raw JSON, no node IDs in isolation, no unexplained technical terms. `severity: warning`
-- **The summary reflects the current validated state of the universe** — not a stale export, not a manually-maintained document. `severity: warning`
+- **Every story's `the_journey` prose is extracted** — the journey narratives are the primary stakeholder artifact.
+- **Every rule's `assertion` field is extracted** — the NFR contracts are the primary engineering input.
+- **The assembled summary is readable without knowledge of the Story Complete schema** — no raw JSON, no node IDs in isolation, no unexplained technical terms.
+- **The summary reflects the current validated state of the universe** — not a stale export, not a manually-maintained document.
 
 ## When It Goes Wrong
 

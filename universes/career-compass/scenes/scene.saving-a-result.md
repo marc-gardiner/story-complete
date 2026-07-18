@@ -96,12 +96,12 @@ She does not save the third result. She closes the page.
 
 ## Expected Outcomes
 
-- **The save action is visible and operable from the result card without secondary interaction** — the control must be findable by a user who is not exploring the interface. `severity: blocking`
-- **The save state is confirmed immediately after the action** — the card reflects the saved state without delay; no spinner, no confirmation modal, no friction. `severity: blocking`
-- **The saved results are accessible after the session ends** — the save must persist; a result that appears saved during a session but is lost on return is a trust violation. `severity: blocking`
-- **The data-privacy rule governs what is stored** — saving a result must not expose the character's profile data to the result's source. `severity: blocking`
-- **{{character.name}} is not prompted to apply, upgrade, or take any action beyond saving** — the save completes silently; no upsell, no redirect. `severity: warning`
-- **The saved state is visually distinct from unsaved results in the same list** — {{character.name}} should be able to tell at a glance which results she has already saved. `severity: warning`
+- **The save action is visible and operable from the result card without secondary interaction** — the control must be findable by a user who is not exploring the interface.
+- **The save state is confirmed immediately after the action** — the card reflects the saved state without delay; no spinner, no confirmation modal, no friction.
+- **The saved results are accessible after the session ends** — the save must persist; a result that appears saved during a session but is lost on return is a trust violation.
+- **The data-privacy rule governs what is stored** — saving a result must not expose the character's profile data to the result's source.
+- **{{character.name}} is not prompted to apply, upgrade, or take any action beyond saving** — the save completes silently; no upsell, no redirect.
+- **The saved state is visually distinct from unsaved results in the same list** — {{character.name}} should be able to tell at a glance which results she has already saved.
 
 ## When It Goes Wrong
 

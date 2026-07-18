@@ -82,10 +82,10 @@ The `adjacent-path-identified` outcome records that {{primary_character.name}} h
 
 ## Expected Outcomes
 
-- **`adjacent-path-identified` recorded** — at least one adjacent path surfaced and reviewed by the character. `severity: blocking`
-- **Adjacent paths were derived from her specific profile signals** — not generic "people with healthcare backgrounds also consider..." but "your clinical records experience and data analytics certificate also match healthcare informatics analyst roles." `severity: blocking`
-- **Adjacent paths were distinct from her declared target** — if all adjacent paths are "data analyst at a different company," the feature has not expanded her opportunity space. `severity: blocking`
-- **`rule.data-privacy` enforced** — adjacent path derivation did not transmit profile content externally. `severity: blocking`
+- **`adjacent-path-identified` recorded** — at least one adjacent path surfaced and reviewed by the character.
+- **Adjacent paths were derived from her specific profile signals** — not generic "people with healthcare backgrounds also consider..." but "your clinical records experience and data analytics certificate also match healthcare informatics analyst roles."
+- **Adjacent paths were distinct from her declared target** — if all adjacent paths are "data analyst at a different company," the feature has not expanded her opportunity space.
+- **`rule.data-privacy` enforced** — adjacent path derivation did not transmit profile content externally.
 
 ## When It Goes Wrong
 

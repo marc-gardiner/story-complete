@@ -69,10 +69,10 @@ She receives `scene.profile-improvement-prompt`: the system surfaces a message e
 
 ## How We Know It Worked
 
-1. **The system produced results from a sparse profile** — it did not refuse to run; it produced the best ranking it could from limited data. `severity: blocking`
-2. **The results were visibly less precise than a complete-profile result set** — the contrast with `story.job-search-journey` is detectable; generic results and relevant results look different. `severity: blocking`
-3. **The improvement prompt was specific** — "Add your employment history to improve match precision" is specific; "Complete your profile" is not. The prompt must name what is missing. `severity: blocking`
-4. **The improvement prompt was not manipulative** — the system explained the data dependency honestly; it did not imply the character would never find a job with a sparse profile. `severity: warning`
+1. **The system produced results from a sparse profile** — it did not refuse to run; it produced the best ranking it could from limited data.
+2. **The results were visibly less precise than a complete-profile result set** — the contrast with `story.job-search-journey` is detectable; generic results and relevant results look different.
+3. **The improvement prompt was specific** — "Add your employment history to improve match precision" is specific; "Complete your profile" is not. The prompt must name what is missing.
+4. **The improvement prompt was not manipulative** — the system explained the data dependency honestly; it did not imply the character would never find a job with a sparse profile.
 
 ## Where It Can Go Wrong
 
