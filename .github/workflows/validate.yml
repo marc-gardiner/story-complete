@@ -61,3 +61,38 @@ jobs:
         with:
           name: validation-report
           path: validation-report.json
+
+  plugin:
+    name: Plugin conformance
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements-dev.lock
+
+      # Fast and offline: the committed plugin must match the sources it is built
+      # from (BR-G18). Duplicated from the unit suite on purpose — this job is the
+      # one whose name says "plugin", and it should fail here for the obvious reason
+      # rather than inside a 549-test run.
+      - name: Plugin drift check (BR-G18)
+        run: python tools/build_plugin.py --check
+
+      # Our own tests assert our expectations of the manifest. This asserts
+      # Anthropic's. They are different claims, and only this one protects the person
+      # installing the plugin — a malformed manifest fails at install time for them,
+      # not at build time for us, which is the wrong place to find out.
+      #
+      # Deliberately unpinned. The point of a conformance check against someone
+      # else's schema is to notice when that schema moves; a pinned one would keep
+      # passing against a contract that no longer exists.
+      - name: Install the Claude Code CLI
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Validate the plugin manifest
+        run: claude plugin validate plugin

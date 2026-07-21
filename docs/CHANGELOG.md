@@ -10,6 +10,44 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — Cowork authoring surface, steps 4-6: the plugin] — 2026-07-21
+
+**BR-G18 is new and ACTIVE.** The PM authoring surface stops being a document someone is
+supposed to paste and becomes an artifact they install.
+
+### Added
+- **`plugin/`** — a marketplace-installable Claude plugin: the authoring skill
+  (`skills/story-complete-authoring/SKILL.md`) and the MCP server (`.mcp.json` → `nsm-mcp`).
+  Both components are confirmed to load in Cowork.
+- **`tools/build_plugin.py`** — assembles the plugin from
+  `templates/cowork-project-instructions.md` and the engine version. Deterministic by
+  construction: no timestamp, no environment, no filesystem-dependent ordering, so
+  regenerating unchanged sources is byte-identical. `--check` reports missing, stale and
+  orphaned files and exits 1.
+- **BR-G18 (governance, ACTIVE)** — the committed plugin must match its sources.
+  `tests/test_plugin_build.py`, 11 assertions, including both failure paths: a drift check
+  that cannot fail is not a check.
+- **A `Plugin conformance` CI job** — the drift check, then `claude plugin validate`. Our
+  own tests assert our expectations of the manifest; that command asserts Anthropic's, and
+  only the second one protects the person installing it. The CLI is deliberately unpinned:
+  a conformance check against someone else's schema exists to notice when that schema
+  moves.
+
+### There is deliberately no `hooks/` directory
+A plugin can declare hooks, and a hook is the only thing that would make validation
+something the model cannot skip. **Plugin-scope hooks are not fired in Cowork** — the
+session spawns the CLI with `--setting-sources user`, which drops them during discovery,
+silently and with no error logged.
+
+A validation hook shipped here would appear to check every edit and check none, and nobody
+would find out, because the failure mode of a silent hook is silence. That is the failure
+BR-G12 names, arriving from outside the engine. So the plugin claims feedback and nothing
+more, **the merge gate is what enforces**, and `test_no_hooks_are_shipped` fails if anyone
+adds one — they have to delete that test first, which is the conversation that needs to
+happen.
+
+---
+
 ## [Unreleased — Cowork authoring surface, step 3: the self-model catches up] — 2026-07-21
 
 Corpus only — no engine change, no schema change. Goal #17 step 3.
