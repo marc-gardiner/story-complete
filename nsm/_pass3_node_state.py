@@ -14,6 +14,8 @@ C4  runs_parallel_to / follows_from coexistence on the same pair
 """
 
 from ._node_io import Issue, NodeFile
+from ._graph import UniverseGraph
+from ._participation import participates
 from ._common import (
     _get_connections,
     _get_story_scenes,
@@ -41,15 +43,15 @@ def _p3_check_character_state_completeness(
 
 
 def _p3_check_emotional_arc_has_character_state(
-    nodes: dict[str, "NodeFile"], stories: dict[str, "NodeFile"], issues: list["Issue"]
+graph: "UniverseGraph", stories: dict[str, "NodeFile"], issues: list["Issue"]
 ) -> None:
     """BR-I15. Warn if a story declares emotional_arc but a scene lacks character_state."""
     for story_id, story_node in stories.items():
         if not story_node.header.get("emotional_arc"):
             continue
         for sid in _get_story_scenes(story_node.header):
-            sn = nodes.get(sid)
-            if sn and sn.header.get("status") not in ("stub", "draft"):
+            sn = graph.get(sid)
+            if participates(sn):
                 if not sn.header.get("character_state"):
                     issues.append(Issue(
                         node_id=sid, pass_num=3,

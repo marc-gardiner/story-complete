@@ -10,6 +10,148 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — nsm-rename: the first graph-mediated write] — 2026-07-21
+
+Renaming a node meant hand-editing every file that referenced it, with no help finding
+them and a Pass 2 failure waiting for the one you missed. `nsm-rename` does it as one
+operation.
+
+This is the first engine write that changes the graph's **shape** — `nsm-ratify` and the
+eval-writer record facts about a node. It is a *preferred* path, not an exclusive one: a
+hand edit, a find-and-replace, and above all a merge resolution all reach the repository
+without passing any API, which is why the validator remains the gate. What it buys is that
+the edits it performs are complete, so a class of error stops being introduced rather than
+merely caught.
+
+### Added
+- **`nsm/_rename.py`** and the `nsm-rename` console script. `--dry-run` prints the plan.
+- **`rename_node` MCP tool** — the first tool on that server that writes. Defaults to
+  `dry_run=True`: a write tool whose default is to write is one accidental call away from
+  a change nobody asked for.
+- **BR-W1..W4** (new BUSINESS-RULES Category 9b), `object.graph-writer` and
+  `scene.node-renamed` in the self-model, `tests/test_rename.py` (25).
+
+### Three implementations, two rejected — each for a reason worth keeping
+**Edge-driven (rejected).** Asking the graph who points at the node misses every reference
+the edge model does not carry: `applies_to` on a rule, `assertions[].subject` /
+`subjects[]` / `target` on a universe, and header-level `depends_on`. Twenty-five such
+references in the self-model alone. That rename leaves dangling references — the failure it
+exists to prevent, reintroduced by the automation and now carrying the author's confidence.
+The rewrite is a **structural walk of the header** instead: exhaustive by construction, and
+still correct when a future schema adds an ID-bearing field the graph does not model.
+
+**Re-serializing the header (rejected).** `json.dumps(indent=2)` produces correct content
+and expands every compact inline array. One rename in career-compass reformatted **15
+headers**, turning a 30-line diff into a few hundred lines of churn. A spec change being a
+reviewable diff is why the files are the durable form at all. The write is textual and
+surgical instead — byte-for-byte outside the changed references, line endings included, and
+a rename followed by a rename back is byte-identical.
+
+**What shipped** runs both: the structural walk decides what the header must become, the
+textual edit performs it, and a disagreement refuses the rename rather than guessing.
+
+### Found by testing on a real universe, not a fixture
+Outcome ids are `{scene-id}/o{n}` (BR-S20) — **derived** from the node id rather than
+references to it. Whole-string replacement left every outcome id on a renamed scene
+carrying the old prefix, and Pass 1 blocked on it. The synthetic fixture had no
+`expected_outcomes` and passed; renaming a real three-pigs scene failed immediately. A
+derived identifier looks like ordinary data until the rule that derives it fires. BR-W4
+covers it, and two universes are now renamed end-to-end in the test suite.
+
+### Fixed — line endings were being translated in both directions
+Caught by CI on Linux, where `test_crlf_line_endings_survive` failed. The diagnosis that
+`write_text()` was to blame was half the story: **`read_text()` opens in universal-newline
+mode**, so CRLF became LF *in memory* before any write was reached, and `write_text()` then
+translated LF to `os.linesep`. On Windows the two cancelled and the test passed; on Linux
+only the first happened and CRLF files were flattened. A write-side-only fix would have
+produced LF on both platforms and failed everywhere.
+
+The same pair had a second, unreported effect: on Windows a rename **rewrote LF files as
+CRLF** — line endings changed that nobody asked to change (BR-W3), with no test watching
+that direction. Both reads and writes now open with `newline=""`, so bytes in are bytes out.
+
+The test is parametrised over both endings, which is what makes the platform accident
+visible: the `lf` case fails against the old implementation even on Windows.
+
+### What it deliberately will not do
+- **Re-sign.** A rename invalidates any `ratified` signature on the node and on every node
+  referencing it (BR-S19). Those are reported by name and left broken; renewing on the
+  author's behalf would record an approval nobody gave.
+- **Rewrite prose.** A node id in prose is documentation; blind replacement through free
+  text corrupts sentences. Occurrences are counted and reported.
+- **Merge nodes, or change a node's type.** Both are modelling decisions, not edits.
+
+---
+
+## [Unreleased — the graph layer: markdown becomes the serialized form] — 2026-07-21
+
+Implements [the spec](plans/graph-layer-spec.md), all four slices. A universe is now
+loaded into a typed node graph and validated from there; markdown files are the source of
+truth and the serialized form, and the graph is what they deserialize into — rebuilt every
+run, never persisted, and if the two disagree the files win.
+
+Not a new architecture. `tools/serialize.py` already produced a typed edge list, and
+Continuity's generation mode already read it *never raw markdown*; Passes 1–4 had simply
+never followed. This closes that split.
+
+**No finding changed.** Full validator output across all eight universes is byte-identical
+to the pre-refactor baseline, verified after every slice. That is the whole contract of
+this work: it makes the next ten checks cheap and mutually consistent, and produces nothing
+the validator did not produce yesterday.
+
+### Added
+- **`nsm/_participation.py`** — one answer to *does this node participate in semantic
+  checking?*, derived from the schema's own `stub_semantics` and `deprecated_semantics`
+  blocks rather than restated. Replaces predicates that had **five disagreeing shapes**.
+- **`nsm/_graph.py`** — `UniverseGraph`: nodes, typed adjacency, and traversal generic over
+  edge type (`reachable_from`, `ancestors`, `find_cycle`, `index_by_target`). Implements
+  the read-only mapping protocol, so a check resolving a reference just gets its lookup.
+  No `__setitem__` — nothing may mutate the model mid-pass.
+- **`tests/test_graph.py`** (28) — the equivalence that matters: the graph's edge set is
+  exactly what `serialize.py` emits, for every universe. If those diverged, the serialized
+  universe Continuity reads and the graph the validator checks would describe different
+  worlds.
+
+### Fixed — BR-DP1 was incomplete, and the fix is now structural
+A `deprecated` scene in an active story's `scenes[]` was still blocked for an orphaned
+precondition — the morning after BR-DP1 shipped. The rule had been applied to the Pass 3
+partition, which governed **15 of 40** checks; the other 25 were handed the unpartitioned
+node dict and re-filtered on `== "stub"` alone.
+
+`c.nodes` no longer exists. Every check receives the graph, so a check **cannot** operate on
+a partition it did not ask for. Two tests fail if a raw dict returns.
+
+`test.deprecated-scene-in-active-story` covers the shape no universe contains — the reason
+the byte-identical corpus diff that verified the original PR could not catch this. Recorded
+in the spec as the standing caveat: byte-identical output is necessary, not sufficient.
+
+### Removed
+- `_upstream_story_closure` and `_get_story_predecessors` — the hand-rolled BFS written for
+  the cross-story change is `graph.ancestors`
+- the second copy of `dependency_objects`, the per-check `scene_homes` index, and the
+  inline `all_active_scenes` rebuild
+- edge construction from `tools/serialize.py`, which now imports it from `nsm/_graph.py`.
+  One edge builder, and the dependency runs `tools → nsm`, never the reverse
+
+### Changed
+- **`object.nsm-validator`** (self-model) — records that the graph is what checks read, and
+  why that makes lifecycle suppression structural rather than advisory.
+- **`docs/plans/graph-layer-spec.md`** — closed out with a § 10 recording three departures
+  from the plan, and one inline correction: the spec claimed `predecessors` was built twice.
+  It was not. `_pass3_graph.py:399` is a scene-level ancestor walk, a different computation
+  from the story-predecessor map — a third traversal rather than a duplicate of the second.
+  Same argument, but not the same claim, and it should not have been overstated.
+
+### Not done, deliberately
+`_p3_check_circular_follows_from` was **not** ported to `find_cycle`. Its output is a cycle
+*path* — order- and direction-sensitive, fixture-locked to an exact string — and `find_cycle`
+walks the normalised edge direction, the reverse of the walk that produced it. Rewriting a
+working check to re-emit identical text is churn with real regression risk and no
+behavioural gain. The generic traversal exists and is tested; its payoff is the story-cycle
+check that has yet to be written, which is the actual gap.
+
+---
+
 ## [Unreleased — schema v1.18: a capability can be retired] — 2026-07-21
 
 `status: deprecated` was unusable. Root cause was one line: Pass 3 partitioned on

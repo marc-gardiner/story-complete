@@ -1,0 +1,30 @@
+id: test.deprecated-scene-in-active-story
+business_rule: [BR-DP1, BR-DP2]
+description: >
+  The shape the corpus does not have. scene.scene-b is deprecated, still listed in an
+  active story's scenes[], and carries a typed precondition that cannot resolve. BR-DP1
+  says deprecated nodes skip all semantic checks, so Pass 3 must be silent about it —
+  only the BR-DP2 warning naming the unfinished retirement should fire.
+
+  This fixture exists because the first BR-DP1 implementation did not do that. It fixed
+  the Pass 3 status partition, which governs 15 of the 40 registered checks; the other 25
+  are handed the unpartitioned node dict and re-filtered on `== "stub"` alone, so this
+  scene was still blocked for an orphaned precondition the morning after the rule shipped.
+
+  It also marks the limit of the verification that missed it. That PR was checked by
+  diffing full validator output across all eight universes and confirming it byte-identical
+  — a real check that cannot see a shape no universe contains. Byte-identical corpus output
+  is necessary and not sufficient, and this file is the missing half.
+
+pass_1_result: pass
+pass_2_result: warn
+pass_3_result: pass
+
+failures: []
+
+warnings:
+  - node_id: story.test-story
+    pass: 2
+    field: scenes[0]
+    severity: warn
+    reason: "referenced node 'scene.scene-b' has status: deprecated but story.test-story is active — retirement is not complete until nothing active references it; retire this node too, or repoint it at a live node"

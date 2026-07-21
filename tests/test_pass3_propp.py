@@ -1,5 +1,6 @@
 """Unit tests for nsm/_pass3_propp.py — Proppian narrative structure checks."""
 from pathlib import Path
+from nsm._graph import UniverseGraph
 from nsm._node_io import Issue, NodeFile
 from nsm._pass3_propp import (
     _p3_check_propp_sequence,
@@ -83,7 +84,7 @@ def test_propp_acquisition_no_signal_outcome_warns():
                                "scenes": ["scene.core"]})
     issues = []
     _p3_check_propp_acquisition_outcome(
-        nodes={"scene.core": scene, "story.core": story},
+        graph=UniverseGraph.build({"scene.core": scene, "story.core": story}),
         stories={"story.core": story},
         override="warn", issues=issues
     )
@@ -94,7 +95,7 @@ def test_propp_acquisition_genre_suppressed():
     story = _make_node("story.core", extra={"story_type": "core-journey", "scenes": []})
     issues = []
     _p3_check_propp_acquisition_outcome(
-        nodes={"story.core": story},
+        graph=UniverseGraph.build({"story.core": story}),
         stories={"story.core": story},
         override=None, issues=issues
     )

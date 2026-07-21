@@ -32,6 +32,8 @@ if str(_HERE) not in _sys.path:
 
 from ._canonical import CanonicalizationError, outcome_block_hash
 from ._node_io import Issue, NodeFile
+from ._graph import UniverseGraph
+from ._participation import participates
 from ._common import (
     _get_connections,
     _get_preconditions,
@@ -41,20 +43,6 @@ from ._common import (
     _milestone_le,
     _milestone_parts,
 )
-
-
-def _get_story_predecessors(all_stories: dict[str, "NodeFile"]) -> dict[str, set]:
-    """Build story-to-story predecessor map from leads_to and follows_from edges."""
-    predecessors: dict[str, set] = {nid: set() for nid in all_stories}
-    for story_id, story_node in all_stories.items():
-        conns = _get_connections(story_node.header)
-        for ref in conns.get("follows_from", []):
-            if ref in all_stories:
-                predecessors[story_id].add(ref)
-        for ref in conns.get("leads_to", []):
-            if ref in all_stories:
-                predecessors.setdefault(ref, set()).add(story_id)
-    return predecessors
 
 
 def _p3_check_circular_follows_from(
@@ -128,7 +116,7 @@ def _p3_check_unresolved_contradictions(
 
 
 def _p3_check_typed_precondition_outcomes(
-    nodes: dict[str, NodeFile], scenes: dict[str, NodeFile],
+graph: "UniverseGraph", scenes: dict[str, NodeFile],
     override_precond: Optional[str], issues: list[Issue]
 ) -> None:
     """3.3. Typed preconditions must reference an outcome the source declares."""
@@ -138,11 +126,11 @@ def _p3_check_typed_precondition_outcomes(
                 continue
             source_id  = p["source"]
             outcome_id = p["outcome"]
-            source_node = nodes.get(source_id)
+            source_node = graph.get(source_id)
             if source_node is None:
                 continue  # Pass 2 caught the missing reference
-            if source_node.header.get("status") == "stub":
-                continue  # stub sources cannot satisfy typed preconditions
+            if not participates(source_node):
+                continue  # a stub/draft/retired source cannot satisfy a typed precondition
             source_h = source_node.header
             _norm = lambda s: str(s).replace("-", "_")
             wc = source_h.get("world_change") or []
@@ -176,41 +164,8 @@ def _p3_check_typed_precondition_outcomes(
                     ))
 
 
-def _upstream_story_closure(
-    stories: dict[str, NodeFile], predecessors: dict[str, set]
-) -> dict[str, set]:
-    """Transitive closure of the story predecessor map.
-
-    `_get_story_predecessors` gives one hop. BR-I1 needs every story known to have
-    executed before this one, so B may draw on whatever A itself follows from.
-
-    Iterative BFS per story rather than a memoised DFS, because a **story** cycle is
-    not illegal here. Check 3.1 detects circular `follows_from` among *scenes* only —
-    nothing checks it among stories. A memoised DFS on a cyclic graph returns partial
-    answers that depend on which node it started from, so two stories in the same
-    cycle would disagree about what precedes them and a precondition would resolve or
-    not based on file iteration order. Recomputing per story costs nothing at this
-    size (45 stories in the largest universe) and is correct whatever the graph does.
-    """
-    closure: dict[str, set] = {}
-    for start in stories:
-        seen: set = set()
-        queue = [p for p in predecessors.get(start, ()) if p in stories]  # noqa: SIM118
-        while queue:
-            current = queue.pop()
-            if current in seen:
-                continue
-            seen.add(current)
-            queue.extend(
-                p for p in predecessors.get(current, ())  # noqa: SIM118
-                if p in stories and p not in seen
-            )
-        closure[start] = seen
-    return closure
-
-
 def _p3_check_orphaned_preconditions(
-    nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
+    graph: "UniverseGraph", stories: dict[str, NodeFile],
     override_precond: Optional[str], coherence_model: str, issues: list[Issue]
 ) -> None:
     """3.4. A typed precondition must source from a scene that has already executed.
@@ -230,25 +185,25 @@ def _p3_check_orphaned_preconditions(
     universe node, and only `episodic` narrows the rule.
     """
     episodic = coherence_model == "episodic"
-    upstream = (
-        {} if episodic
-        else _upstream_story_closure(stories, _get_story_predecessors(stories))
-    )
-    # Which stories carry a given scene — used only to explain a failure.
-    scene_homes: dict[str, list[str]] = {}
-    for sid, snode in stories.items():
-        for sc in _get_story_scenes(snode.header):
-            scene_homes.setdefault(sc, []).append(sid)
+
+    # Which stories carry a given scene — the `contains` edge, reversed. Used only to
+    # explain a failure, so it is built once for the whole check rather than per story.
+    scene_homes = graph.index_by_target("contains")
 
     for story_id, story_node in stories.items():
         story_scene_ids = _get_story_scenes(story_node.header)
         upstream_scenes: set = set()
-        for up_story in upstream.get(story_id, ()):  # noqa: SIM118
-            upstream_scenes.update(_get_story_scenes(stories[up_story].header))
+        if not episodic:
+            # `follows_from` is stored as its inverse, so a story's predecessors are the
+            # sources of `leads_to` edges into it, and "transitively upstream" is the
+            # ancestor set. Scoped to stories: A precedes B only if the graph says so
+            # story-to-story, never by routing through a scene both happen to touch.
+            for up_story in graph.ancestors(story_id, "leads_to", within=stories):
+                upstream_scenes.update(_get_story_scenes(stories[up_story].header))
 
         for i, scene_id in enumerate(story_scene_ids):
-            scene_node = nodes.get(scene_id)
-            if scene_node is None or scene_node.header.get("status") == "stub":
+            scene_node = graph.get(scene_id)
+            if not participates(scene_node):
                 continue
             for j, p in enumerate(_get_preconditions(scene_node.header)):
                 if not _is_typed_precondition(p):
@@ -321,7 +276,8 @@ def _p3_check_decision_log_missing(
         ))
 
 
-def _p3_check_stale_eval(nodes: dict[str, NodeFile], issues: list[Issue]) -> None:
+def _p3_check_stale_eval(
+graph: "UniverseGraph", issues: list[Issue]) -> None:
     """3.13. A stale eval_result is conformance unknown, never passing (BR-CT6).
 
     Every eval_result records the scene's outcome-block hash at run time. When the
@@ -342,8 +298,8 @@ def _p3_check_stale_eval(nodes: dict[str, NodeFile], issues: list[Issue]) -> Non
     Scope of the hash is fixed permanently (ADR 0006; meta.schema.yaml §
     ratification_semantics.outcome_block_canonicalization).
     """
-    for nid in sorted(nodes):
-        node = nodes[nid]
+    for nid in sorted(graph):
+        node = graph[nid]
         if node.node_type != "eval_result":
             continue
         recorded = node.header.get("outcome_block_sha")
@@ -352,7 +308,7 @@ def _p3_check_stale_eval(nodes: dict[str, NodeFile], issues: list[Issue]) -> Non
             # would be two findings for one defect.
             continue
         scene_id = node.header.get("scene_id")
-        scene = nodes.get(scene_id) if scene_id else None
+        scene = graph.get(scene_id) if scene_id else None
         if scene is None or scene.node_type != "scene":
             # Pass 2 reports the broken reference. An eval_result pointing at no scene
             # has no outcome block to compare against, and inventing a staleness finding
@@ -374,7 +330,7 @@ def _p3_check_stale_eval(nodes: dict[str, NodeFile], issues: list[Issue]) -> Non
 
 
 def _p3_check_spec_root_cause(
-    nodes: dict[str, NodeFile], issues: list[Issue]
+graph: "UniverseGraph", issues: list[Issue]
 ) -> None:
     """3.12. Reverse spec traversal from failing eval_results.
 
@@ -384,7 +340,7 @@ def _p3_check_spec_root_cause(
     enabling spec-level root cause analysis without manual graph traversal.
     """
     failed_evals = [
-        n for n in nodes.values()
+        n for n in graph.values()
         if n.node_type == "eval_result" and n.header.get("result") == "fail"
     ]
     if not failed_evals:
@@ -392,12 +348,12 @@ def _p3_check_spec_root_cause(
 
     def _trace_backwards(scene_id: str, depth: int = 0, max_depth: int = 5) -> list[str]:
         """Return the follows_from ancestor chain for a scene, oldest-first."""
-        if depth >= max_depth or scene_id not in nodes:
+        if depth >= max_depth or scene_id not in graph:
             return [scene_id]
-        scene_node = nodes[scene_id]
+        scene_node = graph[scene_id]
         conns = _get_connections(scene_node.header)
         predecessors = [r for r in (conns.get("follows_from") or [])
-                        if r in nodes and nodes[r].node_type == "scene"]
+                        if r in graph and graph[r].node_type == "scene"]
         if not predecessors:
             return [scene_id]
         chain = _trace_backwards(predecessors[0], depth + 1, max_depth)
@@ -406,7 +362,7 @@ def _p3_check_spec_root_cause(
 
     for eval_node in failed_evals:
         scene_id = eval_node.header.get("scene_id")
-        if not scene_id or scene_id not in nodes:
+        if not scene_id or scene_id not in graph:
             continue
         chain = _trace_backwards(scene_id)
         if len(chain) <= 1:
@@ -424,15 +380,12 @@ def _p3_check_spec_root_cause(
 
 
 def _p3_check_cross_story_coherence(
-    nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
+    graph: "UniverseGraph", stories: dict[str, NodeFile],
     coherence_model: str, issues: list[Issue]
 ) -> None:
     """3.10. Cross-story coherence (continuous universes only)."""
     if coherence_model == "continuous" and len(stories) >= 2:
-        all_active_scenes = {
-            nid: n for nid, n in nodes.items()
-            if n.node_type == "scene" and n.header.get("status") != "stub"
-        }
+        all_active_scenes = graph.participating_of_type("scene")
 
         # 3.11a — Closed entry conditions
         closes_map: dict[str, str] = {}
@@ -464,7 +417,6 @@ def _p3_check_cross_story_coherence(
                         ))
 
         # 3.11b — Unreachable stories
-        predecessors = _get_story_predecessors(stories)
         for story_id, story_node in stories.items():
             entry_conditions = story_node.header.get("entry_conditions") or []
             has_sourced = any(
@@ -473,7 +425,7 @@ def _p3_check_cross_story_coherence(
             )
             if not has_sourced:
                 continue
-            if not predecessors.get(story_id):
+            if not [s for s in graph.sources(story_id, "leads_to") if s in stories]:
                 issues.append(Issue(
                     node_id=story_id, pass_num=3,
                     field="entry_conditions", severity="warn",
@@ -487,7 +439,7 @@ def _p3_check_cross_story_coherence(
 
 
 def _p3_check_milestone_forward_coherence(
-    nodes: dict[str, NodeFile], scenes: dict[str, NodeFile],
+graph: "UniverseGraph", scenes: dict[str, NodeFile],
     issues: list[Issue]
 ) -> None:
     """3.13. Milestone forward coherence.
@@ -509,7 +461,7 @@ def _p3_check_milestone_forward_coherence(
             if not _is_typed_precondition(p):
                 continue
             source_id = p["source"]
-            source_node = nodes.get(source_id)
+            source_node = graph.get(source_id)
             if source_node is None:
                 continue  # Pass 2 handles missing refs
             source_milestone = source_node.header.get("milestone")
@@ -531,7 +483,7 @@ def _p3_check_milestone_forward_coherence(
 
 
 def _p3_check_milestone_boundary_report(
-    nodes: dict[str, NodeFile], scenes: dict[str, NodeFile],
+graph: "UniverseGraph", scenes: dict[str, NodeFile],
     issues: list[Issue]
 ) -> None:
     """3.14. Milestone boundary report.
@@ -546,7 +498,7 @@ def _p3_check_milestone_boundary_report(
     "unsatisfied" for a milestone, a forward-coherence warn will also be present.
     """
     universe_node_id = next(
-        (nid for nid, n in nodes.items() if n.node_type == "universe"),
+        (nid for nid, n in graph.items() if n.node_type == "universe"),
         None,
     )
     if universe_node_id is None:
@@ -587,7 +539,7 @@ def _p3_check_milestone_boundary_report(
                     continue
                 source_id = p["source"]
                 outcome = p["outcome"]
-                source_node = nodes.get(source_id)
+                source_node = graph.get(source_id)
                 if source_node is None:
                     continue
                 req_str = f"{source_id}.{outcome}"
@@ -693,7 +645,7 @@ def _p3_check_qus_conflict_free_candidate(
 
 
 def _p3_check_world_change_on_typed_source(
-    nodes: dict[str, "NodeFile"], scenes: dict[str, "NodeFile"], issues: list["Issue"]
+graph: "UniverseGraph", scenes: dict[str, "NodeFile"], issues: list["Issue"]
 ) -> None:
     """BR-I9. Warn if a scene is a typed-precondition source but declares no world_change."""
     typed_sources: set[str] = set()
@@ -704,8 +656,8 @@ def _p3_check_world_change_on_typed_source(
                 if src.startswith("scene."):
                     typed_sources.add(src)
     for source_id in typed_sources:
-        source_node = nodes.get(source_id)
-        if source_node is None or source_node.header.get("status") == "stub":
+        source_node = graph.get(source_id)
+        if not participates(source_node):
             continue
         wc = source_node.header.get("world_change")
         if not wc:
@@ -721,15 +673,15 @@ def _p3_check_world_change_on_typed_source(
 
 
 def _p3_check_story_has_threshold_scene(
-    nodes: dict[str, "NodeFile"], stories: dict[str, "NodeFile"], issues: list["Issue"]
+graph: "UniverseGraph", stories: dict[str, "NodeFile"], issues: list["Issue"]
 ) -> None:
     """BR-I10. Block if a story has no scene with scene_type threshold."""
     for story_id, story_node in stories.items():
         scene_ids = _get_story_scenes(story_node.header)
         has_threshold = False
         for sid in scene_ids:
-            sn = nodes.get(sid)
-            if sn and sn.header.get("status") not in ("stub", "draft"):
+            sn = graph.get(sid)
+            if participates(sn):
                 if "threshold" in _get_scene_types(sn.header):
                     has_threshold = True
                     break
@@ -746,15 +698,15 @@ def _p3_check_story_has_threshold_scene(
 
 
 def _p3_check_story_has_resolution_scene(
-    nodes: dict[str, "NodeFile"], stories: dict[str, "NodeFile"], issues: list["Issue"]
+graph: "UniverseGraph", stories: dict[str, "NodeFile"], issues: list["Issue"]
 ) -> None:
     """BR-I11. Block if a story has no scene with scene_type resolution."""
     for story_id, story_node in stories.items():
         scene_ids = _get_story_scenes(story_node.header)
         has_resolution = False
         for sid in scene_ids:
-            sn = nodes.get(sid)
-            if sn and sn.header.get("status") not in ("stub", "draft"):
+            sn = graph.get(sid)
+            if participates(sn):
                 if "resolution" in _get_scene_types(sn.header):
                     has_resolution = True
                     break
@@ -770,7 +722,7 @@ def _p3_check_story_has_resolution_scene(
 
 
 def _p3_check_interlude_at_boundaries(
-    nodes: dict[str, "NodeFile"], stories: dict[str, "NodeFile"], issues: list["Issue"]
+graph: "UniverseGraph", stories: dict[str, "NodeFile"], issues: list["Issue"]
 ) -> None:
     """BR-I12. Warn if an interlude scene appears in a non-boundary position."""
     for story_node in stories.values():
@@ -779,8 +731,8 @@ def _p3_check_interlude_at_boundaries(
         for i, sid in enumerate(scene_ids):
             if i == 0 or i == total - 1:
                 continue
-            sn = nodes.get(sid)
-            if sn and sn.header.get("status") not in ("stub", "draft"):
+            sn = graph.get(sid)
+            if participates(sn):
                 if "interlude" in _get_scene_types(sn.header):
                     issues.append(Issue(
                         node_id=sid, pass_num=3, field="scene_type", severity="warn",
