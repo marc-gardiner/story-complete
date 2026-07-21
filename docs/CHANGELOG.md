@@ -10,6 +10,43 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — the prose skeleton, and what documenting it turned up] — 2026-07-21
+
+The generated authoring guide documented every header field and no prose section. An
+author reading the field reference could not learn the `##` headings their node type is
+supposed to carry — the guide is the file `docs/AUTHORING.md` and the spec-repo template
+both point authors at, and neither of those names the headings either.
+
+Writing it up established that the premise for the fix was wrong in the author's favour
+and against the engine's. The roadmap recorded these sections as blocking at Pass 1. They
+are not checked anywhere: `required_narrative_sections` appears in `meta.schema.yaml` and
+in no line of validator code, and a character node carrying no prose at all validates
+clean. So the guide documents them as unenforced, which is what they are.
+
+### Added
+- **Prose skeleton in the generated authoring guide** (`tools/nsm_context.py`,
+  `render_guide`). Each node type's `required_narrative_sections` now renders beneath its
+  required-field lines, plus a paragraph in *How to Read This* covering exact-match
+  heading text and why a scene's skeleton is load-bearing even unenforced — `## Setup` is
+  the fixture, `## Expected Outcomes` is the assertion list, `## When It Goes Wrong` is
+  the adversarial case set (Rule #2). Seven node types gain a line; `arc`, `rule` and
+  `universe` declare no sections and gain none. Regenerated under BR-G10.
+
+### Changed
+- **`object.authoring-context`** — the `authoring-guide-generated` outcome named fields,
+  values, connections and taxonomy but not the prose skeleton the guide now emits. Records
+  the unenforced status and why the guide states it rather than implying a check nobody
+  wrote.
+- **`docs/ROADMAP.md`** — the authoring-guide item is replaced by the enforcement gap it
+  uncovered, carrying the measurement: 71 of 354 nodes (20%) are missing at least one
+  declared section, all of it in career-compass (21/35) and curse-of-strahd (44/195), with
+  the four newest universes at 100%. Recent authoring already follows the convention, so
+  the backfill is bounded and the decision is which of three options to take — including
+  the possibility that the schema over-declares, since the two most-missed scene sections
+  (`## World Change`, `## Connections`) restate header fields Pass 3 already reads.
+
+---
+
 ## [Unreleased — the three untested tools get tests] — 2026-07-21
 
 Closing the gap the previous entry found. Self-model coverage moves from **10/24 scenes

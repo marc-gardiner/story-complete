@@ -10,7 +10,7 @@
     "character-state-known": "the authoring agent has the last known entry/exit emotional state for every character appearing in authored scenes",
     "world-state-known": "the authoring agent has the full set of satisfiable {source, outcome} pairs available as typed precondition sources",
     "gaps-surfaced": "the authoring agent has identified stub nodes, scenes without world_change, prose preconditions, isolated stories, and orphaned scenes",
-    "authoring-guide-generated": "a schema-derived authoring guide exists describing every node type's fields, allowed values, connection semantics, and taxonomy, regenerated from the meta files rather than hand-maintained",
+    "authoring-guide-generated": "a schema-derived authoring guide exists describing every node type's fields, prose skeleton, allowed values, connection semantics, and taxonomy, regenerated from the meta files rather than hand-maintained",
     "guide-drift-detected": "a guide that no longer matches the meta files it derives from fails the drift check rather than silently misinforming authors"
   },
   "exposes": ["context-exported", "gaps-surfaced", "authoring-guide-generated"],
@@ -41,7 +41,9 @@ The document has four sections:
 
 ## The Generated Authoring Guide
 
-`tools/nsm_context.py guide` produces a second, universe-independent artifact: `docs/AUTHORING-GUIDE.generated.md`. Where the context export describes *one universe's current state*, the guide describes *the schema itself* — every node type's required and optional fields, the Pass 1 blocking and warning field sets, every enum's allowed values, the connection type semantics, the story and scene taxonomy, and the integrity rules an author can violate. It is the field reference a spec repository ships to its authors.
+`tools/nsm_context.py guide` produces a second, universe-independent artifact: `docs/AUTHORING-GUIDE.generated.md`. Where the context export describes *one universe's current state*, the guide describes *the schema itself* — every node type's required and optional fields, the Pass 1 blocking and warning field sets, the prose skeleton (`required_narrative_sections`) each node type is expected to fill, every enum's allowed values, the connection type semantics, the story and scene taxonomy, and the integrity rules an author can violate. It is the field reference a spec repository ships to its authors.
+
+The guide reports the prose skeleton as unenforced, because it is: no pass reads `required_narrative_sections`, and a node missing every section of it validates clean. That is a real gap in the engine, not in the guide, and the guide's job is to describe the schema as it actually behaves rather than as it reads. A field reference that implies a check nobody wrote is the same failure as a stale one — it tells an author something false with authority. Until the check exists, saying so is what keeps the guide honest.
 
 It is generated, never hand-written. Every claim in it is read from `nsm/meta.schema.yaml`, `nsm/meta.connection-types.yaml`, or `nsm/meta.story-taxonomy.yaml` at generation time. This is what makes it trustworthy: a hand-maintained guide drifts from the schema silently, and a stale field reference is worse than none — it tells an author something false with authority.
 

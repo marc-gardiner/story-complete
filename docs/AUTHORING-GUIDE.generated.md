@@ -24,6 +24,18 @@ Fields come in three strengths:
 - **Required (warning)** — Pass 1 warns. The node is structurally valid but incomplete; you can ship it and come back.
 - **Optional** — author it when it carries meaning. Several optional fields are what *enable* a quality check to run at all; a field's absence is often why a check is silent rather than why it passes.
 
+Below the JSON block, each node type has a **prose skeleton**: a set of `##` headings the
+schema names in `required_narrative_sections`, listed per node type below. Write them in the
+order given and use the heading text exactly — the tools that read prose match on the literal
+string, so `## Expected Outcomes` is a section and `## Expected outcomes` is not.
+
+These headings are the only part of this guide the validator does not currently enforce. No
+pass reads `required_narrative_sections`, so a node missing every one of them still passes.
+Read the list as the shape the node type is meant to fill, not as something you will be
+stopped on. For a scene the skeleton is load-bearing regardless: `## Setup` is the fixture,
+`## Expected Outcomes` is the assertion list, and `## When It Goes Wrong` is the adversarial
+case set — a scene missing them is missing its test, whether or not anything says so.
+
 ---
 
 ## Node Types
@@ -35,6 +47,8 @@ The atomic unit of Story Complete. One primary character, one location, one obje
 **File:** `scene.{kebab-case-name}.md`
 
 **Required — blocking at Pass 1:** `version`, `owned_by`, `primary_character`, `location`, `object`, `status` (plus `id` and `type`).
+
+**Prose skeleton — not enforced by any pass:** `## Setup`, `## The Interaction`, `## Expected Outcomes`, `## When It Goes Wrong`, `## World Change`, `## Connections`.
 
 | Optional field | Type | What it declares |
 |---|---|---|
@@ -60,6 +74,8 @@ A sequence of scenes forming a complete user journey. A through-line from a char
 **File:** `story.{kebab-case-name}.md`
 
 **Required — blocking at Pass 1:** `version`, `owned_by`, `status`, `character`, `scenes` (plus `id` and `type`).
+
+**Prose skeleton — not enforced by any pass:** `## The Journey`, `## How We Know It Worked`, `## Where It Can Go Wrong`, `## Connections`.
 
 | Optional field | Type | What it declares |
 |---|---|---|
@@ -97,6 +113,8 @@ A user, stakeholder, system actor, or narrative agent. Written as a person, not 
 
 **Required — warning at Pass 1:** `aliases`, `family_relationships`, `true_identity`, `backstory_source`, `motivation_source`.
 
+**Prose skeleton — not enforced by any pass:** `## Who They Are`, `## What They Want`, `## What Frustrates Them`, `## How They Think`, `## What They Fear Getting Wrong`, `## The Anti-Character`, `## Connections`.
+
 | Optional field | Type | What it declares |
 |---|---|---|
 | `ratified` | object | Human approval record — { by, on, sha } — written by nsm-ratify at the moment a person signs off the node. sha is the node's content hash at signing time, computed with the ratified block and status field excluded. A sha that no longer matches the node's current content blocks at Pass 1 (BR-S19); an absent block is not a finding. See ratification_semantics. |
@@ -115,6 +133,8 @@ A context, system state, or environment where interactions occur. Not a page or 
 
 **Required — blocking at Pass 1:** `version`, `owned_by`, `status` (plus `id` and `type`).
 
+**Prose skeleton — not enforced by any pass:** `## What This Place Is`, `## The Atmosphere`, `## What Is Present Here`, `## How You Arrive`, `## How You Leave`, `## Connections`.
+
 | Optional field | Type | What it declares |
 |---|---|---|
 | `ratified` | object | Human approval record — { by, on, sha } — written by nsm-ratify at the moment a person signs off the node. sha is the node's content hash at signing time, computed with the ratified block and status field excluded. A sha that no longer matches the node's current content blocks at Pass 1 (BR-S19); an absent block is not a finding. See ratification_semantics. |
@@ -129,6 +149,8 @@ A feature, capability, or artifact that characters interact with. An object spec
 **File:** `object.{kebab-case-name}.md`
 
 **Required — blocking at Pass 1:** `version`, `owned_by`, `status` (plus `id` and `type`).
+
+**Prose skeleton — not enforced by any pass:** `## What This Does`, `## What It Does Not Do`, `## What It Depends On`, `## Connections`.
 
 | Optional field | Type | What it declares |
 |---|---|---|
@@ -162,6 +184,8 @@ A named world state — a condition that is either true or false at a given mome
 
 **Required — blocking at Pass 1:** `version`, `owned_by`, `status`, `assertion`, `satisfied_by` (plus `id` and `type`).
 
+**Prose skeleton — not enforced by any pass:** `## What This State Means`, `## How It Is Reached`, `## How It Is Broken`, `## Connections`.
+
 | Optional field | Type | What it declares |
 |---|---|---|
 | `ratified` | object | Human approval record — { by, on, sha } — written by nsm-ratify at the moment a person signs off the node. sha is the node's content hash at signing time, computed with the ratified block and status field excluded. A sha that no longer matches the node's current content blocks at Pass 1 (BR-S19); an absent block is not a finding. See ratification_semantics. |
@@ -175,6 +199,8 @@ An immutable execution record for a scene evaluation run. eval_result nodes are 
 **File:** `eval_result.{kebab-case-name}.md`
 
 **Required — blocking at Pass 1:** `version`, `owned_by`, `scene_id`, `run_date`, `pass_rate`, `threshold`, `result`, `outcome_block_sha` (plus `id` and `type`).
+
+**Prose skeleton — not enforced by any pass:** `## What Was Tested`, `## What Passed`, `## What Failed`, `## Interpretation`.
 
 | Optional field | Type | What it declares |
 |---|---|---|
