@@ -1,0 +1,28 @@
+id: test.active-references-deprecated
+business_rule: [BR-DP2]
+description: >
+  scene.still-using-it is active and its object is deprecated. Retirement is not complete
+  until nothing active references the retired node, so Pass 2 warns and names the node
+  still depending on it.
+
+  This is the rule that makes BR-DP1 safe. Excluding deprecated nodes from Pass 3 silences
+  every check that would have noticed something still pointing at them — without this
+  companion, marking a node retired would quietly retire the findings about everything
+  that depends on it. The warning is the burn-down list for finishing the retirement.
+
+  Warn, never block: blocking would force every reference to be removed *before* the node
+  could be marked retired, which is precisely the window in which the node's status is
+  lying about what the product does.
+
+pass_1_result: pass
+pass_2_result: warn
+pass_3_result: pass
+
+failures: []
+
+warnings:
+  - node_id: scene.still-using-it
+    pass: 2
+    field: object
+    severity: warn
+    reason: "referenced node 'object.retired-thing' has status: deprecated but scene.still-using-it is active — retirement is not complete until nothing active references it; retire this node too, or repoint it at a live node"

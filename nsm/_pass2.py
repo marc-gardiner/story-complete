@@ -89,16 +89,55 @@ def _p2_missing(issues: list[Issue], ref_id: str, nid: str, fld: str) -> None:
     ))
 
 
+def _p2_check_deprecated_ref(node_id: str, status: str, ref: str, fld: str,
+                             nodes: dict[str, NodeFile], issues: list[Issue]) -> None:
+    """BR-DP2. An active node still depending on a retired one.
+
+    This is what keeps BR-DP1 honest. Excluding deprecated nodes from Pass 3 silences
+    every check that would have noticed something still pointing at them, so without
+    this, marking a node retired would quietly retire the findings about everything
+    depending on it. Retirement is not done until nothing references it, and these
+    warnings are the burn-down list.
+
+    Warn, never block. Blocking would require every reference to be gone *before* the
+    node could be marked retired — and that window is exactly when the node's status
+    is lying about what the product still does.
+
+    Only an `active` referrer is a finding: a deprecated node referencing another
+    deprecated node is consistent retirement, and stub/draft referrers are excluded
+    from outgoing reference obligations elsewhere.
+    """
+    if status != "active":
+        return
+    target = nodes.get(ref)
+    if target is None or target.header.get("status") != "deprecated":
+        return
+    issues.append(Issue(
+        node_id=node_id, pass_num=2, field=fld, severity="warn",
+        reason=(
+            f"referenced node '{ref}' has status: deprecated but {node_id} is "
+            f"active — retirement is not complete until nothing active references "
+            f"it; retire this node too, or repoint it at a live node"
+        ),
+    ))
+
+
 def _p2_check_scene_refs(node_id: str, h: dict, nodes: dict[str, NodeFile],
                          issues: list[Issue]) -> None:
     """Scene primary/secondary character, location, and object references."""
+    status = h.get("status", "active")
     for fld in ("primary_character", "location", "object"):
         ref = h.get(fld)
         if ref and ref not in nodes:
             _p2_missing(issues, ref, node_id, fld)
+        elif ref:
+            _p2_check_deprecated_ref(node_id, status, ref, fld, nodes, issues)
     for ref in h.get("secondary_characters", []):
         if ref not in nodes:
             _p2_missing(issues, ref, node_id, "secondary_characters")
+        else:
+            _p2_check_deprecated_ref(node_id, status, ref, "secondary_characters",
+                                     nodes, issues)
 
 
 def _p2_check_story_refs(node_id: str, h: dict, status: str,
@@ -107,6 +146,8 @@ def _p2_check_story_refs(node_id: str, h: dict, status: str,
     char_ref = h.get("character")
     if char_ref and char_ref not in nodes:
         _p2_missing(issues, char_ref, node_id, "character")
+    elif char_ref:
+        _p2_check_deprecated_ref(node_id, status, char_ref, "character", nodes, issues)
 
     for i, ref in enumerate(_get_story_scenes(h)):
         target = nodes.get(ref)
@@ -114,6 +155,8 @@ def _p2_check_story_refs(node_id: str, h: dict, status: str,
             _p2_missing(issues, ref, node_id, f"scenes[{i}]")
             continue
         target_status = target.header.get("status", "active")
+        if target_status == "deprecated":
+            _p2_check_deprecated_ref(node_id, status, ref, f"scenes[{i}]", nodes, issues)
         if target_status == "stub":
             if status == "active":
                 issues.append(Issue(
@@ -174,17 +217,24 @@ def _p2_check_object_refs(node_id: str, h: dict, conns: dict,
     for ref in conns.get("rules", []):
         if ref not in nodes:
             _p2_missing(issues, ref, node_id, "connections.rules")
+    status = h.get("status", "active")
     for ref in _get_depends_on(h):
         if ref not in nodes:
             _p2_missing(issues, ref, node_id, "connections.depends_on")
+        else:
+            _p2_check_deprecated_ref(node_id, status, ref, "connections.depends_on",
+                                     nodes, issues)
 
 
 def _p2_check_condition_refs(node_id: str, h: dict, conns: dict,
                              nodes: dict[str, NodeFile], issues: list[Issue]) -> None:
     """Condition satisfied_by references (header and connections forms)."""
+    status = h.get("status", "active")
     for ref in list(h.get("satisfied_by", []) or []) + list(conns.get("satisfied_by", []) or []):
         if ref not in nodes:
             _p2_missing(issues, ref, node_id, "satisfied_by")
+        else:
+            _p2_check_deprecated_ref(node_id, status, ref, "satisfied_by", nodes, issues)
 
 
 def _p2_check_eval_result_refs(node_id: str, h: dict,

@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.17"
+version: "1.18"
 description: >
   Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,15 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.18": >
+    Added deprecated_semantics — the retirement half of the node lifecycle, written in the
+    same shape as stub_semantics because it carries the same property: a stub declares
+    intent, a deprecated node declares history, and neither declares behaviour. Documents
+    BR-DP1 (deprecated excluded from Pass 3, in both directions) and BR-DP2 (an active node
+    referencing a deprecated node warns). No node type changed and no field was added or
+    removed; this version records semantics the engine now enforces and previously did not.
+    Existing nodes require no changes. Category 9 of BUSINESS-RULES is renamed Node
+    Lifecycle to cover both ends.
   "1.17": >
     Trimmed required_narrative_sections. Removed `## Connections` from all six node types
     that declared it (character, location, object, scene, story, condition) and
@@ -346,6 +355,37 @@ stub_semantics:
   anti_patterns:
     - "Using scenes: [] as a substitute for declaring stub scene nodes — this hides planned work from the graph"
     - "Using status: draft when no authoring has begun — draft implies work in progress, stub implies work not yet started"
+
+---
+
+deprecated_semantics:
+  description: >
+    status: deprecated marks a node whose capability has been retired. It is the far end
+    of the lifecycle stub sits at the near end of, and it carries the same property: a
+    stub declares intent, a deprecated node declares history, and neither declares
+    behaviour. Both are therefore excluded from semantic checking. A deprecated node is
+    kept rather than deleted so the graph retains what the product used to do and so
+    eval_result records referencing it still resolve.
+  validation_rules:
+    pass_1:
+      result: pass
+      message: "status: deprecated is a valid status and is not itself a finding"
+    pass_2_reference_resolution:
+      referenced_by_active_node: warn
+      referenced_by_deprecated_node: silent
+      referenced_by_stub_or_draft_node: silent
+    pass_3:
+      result: skip
+      message: "Deprecated nodes are excluded from semantic graph checks, in both directions — not held to a check, and not counted as satisfying one"
+  authoring_rules:
+    - "A deprecated node keeps a valid header — retirement is a status change, not a deletion"
+    - "Retirement is not complete until nothing active references the node; the BR-DP2 warnings are the burn-down list"
+    - "Retire the scenes that exercise a retired object in the same change, or the scenes are left describing a capability the product no longer has"
+    - "A deprecated node referencing another deprecated node is consistent retirement and is not a finding"
+  anti_patterns:
+    - "Keeping a scene alive purely to satisfy a coverage check for an object that has been retired — the scene then asserts behaviour the product no longer has"
+    - "Deleting a node instead of deprecating it when eval_result records still reference it — the run records become unresolvable"
+    - "Treating the BR-DP2 warning as noise to be suppressed — it is the only signal that a retirement is unfinished"
 
 ---
 

@@ -212,9 +212,12 @@ Rules governing the meaning and validity of typed edges between nodes. Defined i
 
 ---
 
-## Category 9 — Stub Lifecycle
+## Category 9 — Node Lifecycle
 
-Rules governing stub node behavior across all validation passes. Defined in `nsm/meta.schema.yaml` § stub_semantics.
+Rules governing how a node's `status` changes what the validator asks of it. Two lifecycle
+ends are modelled: **stub** (not yet authored) and **deprecated** (retired). Both carry
+nothing assertable, and the rules below say so in the same shape at each end. Defined in
+`nsm/meta.schema.yaml` § stub_semantics and § deprecated_semantics.
 
 | BR ID | Rule | Pass | Sev | Condition | Fixture | Status |
 |---|---|---|---|---|---|---|
@@ -224,6 +227,27 @@ Rules governing stub node behavior across all validation passes. Defined in `nsm
 | BR-ST4 | stub in scenes[] of active story — block | 2 | block | Stub scene in `scenes[]` of an active story | `test.stub-in-active-scenes` | ACTIVE |
 | BR-ST5 | stub in scenes[] of draft story — warn | 2 | warn | Stub scene in `scenes[]` of a draft story | `test.stub-in-draft-scenes` | ACTIVE |
 | BR-ST6 | stubs excluded from Pass 3 | 3 | — | Stub nodes skip all semantic graph checks | (all stub fixtures) | ACTIVE |
+| BR-DP1 | deprecated excluded from Pass 3 | 3 | — | Deprecated nodes skip all semantic graph checks, in both directions: a deprecated node is not *held to* a check (a retired object no longer needs a scene), and it does not *satisfy* one for anything still live (a retired scene no longer counts as coverage for an active object) | `test.deprecated-object-no-scene`, `test.deprecated-scene-not-coverage` | ACTIVE |
+| BR-DP2 | active node references deprecated node — warn | 2 | warn | An `active` node holds a structural reference to a `deprecated` node (scene → object/location/character, story → `scenes[]`, object → `depends_on`, condition → `satisfied_by`). Warn, never block: retirement is incremental, and blocking would force every reference to be removed *before* the node can be marked retired — which is the state the node is lying about. A deprecated node referencing another deprecated node is consistent retirement and is silent | `test.active-references-deprecated` | ACTIVE |
+
+**Why BR-DP1 is two directions, not one.** Only the first was reported: a deprecated object
+still demanded a scene, so a retired capability could not be marked retired unless a scene
+was kept alive to exercise it. The second was found by probe while fixing it and is the more
+dangerous of the pair, because it is silent — an **active** object whose only scene had been
+deprecated read as fully covered. A live capability whose only test has been retired is
+exactly the thing coverage checking exists to catch, and it was passing green.
+
+Both come from one line: Pass 3 partitioned on `status not in ("stub", "draft")`. The
+precedent for the fix was already in the codebase — `tools/continuity_check.py` and
+`tools/continuity_plan.py` both carry `_UNTESTABLE_STATUSES = frozenset({"stub",
+"deprecated"})` on the reasoning that a stub declares intent and a retired node declares
+history, and neither declares behaviour. Pass 3 had not caught up.
+
+**BR-DP2 is what makes BR-DP1 safe.** Excluding deprecated nodes from Pass 3 silences every
+check that would have noticed something still pointing at them. Without a companion rule,
+retiring a node would quietly retire the findings about everything depending on it. The
+rule is therefore: *retirement is not done until nothing references it*, and the warning is
+the burn-down list.
 
 ---
 

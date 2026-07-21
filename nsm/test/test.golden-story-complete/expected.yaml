@@ -126,13 +126,10 @@ warnings:
     reason: >
       object.llm-authoring-layer has no adversarial scene — failure modes for this capability
       are untested; add a scene with scene_type: adversarial that exercises object.llm-authoring-layer (BR-I6)
-  - node_id: object.obsidian-plugin
-    pass: 3
-    field: connections.scenes
-    severity: warn
-    reason: >
-      object.obsidian-plugin has no adversarial scene — failure modes for this capability
-      are untested; add a scene with scene_type: adversarial that exercises object.obsidian-plugin (BR-I6)
+  # object.obsidian-plugin used to warn here for missing adversarial coverage. It is
+  # status: deprecated, and BR-DP1 now excludes deprecated nodes from Pass 3 — asking a
+  # retired capability to add a test is asking for a test of behaviour the product no
+  # longer has. Its absence from this list is the self-model demonstrating the rule.
   - node_id: object.universe-graph
     pass: 3
     field: connections.scenes
