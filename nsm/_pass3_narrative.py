@@ -25,6 +25,7 @@ if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
 from ._node_io import Issue, NodeFile
+from ._participation import participates
 from ._common import (
     _get_connections,
     _get_preconditions,
@@ -45,7 +46,7 @@ def _p3_check_greimas_undeclared_actant_role(
     for story_id, story_node in stories.items():
         for scene_id in _get_story_scenes(story_node.header):
             scene_node = nodes.get(scene_id)
-            if scene_node is None or scene_node.header.get("status") == "stub":
+            if not participates(scene_node):
                 continue
             for rule_ref in _get_rules_in_effect(scene_node.header):
                 rule_node = rules.get(rule_ref)
@@ -107,7 +108,7 @@ def _p3_check_signal_reaction_symmetry(
         has_explanation = False
         for scene_id in _get_story_scenes(story_node.header):
             scene_node = nodes.get(scene_id)
-            if scene_node is None or scene_node.header.get("status") == "stub":
+            if not participates(scene_node):
                 continue
             for wc in (scene_node.header.get("world_change") or []):
                 if not isinstance(wc, dict):

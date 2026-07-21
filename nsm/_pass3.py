@@ -31,6 +31,7 @@ Each helper is defined in a focused sub-module:
 from typing import Optional
 
 from ._node_io import Issue, NodeFile
+from ._participation import participates, participating, is_unauthored
 from ._common import _apply_genre_override, _get_story_scenes, gate_severity
 
 from ._pass3_graph import (
@@ -99,8 +100,7 @@ def _stub_tainted_story_ids(nodes: dict[str, NodeFile]) -> set[str]:
         if node.node_type != "story":
             continue
         for ref in _get_story_scenes(node.header):
-            target = nodes.get(ref)
-            if target and target.header.get("status") in ("stub", "draft"):
+            if is_unauthored(nodes.get(ref)):
                 tainted.add(node.node_id)
                 break
     return tainted
@@ -144,7 +144,8 @@ PASS3_CHECKS: tuple[tuple[str, tuple[str, ...], bool, object], ...] = (
     ("orphaned-preconditions",
      ("test.orphaned-precondition", "test.cross-story-precondition-resolvable",
       "test.cross-story-precondition-undeclared",
-      "test.cross-story-precondition-episodic"), False,
+      "test.cross-story-precondition-episodic",
+      "test.deprecated-scene-in-active-story"), False,
      lambda c, i: _p3_check_orphaned_preconditions(c.nodes, c.stories, c.ov_precond,
                                                    c.coherence_model, i)),
     ("object-coverage", ("test.object-without-scene",), False,
@@ -244,30 +245,21 @@ def run_pass3(
     issues: list[Issue] = []
     c = _Ctx()
 
-    # Partition the nodes Pass 3 has anything to say about, by type.
+    # Which nodes Pass 3 has anything to say about — one predicate, in _participation.
     #
-    # A stub declares intent, a deprecated node declares history, and a draft is
-    # mid-authoring. None of the three declares behaviour, so none participates in
-    # semantic checking (BR-ST6, BR-DP1). The exclusion runs in both directions and
-    # that is the whole point: an excluded node is not held to a check, and it does
-    # not satisfy one for anything still live. Dropping `deprecated` from this tuple
-    # produced two bugs at once — a retired object still demanded a scene, and a
-    # retired scene still counted as coverage for an active object. The second was
-    # silent, which made it the worse of the pair.
-    #
-    # tools/continuity_check.py and tools/continuity_plan.py reached the same answer
-    # first (_UNTESTABLE_STATUSES); this is Pass 3 catching up to them.
-    active = lambda n: n.header.get("status") not in ("stub", "draft", "deprecated")
+    # This used to be a lambda here, and the lambda was the bug: 25 of the 40 checks
+    # below are handed the unpartitioned `nodes` and re-filtered on their own, so a
+    # partition stated here governed 15 of them. See nsm/_participation.py.
     _deferred_stories = _stub_tainted_story_ids(nodes)
     c.nodes      = nodes
-    c.scenes     = {nid: n for nid, n in nodes.items() if n.node_type == "scene"     and active(n)}
+    c.scenes     = {nid: n for nid, n in nodes.items() if n.node_type == "scene"     and participates(n)}
     c.stories    = {nid: n for nid, n in nodes.items() if n.node_type == "story"
-                    and active(n) and nid not in _deferred_stories}
-    c.objects    = {nid: n for nid, n in nodes.items() if n.node_type == "object"    and active(n)}
-    c.characters = {nid: n for nid, n in nodes.items() if n.node_type == "character" and active(n)}
-    c.rules      = {nid: n for nid, n in nodes.items() if n.node_type == "rule"      and active(n)}
-    c.arcs       = {nid: n for nid, n in nodes.items() if n.node_type == "arc"       and active(n)}
-    c.conditions = {nid: n for nid, n in nodes.items() if n.node_type == "condition" and active(n)}
+                    and participates(n) and nid not in _deferred_stories}
+    c.objects    = {nid: n for nid, n in nodes.items() if n.node_type == "object"    and participates(n)}
+    c.characters = {nid: n for nid, n in nodes.items() if n.node_type == "character" and participates(n)}
+    c.rules      = {nid: n for nid, n in nodes.items() if n.node_type == "rule"      and participates(n)}
+    c.arcs       = {nid: n for nid, n in nodes.items() if n.node_type == "arc"       and participates(n)}
+    c.conditions = {nid: n for nid, n in nodes.items() if n.node_type == "condition" and participates(n)}
 
     c.has_active_stories = bool(c.stories)
     c.genre           = genre

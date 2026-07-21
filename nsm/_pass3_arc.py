@@ -12,6 +12,7 @@ D3  deep.p-no-ordering        — no follows_from ordering between constituent s
 """
 
 from ._node_io import Issue, NodeFile
+from ._participation import is_stub
 from ._common import _get_connections
 
 
@@ -32,7 +33,7 @@ def _p3_check_deep_d_stub_at_top(
             continue
         stub_count = sum(
             1 for sid in story_ids[:2]
-            if (n := nodes.get(sid)) is not None and n.header.get("status") == "stub"
+            if is_stub(nodes.get(sid))
         )
         if stub_count:
             issues.append(Issue(

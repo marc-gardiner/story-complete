@@ -12,6 +12,7 @@ Detects P (performance), I (interface), D (data), R (rules) dimensions.
 """
 
 from ._node_io import Issue, NodeFile
+from ._participation import participates
 from ._common import _get_preconditions, _get_rules_in_effect, _get_story_scenes
 from ._common import _get_depends_on, gate_severity
 
@@ -32,7 +33,7 @@ def _p3_check_spidr(
 
         for scene_id in story_scene_ids:
             scene_node = nodes.get(scene_id)
-            if scene_node is None or scene_node.header.get("status") == "stub":
+            if not participates(scene_node):
                 continue
             sh = scene_node.header
 
