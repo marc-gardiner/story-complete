@@ -584,6 +584,18 @@ Everything below needs a live Cowork session, a decision, or the pilot org — n
 
 **Two engine limits this surfaced, still open.** Both were found by using the product on its own self-model, and neither was worked around:
 - [ ] A **typed precondition cannot cross a story boundary** — **agreed in principle 2026-07-21 that it is a gap, not a design choice; priority to be set. Spec written: [cross-story-preconditions-spec.md](plans/cross-story-preconditions-spec.md)** (no schema change, three new fixtures, one widened check; the episodic carve-out reuses `coherence_model`). `_p3_check_orphaned_preconditions` (`nsm/_pass3_graph.py`) resolves a typed precondition only against `story_scene_ids[:i]` — scenes *earlier in the same story's ordered `scenes[]`*. Everything else falls back to prose, and prose preconditions are outside the graph entirely, so they are never checked at all. **That is the cost, and it is measurable: 85 of 190 preconditions (45%) across the corpus are prose.** The fix is a loosening — widen the reachable set to include scenes of transitively upstream stories via `connections.follows_from` — and a loosening can only *remove* findings, so no currently-valid universe breaks. **The ordering it needs already exists: 34 of 45 stories declare `follows_from`.** Circular `follows_from` is already blocking, so the walk terminates. Scene-level sharing is already supported and in use — 5 scenes appear in more than one story's `scenes[]` — so the "intersection of two stories" case needs no schema change, only this check reading the edges the graph already has
+- [ ] **Circular `follows_from` among stories is undetected** (found 2026-07-21 while
+  implementing the cross-story precondition widening). Check 3.1
+  (`_p3_check_circular_follows_from`) is invoked with `c.scenes` and reads scene edges
+  only — a story graph where A follows B follows A is legal today and nothing reports it.
+  It was assumed blocked while writing the closure helper, which is why
+  `_upstream_story_closure` computes per-story BFS instead of a memoised DFS: on a cyclic
+  graph a memoised walk returns answers that depend on file iteration order, so two
+  stories in one cycle would disagree about what precedes them. The traversal is now
+  correct whatever the graph does, so this is no longer load-bearing for BR-I1 — but a
+  story cycle is still a real modelling error nobody is told about. Likely a small
+  extension to 3.1 rather than a new check; needs a BR decision on severity (scene cycles
+  block) and its own fixture
 - [ ] **`status: deprecated` is unusable on an object** — **recommendation accepted for design 2026-07-21; see below.** Root cause is one line: `nsm/_pass3.py:244` partitions on `status not in ("stub", "draft")`, so `deprecated` nodes are treated as fully live by every Pass 3 check. This bites in **both** directions, and only one had been noticed:
   - a **deprecated object still demands a scene** (`every_object_has_scene` blocks) — the reported bug, and why `scene.spec-validated-in-obsidian` is kept alive
   - a **deprecated scene still satisfies coverage for an active object** — unreported, unnoticed, and worse, because it is silent: a live capability whose only scene has been retired reads as covered. Confirmed by probe

@@ -10,6 +10,69 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — typed preconditions reach across a story boundary] — 2026-07-21
+
+Implements [the spec](plans/cross-story-preconditions-spec.md). BR-I1 always described
+this rule; check 3.4 implemented a narrower one.
+
+### Changed — BR-I1 now resolves against the story graph
+`_p3_check_orphaned_preconditions` resolved a typed precondition only against
+`story_scene_ids[:i]` — scenes earlier in the *same* story. It now also accepts any scene
+of a story transitively upstream via `follows_from` / `leads_to`.
+
+Position stays checked only *within* the consuming story. Across a boundary the upstream
+story is treated as wholly executed, because the graph carries no global scene ordering
+and inventing one would assert a sequence no author declared.
+
+**Why it mattered:** the fallback was a prose precondition, and a prose precondition is not
+a weaker typed one — it is outside the graph entirely, resolved by nothing and checked by
+nothing. **85 of 190 preconditions in the corpus (45%) are prose.** The narrower rule was
+pushing exactly the dependencies that most needed checking into the one form nothing checks.
+
+**Episodic universes keep the old behaviour**, gated on the existing `coherence_model`
+rather than a new flag: where stories are self-contained by design, reaching into another
+story's outcome is the defect the check exists for. The two mechanisms are orthogonal and
+the fixture asserts both — `coherence_model` decides whether the cross-story clause applies,
+the genre's `check_overrides` decides how loudly the result is reported. In
+`episodic-comedy` that is `precondition_satisfiability: warning`, so the finding lands as a
+warning; the carve-out still fires.
+
+**The failure message now names the fix.** When the source scene exists in a story that is
+simply not declared upstream, the finding says so and names the edge to add. A bare
+"unreachable" with no remedy is what teaches authors to reach for prose.
+
+**No schema change** — the widened check reads edges that already existed. 34 of 45 stories
+already declare `follows_from`, and `_get_story_predecessors()` was already there, built for
+check 3.10 forty lines below.
+
+**Verified as a pure capability addition:** full validator output across all eight universes
+is byte-identical before and after. Findings can only disappear under a loosening, and none
+did — authors had already worked around the limit in prose.
+
+### Added
+- `test.cross-story-precondition-resolvable` — the new capability; blocked before this change
+- `test.cross-story-precondition-undeclared` — same shape without `follows_from`; **must
+  still block**. Reachability comes from a declared edge, never from a scene merely existing
+  somewhere in the universe
+- `test.cross-story-precondition-episodic` — the carve-out's regression guard; without it the
+  widening would silently apply to every genre
+- `test.orphaned-precondition` passes **unchanged** — its scenes sit in one story with no
+  story graph, so the widened rule must not rescue a real orphan
+
+### Fixed
+- **`rule.precondition-satisfiability`** (self-model) — its assertion described the narrow
+  rule. Now states both resolution paths and the episodic exception.
+
+### Found, not fixed — circular `follows_from` among stories is undetected
+Check 3.1 reads scene edges only; a story cycle is legal today and nothing reports it. This
+was assumed blocked while writing the traversal, which is why `_upstream_story_closure`
+computes per-story BFS rather than a memoised DFS — on a cyclic graph a memoised walk
+returns answers that depend on file iteration order, so two stories in one cycle would
+disagree about what precedes them and a precondition would resolve or not by accident. The
+traversal is correct under cycles regardless; the missing check is on ROADMAP.
+
+---
+
 ## [Unreleased — schema v1.17: the prose skeleton loses what it was transcribing] — 2026-07-21
 
 Step 1 of the decision recorded below: trim the required headings that duplicate header

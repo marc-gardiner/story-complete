@@ -1,0 +1,29 @@
+id: test.cross-story-precondition-episodic
+business_rule: [BR-I1]
+description: >
+  The carve-out's regression guard. Identical to test.cross-story-precondition-resolvable
+  — follows_from is declared and the precondition would resolve — except that the universe
+  genre is episodic-comedy (coherence_model: episodic). Episodic stories are self-contained
+  by design, so a scene reaching into another story's outcome is exactly the defect BR-I1
+  exists to catch, and the finding must still be emitted. Without this fixture the widening
+  would silently apply to every genre.
+
+  It lands as a WARNING rather than a block, and that is the genre's own decision, not a
+  weakening of the carve-out: episodic-comedy declares
+  `precondition_satisfiability: warning` in meta.genre-profiles.yaml because world state
+  resets between stories, which makes satisfiability advisory there. The two mechanisms are
+  orthogonal and both are asserted here — coherence_model decides whether the cross-story
+  clause applies at all, the genre override decides how loudly the result is reported.
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: scene.consumer-scene
+    pass: 3
+    field: preconditions[0]
+    severity: warn
+    reason: "precondition source 'scene.upstream-scene' is not reachable via story.downstream-story scene chain prior to scene.consumer-scene; scene.upstream-scene is not in story.downstream-story.scenes[] — this universe's genre is episodic, so stories may not depend on each other's outcomes"

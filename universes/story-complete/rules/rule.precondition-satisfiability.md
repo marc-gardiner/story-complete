@@ -6,7 +6,7 @@
   "status": "active",
   "owned_by": "story-complete-team",
   "category": "reliability",
-  "assertion": "Every scene precondition must be producible by the world_change of some scene appearing earlier in a story containing this scene. A precondition that no prior scene can satisfy is an orphaned scene â€” the scene is structurally unreachable.",
+  "assertion": "Every scene precondition must be producible by the world_change of some scene already executed on a path reaching this scene: a scene earlier in the consuming story, or any scene of a story transitively upstream via follows_from. A precondition no such scene can satisfy is an orphaned scene â€” the scene is structurally unreachable. In an episodic universe the upstream clause does not apply; stories stand alone.",
   "applies_to": ["object.nsm-validator"],
   "review_frequency": "on-architecture-change",
   "mitigation": "Every typed { source, outcome } precondition must reference a scene that declares the named outcome in world_change[]. Prose-only preconditions degrade to non-deterministic resolution and do not block merge but warn.",
@@ -22,7 +22,19 @@ In a Story Complete universe, scenes are not independent events â€” they ar
 
 **The full assertion:** `{{self.assertion}}`
 
-This rule is enforced by Pass 3. When the validator builds the scene graph, it traces every precondition back to a `world_change` in a prior scene. If no such world change exists anywhere in the scene's story chain, the precondition is orphaned. Orphaned preconditions are blocking â€” not warnings.
+This rule is enforced by Pass 3. When the validator builds the scene graph, it traces every precondition back to a `world_change` in a scene that has already executed. If no such world change exists on any path reaching this scene, the precondition is orphaned. Orphaned preconditions are blocking â€” not warnings.
+
+## What Counts As "Already Executed"
+
+Two paths reach a scene, and the rule reads both.
+
+**Within the consuming story**, order is what matters: only scenes earlier in `scenes[]` have run. A scene cannot depend on one that follows it.
+
+**Across a story boundary**, the whole upstream story has run. When story B declares `follows_from: [story.A]`, every scene of A precedes every scene of B, so any scene of A can satisfy a precondition in B. Position is deliberately *not* checked here: the graph carries no global scene ordering, and inventing one to compare scenes in different stories would assert a sequence the author never declared. The traversal is transitive, so B may also draw on whatever A itself follows from.
+
+This is what makes the typed form usable across a story boundary. Before it, the only way to express a cross-story dependency was a prose precondition plus the story's `entry_conditions` — and a prose precondition is not a weaker typed one, it is outside the graph entirely. The narrower rule was therefore pushing exactly the dependencies that most needed checking into the one form nothing checks.
+
+**Episodic universes are the exception.** When the genre profile declares `coherence_model: episodic`, stories are self-contained by design and may not depend on each other's outcomes — a scene reaching into another story is the defect this rule exists to catch, and only the same-story chain resolves.
 
 ## Two Precondition Forms
 
