@@ -1,0 +1,8 @@
+{
+  "name": "story-complete",
+  "description": "Author and validate a Story Complete universe from prose, with the validator reachable from the conversation.",
+  "version": "0.5.0",
+  "author": {
+    "name": "Marc Gardiner"
+  }
+}
