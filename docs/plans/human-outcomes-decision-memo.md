@@ -1,7 +1,10 @@
 # What to do with the outcomes no test suite can assert
 
 **Date:** 2026-07-21
-**Status:** proposes a decision; nothing here is decided
+**Status:** **§ 6 sequence approved 2026-07-21** — groups A, B and C are resolved first and
+the `verified_by` escape hatch ships last, as recommended. One condition added to § 5 that
+this memo did not propose: **every use of the hatch requires Marc's explicit approval**, and
+that approval must be mechanically enforced rather than left to review. See § 5.1.
 **Occasion:** Continuity slice 4. Tagging this repo's own suite left 11 of 24 self-model
 scenes uncovered, and BR-CT2 blocks on any of them, so Layer 3 has still never executed
 against the self-model.
@@ -182,6 +185,32 @@ are four outcomes using it and any fifth stands out.
 
 If the hatch shipped first, it would be the cheapest way to clear every finding in this
 document, and that is the argument for doing it last.
+
+### 5.1 Approval is a condition of the hatch (added 2026-07-21)
+
+The three defences above are all *visibility* defences — the reason is written down, the
+count is reported, the population is small. None of them stops an outcome being exempted;
+they only make it noticeable afterwards. The approved design adds the missing one:
+**every non-`test` value requires Marc's explicit approval.** Author discretion is not
+permitted, and a populated `verification_note` is not sufficient.
+
+**It must be enforced by the engine, not by review habit.** A hatch whose only guard is
+"someone will notice in review" is persuasion, and the whole architecture exists because
+persuasion loses. The natural mechanism already exists and needs no new primitive:
+`nsm-ratify` writes a `ratified` block carrying `by`, `on` and a content `sha`, and
+BR-S19 blocks at Pass 1 when the sha no longer matches the node. So:
+
+> An `expected_outcomes[]` entry declaring `verified_by` other than `test` requires its
+> scene to carry a valid `ratified` block. Absent or stale ratification is a Pass 1 block.
+
+This gets the property that matters for free: because the sha covers the node's content,
+**editing the scene after approval invalidates the approval**. An author cannot get a
+scene ratified and then quietly widen what the exemption covers. That is the same
+tamper-evidence BR-S19 already provides for design sign-off, applied to the one field
+whose abuse would be hardest to see.
+
+Note this makes the hatch *more* expensive than leaving an outcome uncovered, which is the
+correct incentive: the easy path should be fixing the spec, not exempting it.
 
 ---
 

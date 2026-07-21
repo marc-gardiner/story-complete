@@ -254,12 +254,23 @@ covering test, and the eleven that remain are the subject of the item below.
   (career-compass 21/35, curse-of-strahd 44/195; curriculum-unit, issue-triage, plausible and
   requirements-conflict are at 100%). The split is the finding — recent authoring follows the
   convention unprompted, so this is old drift, not a live authoring failure, and the backfill
-  is bounded. Three options, in order of cost: **(a)** warn-severity Pass 1 check, backfill
-  when convenient; **(b)** warn now, block at a named schema version once the backfill lands;
-  **(c)** decide the schema over-declares — `## World Change` and `## Connections` on a scene
-  now restate header fields (`world_change`, `connections`) that Pass 3 reads directly, and
-  they are the two most-missed sections (24 and 26 scenes) — and trim the declaration before
-  enforcing what survives. Needs a BR ID and a fixture either way
+  is bounded.
+  **Decided 2026-07-21: trim first, then warn.** Two steps, in order:
+  1. **Cut the headings that now duplicate header fields.** `## World Change` and
+     `## Connections` on a scene restate `world_change` and `connections`, which Pass 3 reads
+     directly — and they are the two most-missed sections (24 and 26 scenes), which is the
+     corpus saying the same thing. Enforcing a heading whose content is already structured
+     data would be enforcing transcription. Audit every declared section against this test
+     before deciding which survive; `## Connections` appears on five node types and the same
+     argument applies to each. Schema change: version bump, changelog entry, no backfill
+     (removing a requirement cannot invalidate a node).
+  2. **Warn on what survives.** New Pass 1 check at warn severity, never block — the sections
+     carry prose a human writes, and blocking a commit on a missing heading is the wrong
+     trade for content nobody can auto-generate. Needs a BR ID and a fixture.
+  Sequencing matters: warn first and the first thing the corpus does is answer 71 warnings,
+  some of them for headings step 1 deletes. `tests/test_authoring_guide.py::test_guide_does_not_claim_prose_sections_are_enforced`
+  is the tripwire — it fails the day step 2 lands, which is the reminder to re-render the
+  guide from "not enforced by any pass" to whatever is then true
 - [ ] `pass_threshold` semantics clarification — for deterministically evaluated scenes
   the threshold must be 1.0 (sub-1.0 legitimizes flakiness); sub-1.0 thresholds are
   meaningful only for stochastic/LLM-backed features. Schema description change
@@ -557,7 +568,7 @@ Everything below needs a live Cowork session, a decision, or the pilot org — n
 **What needs to be built:**
 
 - [ ] **Watch `anthropics/claude-code#27398` and #63360** — if plugin hooks start firing in Cowork, the Cowork tier can become a real enforcement tier and this goal's central constraint is lifted. Until then, no hook ships that is believed to enforce, and `tests/test_plugin_build.py::test_no_hooks_are_shipped` is what holds that
-- [ ] **Licence + marketplace decision** — the plugin bundles the MCP server, which is *engine* under PolyForm Internal Use, not Apache-2.0. Distributing the plugin distributes the engine, so the marketplace repo inherits the engine's terms and cannot be public without a decision. `docs/LICENSING.md` needs a line saying so. **Blocks publication, not development** — and it is cheaper to answer before the plugin has an audience
+- [ ] **Licence + marketplace decision — deferred to a public launch phase (decided 2026-07-21).** The plugin bundles the MCP server, which is *engine* under PolyForm Internal Use, not Apache-2.0; distributing the plugin distributes the engine, so a marketplace repo inherits the engine's terms and cannot be public. **The decision is not needed yet**: Marc is the only user, the GitHub repo stays private, and installation is local. The condition that reopens this is the first non-Marc installation or the repo going public — whichever comes first. Until then the requirement is only that local install works without a marketplace. `docs/LICENSING.md` still needs the line, because the constraint is true now even though the decision is not due
 - [ ] **Option A prototyped end to end** — connected folder → `validate_universe` → findings the PM can read, in a real Cowork local session
 - [ ] **Option B viability test** — can a remote session install the engine wheel with no network? A yes/no that costs an afternoon and removes a whole branch from the option space
 - [ ] **PM write-back mechanics** — connected folder → branch → PR, without the PM meeting git. Currently undefined; `templates/cowork-project-instructions.md` never mentions version control, and the repo's own workflow forbids committing to main. Distinct from the `eval_result` bot write-back item in Goal #15
@@ -569,8 +580,11 @@ Everything below needs a live Cowork session, a decision, or the pilot org — n
 **Self-model drift this surfaced — closed 2026-07-21.** `object.obsidian-plugin` was `status: active`, declaring four outcomes for a capability Product Direction retired. The self-model was asserting a live capability the roadmap had killed — the drift the required sequence exists to catch, found again in the self-model rather than in code. Both it and its scene are now `deprecated`, and `object.cowork-authoring-surface` carries the role.
 
 **Two engine limits this surfaced, still open.** Both were found by using the product on its own self-model, and neither was worked around:
-- [ ] A **typed precondition cannot cross a story boundary** — the source scene must be in the same story's `scenes[]`, and pulling it in cascades to *its* upstream, and so on up the chain. The prose precondition plus the story's `entry_conditions` is the existing answer, so the prose form is load-bearing rather than lazy. Worth deciding whether that is the intended design or a gap
-- [ ] **`status: deprecated` is unusable on an object** — `every_object_has_scene` is blocking and does not skip deprecated nodes (only `stub` is skipped), so a retired capability cannot be marked retired unless a scene is kept alive to exercise it. That is why `scene.spec-validated-in-obsidian` still exists. Needs a rule decision, not a workaround
+- [ ] A **typed precondition cannot cross a story boundary** — **agreed in principle 2026-07-21 that it is a gap, not a design choice; priority to be set.** `_p3_check_orphaned_preconditions` (`nsm/_pass3_graph.py`) resolves a typed precondition only against `story_scene_ids[:i]` — scenes *earlier in the same story's ordered `scenes[]`*. Everything else falls back to prose, and prose preconditions are outside the graph entirely, so they are never checked at all. **That is the cost, and it is measurable: 85 of 190 preconditions (45%) across the corpus are prose.** The fix is a loosening — widen the reachable set to include scenes of transitively upstream stories via `connections.follows_from` — and a loosening can only *remove* findings, so no currently-valid universe breaks. **The ordering it needs already exists: 34 of 45 stories declare `follows_from`.** Circular `follows_from` is already blocking, so the walk terminates. Scene-level sharing is already supported and in use — 5 scenes appear in more than one story's `scenes[]` — so the "intersection of two stories" case needs no schema change, only this check reading the edges the graph already has
+- [ ] **`status: deprecated` is unusable on an object** — **recommendation accepted for design 2026-07-21; see below.** Root cause is one line: `nsm/_pass3.py:244` partitions on `status not in ("stub", "draft")`, so `deprecated` nodes are treated as fully live by every Pass 3 check. This bites in **both** directions, and only one had been noticed:
+  - a **deprecated object still demands a scene** (`every_object_has_scene` blocks) — the reported bug, and why `scene.spec-validated-in-obsidian` is kept alive
+  - a **deprecated scene still satisfies coverage for an active object** — unreported, unnoticed, and worse, because it is silent: a live capability whose only scene has been retired reads as covered. Confirmed by probe
+  Fix both by adding `deprecated` to that partition, which matches the precedent the Continuity arm already set — `tools/continuity_check.py` and `tools/continuity_plan.py` both carry `_UNTESTABLE_STATUSES = frozenset({"stub", "deprecated"})` on the reasoning that a stub and a retired node alike "carry nothing assertable". Pass 3 simply never caught up. **Retirement needs a second half, or the first half is a new silent hole:** Pass 2 already blocks an active story referencing a `stub` scene and warns on active nodes referencing stubs — the same treatment must extend to `deprecated`, so that retiring a node flags everything still pointing at it. Retirement is not done until nothing references it. Blast radius is 2 nodes, both in `story-complete` (`object.obsidian-plugin`, `scene.spec-validated-in-obsidian`), and the zombie scene can be deleted once this lands
 
 ---
 
