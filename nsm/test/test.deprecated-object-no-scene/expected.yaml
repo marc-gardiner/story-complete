@@ -1,0 +1,17 @@
+id: test.deprecated-object-no-scene
+business_rule: [BR-DP1]
+description: >
+  A retired capability can be marked retired. object.retired-thing is deprecated and no
+  scene exercises it; every_object_has_scene must not fire, because a deprecated node
+  declares history rather than behaviour and there is nothing left to cover.
+
+  This is the reported half of BR-DP1. Before the fix it blocked, which meant a capability
+  could not be marked retired unless a scene was kept alive to exercise it — so the graph
+  had to keep asserting behaviour the product no longer had.
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: pass
+
+failures: []
+warnings: []

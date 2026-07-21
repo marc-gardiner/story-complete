@@ -244,8 +244,20 @@ def run_pass3(
     issues: list[Issue] = []
     c = _Ctx()
 
-    # Partition non-stub, non-draft nodes by type
-    active = lambda n: n.header.get("status") not in ("stub", "draft")
+    # Partition the nodes Pass 3 has anything to say about, by type.
+    #
+    # A stub declares intent, a deprecated node declares history, and a draft is
+    # mid-authoring. None of the three declares behaviour, so none participates in
+    # semantic checking (BR-ST6, BR-DP1). The exclusion runs in both directions and
+    # that is the whole point: an excluded node is not held to a check, and it does
+    # not satisfy one for anything still live. Dropping `deprecated` from this tuple
+    # produced two bugs at once — a retired object still demanded a scene, and a
+    # retired scene still counted as coverage for an active object. The second was
+    # silent, which made it the worse of the pair.
+    #
+    # tools/continuity_check.py and tools/continuity_plan.py reached the same answer
+    # first (_UNTESTABLE_STATUSES); this is Pass 3 catching up to them.
+    active = lambda n: n.header.get("status") not in ("stub", "draft", "deprecated")
     _deferred_stories = _stub_tainted_story_ids(nodes)
     c.nodes      = nodes
     c.scenes     = {nid: n for nid, n in nodes.items() if n.node_type == "scene"     and active(n)}

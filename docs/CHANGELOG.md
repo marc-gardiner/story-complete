@@ -10,6 +10,81 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — schema v1.18: a capability can be retired] — 2026-07-21
+
+`status: deprecated` was unusable. Root cause was one line: Pass 3 partitioned on
+`status not in ("stub", "draft")`, so retired nodes were treated as fully live.
+
+### Fixed — BR-DP1, and it was two bugs, not one
+Adding `deprecated` to that partition fixes both directions at once.
+
+**The reported half:** a deprecated object still demanded a scene
+(`every_object_has_scene` blocks), so a capability could not be marked retired unless a
+scene was kept alive to exercise it — the graph had to keep asserting behaviour the
+product no longer had. That is why `scene.spec-validated-in-obsidian` existed.
+
+**The half nobody reported**, found by probe while fixing the first and the worse of the
+two: a **deprecated scene still satisfied coverage for an active object**. A live
+capability whose only test had been retired read as fully covered, silently. A check that
+goes quiet exactly when coverage disappears is worse than one that never ran, because it
+is trusted.
+
+The precedent was already in the codebase — `tools/continuity_check.py` and
+`tools/continuity_plan.py` both carry `_UNTESTABLE_STATUSES = frozenset({"stub",
+"deprecated"})`, on the reasoning that a stub declares intent and a retired node declares
+history, and neither declares behaviour. Pass 3 had not caught up.
+
+### Added — BR-DP2, the half that keeps the exclusion honest
+An `active` node holding a structural reference to a `deprecated` node now warns
+(scene → object/location/character, story → `scenes[]`, object → `depends_on`,
+condition → `satisfied_by`).
+
+Without it, BR-DP1 would be a new silent hole: excluding retired nodes from Pass 3
+silences every check that would have noticed something still pointing at them, so marking
+a node retired would quietly retire the findings about everything depending on it. The
+rule is **retirement is not complete until nothing references it**, and the warnings are
+the burn-down list.
+
+Warn, never block. Blocking would require every reference to be removed *before* the node
+could be marked retired — and that window is precisely when the node's status is lying
+about what the product still does. A deprecated node referencing another deprecated node
+is consistent retirement and stays silent.
+
+### Effect on the corpus
+Two changes, both correct:
+- the BR-I6 adversarial-coverage warning against `object.obsidian-plugin` is gone — asking
+  a retired capability for a test is asking for a test of behaviour that no longer exists
+- **telemetry coverage denominator fell from 104 to 100 outcomes.** The four outcomes of
+  the deprecated `scene.spec-validated-in-obsidian` no longer count. Retirement had been
+  inflating the denominator, making the live product's instrumentation coverage look worse
+  than it is
+
+No BR-DP2 warnings fired anywhere across the eight universes: the Obsidian retirement had
+already deprecated both nodes together, which is what consistent retirement looks like.
+The rule is a no-op today and will catch the next one.
+
+`scene.spec-validated-in-obsidian` is no longer load-bearing. It may be deleted whenever
+its history is no longer wanted — it is now consistent retirement rather than a workaround.
+
+### Changed
+- **`nsm/meta.schema.yaml` v1.17 → v1.18** — new `deprecated_semantics` block, written in
+  the same shape as `stub_semantics` because it is the same property at the other end of
+  the lifecycle. No node type changed and no field was added or removed.
+- **BUSINESS-RULES Category 9** renamed *Stub Lifecycle* → *Node Lifecycle*; it now covers
+  both ends.
+- **`object.nsm-validator`** (self-model) — records the two-directional exclusion, the
+  Pass 2 companion, and the coverage-denominator consequence.
+- **`test.golden-story-complete`** — one expected warning removed, with a comment saying
+  why its absence is the rule being demonstrated rather than a finding going missing.
+
+### Added — fixtures
+- `test.deprecated-object-no-scene` — the reported half; blocked before this change
+- `test.deprecated-scene-not-coverage` — the silent half; **passed** before this change,
+  which is the point
+- `test.active-references-deprecated` — BR-DP2
+
+---
+
 ## [Unreleased — typed preconditions reach across a story boundary] — 2026-07-21
 
 Implements [the spec](plans/cross-story-preconditions-spec.md). BR-I1 always described
