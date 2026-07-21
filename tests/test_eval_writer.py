@@ -61,6 +61,9 @@ def _header(raw: str) -> dict:
 
 # ── The record carries what the loop needs ──────────────────────────────────
 
+@pytest.mark.scene("scene.conformance-report-produced",
+                   asserts=["scene.conformance-report-produced/o2"], kind="happy-path",
+                   nfr_checks=["rule.determinism-boundary", "rule.scene-as-fixture"])
 def test_the_record_carries_the_scenes_outcome_block_hash():
     """The staleness anchor, and the entire mechanism of BR-CT6."""
     header = _header(_built())
@@ -153,6 +156,9 @@ def _plan() -> dict:
         "adversarial": [], "nfr_checks": [], "layer_3_ready": True}]}
 
 
+@pytest.mark.scene("scene.conformance-report-produced",
+                   asserts=["scene.conformance-report-produced/o2"], kind="happy-path",
+                   nfr_checks=["rule.determinism-boundary", "rule.scene-as-fixture"])
 def test_write_back_writes_one_node_per_evaluated_scene(tmp_path):
     universe = _universe(tmp_path)
     report = {"layers_run": [0, 1, 2, 3], "findings": [], "conformance_unknown": []}

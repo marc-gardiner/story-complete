@@ -1,6 +1,8 @@
 """Unit tests for nsm/_pass3_graph.py — graph integrity checks."""
 from pathlib import Path
 
+import pytest
+
 from nsm._node_io import Issue, NodeFile
 from nsm._pass3_graph import (
     _p3_check_circular_follows_from,
@@ -60,6 +62,9 @@ def test_no_connections_no_issue():
 
 # ── _p3_check_unresolved_contradictions ──────────────────────────────────────
 
+@pytest.mark.scene("scene.contradiction-flagged",
+                   asserts=["scene.contradiction-flagged/o1"], kind="adversarial",
+                   nfr_checks=["rule.contradiction-must-resolve"])
 def test_unresolved_contradiction_emits_warn():
     scene = _make_scene("scene.a", {"connections": {"contradicts": ["scene.b"]}})
     issues = []
@@ -86,6 +91,9 @@ def test_contradiction_suppressed_when_override_none():
     assert issues == []
 
 
+@pytest.mark.scene("scene.contradiction-flagged",
+                   asserts=["scene.contradiction-flagged/o2"], kind="adversarial",
+                   nfr_checks=["rule.contradiction-must-resolve", "rule.determinism-boundary"])
 def test_contradiction_can_block():
     scene = _make_scene("scene.a", {"connections": {"contradicts": ["scene.b"]}})
     issues = []
@@ -108,6 +116,8 @@ def test_typed_precondition_missing_outcome_emits():
     assert any("other-outcome" in i.reason for i in issues)
 
 
+@pytest.mark.scene("scene.pass2-passed", asserts=["scene.pass2-passed/o2"],
+                   kind="happy-path", nfr_checks=["rule.meta-file-authority"])
 def test_typed_precondition_declared_outcome_ok():
     source = _make_scene("scene.src", {
         "world_change": [{"id": "event-happened", "outcome_type": "state_change"}],

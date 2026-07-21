@@ -10,6 +10,54 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — Continuity slice 4: the engine's suite becomes a conformance claim] — 2026-07-21
+
+Tests only — no engine change, no schema change. Coverage of the self-model moves from
+**2/24 scenes and 5/100 outcomes to 10/24 and 31/100**.
+
+### Changed
+- Thirty-six tests across seven files now declare the scene they cover with
+  `@pytest.mark.scene(...)`. Ten scenes are covered: the three validator passes, both
+  ratification scenes, both Continuity scenes, telemetry, contradiction flagging, and
+  generation.
+- `test_valid_signature_is_silent_and_counted` split into two. It asserted two separable
+  claims — that a valid signature produces no finding, and that coverage is reported as an
+  inform — and one test cannot claim two outcomes, because the extractor takes one scene
+  per test.
+
+### Added — a test for an outcome nothing exercised
+`scene.stale-signature-detected/o4` ("re-signing the edited node clears the block") was
+declared in the spec and asserted nowhere. Found by tagging, which is the mechanism working:
+the scene said the engine did something and no test agreed.
+
+### The honest ceiling — 14 scenes remain uncovered, and most of them always will be
+Tagged only what a test genuinely asserts. A tag claiming an outcome the test does not
+exercise is manufactured coverage, which is the exact dishonesty this arm exists to prevent.
+The remainder splits three ways:
+
+| Why uncovered | Scenes |
+|---|---|
+| **Human outcome — no test suite can assert it** | `schema-consulted`, `narrative-reviewed`, `node-authored`, `contradiction-resolved`, `ai-context-injected` |
+| **Capability retired or not built** | `architecture-brief-generated` (Goal #5, retired), `node-drafted-with-ai` (planned module) |
+| **Needs a live Cowork session** | `spec-validated-in-cowork`, `cowork-validation-silently-skipped` |
+| **A real gap in this repo's tests** | `universe-serialized`, `authoring-context-exported`, `gherkin-exported`, `summary-extracted`, `universe-fixture-passes` |
+
+**That last row is the finding.** `tools/serialize.py`, `tools/nsm_context.py export`, and
+Pass 4 have **no Python tests at all** — nothing in `tests/` so much as imports
+`serialize_universe` or `run_pass4`. Three shipped capabilities, exercised only indirectly
+through the fixture corpus. The checker found that by being pointed at its own repo, which
+is the argument for pointing it at one.
+
+### What this does not yet prove
+Layer 3 still has not executed against the self-model. BR-CT2 blocks on any active scene
+without a covering test, so the run short-circuits at Layer 2 while any of the fourteen
+remain — and five of them can never be covered. **The self-model cannot be used to
+demonstrate the matcher until a scene can declare itself outside the machine-checkable
+set.** That decision is logged in ROADMAP Goal #9; this pass measured how large the floor
+is, which was the number the retired mappability probe was meant to produce.
+
+---
+
 ## [Unreleased — Cowork authoring surface, steps 4-6: the plugin] — 2026-07-21
 
 **BR-G18 is new and ACTIVE.** The PM authoring surface stops being a document someone is
