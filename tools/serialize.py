@@ -357,11 +357,22 @@ def serialize_universe(
 
     dest = output or (universe_dir / f"{universe_name}.json")
     dest.write_text(text, encoding="utf-8")
-    try:
-        json.loads(dest.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        print(f"ERROR: {dest} is not valid JSON: {exc}", file=sys.stderr)
-        sys.exit(1)
+
+    # Read the file back and prove it parses — the output is the product, so a
+    # serializer that cannot re-read its own output has not succeeded. JSONL is one
+    # document per line, not one document: parsing the whole file as JSON reported
+    # every correct JSONL export as corrupt and exited 1.
+    written = dest.read_text(encoding="utf-8")
+    units = written.splitlines() if fmt == "jsonl" else [written]
+    for line_no, unit in enumerate(units, start=1):
+        if not unit.strip():
+            continue
+        try:
+            json.loads(unit)
+        except json.JSONDecodeError as exc:
+            where = f"{dest} line {line_no}" if fmt == "jsonl" else str(dest)
+            print(f"ERROR: {where} is not valid JSON: {exc}", file=sys.stderr)
+            sys.exit(1)
 
     n_serialized = len(serialized_nodes)
     size_kb = len(text.encode("utf-8")) / 1024
