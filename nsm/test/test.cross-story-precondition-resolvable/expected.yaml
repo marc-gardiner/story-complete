@@ -1,0 +1,16 @@
+id: test.cross-story-precondition-resolvable
+business_rule: [BR-I1]
+description: >
+  story.downstream-story declares follows_from: [story.upstream-story], so every scene of
+  the upstream story has executed before it begins. scene.consumer-scene's typed
+  precondition sources state-x from scene.upstream-scene across that boundary and must
+  resolve — Pass 3 passes. This is the capability BR-I1 always described and the check
+  never implemented; before the widening, this fixture blocked.
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: pass
+
+failures: []
+
+warnings: []

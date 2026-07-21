@@ -1,0 +1,22 @@
+id: test.cross-story-precondition-undeclared
+business_rule: [BR-I1]
+description: >
+  Same shape as test.cross-story-precondition-resolvable, but story.downstream-story
+  declares no follows_from. Nothing in the graph orders the two stories, so the typed
+  precondition is orphaned and Pass 3 must still block. This is the fixture that keeps the
+  widening honest: reachability comes from a declared edge, never from the mere existence
+  of a scene elsewhere in the universe. The message must name the missing edge as the fix,
+  because "unreachable" without a remedy is what trains authors to fall back to prose.
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: fail
+
+failures:
+  - node_id: scene.consumer-scene
+    pass: 3
+    field: preconditions[0]
+    severity: block
+    reason: "precondition source 'scene.upstream-scene' is not reachable from story.downstream-story; scene.upstream-scene is in story.upstream-story, which is not upstream of story.downstream-story via follows_from — declare the dependency on story.downstream-story.connections.follows_from, or move the scene into story.downstream-story.scenes[]"
+
+warnings: []
