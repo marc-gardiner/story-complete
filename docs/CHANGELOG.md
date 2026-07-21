@@ -10,6 +10,59 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — the three untested tools get tests] — 2026-07-21
+
+Closing the gap the previous entry found. Self-model coverage moves from **10/24 scenes
+and 31/100 outcomes to 13/24 and 44/100**.
+
+### Fixed — `serialize.py --format jsonl` never succeeded
+The serializer reads its output back and parses it to prove it wrote something valid.
+That check parsed the **whole file** as one JSON document — which JSONL is not. So every
+correct JSONL export was reported as corrupt and exited `1`. The bytes on disk were fine
+the whole time; the verdict was wrong.
+
+Found by the first test ever written against the serializer, which is the argument for
+writing tests against a tool rather than only through it.
+
+### Added
+- **`tests/test_serialize.py`** (10) — `scene.universe-serialized`. Runs against a real
+  reference universe, not a synthetic one: the serializer's job is to reproduce a
+  directory of node files faithfully, and a fixture built to be easy to serialize would
+  prove nothing about that. Asserts node identity rather than node count, both edge
+  directions, that `follows_from` inverts into `leads_to` so every edge points the way
+  causality runs, and that a slice is always a subset and never an invention.
+- **`tests/test_nsm_context.py`** (9) — `scene.authoring-context-exported`. Covers the
+  three ways this export fails silently: a character omitted (the agent continues an arc
+  blind), a world-state pair omitted (the scene it would have unlocked never gets
+  authored), and a stub's `world_change` offered as satisfiable (preconditions that pass
+  the export and fail Pass 3). Also holds the 8 KB budget, which is a design constraint
+  rather than an observation — the output is injected into a system prompt.
+- **`tests/test_pass4.py`** (7) — `scene.universe-fixture-passes`. Pass 4 was exercised
+  only through the fixture corpus, which asserts the outcome of whole runs rather than
+  the behaviour of the assertion evaluator. Every assertion type is now shown to have a
+  reachable failure path, because an assertion that cannot fail is not one.
+
+### Two corrections to the previous entry's analysis
+Doing the work showed that two of the five "real gaps" were miscategorised — both are
+cases where the scene describes something the product deliberately does not do:
+- **`scene.gherkin-exported`** describes a *Gherkin connector* writing
+  `gherkin/{universe}/scene.{name}.feature` files. No such connector exists; the
+  `--slice gherkin` flag emits the JSON an AI harness would build them from. This is an
+  unbuilt capability (Phase 6), not an untested one.
+- **`scene.summary-extracted`** says in its own prose that "the extraction is manual in
+  Phase 3". It is a human reading serialized JSON, which puts it with the other human
+  scenes, not with the tools.
+
+### No universe contains a stub node
+Every reference universe has zero `status: stub` nodes, so the stub gap list could not be
+tested against the corpus at all and its test is synthetic by necessity. Pass 3's
+stub-skipping and stub-in-active-story handling are in the same position. Logged in
+ROADMAP Repository Health, along with the removal of a stale item that asked for five
+`curse-of-strahd` stubs to be promoted — two are already `active` and three no longer
+exist.
+
+---
+
 ## [Unreleased — Continuity slice 4: the engine's suite becomes a conformance claim] — 2026-07-21
 
 Tests only — no engine change, no schema change. Coverage of the self-model moves from
