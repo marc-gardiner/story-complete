@@ -32,6 +32,7 @@ if str(_HERE) not in _sys.path:
 
 from ._canonical import CanonicalizationError, outcome_block_hash
 from ._node_io import Issue, NodeFile
+from ._participation import participates
 from ._common import (
     _get_connections,
     _get_preconditions,
@@ -141,8 +142,8 @@ def _p3_check_typed_precondition_outcomes(
             source_node = nodes.get(source_id)
             if source_node is None:
                 continue  # Pass 2 caught the missing reference
-            if source_node.header.get("status") == "stub":
-                continue  # stub sources cannot satisfy typed preconditions
+            if not participates(source_node):
+                continue  # a stub/draft/retired source cannot satisfy a typed precondition
             source_h = source_node.header
             _norm = lambda s: str(s).replace("-", "_")
             wc = source_h.get("world_change") or []
@@ -248,7 +249,7 @@ def _p3_check_orphaned_preconditions(
 
         for i, scene_id in enumerate(story_scene_ids):
             scene_node = nodes.get(scene_id)
-            if scene_node is None or scene_node.header.get("status") == "stub":
+            if not participates(scene_node):
                 continue
             for j, p in enumerate(_get_preconditions(scene_node.header)):
                 if not _is_typed_precondition(p):
@@ -431,7 +432,7 @@ def _p3_check_cross_story_coherence(
     if coherence_model == "continuous" and len(stories) >= 2:
         all_active_scenes = {
             nid: n for nid, n in nodes.items()
-            if n.node_type == "scene" and n.header.get("status") != "stub"
+            if n.node_type == "scene" and participates(n)
         }
 
         # 3.11a — Closed entry conditions
@@ -705,7 +706,7 @@ def _p3_check_world_change_on_typed_source(
                     typed_sources.add(src)
     for source_id in typed_sources:
         source_node = nodes.get(source_id)
-        if source_node is None or source_node.header.get("status") == "stub":
+        if not participates(source_node):
             continue
         wc = source_node.header.get("world_change")
         if not wc:
@@ -729,7 +730,7 @@ def _p3_check_story_has_threshold_scene(
         has_threshold = False
         for sid in scene_ids:
             sn = nodes.get(sid)
-            if sn and sn.header.get("status") not in ("stub", "draft"):
+            if participates(sn):
                 if "threshold" in _get_scene_types(sn.header):
                     has_threshold = True
                     break
@@ -754,7 +755,7 @@ def _p3_check_story_has_resolution_scene(
         has_resolution = False
         for sid in scene_ids:
             sn = nodes.get(sid)
-            if sn and sn.header.get("status") not in ("stub", "draft"):
+            if participates(sn):
                 if "resolution" in _get_scene_types(sn.header):
                     has_resolution = True
                     break
@@ -780,7 +781,7 @@ def _p3_check_interlude_at_boundaries(
             if i == 0 or i == total - 1:
                 continue
             sn = nodes.get(sid)
-            if sn and sn.header.get("status") not in ("stub", "draft"):
+            if participates(sn):
                 if "interlude" in _get_scene_types(sn.header):
                     issues.append(Issue(
                         node_id=sid, pass_num=3, field="scene_type", severity="warn",
