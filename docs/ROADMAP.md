@@ -57,7 +57,7 @@ Story Complete is a **validation service**. It does not provide an authoring too
 | ~~5~~ | ~~Ratification — Story Complete as the single signer (Goal #15)~~ | — | ✅ Complete 2026-07-17 — `ratified: { by, on, sha }` (schema v1.12), `nsm-ratify` / `--unsign`, BR-S19 ACTIVE, coverage inform; canonicalization fixed in `nsm/_canonical.py`. Chronium migration remains (Goal #15) |
 | **6** | Cowork authoring surface (Goal #17) | **Decide** | Promoted 2026-07-21; **build side ✅ Complete the same day** — the plugin exists, is built from its sources, and is gated in CI. What remains needs a live Cowork session (prototype Option A; test whether a remote sandbox can install the wheel with no network), a licence decision before publication, and the session-mode fact-find the pilot org answers. No remaining item is blocked on code |
 | **7** | Pilot universe + team onboarding (Goal #15) | **Author** | Build side unblocked; now also depends on #6, since Cowork is the PM authoring surface the pilot assumes. **Gated on the prior-inventions exclusion** (Goal #15 governance prerequisite) — the license now permits company use; the IP-ownership question does not |
-| **8** | Test Continuity validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #7 for a live target. Slices 1–3 shipped; slice 4 is Layer 4 + BR-CT7. Inherits the fingerprint from #5 rather than defining a second one. Named per [ADR 0007](decisions/0007-continuity-not-marionette.md) |
+| **8** | Test Continuity validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #7 for a live target. Slices 1–3 shipped; slice 4 is self-model conformance — tagging this repo's own suite, the checker's first meeting with a real test suite. Layer 4 is deferred indefinitely (2026-07-21). Inherits the fingerprint from #5 rather than defining a second one. Named per [ADR 0007](decisions/0007-continuity-not-marionette.md) |
 
 *Removed from the stack (2026-07-10):* Product Pass ROI gate (Goal #12 — dissolved under company procurement), Universe Management Portal (Goal #11 — deferred; a key-issuance script suffices for one team), public presence (deferred — no external users on this track).
 
@@ -185,13 +185,19 @@ Story Complete is the validation layer that makes SDD guarantees computable — 
 
 **Resequenced (2026-07-10):** the Test Continuity arm is promoted to the Active Priority Stack (Priority 7) as the enforcement mechanism, per Goal #14's argument that conformance checking is existential rather than a paid-tier feature. It ships with closed-loop regeneration (violation → precise next instruction). The Architecture and UI arms remain Phase 5.
 
-**Reshaped (2026-07-17) — the ledger before the matcher.** Goal #9 was written matcher-first (the strict Layer 0–3 test↔outcome matcher as the headline). The adoption analysis inverted that: each capability must pay for itself before the next is built, so Priority 7 ships in slices, and the strict matcher is **last and probe-gated**. The order a user meets it: (1) EXTRAPOLATE — a deterministic export of what must be tested and observed per scene; (2) LEDGER — is the universe implemented at all, per scene, honestly degraded (a spec edit flips a claim to *conformance unknown*, never silently green); (3) ROADMAP VIEW — how a new capability fits incrementally (`--diff` graph delta + node lifecycle). The strict Layer 0–3 matcher and closed-loop regeneration come only if a mappability probe (≥ ~70% of a 15-scene sample's outcomes deterministically assertable) says build them. The slices:
+**Reshaped (2026-07-17) — the ledger before the matcher.** Goal #9 was written matcher-first (the strict Layer 0–3 test↔outcome matcher as the headline). The adoption analysis inverted that: each capability must pay for itself before the next is built, so Priority 7 ships in slices, and the strict matcher is **last and probe-gated**. The order a user meets it: (1) EXTRAPOLATE — a deterministic export of what must be tested and observed per scene; (2) LEDGER — is the universe implemented at all, per scene, honestly degraded (a spec edit flips a claim to *conformance unknown*, never silently green); (3) ROADMAP VIEW — how a new capability fits incrementally (`--diff` graph delta + node lifecycle). The strict Layer 0–3 matcher and closed-loop regeneration come only if a mappability probe (≥ ~70% of a 15-scene sample's outcomes deterministically assertable) says build them. *(That last sentence is what was decided on 2026-07-17. It is no longer true — the matcher shipped in slice 3 without the probe; see the correction under the slice list.)* The slices:
 1. **Structured outcome format** — ✅ shipped (schema v1.13; see below and CHANGELOG).
 2. **Requirements export** — per-scene deterministic view: required tests (setup chain, assertion targets by outcome ID, adversarial cases, NFR checks, threshold) + required observability signals (telemetry bindings). Scopes the telemetry pass to the universe that owns the instrumentation registry.
 3. **The ledger** — eval-writer (runner adapter = the pilot's stack; fired by a runner hook), `eval_result` write-back through `_node_write`, BR-CT6 staleness via `outcome_block_hash` (re-scoped onto `expected_outcomes[]` first — see slice-1 note), implementation-coverage inform. First Chronium run is BASELINE mode: report, block nothing.
-4. **The roadmap view** — `--diff` (reachability regressions, new contradictions, downstream confidence, coverage regressions) + a per-node lifecycle report (stub → draft → active → ratified → verified). Run the mappability probe; record the numbers.
-5. **CONDITIONAL (probe-gated)** — strict Layer 0–3 matching + closed-loop violation contract + `--format agent`, promoting the remaining BR-M rules.
+4. **Self-model conformance** — tag this repo's own suite so the checker meets a real test suite for the first time. See the first item under *What needs to be built*.
+5. **The roadmap view** — `--diff` (reachability regressions, new contradictions, downstream confidence, coverage regressions) + a per-node lifecycle report (stub → draft → active → ratified → verified).
 6. **Chronium end-to-end** — export consumed by its harness, ledger populated from real test runs, delta exercised on a real change; findings filed upstream as engine gaps.
+
+**The numbering above was corrected on 2026-07-21, and two plan items were resolved rather than carried.** This list and the Test Continuity checklist below had drifted into naming different work "slice 4", which meant the plan could not say what came next.
+
+*What actually happened to the probe.* The strict Layer 0–3 matcher was written here as a **conditional** slice, gated on a mappability probe (≥ ~70% of a 15-scene sample's outcomes deterministically assertable). Slice 3 shipped the matcher, the violation contract and `--format agent` anyway, and the probe never ran — so the gate was bypassed by building the thing it was meant to gate. A gate cannot be applied retroactively to a decision already made, so **it is retired as a gate**. What it was measuring is still worth knowing, and slice 4 now produces that number as a by-product: tagging a real suite *is* the measurement of how many outcomes are deterministically assertable.
+
+*Layer 4 is deferred indefinitely — decided 2026-07-21.* It would have asked whether a covering test *meaningfully* exercises its outcome or asserts emptily. That is a judgement about the competence of the team downstream, and they have their own AI-assisted process for it. **Story Complete says whether the spec is covered, not whether the covering work is any good** — the same boundary that retired Goal #5, applied to quality instead of generation. `module.test-adequacy` will not be registered. BR-CT7 stays GAP deliberately: it is the standing guard that *if* a semantic layer ever ships, its findings can never block, and `continuity_check.py` already reports `semantic_layer: not-run` so the layer's absence is stated rather than inferred.
 
 **The thesis:** The Story Complete universe is the single source of truth for what an implementation must do, how it must be structured, and how it must be experienced. Continuity is the name for the three conformance validators that check generated artifacts against that source of truth. AI harnesses generate; Continuity checks. The spec is the script the implementation is checked against.
 
@@ -218,21 +224,23 @@ with the machine-readable violation contract and `--format agent`; and the write
 schema v1.16). BR-CT1…BR-CT6 and BR-CT8 are ACTIVE.
 
 **What needs to be built:**
-- [ ] **Slice 4 — Layer 4 (semantic adequacy) and BR-CT7.** Does the covering test
-  meaningfully exercise the outcome, or does it assert emptily? Warn-only by
-  construction, and it **must** be a registered reasoning module in
-  `meta.reasoning-modules.yaml` (Rule #1): `module.test-adequacy`, with an
-  `input_contract`, an `output_contract`, a `prompt_version`, and an eval baseline.
-  BR-CT7 is the guard — the report generator refuses to emit a Layer 4 finding at
-  blocking severity, and `test.continuity-semantic-severity` asserts it *raises* rather
-  than silently downgrading, which would be the same class of defect as the severity
-  filter ADR 0008 removed. `continuity_check.py` already reports
-  `semantic_layer: not-run` so its absence is stated rather than inferred
-- [ ] Self-model test coverage — the first Continuity run against `story-complete`
-  reports **2/23 scenes covered, 5/97 outcomes**. That number is a finding about this
-  repo, not about the checker: the suite tests the engine thoroughly but few tests
-  declare the scene they cover. Tagging them with `@pytest.mark.scene(...)` is what
-  turns an existing suite into a conformance claim
+- [ ] **Slice 4 — self-model conformance.** The first Continuity run against
+  `story-complete` reports **2/24 scenes covered, 5/100 outcomes**, and the run
+  short-circuits at Layer 2, so the matching logic has never executed against anything
+  but a four-scene fixture. That number is a finding about this repo, not about the
+  checker: the suite tests the engine thoroughly but almost no test declares the scene
+  it covers. Tagging with `@pytest.mark.scene(...)` is what turns an existing suite into
+  a conformance claim, and it is the cheapest way to find the checker's own bugs before
+  a pilot does. **Tag only what a test genuinely asserts** — a tag that claims an
+  outcome the test does not exercise is manufactured coverage, which is the precise
+  dishonesty this whole arm exists to prevent
+- [ ] **Decide what to do about scenes no test suite can cover.** Several self-model
+  scenes describe *human* outcomes ("Jordan can name every required field",
+  "Priya can trace an event flow") or capabilities that are retired or unbuilt. BR-CT2
+  blocks on any active scene without a covering test, so the honest ceiling here is not
+  24/24 and never will be. Either a scene needs a way to declare itself outside the
+  machine-checkable set, or the self-model run has a permanent known floor — and an
+  unclearable blocking finding is the erosion BR-G14 exists to prevent
 - [ ] `pass_threshold` semantics clarification — for deterministically evaluated scenes
   the threshold must be 1.0 (sub-1.0 legitimizes flakiness); sub-1.0 thresholds are
   meaningful only for stochastic/LLM-backed features. Schema description change
@@ -242,9 +250,9 @@ schema v1.16). BR-CT1…BR-CT6 and BR-CT8 are ACTIVE.
   confidence backward through the `follows_from` graph, closing the loop between a
   declared `telemetry` binding on an `expected_outcome` and the live production signal
   it claims to prove. Named in VISION and in the World Anvil Opportunity Map; not
-  scheduled as a slice here. Natural fit is a Test Continuity slice after the
-  mappability probe (slice 4/5), since it needs the same `eval_result` write-back
-  path BR-CT6 already established
+  scheduled as a slice here. Natural fit is a Test Continuity slice after the roadmap
+  view (slice 5), since it needs the same `eval_result` write-back path BR-CT6 already
+  established
 
 #### Architecture Continuity
 
