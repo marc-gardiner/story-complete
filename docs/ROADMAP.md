@@ -55,7 +55,7 @@ Story Complete is a **validation service**. It does not provide an authoring too
 | ~~3~~ | ~~GitHub Action merge gate — in-runner (Goal #10, internal variant)~~ | — | ✅ Complete 2026-07-11 — `action.yml` composite action; wheel published per release; branch protection makes the check required |
 | ~~4~~ | ~~Drift-detection minimum (Goal #13, first item)~~ | — | ✅ Complete 2026-07-11 — gate specs and gate code share one rule identity; divergence fails CI (BR-G11) |
 | ~~5~~ | ~~Ratification — Story Complete as the single signer (Goal #15)~~ | — | ✅ Complete 2026-07-17 — `ratified: { by, on, sha }` (schema v1.12), `nsm-ratify` / `--unsign`, BR-S19 ACTIVE, coverage inform; canonicalization fixed in `nsm/_canonical.py`. Chronium migration remains (Goal #15) |
-| **6** | Cowork authoring surface (Goal #17) | **Build → Decide** | **Next.** Promoted 2026-07-21 — the PM-facing half of the pilot, and the only remaining surface with no delivery mechanism. Plugin packaging and the local-MCP path are true in every branch and unblocked today; the connector choice is gated on a session-mode fact-find the pilot org answers, not on a build |
+| **6** | Cowork authoring surface (Goal #17) | **Decide** | Promoted 2026-07-21; **build side ✅ Complete the same day** — the plugin exists, is built from its sources, and is gated in CI. What remains needs a live Cowork session (prototype Option A; test whether a remote sandbox can install the wheel with no network), a licence decision before publication, and the session-mode fact-find the pilot org answers. No remaining item is blocked on code |
 | **7** | Pilot universe + team onboarding (Goal #15) | **Author** | Build side unblocked; now also depends on #6, since Cowork is the PM authoring surface the pilot assumes. **Gated on the prior-inventions exclusion** (Goal #15 governance prerequisite) — the license now permits company use; the IP-ownership question does not |
 | **8** | Test Continuity validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #7 for a live target. Slices 1–3 shipped; slice 4 is Layer 4 + BR-CT7. Inherits the fingerprint from #5 rather than defining a second one. Named per [ADR 0007](decisions/0007-continuity-not-marionette.md) |
 
@@ -523,12 +523,14 @@ Three consequences that are easy to miss. An org admin can disable local MCP fle
 
 **The fact-find that decides it is a question for the pilot org, not a build:** which session mode the team uses, and whether `isLocalDevMcpEnabled` is on. Until that is answered, building B or C is speculative and provisioning C spends money against an unknown. Option A and the plugin are true in every branch.
 
+**The buildable core: ✅ Complete 2026-07-21** — `nsm-mcp` as the fifth console entrypoint; `plugin/` built from its sources by `tools/build_plugin.py`; BR-G18 ACTIVE; the self-model's Obsidian node deprecated and `object.cowork-authoring-surface` authored in its place, with the silent-skip failure mode modelled as a scene; a `Plugin conformance` CI job gating drift and manifest validity. See [CHANGELOG.md](CHANGELOG.md) and [the implementation plan](plans/cowork-authoring-surface-implementation-plan.md) (steps 1–6).
+
+Everything below needs a live Cowork session, a decision, or the pilot org — none of it is blocked on code.
+
 **What needs to be built:**
 
-- [ ] **Story Complete plugin** — `.claude-plugin/plugin.json`, the authoring instructions as `skills/story-complete-authoring/SKILL.md`, and `tools/mcp_server.py` declared in `.mcp.json`. Every one of those components is confirmed working in Cowork. Replaces "paste `templates/cowork-project-instructions.md` into each project's instructions," which is a per-project ritual with no cue and no reason to be repeated. Published from a repository the pilot org adds as a private marketplace
-- [ ] **BR-G18 — the skill and the template must not drift.** Two copies of the PM authoring instructions is the same defect BR-G10 catches for the authoring guide: a stale copy tells an author something false with authority. One is generated from the other, and a test fails CI when they differ
-- [ ] **Watch `anthropics/claude-code#27398` and #63360** — if plugin hooks start firing in Cowork, the Cowork tier can become a real enforcement tier and this goal's central constraint is lifted. Until then, no hook ships that is believed to enforce
-- [ ] **Self-model: retire `object.obsidian-plugin`, author `object.cowork-authoring-surface`** — see the drift note below; the Cowork surface is what actually occupies the role the Obsidian plugin was specced for
+- [ ] **Watch `anthropics/claude-code#27398` and #63360** — if plugin hooks start firing in Cowork, the Cowork tier can become a real enforcement tier and this goal's central constraint is lifted. Until then, no hook ships that is believed to enforce, and `tests/test_plugin_build.py::test_no_hooks_are_shipped` is what holds that
+- [ ] **Licence + marketplace decision** — the plugin bundles the MCP server, which is *engine* under PolyForm Internal Use, not Apache-2.0. Distributing the plugin distributes the engine, so the marketplace repo inherits the engine's terms and cannot be public without a decision. `docs/LICENSING.md` needs a line saying so. **Blocks publication, not development** — and it is cheaper to answer before the plugin has an audience
 - [ ] **Option A prototyped end to end** — connected folder → `validate_universe` → findings the PM can read, in a real Cowork local session
 - [ ] **Option B viability test** — can a remote session install the engine wheel with no network? A yes/no that costs an afternoon and removes a whole branch from the option space
 - [ ] **PM write-back mechanics** — connected folder → branch → PR, without the PM meeting git. Currently undefined; `templates/cowork-project-instructions.md` never mentions version control, and the repo's own workflow forbids committing to main. Distinct from the `eval_result` bot write-back item in Goal #15
@@ -537,7 +539,11 @@ Three consequences that are easy to miss. An org admin can disable local MCP fle
 
 **Deliberately not being built yet:** Supabase and Fly provisioning (Option C only, and the fact-find has not run); any Cowork-side enforcement mechanism (the PR gate is the gate).
 
-**Self-model drift this surfaced.** `object.obsidian-plugin` is `status: active` in `universes/story-complete/` and declares four outcomes for a capability Product Direction retired ("users have authoring tools; building another one is the wrong bet"). Its scene `scene.spec-validated-in-obsidian` is live in the graph. The self-model is asserting an active capability the roadmap killed — exactly the drift the required sequence exists to catch, found again in the self-model rather than in code.
+**Self-model drift this surfaced — closed 2026-07-21.** `object.obsidian-plugin` was `status: active`, declaring four outcomes for a capability Product Direction retired. The self-model was asserting a live capability the roadmap had killed — the drift the required sequence exists to catch, found again in the self-model rather than in code. Both it and its scene are now `deprecated`, and `object.cowork-authoring-surface` carries the role.
+
+**Two engine limits this surfaced, still open.** Both were found by using the product on its own self-model, and neither was worked around:
+- [ ] A **typed precondition cannot cross a story boundary** — the source scene must be in the same story's `scenes[]`, and pulling it in cascades to *its* upstream, and so on up the chain. The prose precondition plus the story's `entry_conditions` is the existing answer, so the prose form is load-bearing rather than lazy. Worth deciding whether that is the intended design or a gap
+- [ ] **`status: deprecated` is unusable on an object** — `every_object_has_scene` is blocking and does not skip deprecated nodes (only `stub` is skipped), so a retired capability cannot be marked retired unless a scene is kept alive to exercise it. That is why `scene.spec-validated-in-obsidian` still exists. Needs a rule decision, not a workaround
 
 ---
 
