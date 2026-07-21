@@ -1,7 +1,9 @@
 # The graph layer: markdown as serialization, not as runtime
 
 **Date:** 2026-07-21
-**Status:** spec — proposes a direction; nothing decided, nothing implemented
+**Status:** **implemented 2026-07-21** — all four slices, one PR, four commits. See CHANGELOG.
+Kept as written (plus one inline correction in § 2.1) because the reasoning is the record of
+why the shape is what it is. What changed in the doing is noted in § 10.
 **Origin:** *"I am still of the mind that the markdown files could be the serialized
 versions of a Story Complete universe that is otherwise loaded into a node graph and
 validated from there."*
@@ -42,7 +44,12 @@ Nine distinct index constructions live inside checks: `rev_map`, `objects_exerci
 | Duplication | Where |
 |---|---|
 | `dependency_objects` built identically twice | `_pass3_coverage.py:41` and `:125` |
-| `predecessors` via helper, then re-derived inline | `_pass3_graph.py:467` vs `:399` |
+
+*(Correction, made during implementation: this spec originally also listed `predecessors`
+as built twice. It is not — `_pass3_graph.py:399` is a scene-level ancestor walk, a
+different computation from the story-predecessor map at `:467`. It was a third traversal
+implementation rather than a duplicate of the second, which is the same argument but not
+the same claim, and the spec should not have overstated it.)*
 
 I added two more (`_upstream_story_closure`, `scene_homes`) implementing the cross-story
 precondition change, because there was no graph to ask. That is the mechanism by which
@@ -224,3 +231,34 @@ Ship **slice 1 on its own, next**, whatever is decided about the rest. It is sma
 fixes a live correctness gap I introduced, and it is the piece that has already proven it
 is needed. Slices 2–4 are worth doing but are Futures work — schedule them deliberately,
 not inside a feature PR.
+
+
+---
+
+## 10. What changed in the doing
+
+Three departures from this spec, recorded because a plan that is quietly not followed is
+worse than one that is amended.
+
+**`_p3_check_circular_follows_from` was not ported.** Slice 3 proposed moving every ad-hoc
+index onto the traversal layer. This one stayed. Its output is a cycle *path* — order
+sensitive, direction sensitive, and fixture-locked to an exact string — and `find_cycle`
+walks the normalised edge direction, which is the reverse of the walk that produced that
+string. Rewriting a working check to re-emit identical text is churn carrying real
+regression risk for no behavioural gain. The generic `find_cycle` exists and is tested; its
+payoff is the story-cycle check that has not been written yet, which is the actual gap.
+
+**The graph became a read-only mapping.** Not in the spec, and it is what kept slice 4
+mechanical instead of a rewrite of forty checks. `get`/`[]`/`in`/`iter`/`keys`/`values`/
+`items` mean a check resolving a reference just gets its lookup, while also gaining
+`participating_of_type()` and the traversals. No `__setitem__`: nothing may mutate the model
+mid-pass.
+
+**`is_unauthored` had to be kept separate from participation.** Slice 1 looked like
+replacing 28 predicates with one. It was 27. Story deferral asks a genuinely different
+question — a story whose `scenes[]` holds an *unwritten* scene is incomplete and defers,
+but a story holding a *retired* scene is finished with a withdrawn step, and its remaining
+scenes are live and must stay checked. Collapsing the two would have silenced real findings
+on live content: this module's own failure mode, pointed the other way. The lesson is that
+"one predicate" was the right goal and "one predicate for every status question" would have
+been a bug.

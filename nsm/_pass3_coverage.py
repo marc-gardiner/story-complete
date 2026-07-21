@@ -23,24 +23,36 @@ if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
 from ._node_io import Issue, NodeFile
+from ._graph import UniverseGraph
 from ._common import _get_connections, _get_coverage_roles, _get_depends_on, _get_rules_in_effect
 
 
+def _dependency_objects(objects: dict[str, "NodeFile"]) -> set:
+    """Objects reachable via depends_on — support utilities, not top-level capabilities.
+
+    Exempt from scene coverage (3.5) and from adversarial coverage (BR-I6). Both checks
+    built this set independently and identically; one definition means they cannot drift
+    into disagreeing about what counts as a dependency.
+    """
+    dependency: set = set()
+    for obj_node in objects.values():
+        dependency.update(_get_depends_on(obj_node.header))
+    return dependency
+
+
 def _p3_check_object_coverage(
-    scenes: dict[str, NodeFile], objects: dict[str, NodeFile],
+    graph: "UniverseGraph", objects: dict[str, NodeFile],
     has_active_stories: bool, issues: list[Issue]
 ) -> None:
     """3.5. Every top-level object must be exercised by at least one scene."""
+    # "exercised" is the `exercises` edge, from the participating scenes only — a
+    # retired scene must not cover a live capability (BR-DP1, the silent direction).
+    scenes = graph.participating_of_type("scene")
     objects_exercised = {
-        n.header.get("object")
-        for n in scenes.values()
-        if n.header.get("object")
+        t for nid in scenes for t in graph.targets(nid, "exercises")
     }
-    # Dependency objects (referenced via depends_on) are support utilities,
-    # not top-level capabilities; they are exempt from scene coverage.
-    dependency_objects: set[str] = set()
-    for obj_node in objects.values():
-        dependency_objects.update(_get_depends_on(obj_node.header))
+    # Dependency objects are support utilities, not top-level capabilities.
+    dependency_objects = _dependency_objects(objects)
 
     for obj_id, obj_node in objects.items():
         if obj_id in dependency_objects:
@@ -122,9 +134,7 @@ def _p3_check_object_adversarial_coverage(
     issues: list["Issue"]
 ) -> None:
     """BR-I6. Warn if an object has no adversarial scene exercising it."""
-    dependency_objects: set[str] = set()
-    for obj_node in objects.values():
-        dependency_objects.update(_get_depends_on(obj_node.header))
+    dependency_objects = _dependency_objects(objects)
     adversarial_objects: set[str] = set()
     for scene_node in scenes.values():
         if "adversarial" in _get_coverage_roles(scene_node.header):

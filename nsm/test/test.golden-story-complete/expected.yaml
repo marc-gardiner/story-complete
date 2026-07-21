@@ -130,13 +130,11 @@ warnings:
   # status: deprecated, and BR-DP1 now excludes deprecated nodes from Pass 3 — asking a
   # retired capability to add a test is asking for a test of behaviour the product no
   # longer has. Its absence from this list is the self-model demonstrating the rule.
-  - node_id: object.universe-graph
-    pass: 3
-    field: connections.scenes
-    severity: warn
-    reason: >
-      object.universe-graph has no adversarial scene — failure modes for this capability
-      are untested; add a scene with scene_type: adversarial that exercises object.universe-graph (BR-I6)
+  # object.universe-graph used to warn here for missing adversarial coverage. It is now
+  # declared in object.graph-writer.depends_on, and a dependency object is a support
+  # utility rather than a top-level capability — exempt from scene coverage by the same
+  # rule that exempts it from every_object_has_scene. Its absence is the dependency
+  # declaration taking effect, not coverage going missing.
   - node_id: story.validation-driven-iteration
     pass: 3
     field: scenes

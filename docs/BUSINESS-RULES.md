@@ -251,6 +251,40 @@ the burn-down list.
 
 ---
 
+## Category 9b — Graph-Mediated Writes
+
+Rules governing the engine's *write* operations — the ones that change the graph's shape
+rather than record a fact about a node. `nsm-ratify` and the eval-writer write facts;
+`nsm-rename` is the first that restructures.
+
+The engine cannot own every write. A hand edit, a find-and-replace, and above all a merge
+resolution all reach the repository without passing any API — which is why the validator
+remains the gate and why these rules describe a *preferred* path, not an exclusive one. What
+a graph-mediated write buys is that the edits it does perform are atomic and complete, so a
+class of error stops being introduced rather than merely being caught.
+
+| BR ID | Rule | Sev | Condition | Fixture | Status |
+|---|---|---|---|---|---|
+| BR-W1 | A rename re-points every reference or performs none | block | `nsm-rename` rewrites the node's file, its `id`, and every reference to it across the universe as one operation. Every refusal (unknown id, target id already taken, changed type prefix, non-kebab-case name, an unreadable node mentioning the id) happens before any byte is written, and a write that fails partway is rolled back. Completeness is verified from disk afterwards, not assumed | `tests/test_rename.py` | ACTIVE |
+| BR-W2 | A write may not forge an approval | block | A rename changes node content, invalidating any `ratified` signature on the renamed node and on every node referencing it (BR-S19). The operation reports the invalidated signatures by name and never renews them — renewing is a human decision, and a tool that re-signs on the author's behalf is recording an approval nobody gave | `tests/test_rename.py` | ACTIVE |
+| BR-W4 | A write must re-point derived identifiers, not only references | block | An outcome id is `{scene-id}/o{n}` (BR-S20) — derived from the node id rather than a reference to it. Whole-string replacement alone left every outcome id on a renamed scene carrying the old prefix, which Pass 1 then blocked. A rename re-points the `{old-id}/` prefix wherever it appears, so the outcome ids that are the join key for every conformance capability follow the node they belong to | `tests/test_rename.py` | ACTIVE |
+| BR-W3 | A write may not reformat what it did not change | block | A rename edits the header text surgically; it does not re-serialize the header. Re-serializing expands compact inline arrays, so one rename reformatted the header of every referencing file — 15 files in career-compass, almost entirely churn. A spec change being a reviewable diff is why the files are the durable form at all; a write that spends that to save itself work is a bad trade. Byte-for-byte outside the changed references, including line endings | `tests/test_rename.py` | ACTIVE |
+
+**Why the rename walks headers rather than edges.** The obvious implementation asks the
+graph who points at the node. It would be wrong: `applies_to` on a rule,
+`assertions[].subject` / `subjects[]` / `target` on a universe, and header-level
+`depends_on` all hold node IDs and produce **no edge**. An edge-driven rename would leave
+those dangling — the exact failure being automated away, reintroduced by the automation. So
+the rewrite is a structural walk of the header, exhaustive by construction and still correct
+when a future schema adds an ID-bearing field the edge model does not carry. The graph is
+used for what it is good at: verifying afterwards that no reference survived.
+
+**Prose is reported, never rewritten.** A node ID in prose is documentation, and blind
+replacement through free text corrupts sentences. The occurrences are listed so the author
+can decide.
+
+---
+
 ## Category 10 — Governance Rules
 
 Process and architectural rules that cannot be machine-enforced by the validator. Authoritative source: `docs/PRINCIPLES.md` and `CLAUDE.md`.

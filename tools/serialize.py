@@ -52,6 +52,8 @@ for _p in (_NSM_DIR, _TOOLS_DIR):
 
 from nsm._node_io import load_nodes, NodeFile  # type: ignore
 from nsm._common import resolve_universes_dir  # type: ignore
+# One edge builder, in the engine. tools -> nsm; never the reverse.
+from nsm._graph import build_edges as _build_edges  # type: ignore
 from ._slices import SLICE_TYPES as _SLICE_TYPES, apply_slice as _apply_slice  # type: ignore
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -71,63 +73,6 @@ def _parse_sections(prose: str) -> dict[str, str]:
         sections[key] = parts[i + 1].strip()
         i += 2
     return sections
-
-
-def _build_edges(meta: dict, node_ids: set[str]) -> list[dict]:
-    """Extract all directed edges from a node, filtered to known node IDs."""
-    nid = meta["id"]
-    raw: list[tuple[str, str, str]] = []
-
-    def add(src: str, tgt: str, typ: str) -> None:
-        if isinstance(src, str) and isinstance(tgt, str) and src and tgt:
-            raw.append((src, tgt, typ))
-
-    for field, etype in (
-        ("primary_character", "primary_character"),
-        ("location",          "set_in"),
-        ("object",            "exercises"),
-        ("character",         "involves"),
-    ):
-        val = meta.get(field)
-        if val and isinstance(val, str):
-            add(nid, val, etype)
-
-    for sc in meta.get("secondary_characters", []):
-        if isinstance(sc, str):
-            add(nid, sc, "involves")
-
-    for s in meta.get("scenes", []):
-        if isinstance(s, str):
-            add(nid, s, "contains")
-
-    for src in meta.get("produced_by", []):
-        if isinstance(src, str):
-            add(src, nid, "produces")
-
-    for pc in meta.get("preconditions", []):
-        if isinstance(pc, dict) and pc.get("source"):
-            add(pc["source"], nid, "precondition_for")
-
-    for k, v in meta.get("connections", {}).items():
-        vals = v if isinstance(v, list) else [v]
-        for val in vals:
-            if not isinstance(val, str) or not val:
-                continue
-            if k == "follows_from":
-                add(val, nid, "leads_to")
-            else:
-                add(nid, val, k)
-
-    seen: set[tuple] = set()
-    edges: list[dict] = []
-    for src, tgt, typ in raw:
-        if src not in node_ids or tgt not in node_ids:
-            continue
-        key = (src, tgt, typ)
-        if key not in seen:
-            seen.add(key)
-            edges.append({"source": src, "target": tgt, "type": typ})
-    return edges
 
 
 def _resolve_preconditions(header: dict, nodes: dict[str, NodeFile]) -> list[dict]:

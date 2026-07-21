@@ -31,6 +31,8 @@ Each helper is defined in a focused sub-module:
 from typing import Optional
 
 from ._node_io import Issue, NodeFile
+from ._participation import participates, participating, is_unauthored
+from ._graph import UniverseGraph
 from ._common import _apply_genre_override, _get_story_scenes, gate_severity
 
 from ._pass3_graph import (
@@ -99,8 +101,7 @@ def _stub_tainted_story_ids(nodes: dict[str, NodeFile]) -> set[str]:
         if node.node_type != "story":
             continue
         for ref in _get_story_scenes(node.header):
-            target = nodes.get(ref)
-            if target and target.header.get("status") in ("stub", "draft"):
+            if is_unauthored(nodes.get(ref)):
                 tainted.add(node.node_id)
                 break
     return tainted
@@ -111,7 +112,12 @@ class _Ctx:
     genre-override severities. Built once per run; rows in PASS3_CHECKS pull
     the slices they want."""
     __slots__ = (
-        "nodes", "scenes", "stories", "objects", "characters", "rules", "arcs",
+        # No raw node dict. Checks receive `graph`, which answers lookups the same way
+        # but also knows what participates — so a check cannot quietly operate on a
+        # partition it did not ask for. That was the BR-DP1 failure: 25 of these 40
+        # checks were handed the unpartitioned dict and each re-filtered on its own.
+        "graph",
+        "scenes", "stories", "objects", "characters", "rules", "arcs",
         "conditions", "has_active_stories", "genre", "genre_rule_ids",
         "coherence_model", "universe_role", "ov_contradicts", "ov_precond",
         "ov_adversarial", "ov_propp", "ov_propp_loc", "ov_propp_acq",
@@ -140,15 +146,16 @@ PASS3_CHECKS: tuple[tuple[str, tuple[str, ...], bool, object], ...] = (
     ("typed-precondition-outcomes",
      ("test.world-change-outcome-mismatch", "test.world-change-outcome-resolvable",
       "test.object-outcomes-precondition-fail", "test.object-outcomes-precondition-pass"), False,
-     lambda c, i: _p3_check_typed_precondition_outcomes(c.nodes, c.scenes, c.ov_precond, i)),
+     lambda c, i: _p3_check_typed_precondition_outcomes(c.graph, c.scenes, c.ov_precond, i)),
     ("orphaned-preconditions",
      ("test.orphaned-precondition", "test.cross-story-precondition-resolvable",
       "test.cross-story-precondition-undeclared",
-      "test.cross-story-precondition-episodic"), False,
-     lambda c, i: _p3_check_orphaned_preconditions(c.nodes, c.stories, c.ov_precond,
+      "test.cross-story-precondition-episodic",
+      "test.deprecated-scene-in-active-story"), False,
+     lambda c, i: _p3_check_orphaned_preconditions(c.graph, c.stories, c.ov_precond,
                                                    c.coherence_model, i)),
     ("object-coverage", ("test.object-without-scene",), False,
-     lambda c, i: _p3_check_object_coverage(c.scenes, c.objects, c.has_active_stories, i)),
+     lambda c, i: _p3_check_object_coverage(c.graph, c.objects, c.has_active_stories, i)),
     ("character-coverage", ("test.character-without-story",), False,
      lambda c, i: _p3_check_character_coverage(c.scenes, c.stories, c.characters, i)),
     ("rule-coverage", ("test.rule-without-scene",), False,
@@ -157,67 +164,67 @@ PASS3_CHECKS: tuple[tuple[str, tuple[str, ...], bool, object], ...] = (
      ("test.invest-i-dependent", "test.invest-s-oversized", "test.invest-t-no-adversarial",
       "test.invest-v-no-happy-path", "test.invest-e-no-scenes",
       "test.invest-e-no-world-effects-absent", "test.coverage-role-invest"), False,
-     lambda c, i: _p3_check_invest(c.nodes, c.stories, c.ov_adversarial, i,
+     lambda c, i: _p3_check_invest(c.graph, c.stories, c.ov_adversarial, i,
                                    c.ov_invest_i, c.genre,
                                    override_happy_path=c.ov_happy_path)),
     ("spidr",
      ("test.spidr-d-many-preconditions", "test.spidr-p-quantitative",
       "test.spidr-story-hard-block", "test.spidr-story-soft-block"), False,
-     lambda c, i: _p3_check_spidr(c.nodes, c.stories, i)),
+     lambda c, i: _p3_check_spidr(c.graph, c.stories, i)),
     ("cross-story-coherence",
      ("test.cross-story-closed-entry", "test.cross-story-episodic-suppress",
       "test.cross-story-unreachable"), False,
-     lambda c, i: _p3_check_cross_story_coherence(c.nodes, c.stories, c.coherence_model, i)),
+     lambda c, i: _p3_check_cross_story_coherence(c.graph, c.stories, c.coherence_model, i)),
     ("propp-sequence", ("test.propp-sequence-violation",), False,
      lambda c, i: _p3_check_propp_sequence(c.stories, c.ov_propp, i)),
     ("propp-location-transition", ("test.propp-location-transition-violation",), False,
-     lambda c, i: _p3_check_propp_location_transition(c.nodes, c.stories, c.ov_propp_loc, i)),
+     lambda c, i: _p3_check_propp_location_transition(c.graph, c.stories, c.ov_propp_loc, i)),
     ("propp-acquisition-outcome", ("test.propp-acquisition-outcome-required",), False,
-     lambda c, i: _p3_check_propp_acquisition_outcome(c.nodes, c.stories, c.ov_propp_acq, i)),
+     lambda c, i: _p3_check_propp_acquisition_outcome(c.graph, c.stories, c.ov_propp_acq, i)),
     ("greimas-undeclared-actant-role", ("test.greimas-undeclared-actant-role",), False,
-     lambda c, i: _p3_check_greimas_undeclared_actant_role(c.nodes, c.stories, c.rules, i)),
+     lambda c, i: _p3_check_greimas_undeclared_actant_role(c.graph, c.stories, c.rules, i)),
     ("greimas-opponent-mitigation", ("test.greimas-opponent-no-mitigation",), False,
      lambda c, i: _p3_check_greimas_opponent_mitigation(c.rules, i)),
     ("signal-reaction-symmetry", ("test.signal-reaction-asymmetry",), False,
-     lambda c, i: _p3_check_signal_reaction_symmetry(c.nodes, c.stories, i)),
+     lambda c, i: _p3_check_signal_reaction_symmetry(c.graph, c.stories, i)),
     ("genette-focalization", ("test.genette-focalization-violation",), False,
-     lambda c, i: _p3_check_genette_focalization(c.nodes, c.scenes, i)),
+     lambda c, i: _p3_check_genette_focalization(c.graph, c.scenes, i)),
     ("branching-outcomes-required", ("test.branching-outcomes-required-fail",), False,
-     lambda c, i: _p3_check_branching_outcomes_required(c.nodes, c.scenes, c.ov_branching, i)),
+     lambda c, i: _p3_check_branching_outcomes_required(c.graph, c.scenes, c.ov_branching, i)),
     ("telemetry",
      ("test.telemetry-unregistered-event", "test.telemetry-unobservable-outcome",
       "test.telemetry-success-criteria-unregistered"), False,
-     lambda c, i: _p3_check_telemetry(c.nodes, c.scenes, c.stories, i, c.ov_telemetry)),
+     lambda c, i: _p3_check_telemetry(c.graph, c.scenes, c.stories, i, c.ov_telemetry)),
     ("deep-d-stub-at-top", ("test.deep-d-stub-at-top",), False,
-     lambda c, i: _p3_check_deep_d_stub_at_top(c.arcs, c.nodes, i)),
+     lambda c, i: _p3_check_deep_d_stub_at_top(c.arcs, c.graph, i)),
     ("deep-e-unestimateable-arc", ("test.deep-e-unestimateable-arc",), False,
-     lambda c, i: _p3_check_deep_e_unestimateable_arc(c.arcs, c.nodes, i)),
+     lambda c, i: _p3_check_deep_e_unestimateable_arc(c.arcs, c.graph, i)),
     ("deep-p-no-ordering", ("test.deep-p-no-ordering",), False,
-     lambda c, i: _p3_check_deep_p_no_ordering(c.arcs, c.nodes, i)),
+     lambda c, i: _p3_check_deep_p_no_ordering(c.arcs, c.graph, i)),
     ("universe-role-contract", ("test.golden-story-complete",), False,
-     lambda c, i: _p3_check_universe_role_contract(c.universe_role, c.nodes, i)),
+     lambda c, i: _p3_check_universe_role_contract(c.universe_role, c.graph, i)),
     ("decision-log-missing", ("test.decision-log-missing",), False,
      lambda c, i: _p3_check_decision_log_missing(c.stories, i)),
     ("spec-root-cause", ("test.spec-root-cause-chain",), False,
-     lambda c, i: _p3_check_spec_root_cause(c.nodes, i)),
+     lambda c, i: _p3_check_spec_root_cause(c.graph, i)),
     ("stale-eval", ("test.continuity-stale-eval",), False,
-     lambda c, i: _p3_check_stale_eval(c.nodes, i)),
+     lambda c, i: _p3_check_stale_eval(c.graph, i)),
     ("milestone-forward-coherence", ("test.milestone-forward-coherence",), False,
-     lambda c, i: _p3_check_milestone_forward_coherence(c.nodes, c.scenes, i)),
+     lambda c, i: _p3_check_milestone_forward_coherence(c.graph, c.scenes, i)),
     ("milestone-boundary-report", ("test.as-of-milestone",), False,
-     lambda c, i: _p3_check_milestone_boundary_report(c.nodes, c.scenes, i)),
+     lambda c, i: _p3_check_milestone_boundary_report(c.graph, c.scenes, i)),
     ("qus-conflict-free-candidate", ("test.qus-conflict-candidate",), False,
      lambda c, i: _p3_check_qus_conflict_free_candidate(c.scenes, i)),
     ("world-change-on-typed-source", ("test.world-change-missing-on-source",), False,
-     lambda c, i: _p3_check_world_change_on_typed_source(c.nodes, c.scenes, i)),
+     lambda c, i: _p3_check_world_change_on_typed_source(c.graph, c.scenes, i)),
     ("interlude-at-boundaries", ("test.interlude-at-middle",), False,
-     lambda c, i: _p3_check_interlude_at_boundaries(c.nodes, c.stories, i)),
+     lambda c, i: _p3_check_interlude_at_boundaries(c.graph, c.stories, i)),
     ("condition-satisfiability", ("test.condition-no-satisfied-by",), False,
      lambda c, i: _p3_check_condition_satisfiability(c.conditions, i)),
     ("character-state-completeness", ("test.character-state-missing-after",), False,
      lambda c, i: _p3_check_character_state_completeness(c.scenes, i)),
     ("emotional-arc-has-character-state", ("test.emotional-arc-no-character-state",), False,
-     lambda c, i: _p3_check_emotional_arc_has_character_state(c.nodes, c.stories, i)),
+     lambda c, i: _p3_check_emotional_arc_has_character_state(c.graph, c.stories, i)),
     ("emotional-vocabulary", ("test.emotional-vocabulary-invalid-term",), False,
      lambda c, i: _p3_check_emotional_vocabulary(c.scenes, i)),
     ("contrasts-with-shared-elements", ("test.contrasts-with-insufficient-shared",), False,
@@ -225,9 +232,9 @@ PASS3_CHECKS: tuple[tuple[str, tuple[str, ...], bool, object], ...] = (
     ("parallel-follows-from-coexist", ("test.parallel-and-follows-from-coexist",), False,
      lambda c, i: _p3_check_parallel_follows_from_coexist(c.scenes, i)),
     ("story-has-threshold-scene", ("test.story-no-threshold-scene",), True,
-     lambda c, i: _p3_check_story_has_threshold_scene(c.nodes, c.stories, i)),
+     lambda c, i: _p3_check_story_has_threshold_scene(c.graph, c.stories, i)),
     ("story-has-resolution-scene", ("test.story-no-resolution-scene",), True,
-     lambda c, i: _p3_check_story_has_resolution_scene(c.nodes, c.stories, i)),
+     lambda c, i: _p3_check_story_has_resolution_scene(c.graph, c.stories, i)),
     ("object-adversarial-coverage", ("test.object-no-adversarial-scene",), True,
      lambda c, i: _p3_check_object_adversarial_coverage(c.scenes, c.objects, i)),
 )
@@ -244,30 +251,21 @@ def run_pass3(
     issues: list[Issue] = []
     c = _Ctx()
 
-    # Partition the nodes Pass 3 has anything to say about, by type.
+    # Which nodes Pass 3 has anything to say about — one predicate, in _participation.
     #
-    # A stub declares intent, a deprecated node declares history, and a draft is
-    # mid-authoring. None of the three declares behaviour, so none participates in
-    # semantic checking (BR-ST6, BR-DP1). The exclusion runs in both directions and
-    # that is the whole point: an excluded node is not held to a check, and it does
-    # not satisfy one for anything still live. Dropping `deprecated` from this tuple
-    # produced two bugs at once — a retired object still demanded a scene, and a
-    # retired scene still counted as coverage for an active object. The second was
-    # silent, which made it the worse of the pair.
-    #
-    # tools/continuity_check.py and tools/continuity_plan.py reached the same answer
-    # first (_UNTESTABLE_STATUSES); this is Pass 3 catching up to them.
-    active = lambda n: n.header.get("status") not in ("stub", "draft", "deprecated")
+    # This used to be a lambda here, and the lambda was the bug: 25 of the 40 checks
+    # below are handed the unpartitioned `nodes` and re-filtered on their own, so a
+    # partition stated here governed 15 of them. See nsm/_participation.py.
     _deferred_stories = _stub_tainted_story_ids(nodes)
-    c.nodes      = nodes
-    c.scenes     = {nid: n for nid, n in nodes.items() if n.node_type == "scene"     and active(n)}
+    c.graph      = UniverseGraph.build(nodes)
+    c.scenes     = {nid: n for nid, n in nodes.items() if n.node_type == "scene"     and participates(n)}
     c.stories    = {nid: n for nid, n in nodes.items() if n.node_type == "story"
-                    and active(n) and nid not in _deferred_stories}
-    c.objects    = {nid: n for nid, n in nodes.items() if n.node_type == "object"    and active(n)}
-    c.characters = {nid: n for nid, n in nodes.items() if n.node_type == "character" and active(n)}
-    c.rules      = {nid: n for nid, n in nodes.items() if n.node_type == "rule"      and active(n)}
-    c.arcs       = {nid: n for nid, n in nodes.items() if n.node_type == "arc"       and active(n)}
-    c.conditions = {nid: n for nid, n in nodes.items() if n.node_type == "condition" and active(n)}
+                    and participates(n) and nid not in _deferred_stories}
+    c.objects    = {nid: n for nid, n in nodes.items() if n.node_type == "object"    and participates(n)}
+    c.characters = {nid: n for nid, n in nodes.items() if n.node_type == "character" and participates(n)}
+    c.rules      = {nid: n for nid, n in nodes.items() if n.node_type == "rule"      and participates(n)}
+    c.arcs       = {nid: n for nid, n in nodes.items() if n.node_type == "arc"       and participates(n)}
+    c.conditions = {nid: n for nid, n in nodes.items() if n.node_type == "condition" and participates(n)}
 
     c.has_active_stories = bool(c.stories)
     c.genre           = genre

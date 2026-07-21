@@ -23,6 +23,7 @@ if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
 from ._node_io import Issue, NodeFile
+from ._graph import UniverseGraph
 from ._common import _get_connections, _get_story_scenes
 
 # Derived from meta.story-taxonomy.yaml proppian_spine.spine_position.
@@ -95,7 +96,7 @@ def _p3_check_propp_sequence(
 
 
 def _p3_check_propp_location_transition(
-    nodes: dict[str, NodeFile],
+graph: "UniverseGraph",
     stories: dict[str, NodeFile],
     override: Optional[str],
     issues: list[Issue],
@@ -113,7 +114,7 @@ def _p3_check_propp_location_transition(
         prev_func: Optional[str] = None
 
         for scene_id in scene_ids:
-            scene_node = nodes.get(scene_id)
+            scene_node = graph.get(scene_id)
             if scene_node is None or scene_node.node_type != "scene":
                 continue
 
@@ -121,7 +122,7 @@ def _p3_check_propp_location_transition(
             if not loc_id:
                 continue
 
-            loc_node = nodes.get(loc_id)
+            loc_node = graph.get(loc_id)
             if loc_node is None:
                 continue
 
@@ -154,7 +155,7 @@ def _p3_check_propp_location_transition(
 
 
 def _p3_check_propp_acquisition_outcome(
-    nodes: dict[str, NodeFile],
+graph: "UniverseGraph",
     stories: dict[str, NodeFile],
     override: Optional[str],
     issues: list[Issue],
@@ -173,7 +174,7 @@ def _p3_check_propp_acquisition_outcome(
         has_signal = False
 
         for scene_id in scene_ids:
-            scene_node = nodes.get(scene_id)
+            scene_node = graph.get(scene_id)
             if scene_node is None or scene_node.node_type != "scene":
                 continue
             for wc in (scene_node.header.get("world_change") or []):

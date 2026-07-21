@@ -32,11 +32,12 @@ success_criteria in their JSON headers. Prose-only expected outcomes are not exa
 """
 
 from ._node_io import Issue, NodeFile
+from ._graph import UniverseGraph
 from ._common import _load_instrumentation_registry
 
 
 def _p3_check_telemetry(
-    nodes: dict[str, NodeFile],
+graph: "UniverseGraph",
     scenes: dict[str, NodeFile],
     stories: dict[str, NodeFile],
     issues: list[Issue],
@@ -48,7 +49,7 @@ def _p3_check_telemetry(
 
     # Resolve universe node ID for the T4 coverage summary label
     universe_id = "universe"
-    for node in nodes.values():
+    for node in graph.values():
         if node.node_type == "universe":
             universe_id = node.node_id
             break

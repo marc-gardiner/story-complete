@@ -12,11 +12,12 @@ One check: _p3_check_universe_role_contract
 """
 
 from ._node_io import Issue, NodeFile
+from ._graph import UniverseGraph
 
 
 def _p3_check_universe_role_contract(
     universe_role: str,
-    nodes: dict[str, NodeFile],
+    graph: "UniverseGraph",
     issues: list[Issue],
 ) -> None:
     """Emit role-appropriate INFORMs for self-model and test-fixture universes."""
@@ -24,7 +25,7 @@ def _p3_check_universe_role_contract(
         return
 
     universe_node_id = next(
-        (nid for nid, n in nodes.items() if n.node_type == "universe"),
+        (nid for nid, n in graph.items() if n.node_type == "universe"),
         None,
     )
     if universe_node_id is None:
