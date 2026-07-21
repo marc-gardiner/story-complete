@@ -583,39 +583,19 @@ Everything below needs a live Cowork session, a decision, or the pilot org — n
 **Self-model drift this surfaced — closed 2026-07-21.** `object.obsidian-plugin` was `status: active`, declaring four outcomes for a capability Product Direction retired. The self-model was asserting a live capability the roadmap had killed — the drift the required sequence exists to catch, found again in the self-model rather than in code. Both it and its scene are now `deprecated`, and `object.cowork-authoring-surface` carries the role.
 
 **Two engine limits this surfaced — both closed 2026-07-21.** Both were found by using the product on its own self-model, and neither was worked around: the typed precondition story boundary (BR-I1 widened to resolve across the story graph) and `status: deprecated` on an object (BR-DP1/BR-DP2, schema v1.18). See CHANGELOG. Fixing the second turned up a third limit, which is still open:
-- [ ] **BR-DP1 is incomplete — deprecated nodes still get semantically checked** (found
-  2026-07-21 by probe, after the BR-DP1 PR merged). A `deprecated` scene listed in an
-  active story's `scenes[]` still blocks on an orphaned precondition, because
-  `_p3_check_orphaned_preconditions` reaches into the unpartitioned `c.nodes` and skips
-  only `status == "stub"`. **25 of 40 Pass 3 checks are handed `c.nodes`** and apply their
-  own status filter, so the partition fixed in that PR governs 15 of them. Do **not**
-  point-fix by adding `"deprecated"` to ten more inline filters — that is a 29th predicate
-  where there are already 28 in five disagreeing shapes. Fix as slice 1 of
-  [graph-layer-spec.md](plans/graph-layer-spec.md), which is a single participation
-  predicate and exists to make exactly this class of bug unwritable
-- [ ] **Graph layer — markdown as serialization, not runtime**
-  ([spec](plans/graph-layer-spec.md)). Load the universe into a typed node graph once and
-  validate from it, instead of every check re-deriving relationships from raw headers.
-  Half-implemented already: `build_universe_payload` produces a real typed graph and
-  Continuity's generation mode reads it *never raw markdown* — Passes 1–4 simply never
-  followed. Costs measured in the spec: 9 ad-hoc index constructions (2 duplicated), 28
-  status predicates in 5 disagreeing shapes, 25/40 checks bypassing the partition, and
-  three defects this week traceable to it. Scale is a non-issue: 213 nodes / 745 edges
-  builds in 31ms. Four independently shippable slices; **slice 1 is worth doing on its own
-  regardless of the rest**, since it fixes the live BR-DP1 gap above. Futures work —
-  schedule deliberately, never inside a feature PR
 - [ ] **Circular `follows_from` among stories is undetected** (found 2026-07-21 while
   implementing the cross-story precondition widening). Check 3.1
   (`_p3_check_circular_follows_from`) is invoked with `c.scenes` and reads scene edges
   only — a story graph where A follows B follows A is legal today and nothing reports it.
-  It was assumed blocked while writing the closure helper, which is why
-  `_upstream_story_closure` computes per-story BFS instead of a memoised DFS: on a cyclic
-  graph a memoised walk returns answers that depend on file iteration order, so two
-  stories in one cycle would disagree about what precedes them. The traversal is now
-  correct whatever the graph does, so this is no longer load-bearing for BR-I1 — but a
-  story cycle is still a real modelling error nobody is told about. Likely a small
-  extension to 3.1 rather than a new check; needs a BR decision on severity (scene cycles
-  block) and its own fixture
+  It was assumed blocked while writing the closure helper, which is why the traversal is
+  a per-story BFS rather than a memoised DFS: on a cyclic graph a memoised walk returns
+  answers that depend on file iteration order, so two stories in one cycle would disagree
+  about what precedes them.
+  **Now cheap.** `graph.find_cycle(edge_type, among=...)` is written and tested, and is
+  generic over edge type precisely so this class of gap stops happening — cycle detection
+  written against one node type is why nobody decided stories were exempt, they were just
+  never asked about. What remains is the check itself, a BR decision on severity (scene
+  cycles block), and a fixture
 
 ---
 
