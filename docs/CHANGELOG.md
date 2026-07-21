@@ -10,6 +10,64 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — nsm-rename: the first graph-mediated write] — 2026-07-21
+
+Renaming a node meant hand-editing every file that referenced it, with no help finding
+them and a Pass 2 failure waiting for the one you missed. `nsm-rename` does it as one
+operation.
+
+This is the first engine write that changes the graph's **shape** — `nsm-ratify` and the
+eval-writer record facts about a node. It is a *preferred* path, not an exclusive one: a
+hand edit, a find-and-replace, and above all a merge resolution all reach the repository
+without passing any API, which is why the validator remains the gate. What it buys is that
+the edits it performs are complete, so a class of error stops being introduced rather than
+merely caught.
+
+### Added
+- **`nsm/_rename.py`** and the `nsm-rename` console script. `--dry-run` prints the plan.
+- **`rename_node` MCP tool** — the first tool on that server that writes. Defaults to
+  `dry_run=True`: a write tool whose default is to write is one accidental call away from
+  a change nobody asked for.
+- **BR-W1..W4** (new BUSINESS-RULES Category 9b), `object.graph-writer` and
+  `scene.node-renamed` in the self-model, `tests/test_rename.py` (25).
+
+### Three implementations, two rejected — each for a reason worth keeping
+**Edge-driven (rejected).** Asking the graph who points at the node misses every reference
+the edge model does not carry: `applies_to` on a rule, `assertions[].subject` /
+`subjects[]` / `target` on a universe, and header-level `depends_on`. Twenty-five such
+references in the self-model alone. That rename leaves dangling references — the failure it
+exists to prevent, reintroduced by the automation and now carrying the author's confidence.
+The rewrite is a **structural walk of the header** instead: exhaustive by construction, and
+still correct when a future schema adds an ID-bearing field the graph does not model.
+
+**Re-serializing the header (rejected).** `json.dumps(indent=2)` produces correct content
+and expands every compact inline array. One rename in career-compass reformatted **15
+headers**, turning a 30-line diff into a few hundred lines of churn. A spec change being a
+reviewable diff is why the files are the durable form at all. The write is textual and
+surgical instead — byte-for-byte outside the changed references, line endings included, and
+a rename followed by a rename back is byte-identical.
+
+**What shipped** runs both: the structural walk decides what the header must become, the
+textual edit performs it, and a disagreement refuses the rename rather than guessing.
+
+### Found by testing on a real universe, not a fixture
+Outcome ids are `{scene-id}/o{n}` (BR-S20) — **derived** from the node id rather than
+references to it. Whole-string replacement left every outcome id on a renamed scene
+carrying the old prefix, and Pass 1 blocked on it. The synthetic fixture had no
+`expected_outcomes` and passed; renaming a real three-pigs scene failed immediately. A
+derived identifier looks like ordinary data until the rule that derives it fires. BR-W4
+covers it, and two universes are now renamed end-to-end in the test suite.
+
+### What it deliberately will not do
+- **Re-sign.** A rename invalidates any `ratified` signature on the node and on every node
+  referencing it (BR-S19). Those are reported by name and left broken; renewing on the
+  author's behalf would record an approval nobody gave.
+- **Rewrite prose.** A node id in prose is documentation; blind replacement through free
+  text corrupts sentences. Occurrences are counted and reported.
+- **Merge nodes, or change a node's type.** Both are modelling decisions, not edits.
+
+---
+
 ## [Unreleased — the graph layer: markdown becomes the serialized form] — 2026-07-21
 
 Implements [the spec](plans/graph-layer-spec.md), all four slices. A universe is now
