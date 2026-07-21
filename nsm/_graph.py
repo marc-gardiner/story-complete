@@ -145,6 +145,32 @@ class UniverseGraph:
     def get(self, node_id: str) -> Optional["NodeFile"]:
         return self.nodes.get(node_id)
 
+    # Read-only mapping protocol. A check resolving a reference wants a lookup, and
+    # making the graph answer one directly is what let the conversion off `c.nodes`
+    # be mechanical rather than a rewrite of forty checks. Deliberately read-only:
+    # there is no __setitem__, because nothing may mutate the model mid-pass.
+
+    def __contains__(self, node_id: object) -> bool:
+        return node_id in self.nodes
+
+    def __getitem__(self, node_id: str) -> "NodeFile":
+        return self.nodes[node_id]
+
+    def __len__(self) -> int:
+        return len(self.nodes)
+
+    def __iter__(self):
+        return iter(self.nodes)
+
+    def keys(self):
+        return self.nodes.keys()
+
+    def values(self):
+        return self.nodes.values()
+
+    def items(self):
+        return self.nodes.items()
+
     def of_type(self, node_type: str) -> dict[str, "NodeFile"]:
         """Every node of a type, participating or not."""
         return self._by_type.get(node_type, {})

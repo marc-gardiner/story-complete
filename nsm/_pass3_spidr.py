@@ -12,13 +12,14 @@ Detects P (performance), I (interface), D (data), R (rules) dimensions.
 """
 
 from ._node_io import Issue, NodeFile
+from ._graph import UniverseGraph
 from ._participation import participates
 from ._common import _get_preconditions, _get_rules_in_effect, _get_story_scenes
 from ._common import _get_depends_on, gate_severity
 
 
 def _p3_check_spidr(
-    nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
+graph: "UniverseGraph", stories: dict[str, NodeFile],
     issues: list[Issue]
 ) -> None:
     """3.9. SPIDR checks (gate: story.story_type must be declared)."""
@@ -32,14 +33,14 @@ def _p3_check_spidr(
         story_dims: list[str] = []
 
         for scene_id in story_scene_ids:
-            scene_node = nodes.get(scene_id)
+            scene_node = graph.get(scene_id)
             if not participates(scene_node):
                 continue
             sh = scene_node.header
 
             # P: any rules_in_effect rule has escalation_threshold
             for rule_ref in _get_rules_in_effect(sh):
-                rule_node = nodes.get(rule_ref)
+                rule_node = graph.get(rule_ref)
                 if rule_node and "escalation_threshold" in rule_node.header:
                     if "P" not in story_dims:
                         story_dims.append("P")
@@ -60,7 +61,7 @@ def _p3_check_spidr(
 
             # I: scene's object has depends_on
             obj_ref  = sh.get("object")
-            obj_node = nodes.get(obj_ref) if obj_ref else None
+            obj_node = graph.get(obj_ref) if obj_ref else None
             if obj_node:
                 obj_deps = _get_depends_on(obj_node.header)
                 if obj_deps:

@@ -12,13 +12,14 @@ D3  deep.p-no-ordering        — no follows_from ordering between constituent s
 """
 
 from ._node_io import Issue, NodeFile
+from ._graph import UniverseGraph
 from ._participation import is_stub
 from ._common import _get_connections
 
 
 def _p3_check_deep_d_stub_at_top(
     arcs: dict[str, NodeFile],
-    nodes: dict[str, NodeFile],
+    graph: "UniverseGraph",
     issues: list[Issue],
 ) -> None:
     """D1. Warn when any of an arc's first 2 stories have status: stub.
@@ -33,7 +34,7 @@ def _p3_check_deep_d_stub_at_top(
             continue
         stub_count = sum(
             1 for sid in story_ids[:2]
-            if is_stub(nodes.get(sid))
+            if is_stub(graph.get(sid))
         )
         if stub_count:
             issues.append(Issue(
@@ -51,18 +52,18 @@ def _p3_check_deep_d_stub_at_top(
 
 def _p3_check_deep_e_unestimateable_arc(
     arcs: dict[str, NodeFile],
-    nodes: dict[str, NodeFile],
+    graph: "UniverseGraph",
     issues: list[Issue],
 ) -> None:
     """D2. Warn when every story in an arc lacks world_effects.
 
     An arc where no story declares its output on world state cannot be
     estimated or confirmed done. Fires once per arc; only checks stories
-    that exist in nodes.
+    that exist in graph.
     """
     for arc_id, arc_node in arcs.items():
         story_ids = arc_node.header.get("stories") or []
-        present = [nodes[sid] for sid in story_ids if sid in nodes]
+        present = [graph[sid] for sid in story_ids if sid in graph]
         if not present:
             continue
         if all(not n.header.get("world_effects") for n in present):
@@ -80,7 +81,7 @@ def _p3_check_deep_e_unestimateable_arc(
 
 def _p3_check_deep_p_no_ordering(
     arcs: dict[str, NodeFile],
-    nodes: dict[str, NodeFile],
+    graph: "UniverseGraph",
     issues: list[Issue],
 ) -> None:
     """D3. Warn when no follows_from ordering exists between arc constituent stories.
@@ -94,9 +95,9 @@ def _p3_check_deep_p_no_ordering(
         if len(arc_story_set) < 2:
             continue
         has_ordering = any(
-            any(ref in arc_story_set for ref in _get_connections(nodes[sid].header).get("follows_from", []))
+            any(ref in arc_story_set for ref in _get_connections(graph[sid].header).get("follows_from", []))
             for sid in story_ids
-            if sid in nodes
+            if sid in graph
         )
         if not has_ordering:
             issues.append(Issue(

@@ -25,6 +25,7 @@ if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
 from ._node_io import Issue, NodeFile
+from ._graph import UniverseGraph
 from ._participation import participates
 from ._common import (
     _get_connections,
@@ -37,7 +38,7 @@ from ._common import (
 
 
 def _p3_check_greimas_undeclared_actant_role(
-    nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
+graph: "UniverseGraph", stories: dict[str, NodeFile],
     rules: dict[str, NodeFile], issues: list[Issue]
 ) -> None:
     """B1. Warn when a rule with actant_roles declared appears in a story's
@@ -45,7 +46,7 @@ def _p3_check_greimas_undeclared_actant_role(
     warned: set[tuple[str, str]] = set()
     for story_id, story_node in stories.items():
         for scene_id in _get_story_scenes(story_node.header):
-            scene_node = nodes.get(scene_id)
+            scene_node = graph.get(scene_id)
             if not participates(scene_node):
                 continue
             for rule_ref in _get_rules_in_effect(scene_node.header):
@@ -99,7 +100,7 @@ def _p3_check_greimas_opponent_mitigation(
 
 
 def _p3_check_signal_reaction_symmetry(
-    nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
+graph: "UniverseGraph", stories: dict[str, NodeFile],
     issues: list[Issue]
 ) -> None:
     """B4. Every story with a signal outcome must have a paired explanation outcome."""
@@ -107,7 +108,7 @@ def _p3_check_signal_reaction_symmetry(
         signal_scenes: list[str] = []
         has_explanation = False
         for scene_id in _get_story_scenes(story_node.header):
-            scene_node = nodes.get(scene_id)
+            scene_node = graph.get(scene_id)
             if not participates(scene_node):
                 continue
             for wc in (scene_node.header.get("world_change") or []):
@@ -133,7 +134,7 @@ def _p3_check_signal_reaction_symmetry(
 
 
 def _p3_check_genette_focalization(
-    nodes: dict[str, NodeFile], scenes: dict[str, NodeFile],
+graph: "UniverseGraph", scenes: dict[str, NodeFile],
     issues: list[Issue]
 ) -> None:
     """B5. Scene preconditions must not reference object outcomes absent from exposes."""
@@ -145,7 +146,7 @@ def _p3_check_genette_focalization(
             source_id = p.get("source", "")
             if not source_id.startswith("object."):
                 continue
-            source_obj = nodes.get(source_id)
+            source_obj = graph.get(source_id)
             if source_obj is None:
                 continue
             exposes = source_obj.header.get("exposes")
@@ -167,7 +168,7 @@ def _p3_check_genette_focalization(
 
 
 def _p3_check_branching_outcomes_required(
-    nodes: dict[str, NodeFile],
+graph: "UniverseGraph",
     scenes: dict[str, NodeFile],
     override: Optional[str],
     issues: list[Issue],
@@ -186,8 +187,8 @@ def _p3_check_branching_outcomes_required(
 
         is_fork = len(leads_to) >= 2
         has_threshold_rule = any(
-            nodes[r].header.get("escalation_threshold") is not None
-            for r in rules_in_effect if r in nodes
+            graph[r].header.get("escalation_threshold") is not None
+            for r in rules_in_effect if r in graph
         )
 
         if not (is_fork or has_threshold_rule):

@@ -116,7 +116,7 @@ def _p3_check_unresolved_contradictions(
 
 
 def _p3_check_typed_precondition_outcomes(
-    nodes: dict[str, NodeFile], scenes: dict[str, NodeFile],
+graph: "UniverseGraph", scenes: dict[str, NodeFile],
     override_precond: Optional[str], issues: list[Issue]
 ) -> None:
     """3.3. Typed preconditions must reference an outcome the source declares."""
@@ -126,7 +126,7 @@ def _p3_check_typed_precondition_outcomes(
                 continue
             source_id  = p["source"]
             outcome_id = p["outcome"]
-            source_node = nodes.get(source_id)
+            source_node = graph.get(source_id)
             if source_node is None:
                 continue  # Pass 2 caught the missing reference
             if not participates(source_node):
@@ -185,7 +185,6 @@ def _p3_check_orphaned_preconditions(
     universe node, and only `episodic` narrows the rule.
     """
     episodic = coherence_model == "episodic"
-    nodes = graph.nodes
 
     # Which stories carry a given scene — the `contains` edge, reversed. Used only to
     # explain a failure, so it is built once for the whole check rather than per story.
@@ -203,7 +202,7 @@ def _p3_check_orphaned_preconditions(
                 upstream_scenes.update(_get_story_scenes(stories[up_story].header))
 
         for i, scene_id in enumerate(story_scene_ids):
-            scene_node = nodes.get(scene_id)
+            scene_node = graph.get(scene_id)
             if not participates(scene_node):
                 continue
             for j, p in enumerate(_get_preconditions(scene_node.header)):
@@ -277,7 +276,8 @@ def _p3_check_decision_log_missing(
         ))
 
 
-def _p3_check_stale_eval(nodes: dict[str, NodeFile], issues: list[Issue]) -> None:
+def _p3_check_stale_eval(
+graph: "UniverseGraph", issues: list[Issue]) -> None:
     """3.13. A stale eval_result is conformance unknown, never passing (BR-CT6).
 
     Every eval_result records the scene's outcome-block hash at run time. When the
@@ -298,8 +298,8 @@ def _p3_check_stale_eval(nodes: dict[str, NodeFile], issues: list[Issue]) -> Non
     Scope of the hash is fixed permanently (ADR 0006; meta.schema.yaml §
     ratification_semantics.outcome_block_canonicalization).
     """
-    for nid in sorted(nodes):
-        node = nodes[nid]
+    for nid in sorted(graph):
+        node = graph[nid]
         if node.node_type != "eval_result":
             continue
         recorded = node.header.get("outcome_block_sha")
@@ -308,7 +308,7 @@ def _p3_check_stale_eval(nodes: dict[str, NodeFile], issues: list[Issue]) -> Non
             # would be two findings for one defect.
             continue
         scene_id = node.header.get("scene_id")
-        scene = nodes.get(scene_id) if scene_id else None
+        scene = graph.get(scene_id) if scene_id else None
         if scene is None or scene.node_type != "scene":
             # Pass 2 reports the broken reference. An eval_result pointing at no scene
             # has no outcome block to compare against, and inventing a staleness finding
@@ -330,7 +330,7 @@ def _p3_check_stale_eval(nodes: dict[str, NodeFile], issues: list[Issue]) -> Non
 
 
 def _p3_check_spec_root_cause(
-    nodes: dict[str, NodeFile], issues: list[Issue]
+graph: "UniverseGraph", issues: list[Issue]
 ) -> None:
     """3.12. Reverse spec traversal from failing eval_results.
 
@@ -340,7 +340,7 @@ def _p3_check_spec_root_cause(
     enabling spec-level root cause analysis without manual graph traversal.
     """
     failed_evals = [
-        n for n in nodes.values()
+        n for n in graph.values()
         if n.node_type == "eval_result" and n.header.get("result") == "fail"
     ]
     if not failed_evals:
@@ -348,12 +348,12 @@ def _p3_check_spec_root_cause(
 
     def _trace_backwards(scene_id: str, depth: int = 0, max_depth: int = 5) -> list[str]:
         """Return the follows_from ancestor chain for a scene, oldest-first."""
-        if depth >= max_depth or scene_id not in nodes:
+        if depth >= max_depth or scene_id not in graph:
             return [scene_id]
-        scene_node = nodes[scene_id]
+        scene_node = graph[scene_id]
         conns = _get_connections(scene_node.header)
         predecessors = [r for r in (conns.get("follows_from") or [])
-                        if r in nodes and nodes[r].node_type == "scene"]
+                        if r in graph and graph[r].node_type == "scene"]
         if not predecessors:
             return [scene_id]
         chain = _trace_backwards(predecessors[0], depth + 1, max_depth)
@@ -362,7 +362,7 @@ def _p3_check_spec_root_cause(
 
     for eval_node in failed_evals:
         scene_id = eval_node.header.get("scene_id")
-        if not scene_id or scene_id not in nodes:
+        if not scene_id or scene_id not in graph:
             continue
         chain = _trace_backwards(scene_id)
         if len(chain) <= 1:
@@ -439,7 +439,7 @@ def _p3_check_cross_story_coherence(
 
 
 def _p3_check_milestone_forward_coherence(
-    nodes: dict[str, NodeFile], scenes: dict[str, NodeFile],
+graph: "UniverseGraph", scenes: dict[str, NodeFile],
     issues: list[Issue]
 ) -> None:
     """3.13. Milestone forward coherence.
@@ -461,7 +461,7 @@ def _p3_check_milestone_forward_coherence(
             if not _is_typed_precondition(p):
                 continue
             source_id = p["source"]
-            source_node = nodes.get(source_id)
+            source_node = graph.get(source_id)
             if source_node is None:
                 continue  # Pass 2 handles missing refs
             source_milestone = source_node.header.get("milestone")
@@ -483,7 +483,7 @@ def _p3_check_milestone_forward_coherence(
 
 
 def _p3_check_milestone_boundary_report(
-    nodes: dict[str, NodeFile], scenes: dict[str, NodeFile],
+graph: "UniverseGraph", scenes: dict[str, NodeFile],
     issues: list[Issue]
 ) -> None:
     """3.14. Milestone boundary report.
@@ -498,7 +498,7 @@ def _p3_check_milestone_boundary_report(
     "unsatisfied" for a milestone, a forward-coherence warn will also be present.
     """
     universe_node_id = next(
-        (nid for nid, n in nodes.items() if n.node_type == "universe"),
+        (nid for nid, n in graph.items() if n.node_type == "universe"),
         None,
     )
     if universe_node_id is None:
@@ -539,7 +539,7 @@ def _p3_check_milestone_boundary_report(
                     continue
                 source_id = p["source"]
                 outcome = p["outcome"]
-                source_node = nodes.get(source_id)
+                source_node = graph.get(source_id)
                 if source_node is None:
                     continue
                 req_str = f"{source_id}.{outcome}"
@@ -645,7 +645,7 @@ def _p3_check_qus_conflict_free_candidate(
 
 
 def _p3_check_world_change_on_typed_source(
-    nodes: dict[str, "NodeFile"], scenes: dict[str, "NodeFile"], issues: list["Issue"]
+graph: "UniverseGraph", scenes: dict[str, "NodeFile"], issues: list["Issue"]
 ) -> None:
     """BR-I9. Warn if a scene is a typed-precondition source but declares no world_change."""
     typed_sources: set[str] = set()
@@ -656,7 +656,7 @@ def _p3_check_world_change_on_typed_source(
                 if src.startswith("scene."):
                     typed_sources.add(src)
     for source_id in typed_sources:
-        source_node = nodes.get(source_id)
+        source_node = graph.get(source_id)
         if not participates(source_node):
             continue
         wc = source_node.header.get("world_change")
@@ -673,14 +673,14 @@ def _p3_check_world_change_on_typed_source(
 
 
 def _p3_check_story_has_threshold_scene(
-    nodes: dict[str, "NodeFile"], stories: dict[str, "NodeFile"], issues: list["Issue"]
+graph: "UniverseGraph", stories: dict[str, "NodeFile"], issues: list["Issue"]
 ) -> None:
     """BR-I10. Block if a story has no scene with scene_type threshold."""
     for story_id, story_node in stories.items():
         scene_ids = _get_story_scenes(story_node.header)
         has_threshold = False
         for sid in scene_ids:
-            sn = nodes.get(sid)
+            sn = graph.get(sid)
             if participates(sn):
                 if "threshold" in _get_scene_types(sn.header):
                     has_threshold = True
@@ -698,14 +698,14 @@ def _p3_check_story_has_threshold_scene(
 
 
 def _p3_check_story_has_resolution_scene(
-    nodes: dict[str, "NodeFile"], stories: dict[str, "NodeFile"], issues: list["Issue"]
+graph: "UniverseGraph", stories: dict[str, "NodeFile"], issues: list["Issue"]
 ) -> None:
     """BR-I11. Block if a story has no scene with scene_type resolution."""
     for story_id, story_node in stories.items():
         scene_ids = _get_story_scenes(story_node.header)
         has_resolution = False
         for sid in scene_ids:
-            sn = nodes.get(sid)
+            sn = graph.get(sid)
             if participates(sn):
                 if "resolution" in _get_scene_types(sn.header):
                     has_resolution = True
@@ -722,7 +722,7 @@ def _p3_check_story_has_resolution_scene(
 
 
 def _p3_check_interlude_at_boundaries(
-    nodes: dict[str, "NodeFile"], stories: dict[str, "NodeFile"], issues: list["Issue"]
+graph: "UniverseGraph", stories: dict[str, "NodeFile"], issues: list["Issue"]
 ) -> None:
     """BR-I12. Warn if an interlude scene appears in a non-boundary position."""
     for story_node in stories.values():
@@ -731,7 +731,7 @@ def _p3_check_interlude_at_boundaries(
         for i, sid in enumerate(scene_ids):
             if i == 0 or i == total - 1:
                 continue
-            sn = nodes.get(sid)
+            sn = graph.get(sid)
             if participates(sn):
                 if "interlude" in _get_scene_types(sn.header):
                     issues.append(Issue(
