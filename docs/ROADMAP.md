@@ -244,11 +244,22 @@ covering test, and the eleven that remain are the subject of the item below.
   checkable outcomes silently, which is the failure BR-G12 exists to prevent. The memo
   sequences the schema change **last** on purpose: shipped first it is the cheapest way to
   clear every finding in it
-- [ ] **The generated authoring guide never documents `required_narrative_sections`**
-  (found 2026-07-21). The schema declares them per node type and Pass 1 blocks when one is
-  missing, so an author reading the field reference cannot learn the single thing most
-  likely to block their first commit. A BR-G10 coverage gap, independent of every decision
-  in the memo above, and the first step of its recommended sequence
+- [ ] **`required_narrative_sections` is declared by the schema and enforced by nothing**
+  (found 2026-07-21, while documenting it in the generated guide). The schema names a prose
+  skeleton for seven node types; no pass reads the field, and a node carrying none of its
+  sections validates clean. The guide now says so, which closes the documentation half — but
+  a schema declaration no check honours is a dead contract, and the drift it permits is
+  already measurable: **71 of 354 nodes (20%) across the reference universes are missing at
+  least one required section**, concentrated entirely in the two oldest universes
+  (career-compass 21/35, curse-of-strahd 44/195; curriculum-unit, issue-triage, plausible and
+  requirements-conflict are at 100%). The split is the finding — recent authoring follows the
+  convention unprompted, so this is old drift, not a live authoring failure, and the backfill
+  is bounded. Three options, in order of cost: **(a)** warn-severity Pass 1 check, backfill
+  when convenient; **(b)** warn now, block at a named schema version once the backfill lands;
+  **(c)** decide the schema over-declares — `## World Change` and `## Connections` on a scene
+  now restate header fields (`world_change`, `connections`) that Pass 3 reads directly, and
+  they are the two most-missed sections (24 and 26 scenes) — and trim the declaration before
+  enforcing what survives. Needs a BR ID and a fixture either way
 - [ ] `pass_threshold` semantics clarification — for deterministically evaluated scenes
   the threshold must be 1.0 (sub-1.0 legitimizes flakiness); sub-1.0 thresholds are
   meaningful only for stochastic/LLM-backed features. Schema description change

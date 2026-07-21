@@ -572,6 +572,18 @@ def render_guide() -> str:
         "- **Required (warning)** — Pass 1 warns. The node is structurally valid but incomplete; you can ship it and come back.",
         "- **Optional** — author it when it carries meaning. Several optional fields are what *enable* a quality check to run at all; a field's absence is often why a check is silent rather than why it passes.",
         "",
+        "Below the JSON block, each node type has a **prose skeleton**: a set of `##` headings the",
+        "schema names in `required_narrative_sections`, listed per node type below. Write them in the",
+        "order given and use the heading text exactly — the tools that read prose match on the literal",
+        "string, so `## Expected Outcomes` is a section and `## Expected outcomes` is not.",
+        "",
+        "These headings are the only part of this guide the validator does not currently enforce. No",
+        "pass reads `required_narrative_sections`, so a node missing every one of them still passes.",
+        "Read the list as the shape the node type is meant to fill, not as something you will be",
+        "stopped on. For a scene the skeleton is load-bearing regardless: `## Setup` is the fixture,",
+        "`## Expected Outcomes` is the assertion list, and `## When It Goes Wrong` is the adversarial",
+        "case set — a scene missing them is missing its test, whether or not anything says so.",
+        "",
         "---",
         "",
         "## Node Types",
@@ -606,6 +618,15 @@ def render_guide() -> str:
             L += [
                 "**Required — warning at Pass 1:** "
                 + ", ".join(f"`{f}`" for f in warning)
+                + ".",
+                "",
+            ]
+
+        sections = list(spec.get("required_narrative_sections") or [])
+        if sections:
+            L += [
+                "**Prose skeleton — not enforced by any pass:** "
+                + ", ".join(f"`{s}`" for s in sections)
                 + ".",
                 "",
             ]

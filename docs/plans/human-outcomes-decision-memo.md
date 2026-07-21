@@ -83,16 +83,23 @@ the product must deliver rather than what a person must feel:
 | Today (unverifiable) | Rewritten (checkable) | Already tested? |
 |---|---|---|
 | Jordan can name every required field for the node type | the field reference lists every required field for every node type, current with the schema | ✅ `test_guide_covers_every_node_type` |
-| Jordan can name the required prose sections | the field reference lists the required prose sections for every node type | ❌ **the guide does not document them at all** |
+| Jordan can name the required prose sections | the field reference lists the required prose sections for every node type | ✅ `test_guide_lists_every_required_narrative_section` (added 2026-07-21) |
 | Jordan understands the id prefix pattern | the field reference states the id pattern per node type | ✅ (guide covers node types) |
 | Jordan understands `follows_from` / `leads_to` directionality | the field reference states the direction and inverse of every connection type | ✅ `test_guide_covers_every_connection_type` |
 
-**Row two is a live gap that this exercise found.** `meta.schema.yaml` declares
-`required_narrative_sections` for every node type; Pass 1 blocks when a section is
-missing; and `docs/AUTHORING-GUIDE.generated.md` never lists them. An author reading the
-field reference cannot learn the one thing that will block their first commit. That is a
-BR-G10 coverage gap and it is worth fixing on its own merits, regardless of what is
-decided here.
+**Row two is a live gap that this exercise found — and fixing it, on 2026-07-21, found a
+larger one.** `meta.schema.yaml` declares `required_narrative_sections` for seven node
+types and `docs/AUTHORING-GUIDE.generated.md` never listed them, which was the BR-G10
+coverage gap this row names. It is now closed: the guide renders each type's prose
+skeleton and a test asserts every declared heading reaches it.
+
+What the fix corrected is this memo's own premise. **Pass 1 does not block when a section
+is missing.** No pass reads the field — `required_narrative_sections` appears in the
+schema and in no line of validator code, and a node carrying none of its declared sections
+validates clean. The claim was wrong when written here and wrong when copied into the
+roadmap. So the guide documents the skeleton as unenforced, and the real gap — a schema
+declaration no check honours, with 20% of the corpus already drifted from it — moves to
+the roadmap as its own item. It is not a decision this memo needs to make.
 
 `summary-extracted` and `narrative-reviewed` follow the same pattern: their comprehension
 outcomes proxy onto "the stakeholder slice carries every story journey and every rule
@@ -182,7 +189,7 @@ document, and that is the argument for doing it last.
 
 | # | Work | Why this order |
 |---|---|---|
-| 1 | Document `required_narrative_sections` in the generated authoring guide | A live gap that blocks real authors; independent of every decision here |
+| 1 | ~~Document `required_narrative_sections` in the generated authoring guide~~ **Done 2026-07-21** | A live gap for real authors; independent of every decision here. Turned up that nothing enforces these sections — see § 2, and the roadmap item it spawned |
 | 2 | Re-author group B against the artifact | Improves the spec; makes ~11 outcomes checkable |
 | 3 | Decide group C — re-author or move out of the active graph | A boundary question, and the boundary is already stated |
 | 4 | Re-author group A's narrative scenes so they stop restating the validator | Removes duplication rather than teaching the tooling to double-count |
