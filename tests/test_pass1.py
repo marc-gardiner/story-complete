@@ -407,6 +407,9 @@ def test_universe_role_absent_no_issue():
 
 # ─── run_pass1 integration ──────────────────────────────────────────────────
 
+@pytest.mark.scene("scene.pass1-passed", asserts=["scene.pass1-passed/o1"],
+                   kind="happy-path",
+                   nfr_checks=["rule.determinism-boundary", "rule.scene-as-fixture"])
 def test_run_pass1_clean_scene():
     nodes = {
         "scene.foo": _make_node("scene.foo", "scene", {
