@@ -583,6 +583,27 @@ Everything below needs a live Cowork session, a decision, or the pilot org — n
 **Self-model drift this surfaced — closed 2026-07-21.** `object.obsidian-plugin` was `status: active`, declaring four outcomes for a capability Product Direction retired. The self-model was asserting a live capability the roadmap had killed — the drift the required sequence exists to catch, found again in the self-model rather than in code. Both it and its scene are now `deprecated`, and `object.cowork-authoring-surface` carries the role.
 
 **Two engine limits this surfaced — both closed 2026-07-21.** Both were found by using the product on its own self-model, and neither was worked around: the typed precondition story boundary (BR-I1 widened to resolve across the story graph) and `status: deprecated` on an object (BR-DP1/BR-DP2, schema v1.18). See CHANGELOG. Fixing the second turned up a third limit, which is still open:
+- [ ] **BR-DP1 is incomplete — deprecated nodes still get semantically checked** (found
+  2026-07-21 by probe, after the BR-DP1 PR merged). A `deprecated` scene listed in an
+  active story's `scenes[]` still blocks on an orphaned precondition, because
+  `_p3_check_orphaned_preconditions` reaches into the unpartitioned `c.nodes` and skips
+  only `status == "stub"`. **25 of 40 Pass 3 checks are handed `c.nodes`** and apply their
+  own status filter, so the partition fixed in that PR governs 15 of them. Do **not**
+  point-fix by adding `"deprecated"` to ten more inline filters — that is a 29th predicate
+  where there are already 28 in five disagreeing shapes. Fix as slice 1 of
+  [graph-layer-spec.md](plans/graph-layer-spec.md), which is a single participation
+  predicate and exists to make exactly this class of bug unwritable
+- [ ] **Graph layer — markdown as serialization, not runtime**
+  ([spec](plans/graph-layer-spec.md)). Load the universe into a typed node graph once and
+  validate from it, instead of every check re-deriving relationships from raw headers.
+  Half-implemented already: `build_universe_payload` produces a real typed graph and
+  Continuity's generation mode reads it *never raw markdown* — Passes 1–4 simply never
+  followed. Costs measured in the spec: 9 ad-hoc index constructions (2 duplicated), 28
+  status predicates in 5 disagreeing shapes, 25/40 checks bypassing the partition, and
+  three defects this week traceable to it. Scale is a non-issue: 213 nodes / 745 edges
+  builds in 31ms. Four independently shippable slices; **slice 1 is worth doing on its own
+  regardless of the rest**, since it fixes the live BR-DP1 gap above. Futures work —
+  schedule deliberately, never inside a feature PR
 - [ ] **Circular `follows_from` among stories is undetected** (found 2026-07-21 while
   implementing the cross-story precondition widening). Check 3.1
   (`_p3_check_circular_follows_from`) is invoked with `c.scenes` and reads scene edges
