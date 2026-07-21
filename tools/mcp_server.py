@@ -235,6 +235,69 @@ def export_context(
 
 
 @mcp.tool()
+def rename_node(
+    old_id: str,
+    new_id: str,
+    universe: Optional[str] = None,
+    dry_run: bool = True,
+) -> str:
+    """
+    Rename a node and every reference to it, as one operation (BR-W1).
+
+    The first tool on this server that WRITES. Renaming by hand means editing every
+    file that references the node, with a Pass 2 failure waiting for the one you miss;
+    this rewrites them together or not at all.
+
+    Local mode only — it edits files in place, so there is no universe_content form.
+
+    Defaults to dry_run=True. A write tool whose default is to write is one accidental
+    call away from a change nobody asked for; call it once to see the plan, then again
+    with dry_run=False.
+
+    Two things it will not do, and reports instead:
+      - re-sign. The rename invalidates any ratified signature on the node and on every
+        node referencing it (BR-S19). Renewing those is a human decision.
+      - rewrite prose. A node id in prose is documentation; blind replacement through
+        free text corrupts sentences.
+
+    Args:
+        old_id: The node to rename, e.g. scene.first-match-encounter.
+        new_id: Its new id. Must keep the same type prefix and be kebab-case.
+        universe: Universe name (directory under the universes root). Defaults to
+            whichever universe declares old_id.
+        dry_run: When True (default) nothing is written; the plan is returned.
+    """
+    # Imported before the try: naming RenameError in an except clause that only
+    # binds it inside the try turns an ImportError into a NameError.
+    from nsm._common import resolve_universes_dir
+    from nsm._rename import RenameError, rename_node as _rename, _universe_of
+
+    try:
+        root = resolve_universes_dir()
+        udir = root / universe if universe else _universe_of(root, old_id)
+        if udir is None or not udir.is_dir():
+            return json.dumps({"error": f"no universe under {root} declares '{old_id}'"})
+
+        plan = _rename(udir, old_id, new_id, dry_run=dry_run)
+        return json.dumps({
+            "dry_run": dry_run,
+            "universe": udir.name,
+            "old_id": plan.old_id,
+            "new_id": plan.new_id,
+            "file": {"from": plan.old_path.name, "to": plan.new_path.name},
+            "references_rewritten": plan.referencing,
+            "reference_count": plan.reference_count,
+            "ratified_signatures_invalidated": sorted(plan.invalidated_signatures),
+            "prose_mentions_not_rewritten": plan.prose_mentions,
+            "summary": plan.summary(),
+        }, indent=2)
+    except RenameError as exc:
+        return json.dumps({"error": str(exc)})
+    except (FileNotFoundError, ValueError) as exc:
+        return json.dumps({"error": str(exc)})
+
+
+@mcp.tool()
 def get_schema(schema_file: str = "meta.schema.yaml") -> str:
     """
     Return the content of an NSM meta file. Defaults to meta.schema.yaml
