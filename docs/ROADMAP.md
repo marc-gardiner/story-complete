@@ -13,7 +13,13 @@ Story Complete is a **validation service**. It does not provide an authoring too
 - Validator passes are server-side — the business logic; the moat
 - MCP server is the only external interface — local (free) for development, hosted (paid) for teams and CI
 
-**Deployment track (added 2026-07-10):** the near-term deployment context is an internal product & software engineering team (authoring surfaces: Claude Code and Claude Cowork), not a public SaaS launch. Validation runs at three tiers: **local** (PostToolUse hook + pre-commit hook + `validate.py --path` — nothing transmitted), **PR gate** (GitHub Action running the engine in-runner — no hosted dependency), and a **remote connector** for Cowork only (the sole tier that transmits universe content; may be eliminated if the Cowork sandbox runs the validator directly). The server-side moat architecture above is retained as the long-term SaaS direction but does not govern near-term sequencing. Whole-graph evaluation (Pass 2–3) is intrinsic; whole-graph *transmission* is an artifact of the SaaS topology only.
+**Deployment track (added 2026-07-10; tiers corrected 2026-07-21):** the near-term deployment context is an internal product & software engineering team (authoring surfaces: Claude Code and Claude Cowork), not a public SaaS launch. Validation runs at three tiers: **local** (PostToolUse hook + pre-commit hook + `validate.py --path` — nothing transmitted), **PR gate** (GitHub Action running the engine in-runner — no hosted dependency), and a **Cowork tier** whose shape is decided in Goal #17. The server-side moat architecture above is retained as the long-term SaaS direction but does not govern near-term sequencing. Whole-graph evaluation (Pass 2–3) is intrinsic; whole-graph *transmission* is an artifact of the SaaS topology only.
+
+**Which tier enforces, and which only informs.** The local tier enforces *in Claude Code only*, because a PostToolUse hook runs whether the model elects to call it or not. The plugin format does declare hooks (`hooks/hooks.json`) and they are listed as a Cowork plugin component — **but they do not fire there**: the Cowork VM spawns the CLI with `--setting-sources user`, which excludes plugin scope, so plugin hooks are dropped during settings resolution (`anthropics/claude-code#27398`, closed as duplicate; see also `#63360`, `#47993`). Skills, commands and MCP servers from the same plugin load correctly. So a Cowork-side validator call is something the model *chooses* — persuasion, which [the Enforcement Principle](../CLAUDE.md) exists to reject. **The PR gate is therefore the enforcement tier for every Cowork-authored change**; the Cowork tier is fast feedback and nothing more. This is not a gap to close later: `action.yml` already runs in-runner, and a spec repo with branch protection is already enforced no matter which surface authored the change.
+
+**And the failure mode is our own thesis, pointed at our own delivery mechanism.** The dropped hook is *silently* skipped — no error is logged. A team that ships a validation hook in its plugin would believe every Cowork edit was checked, and none would be. That is BR-G12 exactly ("a green run that validated nothing is worse than a red one, because the author believes they were checked"), arriving from outside the engine. Consequence for Goal #17: **do not ship a hook on the assumption it enforces.** If one ships at all, it ships with a positive check that it actually fired.
+
+*Corrected 2026-07-21 — the transmission claim was wrong.* This paragraph previously called the Cowork connector "the sole tier that transmits universe content." In a **remote** Cowork session the connected folder is already processed on Anthropic's servers by Cowork itself, before Story Complete is involved at all; in a **local** session nothing leaves the device and a hosted connector is unnecessary. The privacy argument for avoiding a hosted tier is decisive only where the hosted tier is not needed, and moot where it is.
 
 **Retired:**
 - Obsidian Plugin — users have authoring tools; building another one is the wrong bet
@@ -40,7 +46,7 @@ Story Complete is a **validation service**. It does not provide an authoring too
 
 ## Active Priority Stack
 
-*Resequenced 2026-07-10 for the internal-team deployment track. Decision dependencies — top to bottom.*
+*Resequenced 2026-07-10 for the internal-team deployment track; resequenced again 2026-07-21 to put the Cowork authoring surface ahead of both the pilot and Continuity. Decision dependencies — top to bottom.*
 
 | Priority | Item | Type | Dependency |
 |---|---|---|---|
@@ -49,9 +55,9 @@ Story Complete is a **validation service**. It does not provide an authoring too
 | ~~3~~ | ~~GitHub Action merge gate — in-runner (Goal #10, internal variant)~~ | — | ✅ Complete 2026-07-11 — `action.yml` composite action; wheel published per release; branch protection makes the check required |
 | ~~4~~ | ~~Drift-detection minimum (Goal #13, first item)~~ | — | ✅ Complete 2026-07-11 — gate specs and gate code share one rule identity; divergence fails CI (BR-G11) |
 | ~~5~~ | ~~Ratification — Story Complete as the single signer (Goal #15)~~ | — | ✅ Complete 2026-07-17 — `ratified: { by, on, sha }` (schema v1.12), `nsm-ratify` / `--unsign`, BR-S19 ACTIVE, coverage inform; canonicalization fixed in `nsm/_canonical.py`. Chronium migration remains (Goal #15) |
-| **6** | Pilot universe + team onboarding (Goal #15) | **Author** | **Next.** Build side unblocked. **Gated on the prior-inventions exclusion** (Goal #15 governance prerequisite) — the license now permits company use; the IP-ownership question does not |
-| **7** | Test Continuity validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #6 for a live target. Inherits the fingerprint from #5 rather than defining a second one. Named per [ADR 0007](decisions/0007-continuity-not-marionette.md) |
-| **8** | Cowork connector (Goal #10): hosted MCP vs sandbox-local | **Decide → Build** | The only tier that transmits universe content; Supabase + Fly.io provisioning are conditional on this decision |
+| **6** | Cowork authoring surface (Goal #17) | **Build → Decide** | **Next.** Promoted 2026-07-21 — the PM-facing half of the pilot, and the only remaining surface with no delivery mechanism. Plugin packaging and the local-MCP path are true in every branch and unblocked today; the connector choice is gated on a session-mode fact-find the pilot org answers, not on a build |
+| **7** | Pilot universe + team onboarding (Goal #15) | **Author** | Build side unblocked; now also depends on #6, since Cowork is the PM authoring surface the pilot assumes. **Gated on the prior-inventions exclusion** (Goal #15 governance prerequisite) — the license now permits company use; the IP-ownership question does not |
+| **8** | Test Continuity validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #7 for a live target. Slices 1–3 shipped; slice 4 is Layer 4 + BR-CT7. Inherits the fingerprint from #5 rather than defining a second one. Named per [ADR 0007](decisions/0007-continuity-not-marionette.md) |
 
 *Removed from the stack (2026-07-10):* Product Pass ROI gate (Goal #12 — dissolved under company procurement), Universe Management Portal (Goal #11 — deferred; a key-issuance script suffices for one team), public presence (deferred — no external users on this track).
 
@@ -262,7 +268,9 @@ schema v1.16). BR-CT1…BR-CT6 and BR-CT8 are ACTIVE.
 
 ### 10. Hosted Platform API and MCP Server `[conditional — Phase 4]`
 
-**Internal-track variant (2026-07-10):** CI validation runs **in-runner** via the GitHub Action — the Action checks out the spec repo, installs the engine at a pinned tag, and runs `validate.py --path` with no API key and no network dependency. The hosted MCP endpoint is required only as the Claude Cowork connector, and only if the sandbox-local option (Cowork clones the spec repo and runs the validator directly) is rejected after prototyping. The Supabase and Fly.io provisioning items below are **conditional on that decision**. The hosted-Action distribution model described below remains the SaaS-track design, unchanged.
+**Internal-track variant (2026-07-10; corrected 2026-07-21):** CI validation runs **in-runner** via the GitHub Action — the Action checks out the spec repo, installs the engine at a pinned tag, and runs `validate.py --path` with no API key and no network dependency. The hosted MCP endpoint is required only as the Claude Cowork connector, and only in the narrow case that Goal #17's fact-find lands on: a team using **remote** Cowork sessions with local MCP disabled. The Supabase and Fly.io provisioning items below are **conditional on that outcome and must not be provisioned before it** — a paid service bought against an unanswered question. The hosted-Action distribution model described below remains the SaaS-track design, unchanged.
+
+*The 2026-07-10 note framed this as "hosted MCP vs sandbox-local (Cowork clones the spec repo and runs the validator directly)". That was a false binary resting on a stale model of Cowork — it missed the local-MCP-on-host option entirely, and assumed a sandbox that can reach the network to install an engine. The real option space and the fact that decides it are in Goal #17.*
 
 **Architecture direction:** Story Complete is hosted. The platform exposes two interfaces: a REST API for programmatic access and an MCP server for AI agents. Both are authenticated by API key. Validation logic stays server-side.
 
@@ -425,7 +433,7 @@ Remaining:
 **Pilot:**
 - [ ] Pilot universe: ingest one real product area via `/new-universe`; green Pass 1–3; forward-spec one live feature before implementation
 - [ ] Two authoring workshops (PMs in Cowork; engineers in Claude Code consuming serializer slices + `nsm-context export`)
-- [ ] Cowork connector decision: hosted MCP (then Supabase + Fly provisioning per Goal #10) vs sandbox-local (zero hosting) — prototype sandbox-local first
+- [ ] Cowork connector decision — moved to Goal #17, which owns the option space, the fact-find that decides it, and the plugin packaging the pilot's PMs install
 - [ ] Test-runner adapter selection for `eval-writer.py` — deferred until the pilot team's stack is known
 - [ ] **Governance adoption metrics baseline (found 2026-07-18):** `VISION.md` § Community Plugin Wave 2 names three metrics — how long a sync alignment meeting currently takes to resolve a spec question, a target ratio of spec-gap-detected-in-<5-minutes-via-harness vs. N-days-of-implementation-rework, and clarifying-questions-per-sprint before/after the spec graph is in active use. The pilot is the first place these are measurable; capture the pre-pilot baseline before the pilot starts, or the comparison has nothing to anchor to
 
@@ -475,6 +483,61 @@ Source: `docs/research/context-substrate-landscape.md` — a survey of adjacent 
 **Not yet decided:** whether #1 becomes its own phase, folds into Goal #3b, or supersedes the Brownfield Test Suite Audit; whether the `z3-solver` dependency is acceptable; and whether #3 and #4 are promoted into the Active Priority Stack ahead of the pilot (Priority 6). Logged here so the candidates are not lost, not to force a sequencing decision today.
 
 **Positioning note:** the reference universes prove domain-agnosticism internally. To a VP Engineering evaluating a governance tool, `curse-of-strahd` as the largest universe in the repo carries a silent positioning cost. Worth a deliberate decision about the shop window rather than an accidental one.
+
+---
+
+### 17. Cowork Authoring Surface `[active — Priority 6; added 2026-07-21]`
+
+Everything required for a product manager to author and validate a universe from Claude Cowork. This is the PM-facing half of Goal #15: engineers get Claude Code, which is solved — hooks, CLI, pinned engine, merge gate. PMs get Cowork, which today has **one markdown template and no delivery mechanism**.
+
+**What Cowork actually is, verified 2026-07-21.** The prior plan was written against assumptions that no longer hold.
+
+| | Local session | Remote session |
+|---|---|---|
+| Agent loop | On the device | Anthropic infrastructure |
+| Connected folder | Direct read/write on host | Files stay on device, **processed on Anthropic's servers** when accessed |
+| Local MCP servers | Supported (`claude_desktop_config.json`) | **Do not run** |
+| Sandbox network | Org egress settings | **None by default** — no private, internal, link-local or cloud-metadata addresses |
+| Delivery | Plugins from a marketplace (GitHub `owner/repo`, or an uploaded custom plugin) | same |
+
+**Which plugin components actually work in Cowork** — this is the constraint that shapes the whole design:
+
+| Component | Path in plugin | Works in Cowork |
+|---|---|---|
+| Skills | `skills/<name>/SKILL.md` | ✅ |
+| Slash commands | `commands/` | ✅ |
+| MCP servers | `.mcp.json` | ✅ (passed via `--mcp-config`) |
+| Hooks | `hooks/hooks.json` | ❌ **silently skipped** — see the enforcement note in Product Direction |
+
+Manifest is `.claude-plugin/plugin.json`; a marketplace repo carries `marketplace.json`; `claude plugin validate` checks both.
+
+Three consequences that are easy to miss. An org admin can disable local MCP fleet-wide via the MDM flag `isLocalDevMcpEnabled`, so its availability is **not Story Complete's decision to make**. Plugin hooks do not fire, so the enforcement tier is the PR gate. And plugin support in Cowork is beta with plugins **saved locally per machine** — org-wide sharing and management are stated as coming, so a pilot may have to distribute by marketplace URL or uploaded file per person rather than by admin push.
+
+**The option space, which is three-way and not two-way:**
+
+| Option | How it works | Cost | Fails when |
+|---|---|---|---|
+| **A — local MCP on host** | `tools/mcp_server.py` registered in `claude_desktop_config.json`, reading the connected folder | Zero hosting, zero transmission | Remote sessions; or MDM disables local MCP |
+| **B — sandbox-local** | The session installs the engine wheel and runs `nsm-validate --path` | Zero hosting | The remote sandbox has no network by default, so the install may be impossible — **untested, and the prior plan assumed it would work** |
+| **C — hosted remote MCP** | Supabase + Fly per Goal #10 | Paid, and the transmitting tier | Nothing — it is the only option that survives remote sessions with local MCP off |
+
+**The fact-find that decides it is a question for the pilot org, not a build:** which session mode the team uses, and whether `isLocalDevMcpEnabled` is on. Until that is answered, building B or C is speculative and provisioning C spends money against an unknown. Option A and the plugin are true in every branch.
+
+**What needs to be built:**
+
+- [ ] **Story Complete plugin** — `.claude-plugin/plugin.json`, the authoring instructions as `skills/story-complete-authoring/SKILL.md`, and `tools/mcp_server.py` declared in `.mcp.json`. Every one of those components is confirmed working in Cowork. Replaces "paste `templates/cowork-project-instructions.md` into each project's instructions," which is a per-project ritual with no cue and no reason to be repeated. Published from a repository the pilot org adds as a private marketplace
+- [ ] **BR-G18 — the skill and the template must not drift.** Two copies of the PM authoring instructions is the same defect BR-G10 catches for the authoring guide: a stale copy tells an author something false with authority. One is generated from the other, and a test fails CI when they differ
+- [ ] **Watch `anthropics/claude-code#27398` and #63360** — if plugin hooks start firing in Cowork, the Cowork tier can become a real enforcement tier and this goal's central constraint is lifted. Until then, no hook ships that is believed to enforce
+- [ ] **Self-model: retire `object.obsidian-plugin`, author `object.cowork-authoring-surface`** — see the drift note below; the Cowork surface is what actually occupies the role the Obsidian plugin was specced for
+- [ ] **Option A prototyped end to end** — connected folder → `validate_universe` → findings the PM can read, in a real Cowork local session
+- [ ] **Option B viability test** — can a remote session install the engine wheel with no network? A yes/no that costs an afternoon and removes a whole branch from the option space
+- [ ] **PM write-back mechanics** — connected folder → branch → PR, without the PM meeting git. Currently undefined; `templates/cowork-project-instructions.md` never mentions version control, and the repo's own workflow forbids committing to main. Distinct from the `eval_result` bot write-back item in Goal #15
+- [ ] **Findings translation** — the Cowork template instructs the model to translate validator output into plain language, which is persuasion again. Candidate: a `--format pm` rendering by deterministic template, the same shape as `--format agent`. Decide whether it is worth a flag or whether the skill instruction is honest enough here
+- [ ] Session-mode fact-find with the pilot org (blocked with the pilot itself, Goal #15)
+
+**Deliberately not being built yet:** Supabase and Fly provisioning (Option C only, and the fact-find has not run); any Cowork-side enforcement mechanism (the PR gate is the gate).
+
+**Self-model drift this surfaced.** `object.obsidian-plugin` is `status: active` in `universes/story-complete/` and declares four outcomes for a capability Product Direction retired ("users have authoring tools; building another one is the wrong bet"). Its scene `scene.spec-validated-in-obsidian` is live in the graph. The self-model is asserting an active capability the roadmap killed — exactly the drift the required sequence exists to catch, found again in the self-model rather than in code.
 
 ---
 
