@@ -32,6 +32,7 @@ from typing import Optional
 
 from ._node_io import Issue, NodeFile
 from ._participation import participates, participating, is_unauthored
+from ._graph import UniverseGraph
 from ._common import _apply_genre_override, _get_story_scenes, gate_severity
 
 from ._pass3_graph import (
@@ -111,6 +112,7 @@ class _Ctx:
     genre-override severities. Built once per run; rows in PASS3_CHECKS pull
     the slices they want."""
     __slots__ = (
+        "graph",
         "nodes", "scenes", "stories", "objects", "characters", "rules", "arcs",
         "conditions", "has_active_stories", "genre", "genre_rule_ids",
         "coherence_model", "universe_role", "ov_contradicts", "ov_precond",
@@ -146,10 +148,10 @@ PASS3_CHECKS: tuple[tuple[str, tuple[str, ...], bool, object], ...] = (
       "test.cross-story-precondition-undeclared",
       "test.cross-story-precondition-episodic",
       "test.deprecated-scene-in-active-story"), False,
-     lambda c, i: _p3_check_orphaned_preconditions(c.nodes, c.stories, c.ov_precond,
+     lambda c, i: _p3_check_orphaned_preconditions(c.graph, c.stories, c.ov_precond,
                                                    c.coherence_model, i)),
     ("object-coverage", ("test.object-without-scene",), False,
-     lambda c, i: _p3_check_object_coverage(c.scenes, c.objects, c.has_active_stories, i)),
+     lambda c, i: _p3_check_object_coverage(c.graph, c.objects, c.has_active_stories, i)),
     ("character-coverage", ("test.character-without-story",), False,
      lambda c, i: _p3_check_character_coverage(c.scenes, c.stories, c.characters, i)),
     ("rule-coverage", ("test.rule-without-scene",), False,
@@ -168,7 +170,7 @@ PASS3_CHECKS: tuple[tuple[str, tuple[str, ...], bool, object], ...] = (
     ("cross-story-coherence",
      ("test.cross-story-closed-entry", "test.cross-story-episodic-suppress",
       "test.cross-story-unreachable"), False,
-     lambda c, i: _p3_check_cross_story_coherence(c.nodes, c.stories, c.coherence_model, i)),
+     lambda c, i: _p3_check_cross_story_coherence(c.graph, c.stories, c.coherence_model, i)),
     ("propp-sequence", ("test.propp-sequence-violation",), False,
      lambda c, i: _p3_check_propp_sequence(c.stories, c.ov_propp, i)),
     ("propp-location-transition", ("test.propp-location-transition-violation",), False,
@@ -251,6 +253,7 @@ def run_pass3(
     # below are handed the unpartitioned `nodes` and re-filtered on their own, so a
     # partition stated here governed 15 of them. See nsm/_participation.py.
     _deferred_stories = _stub_tainted_story_ids(nodes)
+    c.graph      = UniverseGraph.build(nodes)
     c.nodes      = nodes
     c.scenes     = {nid: n for nid, n in nodes.items() if n.node_type == "scene"     and participates(n)}
     c.stories    = {nid: n for nid, n in nodes.items() if n.node_type == "story"

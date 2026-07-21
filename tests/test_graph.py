@@ -88,3 +88,70 @@ def test_parse_error_nodes_declare_no_edges():
         header: dict = {}
     g = UniverseGraph.build({"broken.md": Broken()})
     assert g.edges == []
+
+
+# ── traversal ────────────────────────────────────────────────────────────────
+
+def _chain(n, edge="leads_to"):
+    """n nodes in a line: s0 -> s1 -> ... via `edge`."""
+    class N:
+        def __init__(self, i):
+            self.node_id = f"story.s{i}"
+            self.node_type = "story"
+            self.parse_error = False
+            self.header = {"id": self.node_id, "type": "story", "status": "active",
+                           "connections": {"follows_from": [f"story.s{i-1}"]} if i else {}}
+    return UniverseGraph.build({f"story.s{i}": N(i) for i in range(n)})
+
+
+def test_ancestors_is_transitive():
+    g = _chain(60)
+    assert len(g.ancestors("story.s59", "leads_to")) == 59
+    assert g.ancestors("story.s0", "leads_to") == set()
+
+
+def test_traversal_terminates_and_agrees_on_a_cycle():
+    """Story cycles are undetected today, so the traversal must be correct on one.
+
+    A memoised DFS would return answers depending on where it started — two stories in
+    one cycle disagreeing about what precedes them, decided by file iteration order.
+    """
+    class N:
+        def __init__(self, nid, ff):
+            self.node_id, self.node_type, self.parse_error = nid, "story", False
+            self.header = {"id": nid, "type": "story", "status": "active",
+                           "connections": {"follows_from": ff}}
+    nodes = {"story.a": N("story.a", ["story.c"]),
+             "story.b": N("story.b", ["story.a"]),
+             "story.c": N("story.c", ["story.b"])}
+    g = UniverseGraph.build(nodes)
+    seen = [sorted(g.ancestors(s, "leads_to")) for s in nodes]
+    assert seen[0] == seen[1] == seen[2] == ["story.a", "story.b", "story.c"]
+
+
+def test_within_scopes_every_hop_not_just_the_result():
+    """A walk that may pass through an excluded node reaches places a scoped walk cannot."""
+    g = _chain(4)
+    unscoped = g.ancestors("story.s3", "leads_to")
+    scoped = g.ancestors("story.s3", "leads_to", within={"story.s3", "story.s2"})
+    assert unscoped == {"story.s0", "story.s1", "story.s2"}
+    assert scoped == {"story.s2"}
+
+
+def test_find_cycle_is_generic_over_edge_type():
+    """The reason story cycles were missed: cycle detection was written against scenes."""
+    class N:
+        def __init__(self, nid, ff):
+            self.node_id, self.node_type, self.parse_error = nid, "story", False
+            self.header = {"id": nid, "type": "story", "status": "active",
+                           "connections": {"follows_from": ff}}
+    g = UniverseGraph.build({"story.a": N("story.a", ["story.b"]),
+                             "story.b": N("story.b", ["story.a"])})
+    cycle = g.find_cycle("leads_to")
+    assert cycle is not None and cycle[0] == cycle[-1]
+    assert _chain(5).find_cycle("leads_to") is None
+
+
+def test_find_cycle_scope_restricts_the_search():
+    g = _chain(5)
+    assert g.find_cycle("leads_to", among={"story.s0", "story.s1"}) is None

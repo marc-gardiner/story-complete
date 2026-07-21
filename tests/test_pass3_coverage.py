@@ -2,6 +2,7 @@
 from pathlib import Path
 
 import pytest
+from nsm._graph import UniverseGraph
 from nsm._node_io import Issue, NodeFile
 from nsm._pass3_coverage import (
     _p3_check_object_coverage,
@@ -19,19 +20,31 @@ def _make_node(node_id, node_type="scene", extra=None):
                     node_type=node_type, header=h, filename=f"{node_id}.md", prose="")
 
 
+def _graph(*nodes):
+    """Build a real graph from these nodes — object coverage reads `exercises` edges.
+
+    The check takes a graph rather than a scene dict since slice 3; constructing one
+    here keeps the unit test exercising the same path the validator does, instead of a
+    hand-built stand-in that could drift from it.
+    """
+    return UniverseGraph.build({n.node_id: n for n in nodes})
+
+
 # ─── object coverage ─────────────────────────────────────────────────────────
 
 def test_object_without_scene_blocks_when_stories_active():
     obj = _make_node("object.foo", node_type="object")
     issues = []
-    _p3_check_object_coverage({}, {"object.foo": obj}, has_active_stories=True, issues=issues)
+    _p3_check_object_coverage(_graph(obj), {"object.foo": obj},
+                              has_active_stories=True, issues=issues)
     assert any(i.severity == "block" for i in issues)
 
 
 def test_object_without_scene_warns_when_no_stories():
     obj = _make_node("object.foo", node_type="object")
     issues = []
-    _p3_check_object_coverage({}, {"object.foo": obj}, has_active_stories=False, issues=issues)
+    _p3_check_object_coverage(_graph(obj), {"object.foo": obj},
+                              has_active_stories=False, issues=issues)
     assert any(i.severity == "warn" for i in issues)
 
 
@@ -41,7 +54,7 @@ def test_object_exercised_by_scene_no_issue():
     scene = _make_node("scene.a", extra={"object": "object.foo"})
     obj = _make_node("object.foo", node_type="object")
     issues = []
-    _p3_check_object_coverage({"scene.a": scene}, {"object.foo": obj},
+    _p3_check_object_coverage(_graph(scene, obj), {"object.foo": obj},
                                has_active_stories=True, issues=issues)
     assert issues == []
 
@@ -51,7 +64,7 @@ def test_dependency_object_excluded():
     top = _make_node("object.top", node_type="object",
                      extra={"connections": {"depends_on": ["object.dep"]}})
     issues = []
-    _p3_check_object_coverage({}, {"object.dep": dep, "object.top": top},
+    _p3_check_object_coverage(_graph(dep, top), {"object.dep": dep, "object.top": top},
                                has_active_stories=True, issues=issues)
     ids = [i.node_id for i in issues]
     assert "object.dep" not in ids
