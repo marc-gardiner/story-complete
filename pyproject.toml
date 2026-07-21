@@ -28,6 +28,10 @@ nsm-validate = "nsm._cli:main"
 nsm-context = "tools.nsm_context:main"
 nsm-serialize = "tools.serialize:main"
 nsm-ratify = "nsm._ratify:main"
+# Installed unconditionally, but needs the [mcp] extra to run. The alternative —
+# declaring it only when the extra is present — is not something entry points can
+# express, and a plugin's .mcp.json needs a stable command name either way.
+nsm-mcp = "tools.mcp_server:main"
 
 [tool.setuptools]
 packages = ["nsm", "tools"]

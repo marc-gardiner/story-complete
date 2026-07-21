@@ -5,10 +5,14 @@ tools/mcp_server.py — Story Complete MCP server
 Wraps validate.py, serialize.py, and nsm_context.py as MCP tools.
 
 Local usage (stdio, no auth):
-    python tools/mcp_server.py
+    nsm-mcp                      # console script; needs the [mcp] extra
+    python tools/mcp_server.py   # equivalent, from a clone
 
 Hosted usage (HTTP/SSE, configure via env):
-    MCP_TRANSPORT=streamable-http MCP_HOST=0.0.0.0 MCP_PORT=8000 python tools/mcp_server.py
+    MCP_TRANSPORT=streamable-http MCP_HOST=0.0.0.0 MCP_PORT=8000 nsm-mcp
+
+The console script is what a plugin's `.mcp.json` can name. An absolute path to this
+file is machine-specific and cannot be distributed to anyone else.
 """
 
 from __future__ import annotations
@@ -39,10 +43,20 @@ for _p in (_NSM_DIR, _TOOLS_DIR):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-from mcp.server.fastmcp import FastMCP
-from starlette.middleware.base import BaseHTTPMiddleware
-from starlette.requests import Request
-from starlette.responses import JSONResponse
+# The MCP SDK is an optional extra, but `nsm-mcp` is installed unconditionally with
+# the engine — so a base install reaches this import and fails here. Name the extra
+# rather than leaving a bare ModuleNotFoundError: whoever runs `nsm-mcp` is the person
+# least likely to know that `mcp` is a package they were meant to have.
+try:
+    from mcp.server.fastmcp import FastMCP
+    from starlette.middleware.base import BaseHTTPMiddleware
+    from starlette.requests import Request
+    from starlette.responses import JSONResponse
+except ModuleNotFoundError as _exc:
+    raise ModuleNotFoundError(
+        "the MCP server needs the optional extra: pip install 'story-complete[mcp]'"
+        f" (missing: {_exc.name})"
+    ) from _exc
 
 import nsm.validate as _validate_mod  # type: ignore  (nsm/validate.py)
 import tools.serialize as _serialize_mod  # type: ignore  (tools/serialize.py)
@@ -265,7 +279,13 @@ class _ApiKeyMiddleware(BaseHTTPMiddleware):
 
 # ─── Entry point ──────────────────────────────────────────────────────────────
 
-if __name__ == "__main__":
+def main() -> None:
+    """Start the server.
+
+    Both invocation paths land here: the `nsm-mcp` console script calls it directly,
+    and `python tools/mcp_server.py` reaches it through the package re-entry at the
+    top of this file, which preserves `__name__ == "__main__"`.
+    """
     transport = os.environ.get("MCP_TRANSPORT", "stdio")
     host = os.environ.get("MCP_HOST", "127.0.0.1")
     port = int(os.environ.get("MCP_PORT", "8000"))
@@ -279,3 +299,7 @@ if __name__ == "__main__":
         uvicorn.run(app, host=host, port=port)
     else:
         mcp.run(transport=transport, host=host, port=port)
+
+
+if __name__ == "__main__":
+    main()
