@@ -55,6 +55,17 @@ jobs:
           /tmp/engine-venv/bin/nsm-validate --test
           /tmp/engine-venv/bin/nsm-context export --universe three-pigs
 
+          # nsm-mcp installs with the engine but needs the [mcp] extra, which this
+          # venv deliberately does not have. It must fail saying so — a bare
+          # ModuleNotFoundError tells the person running it nothing they can act on.
+          if timeout 30 /tmp/engine-venv/bin/nsm-mcp </dev/null 2>/tmp/mcp-err.txt; then
+            echo "nsm-mcp started in a base install; the [mcp] extra is not optional after all"
+            exit 1
+          fi
+          grep -q "story-complete\[mcp\]" /tmp/mcp-err.txt || {
+            echo "nsm-mcp failed without naming the extra:"; cat /tmp/mcp-err.txt; exit 1
+          }
+
       - name: Upload validation report
         if: always()
         uses: actions/upload-artifact@v4

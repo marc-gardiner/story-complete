@@ -10,6 +10,34 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — Cowork authoring surface, step 1: the MCP server gets a name] — 2026-07-21
+
+**MINOR.** No schema change, no new finding, no change to validation output. First step of
+Goal #17 — see [the implementation plan](plans/cowork-authoring-surface-implementation-plan.md).
+
+Until now the only way to start the MCP server was
+`python /absolute/path/to/tools/mcp_server.py`. That is fine from a clone and unusable in
+anything distributed to anyone else: a plugin's `.mcp.json` declares a *command*, and an
+absolute path is true on exactly one machine.
+
+### Added
+- **`nsm-mcp` — the fifth console entry point** (`tools.mcp_server:main`). The module had
+  no `main()`; its startup lived in an `if __name__ == "__main__":` block. That block is
+  now `main()` with the guard calling it, so the console script and
+  `python tools/mcp_server.py` run the same code rather than diverging later.
+- **A missing-extra error that names the extra.** The MCP SDK is optional
+  (`story-complete[mcp]`) but a console script installs unconditionally with the engine, so
+  a base install has an `nsm-mcp` that cannot run. Entry points cannot be declared
+  conditionally on an extra — the choice is between a good failure and a bad one, not
+  between having the script and not. It now says
+  `pip install 'story-complete[mcp]'` instead of `No module named 'mcp'`.
+- **CI proves both halves.** The packaging smoke test already installed the engine with no
+  extras into a clean venv to prove the spec-repo case; it now also runs `nsm-mcp` there and
+  requires the run to fail *and* to name the extra. A base install that silently gained a
+  working server, or one that failed unhelpfully, fails the build.
+
+---
+
 ## [Unreleased — Continuity Priority 7, slice 3 steps 7/10: the write-back] — 2026-07-18
 
 The loop closes. **BR-CT6 promotes GAP → ACTIVE; BR-S21 is new.** Steps 7 and 10 land
