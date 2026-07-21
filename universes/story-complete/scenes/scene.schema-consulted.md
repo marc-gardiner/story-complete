@@ -74,7 +74,7 @@ They have not run the validator yet. They are in `location.authoring-environment
 
 ## The Interaction
 
-{{character.name}} opens `nsm/meta.schema.yaml` and navigates to the node type they plan to author. They read the `required_header_fields` section: the ID pattern, the required fields, the allowed values. They read the `required_narrative_sections` section: the prose headers that must be present for the node to pass Pass 1. They read the `connections_block` section: which connection types are available and what they mean.
+{{character.name}} opens `nsm/meta.schema.yaml` and navigates to the node type they plan to author. They read the `required_header_fields` section: the ID pattern, the required fields, the allowed values. They read the `required_narrative_sections` section: the prose skeleton the node type is expected to fill. No pass reads that field today, so it shapes the node rather than gating it — but for a scene the skeleton is the test (Rule #2), so a scene that skips it ships without one. They read the `connections_block` section: which connection types are available and what they mean.
 
 They check `nsm/meta.connection-types.yaml` for the edge types relevant to their node: `follows_from`, `leads_to`, `contrasts_with`. They understand the directional semantics: `follows_from` on a scene means another scene enabled this one; the validator reverses this to `leads_to` in edge construction.
 
