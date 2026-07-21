@@ -2,8 +2,8 @@
 {
   "id": "object.obsidian-plugin",
   "type": "object",
-  "version": "1.0",
-  "status": "active",
+  "version": "1.1",
+  "status": "deprecated",
   "owned_by": "story-complete-team",
   "outcomes": {
     "template-inserted": "a new node file has been created from the Obsidian command palette with all required sections and a valid JSON header pre-populated for the selected node type",
@@ -24,9 +24,19 @@
 }
 ```
 
-# Object: The Obsidian Plugin
+# Object: The Obsidian Plugin — deprecated
 
-## What This Does
+## Why This Is Deprecated
+
+**Deprecated 2026-07-21.** The roadmap retired the Obsidian plugin on the grounds that users already have authoring tools and building another one is the wrong bet. This node went on declaring `status: active` for weeks after that decision — the self-model asserting a live capability the product had killed, which is the drift the required sequence exists to catch.
+
+The *role* this object was specced for is real and still wanted: close the gap between authoring and validation for someone who does not live in a terminal. Only the vehicle changed. `object.cowork-authoring-surface` carries that role now, and inherits the two outcomes that survive the change — inline validation feedback, and node creation from a description rather than from JSON.
+
+Two outcomes do not survive. `graph-rendered` was a bet on Obsidian's own graph view; `tools/visualize.py` covers that ground and does not need an editor to do it. `ai-assist-invoked` belonged to `object.llm-authoring-layer` all along and was only ever surfaced here.
+
+The node is kept rather than deleted because it records a decision. What follows is what it declared when it was live.
+
+## What This Did
 
 The Obsidian plugin is the primary distribution channel for Story Complete in Phase 5. It surfaces all four surfaces of the product — schema guidance, validation feedback, graph navigation, and AI-assisted authoring — inside the Obsidian markdown editor, eliminating the context switch between authoring and validation.
 

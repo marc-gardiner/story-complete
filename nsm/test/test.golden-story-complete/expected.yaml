@@ -93,13 +93,9 @@ warnings:
     reason: >
       story has no adversarial scene and no contrasts_with reference to one — failure modes
       are unspecified; story cannot be confirmed testable (INVEST T criterion)
-  - node_id: story.plugin-assisted-authoring
-    pass: 3
-    field: scenes[*].coverage_role
-    severity: warn
-    reason: >
-      story has no adversarial scene and no contrasts_with reference to one — failure modes
-      are unspecified; story cannot be confirmed testable (INVEST T criterion)
+  # story.plugin-assisted-authoring no longer appears here. It gained an adversarial scene
+  # (scene.cowork-validation-silently-skipped) when the Cowork surface replaced the Obsidian
+  # plugin, which is what the INVEST T criterion was asking for.
   - node_id: story.stakeholder-handoff
     pass: 3
     field: scenes[*].coverage_role
@@ -305,7 +301,14 @@ informs:
     reason: >
       story triggers 1 SPIDR dimension (I) — splitting opportunity; no action required
       but splitting may improve delivery granularity (SPIDR 1-dimension inform)
-  - node_id: scene.spec-validated-in-obsidian
+  - node_id: scene.spec-validated-in-cowork
+    pass: 3
+    field: object.connections.depends_on
+    severity: inform
+    reason: >
+      scene's object declares depends_on — I dimension triggered; object has an interface
+      dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
+  - node_id: scene.cowork-validation-silently-skipped
     pass: 3
     field: object.connections.depends_on
     severity: inform
@@ -390,6 +393,7 @@ nodes:
     - location.validation-pipeline
   objects:
     - object.authoring-context
+    - object.cowork-authoring-surface
     - object.execution-connectors
     - object.llm-authoring-layer
     - object.node-schema
@@ -429,6 +433,8 @@ nodes:
     - scene.schema-consulted
     - scene.stale-signature-detected
     - scene.spec-validated-in-obsidian
+    - scene.spec-validated-in-cowork
+    - scene.cowork-validation-silently-skipped
     - scene.summary-extracted
     - scene.telemetry-validated
     - scene.test-suite-generated

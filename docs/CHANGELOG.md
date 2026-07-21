@@ -10,6 +10,51 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — Cowork authoring surface, step 3: the self-model catches up] — 2026-07-21
+
+Corpus only — no engine change, no schema change. Goal #17 step 3.
+
+### Fixed — the self-model was declaring a capability the product had killed
+`object.obsidian-plugin` was `status: active`, declaring four outcomes for a surface the
+roadmap retired ("users have authoring tools; building another one is the wrong bet"). The
+self-model had been asserting a live capability for weeks after the decision that ended it.
+
+### Added
+- **`object.cowork-authoring-surface`** — the role the Obsidian plugin was specced for
+  (close the authoring-validation gap for someone who does not live in a terminal) is real
+  and still wanted; only the vehicle changed. It inherits the two outcomes that survive that
+  change and drops the two that were Obsidian-specific: `graph-rendered` (`visualize.py`
+  covers it without an editor) and `ai-assist-invoked` (which belonged to
+  `object.llm-authoring-layer` all along).
+- **`scene.spec-validated-in-cowork`** — the happy path, replacing the Obsidian scene.
+- **`scene.cowork-validation-silently-skipped`** — the adversarial counterpart, and the
+  reason this is not just a rename. It models the surface producing *no* finding and the
+  author reading that silence as approval. Its expected outcomes are the three commitments
+  that follow: a validation that did not run is reported as not-run and never as clean; no
+  component of the surface claims to enforce; the merge gate reaches what the surface
+  missed. This encodes the central constraint of Goal #17 into the graph rather than leaving
+  it in prose.
+
+### Changed
+- `story.plugin-assisted-authoring` rewritten around both scenes. It **stops emitting the
+  INVEST T warning** — the story now has the adversarial scene the criterion was asking for,
+  which is the gate working rather than the gate being appeased.
+
+### Two things this exercise surfaced about the engine
+- **A typed precondition cannot cross a story boundary.** Pointing the new scenes at
+  `scene.node-authored` with `{source, outcome}` blocked: the source must be in the same
+  story's `scenes[]`, and pulling it in cascades to *its* upstream, and so on. The existing
+  design already answered this — the story declares `entry_conditions` and the scene uses a
+  prose precondition — so both scenes follow the pattern the retired scene used. Worth
+  recording that the prose form is load-bearing here, not laziness.
+- **`status: deprecated` is unusable on an object.** Pass 3's `every_object_has_scene` is
+  blocking and does not skip deprecated nodes (only `stub` is skipped), so a retired
+  capability cannot be marked retired unless a scene is kept alive to exercise it.
+  `scene.spec-validated-in-obsidian` is therefore kept, also deprecated. Needs a rule
+  decision rather than a workaround; not fixed here.
+
+---
+
 ## [Unreleased — Continuity Priority 7, slice 3 steps 7/10: the write-back] — 2026-07-18
 
 The loop closes. **BR-CT6 promotes GAP → ACTIVE; BR-S21 is new.** Steps 7 and 10 land

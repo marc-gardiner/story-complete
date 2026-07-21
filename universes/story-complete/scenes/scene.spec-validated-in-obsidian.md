@@ -2,8 +2,8 @@
 {
   "id": "scene.spec-validated-in-obsidian",
   "type": "scene",
-  "version": "1.0",
-  "status": "active",
+  "version": "1.1",
+  "status": "deprecated",
   "owned_by": "story-complete-team",
   "primary_character": "character.spec-author",
   "location": "location.authoring-environment",
@@ -80,7 +80,13 @@
 }
 ```
 
-# Scene: Spec Validated in Obsidian
+# Scene: Spec Validated in Obsidian — deprecated
+
+**Deprecated 2026-07-21** alongside `object.obsidian-plugin`. The capability this scene
+was the fixture for was retired; the journey it describes continues in
+`scene.spec-validated-in-cowork`, against a different surface. Kept, rather than deleted,
+because an object needs a scene to be exercised by and a retired capability should not have
+to pretend it still has a live one.
 
 ## Setup
 
