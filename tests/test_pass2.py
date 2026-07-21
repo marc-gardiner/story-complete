@@ -130,6 +130,8 @@ def test_story_refs_character_present():
     assert issues == []
 
 
+@pytest.mark.scene("scene.pass2-passed", asserts=["scene.pass2-passed/o3"],
+                   kind="adversarial", nfr_checks=["rule.meta-file-authority"])
 def test_story_refs_stub_scene_in_active_story_blocks():
     scene_stub = _stub("scene.stub", "scene")
     issues = []
@@ -196,6 +198,8 @@ def test_connection_refs_rules_in_effect_missing():
     assert any(i.severity == "block" for i in issues)
 
 
+@pytest.mark.scene("scene.pass2-passed", asserts=["scene.pass2-passed/o4"],
+                   kind="edge-case", nfr_checks=["rule.determinism-boundary"])
 def test_connection_refs_foreshadows_stub_warns():
     stub = _stub("scene.future", "scene")
     issues = []
@@ -336,6 +340,9 @@ def test_run_pass2_scene_missing_refs_blocks():
     assert any(i.severity == "block" for i in issues)
 
 
+@pytest.mark.scene("scene.pass2-passed", asserts=["scene.pass2-passed/o1"],
+                   kind="happy-path",
+                   nfr_checks=["rule.determinism-boundary", "rule.meta-file-authority"])
 def test_run_pass2_scene_clean():
     char = _active("character.x", "character")
     loc = _active("location.y", "location")
