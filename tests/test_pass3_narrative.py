@@ -1,5 +1,6 @@
 """Unit tests for nsm/_pass3_narrative.py — narrative theory checks."""
 from pathlib import Path
+from nsm._graph import UniverseGraph
 from nsm._node_io import Issue, NodeFile
 from nsm._pass3_narrative import (
     _p3_check_greimas_undeclared_actant_role,
@@ -29,7 +30,7 @@ def test_b1_rule_with_actant_roles_not_declared_for_story_warns():
                       extra={"actant_roles": {"story.other": "Donor"}})
     issues = []
     _p3_check_greimas_undeclared_actant_role(
-        nodes={"scene.a": scene, "story.a": story, "rule.x": rule},
+        graph=UniverseGraph.build({"scene.a": scene, "story.a": story, "rule.x": rule}),
         stories={"story.a": story},
         rules={"rule.x": rule},
         issues=issues,
@@ -45,7 +46,7 @@ def test_b1_rule_without_actant_roles_skipped():
     rule = _make_node("rule.x", node_type="rule")
     issues = []
     _p3_check_greimas_undeclared_actant_role(
-        nodes={"scene.a": scene, "story.a": story, "rule.x": rule},
+        graph=UniverseGraph.build({"scene.a": scene, "story.a": story, "rule.x": rule}),
         stories={"story.a": story},
         rules={"rule.x": rule},
         issues=issues,
@@ -62,7 +63,7 @@ def test_b1_story_declared_in_actant_roles_no_warn():
                       extra={"actant_roles": {"story.a": "Helper"}})
     issues = []
     _p3_check_greimas_undeclared_actant_role(
-        nodes={"scene.a": scene, "story.a": story, "rule.x": rule},
+        graph=UniverseGraph.build({"scene.a": scene, "story.a": story, "rule.x": rule}),
         stories={"story.a": story},
         rules={"rule.x": rule},
         issues=issues,
@@ -104,7 +105,7 @@ def test_b4_signal_without_explanation_warns():
     story = _make_node("story.a", node_type="story", extra={"scenes": ["scene.a"]})
     issues = []
     _p3_check_signal_reaction_symmetry(
-        nodes={"scene.a": scene, "story.a": story},
+        graph=UniverseGraph.build({"scene.a": scene, "story.a": story}),
         stories={"story.a": story},
         issues=issues,
     )
@@ -120,7 +121,7 @@ def test_b4_signal_with_explanation_no_warn():
                        extra={"scenes": ["scene.a", "scene.b"]})
     issues = []
     _p3_check_signal_reaction_symmetry(
-        nodes={"scene.a": scene_sig, "scene.b": scene_exp, "story.a": story},
+        graph=UniverseGraph.build({"scene.a": scene_sig, "scene.b": scene_exp, "story.a": story}),
         stories={"story.a": story},
         issues=issues,
     )
@@ -141,7 +142,7 @@ def test_b5_precondition_references_unexposed_outcome_warns():
     })
     issues = []
     _p3_check_genette_focalization(
-        nodes={"object.foo": obj, "scene.a": scene},
+        graph=UniverseGraph.build({"object.foo": obj, "scene.a": scene}),
         scenes={"scene.a": scene},
         issues=issues,
     )
@@ -160,7 +161,7 @@ def test_b5_precondition_references_exposed_outcome_no_warn():
     })
     issues = []
     _p3_check_genette_focalization(
-        nodes={"object.foo": obj, "scene.a": scene},
+        graph=UniverseGraph.build({"object.foo": obj, "scene.a": scene}),
         scenes={"scene.a": scene},
         issues=issues,
     )
@@ -176,7 +177,7 @@ def test_b6_fork_without_two_world_change_outcomes_triggers():
     })
     issues = []
     _p3_check_branching_outcomes_required(
-        nodes={"scene.a": scene},
+        graph=UniverseGraph.build({"scene.a": scene}),
         scenes={"scene.a": scene},
         override="warn",
         issues=issues,
@@ -194,7 +195,7 @@ def test_b6_fork_with_two_outcomes_no_issue():
     })
     issues = []
     _p3_check_branching_outcomes_required(
-        nodes={"scene.a": scene},
+        graph=UniverseGraph.build({"scene.a": scene}),
         scenes={"scene.a": scene},
         override="warn",
         issues=issues,
@@ -209,7 +210,7 @@ def test_b6_genre_suppressed_no_issue():
     })
     issues = []
     _p3_check_branching_outcomes_required(
-        nodes={"scene.a": scene},
+        graph=UniverseGraph.build({"scene.a": scene}),
         scenes={"scene.a": scene},
         override=None,
         issues=issues,

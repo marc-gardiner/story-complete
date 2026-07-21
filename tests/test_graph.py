@@ -155,3 +155,35 @@ def test_find_cycle_is_generic_over_edge_type():
 def test_find_cycle_scope_restricts_the_search():
     g = _chain(5)
     assert g.find_cycle("leads_to", among={"story.s0", "story.s1"}) is None
+
+
+# ── the structural guarantee ─────────────────────────────────────────────────
+
+def test_pass3_context_exposes_no_raw_node_dict():
+    """`c.nodes` is gone, and must stay gone.
+
+    The BR-DP1 bug survived its own fix because 25 of the 40 Pass 3 checks were handed
+    the unpartitioned node dict and each re-filtered on its own. A check that can only
+    reach nodes through the graph cannot silently operate on a partition it did not ask
+    for. Re-adding a raw dict to the context would restore the hazard, so this fails if
+    anyone does.
+    """
+    from nsm._pass3 import _Ctx
+    assert "nodes" not in _Ctx.__slots__, (
+        "_Ctx exposes a raw node dict again — checks must go through c.graph"
+    )
+    assert "graph" in _Ctx.__slots__
+
+
+def test_no_pass3_check_receives_a_raw_node_dict():
+    """No registry row may hand a check anything but the graph for node access."""
+    import re
+    from pathlib import Path
+    src = Path(__file__).resolve().parent.parent / "nsm" / "_pass3.py"
+    table = re.search(r"PASS3_CHECKS.*?\n\)\n", src.read_text(encoding="utf-8"), re.S).group(0)
+    offenders = [
+        name for name, body in
+        re.findall(r'\("([a-z0-9-]+)",.*?lambda c, i: (.*?)\),\n(?=    \(|\)\n)', table, re.S)
+        if "c.nodes" in body
+    ]
+    assert offenders == [], f"checks still handed a raw node dict: {offenders}"

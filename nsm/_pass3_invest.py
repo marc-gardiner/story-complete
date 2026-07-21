@@ -23,6 +23,7 @@ if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
 from ._node_io import Issue, NodeFile
+from ._graph import UniverseGraph
 from ._participation import participates
 from ._common import (
     _get_connections, _get_coverage_roles, _get_story_scenes, gate_severity,
@@ -30,7 +31,7 @@ from ._common import (
 
 
 def _p3_check_invest(
-    nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
+graph: "UniverseGraph", stories: dict[str, NodeFile],
     override_adversarial: Optional[str], issues: list[Issue],
     override_invest_i: Optional[str] = "warn",
     genre: str = "",
@@ -55,11 +56,11 @@ def _p3_check_invest(
         has_adversarial_via_contrasts = False
 
         for sid in story_scene_ids:
-            sn = nodes.get(sid)
+            sn = graph.get(sid)
             if participates(sn):
                 all_roles.update(_get_coverage_roles(sn.header))
                 for cref in _get_connections(sn.header).get("contrasts_with", []):
-                    cnode = nodes.get(cref)
+                    cnode = graph.get(cref)
                     if cnode and "adversarial" in _get_coverage_roles(cnode.header):
                         has_adversarial_via_contrasts = True
 
