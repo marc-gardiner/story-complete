@@ -1,5 +1,7 @@
 """Unit tests for nsm/_pass3_coverage.py — object/character/rule coverage checks."""
 from pathlib import Path
+
+import pytest
 from nsm._node_io import Issue, NodeFile
 from nsm._pass3_coverage import (
     _p3_check_object_coverage,
@@ -33,6 +35,8 @@ def test_object_without_scene_warns_when_no_stories():
     assert any(i.severity == "warn" for i in issues)
 
 
+@pytest.mark.scene("scene.pass3-passed", asserts=["scene.pass3-passed/o4"],
+                   kind="happy-path", nfr_checks=["rule.determinism-boundary"])
 def test_object_exercised_by_scene_no_issue():
     scene = _make_node("scene.a", extra={"object": "object.foo"})
     obj = _make_node("object.foo", node_type="object")
@@ -63,6 +67,8 @@ def test_uncovered_character_warns():
     assert any(i.node_id == "character.alice" for i in issues)
 
 
+@pytest.mark.scene("scene.pass3-passed", asserts=["scene.pass3-passed/o4"],
+                   kind="happy-path", nfr_checks=["rule.determinism-boundary"])
 def test_character_covered_via_story():
     char = _make_node("character.alice", node_type="character")
     story = _make_node("story.onboarding", node_type="story",
@@ -92,6 +98,8 @@ def test_uncovered_rule_warns():
     assert any(i.node_id == "rule.privacy" for i in issues)
 
 
+@pytest.mark.scene("scene.pass3-passed", asserts=["scene.pass3-passed/o4"],
+                   kind="happy-path", nfr_checks=["rule.determinism-boundary"])
 def test_covered_rule_no_warn():
     rule = _make_node("rule.privacy", node_type="rule")
     scene = _make_node("scene.a",

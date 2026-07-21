@@ -1,5 +1,7 @@
 """Unit tests for nsm/_pass3_telemetry.py — instrumentation registry checks."""
 from pathlib import Path
+
+import pytest
 from unittest.mock import patch
 from nsm._node_io import Issue, NodeFile
 from nsm._pass3_telemetry import _p3_check_telemetry
@@ -44,6 +46,9 @@ def test_t1_unregistered_event_warns():
     assert any(i.severity == "warn" and "unknown.event" in i.reason for i in issues)
 
 
+@pytest.mark.scene("scene.telemetry-validated",
+                   asserts=["scene.telemetry-validated/o1"], kind="happy-path",
+                   nfr_checks=["rule.determinism-boundary"])
 def test_t1_registered_event_no_warn():
     scene = _make_node("scene.a", extra={
         "expected_outcomes": [{"telemetry": {"event": "known.event"}}]
@@ -101,6 +106,9 @@ def test_telemetry_gaps_lists_the_unbound_outcomes():
     assert telemetry_gaps({"scene.a": scene}) == [("scene.a", "scene.a/o2")]
 
 
+@pytest.mark.scene("scene.telemetry-validated",
+                   asserts=["scene.telemetry-validated/o2"], kind="happy-path",
+                   nfr_checks=["rule.determinism-boundary"])
 def test_t3_blocking_outcome_with_telemetry_no_warn():
     scene = _make_node("scene.a", extra={
         "expected_outcomes": [{
@@ -116,6 +124,9 @@ def test_t3_blocking_outcome_with_telemetry_no_warn():
 
 # ─── T4: coverage summary emitted ────────────────────────────────────────────
 
+@pytest.mark.scene("scene.telemetry-validated",
+                   asserts=["scene.telemetry-validated/o3"], kind="happy-path",
+                   nfr_checks=["rule.determinism-boundary"])
 def test_t4_coverage_inform_emitted_when_blocking_outcomes_present():
     scene = _make_node("scene.a", extra={
         "expected_outcomes": [{"severity": "blocking", "outcome": "x",

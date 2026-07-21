@@ -155,6 +155,9 @@ def _write_node(tmp_path: Path) -> Path:
     return p
 
 
+@pytest.mark.scene("scene.node-ratified", asserts=["scene.node-ratified/o1"],
+                   kind="happy-path",
+                   nfr_checks=["rule.determinism-boundary", "rule.schema-conformance"])
 def test_sign_writes_matching_signature(tmp_path):
     p = _write_node(tmp_path)
     sha = sign(p, by="Tester", on="2026-07-17")
@@ -163,6 +166,8 @@ def test_sign_writes_matching_signature(tmp_path):
     assert content_hash(p.read_text(encoding="utf-8")) == sha
 
 
+@pytest.mark.scene("scene.node-ratified", asserts=["scene.node-ratified/o3"],
+                   kind="happy-path", nfr_checks=["rule.determinism-boundary"])
 def test_sign_is_idempotent_on_content(tmp_path):
     p = _write_node(tmp_path)
     assert sign(p, by="A", on="2026-07-16") == sign(p, by="B", on="2026-07-17")
@@ -188,19 +193,38 @@ def _issues_for(tmp_path):
     return run_pass1(load_nodes(tmp_path))
 
 
-def test_valid_signature_is_silent_and_counted(tmp_path):
+def _signed_universe(tmp_path) -> Path:
     p = _write_node(tmp_path)
     sign(p, by="Tester", on="2026-07-17")
     (tmp_path / "universe.t.md").write_text(
         '```json\n{"id": "universe.t", "type": "universe", "version": "1.0",\n'
         ' "status": "active", "owned_by": "t", "genre": "product-spec",\n'
         ' "universe_role": "test-fixture"}\n```\n', encoding="utf-8")
-    issues = _issues_for(tmp_path)
-    assert not [i for i in issues if i.severity == "block"]
-    informs = [i for i in issues if i.rule_id == "schema.ratification-coverage"]
+    return p
+
+
+@pytest.mark.scene("scene.node-ratified", asserts=["scene.node-ratified/o2"],
+                   kind="happy-path", nfr_checks=["rule.schema-conformance"])
+def test_valid_signature_is_silent(tmp_path):
+    """A signature that still matches its node produces no finding at all."""
+    _signed_universe(tmp_path)
+    assert not [i for i in _issues_for(tmp_path) if i.severity == "block"]
+
+
+@pytest.mark.scene("scene.node-ratified", asserts=["scene.node-ratified/o4"],
+                   kind="happy-path", nfr_checks=["rule.determinism-boundary"])
+def test_signature_coverage_is_reported_as_an_inform(tmp_path):
+    """The engine reports N of M signed; whether that number is acceptable is policy."""
+    _signed_universe(tmp_path)
+    informs = [i for i in _issues_for(tmp_path)
+               if i.rule_id == "schema.ratification-coverage"]
     assert len(informs) == 1 and "1 of 2 nodes signed" in informs[0].reason
 
 
+@pytest.mark.scene("scene.stale-signature-detected",
+                   asserts=["scene.stale-signature-detected/o1"],
+                   kind="adversarial",
+                   nfr_checks=["rule.determinism-boundary", "rule.schema-conformance"])
 def test_stale_signature_blocks(tmp_path):
     p = _write_node(tmp_path)
     sign(p, by="Tester", on="2026-07-17")
@@ -212,10 +236,43 @@ def test_stale_signature_blocks(tmp_path):
     assert blocks[0].field == "ratified.sha" and blocks[0].severity == "block"
 
 
+@pytest.mark.scene("scene.stale-signature-detected",
+                   asserts=["scene.stale-signature-detected/o2"],
+                   kind="adversarial", nfr_checks=["rule.schema-conformance"])
 def test_unsigned_node_is_not_a_finding(tmp_path):
     _write_node(tmp_path)
     assert not [i for i in _issues_for(tmp_path)
                 if "ratif" in i.field or "ratif" in (i.rule_id or "")]
+
+
+@pytest.mark.scene("scene.stale-signature-detected",
+                   asserts=["scene.stale-signature-detected/o3"],
+                   kind="adversarial", nfr_checks=["rule.determinism-boundary"])
+def test_matching_signature_produces_no_staleness_finding(tmp_path):
+    """The check speaks only when the record and the content disagree."""
+    _signed_universe(tmp_path)
+    assert not [i for i in _issues_for(tmp_path)
+                if i.rule_id == "schema.stale-ratification-signature"]
+
+
+@pytest.mark.scene("scene.stale-signature-detected",
+                   asserts=["scene.stale-signature-detected/o4"],
+                   kind="adversarial", nfr_checks=["rule.schema-conformance"])
+def test_resigning_the_edited_node_clears_the_block(tmp_path):
+    """A fresh sha over the current content restores the claim to truth.
+
+    The scene declared this outcome and nothing exercised it — found by tagging.
+    """
+    p = _write_node(tmp_path)
+    sign(p, by="Tester", on="2026-07-17")
+    p.write_text(p.read_text(encoding="utf-8") + "\nEdited after approval.\n",
+                 encoding="utf-8")
+    assert [i for i in _issues_for(tmp_path)
+            if i.rule_id == "schema.stale-ratification-signature"]
+
+    sign(p, by="Tester", on="2026-07-18")
+    assert not [i for i in _issues_for(tmp_path)
+                if i.rule_id == "schema.stale-ratification-signature"]
 
 
 def test_unverifiable_block_blocks(tmp_path):

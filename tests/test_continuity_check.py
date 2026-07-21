@@ -94,6 +94,9 @@ def test_a_fully_covered_suite_produces_no_findings():
     assert report["layers_run"] == [0, 1, 2, 3]
 
 
+@pytest.mark.scene("scene.conformance-report-produced",
+                   asserts=["scene.conformance-report-produced/o1"], kind="happy-path",
+                   nfr_checks=["rule.determinism-boundary", "rule.scene-as-fixture"])
 def test_a_clean_report_states_coverage_per_scene_and_per_outcome():
     """scene.conformance-report-produced — the report says what it checked."""
     report = check(_plan(), _manifest())
@@ -146,6 +149,9 @@ def test_stub_and_deprecated_scenes_are_not_required_to_be_covered():
 
 # ── BR-CT3 (Layer 3, block): every outcome maps to an assertion ──────────────
 
+@pytest.mark.scene("scene.conformance-gap-detected",
+                   asserts=["scene.conformance-gap-detected/o1"], kind="adversarial",
+                   nfr_checks=["rule.determinism-boundary", "rule.scene-as-fixture"])
 def test_an_unasserted_outcome_blocks():
     """test.continuity-unasserted-outcome — BR-CT3, and scene.conformance-gap-detected/o1.
 
@@ -180,6 +186,9 @@ def test_every_outcome_is_load_bearing_with_no_severity_to_exempt_one():
     )
 
 
+@pytest.mark.scene("scene.conformance-report-produced",
+                   asserts=["scene.conformance-report-produced/o5"], kind="adversarial",
+                   nfr_checks=["rule.determinism-boundary", "rule.scene-as-fixture"])
 def test_an_untraceable_scene_is_reported_unknown_not_passing():
     """A prose-only scene has no stable IDs, so Layer 3 cannot run on it. Saying so is
     the honest answer; reporting it clean would be a green run that checked nothing."""
@@ -277,6 +286,9 @@ def test_a_scene_below_a_sub_one_threshold_still_blocks():
 
 # ── The violation contract (scene.conformance-gap-detected/o2, /o3) ──────────
 
+@pytest.mark.scene("scene.conformance-gap-detected",
+                   asserts=["scene.conformance-gap-detected/o2"], kind="happy-path",
+                   nfr_checks=["rule.determinism-boundary", "rule.scene-as-fixture"])
 def test_every_finding_is_a_machine_readable_object():
     """gap/o2 — never a prose summary the receiving harness must interpret."""
     report = check(_plan(), _manifest(tests=[]))
@@ -289,6 +301,9 @@ def test_every_finding_is_a_machine_readable_object():
         assert finding["severity"] in ("block", "warn")
 
 
+@pytest.mark.scene("scene.conformance-gap-detected",
+                   asserts=["scene.conformance-gap-detected/o3"], kind="happy-path",
+                   nfr_checks=["rule.determinism-boundary", "rule.scene-as-fixture"])
 def test_the_next_instruction_is_rendered_by_template_not_generated():
     """gap/o3 — deterministic, reproducible, free of LLM-generated text.
 
@@ -316,6 +331,9 @@ def test_rendering_is_a_pure_function_of_the_findings():
     assert render_agent_instructions(a) == render_agent_instructions(b)
 
 
+@pytest.mark.scene("scene.conformance-gap-detected",
+                   asserts=["scene.conformance-gap-detected/o4"], kind="happy-path",
+                   nfr_checks=["rule.determinism-boundary", "rule.scene-as-fixture"])
 def test_detection_is_reproducible():
     """gap/o4 — the same manifest and the same plan produce the same finding."""
     a = check(_plan(), _manifest(tests=[]))
@@ -323,6 +341,9 @@ def test_detection_is_reproducible():
     assert json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
 
 
+@pytest.mark.scene("scene.conformance-report-produced",
+                   asserts=["scene.conformance-report-produced/o4"], kind="happy-path",
+                   nfr_checks=["rule.determinism-boundary", "rule.scene-as-fixture"])
 def test_findings_are_ordered_deterministically():
     """Two runs must not merely contain the same findings — they must list them in the
     same order, or a consuming diff churns."""
