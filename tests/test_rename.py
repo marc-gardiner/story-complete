@@ -215,16 +215,20 @@ def test_partial_write_is_rolled_back(universe, monkeypatch):
     plan = plan_rename(nodes, "scene.one", "scene.opening")
     before = {p: p.read_bytes() for p in universe.rglob("*.md")}
 
-    real_write = Path.write_text
+    # Patch the module's own writer rather than Path.write_text: the IO goes through
+    # _write so line endings are never translated, and a test reaching past it would
+    # pass while testing nothing.
+    import nsm._rename as rename_mod
+    real_write = rename_mod._write
     calls = {"n": 0}
 
-    def flaky(self, *a, **kw):
+    def flaky(path, text):
         calls["n"] += 1
         if calls["n"] > 1:
             raise OSError("disk full")
-        return real_write(self, *a, **kw)
+        return real_write(path, text)
 
-    monkeypatch.setattr(Path, "write_text", flaky)
+    monkeypatch.setattr(rename_mod, "_write", flaky)
     from nsm._rename import apply_rename
     with pytest.raises(RenameError, match="rolled back"):
         apply_rename(plan)
@@ -269,14 +273,30 @@ def test_rename_round_trips_byte_for_byte(universe):
     assert {p.name: p.read_bytes() for p in universe.rglob("*.md")} == before
 
 
-def test_crlf_line_endings_survive(universe):
-    """Windows checkouts are the common case here; the write must not normalise them."""
+@pytest.mark.parametrize("eol", ["\n", "\r\n"], ids=["lf", "crlf"])
+def test_line_endings_are_never_translated(universe, eol):
+    """Whatever the file had, it keeps — on every platform, in both directions.
+
+    The original test checked CRLF only, and passed on Windows for the wrong reason.
+    `read_text()` opens in universal-newline mode, so CRLF became LF *in memory* before
+    any write happened; `write_text()` then translated LF back to os.linesep. On Windows
+    the two cancelled; on Linux CI only the first happened and CRLF files were flattened.
+
+    The same pair silently rewrote **LF files as CRLF** on Windows — a rename changing
+    line endings it was never asked to touch (BR-W3) — and no test was watching that
+    direction. Parametrising both is what makes the platform accident visible.
+    """
     path = universe / "objects/object.helper.md"
-    path.write_bytes(path.read_text(encoding="utf-8").replace("\n", "\r\n").encode("utf-8"))
+    body = path.read_bytes().decode("utf-8").replace("\r\n", "\n").replace("\n", eol)
+    path.write_bytes(body.encode("utf-8"))
+    before = path.read_bytes()
+
     rename_node(universe, "object.widget", "object.gadget")
-    raw = path.read_bytes()
-    assert b"\r\n" in raw and b"object.gadget" in raw
-    assert raw.count(b"\n") == raw.count(b"\r\n"), "line endings were rewritten"
+
+    after = path.read_bytes()
+    assert b"object.gadget" in after, "the rename did not happen"
+    assert after.count(b"\r\n") == before.count(b"\r\n"), "CRLF count changed"
+    assert after.count(b"\n") == before.count(b"\n"), "newline count changed"
 
 
 def test_an_id_embedded_in_a_longer_string_is_left_alone(universe):
