@@ -47,9 +47,31 @@ from ._graph import UniverseGraph
 # TYPE_PREFIXES is the same map Pass 1 infers a node's type from (BR-S1); reusing it
 # is what keeps a renamed id one the validator will accept.
 from ._node_io import TYPE_PREFIXES, NodeFile, load_nodes
-from ._node_write import rewrite_header
 
 _KEBAB_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+
+
+# ─── File IO that does not translate line endings ────────────────────────────
+#
+# `Path.read_text()` opens in universal-newline mode, so CRLF becomes LF *in the
+# returned string* — the original is gone before any write is reached. `write_text()`
+# then translates LF to os.linesep. The two cancel on Windows and do not on Linux, so
+# a rename flattened CRLF files to LF on CI while passing locally, and separately
+# rewrote LF files as CRLF on Windows. Both are the same defect: a rename changing
+# line endings it was never asked to touch (BR-W3).
+#
+# `newline=""` disables translation in both directions. Bytes in, bytes out.
+
+def _read(path: Path, errors: str = "strict") -> str:
+    # `Path.read_text()` only grew a `newline` parameter in 3.13; pyproject requires
+    # 3.11, so the file object is opened directly rather than depending on it.
+    with path.open("r", encoding="utf-8", errors=errors, newline="") as fh:
+        return fh.read()
+
+
+def _write(path: Path, text: str) -> None:
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        fh.write(text)
 
 
 class RenameError(Exception):
@@ -224,7 +246,7 @@ def plan_rename(nodes: dict, old_id: str, new_id: str) -> RenamePlan:
             # Cannot rewrite a header that would not parse. Refuse the whole rename
             # rather than half-do it: a broken file that mentions the old id is a
             # dangling reference this tool would have created.
-            raw = other.path.read_text(encoding="utf-8", errors="replace")
+            raw = _read(other.path, errors="replace")
             if old_id in raw:
                 raise RenameError(
                     f"'{nid}' has an unreadable header (BR-S18) and mentions "
@@ -238,7 +260,7 @@ def plan_rename(nodes: dict, old_id: str, new_id: str) -> RenamePlan:
         if count == 0:
             continue
 
-        raw = other.path.read_text(encoding="utf-8")
+        raw = _read(other.path)
         was_signed = bool(other.header.get("ratified"))
 
         # The textual edit performs it without reformatting anything else.
@@ -298,15 +320,15 @@ def apply_rename(plan: RenamePlan) -> None:
     try:
         for path, text in plan._writes.items():
             if path.exists():
-                originals[path] = path.read_text(encoding="utf-8")
-            path.write_text(text, encoding="utf-8")
+                originals[path] = _read(path)
+            _write(path, text)
             written.append(path)
         if plan.old_path.exists() and plan.old_path != plan.new_path:
             plan.old_path.unlink()
     except OSError as exc:
         for path in written:
             if path in originals:
-                path.write_text(originals[path], encoding="utf-8")
+                _write(path, originals[path])
             elif path.exists():
                 path.unlink()
         raise RenameError(f"rename failed and was rolled back: {exc}") from exc

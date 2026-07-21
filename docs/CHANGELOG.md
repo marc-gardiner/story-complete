@@ -58,6 +58,21 @@ carrying the old prefix, and Pass 1 blocked on it. The synthetic fixture had no
 derived identifier looks like ordinary data until the rule that derives it fires. BR-W4
 covers it, and two universes are now renamed end-to-end in the test suite.
 
+### Fixed — line endings were being translated in both directions
+Caught by CI on Linux, where `test_crlf_line_endings_survive` failed. The diagnosis that
+`write_text()` was to blame was half the story: **`read_text()` opens in universal-newline
+mode**, so CRLF became LF *in memory* before any write was reached, and `write_text()` then
+translated LF to `os.linesep`. On Windows the two cancelled and the test passed; on Linux
+only the first happened and CRLF files were flattened. A write-side-only fix would have
+produced LF on both platforms and failed everywhere.
+
+The same pair had a second, unreported effect: on Windows a rename **rewrote LF files as
+CRLF** — line endings changed that nobody asked to change (BR-W3), with no test watching
+that direction. Both reads and writes now open with `newline=""`, so bytes in are bytes out.
+
+The test is parametrised over both endings, which is what makes the platform accident
+visible: the `lf` case fails against the old implementation even on Windows.
+
 ### What it deliberately will not do
 - **Re-sign.** A rename invalidates any `ratified` signature on the node and on every node
   referencing it (BR-S19). Those are reported by name and left broken; renewing on the
