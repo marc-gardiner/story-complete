@@ -2,28 +2,33 @@
 {
   "id": "story.plugin-assisted-authoring",
   "type": "story",
-  "version": "1.0",
+  "version": "1.1",
   "status": "active",
   "owned_by": "story-complete-team",
   "character": "character.spec-author",
   "story_type": "core-journey",
   "scenes": [
-    "scene.spec-validated-in-obsidian"
+    "scene.spec-validated-in-cowork",
+    "scene.cowork-validation-silently-skipped"
   ],
   "entry_conditions": [
     "node-authored: at least one node file exists in the universe directory (scene.node-authored outcome)"
   ],
   "world_effects": [
-    "the spec-author has corrected a validation issue without leaving the Obsidian editor",
-    "the authoring-validation feedback loop is demonstrated as a single-surface workflow — no terminal context switch required for iterative schema conformance"
+    "the author has corrected the model and re-validated inside one surface, without writing JSON and without opening a terminal",
+    "the author knows what the surface guarantees and what it does not — feedback, never enforcement; the merge gate is the gate"
   ],
   "emotional_arc": [
     {
-      "scene": "scene.spec-validated-in-obsidian",
-      "beat": "compression — the feedback loop collapses from a context switch to a keystroke; what used to be a task boundary (stop authoring, open terminal, run validator, read output, return to editor) is now a save event"
+      "scene": "scene.spec-validated-in-cowork",
+      "beat": "compression — the feedback loop collapses from a context switch into the conversation the author was already having; a finding arrives as a question about the product rather than as an error about a file"
+    },
+    {
+      "scene": "scene.cowork-validation-silently-skipped",
+      "beat": "disillusion, and the useful kind — the surface goes quiet and the author learns that silence is not a pass. Trust moves from the surface to the merge gate, which is where it should have been"
     }
   ],
-  "tags": ["story-complete", "product-governance", "phase-5"],
+  "tags": ["story-complete", "product-governance"],
   "connections": {
     "leads_to": ["story.validation-driven-iteration"],
     "contrasts_with": ["story.spec-authoring"]
@@ -35,27 +40,34 @@
 
 ## The Journey
 
-{{character.name}} has been authoring universe nodes in the Obsidian markdown editor. Authoring and validation have been two separate surfaces: write in Obsidian, open a terminal, run `python nsm/validate.py`, read the output, return to Obsidian, correct, repeat.
+{{character.name}} is a product manager. Authoring and validation have always been two surfaces for them, and the second one was a terminal — which meant, in practice, that validation was somebody else's job and arrived days later as a comment on a ticket.
 
-Phase 5 collapses this loop. The Obsidian plugin surfaces validation results inline — inline Pass 1 annotations appear on file save, broken reference highlights appear on the broken ID in the connections block, INVEST and SPIDR signals appear in the sidebar panel.
+The plugin collapses that. It is installed once and present in every project afterwards: an authoring skill that knows the narrative model, and the validator itself reachable from the conversation. {{character.name}} describes a scene in prose. The structure is written for them. The passes run against the folder they are working in.
 
-{{character.name}} authors a node. They save. The plugin runs validation. A Pass 1 failure appears inline: a missing `owned_by` field is highlighted in the JSON header. {{character.name}} adds the field without leaving the editor. They save again. The highlight clears. The panel shows `Pass 1 PASS`.
+Then a finding arrives — and the shape of it is the point. Not a rule ID and a field path, but a question: *this scene assumes the candidate already has a match to review, and nothing in the model produces one yet.* {{character.name}} recognises a gap that survived three sprint plannings because nobody was ever forced to say when matching happens. They answer it. The model gets a scene it was missing.
 
-The feedback loop that used to span two surfaces and require a context switch now happens within a single editor session. The spec-author's attention never leaves the authoring surface.
+The second half of the journey is less comfortable and more important. In another session the surface goes quiet — a policy, a session mode, a dropped hook, it does not matter which, and {{character.name}} cannot tell which. No finding appears, and for a while they read that as approval. The pull request tells them otherwise.
+
+What they end up with is a correct model of their own tooling: the surface gives them fast feedback where they are already working, and the merge gate is what actually guarantees anything. Those are two different promises, and believing the first is the second is the failure this story exists to prevent.
 
 ## How We Know It Worked
 
-- The spec-author corrected at least one validation issue (Pass 1, 2, or 3) without opening a terminal
-- Inline annotations appeared within 2 seconds of file save — the feedback latency does not force a context switch
-- Re-saving after a correction cleared the resolved annotation — stale results are not persisted
-- The spec-author can complete a full authoring session (node authored, validated, connections verified) without leaving the Obsidian editor
+- The author corrected at least one validation finding without opening a terminal and without writing JSON
+- Every finding they saw was in plain language — no rule ID, no field path
+- An unsatisfiable precondition was raised as a question about the missing scene, not resolved by inventing one
+- A session in which validation did not run was reported as not-run, and the author did not read the silence as a pass
+- Nothing in the surface — skill, manifest, or reported result — described it as a gate
 
 ## Where It Can Go Wrong
 
-The most significant failure mode is slow inline validation. If the plugin takes 15 seconds to re-run the validator after each save, the spec-author will open a terminal rather than wait. The Phase 5 target: Pass 1 within 500ms (single-file re-parse), Pass 2 within 2s (universe reference scan), Pass 3 deferred or shown with a loading indicator.
+The most damaging failure is invention. Asked to make a check pass, the surface authors the missing upstream scene instead of surfacing the gap. The finding disappears and the gap does not, and the exercise has produced the opposite of its value: the graph now hides an unmade decision behind a scene nobody chose to have.
 
-The second failure mode is false positives. A broken reference annotation that does not correspond to a real failure — because the node index is stale — erodes trust. The spec-author begins to ignore inline feedback. The plugin must surface a "last indexed at" timestamp and a manual re-index command to restore confidence when the spec-author suspects stale results.
+The second is a claimed guarantee. If the packaging says every edit is checked and the mechanism that would check it is silently unavailable, the claim is false wherever it is installed and nobody finds out — a silent check fails silently by definition. The surface therefore claims feedback and nothing more, and the merge gate carries the guarantee.
+
+The third is slow trust decay in the other direction. Findings that arrive untranslated cost the author a step rather than saving one, and an author who has to ask what a finding means twice will stop reading them.
 
 ## Connections
 
-This story leads to `story.validation-driven-iteration` — the plugin's inline Pass 3 output supplements but does not replace the full pipeline validation. It contrasts with `story.spec-authoring` — both involve authoring nodes and running validation; this story adds the closed feedback loop that Phase 5 introduces.
+Leads to `story.validation-driven-iteration` — feedback in the authoring surface supplements the full pipeline; it does not replace it. Contrasts with `story.spec-authoring`, where the same author validates from a terminal: the nodes and the passes are identical, and only the surface and the vocabulary differ.
+
+This story was rewritten when the Obsidian plugin was retired (see `object.obsidian-plugin`, deprecated 2026-07-21). The journey it describes — closing the authoring-validation loop for someone who does not live in a terminal — is unchanged. The vehicle is not.

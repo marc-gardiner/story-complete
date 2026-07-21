@@ -10,31 +10,48 @@ written; a changelog records what was true at the time.
 
 ---
 
-## [Unreleased — Cowork authoring surface, step 1: the MCP server gets a name] — 2026-07-21
+## [Unreleased — Cowork authoring surface, step 3: the self-model catches up] — 2026-07-21
 
-**MINOR.** No schema change, no new finding, no change to validation output. First step of
-Goal #17 — see [the implementation plan](plans/cowork-authoring-surface-implementation-plan.md).
+Corpus only — no engine change, no schema change. Goal #17 step 3.
 
-Until now the only way to start the MCP server was
-`python /absolute/path/to/tools/mcp_server.py`. That is fine from a clone and unusable in
-anything distributed to anyone else: a plugin's `.mcp.json` declares a *command*, and an
-absolute path is true on exactly one machine.
+### Fixed — the self-model was declaring a capability the product had killed
+`object.obsidian-plugin` was `status: active`, declaring four outcomes for a surface the
+roadmap retired ("users have authoring tools; building another one is the wrong bet"). The
+self-model had been asserting a live capability for weeks after the decision that ended it.
 
 ### Added
-- **`nsm-mcp` — the fifth console entry point** (`tools.mcp_server:main`). The module had
-  no `main()`; its startup lived in an `if __name__ == "__main__":` block. That block is
-  now `main()` with the guard calling it, so the console script and
-  `python tools/mcp_server.py` run the same code rather than diverging later.
-- **A missing-extra error that names the extra.** The MCP SDK is optional
-  (`story-complete[mcp]`) but a console script installs unconditionally with the engine, so
-  a base install has an `nsm-mcp` that cannot run. Entry points cannot be declared
-  conditionally on an extra — the choice is between a good failure and a bad one, not
-  between having the script and not. It now says
-  `pip install 'story-complete[mcp]'` instead of `No module named 'mcp'`.
-- **CI proves both halves.** The packaging smoke test already installed the engine with no
-  extras into a clean venv to prove the spec-repo case; it now also runs `nsm-mcp` there and
-  requires the run to fail *and* to name the extra. A base install that silently gained a
-  working server, or one that failed unhelpfully, fails the build.
+- **`object.cowork-authoring-surface`** — the role the Obsidian plugin was specced for
+  (close the authoring-validation gap for someone who does not live in a terminal) is real
+  and still wanted; only the vehicle changed. It inherits the two outcomes that survive that
+  change and drops the two that were Obsidian-specific: `graph-rendered` (`visualize.py`
+  covers it without an editor) and `ai-assist-invoked` (which belonged to
+  `object.llm-authoring-layer` all along).
+- **`scene.spec-validated-in-cowork`** — the happy path, replacing the Obsidian scene.
+- **`scene.cowork-validation-silently-skipped`** — the adversarial counterpart, and the
+  reason this is not just a rename. It models the surface producing *no* finding and the
+  author reading that silence as approval. Its expected outcomes are the three commitments
+  that follow: a validation that did not run is reported as not-run and never as clean; no
+  component of the surface claims to enforce; the merge gate reaches what the surface
+  missed. This encodes the central constraint of Goal #17 into the graph rather than leaving
+  it in prose.
+
+### Changed
+- `story.plugin-assisted-authoring` rewritten around both scenes. It **stops emitting the
+  INVEST T warning** — the story now has the adversarial scene the criterion was asking for,
+  which is the gate working rather than the gate being appeased.
+
+### Two things this exercise surfaced about the engine
+- **A typed precondition cannot cross a story boundary.** Pointing the new scenes at
+  `scene.node-authored` with `{source, outcome}` blocked: the source must be in the same
+  story's `scenes[]`, and pulling it in cascades to *its* upstream, and so on. The existing
+  design already answered this — the story declares `entry_conditions` and the scene uses a
+  prose precondition — so both scenes follow the pattern the retired scene used. Worth
+  recording that the prose form is load-bearing here, not laziness.
+- **`status: deprecated` is unusable on an object.** Pass 3's `every_object_has_scene` is
+  blocking and does not skip deprecated nodes (only `stub` is skipped), so a retired
+  capability cannot be marked retired unless a scene is kept alive to exercise it.
+  `scene.spec-validated-in-obsidian` is therefore kept, also deprecated. Needs a rule
+  decision rather than a workaround; not fixed here.
 
 ---
 
