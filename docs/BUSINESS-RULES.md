@@ -110,7 +110,7 @@ Semantic rules applied to the full scene/story graph after all references resolv
 
 | BR ID | Validator Rule | Source | Sev | Condition | Fixture | Status |
 |---|---|---|---|---|---|---|
-| BR-I1 | scene preconditions satisfiable | `meta.schema.yaml` § integrity_rules | block | A scene's preconditions cannot be produced by any prior scene's `world_change` in any story containing this scene | `test.orphaned-precondition` | ACTIVE |
+| BR-I1 | scene preconditions satisfiable | `meta.schema.yaml` § integrity_rules | block | A typed precondition resolves against scenes earlier in the consuming story's `scenes[]`, **or** against any scene of a story transitively upstream via `follows_from` / `leads_to`. It fails when no such scene exists. Position is checked only within the consuming story — an upstream story is treated as wholly executed, since the graph carries no global scene ordering. In a universe whose genre declares `coherence_model: episodic`, stories may not depend on each other's outcomes and only the same-story chain resolves | `test.orphaned-precondition`, `test.cross-story-precondition-resolvable`, `test.cross-story-precondition-undeclared`, `test.cross-story-precondition-episodic` | ACTIVE |
 | BR-I2 | no circular follows_from | `meta.schema.yaml` § integrity_rules | block | Any scene or story transitively follows from itself | `test.circular-follows-from` | ACTIVE |
 | BR-I3 | every object has scene | `meta.schema.yaml` § integrity_rules | block | An object node exists but no scene exercises it (exception: dependency-only objects) | `test.object-without-scene`, `test.object-dependency-exempt` | ACTIVE |
 | BR-I4 | every character has story | `meta.schema.yaml` § integrity_rules | block | A character node exists but appears in no story | `test.character-without-story` | ACTIVE |
@@ -212,9 +212,12 @@ Rules governing the meaning and validity of typed edges between nodes. Defined i
 
 ---
 
-## Category 9 — Stub Lifecycle
+## Category 9 — Node Lifecycle
 
-Rules governing stub node behavior across all validation passes. Defined in `nsm/meta.schema.yaml` § stub_semantics.
+Rules governing how a node's `status` changes what the validator asks of it. Two lifecycle
+ends are modelled: **stub** (not yet authored) and **deprecated** (retired). Both carry
+nothing assertable, and the rules below say so in the same shape at each end. Defined in
+`nsm/meta.schema.yaml` § stub_semantics and § deprecated_semantics.
 
 | BR ID | Rule | Pass | Sev | Condition | Fixture | Status |
 |---|---|---|---|---|---|---|
@@ -224,6 +227,27 @@ Rules governing stub node behavior across all validation passes. Defined in `nsm
 | BR-ST4 | stub in scenes[] of active story — block | 2 | block | Stub scene in `scenes[]` of an active story | `test.stub-in-active-scenes` | ACTIVE |
 | BR-ST5 | stub in scenes[] of draft story — warn | 2 | warn | Stub scene in `scenes[]` of a draft story | `test.stub-in-draft-scenes` | ACTIVE |
 | BR-ST6 | stubs excluded from Pass 3 | 3 | — | Stub nodes skip all semantic graph checks | (all stub fixtures) | ACTIVE |
+| BR-DP1 | deprecated excluded from Pass 3 | 3 | — | Deprecated nodes skip all semantic graph checks, in both directions: a deprecated node is not *held to* a check (a retired object no longer needs a scene), and it does not *satisfy* one for anything still live (a retired scene no longer counts as coverage for an active object) | `test.deprecated-object-no-scene`, `test.deprecated-scene-not-coverage` | ACTIVE |
+| BR-DP2 | active node references deprecated node — warn | 2 | warn | An `active` node holds a structural reference to a `deprecated` node (scene → object/location/character, story → `scenes[]`, object → `depends_on`, condition → `satisfied_by`). Warn, never block: retirement is incremental, and blocking would force every reference to be removed *before* the node can be marked retired — which is the state the node is lying about. A deprecated node referencing another deprecated node is consistent retirement and is silent | `test.active-references-deprecated` | ACTIVE |
+
+**Why BR-DP1 is two directions, not one.** Only the first was reported: a deprecated object
+still demanded a scene, so a retired capability could not be marked retired unless a scene
+was kept alive to exercise it. The second was found by probe while fixing it and is the more
+dangerous of the pair, because it is silent — an **active** object whose only scene had been
+deprecated read as fully covered. A live capability whose only test has been retired is
+exactly the thing coverage checking exists to catch, and it was passing green.
+
+Both come from one line: Pass 3 partitioned on `status not in ("stub", "draft")`. The
+precedent for the fix was already in the codebase — `tools/continuity_check.py` and
+`tools/continuity_plan.py` both carry `_UNTESTABLE_STATUSES = frozenset({"stub",
+"deprecated"})` on the reasoning that a stub declares intent and a retired node declares
+history, and neither declares behaviour. Pass 3 had not caught up.
+
+**BR-DP2 is what makes BR-DP1 safe.** Excluding deprecated nodes from Pass 3 silences every
+check that would have noticed something still pointing at them. Without a companion rule,
+retiring a node would quietly retire the findings about everything depending on it. The
+rule is therefore: *retirement is not done until nothing references it*, and the warning is
+the burn-down list.
 
 ---
 

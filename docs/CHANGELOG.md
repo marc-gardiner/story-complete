@@ -10,6 +10,233 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — schema v1.18: a capability can be retired] — 2026-07-21
+
+`status: deprecated` was unusable. Root cause was one line: Pass 3 partitioned on
+`status not in ("stub", "draft")`, so retired nodes were treated as fully live.
+
+### Fixed — BR-DP1, and it was two bugs, not one
+Adding `deprecated` to that partition fixes both directions at once.
+
+**The reported half:** a deprecated object still demanded a scene
+(`every_object_has_scene` blocks), so a capability could not be marked retired unless a
+scene was kept alive to exercise it — the graph had to keep asserting behaviour the
+product no longer had. That is why `scene.spec-validated-in-obsidian` existed.
+
+**The half nobody reported**, found by probe while fixing the first and the worse of the
+two: a **deprecated scene still satisfied coverage for an active object**. A live
+capability whose only test had been retired read as fully covered, silently. A check that
+goes quiet exactly when coverage disappears is worse than one that never ran, because it
+is trusted.
+
+The precedent was already in the codebase — `tools/continuity_check.py` and
+`tools/continuity_plan.py` both carry `_UNTESTABLE_STATUSES = frozenset({"stub",
+"deprecated"})`, on the reasoning that a stub declares intent and a retired node declares
+history, and neither declares behaviour. Pass 3 had not caught up.
+
+### Added — BR-DP2, the half that keeps the exclusion honest
+An `active` node holding a structural reference to a `deprecated` node now warns
+(scene → object/location/character, story → `scenes[]`, object → `depends_on`,
+condition → `satisfied_by`).
+
+Without it, BR-DP1 would be a new silent hole: excluding retired nodes from Pass 3
+silences every check that would have noticed something still pointing at them, so marking
+a node retired would quietly retire the findings about everything depending on it. The
+rule is **retirement is not complete until nothing references it**, and the warnings are
+the burn-down list.
+
+Warn, never block. Blocking would require every reference to be removed *before* the node
+could be marked retired — and that window is precisely when the node's status is lying
+about what the product still does. A deprecated node referencing another deprecated node
+is consistent retirement and stays silent.
+
+### Effect on the corpus
+Two changes, both correct:
+- the BR-I6 adversarial-coverage warning against `object.obsidian-plugin` is gone — asking
+  a retired capability for a test is asking for a test of behaviour that no longer exists
+- **telemetry coverage denominator fell from 104 to 100 outcomes.** The four outcomes of
+  the deprecated `scene.spec-validated-in-obsidian` no longer count. Retirement had been
+  inflating the denominator, making the live product's instrumentation coverage look worse
+  than it is
+
+No BR-DP2 warnings fired anywhere across the eight universes: the Obsidian retirement had
+already deprecated both nodes together, which is what consistent retirement looks like.
+The rule is a no-op today and will catch the next one.
+
+`scene.spec-validated-in-obsidian` is no longer load-bearing. It may be deleted whenever
+its history is no longer wanted — it is now consistent retirement rather than a workaround.
+
+### Changed
+- **`nsm/meta.schema.yaml` v1.17 → v1.18** — new `deprecated_semantics` block, written in
+  the same shape as `stub_semantics` because it is the same property at the other end of
+  the lifecycle. No node type changed and no field was added or removed.
+- **BUSINESS-RULES Category 9** renamed *Stub Lifecycle* → *Node Lifecycle*; it now covers
+  both ends.
+- **`object.nsm-validator`** (self-model) — records the two-directional exclusion, the
+  Pass 2 companion, and the coverage-denominator consequence.
+- **`test.golden-story-complete`** — one expected warning removed, with a comment saying
+  why its absence is the rule being demonstrated rather than a finding going missing.
+
+### Added — fixtures
+- `test.deprecated-object-no-scene` — the reported half; blocked before this change
+- `test.deprecated-scene-not-coverage` — the silent half; **passed** before this change,
+  which is the point
+- `test.active-references-deprecated` — BR-DP2
+
+---
+
+## [Unreleased — typed preconditions reach across a story boundary] — 2026-07-21
+
+Implements [the spec](plans/cross-story-preconditions-spec.md). BR-I1 always described
+this rule; check 3.4 implemented a narrower one.
+
+### Changed — BR-I1 now resolves against the story graph
+`_p3_check_orphaned_preconditions` resolved a typed precondition only against
+`story_scene_ids[:i]` — scenes earlier in the *same* story. It now also accepts any scene
+of a story transitively upstream via `follows_from` / `leads_to`.
+
+Position stays checked only *within* the consuming story. Across a boundary the upstream
+story is treated as wholly executed, because the graph carries no global scene ordering
+and inventing one would assert a sequence no author declared.
+
+**Why it mattered:** the fallback was a prose precondition, and a prose precondition is not
+a weaker typed one — it is outside the graph entirely, resolved by nothing and checked by
+nothing. **85 of 190 preconditions in the corpus (45%) are prose.** The narrower rule was
+pushing exactly the dependencies that most needed checking into the one form nothing checks.
+
+**Episodic universes keep the old behaviour**, gated on the existing `coherence_model`
+rather than a new flag: where stories are self-contained by design, reaching into another
+story's outcome is the defect the check exists for. The two mechanisms are orthogonal and
+the fixture asserts both — `coherence_model` decides whether the cross-story clause applies,
+the genre's `check_overrides` decides how loudly the result is reported. In
+`episodic-comedy` that is `precondition_satisfiability: warning`, so the finding lands as a
+warning; the carve-out still fires.
+
+**The failure message now names the fix.** When the source scene exists in a story that is
+simply not declared upstream, the finding says so and names the edge to add. A bare
+"unreachable" with no remedy is what teaches authors to reach for prose.
+
+**No schema change** — the widened check reads edges that already existed. 34 of 45 stories
+already declare `follows_from`, and `_get_story_predecessors()` was already there, built for
+check 3.10 forty lines below.
+
+**Verified as a pure capability addition:** full validator output across all eight universes
+is byte-identical before and after. Findings can only disappear under a loosening, and none
+did — authors had already worked around the limit in prose.
+
+### Added
+- `test.cross-story-precondition-resolvable` — the new capability; blocked before this change
+- `test.cross-story-precondition-undeclared` — same shape without `follows_from`; **must
+  still block**. Reachability comes from a declared edge, never from a scene merely existing
+  somewhere in the universe
+- `test.cross-story-precondition-episodic` — the carve-out's regression guard; without it the
+  widening would silently apply to every genre
+- `test.orphaned-precondition` passes **unchanged** — its scenes sit in one story with no
+  story graph, so the widened rule must not rescue a real orphan
+
+### Fixed
+- **`rule.precondition-satisfiability`** (self-model) — its assertion described the narrow
+  rule. Now states both resolution paths and the episodic exception.
+
+### Found, not fixed — circular `follows_from` among stories is undetected
+Check 3.1 reads scene edges only; a story cycle is legal today and nothing reports it. This
+was assumed blocked while writing the traversal, which is why `_upstream_story_closure`
+computes per-story BFS rather than a memoised DFS — on a cyclic graph a memoised walk
+returns answers that depend on file iteration order, so two stories in one cycle would
+disagree about what precedes them and a precondition would resolve or not by accident. The
+traversal is correct under cycles regardless; the missing check is on ROADMAP.
+
+---
+
+## [Unreleased — schema v1.17: the prose skeleton loses what it was transcribing] — 2026-07-21
+
+Step 1 of the decision recorded below: trim the required headings that duplicate header
+fields, *then* warn on what survives. Warning first would have asked the corpus to answer
+71 findings, some of them for headings this version deletes.
+
+### Removed — seven required headings (schema v1.16 → v1.17)
+`## Connections` from all six node types that declared it (character, location, object,
+scene, story, condition), and `## World Change` from scene.
+
+Both restate structured header data the validator already reads. `connections` is a typed,
+validated edge block; `world_change` carries `{ id, description }` and is populated on
+**148 of 148 scenes**. The prose settled it: of 328 `## Connections` sections in the
+reference universes, the dominant body is variable injection reading the header back out —
+
+```
+- Follows from: {{connections.follows_from.0}}
+- Leads to: {{connections.leads_to.0}}
+```
+
+which is not a second statement of the edge, it is a re-render of the first. The corpus had
+already voted the same way: these were the two most-skipped sections (26 and 24 scenes) at a
+time when nothing enforced any of them.
+
+**A requirement was removed, not a section.** No node was edited, no backfill was needed, and
+a node that keeps the heading stays valid — several carry a real gloss on an edge
+("contrasts_with — same character, same location, different data submitted") and that is
+still worth writing. It is simply no longer owed.
+
+Drift against the declared skeleton fell from **71/354 nodes (20%) to 52/354 (15%)** with no
+content written, and career-compass from 21 to 5. What is left is thin content rather than
+bookkeeping: 44 of the 52 are in curse-of-strahd, mostly stories missing `## The Journey` and
+scenes missing `## When It Goes Wrong`.
+
+**Kept, having tested the same argument against each:** `## What It Depends On`,
+`## How It Is Reached`, `## How It Is Broken` — `depends_on`, `satisfied_by` and
+`violated_by` carry IDs only, so the prose carries the *why*. `## Expected Outcomes` —
+`expected_outcomes` is complete and 93% migrated, but still optional with 11 prose-only
+scenes, and Rule #2 makes this section the assertion list; revisit when the field becomes
+required. All four `eval_result` sections — generated by `tools/eval_writer.py` and asserted
+by `test_the_node_carries_the_required_narrative_sections`, so for that one node type the
+skeleton is both live and machine-satisfied.
+
+### Fixed
+- **`scene.schema-consulted`** repeated the false claim that these headings gate Pass 1.
+  Now describes what the field actually does, and names the one case that still bites
+  regardless: for a scene the skeleton *is* the test (Rule #2), so skipping it ships a
+  scene without one.
+- **`nsm/test/CORPUS.yaml`** schema pin → 1.17.
+
+---
+
+## [Unreleased — the prose skeleton, and what documenting it turned up] — 2026-07-21
+
+The generated authoring guide documented every header field and no prose section. An
+author reading the field reference could not learn the `##` headings their node type is
+supposed to carry — the guide is the file `docs/AUTHORING.md` and the spec-repo template
+both point authors at, and neither of those names the headings either.
+
+Writing it up established that the premise for the fix was wrong in the author's favour
+and against the engine's. The roadmap recorded these sections as blocking at Pass 1. They
+are not checked anywhere: `required_narrative_sections` appears in `meta.schema.yaml` and
+in no line of validator code, and a character node carrying no prose at all validates
+clean. So the guide documents them as unenforced, which is what they are.
+
+### Added
+- **Prose skeleton in the generated authoring guide** (`tools/nsm_context.py`,
+  `render_guide`). Each node type's `required_narrative_sections` now renders beneath its
+  required-field lines, plus a paragraph in *How to Read This* covering exact-match
+  heading text and why a scene's skeleton is load-bearing even unenforced — `## Setup` is
+  the fixture, `## Expected Outcomes` is the assertion list, `## When It Goes Wrong` is
+  the adversarial case set (Rule #2). Seven node types gain a line; `arc`, `rule` and
+  `universe` declare no sections and gain none. Regenerated under BR-G10.
+
+### Changed
+- **`object.authoring-context`** — the `authoring-guide-generated` outcome named fields,
+  values, connections and taxonomy but not the prose skeleton the guide now emits. Records
+  the unenforced status and why the guide states it rather than implying a check nobody
+  wrote.
+- **`docs/ROADMAP.md`** — the authoring-guide item is replaced by the enforcement gap it
+  uncovered, carrying the measurement: 71 of 354 nodes (20%) are missing at least one
+  declared section, all of it in career-compass (21/35) and curse-of-strahd (44/195), with
+  the four newest universes at 100%. Recent authoring already follows the convention, so
+  the backfill is bounded and the decision is which of three options to take — including
+  the possibility that the schema over-declares, since the two most-missed scene sections
+  (`## World Change`, `## Connections`) restate header fields Pass 3 already reads.
+
+---
+
 ## [Unreleased — the three untested tools get tests] — 2026-07-21
 
 Closing the gap the previous entry found. Self-model coverage moves from **10/24 scenes

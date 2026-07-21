@@ -141,8 +141,12 @@ PASS3_CHECKS: tuple[tuple[str, tuple[str, ...], bool, object], ...] = (
      ("test.world-change-outcome-mismatch", "test.world-change-outcome-resolvable",
       "test.object-outcomes-precondition-fail", "test.object-outcomes-precondition-pass"), False,
      lambda c, i: _p3_check_typed_precondition_outcomes(c.nodes, c.scenes, c.ov_precond, i)),
-    ("orphaned-preconditions", ("test.orphaned-precondition",), False,
-     lambda c, i: _p3_check_orphaned_preconditions(c.nodes, c.stories, c.ov_precond, i)),
+    ("orphaned-preconditions",
+     ("test.orphaned-precondition", "test.cross-story-precondition-resolvable",
+      "test.cross-story-precondition-undeclared",
+      "test.cross-story-precondition-episodic"), False,
+     lambda c, i: _p3_check_orphaned_preconditions(c.nodes, c.stories, c.ov_precond,
+                                                   c.coherence_model, i)),
     ("object-coverage", ("test.object-without-scene",), False,
      lambda c, i: _p3_check_object_coverage(c.scenes, c.objects, c.has_active_stories, i)),
     ("character-coverage", ("test.character-without-story",), False,
@@ -240,8 +244,20 @@ def run_pass3(
     issues: list[Issue] = []
     c = _Ctx()
 
-    # Partition non-stub, non-draft nodes by type
-    active = lambda n: n.header.get("status") not in ("stub", "draft")
+    # Partition the nodes Pass 3 has anything to say about, by type.
+    #
+    # A stub declares intent, a deprecated node declares history, and a draft is
+    # mid-authoring. None of the three declares behaviour, so none participates in
+    # semantic checking (BR-ST6, BR-DP1). The exclusion runs in both directions and
+    # that is the whole point: an excluded node is not held to a check, and it does
+    # not satisfy one for anything still live. Dropping `deprecated` from this tuple
+    # produced two bugs at once — a retired object still demanded a scene, and a
+    # retired scene still counted as coverage for an active object. The second was
+    # silent, which made it the worse of the pair.
+    #
+    # tools/continuity_check.py and tools/continuity_plan.py reached the same answer
+    # first (_UNTESTABLE_STATUSES); this is Pass 3 catching up to them.
+    active = lambda n: n.header.get("status") not in ("stub", "draft", "deprecated")
     _deferred_stories = _stub_tainted_story_ids(nodes)
     c.nodes      = nodes
     c.scenes     = {nid: n for nid, n in nodes.items() if n.node_type == "scene"     and active(n)}

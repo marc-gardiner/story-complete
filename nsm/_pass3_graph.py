@@ -176,13 +176,76 @@ def _p3_check_typed_precondition_outcomes(
                     ))
 
 
+def _upstream_story_closure(
+    stories: dict[str, NodeFile], predecessors: dict[str, set]
+) -> dict[str, set]:
+    """Transitive closure of the story predecessor map.
+
+    `_get_story_predecessors` gives one hop. BR-I1 needs every story known to have
+    executed before this one, so B may draw on whatever A itself follows from.
+
+    Iterative BFS per story rather than a memoised DFS, because a **story** cycle is
+    not illegal here. Check 3.1 detects circular `follows_from` among *scenes* only —
+    nothing checks it among stories. A memoised DFS on a cyclic graph returns partial
+    answers that depend on which node it started from, so two stories in the same
+    cycle would disagree about what precedes them and a precondition would resolve or
+    not based on file iteration order. Recomputing per story costs nothing at this
+    size (45 stories in the largest universe) and is correct whatever the graph does.
+    """
+    closure: dict[str, set] = {}
+    for start in stories:
+        seen: set = set()
+        queue = [p for p in predecessors.get(start, ()) if p in stories]  # noqa: SIM118
+        while queue:
+            current = queue.pop()
+            if current in seen:
+                continue
+            seen.add(current)
+            queue.extend(
+                p for p in predecessors.get(current, ())  # noqa: SIM118
+                if p in stories and p not in seen
+            )
+        closure[start] = seen
+    return closure
+
+
 def _p3_check_orphaned_preconditions(
     nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
-    override_precond: Optional[str], issues: list[Issue]
+    override_precond: Optional[str], coherence_model: str, issues: list[Issue]
 ) -> None:
-    """3.4. A typed precondition sourcing from a scene not in the story chain is unreachable."""
+    """3.4. A typed precondition must source from a scene that has already executed.
+
+    Two paths reach a scene and both resolve (BR-I1):
+
+      * earlier in the consuming story's `scenes[]` — order matters here
+      * any scene of a transitively upstream story — the whole story has run
+
+    Position is deliberately unchecked across a boundary. There is no global scene
+    ordering in the graph, so comparing a scene in one story against a scene in
+    another would assert a sequence the author never declared.
+
+    Episodic universes keep the same-story rule: when stories are self-contained by
+    design, depending on another story's outcome is the defect this check is for.
+    An unknown coherence_model reads as continuous — inline fixtures carry no
+    universe node, and only `episodic` narrows the rule.
+    """
+    episodic = coherence_model == "episodic"
+    upstream = (
+        {} if episodic
+        else _upstream_story_closure(stories, _get_story_predecessors(stories))
+    )
+    # Which stories carry a given scene — used only to explain a failure.
+    scene_homes: dict[str, list[str]] = {}
+    for sid, snode in stories.items():
+        for sc in _get_story_scenes(snode.header):
+            scene_homes.setdefault(sc, []).append(sid)
+
     for story_id, story_node in stories.items():
         story_scene_ids = _get_story_scenes(story_node.header)
+        upstream_scenes: set = set()
+        for up_story in upstream.get(story_id, ()):  # noqa: SIM118
+            upstream_scenes.update(_get_story_scenes(stories[up_story].header))
+
         for i, scene_id in enumerate(story_scene_ids):
             scene_node = nodes.get(scene_id)
             if scene_node is None or scene_node.header.get("status") == "stub":
@@ -191,18 +254,41 @@ def _p3_check_orphaned_preconditions(
                 if not _is_typed_precondition(p):
                     continue
                 source_id = p["source"]
-                if source_id.startswith("scene."):
-                    prior = story_scene_ids[:i]
-                    if source_id not in prior and override_precond:
-                        issues.append(Issue(
-                            node_id=scene_id, pass_num=3,
-                            field=f"preconditions[{j}]", severity=override_precond,
-                            reason=(
-                                f"precondition source '{source_id}' is not reachable "
-                                f"via {story_id} scene chain prior to {scene_id}; "
-                                f"{source_id} is not in {story_id}.scenes[]"
-                            ),
-                        ))
+                if not source_id.startswith("scene."):
+                    continue
+                if not override_precond:
+                    continue
+                if source_id in story_scene_ids[:i] or source_id in upstream_scenes:
+                    continue
+
+                homes = [h for h in scene_homes.get(source_id, []) if h != story_id]
+                if homes and not episodic:
+                    # The scene exists in a story that is simply not declared upstream.
+                    # Name the edge — a bare "unreachable" is what sends authors to prose.
+                    where = ", ".join(sorted(homes))
+                    reason = (
+                        f"precondition source '{source_id}' is not reachable from "
+                        f"{story_id}; {source_id} is in {where}, which is not upstream "
+                        f"of {story_id} via follows_from — declare the dependency on "
+                        f"{story_id}.connections.follows_from, or move the scene into "
+                        f"{story_id}.scenes[]"
+                    )
+                else:
+                    reason = (
+                        f"precondition source '{source_id}' is not reachable "
+                        f"via {story_id} scene chain prior to {scene_id}; "
+                        f"{source_id} is not in {story_id}.scenes[]"
+                    )
+                    if episodic and homes:
+                        reason += (
+                            " — this universe's genre is episodic, so stories may "
+                            "not depend on each other's outcomes"
+                        )
+                issues.append(Issue(
+                    node_id=scene_id, pass_num=3,
+                    field=f"preconditions[{j}]", severity=override_precond,
+                    reason=reason,
+                ))
 
 
 def _p3_check_decision_log_missing(
