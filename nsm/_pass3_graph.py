@@ -32,6 +32,7 @@ if str(_HERE) not in _sys.path:
 
 from ._canonical import CanonicalizationError, outcome_block_hash
 from ._node_io import Issue, NodeFile
+from ._graph import UniverseGraph
 from ._participation import participates
 from ._common import (
     _get_connections,
@@ -42,20 +43,6 @@ from ._common import (
     _milestone_le,
     _milestone_parts,
 )
-
-
-def _get_story_predecessors(all_stories: dict[str, "NodeFile"]) -> dict[str, set]:
-    """Build story-to-story predecessor map from leads_to and follows_from edges."""
-    predecessors: dict[str, set] = {nid: set() for nid in all_stories}
-    for story_id, story_node in all_stories.items():
-        conns = _get_connections(story_node.header)
-        for ref in conns.get("follows_from", []):
-            if ref in all_stories:
-                predecessors[story_id].add(ref)
-        for ref in conns.get("leads_to", []):
-            if ref in all_stories:
-                predecessors.setdefault(ref, set()).add(story_id)
-    return predecessors
 
 
 def _p3_check_circular_follows_from(
@@ -177,41 +164,8 @@ def _p3_check_typed_precondition_outcomes(
                     ))
 
 
-def _upstream_story_closure(
-    stories: dict[str, NodeFile], predecessors: dict[str, set]
-) -> dict[str, set]:
-    """Transitive closure of the story predecessor map.
-
-    `_get_story_predecessors` gives one hop. BR-I1 needs every story known to have
-    executed before this one, so B may draw on whatever A itself follows from.
-
-    Iterative BFS per story rather than a memoised DFS, because a **story** cycle is
-    not illegal here. Check 3.1 detects circular `follows_from` among *scenes* only —
-    nothing checks it among stories. A memoised DFS on a cyclic graph returns partial
-    answers that depend on which node it started from, so two stories in the same
-    cycle would disagree about what precedes them and a precondition would resolve or
-    not based on file iteration order. Recomputing per story costs nothing at this
-    size (45 stories in the largest universe) and is correct whatever the graph does.
-    """
-    closure: dict[str, set] = {}
-    for start in stories:
-        seen: set = set()
-        queue = [p for p in predecessors.get(start, ()) if p in stories]  # noqa: SIM118
-        while queue:
-            current = queue.pop()
-            if current in seen:
-                continue
-            seen.add(current)
-            queue.extend(
-                p for p in predecessors.get(current, ())  # noqa: SIM118
-                if p in stories and p not in seen
-            )
-        closure[start] = seen
-    return closure
-
-
 def _p3_check_orphaned_preconditions(
-    nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
+    graph: "UniverseGraph", stories: dict[str, NodeFile],
     override_precond: Optional[str], coherence_model: str, issues: list[Issue]
 ) -> None:
     """3.4. A typed precondition must source from a scene that has already executed.
@@ -231,21 +185,22 @@ def _p3_check_orphaned_preconditions(
     universe node, and only `episodic` narrows the rule.
     """
     episodic = coherence_model == "episodic"
-    upstream = (
-        {} if episodic
-        else _upstream_story_closure(stories, _get_story_predecessors(stories))
-    )
-    # Which stories carry a given scene — used only to explain a failure.
-    scene_homes: dict[str, list[str]] = {}
-    for sid, snode in stories.items():
-        for sc in _get_story_scenes(snode.header):
-            scene_homes.setdefault(sc, []).append(sid)
+    nodes = graph.nodes
+
+    # Which stories carry a given scene — the `contains` edge, reversed. Used only to
+    # explain a failure, so it is built once for the whole check rather than per story.
+    scene_homes = graph.index_by_target("contains")
 
     for story_id, story_node in stories.items():
         story_scene_ids = _get_story_scenes(story_node.header)
         upstream_scenes: set = set()
-        for up_story in upstream.get(story_id, ()):  # noqa: SIM118
-            upstream_scenes.update(_get_story_scenes(stories[up_story].header))
+        if not episodic:
+            # `follows_from` is stored as its inverse, so a story's predecessors are the
+            # sources of `leads_to` edges into it, and "transitively upstream" is the
+            # ancestor set. Scoped to stories: A precedes B only if the graph says so
+            # story-to-story, never by routing through a scene both happen to touch.
+            for up_story in graph.ancestors(story_id, "leads_to", within=stories):
+                upstream_scenes.update(_get_story_scenes(stories[up_story].header))
 
         for i, scene_id in enumerate(story_scene_ids):
             scene_node = nodes.get(scene_id)
@@ -425,15 +380,12 @@ def _p3_check_spec_root_cause(
 
 
 def _p3_check_cross_story_coherence(
-    nodes: dict[str, NodeFile], stories: dict[str, NodeFile],
+    graph: "UniverseGraph", stories: dict[str, NodeFile],
     coherence_model: str, issues: list[Issue]
 ) -> None:
     """3.10. Cross-story coherence (continuous universes only)."""
     if coherence_model == "continuous" and len(stories) >= 2:
-        all_active_scenes = {
-            nid: n for nid, n in nodes.items()
-            if n.node_type == "scene" and participates(n)
-        }
+        all_active_scenes = graph.participating_of_type("scene")
 
         # 3.11a — Closed entry conditions
         closes_map: dict[str, str] = {}
@@ -465,7 +417,6 @@ def _p3_check_cross_story_coherence(
                         ))
 
         # 3.11b — Unreachable stories
-        predecessors = _get_story_predecessors(stories)
         for story_id, story_node in stories.items():
             entry_conditions = story_node.header.get("entry_conditions") or []
             has_sourced = any(
@@ -474,7 +425,7 @@ def _p3_check_cross_story_coherence(
             )
             if not has_sourced:
                 continue
-            if not predecessors.get(story_id):
+            if not [s for s in graph.sources(story_id, "leads_to") if s in stories]:
                 issues.append(Issue(
                     node_id=story_id, pass_num=3,
                     field="entry_conditions", severity="warn",

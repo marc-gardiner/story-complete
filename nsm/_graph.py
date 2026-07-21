@@ -168,3 +168,91 @@ class UniverseGraph:
 
     def has_edge(self, source: str, target: str, edge_type: str) -> bool:
         return target in self._out.get((source, edge_type), ())
+
+    # ── traversal ────────────────────────────────────────────────────────────
+    #
+    # Generic over edge type, which is the whole point. Cycle detection used to be
+    # written against scenes specifically (`_p3_check_circular_follows_from` takes
+    # `c.scenes`), so circular follows_from among *stories* was legal and unreported
+    # — not decided, just never written. A traversal that takes the edge type as an
+    # argument cannot forget a node type.
+
+    def reachable_from(self, start: str, edge_type: str,
+                       reverse: bool = False,
+                       within: Optional[Iterable[str]] = None) -> set:
+        """Every node reachable from `start`, excluding `start` unless a cycle returns to it.
+
+        Iterative BFS, not a memoised DFS. The graph is not guaranteed acyclic — story
+        cycles are undetected today — and on a cyclic graph a memoised walk returns
+        answers that depend on which node it started from, so two nodes in one cycle
+        would disagree about what precedes them. Recomputing per start is correct
+        whatever the graph does, and at this size (213 nodes in the largest universe)
+        costs nothing worth optimising.
+
+        `within` restricts every hop to a node subset. It is not the same as filtering
+        the result: a walk that may *pass through* an excluded node reaches places a
+        scoped walk cannot. Story-predecessor resolution needs the scoped form, because
+        "story A precedes story B" must not be inferred by routing through a scene.
+        """
+        adjacency = self._in if reverse else self._out
+        scope = set(within) if within is not None else None
+        step = lambda n: (
+            x for x in adjacency.get((n, edge_type), ())
+            if scope is None or x in scope
+        )
+        seen: set = set()
+        queue = list(step(start))
+        while queue:
+            current = queue.pop()
+            if current in seen:
+                continue
+            seen.add(current)
+            queue.extend(n for n in step(current) if n not in seen)
+        return seen
+
+    def ancestors(self, start: str, edge_type: str,
+                  within: Optional[Iterable[str]] = None) -> set:
+        """Everything upstream of `start` — reachable_from against the arrows."""
+        return self.reachable_from(start, edge_type, reverse=True, within=within)
+
+    def find_cycle(self, edge_type: str,
+                   among: Optional[Iterable[str]] = None) -> Optional[list]:
+        """One cycle over `edge_type`, as the node list in path order, or None.
+
+        Returns the first cycle in node order so the finding is stable run to run.
+        `among` restricts the search to a node subset — a check that only governs
+        scenes passes the scene IDs rather than filtering the result afterwards.
+        """
+        scope = set(among) if among is not None else set(self.nodes)
+        colour: dict[str, int] = {}  # 0 = in progress, 1 = done
+
+        def walk(node: str, path: list) -> Optional[list]:
+            colour[node] = 0
+            path.append(node)
+            for nxt in self._out.get((node, edge_type), ()):
+                if nxt not in scope:
+                    continue
+                if colour.get(nxt) == 0:
+                    return path[path.index(nxt):] + [nxt]
+                if nxt not in colour:
+                    found = walk(nxt, path)
+                    if found:
+                        return found
+            path.pop()
+            colour[node] = 1
+            return None
+
+        for nid in sorted(scope):
+            if nid not in colour:
+                found = walk(nid, [])
+                if found:
+                    return found
+        return None
+
+    def index_by_target(self, edge_type: str) -> dict[str, list]:
+        """target -> sources, for every edge of a type. One pass, not one per node."""
+        out: dict[str, list] = {}
+        for e in self.edges:
+            if e["type"] == edge_type:
+                out.setdefault(e["target"], []).append(e["source"])
+        return out
