@@ -222,19 +222,28 @@ Each step follows the docs-first ordering: BUSINESS-RULES → self-model → sch
 
 | # | Work | Promotes | Notes |
 |---|---|---|---|
-| 1 | `nsm-mcp` entry point + `main()` | — | § 1; nothing can be packaged until a command exists |
-| 2 | BR-G18 catalogued as GAP | — | § 3; the rule exists before the code |
-| 3 | Self-model: deprecate Obsidian, author `object.cowork-authoring-surface` | — | § 4; the capability is specced before it is built |
-| 4 | `tools/build_plugin.py` + `--check` | — | § 3; the plugin is built, never hand-maintained |
-| 5 | `tests/test_plugin_build.py` | **BR-G18 → ACTIVE** | § 3; fixture before the rule counts |
-| 6 | Plugin validated with `claude plugin validate` in CI | — | § 2 |
+| 1 | ~~`nsm-mcp` entry point + `main()`~~ **SHIPPED** (PR #154) | — | § 1; nothing can be packaged until a command exists |
+| 2 | ~~BR-G18 catalogued as GAP~~ **SHIPPED** (PR #155) | — | § 3; the rule exists before the code |
+| 3 | ~~Self-model: deprecate Obsidian, author `object.cowork-authoring-surface`~~ **SHIPPED** (PR #156) | — | § 4; the capability is specced before it is built |
+| 4 | ~~`tools/build_plugin.py` + `--check`~~ **SHIPPED** (PR #157) | — | § 3; the plugin is built, never hand-maintained |
+| 5 | ~~`tests/test_plugin_build.py`~~ **SHIPPED** (PR #158) | **BR-G18 → ACTIVE** | § 3; fixture before the rule counts |
+| 6 | ~~Plugin validated with `claude plugin validate` in CI~~ **SHIPPED** (PR #159) | — | § 2 |
 | 7 | Option B viability test | — | § 5; independent of 1–6, can run any time |
 | 8 | Option A prototyped in a real Cowork session | — | § 2; the first honest end-to-end |
 | 9 | Licence + marketplace decision | — | § 7; **blocks publication, not development** |
 | 10 | PM write-back | — | § 6; needs 8 to know what the PM actually experiences |
 
-Steps 1–6 are the buildable core and depend on nothing external. Step 7 is a fact-find that
-can run in parallel. Steps 9–10 need a decision and a live session respectively.
+**Steps 1–6 shipped 2026-07-21** — the buildable core, which depended on nothing external.
+Step 7 is a fact-find that can run any time. Steps 8 and 10 need a live Cowork session;
+step 9 needs a decision.
+
+Step 3 landed differently from how it was written here, in one way worth recording: the
+plan said "decide the fate of `scene.spec-validated-in-obsidian`" and expected the answer to
+be a judgement call. It was decided by the engine instead — `every_object_has_scene` blocks
+and does not skip deprecated nodes, so the scene *had* to stay for the deprecated object to
+remain legal. The plan also anticipated typed preconditions on the new scenes; those cannot
+cross a story boundary, so both scenes use the prose form via the story's
+`entry_conditions`. Both limits are logged in ROADMAP Goal #17.
 
 ---
 
