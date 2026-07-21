@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "story-complete": {
+      "command": "nsm-mcp"
+    }
+  }
+}
