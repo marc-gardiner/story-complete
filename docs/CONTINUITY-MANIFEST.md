@@ -92,13 +92,23 @@ used rather than treating them as equivalent.
 
 | Field | Required | Meaning |
 |---|---|---|
-| `test_id` | yes | Must match a `tests[].test_id`. |
+| `test_id` | yes | Must match a `tests[].test_id`, and appear **at most once** in `results[]`. |
 | `outcome` | yes | One of `pass`, `fail`, `skip`, `error`. |
 | `duration_ms` | no | Wall-clock duration. |
 
-A manifest with no `results` is a **collection-only** manifest: it can answer "does the
-suite cover what the spec declares?" but not "does it pass?". The report says which
-question it answered rather than reporting an unrun suite as clean.
+**One result per test, or the manifest is refused.** `results[]` is joined to `tests[]` on
+`test_id`, and the join takes the last entry for a repeated key. A retry-on-failure
+harness emits exactly the shape that breaks it — `t1: fail` followed by `t1: pass` — and
+the run then records a pass over a suite that failed. This is the same rule `tests[]`
+already carries for the same reason: a duplicate does not make the join ambiguous, it
+makes it silently wrong.
+
+A manifest with **no results, or an empty `results[]`,** is a **collection-only**
+manifest: it can answer "does the suite cover what the spec declares?" but not "does it
+pass?". The report says which question it answered rather than reporting an unrun suite as
+clean. The empty array is deliberately in that bucket — a suite that ran and collected
+zero outcomes has judged nothing, so treating it as collection-only is the reading that
+cannot overstate.
 
 ---
 

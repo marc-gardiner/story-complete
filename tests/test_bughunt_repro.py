@@ -311,7 +311,6 @@ def test_serializer_resolves_scene_outcomes_the_validator_accepts():
 # a manifest reports the same test twice, the LAST entry silently wins and a `fail`
 # followed by a `pass` is recorded as a pass.
 
-@bughunt
 def test_duplicate_result_entries_are_rejected_like_duplicate_tests():
     from tools.continuity_manifest import ManifestError, parse_manifest
 
@@ -480,7 +479,6 @@ def test_world_state_table_survives_a_description_containing_a_pipe():
 # continuity_check.py:188 finds nothing to judge, so BR-CT8 never fires for any scene. An
 # unrun suite reads as a clean one — the failure the surrounding comment names.
 
-@bughunt
 def test_a_manifest_with_no_results_does_not_claim_to_answer_pass_fail():
     from tools.continuity_manifest import parse_manifest
 

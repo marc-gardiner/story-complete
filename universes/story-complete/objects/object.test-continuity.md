@@ -2,7 +2,7 @@
 {
   "id": "object.test-continuity",
   "type": "object",
-  "version": "1.0",
+  "version": "1.1",
   "status": "active",
   "owned_by": "story-complete-team",
   "outcomes": {
@@ -16,7 +16,9 @@
     "conformance-format-explained": "the report's structure is documented: layers run, findings per layer with severity, coverage ratios, and the eval_result records produced — the same validated inputs always produce the same report",
     "eval-result-written": "immutable eval_result nodes are written back into the universe, each recording scene id, run date, pass rate, declared threshold, result, and a content hash of the scene's outcome block at run time",
     "stale-eval-detected": "a scene whose latest eval_result hash no longer matches its current outcome block is reported as conformance unknown — an edited spec deterministically invalidates its own conformance claim",
-    "eval-result-immutable": "an eval_result that was edited after it was written is a blocking Pass 1 failure — the record carries its own content hash, so immutability is caught rather than merely asked for"
+    "eval-result-immutable": "an eval_result that was edited after it was written is a blocking Pass 1 failure — the record carries its own content hash, so immutability is caught rather than merely asked for",
+    "manifest-join-unambiguous": "a manifest reporting the same test_id twice in results[] is refused, exactly as a duplicate in tests[] is — the join takes the last entry for a repeated key, so a retry harness emitting fail-then-pass would have the run record a pass over a suite that failed",
+    "unjudged-suite-answers-coverage-only": "a manifest carrying no judged results — the key absent, or present and empty — reports that it answered coverage and not pass/fail, so a run in which no scene could be judged never presents as a clean one"
   },
   "exposes": [
     "test-stubs-emitted",
@@ -29,7 +31,9 @@
     "conformance-format-explained",
     "eval-result-written",
     "stale-eval-detected",
-    "eval-result-immutable"
+    "eval-result-immutable",
+    "manifest-join-unambiguous",
+    "unjudged-suite-answers-coverage-only"
   ],
   "depends_on": ["object.serialized-universe"],
   "tags": ["story-complete", "product-governance", "continuity"],
@@ -55,7 +59,7 @@ Its output in generation mode is a **language-neutral test plan**, not runnable 
 This arm answers one question deterministically: **does the implementation's test suite cover and pass what the spec declares?** It reads the serialized universe (`object.serialized-universe`) — never raw markdown — and runs the five-layer sequence defined in `docs/ARCHITECTURE.md` § The continuity layer taxonomy:
 
 - **Layer 0 — Extraction.** The test manifest is derived from the implementation artifact by deterministic extraction (test collection), never accepted as an unverified self-description. A manifest without extraction provenance is rejected **unread** — no later layer runs, because matching assertions against a self-report produces a confident answer to the wrong question. Observed behaviour over described behaviour. The format is `docs/CONTINUITY-MANIFEST.md`; the provenance block names the extractor that collected the tests, which is what makes the claim auditable. It is deliberately weak — a determined harness can fabricate it — and catches the failure that happens by default rather than by malice: a harness summarising its own work instead of collecting it.
-- **Layer 1 — Manifest conformance.** The extracted manifest parses and conforms to its format spec.
+- **Layer 1 — Manifest conformance.** The extracted manifest parses and conforms to its format spec. Two of those format rules exist because breaking them is silent rather than loud. `results[]` joins to `tests[]` on `test_id`, and the join takes the last entry for a repeated key — so a duplicate does not make the join ambiguous, it makes it **wrong**, and a retry harness emitting `t1: fail` then `t1: pass` would have the run record a pass over a suite that failed. `tests[]` already refused duplicates for that reason; `results[]` now does too. And a manifest whose `results[]` is present but **empty** answers coverage only: the flag was a key-presence test, so an empty array claimed the run had answered pass/fail while no scene could be judged, and the run presented as clean. An unrun suite reported as passing is BR-G12's failure through another door.
 - **Layer 2 — Reference resolution.** Every manifest entry maps to an existing node ID; every active scene has at least one covering test.
 - **Layer 3 — Assertion matching.** Every expected outcome maps to at least one assertion by stable outcome ID; adversarial cases and `rules_in_effect` NFR checks are covered; the scene's `pass_threshold` is respected. Set arithmetic, not judgment. There is no severity to exempt an outcome from this — every entry in `expected_outcomes[]` is load-bearing (ADR 0008).
 - **Layer 4 — Semantic adequacy.** Does the covering test meaningfully exercise the outcome? Delegated to the calling agent's LLM. Findings warn; they never block.
