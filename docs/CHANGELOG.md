@@ -34,6 +34,26 @@ landed behind a test that failed first, for the diagnosed mechanism.
   Phase 4 is shelved in ROADMAP.md, not deferred. Reviving it starts from an auth
   decision, not from this code.
 
+### Added
+- **BR-G19 — a run that validated nothing is not a pass** (BUG-04). **Behaviour change:
+  a run that was green over zero universes now exits 2.** BR-G12 closed this for a
+  *declared* root; the default root had the same hole one layer in. `UNIVERSES_DIR
+  .exists()` is true of an empty `universes/`, so the all-universes loop ran zero times,
+  `overall_exit` stayed 0, and `nsm-validate` printed **nothing at all** and exited 0 —
+  and `action.yml` issues exactly that command when no universe is named, so a spec repo
+  could carry a required status check that was green over no nodes. In `--format json`
+  it was worse: `{"universes": [], "summary": {"total": 0, "fail": 0}}` parses cleanly
+  and reads as a pass to anything counting failures.
+
+  Two states, told apart. **No universe yielded a node** exits 2 naming the root that
+  was searched — the same code as an unresolvable root, because it is the same question
+  unanswered. **A directory under the root that yielded no nodes** is named on stderr
+  beside the universes that did validate: a half-empty root is a repository problem and
+  a wholly empty one is a configuration problem, and they need different fixes.
+
+  The self-model already claimed this behaviour — `object.nsm-validator`: "never reports
+  success on a run that found no universes." The code had drifted from its own spec.
+
 ### Fixed
 - **BUG-03 · `universe_content` could write anywhere on the filesystem.** Keys are
   client-supplied and were joined with `tmp_path / rel_path`; pathlib discards the left

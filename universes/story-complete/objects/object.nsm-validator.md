@@ -2,7 +2,7 @@
 {
   "id": "object.nsm-validator",
   "type": "object",
-  "version": "1.10",
+  "version": "1.11",
   "status": "active",
   "owned_by": "story-complete-team",
   "outcomes": {
@@ -22,7 +22,8 @@
     "signature-coverage-reported": "when a universe contains at least one signed node, Pass 1 emits an inform stating how many of its nodes carry a valid ratified block (N of M signed) — the engine reports the number, the consuming repo's CI sets the bar",
     "outcome-id-malformed-blocked": "a scene expected_outcomes[] entry whose id is not of the form {scene-id}/o{n}, or that duplicates another entry's id in the same scene, is a blocking Pass 1 failure — the stable outcome ID is the join key every Continuity capability reads, so a malformed or colliding key makes the join silently wrong (BR-S20); the field is optional, so an absent expected_outcomes block is not a finding",
     "telemetry-coverage-reported": "a product-genre universe reports the proportion of expected outcomes carrying a telemetry binding as a single universe-level inform, naming the flag that lists the unbound ones — an uninstrumented outcome is a coverage fact rather than a graph defect, so it never becomes one finding per outcome (ADR 0008); genres that do not model a running product suppress the check entirely",
-    "duplicate-rule-id-blocked": "two rows of the business-rule catalogue claiming the same BR ID halt the coverage check naming the ID and every row that claims it — a BR ID is an identity, and parsing identities into a set merges duplicates instead of colliding them, so the catalogue documents two rules while the report counts one and the run stays green (BR-G17)"
+    "duplicate-rule-id-blocked": "two rows of the business-rule catalogue claiming the same BR ID halt the coverage check naming the ID and every row that claims it — a BR ID is an identity, and parsing identities into a set merges duplicates instead of colliding them, so the catalogue documents two rules while the report counts one and the run stays green (BR-G17)",
+    "empty-run-refused": "a run that found no universe to validate exits with the engine-misconfigured code naming the root it searched, and a directory under that root that yielded no nodes is reported by name beside the universes that did validate — the verdict states how much it covered, so a green result can never mean the loop ran zero times (BR-G19)"
   },
   "exposes": ["validation-passed", "validation-warned", "advisory-reported", "validation-failed", "unreadable-node-rejected", "unreadable-registry-rejected", "version-reported", "contradiction-flagged", "engine-installed", "merge-gate-enforced", "universe-root-resolved", "stale-signature-blocked", "signature-coverage-reported", "outcome-id-malformed-blocked"],
   "tags": ["story-complete", "product-governance"],
@@ -112,6 +113,8 @@ So the universe root is **resolved, not assumed**, in this order:
 Only the **anchor** is configurable. The structure beneath it is not: a universe root contains one directory per universe, and each of those contains `characters/`, `locations/`, `objects/`, `scenes/`, `stories/`, and `rules/`. The folder structure is the ontology, and an ontology that each repo may rename is not one.
 
 **The failure mode is the rule (BR-G12).** A declared root that does not exist — or that escapes the repository — is a blocking failure. The engine never falls back to a default when an explicit declaration fails to resolve, and never reports success on a run that found no universes. A validator that quietly checks nothing is worse than one that is absent, because the author believes they were checked. The same resolution is shared by the CLI, the editor hook, and the pre-commit hook, so all three agree on what they are governing.
+
+**And the same rule one layer in (BR-G19).** Resolving the root is not the same as finding anything under it. The sentence above — *never reports success on a run that found no universes* — was true of the declared root and false of the default one: an empty `universes/` passed the existence check, the loop ran zero times, and the run printed nothing and exited 0. `action.yml` issues exactly that command when no universe is named, so a spec repo could hold a required status check that was green over no nodes. The verdict now states its own scope. **No universe yielded a node** exits with the engine-misconfigured code, naming the root that was searched — the same answer as an unresolvable root, because it is the same question unanswered. **A directory under the root that yielded no nodes** is named as a warning beside the universes that did validate, because a half-empty root is a repository problem and a wholly empty one is a configuration problem, and the two need different fixes. Neither state is allowed to be silent.
 
 Pass 1–3 depend on nothing but the Python standard library and PyYAML. That constraint is deliberate and load-bearing: the local tier has to install and run on an engineer's machine with no Docker, no service, and no network call. The MCP server's dependencies are an optional extra, so a spec repo that only validates never installs them.
 

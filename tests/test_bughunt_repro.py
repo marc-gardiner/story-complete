@@ -137,7 +137,6 @@ def test_inline_universe_content_cannot_write_outside_its_sandbox(tmp_path, key)
 # green run over zero universes... A validator that silently checks nothing is worse
 # than no validator, because it is trusted."
 
-@bughunt
 def test_validating_an_empty_universe_root_is_not_reported_as_success(tmp_path):
     (tmp_path / "universes").mkdir()
 
