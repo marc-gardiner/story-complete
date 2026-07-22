@@ -34,6 +34,7 @@ from ._common import (
     _get_story_scenes,
     _is_typed_precondition,
     _get_depends_on,
+    normalize_outcome_id,
 )
 
 
@@ -138,7 +139,6 @@ graph: "UniverseGraph", scenes: dict[str, NodeFile],
     issues: list[Issue]
 ) -> None:
     """B5. Scene preconditions must not reference object outcomes absent from exposes."""
-    _norm = lambda s: str(s).replace("-", "_")
     for scene_id, scene_node in scenes.items():
         for i, p in enumerate(_get_preconditions(scene_node.header)):
             if not _is_typed_precondition(p):
@@ -153,7 +153,9 @@ graph: "UniverseGraph", scenes: dict[str, NodeFile],
             if not exposes:
                 continue  # opt-in: no exposes → check suppressed
             outcome = p.get("outcome", "")
-            if _norm(outcome) not in {_norm(e) for e in exposes}:
+            if normalize_outcome_id(outcome) not in {
+                normalize_outcome_id(e) for e in exposes
+            }:
                 issues.append(Issue(
                     node_id=scene_id, pass_num=3,
                     field=f"preconditions[{i}]", severity="warn",

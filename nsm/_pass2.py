@@ -17,6 +17,11 @@ from ._common import (
     _get_story_scenes,
     _check_variable_injection,
 )
+# Asked, never restated. Pass 2's rules are genuinely per-status — the stub-target
+# policy and BR-DP2 retirement each name one status — which is why `_participation`
+# exposes `is_stub` and `is_retired` beside `participates`: reading the field directly
+# is how the same rule ends up written five different ways (BUG-01).
+from ._participation import is_retired, is_stub
 
 
 # ─── Reverse reference map (depth context) ───────────────────────────────────
@@ -110,7 +115,7 @@ def _p2_check_deprecated_ref(node_id: str, status: str, ref: str, fld: str,
     if status != "active":
         return
     target = nodes.get(ref)
-    if target is None or target.header.get("status") != "deprecated":
+    if not is_retired(target):
         return
     issues.append(Issue(
         node_id=node_id, pass_num=2, field=fld, severity="warn",
@@ -154,10 +159,9 @@ def _p2_check_story_refs(node_id: str, h: dict, status: str,
         if target is None:
             _p2_missing(issues, ref, node_id, f"scenes[{i}]")
             continue
-        target_status = target.header.get("status", "active")
-        if target_status == "deprecated":
+        if is_retired(target):
             _p2_check_deprecated_ref(node_id, status, ref, f"scenes[{i}]", nodes, issues)
-        if target_status == "stub":
+        if is_stub(target):
             if status == "active":
                 issues.append(Issue(
                     node_id=node_id, pass_num=2, field=f"scenes[{i}]",
@@ -197,7 +201,7 @@ def _p2_check_connection_refs(node_id: str, conns: dict,
         target = nodes.get(ref)
         if target is None:
             _p2_missing(issues, ref, node_id, f"connections.foreshadows[{i}]")
-        elif target.header.get("status") == "stub":
+        elif is_stub(target):
             issues.append(Issue(
                 node_id=node_id, pass_num=2, field=f"connections.foreshadows[{i}]",
                 severity="warn",

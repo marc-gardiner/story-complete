@@ -74,6 +74,7 @@ from ._header import (
     _get_depends_on,
     _get_outcome_ids,
     _is_typed_precondition,
+    normalize_outcome_id,
     _milestone_parts,
     _milestone_le,
     apply_milestone_filter,

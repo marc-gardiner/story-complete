@@ -101,7 +101,10 @@ def _universe_dir(
                 dest.write_text(content, encoding="utf-8")
             yield tmp_path, universe or "(inline)"
     elif universe:
-        local = UNIVERSES_DIR / universe
+        # `universe` is caller-supplied too, and `UNIVERSES_DIR / universe` is the same
+        # non-join as the one above: an absolute name, or `../../`, resolves to any
+        # directory on disk, whose contents this tool then returns (BUG-30).
+        local = confine(UNIVERSES_DIR, universe, what="universe name")
         if not local.exists():
             raise FileNotFoundError(f"Universe not found: {universe}")
         yield local, universe
@@ -284,7 +287,10 @@ def rename_node(
 
     try:
         root = resolve_universes_dir()
-        udir = root / universe if universe else _universe_of(root, old_id)
+        # Confined for the same reason as everywhere else, and more urgently: this is
+        # the one tool here that writes (BUG-30).
+        udir = (confine(root, universe, what="universe name") if universe
+                else _universe_of(root, old_id))
         if udir is None or not udir.is_dir():
             return json.dumps({"error": f"no universe under {root} declares '{old_id}'"})
 
@@ -303,6 +309,8 @@ def rename_node(
         }, indent=2)
     except RenameError as exc:
         return json.dumps({"error": str(exc)})
+    # PathEscapeError is a ValueError, so a refused name is reported as a tool error
+    # rather than a traceback across the transport.
     except (FileNotFoundError, ValueError) as exc:
         return json.dumps({"error": str(exc)})
 

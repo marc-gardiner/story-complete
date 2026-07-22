@@ -69,7 +69,9 @@ from nsm._common import (  # type: ignore
 # a typed precondition — so the export was offering an authoring agent world state that
 # Pass 3 would then block (BUG-01). _participation.py exists because this rule had been
 # transcribed by hand into 28 places; this module was the 29th the BR-DP1 fix missed.
-from nsm._participation import is_unauthored, participates, participating  # type: ignore
+from nsm._participation import (  # type: ignore
+    is_unauthored, node_status, participates, participating,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -323,7 +325,7 @@ def _graph_gaps(nodes: dict[str, NodeFile]) -> dict:
         if not conns.get("follows_from") and not conns.get("leads_to"):
             isolated_stories.append({
                 "story": story_id,
-                "status": story_node.header.get("status", "active"),
+                "status": node_status(story_node),
                 "scene_count": len(_get_story_scenes(story_node.header)),
             })
 
