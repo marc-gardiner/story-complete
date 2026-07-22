@@ -2,14 +2,14 @@
 {
   "id": "object.authoring-context",
   "type": "object",
-  "version": "1.0",
+  "version": "1.1",
   "status": "active",
   "owned_by": "story-complete-team",
   "outcomes": {
-    "context-exported": "a {universe}.context.md (or .json) file exists containing the four authoring context sections sized for system prompt injection",
+    "context-exported": "a {universe}.context.md (or .json) file exists containing the four authoring context sections sized for system prompt injection, written beside the universe directory rather than inside it — a file written into the directory is one the node loader would claim as a node",
     "character-state-known": "the authoring agent has the last known entry/exit emotional state for every character appearing in authored scenes",
-    "world-state-known": "the authoring agent has the full set of satisfiable {source, outcome} pairs available as typed precondition sources",
-    "gaps-surfaced": "the authoring agent has identified stub nodes, scenes without world_change, prose preconditions, isolated stories, and orphaned scenes",
+    "world-state-known": "the authoring agent has the full set of satisfiable {source, outcome} pairs available as typed precondition sources — and only those, filtered by the same participation rule the validator applies, so nothing the export offers is something Pass 3 will then reject",
+    "gaps-surfaced": "the authoring agent has identified stub nodes, scenes without world_change, prose preconditions, isolated stories, and orphaned scenes — every list computed over the participating subset, so a stub not yet placed in a story is not reported as a gap when that is a stub's normal state",
     "authoring-guide-generated": "a schema-derived authoring guide exists describing every node type's fields, prose skeleton, allowed values, connection semantics, and taxonomy, regenerated from the meta files rather than hand-maintained",
     "guide-drift-detected": "a guide that no longer matches the meta files it derives from fails the drift check rather than silently misinforming authors"
   },
@@ -33,9 +33,13 @@ The document has four sections:
 
 **1. Character State Continuity.** For each character, the complete ordered sequence of scenes they appear in, with entry (`character_state`) and exit (`character_state_after`) emotional states at each scene. The latest exit state tells the authoring agent where to continue the character's emotional arc.
 
-**2. Satisfiable World State.** All `world_change` outcomes (from non-stub scenes) and named `outcomes` (from object nodes) currently declared in the universe. A typed precondition referencing any `{source, outcome}` pair on this list is satisfiable. The authoring agent uses this list to write preconditions that will pass Pass 3 without requiring additional scenes to be authored first.
+**2. Satisfiable World State.** All `world_change` outcomes and named object `outcomes` declared by **participating** nodes. A typed precondition referencing any `{source, outcome}` pair on this list is satisfiable. The authoring agent uses this list to write preconditions that will pass Pass 3 without requiring additional scenes to be authored first.
 
-**3. Graph Gaps.** Five gap categories: stub nodes referenced by active nodes (foreshadowed or in draft story scenes[]); scenes without `world_change` (especially those needed as precondition sources); prose preconditions that could be formalized as `condition.` nodes; isolated stories with no ordering connections; and scenes not yet included in any story. Gap analysis tells the authoring agent where the graph is incomplete and what to author next.
+**Participating — the validator's own predicate, not a local approximation.** This filter asked `status == "stub"` while `nsm/_participation.participates` excludes `stub`, `draft` **and** `deprecated`, and Pass 3 refuses to let a non-participating source satisfy a typed precondition. The export was therefore offering an authoring agent world state the merge gate would reject: seven such pairs in this very universe. The export and the validator have to answer *what exists* identically, or the export is instructions to write something that cannot merge. `_participation.py` exists because this rule had been transcribed by hand into twenty-eight places; this module was the twenty-ninth.
+
+**3. Graph Gaps.** Five gap categories: unauthored nodes referenced by participating ones (foreshadowed or in a story's `scenes[]`); scenes without `world_change` (especially those needed as precondition sources); prose preconditions that could be formalized as `condition.` nodes; isolated stories with no ordering connections; and scenes not yet included in any story. Gap analysis tells the authoring agent where the graph is incomplete and what to author next.
+
+Every list is computed over the same participating subset, for a reason the orphan list shows plainly: a stub scene that is not in any story is a stub doing exactly what a stub does, and reporting it as a gap puts a false item on a list the agent is told to act on. The "referenced but unauthored" list uses `is_unauthored` rather than the participation predicate, because those two questions differ — that list is a to-write list, and a retired node is not something anyone is waiting on.
 
 **4. Schema Quick Reference.** Required and key optional fields per node type, in a compact table, read from `nsm/meta.schema.yaml` at run time rather than restated in code. The authoring agent uses this as an in-context reminder rather than having to read the schema separately.
 

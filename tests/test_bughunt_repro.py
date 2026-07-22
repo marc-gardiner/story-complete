@@ -11,6 +11,7 @@ would let a broken rule look covered (nsm/check_rule_coverage.py).
 """
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -45,7 +46,6 @@ def _run(args, cwd):
 # So the export offers an authoring agent world state that the validator will then
 # reject — the export and the validator disagree about what exists.
 
-@bughunt
 def test_world_state_export_offers_only_nodes_the_validator_accepts():
     from nsm._node_io import load_nodes
     from nsm._participation import participates, node_status
@@ -449,26 +449,32 @@ def test_adding_a_final_newline_does_not_invalidate_a_signature():
 # by the export. A description containing `|` splits the row into extra cells, corrupting
 # the table that an authoring agent reads as its map of satisfiable world state.
 
-@bughunt
-def test_world_state_table_survives_a_description_containing_a_pipe():
+@pytest.mark.parametrize("description", [
+    "accepts a|b as alternatives",     # a pipe splits the row into an extra cell
+    "line one\nline two",              # a newline ends the row mid-table
+    "both a|b\nand a newline",
+])
+def test_world_state_table_survives_an_awkward_description(description):
     from nsm._node_io import NodeFile
     import tools.nsm_context as ctx
 
     scene = NodeFile(path=Path("scene.x.md"), node_id="scene.x", node_type="scene",
                      filename="scene.x.md",
                      header={"id": "scene.x", "type": "scene", "world_change": [
-                         {"id": "parsed", "description": "accepts a|b as alternatives"}]},
+                         {"id": "parsed", "description": description}]},
                      prose="")
     nodes = {"scene.x": scene}
     md = ctx._render_markdown("u", nodes, {}, ctx._world_state_map(nodes),
                               ctx._graph_gaps(nodes))
 
     row = next(line for line in md.splitlines() if "`scene.x`" in line and "parsed" in line)
-    assert row.count("|") == 5, (
-        f"the row rendered {row.count('|')} pipes instead of 5, so the table has a "
-        f"ragged extra column:\n  {row}\n"
-        "Descriptions are interpolated unescaped; _oneline() escapes pipes but is only "
-        "used by the authoring guide."
+    # Cell delimiters only: an escaped `\|` is content, not a column boundary.
+    delimiters = len(re.findall(r"(?<!\\)\|", row))
+    assert delimiters == 5, (
+        f"the row has {delimiters} cell delimiters instead of 5, so the table is "
+        f"ragged:\n  {row}\n"
+        "Descriptions are interpolated straight into the row; _oneline() escapes pipes "
+        "and collapses newlines but was used only by the authoring guide."
     )
 
 

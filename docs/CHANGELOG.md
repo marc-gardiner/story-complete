@@ -55,6 +55,46 @@ landed behind a test that failed first, for the diagnosed mechanism.
   success on a run that found no universes." The code had drifted from its own spec.
 
 ### Fixed
+- **BUG-01 · the authoring export offered world state the validator rejects.**
+  `_world_state_map`, `_character_state_map` and `_graph_gaps` all filtered on
+  `status == "stub"`, while `nsm/_participation.participates` excludes `stub`, `draft`
+  **and** `deprecated` and `_pass3_graph` refuses a non-participating precondition
+  source. Verified against `universes/story-complete`: 7 pairs from
+  `object.obsidian-plugin` and `scene.spec-validated-in-obsidian`, all `deprecated`,
+  were offered to an authoring agent as satisfiable — and Pass 3 would then block a
+  precondition sourced from any of them. The export and the validator now answer *what
+  exists* with the same predicate. `_participation.py` exists because this rule had been
+  hand-transcribed into 28 places; `nsm_context.py` was the 29th, which the BR-DP1 fix
+  never reached.
+- **BUG-24 · stub and retired scenes were reported as orphans.** Every other list in
+  `_graph_gaps` is built from the participating subset; `scenes_not_in_any_story`
+  iterated the raw dict, so a stub not yet placed in a story was reported as a gap —
+  which is the normal state of a stub. False items on the list the agent is told to act
+  on.
+- **BUG-25 · `_graph_gaps` crashed on a non-string `preconditions[].source`.** Guarded
+  by `isinstance(p, dict)` but not by the type of the value, so `{"source": null}` or
+  `{"source": ["scene.a"]}` raised `AttributeError`. This tool is what an author reaches
+  for *before* the universe validates, so it cannot assume Pass 1 has run.
+- **BUG-15 · a `|` or a newline in a description corrupted the world-state table.**
+  Descriptions were interpolated straight into a markdown row. `_oneline()` already
+  escaped pipes and collapsed newlines, and was used only by the authoring guide; every
+  interpolated cell in the export now goes through it. The export is a system-prompt
+  injection artifact, so the ragged row was what the authoring agent read as its map of
+  satisfiable world state.
+- **BUG-28 · the export wrote into the directory the loader scans.** The default
+  destination was `universe_dir / "{name}.context.md"`, and `load_nodes` rglobs that
+  directory. Harmless for every current universe name — but a universe directory named
+  `scene`, `story`, `character`, `object`, `location`, `rule`, `arc`, `condition` or
+  `universe` produced e.g. `scene.context.md`, which the parser claims as a node, finds
+  no header in, and blocks Pass 1 on permanently (BR-S18). Reachable through `--path`
+  against a consuming repo's layout. The default is now *beside* the universe directory.
+- **BUG-29 · `test_export_is_deterministic` passed by luck** (found while verifying the
+  fixes above, not part of the original sweep). The export took two `datetime.now()`
+  readings at second resolution, so the test failed whenever the two exports straddled a
+  second boundary and passed the rest of the time. `export_context` now takes an optional
+  `generated_at` that pins the one clock reading; a second test asserts the clock reaches
+  exactly one line of the output and nothing else. A test that is right most of the time
+  is not evidence of a property.
 - **BUG-09 · a duplicate `results[]` entry turned a failed suite into a passing one.**
   `_check_tests` rejects a duplicate `test_id` with an explicit comment — *"the join
   silently produces the wrong answer rather than failing"* — and `_check_results` applied
