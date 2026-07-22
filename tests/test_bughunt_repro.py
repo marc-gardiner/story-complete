@@ -158,7 +158,6 @@ def test_validating_an_empty_universe_root_is_not_reported_as_success(tmp_path):
 # The module docstring forbids exactly this: "writing ... would manufacture evidence of a
 # run that did not happen".
 
-@bughunt
 def test_eval_result_never_records_an_outcome_failure_no_layer_observed(tmp_path):
     from tools.eval_writer import write_back
 
@@ -184,9 +183,16 @@ def test_eval_result_never_records_an_outcome_failure_no_layer_observed(tmp_path
     }]}
     # The run missed the scene's threshold, but no layer named an individual outcome as
     # failing: there is no BR-CT3 finding, so both outcomes were asserted by some test.
+    # o1's asserting test passed; o2's failed. That is what Layer 3 observed, and it is
+    # what the record must say — the whole defect was fanning BR-CT8's scene-level
+    # verdict across both.
     report = {
         "layers_run": [0, 1, 2, 3],
         "conformance_unknown": [],
+        "outcome_results": {"scene.checkout": {
+            "scene.checkout/o1": "pass",
+            "scene.checkout/o2": "fail",
+        }},
         "findings": [{
             "rule": "BR-CT8", "layer": 3, "severity": "block", "scene": "scene.checkout",
             "outcome_id": "", "expected": "a pass rate of at least 0.50",
@@ -201,7 +207,8 @@ def test_eval_result_never_records_an_outcome_failure_no_layer_observed(tmp_path
     header = json.loads(text.split("```json\n", 1)[1].split("\n```", 1)[0])
 
     observed_failures = {
-        f["outcome_id"] for f in report["findings"] if f.get("outcome_id")
+        oid for oid, verdict
+        in report["outcome_results"]["scene.checkout"].items() if verdict == "fail"
     }
     fabricated = sorted(
         e["outcome_id"] for e in header["outcome_detail"]

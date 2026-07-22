@@ -38,6 +38,7 @@ import sys
 from pathlib import Path
 
 from nsm._canonical import content_hash, outcome_block_hash
+from nsm._node_io import load_nodes
 
 _SECTIONS = ("What Was Tested", "What Passed", "What Failed", "Interpretation")
 
@@ -72,21 +73,29 @@ def build_eval_result(
 ) -> str:
     """Render one eval_result node. Pure: no filesystem, no clock.
 
-    `outcome_results` maps stable outcome ID -> pass | fail | skip. The pass rate is
-    computed over outcomes rather than over tests, because the outcome is what the spec
-    declares and the test is only how it was checked — and because a scene's
+    `outcome_results` maps stable outcome ID -> pass | fail | skip | unknown. The pass
+    rate is computed over outcomes rather than over tests, because the outcome is what
+    the spec declares and the test is only how it was checked — and because a scene's
     `pass_threshold` is stated in those terms.
+
+    **The denominator is the outcomes a layer actually judged.** `skip` (no test asserts
+    it) and `unknown` (a test asserts it but the suite reported no outcome) are both
+    "not judged", and they are different facts, so both are recorded and neither is
+    counted. Counting them would push the rate toward 0 on a coverage gap and toward 1
+    on an unrun suite — an evidence record that moves with something other than the
+    evidence. A scene where nothing was judged is `inconclusive`, not a pass at 0/0.
     """
     detail = [
         {"outcome_id": oid, "result": outcome_results[oid]}
         for oid in sorted(outcome_results)
     ]
-    passed = sum(1 for entry in detail if entry["result"] == "pass")
-    pass_rate = round(passed / len(detail), 4) if detail else 0.0
+    judged = [e for e in detail if e["result"] in ("pass", "fail")]
+    passed = sum(1 for entry in judged if entry["result"] == "pass")
+    pass_rate = round(passed / len(judged), 4) if judged else 0.0
 
-    if not detail:
-        # No outcomes evaluated is not a pass at 0/0. It is a run that answered nothing,
-        # and `inconclusive` is the schema's word for exactly that.
+    if not judged:
+        # A run that answered nothing about this scene. `inconclusive` is the schema's
+        # word for exactly that, and it is not a pass at 0/0.
         result = "inconclusive"
     else:
         result = "pass" if pass_rate >= threshold else "fail"
@@ -110,14 +119,15 @@ def build_eval_result(
 
     failed = [e["outcome_id"] for e in detail if e["result"] == "fail"]
     skipped = [e["outcome_id"] for e in detail if e["result"] == "skip"]
+    unjudged = [e["outcome_id"] for e in detail if e["result"] == "unknown"]
 
     body = [
         f"# Eval Result: {scene_id} ({run_date})",
         "",
         "## What Was Tested",
         "",
-        f"`{scene_id}` — {len(detail)} expected outcome(s), evaluated against a declared "
-        f"pass threshold of {threshold}.",
+        f"`{scene_id}` — {len(detail)} expected outcome(s), {len(judged)} judged by this "
+        f"run, evaluated against a declared pass threshold of {threshold}.",
         "",
         "## What Passed",
         "",
@@ -127,14 +137,20 @@ def build_eval_result(
     body += ["", "## What Failed", ""]
     body += ([f"- `{oid}`" for oid in failed] or ["None."])
     if skipped:
-        body += ["", f"Skipped: {', '.join('`' + s + '`' for s in skipped)}."]
+        body += ["", f"Not asserted by any test: "
+                     f"{', '.join('`' + s + '`' for s in skipped)}."]
+    if unjudged:
+        body += ["", f"Asserted but not judged by this run: "
+                     f"{', '.join('`' + s + '`' for s in unjudged)}."]
     body += [
         "",
         "## Interpretation",
         "",
-        (f"Pass rate {pass_rate} against threshold {threshold} — **{result}**."
-         if detail else
-         "No outcomes were evaluated, so this run is inconclusive rather than passing."),
+        (f"Pass rate {pass_rate} over {len(judged)} judged outcome(s) against threshold "
+         f"{threshold} — **{result}**."
+         if judged else
+         "No outcome of this scene was judged by this run, so it is inconclusive "
+         "rather than passing."),
         "",
         "This record is immutable. A new run writes a new node; if the scene's outcome "
         "block changes, this record's `outcome_block_sha` stops matching and the scene "
@@ -166,14 +182,22 @@ def write_back(
     Only scenes the run actually judged get a record. A scene the manifest never covered
     was not evaluated, and writing "0/0, inconclusive" for it would manufacture evidence
     of a run that did not happen — the same self-report Layer 0 exists to refuse.
+
+    **This function records; it does not judge.** Per-outcome verdicts come from
+    `report["outcome_results"]`, computed by `continuity_check._layer_3` where the tests
+    and their outcomes both are. It used to derive them here from findings: one
+    scene-level boolean (`threshold_missed`, true when any BR-CT8 finding existed) fanned
+    across every outcome. BR-CT8 is computed from the pass rate over covering *tests* and
+    carries no outcome_id, so a scene that missed its threshold recorded **every** outcome
+    `fail` — including outcomes whose covering tests passed — and a scene that met it
+    recorded every outcome `pass` even when covering tests failed. `pass_rate` was
+    therefore always exactly 0.0 or 1.0 and never the observed rate. Fabricated evidence,
+    in a node the architecture calls proof (BUG-05).
     """
     run_date = run_date or datetime.date.today().isoformat()
     out_dir = universe_dir / "eval_results"
 
     plan_scenes = {t["scene"]: t for t in plan.get("tests") or []}
-    findings_by_scene: dict[str, list[dict]] = {}
-    for finding in report.get("findings") or []:
-        findings_by_scene.setdefault(finding["scene"], []).append(finding)
 
     # A scene is evaluated when the run reached Layer 3 for it: coverage was resolved and
     # its outcomes were matched. Layer 2 failures and conformance-unknown scenes are not
@@ -181,6 +205,26 @@ def write_back(
     if 3 not in report.get("layers_run", []):
         return []
     unknown = set(report.get("conformance_unknown") or [])
+
+    if "outcome_results" not in report:
+        raise ValueError(
+            "the report carries no `outcome_results` — it predates report version 1.1. "
+            "Refusing to write: the only way to produce per-outcome records from an "
+            "older report is to infer them from scene-level findings, which is the "
+            "fabrication this field exists to remove (BUG-05). Re-run "
+            "continuity_check.py against the manifest."
+        )
+    judged_by_scene = report["outcome_results"] or {}
+
+    # Scene paths from the loaded graph, not reconstructed from the ID. `_scene_path`
+    # looked only at `universe_dir/scenes/{scene_id}.md` while `load_nodes` rglobs, so a
+    # scene in a nested directory — or one whose filename differs from its declared id —
+    # was not found, and the caller did a bare `continue`: an evaluated scene got no
+    # record and no warning, silently losing the run's evidence (BUG-20).
+    scene_paths = {
+        nid: node.path for nid, node in load_nodes(universe_dir).items()
+        if node.node_type == "scene"
+    }
 
     written: list[tuple[str, str]] = []
     if not dry_run:
@@ -194,24 +238,20 @@ def write_back(
         if not assertions:
             continue
 
-        unasserted = {
-            f["outcome_id"] for f in findings_by_scene.get(scene_id, [])
-            if f["rule"] == "BR-CT3" and f["outcome_id"]
-        }
-        threshold_missed = any(
-            f["rule"] == "BR-CT8" for f in findings_by_scene.get(scene_id, [])
-        )
+        per_outcome = judged_by_scene.get(scene_id) or {}
         outcome_results = {
-            a["outcome_id"]: (
-                "skip" if a["outcome_id"] in unasserted
-                else ("fail" if threshold_missed else "pass")
-            )
+            a["outcome_id"]: per_outcome.get(a["outcome_id"], "unknown")
             for a in assertions
         }
 
-        scene_path = _scene_path(universe_dir, scene_id)
+        scene_path = scene_paths.get(scene_id)
         if scene_path is None:
-            continue
+            raise FileNotFoundError(
+                f"{scene_id} was judged by this run but no scene node with that id was "
+                f"found under {universe_dir}. Refusing to write a partial set of "
+                f"records: a missing input is not a reason to drop evidence quietly "
+                f"(BUG-20)."
+            )
         scene_raw = scene_path.read_text(encoding="utf-8")
 
         index = _next_index(out_dir, scene_id, run_date) if not dry_run else 1
@@ -230,11 +270,6 @@ def write_back(
         written.append((node_id, str(target)))
 
     return written
-
-
-def _scene_path(universe_dir: Path, scene_id: str) -> Path | None:
-    candidate = universe_dir / "scenes" / f"{scene_id}.md"
-    return candidate if candidate.exists() else None
 
 
 def main() -> None:

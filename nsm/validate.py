@@ -158,7 +158,13 @@ def validate_universe(
                 coherence_model  = profile.get("coherence_model", "")
             break
 
-    # Apply perspective filter when the universe declares scoped_overlay support
+    # Apply the perspective filter when the universe declares scoped_overlay support,
+    # and RECORD whether it was applied (BR-G21). This was `if perspective and
+    # scoped_overlay:` with no else: a scoping request the universe could not honour
+    # validated the whole universe and left no trace in the result, so a machine
+    # consumer could not tell a scoped run from an unscoped one (BUG-22). `None` means
+    # none was requested, which is a third state and not the same as one dropped.
+    perspective_applied = None if not perspective else bool(scoped_overlay)
     if perspective and scoped_overlay:
         nodes = {
             nid: n for nid, n in nodes.items()
@@ -197,6 +203,8 @@ def validate_universe(
         "genre":           genre,
         "genre_overrides": genre_overrides,
         "scoped_overlay":  scoped_overlay,
+        # True/False when a perspective was requested, None when none was (BR-G21).
+        "perspective_applied": perspective_applied,
         "universe_role":   universe_role,
         "failures":        failures,
         "warnings":        warnings,
