@@ -34,7 +34,25 @@ landed behind a test that failed first, for the diagnosed mechanism.
   Phase 4 is shelved in ROADMAP.md, not deferred. Reviving it starts from an auth
   decision, not from this code.
 
+### Changed
+- **Schema v1.19** — `eval_result.outcome_detail[].result` gains `unknown`, and
+  `pass_rate` is defined over the outcomes a layer actually judged. Documentation of
+  what the writer records; no field added or removed, and no existing node changes.
+- **Continuity report version 1.1** — adds `outcome_results` (scene → outcome ID →
+  `pass|fail|skip|unknown`). Additive; every 1.0 field is still there.
+
 ### Added
+- **BR-G21 — a scoping request the engine cannot honour is refused** (BUG-22).
+  **Behaviour change:** `--perspective X` against a universe that does not declare
+  `scoped_overlay: true` now exits 1 instead of validating the whole universe. The check
+  was `if perspective and scoped_overlay:` with no else, so the flag was accepted,
+  acknowledged with a stderr warning easy to miss in CI, and dropped — and the JSON
+  result carried no record that the requested scoping had not happened, so a machine
+  consumer could not tell a scoped run from an unscoped one. Both halves are closed
+  because they serve different callers: the CLI exits 1 naming the universe and the
+  missing declaration, and `validate_universe()` records `perspective_applied` in its
+  result (`true`/`false` when a perspective was requested, absent when none was) for an
+  embedder that never sees a CLI.
 - **BR-G20 — a gate that cannot read its own inputs fails closed** (BUG-21).
   **Behaviour change:** `check_coverage` returned `passed=True` over a catalogue that
   parsed to zero rules, under the comment *"Don't block if catalog unreadable"*. So
@@ -67,6 +85,33 @@ landed behind a test that failed first, for the diagnosed mechanism.
   success on a run that found no universes." The code had drifted from its own spec.
 
 ### Fixed
+- **BUG-05 · `eval_result` recorded per-outcome failures no layer observed.** Every
+  outcome's result came from one scene-level boolean — `threshold_missed`, true when any
+  BR-CT8 finding existed for the scene. BR-CT8 is computed from the pass rate over
+  covering **tests** and carries no `outcome_id`, so the writer fanned it across every
+  traceable outcome. A scene with 2 outcomes and 3 covering tests, 1 passing, threshold
+  0.5 recorded `o1: fail, o2: fail, pass_rate: 0.0` although no layer observed either
+  outcome failing. The inverse was worse: when the threshold was met, every outcome
+  recorded `pass` with `pass_rate: 1.0` even though covering tests had failed. `pass_rate`
+  was therefore always exactly 0.0 or 1.0 and never the observed rate — fabricated
+  evidence in a node the architecture calls proof.
+
+  Judged where the evidence is. `continuity_check._layer_3` now emits `outcome_results`
+  (report version 1.1), joining each outcome through the tests that assert it to
+  `results[test_id]`; the writer records them and refuses a report that carries none,
+  because the only way to fill that gap is the inference being removed. Three ways an
+  outcome goes unjudged are three recorded facts: `skip` (no test asserts it — BR-CT3
+  blocks), `unknown` (asserted, but the suite reported no outcome), and neither counts
+  toward `pass_rate`. A scene where nothing was judged is `inconclusive`, not a pass at
+  0/0. Schema v1.19 documents it; the corpus holds no `eval_result`, so this was the
+  last version at which the record's semantics could be corrected.
+- **BUG-20 · the eval-writer silently dropped evidence for scenes it could not find.**
+  `_scene_path` reconstructed `universe_dir/scenes/{scene_id}.md` while `load_nodes`
+  rglobs, so a scene in a nested directory — or one whose filename differs from its
+  declared `id` — was not found and the caller did a bare `continue`. A scene that *was*
+  evaluated got no `eval_result` and no warning. Paths now come from the loaded graph,
+  and a judged scene that still cannot be located raises: a missing input is not a
+  reason to drop evidence quietly.
 - **BUG-17 · the outcome-ID backfill refused the entries it exists to stamp.** The
   search needle was built from the entry's **existing** id, so an entry with none gave
   the needle `"id": null`, which is not in the file, and the count check failed the

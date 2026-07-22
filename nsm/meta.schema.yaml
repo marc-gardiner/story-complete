@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.18"
+version: "1.19"
 description: >
   Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,23 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.19": >
+    eval_result.outcome_detail[].result gains `unknown`, and pass_rate is defined over the
+    outcomes a layer actually judged. Documentation of what the writer records; no field
+    added or removed, and no existing node changes — the corpus contains no eval_result, so
+    this is the last version at which the record's semantics can be corrected (the same
+    window ADR 0006 describes for the outcome-block hash). BUG-05: every outcome's result
+    was derived from one scene-level boolean, true when a BR-CT8 finding existed for the
+    scene. BR-CT8 is computed from the pass rate over covering *tests* and carries no
+    outcome_id, so a scene that missed its threshold recorded every outcome `fail` —
+    including outcomes whose covering tests passed — and one that met it recorded every
+    outcome `pass` even when covering tests failed. pass_rate was therefore always exactly
+    0.0 or 1.0 and never the observed rate. The verdicts now come from
+    continuity_check's Layer 3, joined through tests[].asserts to results[test_id], and
+    the three ways an outcome can go unjudged are three recorded facts: `skip` (no test
+    asserts it — BR-CT3 blocks), `unknown` (asserted but the suite reported no outcome for
+    the test), and neither counted in pass_rate. A scene where nothing was judged is
+    `inconclusive`, which is what the enum already meant.
   "1.18": >
     Added deprecated_semantics — the retirement half of the node lifecycle, written in the
     same shape as stub_semantics because it carries the same property: a stub declares
@@ -1395,7 +1412,14 @@ node_types:
         pattern: "YYYY-MM-DD"
       pass_rate:
         type: float
-        description: Proportion of expected outcomes that passed this run
+        description: >
+          Proportion of the outcomes this run JUDGED that passed. The denominator is the
+          outcomes whose result is pass or fail; skip (no test asserts it) and unknown
+          (asserted, but the suite reported no outcome for the test) are both "not
+          judged" and are excluded. Counting them would push the rate toward 0 on a
+          coverage gap and toward 1 on an unrun suite — an evidence record that moves
+          with something other than the evidence. 0.0 when nothing was judged, alongside
+          result: inconclusive.
       threshold:
         type: float
         description: The scene's declared pass_threshold at time of run
@@ -1444,15 +1468,23 @@ node_types:
       outcome_detail:
         type: list
         description: >
-          Per-outcome results. Each item names the outcome by its stable outcome ID
-          and records pass/fail/skip for this run. No severity: every outcome is
-          load-bearing (ADR 0008), so a run reports what happened, not how much it
+          Per-outcome results. Each item names the outcome by its stable outcome ID and
+          records pass | fail | skip | unknown for this run. No severity: every outcome
+          is load-bearing (ADR 0008), so a run reports what happened, not how much it
           mattered.
+          Each value is what a layer OBSERVED, never inferred from a scene-level verdict.
+          pass — every test asserting this outcome passed. fail — one did not. skip — no
+          test asserts it (BR-CT3 blocks on that; it is a coverage gap, not a result).
+          unknown — a test asserts it but the manifest carried no outcome for that test,
+          which is what a collection-only run produces. The last two are different facts
+          and are recorded as such; neither counts toward pass_rate.
         example:
           - outcome_id: "scene.first-match-encounter/o1"
             result: pass
           - outcome_id: "scene.first-match-encounter/o2"
             result: fail
+          - outcome_id: "scene.first-match-encounter/o3"
+            result: unknown
       tags:
         type: list
         description: Orthogonal taxonomy labels. See character.tags for usage.

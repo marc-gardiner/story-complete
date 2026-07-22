@@ -74,6 +74,11 @@ def _format_json(results: list[tuple[str, dict]], genre_report: bool = False,
             "overall":  overall,
             "issues":   [_issue_to_dict(i) for i in result["all_issues"]],
         }
+        # Emitted only when a perspective was requested (BR-G21). A machine consumer
+        # must be able to tell a scoped run from an unscoped one; on a run that asked
+        # for no scoping there is nothing to say.
+        if result.get("perspective_applied") is not None:
+            entry["perspective_applied"] = result["perspective_applied"]
         if telemetry_gaps_by_universe and name in telemetry_gaps_by_universe:
             entry["telemetry_gaps"] = [
                 {"scene": s, "outcome_id": o}
@@ -255,19 +260,38 @@ def _print_result(result: dict, name: str = "") -> None:
 
 # ─── Perspective compatibility check ─────────────────────────────────────────
 
-def _check_perspective_compat(nodes: dict[str, NodeFile], perspective: Optional[str]) -> None:
-    """Warn to stderr if --perspective is used on a universe without scoped_overlay."""
+def _check_perspective_compat(nodes: dict[str, NodeFile],
+                              perspective: Optional[str]) -> bool:
+    """False when `--perspective` was asked for and cannot be honoured (BR-G21).
+
+    This warned to stderr and carried on validating the **whole** universe. A warning
+    is easy to miss in CI, and the run then answered a question nobody asked — the
+    accepted-but-not-enforced input ADR 0002 is about. The caller refuses instead.
+
+    The result object carries the same fact as `perspective_applied` for an embedder
+    that calls `validate_universe()` directly and never sees this layer.
+    """
     if not perspective:
-        return
+        return True
     for node in nodes.values():
         if node.node_type == "universe":
             if not node.header.get("scoped_overlay"):
                 print(
-                    f"Warning: --perspective '{perspective}' has no effect — "
-                    f"{node.node_id} does not declare scoped_overlay: true",
+                    f"Error: --perspective '{perspective}' cannot be applied — "
+                    f"{node.node_id} does not declare scoped_overlay: true. "
+                    f"Validating the whole universe instead would answer a different "
+                    f"question from the one asked.",
                     file=sys.stderr,
                 )
-            return
+                return False
+            return True
+    # No universe node: nothing declares scoped_overlay, so the filter cannot apply.
+    print(
+        f"Error: --perspective '{perspective}' cannot be applied — this node set "
+        f"contains no universe node to declare scoped_overlay: true.",
+        file=sys.stderr,
+    )
+    return False
 
 
 # ─── CLI entry point ──────────────────────────────────────────────────────────
@@ -386,7 +410,8 @@ def _main() -> int:
             return 1
         name = args.universe or target.name
         nodes = load_nodes(target)
-        _check_perspective_compat(nodes, perspective)
+        if not _check_perspective_compat(nodes, perspective):
+            return 1
         result = validate_universe(nodes, as_of=args.as_of, depth=args.depth,
                                    perspective=perspective)
         if use_json:
@@ -414,7 +439,8 @@ def _main() -> int:
                   f"in {UNIVERSES_DIR}", file=sys.stderr)
             return 1
         nodes = load_nodes(target)
-        _check_perspective_compat(nodes, perspective)
+        if not _check_perspective_compat(nodes, perspective):
+            return 1
         result = validate_universe(nodes, as_of=args.as_of, depth=args.depth,
                                    perspective=perspective)
         if use_json:
