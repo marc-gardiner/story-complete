@@ -55,6 +55,20 @@ landed behind a test that failed first, for the diagnosed mechanism.
   success on a run that found no universes." The code had drifted from its own spec.
 
 ### Fixed
+- **BUG-09 · a duplicate `results[]` entry turned a failed suite into a passing one.**
+  `_check_tests` rejects a duplicate `test_id` with an explicit comment — *"the join
+  silently produces the wrong answer rather than failing"* — and `_check_results` applied
+  no such guard. `continuity_check` builds `{r["test_id"]: r["outcome"]}`, where the
+  **last** entry wins, so a manifest reporting `t1: fail` then `t1: pass` — exactly what a
+  retry-on-failure harness emits — recorded a pass and BR-CT8 never fired. Same guard,
+  same wording, so the two failures read as one rule.
+- **BUG-16 · an empty `results[]` claimed the suite answered pass/fail.**
+  `collection_only` was `"results" not in manifest` — a key-presence test. A manifest
+  carrying `"results": []` reported `answered: ["coverage", "pass/fail"]` while
+  `_layer_3` found nothing to judge, so BR-CT8 could not fire for any scene and the run
+  presented as clean. Now a content test. BR-CT8's catalogue row said "fires only when
+  the manifest carries `results[]`"; it now says *non-empty*, which is what it always
+  meant.
 - **BUG-03 · `universe_content` could write anywhere on the filesystem.** Keys are
   client-supplied and were joined with `tmp_path / rel_path`; pathlib discards the left
   operand when the right is absolute, so `{"C:/Windows/Temp/x.md": …}` wrote to

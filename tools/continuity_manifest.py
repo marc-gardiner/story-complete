@@ -174,11 +174,20 @@ def _check_results(manifest: dict, known_test_ids: set[str]) -> list[dict]:
             f"`results` is a {type(results).__name__}, expected a list"
         )
 
+    seen: set[str] = set()
     normalized: list[dict] = []
     for index, entry in enumerate(results):
         if not isinstance(entry, dict):
             raise ManifestError(f"results[{index}] is not an object")
         test_id = entry.get("test_id")
+        # The same rule `tests[]` carries, for the same reason. continuity_check builds
+        # `{r["test_id"]: r["outcome"]}`, where the LAST entry wins — so a duplicate does
+        # not make the join ambiguous, it makes it silently wrong. A retry-on-failure
+        # harness emits exactly this shape (`t1: fail`, then `t1: pass`), and the run
+        # would record a pass over a suite that failed, with BR-CT8 never firing.
+        if test_id in seen:
+            raise ManifestError(f"duplicate result for test_id {test_id!r}")
+        seen.add(test_id)
         if test_id not in known_test_ids:
             raise ManifestError(
                 f"results[{index}] reports on {test_id!r}, which is not in tests[] — "
@@ -240,5 +249,10 @@ def parse_manifest(source: Union[str, bytes, dict]) -> dict:
         "provenance":       dict(manifest["provenance"]),
         "tests":            tests,
         "results":          results,
-        "collection_only":  "results" not in manifest,
+        # A content test, not a key-presence test. `"results": []` carries the key and
+        # judges nothing: BR-CT8 cannot fire for any scene, so the run presented as clean
+        # while claiming it had answered pass/fail. A suite that ran and collected zero
+        # outcomes is arguably a third state, but collection-only is the reading that
+        # cannot overstate — and overstating is the only error that matters here.
+        "collection_only":  not results,
     }
