@@ -147,14 +147,21 @@ def test_check_coverage_fail_missing_field(tmp_path):
     assert any("missing" in m.lower() for m in messages)
 
 
-def test_check_coverage_empty_catalog_does_not_block(tmp_path):
+def test_check_coverage_empty_catalog_blocks(tmp_path):
+    """Reversed deliberately (BR-G20, BUG-21).
+
+    This asserted `passed is True` with a WARN, under the comment "Don't block if
+    catalog unreadable" — which meant the gate guaranteeing every enforced rule has a
+    fixture could be switched off by damaging the one file it reads. A catalogue that
+    is present and declares nothing is damage, and the run must say so.
+    """
     catalog = tmp_path / "BUSINESS-RULES.md"
     catalog.write_text("# no rules\n")
     test_dir = tmp_path / "test"
     test_dir.mkdir()
     passed, messages = check_coverage(catalog, test_dir)
-    assert passed
-    assert any("WARN" in m for m in messages)
+    assert not passed
+    assert any("FAIL" in m for m in messages)
 
 
 def test_check_coverage_gap_rules_excluded(tmp_path):
@@ -205,6 +212,56 @@ def test_declaration_is_read_without_importing_the_module(tmp_path):
         'BUSINESS_RULES = ["BR-CT3"]\nimport a_module_that_does_not_exist\n',
         encoding="utf-8")
     assert collect_pytest_coverage(tmp_path) == {"BR-CT3": ["test_broken.py"]}
+
+
+# ─── BR-G20 — the gate fails closed on a damaged catalogue (BUG-21) ──────────
+# `if not all_ids: return True  # Don't block if catalog unreadable` meant the one
+# gate guaranteeing every enforced rule has a fixture could be disarmed by damaging
+# the single file it reads — and `validate.py --test` printed the warning among ~110
+# lines of fixture output and exited 0.
+
+def _fixture_dir(tmp_path):
+    """A fixture corpus, so the catalogue is being read *for* something."""
+    d = tmp_path / "nsm-test"
+    (d / "test.something").mkdir(parents=True)
+    (d / "test.something" / "expected.yaml").write_text(
+        "business_rule: BR-S1\npass_1_result: pass\n", encoding="utf-8")
+    return d
+
+
+@pytest.mark.parametrize("damage,label", [
+    ("", "emptied"),
+    ("# Business Rules\n\nAll the rules used to be here.\n", "content lost"),
+    ("| RULE-S1 | renamed the ID scheme | ACTIVE |\n", "row regex no longer matches"),
+])
+def test_a_catalogue_that_yields_no_rules_fails_the_gate(tmp_path, damage, label):
+    catalog = tmp_path / "BUSINESS-RULES.md"
+    catalog.write_text(damage, encoding="utf-8")
+
+    passed, messages = check_coverage(catalog, _fixture_dir(tmp_path), verbose=True)
+
+    assert passed is False, (
+        f"the coverage gate passed over a catalogue that was {label}. A catalogue "
+        "parsing to zero rules beside a live fixture corpus is damage, not a "
+        "legitimate state — and this gate fails open on damage to the very file it "
+        "reads (BR-G20)."
+    )
+    assert any("FAIL" in m for m in messages), messages
+
+
+def test_an_absent_catalogue_is_still_the_callers_decision(tmp_path):
+    """The two absences are different. A catalogue that was never shipped is the
+    installed-engine case and the caller skips it (validate.py --test); a catalogue
+    present and yielding nothing is damage. `check_coverage` only ever sees the
+    second, so it must not try to be clever about the first."""
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parent.parent
+    src = (root / "nsm" / "validate.py").read_text(encoding="utf-8")
+    assert "catalog.exists()" in src, (
+        "validate.py must keep deciding the file-absent case itself — check_coverage "
+        "failing closed is only safe because the caller separates the two absences"
+    )
 
 
 def test_the_live_catalogue_counts_continuity_rules_as_covered():

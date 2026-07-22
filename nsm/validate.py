@@ -374,6 +374,34 @@ def _run_fixture(fixture_dir: Path) -> tuple[str, list[str]]:
     return ("pass" if not diffs else "fail"), diffs
 
 
+def _fixture_summary(passed: int, failed: int, skipped: int) -> list[str]:
+    """The `--test` verdict, stating the scope it covered (BR-G19).
+
+    Skips were excluded from the denominator and `"All fixtures passed."` printed
+    unconditionally whenever nothing failed, so a run where every golden fixture
+    skipped reported `94/94 … All fixtures passed` and exited 0 — while CLAUDE.md's
+    pre-PR gate reads "all fixtures must pass" (BUG-23). Latent rather than active in
+    this repo, because BR-G15 makes the skip path hard to reach here; it is the
+    reporting layer of the same green-over-nothing class as BUG-04.
+
+    A pure function so the wording is testable without arranging a corpus that skips.
+    """
+    total = passed + failed + skipped
+    lines = [f"\n{passed}/{total} fixtures passed."]
+    if skipped:
+        lines.append(f"{skipped} fixture(s) skipped — reference universes not present.")
+    if failed:
+        lines.append(f"{failed} fixture(s) failed.")
+        return lines
+    # Only a run with nothing skipped may claim completeness.
+    lines.append(
+        "All fixtures passed."
+        if not skipped
+        else f"All {passed} fixture(s) that ran passed ({skipped} skipped, not run)."
+    )
+    return lines
+
+
 def run_test_mode() -> int:
     """Run all fixtures, then verify BR ID coverage. Returns exit code (0=all pass, 1=some fail)."""
     from .check_rule_coverage import check_coverage
@@ -403,13 +431,10 @@ def run_test_mode() -> int:
                 print(d)
             failed += 1
 
-    print(f"\n{passed}/{passed + failed} fixtures passed.")
-    if skipped:
-        print(f"{skipped} fixture(s) skipped — reference universes not present.")
+    for line in _fixture_summary(passed, failed, skipped):
+        print(line)
     if failed:
-        print(f"{failed} fixture(s) failed.")
         return 1
-    print("All fixtures passed.")
 
     # ── Business Rule Coverage Check ─────────────────────────────────────────
     # The coverage gate cross-checks the BR catalog against the fixture corpus,

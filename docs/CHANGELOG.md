@@ -35,7 +35,19 @@ landed behind a test that failed first, for the diagnosed mechanism.
   decision, not from this code.
 
 ### Added
-- **BR-G19 — a run that validated nothing is not a pass** (BUG-04). **Behaviour change:
+- **BR-G20 — a gate that cannot read its own inputs fails closed** (BUG-21).
+  **Behaviour change:** `check_coverage` returned `passed=True` over a catalogue that
+  parsed to zero rules, under the comment *"Don't block if catalog unreadable"*. So
+  emptying `docs/BUSINESS-RULES.md`, corrupting it, or changing the table format enough
+  that the row regex stopped matching disarmed the one gate guaranteeing every enforced
+  rule has a covering fixture — and `validate.py --test` printed that warning among ~110
+  lines of fixture output and exited 0. The two absences are told apart the way BR-G15
+  already tells them apart for a fixture's universe path: the catalogue **file absent**
+  is the installed-engine case and is skipped by the caller; **present and yielding zero
+  rules** beside a live fixture corpus is damage. This is BR-G16 one layer out — that
+  rule says a registry the engine validates *against* must not silently read empty; this
+  one says a gate's own input must not either.
+- **BR-G19 — a run that validated nothing is not a pass** (BUG-04, BUG-23). **Behaviour change:
   a run that was green over zero universes now exits 2.** BR-G12 closed this for a
   *declared* root; the default root had the same hole one layer in. `UNIVERSES_DIR
   .exists()` is true of an empty `universes/`, so the all-universes loop ran zero times,
@@ -55,6 +67,27 @@ landed behind a test that failed first, for the diagnosed mechanism.
   success on a run that found no universes." The code had drifted from its own spec.
 
 ### Fixed
+- **BUG-12 · `_find_project_root` never walked up; it returned the cwd.** The loop
+  computed `parent = current.parent` and never assigned it back, so it tested the same
+  directory ten times and fell through to `Path.cwd()`. `python
+  nsm/check_rule_coverage.py` therefore found the catalogue only when the caller
+  happened to be standing in the repo root and printed "catalog not found" from
+  anywhere else. Masked in CI and in `validate.py --test`, which both pass the path
+  explicitly. Verified fixed by running it from `nsm/`.
+- **BUG-13 · a fixture could escape the `business_rule` gate entirely.** A fixture with
+  no `business_rule` key fell into a regex fallback; if the file mentioned any BR ID
+  *anywhere* — a comment, a `reason:` string — the fallback ran, found no line starting
+  with `business_rule:`, and added the fixture to **neither** `coverage` **nor**
+  `missing`. Only a fixture mentioning no BR ID at all was ever reported. `missing` is
+  now the default outcome: every fixture lands in one bucket or the other, and there is
+  no third branch.
+- **BUG-23 · `--test` reported "All fixtures passed" when fixtures were skipped.** Skips
+  were excluded from the denominator and the final line printed unconditionally
+  whenever `failed == 0`, so a run where every golden fixture skipped printed
+  `94/94 … All fixtures passed` and exited 0 — against CLAUDE.md's "all fixtures must
+  pass". Latent in this repo (BR-G15 makes the skip path hard to reach) but it is the
+  reporting layer of BUG-04's class. Extracted to `_fixture_summary()` so the wording
+  is testable without arranging a corpus that skips.
 - **BUG-06 · `nsm-ratify` rewrote the whole file to LF.** `rewrite_header` returned
   LF-normalised text and `_ratify` wrote it with `newline="\n"`, so signing a
   CRLF-authored node rewrote every line of it, body included — a one-line approval fact
