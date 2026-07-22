@@ -85,6 +85,22 @@ landed behind a test that failed first, for the diagnosed mechanism.
   success on a run that found no universes." The code had drifted from its own spec.
 
 ### Fixed
+- **BUG-14 · adding a final newline invalidated every ratification signature.**
+  `re.sub(r"\n+$", "\n", body)` collapses *one-or-more* trailing newlines to one, and a
+  body with **none** has nothing to match, so it stayed unterminated:
+  `hash(body) != hash(body + "\n")` while `hash(body + "\n") == hash(body + "\n\n")`. A
+  node signed without a final newline reported BR-S19 stale the moment any
+  end-of-file-fixer hook, editor-on-save or `git` normalisation added one — a signature
+  invalidated by a change that alters no content, which is the one distinction the
+  mechanism exists to make.
+
+  **The stated canonical form did not change; the implementation now matches it.** ADR
+  0006 fixes the form permanently, so this was verified before it was argued: 952
+  hashable nodes in this repo, and every `.md` in Chronium, canonicalized both ways —
+  **zero hash changes, zero signatures affected.** Recorded in ADR 0006 § One
+  correction rather than applied quietly, because "fixed permanently" is worth nothing
+  if corrections happen off the record. Chronium's `tools/lib/node-hash.mjs:53` carries
+  the identical substitution and needs the same one-line change to stay byte-compatible.
 - **BUG-05 · `eval_result` recorded per-outcome failures no layer observed.** Every
   outcome's result came from one scene-level boolean — `threshold_missed`, true when any
   BR-CT8 finding existed for the scene. BR-CT8 is computed from the pass rate over

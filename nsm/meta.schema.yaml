@@ -432,10 +432,23 @@ ratification_semantics:
     status (authoring completeness is orthogonal to approval; a status flip carries no
     content and must not invalidate a signature) — joined to the prose body normalized
     only for line endings (CRLF to LF), per-line trailing whitespace, and trailing
-    newlines (collapsed to one). No Unicode normalization, no reflowing: the bytes the
-    human read are the bytes the hash covers. Implemented once in nsm/_canonical.py and
+    newlines (collapsed to EXACTLY one, including the zero case: a body with no final
+    newline gains one). No Unicode normalization, no reflowing: the bytes the human
+    read are the bytes the hash covers. Implemented once in nsm/_canonical.py and
     shared by the signer (nsm-ratify) and the checker (BR-S19); BR-CT6 (Continuity
     staleness) consumes the same primitive at outcome-block scope, defined below.
+
+    "Including the zero case" is a correction, made 2026-07-22 and recorded rather than
+    quietly applied. The rule was implemented as a substitution collapsing one-or-more
+    trailing newlines to one, and a body with NONE has nothing for that to match, so it
+    stayed unterminated and hashed differently: hash(body) != hash(body + "\n") while
+    hash(body + "\n") == hash(body + "\n\n"). A node signed without a final newline
+    therefore reported BR-S19 stale the moment any end-of-file-fixer hook, editor-on-save
+    or git normalization added one — a signature invalidated by a change that alters no
+    content, which is the failure this whole mechanism exists to distinguish from a real
+    edit. The stated rule never changed; the implementation now matches it. Verified
+    against the corpus at the time: 952 hashable nodes, zero hash changes, zero
+    signatures affected (BUG-14).
   outcome_block_canonicalization: >
     The BR-CT6 fingerprint — the second consumer of the one fingerprint. Scope: the
     scene header's expected_outcomes, world_change and pass_threshold, key-sorted by the
