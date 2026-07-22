@@ -55,6 +55,17 @@ landed behind a test that failed first, for the diagnosed mechanism.
   success on a run that found no universes." The code had drifted from its own spec.
 
 ### Fixed
+- **BUG-06 · `nsm-ratify` rewrote the whole file to LF.** `rewrite_header` returned
+  LF-normalised text and `_ratify` wrote it with `newline="\n"`, so signing a
+  CRLF-authored node rewrote every line of it, body included — a one-line approval fact
+  producing a whole-file diff on Windows or in any repo without `core.autocrlf`
+  normalisation. This is verbatim the defect BR-W3 removed from `_rename.py`, whose
+  comment names both directions of it; the fix landed on the rename path and not on its
+  siblings. The newline-preserving `read_node`/`write_node` pair now lives in
+  `_node_write.py` beside the rewriter that needs it, and `rewrite_header` restores
+  whatever endings it was given. `_canonical.canonicalize` keeps its own CRLF→LF
+  normalisation — that one is correct and load-bearing, because a content hash must be
+  indifferent to line endings; only the *write* path had to stop translating.
 - **BUG-10 · `nsm-context` tracebacked on the exact error it defers to prevent.**
   `UNIVERSES_ERROR` was assigned at import and **never read**, so `main()` did
   `UNIVERSES / args.universe` on `None` and raised `TypeError: unsupported operand

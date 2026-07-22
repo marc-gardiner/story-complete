@@ -212,6 +212,110 @@ def test_help_still_works_in_a_repo_with_a_broken_root(tmp_path):
         assert "Traceback" not in proc.stderr
 
 
+# ─── Ratchet 3 — every write path preserves line endings (BUG-06) ────────────
+# BR-W3 removed line-ending translation from `_rename.py`, whose comment names both
+# directions of it. The fix landed on the rename path and not on its siblings, so
+# `nsm-ratify` — recording a one-line approval fact — still rewrote every line of a
+# CRLF-authored file, turning a signature into a whole-file diff.
+#
+# Parametrised over the write paths so a fourth writer has to opt in.
+
+_CRLF_NODE = (
+    "```json\r\n"
+    '{\r\n  "id": "scene.crlf-authored",\r\n  "type": "scene",\r\n'
+    '  "version": "1.0",\r\n  "status": "active",\r\n  "owned_by": "test",\r\n'
+    '  "expected_outcomes": [\r\n    {"id": "scene.crlf-authored/o9", '
+    '"outcome": "the file keeps its endings"}\r\n  ]\r\n}\r\n'
+    "```\r\n"
+    "\r\n"
+    "# Scene: CRLF Authored\r\n"
+    "\r\n"
+    "## Setup\r\n"
+    "\r\n"
+    "Prose an author wrote on Windows.\r\n"
+)
+
+
+def _ratify(path: Path) -> None:
+    from nsm._ratify import sign
+    sign(path, by="tester", on="2026-07-22")
+
+
+def _unratify(path: Path) -> None:
+    from nsm._ratify import sign, unsign
+    sign(path, by="tester", on="2026-07-22")
+    unsign(path)
+
+
+def _backfill(path: Path) -> None:
+    from tools.backfill_outcome_ids import backfill_scene
+    result = backfill_scene(path, dry_run=False)
+    assert not result.startswith("error:"), result
+
+
+def _rename(path: Path) -> None:
+    from nsm._rename import rename_node
+    rename_node(path.parent.parent, "scene.crlf-authored", "scene.crlf-renamed",
+                dry_run=False)
+
+
+@pytest.mark.parametrize("write", [_ratify, _unratify, _backfill, _rename],
+                         ids=["ratify", "unsign", "backfill", "rename"])
+def test_every_write_path_preserves_the_files_line_endings(tmp_path, write):
+    scenes = tmp_path / "universe" / "scenes"
+    scenes.mkdir(parents=True)
+    path = scenes / "scene.crlf-authored.md"
+    path.write_bytes(_CRLF_NODE.encode("utf-8"))
+
+    write(path)
+
+    written = next(scenes.glob("*.md")).read_bytes()
+    lone_lf = len(re.findall(rb"(?<!\r)\n", written))
+    assert lone_lf == 0, (
+        f"{lone_lf} line(s) were rewritten from CRLF to LF (BUG-06). The engine records "
+        "a fact about a node; it must not rewrite every line of the author's file, "
+        "which turns a one-line change into a whole-file diff (BR-W3)."
+    )
+
+
+def test_only_node_write_owns_newline_preserving_io():
+    """One `read_node`/`write_node` pair, not one per writer.
+
+    They lived in `_rename.py`, so `_node_write.rewrite_header` — the header rewriter
+    every other write path calls — kept translating, and each caller inherited it.
+    """
+    from nsm import _node_write
+
+    assert hasattr(_node_write, "read_node") and hasattr(_node_write, "write_node"), (
+        "the newline-preserving IO pair must live beside the header rewriter that "
+        "needs it, not in whichever module happened to fix its own bug first (BUG-06)"
+    )
+    # _rename must use that pair rather than keeping a private copy.
+    rename_src = (_ROOT / "nsm" / "_rename.py").read_text(encoding="utf-8")
+    assert "read_node" in rename_src and "write_node" in rename_src
+
+
+@pytest.mark.parametrize("eol", ["\r\n", "\n"], ids=["crlf", "lf"])
+def test_rewrite_header_returns_the_endings_it_was_given(eol):
+    """The behavioural form of the rule above.
+
+    Asserted on behaviour rather than on the absence of a `.replace` in the source,
+    because the *correct* implementation does normalise internally — it has to, since
+    the header fence regex is written against LF — and then restores what it was given.
+    Forbidding the string would forbid the fix.
+    """
+    from nsm._node_write import rewrite_header
+
+    raw = eol.join(['```json', '{', '  "id": "scene.x",', '  "type": "scene"', '}',
+                    '```', '', '# Scene: X', '', 'Body.', ''])
+    out = rewrite_header(raw, {"id": "scene.x", "type": "scene", "status": "active"})
+
+    lone_lf = len(re.findall(r"(?<!\r)\n", out))
+    assert lone_lf == (0 if eol == "\r\n" else out.count("\n")), (
+        f"rewrite_header changed the file's line endings (BUG-06):\n{out!r}"
+    )
+
+
 # ─── Ratchet 5 — one path-confinement helper (BUG-03, BUG-19) ────────────────
 
 def test_confinement_refuses_absolute_paths_and_traversals(tmp_path):
