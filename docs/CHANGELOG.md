@@ -67,6 +67,38 @@ landed behind a test that failed first, for the diagnosed mechanism.
   success on a run that found no universes." The code had drifted from its own spec.
 
 ### Fixed
+- **BUG-17 · the outcome-ID backfill refused the entries it exists to stamp.** The
+  search needle was built from the entry's **existing** id, so an entry with none gave
+  the needle `"id": null`, which is not in the file, and the count check failed the
+  whole scene with "could not restamp existing outcome ids unambiguously". A scene
+  declaring `expected_outcomes: [{"outcome": "..."}]` — the single input most in need of
+  stamping — was refused, and the create path was unreachable for it because that path
+  only runs when `expected_outcomes` is absent or empty. Where every entry has an id the
+  rewrite stays surgical (no header reformatting churn); where one is missing there is
+  nothing to substitute, so the `expected_outcomes` array alone is re-rendered, id
+  first, every other key preserved in order.
+- **BUG-02 · the radial view sorted stories alphabetically while claiming topological
+  order.** `_topo_sort(story_ids, edges, "follows_from")` — but `build_edges` normalises
+  `follows_from` to its inverse `leads_to`, so no edge of that type exists in any
+  serialize payload. The sort saw zero edges, treated every story as a root, and
+  returned `sorted(story_ids)`; the outer `sorted()` was then the only ordering that
+  applied. `story.alpha` declaring `follows_from: [story.zulu]` was placed at 12 o'clock
+  with `story.zulu` opposite it — the reverse of causal order. Dependency order now
+  dominates, with earliest-contained-scene as the tie-break *within* it (ruled
+  2026-07-22), which is what the comment always claimed. `visualize.py` and
+  `mermaid_graph.py` were checked for the same assumption: neither has it —
+  `mermaid_graph` reads connections off node headers and handles the inversion
+  explicitly.
+- **BUG-26 · `reachable_from` documented BFS and implemented DFS.** `queue.pop()` takes
+  from the end. No current caller is affected — the return value is a set — which is
+  precisely the problem: it is a correctness trap for the next distance- or
+  path-sensitive traversal, written against a docstring that was wrong. Now a real BFS,
+  and the order is observable through `walk_from()` so the claim is testable rather
+  than asserted.
+- **BUG-27 · `find_cycle` recursed per node.** Fine at this corpus's scale; a consuming
+  repo with a `follows_from` chain past ~1000 hops got `RecursionError` out of the
+  validator instead of a finding — a crash where the answer was "no cycle". Now an
+  explicit stack, verified against a chain twice the recursion limit.
 - **BUG-12 · `_find_project_root` never walked up; it returned the cwd.** The loop
   computed `parent = current.parent` and never assigned it back, so it tested the same
   directory ten times and fell through to `Path.cwd()`. `python

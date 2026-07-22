@@ -113,8 +113,76 @@ def _insert_before_connections(header_text: str, block: str) -> str | None:
     return header_text[:m.start()] + block + "\n" + header_text[m.start():]
 
 
+_EXPECTED_OUTCOMES_KEY_RE = re.compile(
+    r'^([ \t]*)"expected_outcomes"\s*:\s*', re.MULTILINE
+)
+
+
+def _array_span(header_text: str, start: int) -> int | None:
+    """End offset (exclusive) of the JSON array beginning at `start`, or None.
+
+    Bracket-counting with string awareness, because an outcome's text may legitimately
+    contain `[`, `]` or an escaped quote. The header has already parsed as JSON, so a
+    failure here means the key is not an array — which the caller treats as "cannot
+    rewrite" rather than guessing.
+    """
+    if start >= len(header_text) or header_text[start] != "[":
+        return None
+    depth = 0
+    in_string = False
+    escaped = False
+    for i in range(start, len(header_text)):
+        ch = header_text[i]
+        if in_string:
+            if escaped:
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == '"':
+                in_string = False
+        elif ch == '"':
+            in_string = True
+        elif ch == "[":
+            depth += 1
+        elif ch == "]":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+    return None
+
+
+def _rerender_outcomes(header_text: str, outcomes: list[dict],
+                       ensure_ascii: bool) -> str | None:
+    """Replace the whole `expected_outcomes` array with a re-rendered one.
+
+    Used only when an entry has no `id` to replace. Re-rendering is churn, which is why
+    the surgical path exists — but the churn is bounded to the one key being changed,
+    and there is no text to substitute when the key is simply absent.
+    """
+    m = _EXPECTED_OUTCOMES_KEY_RE.search(header_text)
+    if not m:
+        return None
+    start = m.end()
+    end = _array_span(header_text, start)
+    if end is None:
+        return None
+    indent = m.group(1)
+    value = json.dumps(outcomes, indent=2, ensure_ascii=ensure_ascii)
+    first, *rest = value.split("\n")
+    rendered = first + "".join("\n" + indent + line for line in rest)
+    return header_text[:start] + rendered + header_text[end:]
+
+
 def _restamp_ids(header_text: str, scene_id: str, existing: list) -> tuple[str, bool] | None:
-    """Rewrite each expected_outcomes entry's id to {scene-id}/o{n} in place."""
+    """Rewrite each expected_outcomes entry's id to {scene-id}/o{n} in place.
+
+    Only for entries that already carry an id. The needle is built from the *existing*
+    id, so an entry without one produced `"id": null` — not in the file — and the count
+    check refused the whole scene. The tool whose stated job is stamping missing IDs
+    therefore worked only on entries that already had one (BUG-17). The caller sends
+    those scenes down the re-render path instead; this function keeps the ambiguity
+    guard, which was always right.
+    """
     new_text = header_text
     changed = False
     for i, entry in enumerate(existing, start=1):
@@ -150,23 +218,44 @@ def backfill_scene(path: Path, dry_run: bool) -> str:
         return "skipped"
     scene_id = header["id"]
 
+    # Match the file's own ASCII-escaping style so anything written reads like the rest
+    # of the header (the repo mixes raw UTF-8 and \\u escaping, file by file).
+    ensure_ascii = not any(ord(c) > 127 for c in header_text)
+
     existing = header.get("expected_outcomes")
     if isinstance(existing, list) and existing:
-        result = _restamp_ids(header_text, scene_id, existing)
-        if result is None:
+        if any(not isinstance(entry, dict) for entry in existing):
             return "error:could not restamp existing outcome ids unambiguously"
-        new_header_text, changed = result
-        if not changed:
-            return "unchanged"
+
+        if all(entry.get("id") for entry in existing):
+            # Every entry has an id to replace: surgical textual rewrite, so a header
+            # with compact inline arrays keeps them and the diff stays small.
+            result = _restamp_ids(header_text, scene_id, existing)
+            if result is None:
+                return "error:could not restamp existing outcome ids unambiguously"
+            new_header_text, changed = result
+            if not changed:
+                return "unchanged"
+        else:
+            # At least one entry has no `"id"` key, so there is nothing to substitute.
+            # Re-render the array with the id first on each entry and every other key
+            # preserved in its original order (BUG-17).
+            stamped = [
+                {"id": f"{scene_id}/o{i}",
+                 **{k: v for k, v in entry.items() if k != "id"}}
+                for i, entry in enumerate(existing, start=1)
+            ]
+            if stamped == existing:
+                return "unchanged"
+            new_header_text = _rerender_outcomes(header_text, stamped, ensure_ascii)
+            if new_header_text is None:
+                return "error:could not locate the expected_outcomes array to rewrite"
     else:
         prose = _parse_expected_outcomes_prose(norm[m.end():])
         if not prose:
             return "skipped"  # no outcomes to stamp
         outcomes = [{"id": f"{scene_id}/o{i}", "outcome": text}
                     for i, text in enumerate(prose, start=1)]
-        # Match the file's own ASCII-escaping style so the inserted block reads like the
-        # rest of the header (the repo mixes raw UTF-8 and \\u escaping, file by file).
-        ensure_ascii = not any(ord(c) > 127 for c in header_text)
         block = _render_block(outcomes, ensure_ascii)
         new_header_text = _insert_before_connections(header_text, block)
         if new_header_text is None:

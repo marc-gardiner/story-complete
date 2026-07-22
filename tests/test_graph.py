@@ -187,3 +187,99 @@ def test_no_pass3_check_receives_a_raw_node_dict():
         if "c.nodes" in body
     ]
     assert offenders == [], f"checks still handed a raw node dict: {offenders}"
+
+
+# ─── Traversal: the docstring's claim, and the depth it survives ─────────────
+# BUG-26 and BUG-27 of the 2026-07-21 sweep. Neither affects any current caller:
+# reachable_from returns a set, so the order is unobservable, and no universe here
+# has a chain deep enough to overflow the stack. Both are traps for the next
+# traversal — one written against a docstring that was wrong, one on a consuming
+# repo larger than this one.
+
+def _scene_node(nid: str):
+    from nsm._node_io import NodeFile
+    return NodeFile(path=Path(f"{nid}.md"), node_id=nid, node_type="scene",
+                    filename=f"{nid}.md", header={"id": nid, "type": "scene"}, prose="")
+
+
+def _synthetic(ids, edges) -> UniverseGraph:
+    return UniverseGraph(nodes={nid: _scene_node(nid) for nid in ids}, edges=edges)
+
+
+def _chain_graph(length: int, close_the_loop: bool = False) -> UniverseGraph:
+    """A single `leads_to` chain n0 -> n1 -> ... -> n(length-1)."""
+    ids = [f"scene.n{i}" for i in range(length)]
+    edges = [{"source": ids[i], "target": ids[i + 1], "type": "leads_to"}
+             for i in range(length - 1)]
+    if close_the_loop:
+        edges.append({"source": ids[-1], "target": ids[0], "type": "leads_to"})
+    return _synthetic(ids, edges)
+
+
+def test_reachable_from_visits_breadth_first_as_documented():
+    """`queue.pop()` takes from the end, making the walk LIFO — a depth-first
+    traversal under a docstring promising BFS. The set it returns hides that from
+    every current caller and hands it to the next one."""
+    #        a
+    #       / \
+    #      b   c        BFS: b, c, d, e   DFS: b, d, ... or c, e, ...
+    #      |   |
+    #      d   e
+    graph = _synthetic(
+        [f"scene.{n}" for n in "abcde"],
+        [
+            {"source": "scene.a", "target": "scene.b", "type": "leads_to"},
+            {"source": "scene.a", "target": "scene.c", "type": "leads_to"},
+            {"source": "scene.b", "target": "scene.d", "type": "leads_to"},
+            {"source": "scene.c", "target": "scene.e", "type": "leads_to"},
+        ],
+    )
+    order = list(graph.walk_from("scene.a", "leads_to"))
+
+    assert order[:2] == ["scene.b", "scene.c"], (
+        f"traversal order was {order} — both children of the start node must be "
+        "visited before either grandchild. The docstring says BFS; `queue.pop()` "
+        "made it a DFS (BUG-26)."
+    )
+    assert set(order) == graph.reachable_from("scene.a", "leads_to")
+
+
+def test_reachable_from_terminates_on_a_cycle():
+    graph = _chain_graph(5, close_the_loop=True)
+    assert graph.reachable_from("scene.n0", "leads_to") == {
+        f"scene.n{i}" for i in range(5)
+    }
+
+
+def test_find_cycle_survives_a_chain_deeper_than_the_recursion_limit():
+    """Plain recursive DFS raised RecursionError out of the validator instead of
+    reporting a finding. Fine at this corpus's scale; the engine is sold to repos
+    larger than this one (BUG-27)."""
+    import sys
+
+    depth = sys.getrecursionlimit() * 2
+    assert _chain_graph(depth).find_cycle("leads_to") is None
+
+
+def test_find_cycle_still_finds_a_deep_cycle():
+    depth = 2000
+    cycle = _chain_graph(depth, close_the_loop=True).find_cycle("leads_to")
+    assert cycle is not None
+    assert cycle[0] == cycle[-1], "a reported cycle must return to its starting node"
+
+
+def test_find_cycle_reports_the_same_cycle_as_the_recursive_walk_did():
+    """The shape of the finding is part of the contract: the node list in path order,
+    starting and ending on the repeated node, chosen in sorted node order so the
+    finding is stable run to run."""
+    graph = _synthetic(
+        [f"scene.{n}" for n in "abc"],
+        [
+            {"source": "scene.a", "target": "scene.b", "type": "leads_to"},
+            {"source": "scene.b", "target": "scene.c", "type": "leads_to"},
+            {"source": "scene.c", "target": "scene.a", "type": "leads_to"},
+        ],
+    )
+    assert graph.find_cycle("leads_to") == [
+        "scene.a", "scene.b", "scene.c", "scene.a"
+    ]
