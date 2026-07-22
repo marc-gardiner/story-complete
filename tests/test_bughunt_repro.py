@@ -1,9 +1,18 @@
-"""Bug-hunt repro tests — 2026-07-21 sweep.
+"""Bug-hunt repro tests — 2026-07-21 sweep. **All fixed; all now permanent.**
 
-Each test asserts the CORRECT behaviour, so it FAILS while its bug is unfixed. Gated
-off by default; see `tests/bughunt_gate.py` for how to run them and how to un-gate one
-as it is fixed. Full analysis and fix instructions:
-`docs/plans/bug-hunt-remediation-2026-07-21.md`.
+Each test asserted the CORRECT behaviour, so each FAILED while its bug was unfixed.
+That is what made them evidence rather than opinion. Every one has since been un-gated
+as its fix landed, which was the entire point of the gate — they are ordinary
+regression tests now, and the bugs cannot come back silently. Full analysis:
+`docs/plans/bug-hunt-remediation-2026-07-21.md`; the class-level guards that stop these
+*shapes* returning are in `tests/test_ratchets.py`.
+
+Several assertions were sharpened as their fix landed, and each is noted where it
+happens: a proxy that counted raw `|` characters could not tell an escaped pipe from a
+cell delimiter, and two tests described a contract the fix deliberately replaced. The
+claim under test never moved.
+
+`tests/bughunt_gate.py` and the `@bughunt` marker are kept for the next sweep.
 
 Deliberately no module-level `BUSINESS_RULES` declaration: these tests are evidence of
 defects, not covering fixtures for catalogued rules, and claiming BR coverage from here
@@ -11,6 +20,7 @@ would let a broken rule look covered (nsm/check_rule_coverage.py).
 """
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -45,7 +55,6 @@ def _run(args, cwd):
 # So the export offers an authoring agent world state that the validator will then
 # reject — the export and the validator disagree about what exists.
 
-@bughunt
 def test_world_state_export_offers_only_nodes_the_validator_accepts():
     from nsm._node_io import load_nodes
     from nsm._participation import participates, node_status
@@ -73,7 +82,6 @@ def test_world_state_export_offers_only_nodes_the_validator_accepts():
 # therefore sees zero edges, treats every story as a root, and returns them in
 # alphabetical order — while the code comment claims "Primary: dependency order".
 
-@bughunt
 def test_radial_story_ring_is_ordered_by_dependency_not_alphabetically():
     import tools.visualize_radial as viz
 
@@ -103,22 +111,30 @@ def test_radial_story_ring_is_ordered_by_dependency_not_alphabetically():
 # right is absolute, so a caller can name any path on the server's filesystem. In
 # hosted mode this is an authenticated arbitrary file write.
 
-@bughunt
-def test_inline_universe_content_cannot_write_outside_its_sandbox(tmp_path):
+@pytest.mark.parametrize("key", [
+    "{escape}",                       # absolute — pathlib discards the left operand
+    "../escaped-the-sandbox.md",      # traversal
+    "sub/../../escaped-the-sandbox.md",  # traversal that looks contained
+])
+def test_inline_universe_content_cannot_write_outside_its_sandbox(tmp_path, key):
     pytest.importorskip("mcp")
+    from nsm._root import PathEscapeError
     from tools.mcp_server import _universe_dir
 
     escape_target = tmp_path / "escaped-the-sandbox.md"
-    payload = {str(escape_target): "written outside the temp universe directory"}
+    payload = {key.format(escape=escape_target): "written outside the universe dir"}
 
-    with _universe_dir(None, payload) as (udir, _name):
-        pass
+    # Refused, not skipped: dropping the key would silently validate a universe
+    # missing a file the caller sent.
+    with pytest.raises(PathEscapeError):
+        with _universe_dir(None, payload):
+            pass
 
     assert not escape_target.exists(), (
         f"universe_content wrote to {escape_target}, outside the temporary universe "
-        "directory. Keys are joined with `tmp_path / rel_path`, and an absolute path "
+        "directory. Keys were joined with `tmp_path / rel_path`, and an absolute path "
         "(or a ../ traversal) escapes the sandbox entirely — arbitrary file write for "
-        "any caller who reaches the hosted MCP server."
+        "any caller who reaches the MCP server."
     )
 
 
@@ -129,7 +145,6 @@ def test_inline_universe_content_cannot_write_outside_its_sandbox(tmp_path):
 # green run over zero universes... A validator that silently checks nothing is worse
 # than no validator, because it is trusted."
 
-@bughunt
 def test_validating_an_empty_universe_root_is_not_reported_as_success(tmp_path):
     (tmp_path / "universes").mkdir()
 
@@ -151,7 +166,6 @@ def test_validating_an_empty_universe_root_is_not_reported_as_success(tmp_path):
 # The module docstring forbids exactly this: "writing ... would manufacture evidence of a
 # run that did not happen".
 
-@bughunt
 def test_eval_result_never_records_an_outcome_failure_no_layer_observed(tmp_path):
     from tools.eval_writer import write_back
 
@@ -177,9 +191,16 @@ def test_eval_result_never_records_an_outcome_failure_no_layer_observed(tmp_path
     }]}
     # The run missed the scene's threshold, but no layer named an individual outcome as
     # failing: there is no BR-CT3 finding, so both outcomes were asserted by some test.
+    # o1's asserting test passed; o2's failed. That is what Layer 3 observed, and it is
+    # what the record must say — the whole defect was fanning BR-CT8's scene-level
+    # verdict across both.
     report = {
         "layers_run": [0, 1, 2, 3],
         "conformance_unknown": [],
+        "outcome_results": {"scene.checkout": {
+            "scene.checkout/o1": "pass",
+            "scene.checkout/o2": "fail",
+        }},
         "findings": [{
             "rule": "BR-CT8", "layer": 3, "severity": "block", "scene": "scene.checkout",
             "outcome_id": "", "expected": "a pass rate of at least 0.50",
@@ -194,7 +215,8 @@ def test_eval_result_never_records_an_outcome_failure_no_layer_observed(tmp_path
     header = json.loads(text.split("```json\n", 1)[1].split("\n```", 1)[0])
 
     observed_failures = {
-        f["outcome_id"] for f in report["findings"] if f.get("outcome_id")
+        oid for oid, verdict
+        in report["outcome_results"]["scene.checkout"].items() if verdict == "fail"
     }
     fabricated = sorted(
         e["outcome_id"] for e in header["outcome_detail"]
@@ -214,7 +236,6 @@ def test_eval_result_never_records_an_outcome_failure_no_layer_observed(tmp_path
 # defect BR-W3 removed from nsm/_rename.py ("a rename changing line endings it was never
 # asked to touch"); the fix landed on the rename path and not on its sibling write paths.
 
-@bughunt
 def test_header_rewrite_preserves_the_files_existing_line_endings():
     from nsm._node_write import rewrite_header
 
@@ -242,7 +263,6 @@ def test_header_rewrite_preserves_the_files_existing_line_endings():
 # (`_norm(o) not in {_norm(k) for k in outcomes}`). An object whose outcome keys are
 # kebab-case therefore validates clean and serializes as `resolved: null`.
 
-@bughunt
 def test_serializer_resolves_object_outcomes_the_validator_accepts():
     from nsm._node_io import NodeFile
     from tools.serialize import _resolve_preconditions
@@ -271,7 +291,6 @@ def test_serializer_resolves_object_outcomes_the_validator_accepts():
 # `wc.get("id") == outcome` with NO normalisation at all, while _pass3_graph.py:139
 # normalises both sides. A precondition the validator accepts serializes unresolved.
 
-@bughunt
 def test_serializer_resolves_scene_outcomes_the_validator_accepts():
     from nsm._node_io import NodeFile
     from nsm._pass1 import run_pass1
@@ -304,7 +323,6 @@ def test_serializer_resolves_scene_outcomes_the_validator_accepts():
 # a manifest reports the same test twice, the LAST entry silently wins and a `fail`
 # followed by a `pass` is recorded as a pass.
 
-@bughunt
 def test_duplicate_result_entries_are_rejected_like_duplicate_tests():
     from tools.continuity_manifest import ManifestError, parse_manifest
 
@@ -328,7 +346,6 @@ def test_duplicate_result_entries_are_rejected_like_duplicate_tests():
 # on None — producing the traceback the comment says it exists to prevent, with exit 1
 # instead of the exit 2 that means "the engine is misconfigured".
 
-@bughunt
 def test_nsm_context_reports_a_broken_universes_root_as_one_line(tmp_path):
     (tmp_path / ".story-complete.toml").write_text(
         'universes_root = "does-not-exist"\n', encoding="utf-8")
@@ -351,7 +368,6 @@ def test_nsm_context_reports_a_broken_universes_root_as_one_line(tmp_path):
 # even `--help`, and not even with `--path`, which is documented to bypass root
 # resolution entirely. tools/continuity_plan.py has the same failure in main().
 
-@bughunt
 def test_serialize_help_works_in_a_repo_with_a_broken_universes_root(tmp_path):
     (tmp_path / ".story-complete.toml").write_text(
         'universes_root = "does-not-exist"\n', encoding="utf-8")
@@ -372,7 +388,6 @@ def test_serialize_help_works_in_a_repo_with_a_broken_universes_root(tmp_path):
 # therefore only finds the catalogue when the caller happens to be standing in the repo
 # root, and silently reports "catalog not found" anywhere else.
 
-@bughunt
 def test_find_project_root_walks_up_to_the_repo_root(tmp_path, monkeypatch):
     from nsm.check_rule_coverage import _find_project_root
 
@@ -393,7 +408,6 @@ def test_find_project_root_walks_up_to_the_repo_root(tmp_path, monkeypatch):
 # adds the fixture to NEITHER `coverage` NOR `missing`. The fixture silently escapes the
 # gate that exists to ensure every fixture declares what it covers.
 
-@bughunt
 def test_fixture_mentioning_a_br_id_without_declaring_one_is_reported_missing(tmp_path):
     from nsm.check_rule_coverage import collect_fixture_coverage
 
@@ -423,18 +437,31 @@ def test_fixture_mentioning_a_br_id_without_declaring_one_is_reported_missing(tm
 # collapsed to exactly one". Adding a final newline — what every end-of-file-fixer hook
 # and most editors do on save — silently invalidates a ratification signature (BR-S19).
 
-@bughunt
-def test_adding_a_final_newline_does_not_invalidate_a_signature():
+@pytest.mark.parametrize("suffix", ["", "\n", "\n\n", "\n\n\n", "\r\n"])
+def test_trailing_newlines_do_not_change_a_content_hash(suffix):
+    """Zero, one and many must all be the same hash — the rule as stated.
+
+    One and two were already equal; zero was not, so a file that gained a final
+    newline reported BR-S19 stale on a change that altered no content.
+    """
     from nsm._canonical import content_hash
 
     body = ('```json\n{"id": "scene.x", "type": "scene"}\n```\n\n'
             "# Scene: X\n\nProse with no final newline.")
 
-    assert content_hash(body) == content_hash(body + "\n"), (
-        "a file gains a trailing newline and its content hash changes, so every "
-        "`ratified` signature on it reports stale. Trailing newlines are meant to be "
-        "normalised — one and two are already equal; zero is not."
+    assert content_hash(body + suffix) == content_hash(body + "\n"), (
+        f"trailing {suffix!r} changed the content hash, so every `ratified` signature "
+        "on that file reports stale. Trailing newlines normalise to exactly one."
     )
+
+
+def test_the_body_content_still_decides_the_hash():
+    """The fix must not make the hash indifferent to real edits."""
+    from nsm._canonical import content_hash
+
+    base = '```json\n{"id": "scene.x", "type": "scene"}\n```\n\n# Scene: X\n\nProse.\n'
+    edited = base.replace("Prose.", "Different prose.")
+    assert content_hash(base) != content_hash(edited)
 
 
 # ─── BUG-15 ──────────────────────────────────────────────────────────────────
@@ -443,26 +470,32 @@ def test_adding_a_final_newline_does_not_invalidate_a_signature():
 # by the export. A description containing `|` splits the row into extra cells, corrupting
 # the table that an authoring agent reads as its map of satisfiable world state.
 
-@bughunt
-def test_world_state_table_survives_a_description_containing_a_pipe():
+@pytest.mark.parametrize("description", [
+    "accepts a|b as alternatives",     # a pipe splits the row into an extra cell
+    "line one\nline two",              # a newline ends the row mid-table
+    "both a|b\nand a newline",
+])
+def test_world_state_table_survives_an_awkward_description(description):
     from nsm._node_io import NodeFile
     import tools.nsm_context as ctx
 
     scene = NodeFile(path=Path("scene.x.md"), node_id="scene.x", node_type="scene",
                      filename="scene.x.md",
                      header={"id": "scene.x", "type": "scene", "world_change": [
-                         {"id": "parsed", "description": "accepts a|b as alternatives"}]},
+                         {"id": "parsed", "description": description}]},
                      prose="")
     nodes = {"scene.x": scene}
     md = ctx._render_markdown("u", nodes, {}, ctx._world_state_map(nodes),
                               ctx._graph_gaps(nodes))
 
     row = next(line for line in md.splitlines() if "`scene.x`" in line and "parsed" in line)
-    assert row.count("|") == 5, (
-        f"the row rendered {row.count('|')} pipes instead of 5, so the table has a "
-        f"ragged extra column:\n  {row}\n"
-        "Descriptions are interpolated unescaped; _oneline() escapes pipes but is only "
-        "used by the authoring guide."
+    # Cell delimiters only: an escaped `\|` is content, not a column boundary.
+    delimiters = len(re.findall(r"(?<!\\)\|", row))
+    assert delimiters == 5, (
+        f"the row has {delimiters} cell delimiters instead of 5, so the table is "
+        f"ragged:\n  {row}\n"
+        "Descriptions are interpolated straight into the row; _oneline() escapes pipes "
+        "and collapses newlines but was used only by the authoring guide."
     )
 
 
@@ -473,7 +506,6 @@ def test_world_state_table_survives_a_description_containing_a_pipe():
 # continuity_check.py:188 finds nothing to judge, so BR-CT8 never fires for any scene. An
 # unrun suite reads as a clean one — the failure the surrounding comment names.
 
-@bughunt
 def test_a_manifest_with_no_results_does_not_claim_to_answer_pass_fail():
     from tools.continuity_manifest import parse_manifest
 
@@ -499,7 +531,6 @@ def test_a_manifest_with_no_results_does_not_claim_to_answer_pass_fail():
 # is "stamp stable outcome IDs into scenes" errors out on the one input that most needs
 # stamping: an outcome that has no ID yet.
 
-@bughunt
 def test_backfill_stamps_outcome_entries_that_have_no_id_yet(tmp_path):
     from tools.backfill_outcome_ids import backfill_scene
 

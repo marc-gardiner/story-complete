@@ -40,11 +40,12 @@ if __package__ in (None, ""):  # executed as a script: python tools/visualize_ra
 
 
 import argparse
+import heapq
 import json
 import math
 import re
 import sys
-from collections import defaultdict, deque
+from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -182,9 +183,25 @@ def _equal_spacing(ordered_nodes: list[dict], radius: int) -> dict[str, float]:
     return angles
 
 
-def _topo_sort(node_ids: set[str], edges: list[dict], edge_type: str) -> list[str]:
+def _topo_sort(node_ids: set[str], edges: list[dict], edge_type: str,
+               tie_break=None) -> list[str]:
     """Kahn's topological sort over edges of the given type within node_ids.
-    Unconnected nodes are appended in sorted ID order."""
+
+    Dependency order dominates. Among the nodes whose dependencies are all placed,
+    `tie_break(node_id)` decides which goes next — so a caller can order the ring by
+    something meaningful (a story's earliest scene) without that ordering ever
+    overriding causality. Ties within the tie-break fall back to node ID, so the
+    result is stable run to run. Unconnected nodes and cycle members are appended in
+    the same order.
+
+    **The edge type matters and is easy to get wrong.** `nsm/_graph.build_edges`
+    normalises `follows_from` to its inverse `leads_to`, so no edge of type
+    `follows_from` exists in any serialize payload. Asking for one here yielded zero
+    edges, every node looked like a root, and the "topological" order silently
+    degraded to alphabetical (BUG-02).
+    """
+    rank = tie_break or (lambda _nid: 0)
+
     pred: dict[str, set[str]] = defaultdict(set)
     succ: dict[str, list[str]] = defaultdict(list)
     for e in edges:
@@ -192,23 +209,25 @@ def _topo_sort(node_ids: set[str], edges: list[dict], edge_type: str) -> list[st
             pred[e["target"]].add(e["source"])
             succ[e["source"]].append(e["target"])
 
-    # Roots sorted alphabetically for determinism
-    queue: deque[str] = deque(sorted(n for n in node_ids if not pred[n]))
+    # A heap rather than a FIFO queue: "the smallest ready node next" is a property of
+    # the ordering, where "the earliest discovered ready node next" is an accident of
+    # traversal that happens to be reproducible.
+    ready: list[tuple] = [(rank(n), n) for n in node_ids if not pred[n]]
+    heapq.heapify(ready)
     visited: set[str] = set()
-    order: list[str]  = []
-    while queue:
-        nid = queue.popleft()
+    order: list[str] = []
+    while ready:
+        _, nid = heapq.heappop(ready)
         if nid in visited:
             continue
         visited.add(nid)
         order.append(nid)
-        for s in sorted(succ[nid]):
-            if all(p in visited for p in pred[s]):
-                queue.append(s)
-    # Append any nodes left out (cycles, disconnected)
-    for nid in sorted(node_ids):
-        if nid not in visited:
-            order.append(nid)
+        for s in succ[nid]:
+            if s not in visited and all(p in visited for p in pred[s]):
+                heapq.heappush(ready, (rank(s), s))
+    # Append any nodes left out (cycles, disconnected), same ordering.
+    order.extend(sorted((n for n in node_ids if n not in visited),
+                        key=lambda n: (rank(n), n)))
     return order
 
 
@@ -274,9 +293,17 @@ def assign_radial_positions(nodes: list[dict], edges: list[dict]) -> list[dict]:
     story_ids        = {n["id"] for n in by_type["story"]}
     story_id_to_node = {n["id"]: n for n in by_type["story"]}
 
-    # Primary: dependency order (follows_from); secondary tie-break: earliest scene
-    story_topo = _topo_sort(story_ids, edges, "follows_from")
-    story_topo_sorted = sorted(story_topo, key=_story_sort_key)
+    # Primary: dependency order; tie-break within it: earliest contained scene.
+    #
+    # It said that and did the opposite. The topo sort ran on edge type
+    # `follows_from`, which `build_edges` never emits — it normalises to the inverse
+    # `leads_to` — so the sort saw zero edges, treated every story as a root, and
+    # returned `sorted(story_ids)`. The outer `sorted(...)` was then the only ordering
+    # that applied, which also made earliest-scene primary rather than the tie-break.
+    # A story declaring `follows_from: [story.zulu]` was placed at 12 o'clock with the
+    # story it depends on opposite it: the reverse of causal order (BUG-02).
+    story_topo_sorted = _topo_sort(story_ids, edges, "leads_to",
+                                   tie_break=_story_sort_key)
 
     story_ordered_nodes = [story_id_to_node[sid] for sid in story_topo_sorted if sid in story_id_to_node]
     story_angles        = _equal_spacing(story_ordered_nodes, NODE_PLACEMENT_R["story"])

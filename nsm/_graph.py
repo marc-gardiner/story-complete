@@ -28,7 +28,8 @@ below sort where a set would otherwise leak iteration order into output. Nothing
 reads a clock or calls out. Rule #1 is untouched.
 """
 
-from typing import TYPE_CHECKING, Iterable, Optional
+from collections import deque
+from typing import TYPE_CHECKING, Iterable, Iterator, Optional
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ._node_io import NodeFile
@@ -203,6 +204,32 @@ class UniverseGraph:
     # — not decided, just never written. A traversal that takes the edge type as an
     # argument cannot forget a node type.
 
+    def walk_from(self, start: str, edge_type: str,
+                  reverse: bool = False,
+                  within: Optional[Iterable[str]] = None) -> Iterator[str]:
+        """Yield every node reachable from `start`, nearest first. See `reachable_from`.
+
+        Exists so the traversal order is observable. `reachable_from` returns a set,
+        which hid that the walk was a DFS under a docstring promising BFS: no caller
+        could tell, and the next caller — one that cares about distance or path — would
+        have trusted the docstring (BUG-26).
+        """
+        adjacency = self._in if reverse else self._out
+        scope = set(within) if within is not None else None
+        step = lambda n: (
+            x for x in adjacency.get((n, edge_type), ())
+            if scope is None or x in scope
+        )
+        seen: set = set()
+        queue = deque(step(start))
+        while queue:
+            current = queue.popleft()  # FIFO — the "B" in BFS
+            if current in seen:
+                continue
+            seen.add(current)
+            yield current
+            queue.extend(n for n in step(current) if n not in seen)
+
     def reachable_from(self, start: str, edge_type: str,
                        reverse: bool = False,
                        within: Optional[Iterable[str]] = None) -> set:
@@ -220,21 +247,7 @@ class UniverseGraph:
         scoped walk cannot. Story-predecessor resolution needs the scoped form, because
         "story A precedes story B" must not be inferred by routing through a scene.
         """
-        adjacency = self._in if reverse else self._out
-        scope = set(within) if within is not None else None
-        step = lambda n: (
-            x for x in adjacency.get((n, edge_type), ())
-            if scope is None or x in scope
-        )
-        seen: set = set()
-        queue = list(step(start))
-        while queue:
-            current = queue.pop()
-            if current in seen:
-                continue
-            seen.add(current)
-            queue.extend(n for n in step(current) if n not in seen)
-        return seen
+        return set(self.walk_from(start, edge_type, reverse=reverse, within=within))
 
     def ancestors(self, start: str, edge_type: str,
                   within: Optional[Iterable[str]] = None) -> set:
@@ -248,31 +261,45 @@ class UniverseGraph:
         Returns the first cycle in node order so the finding is stable run to run.
         `among` restricts the search to a node subset — a check that only governs
         scenes passes the scene IDs rather than filtering the result afterwards.
+
+        **An explicit stack, not recursion.** This was a plain recursive DFS, which is
+        fine at this corpus's scale ("213 nodes in the largest universe") and raises
+        `RecursionError` out of the validator — rather than reporting a finding — on a
+        consuming repo whose `follows_from` chain runs past ~1000 hops (BUG-27). The
+        engine is sold to repos larger than this one, and the failure mode is the worst
+        available: a crash where the answer was "no cycle".
         """
         scope = set(among) if among is not None else set(self.nodes)
         colour: dict[str, int] = {}  # 0 = in progress, 1 = done
 
-        def walk(node: str, path: list) -> Optional[list]:
-            colour[node] = 0
-            path.append(node)
-            for nxt in self._out.get((node, edge_type), ()):
-                if nxt not in scope:
-                    continue
-                if colour.get(nxt) == 0:
-                    return path[path.index(nxt):] + [nxt]
-                if nxt not in colour:
-                    found = walk(nxt, path)
-                    if found:
-                        return found
-            path.pop()
-            colour[node] = 1
-            return None
-
-        for nid in sorted(scope):
-            if nid not in colour:
-                found = walk(nid, [])
-                if found:
-                    return found
+        for root in sorted(scope):
+            if root in colour:
+                continue
+            # Each frame is (node, iterator over its unexplored successors), which is
+            # exactly what the call stack was holding.
+            path: list = [root]
+            colour[root] = 0
+            stack: list = [(root, iter(self._out.get((root, edge_type), ())))]
+            while stack:
+                node, successors = stack[-1]
+                advanced = False
+                for nxt in successors:
+                    if nxt not in scope:
+                        continue
+                    if colour.get(nxt) == 0:
+                        return path[path.index(nxt):] + [nxt]
+                    if nxt not in colour:
+                        colour[nxt] = 0
+                        path.append(nxt)
+                        stack.append(
+                            (nxt, iter(self._out.get((nxt, edge_type), ())))
+                        )
+                        advanced = True
+                        break
+                if not advanced:
+                    colour[node] = 1
+                    path.pop()
+                    stack.pop()
         return None
 
     def index_by_target(self, edge_type: str) -> dict[str, list]:

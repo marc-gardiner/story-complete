@@ -194,8 +194,111 @@ def test_a_medium_universe_exports_under_eight_kilobytes(tmp_path):
 
 
 def test_export_is_deterministic(tmp_path):
-    """Two exports of an unchanged universe are byte-identical."""
+    """Two exports of an unchanged universe are byte-identical.
+
+    BUG-29: this passed by luck. The only varying content is the `Generated:` line,
+    which was `datetime.now()` at second resolution — so the test failed whenever the
+    two exports straddled a second boundary, and passed the rest of the time. A test
+    that is right most of the time is not evidence of a property; pin the clock and it
+    becomes one.
+    """
     first, second = tmp_path / "a.md", tmp_path / "b.md"
     for out in (first, second):
-        export_context(universe_dir=_MEDIUM, universe_name="curriculum-unit", output=out)
+        export_context(universe_dir=_MEDIUM, universe_name="curriculum-unit", output=out,
+                       generated_at="2026-07-22T00:00:00Z")
     assert first.read_text(encoding="utf-8") == second.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("fmt", ["md", "json"])
+def test_a_pinned_generated_at_is_the_only_thing_the_clock_touches(tmp_path, fmt):
+    """Everything except the stamp must already be a pure function of the universe.
+
+    Two exports at wildly different pinned times differ on exactly one line. If any
+    other content moved with the clock, the export could not be diffed between runs.
+    """
+    a, b = tmp_path / f"a.{fmt}", tmp_path / f"b.{fmt}"
+    export_context(universe_dir=_MEDIUM, universe_name="curriculum-unit", output=a,
+                   fmt=fmt, generated_at="2026-01-01T00:00:00Z")
+    export_context(universe_dir=_MEDIUM, universe_name="curriculum-unit", output=b,
+                   fmt=fmt, generated_at="2099-12-31T23:59:59Z")
+
+    differing = [
+        (x, y) for x, y in zip(a.read_text(encoding="utf-8").splitlines(),
+                               b.read_text(encoding="utf-8").splitlines())
+        if x != y
+    ]
+    assert len(differing) == 1, f"the clock reached content beyond the stamp: {differing}"
+
+
+# ─── BUG-25 — the export runs on repos Pass 1 has not cleaned ────────────────
+# nsm_context is the tool an author reaches for BEFORE the universe validates, so it
+# cannot assume any header field has the type the schema declares.
+
+@pytest.mark.parametrize("source", [None, ["scene.a"], 42, {"id": "scene.a"}])
+def test_graph_gaps_survives_a_non_string_precondition_source(tmp_path, source):
+    from nsm._node_io import NodeFile
+    from tools.nsm_context import _graph_gaps as gaps
+
+    scene = NodeFile(path=Path("scene.x.md"), node_id="scene.x", node_type="scene",
+                     filename="scene.x.md",
+                     header={"id": "scene.x", "type": "scene",
+                             "preconditions": [{"source": source, "outcome": "o"}]},
+                     prose="")
+    gaps({"scene.x": scene})  # must not raise
+
+
+# ─── BUG-24 — a stub scene is not an orphan ─────────────────────────────────
+
+def test_stub_scenes_are_not_reported_as_orphans():
+    """Every other list in _graph_gaps is built from the participating subset;
+    `scenes_not_in_any_story` iterated the raw dict, so a stub not yet placed in a
+    story was reported as a gap — which is the normal state of a stub."""
+    from nsm._node_io import NodeFile
+    from tools.nsm_context import _graph_gaps as gaps
+
+    def _scene(nid, status):
+        return NodeFile(path=Path(f"{nid}.md"), node_id=nid, node_type="scene",
+                        filename=f"{nid}.md",
+                        header={"id": nid, "type": "scene", "status": status}, prose="")
+
+    nodes = {
+        "scene.planned": _scene("scene.planned", "stub"),
+        "scene.retired": _scene("scene.retired", "deprecated"),
+        "scene.live": _scene("scene.live", "active"),
+    }
+    orphans = gaps(nodes)["scenes_not_in_any_story"]
+
+    assert orphans == ["scene.live"], (
+        f"expected only the active scene to be reported as an orphan, got {orphans}. "
+        "A stub not yet placed in a story is a stub; a retired one is history. Neither "
+        "is a gap the authoring agent should act on."
+    )
+
+
+# ─── BUG-28 — the export must not write a file the loader will claim as a node ──
+
+def test_the_default_export_destination_cannot_become_a_node(tmp_path):
+    """`export --path <dir>` defaulted to writing `{name}.context.md` INSIDE the
+    universe directory that `load_nodes` rglobs. Harmless for every current universe
+    name — but a directory named `scene` produces `scene.context.md`, which the parser
+    claims as a node, finds no header in, and blocks Pass 1 on forever (BR-S18)."""
+    from nsm._node_io import load_nodes
+    from tools.nsm_context import export_context as export
+
+    universe = tmp_path / "scene"
+    universe.mkdir()
+    (universe / "character.demo.md").write_text(
+        '```json\n{"id": "character.demo", "type": "character"}\n```\n\n# Demo\n',
+        encoding="utf-8")
+
+    export(universe_dir=universe, universe_name="scene")
+
+    poisoned = sorted(
+        p.name for p in universe.rglob("*.md")
+        if p.name != "character.demo.md"
+    )
+    assert poisoned == [], (
+        f"the export wrote {poisoned} into the universe directory; load_nodes rglobs "
+        "it and _infer_type_from_filename claims the name as a node type prefix"
+    )
+    assert "character.demo" in load_nodes(universe)

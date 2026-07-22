@@ -25,10 +25,16 @@ from ._node_io import Issue, NodeFile, TYPE_PREFIXES, _infer_type_from_filename
 
 from ._root import (
     CONFIG_FILENAME,
+    PathEscapeError,
     UniverseRootError,
     _find_config,
+    _is_within,
     _root_from_config,
+    confine,
+    report_root_error,
+    resolve_root_or_exit,
     resolve_universes_dir,
+    try_resolve_root,
 )
 
 from ._meta import (
@@ -71,6 +77,7 @@ from ._header import (
     _get_depends_on,
     _get_outcome_ids,
     _is_typed_precondition,
+    normalize_outcome_id,
     _milestone_parts,
     _milestone_le,
     apply_milestone_filter,

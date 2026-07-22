@@ -4,15 +4,24 @@ tools/mcp_server.py — Story Complete MCP server
 
 Wraps validate.py, serialize.py, and nsm_context.py as MCP tools.
 
-Local usage (stdio, no auth):
+Usage (stdio only):
     nsm-mcp                      # console script; needs the [mcp] extra
     python tools/mcp_server.py   # equivalent, from a clone
 
-Hosted usage (HTTP/SSE, configure via env):
-    MCP_TRANSPORT=streamable-http MCP_HOST=0.0.0.0 MCP_PORT=8000 nsm-mcp
-
 The console script is what a plugin's `.mcp.json` can name. An absolute path to this
 file is machine-specific and cannot be distributed to anyone else.
+
+**stdio is the only transport, and that is a security property, not a limitation.**
+This server exposes `rename_node`, which writes to the author's disk, and three tools
+that accept inline universe content. It has no authentication backend — so it must
+never open a port. It previously would: the branch attached auth middleware only when
+`SUPABASE_URL` happened to be set, which meant losing one variable from a deployment
+config silently removed authentication from a publicly-bound server (BUG-18). The
+Supabase backend is gone and the refusal is what replaced it, because a default that
+is safe only when an unrelated environment variable is present is not a default.
+
+The self-model already said so: `object.nsm-validator` — "There is no hosted service,
+no API key, and no universe content transmitted anywhere."
 """
 
 from __future__ import annotations
@@ -49,9 +58,6 @@ for _p in (_NSM_DIR, _TOOLS_DIR):
 # least likely to know that `mcp` is a package they were meant to have.
 try:
     from mcp.server.fastmcp import FastMCP
-    from starlette.middleware.base import BaseHTTPMiddleware
-    from starlette.requests import Request
-    from starlette.responses import JSONResponse
 except ModuleNotFoundError as _exc:
     raise ModuleNotFoundError(
         "the MCP server needs the optional extra: pip install 'story-complete[mcp]'"
@@ -61,6 +67,7 @@ except ModuleNotFoundError as _exc:
 import nsm.validate as _validate_mod  # type: ignore  (nsm/validate.py)
 import tools.serialize as _serialize_mod  # type: ignore  (tools/serialize.py)
 import tools.nsm_context as _context_mod  # type: ignore  (tools/nsm_context.py)
+from nsm._root import PathEscapeError, confine
 
 UNIVERSES_DIR = _validate_mod.UNIVERSES_DIR
 NSM_DIR = _NSM_DIR
@@ -78,20 +85,26 @@ def _universe_dir(
     """
     Resolve a universe directory for the duration of a tool call.
 
-    Local mode:  yield the directory under universes/ by name.
-    Hosted mode: write universe_content {rel_path: text} to a temp directory,
-                 yield that, then clean up.
+    By name:   yield the directory under universes/.
+    By value:  write universe_content {rel_path: text} to a temp directory,
+               yield that, then clean up.
+
+    Every key of `universe_content` is caller-supplied and becomes a write
+    destination, so every one is confined to the temp directory first (BUG-03).
     """
     if universe_content is not None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_path = Path(tmp)
             for rel_path, content in universe_content.items():
-                dest = tmp_path / rel_path
+                dest = confine(tmp_path, rel_path, what="universe_content path")
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_text(content, encoding="utf-8")
             yield tmp_path, universe or "(inline)"
     elif universe:
-        local = UNIVERSES_DIR / universe
+        # `universe` is caller-supplied too, and `UNIVERSES_DIR / universe` is the same
+        # non-join as the one above: an absolute name, or `../../`, resolves to any
+        # directory on disk, whose contents this tool then returns (BUG-30).
+        local = confine(UNIVERSES_DIR, universe, what="universe name")
         if not local.exists():
             raise FileNotFoundError(f"Universe not found: {universe}")
         yield local, universe
@@ -274,7 +287,10 @@ def rename_node(
 
     try:
         root = resolve_universes_dir()
-        udir = root / universe if universe else _universe_of(root, old_id)
+        # Confined for the same reason as everywhere else, and more urgently: this is
+        # the one tool here that writes (BUG-30).
+        udir = (confine(root, universe, what="universe name") if universe
+                else _universe_of(root, old_id))
         if udir is None or not udir.is_dir():
             return json.dumps({"error": f"no universe under {root} declares '{old_id}'"})
 
@@ -293,6 +309,8 @@ def rename_node(
         }, indent=2)
     except RenameError as exc:
         return json.dumps({"error": str(exc)})
+    # PathEscapeError is a ValueError, so a refused name is reported as a tool error
+    # rather than a traceback across the transport.
     except (FileNotFoundError, ValueError) as exc:
         return json.dumps({"error": str(exc)})
 
@@ -307,61 +325,46 @@ def get_schema(schema_file: str = "meta.schema.yaml") -> str:
         schema_file: Filename within nsm/ — e.g. meta.schema.yaml,
                      meta.connection-types.yaml, meta.reasoning-modules.yaml.
     """
-    path = NSM_DIR / schema_file
-    if not path.exists():
-        return json.dumps({"error": f"Schema file not found: {schema_file}"})
-    if not path.name.startswith("meta."):
-        return json.dumps({"error": "Only meta.* files may be requested via get_schema."})
+    # Membership in the known set, not a test on the name. `path.name.startswith("meta.")`
+    # inspected only the basename, so `../../other/repo/meta.secrets.yaml` satisfied it
+    # and an absolute path bypassed NSM_DIR entirely (BUG-19). The meta files are a
+    # small, fixed, enumerable set — enumerate it and there is nothing left to bypass.
+    served = {p.name: p for p in NSM_DIR.glob("meta.*.yaml")}
+    path = served.get(schema_file)
+    if path is None:
+        return json.dumps({
+            "error": f"Not an NSM meta file: {schema_file}",
+            "available": sorted(served),
+        })
     return path.read_text(encoding="utf-8")
-
-
-# ─── Auth middleware (hosted mode only) ───────────────────────────────────────
-
-class _ApiKeyMiddleware(BaseHTTPMiddleware):
-    """
-    Validates Authorization: Bearer <key> on every request.
-    Active only when SUPABASE_URL is set; never loaded in local/stdio mode.
-    On success, sets request.state.key_record for downstream use (quota, tier).
-    """
-    async def dispatch(self, request: Request, call_next):
-        from .auth import validate_key
-        auth_header = request.headers.get("Authorization", "")
-        if not auth_header.startswith("Bearer "):
-            return JSONResponse(
-                {"error": "missing_api_key", "message": "Authorization: Bearer <key> header required"},
-                status_code=401,
-            )
-        raw_key = auth_header[len("Bearer "):]
-        valid, reason, record = await validate_key(raw_key)
-        if not valid:
-            status = 401
-            return JSONResponse({"error": reason, "message": "API key invalid or expired"}, status_code=status)
-        request.state.key_record = record
-        return await call_next(request)
 
 
 # ─── Entry point ──────────────────────────────────────────────────────────────
 
 def main() -> None:
-    """Start the server.
+    """Start the server on stdio.
 
     Both invocation paths land here: the `nsm-mcp` console script calls it directly,
     and `python tools/mcp_server.py` reaches it through the package re-entry at the
     top of this file, which preserves `__name__ == "__main__"`.
+
+    A network transport is refused rather than served insecurely. See the module
+    docstring: there is no authentication backend, and this surface can write.
     """
     transport = os.environ.get("MCP_TRANSPORT", "stdio")
-    host = os.environ.get("MCP_HOST", "127.0.0.1")
-    port = int(os.environ.get("MCP_PORT", "8000"))
 
-    if transport == "stdio":
-        mcp.run()
-    elif os.environ.get("SUPABASE_URL"):
-        import uvicorn
-        app = mcp.streamable_http_app()
-        app.add_middleware(_ApiKeyMiddleware)
-        uvicorn.run(app, host=host, port=port)
-    else:
-        mcp.run(transport=transport, host=host, port=port)
+    if transport != "stdio":
+        print(
+            f"Error: transport '{transport}' is not supported — nsm-mcp serves stdio only.\n"
+            "  This server exposes tools that write to disk and accept inline universe\n"
+            "  content, and it has no authentication backend. Binding a port would expose\n"
+            "  them unauthenticated, so it refuses rather than doing it quietly (BUG-18).\n"
+            "  Unset MCP_TRANSPORT to run on stdio.",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
+
+    mcp.run()
 
 
 if __name__ == "__main__":

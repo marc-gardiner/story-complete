@@ -12,7 +12,13 @@ that matched no files and exited green.
 
 Every path below therefore asserts one of two things: the root resolves to what was
 declared, or the engine refuses to run.
+
+BR-G19 (§ below) is the same rule one layer in: resolving a root is not the same as
+finding anything under it, and an empty default `universes/` reached the end of the
+run with nothing printed and exit 0.
 """
+
+BUSINESS_RULES = ["BR-G12", "BR-G19"]
 import io
 import json
 import textwrap
@@ -135,6 +141,91 @@ def test_empty_root_raises(tmp_path):
     repo = _repo(tmp_path, toml='universes_root = ""\n', universe_dirs=("universes",))
     with pytest.raises(UniverseRootError):
         resolve_universes_dir(start=repo)
+
+
+# ─── BR-G19 — a run that validated nothing is not a pass ─────────────────────
+# BR-G12 above closes the hole for a *declared* root. The default root had the same
+# hole one layer in: `universes/` exists, contains nothing, the loop runs zero times,
+# and the gate exits 0 having printed nothing at all. `action.yml` runs exactly that
+# command when no universe is named.
+
+import subprocess  # noqa: E402
+import sys  # noqa: E402
+
+_VALIDATE = Path(__file__).resolve().parent.parent / "nsm" / "validate.py"
+
+_NODE = (
+    '```json\n'
+    '{\n  "id": "character.demo",\n  "type": "character",\n  "version": "1.0",\n'
+    '  "status": "active",\n  "owned_by": "test"\n}\n'
+    '```\n\n# Character: Demo\n'
+)
+
+
+def _validate_in(cwd: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(_VALIDATE), *args],
+                          cwd=str(cwd), capture_output=True, text=True)
+
+
+def test_an_empty_universe_root_exits_engine_misconfigured(tmp_path):
+    (tmp_path / "universes").mkdir()
+
+    proc = _validate_in(tmp_path)
+
+    assert proc.returncode == 2, (
+        f"exit {proc.returncode} over a root containing zero universes, printing "
+        f"{proc.stdout.strip()!r}. A run that validated nothing must not report "
+        "success — this is the merge gate, and it is trusted (BR-G19)."
+    )
+    assert "universes" in proc.stderr, "the error must name the root it searched"
+
+
+def test_a_root_whose_universes_hold_no_nodes_exits_engine_misconfigured(tmp_path):
+    """Directories present, node files absent — the shape a repo has when the
+    universes were never committed, or when the root points one level off."""
+    (tmp_path / "universes" / "demo" / "scenes").mkdir(parents=True)
+
+    proc = _validate_in(tmp_path)
+
+    assert proc.returncode == 2, (
+        f"exit {proc.returncode} over a root whose only universe yielded no nodes. "
+        "`if not nodes: continue` skipped it in silence (BR-G19)."
+    )
+
+
+def test_a_universe_directory_yielding_no_nodes_is_named_not_skipped(tmp_path):
+    """One real universe beside one empty directory. The run proceeds — but it says
+    which directory it found nothing in, because that is a repo problem the author
+    can only fix if they are told about it."""
+    root = tmp_path / "universes"
+    (root / "real").mkdir(parents=True)
+    (root / "real" / "character.demo.md").write_text(_NODE, encoding="utf-8")
+    (root / "hollow" / "scenes").mkdir(parents=True)
+
+    proc = _validate_in(tmp_path)
+
+    assert proc.returncode != 2, (
+        "one universe did validate, so the engine could answer; exit 2 is reserved "
+        f"for when it cannot. stderr:\n{proc.stderr}"
+    )
+    assert "hollow" in proc.stderr, (
+        f"the empty directory was skipped without being named. stderr:\n{proc.stderr}"
+    )
+    assert "real" in proc.stdout, "the universe that did validate must still be reported"
+
+
+def test_the_empty_root_refusal_survives_json_format(tmp_path):
+    """A machine consumer must not receive a well-formed report of zero universes.
+
+    `{"universes": [], "summary": {"total": 0, "fail": 0}}` parses cleanly and reads
+    as a pass to anything counting failures.
+    """
+    (tmp_path / "universes").mkdir()
+
+    proc = _validate_in(tmp_path, "--format", "json")
+
+    assert proc.returncode == 2
+    assert '"universes": []' not in proc.stdout
 
 
 # ─── The hooks must share the resolution, not re-derive it ───────────────────

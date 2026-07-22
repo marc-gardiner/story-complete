@@ -13,6 +13,8 @@ import yaml
 
 from pathlib import Path
 
+BUSINESS_RULES = ["BR-G15", "BR-G19"]
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 TEST_DIR = REPO_ROOT / "nsm" / "test"
 
@@ -131,3 +133,38 @@ class TestCorpusSchemaPin:
             if declared and declared == pin:
                 redundant.append(exp.parent.name)
         assert not redundant, f"fixtures repeating the corpus pin: {redundant}"
+
+
+# ─── BR-G19 — the fixture runner's verdict states its own scope (BUG-23) ─────
+# `f"{passed}/{passed + failed} fixtures passed"` excluded skips from the denominator
+# and then printed "All fixtures passed." unconditionally whenever nothing failed. A
+# run where every golden fixture skipped printed `94/94 … All fixtures passed` and
+# exited 0 — while CLAUDE.md's pre-PR gate reads "all fixtures must pass".
+
+class TestTheVerdictNamesWhatItSkipped:
+    def test_a_run_with_skips_does_not_claim_completeness(self):
+        from nsm.validate import _fixture_summary
+
+        lines = _fixture_summary(passed=90, failed=0, skipped=4)
+        text = "\n".join(lines)
+
+        assert "94" in text, (
+            f"skipped fixtures are outside the denominator, so the summary reports "
+            f"fewer fixtures than the corpus holds:\n{text}"
+        )
+        assert "4" in text, f"the summary does not name the 4 skips:\n{text}"
+        assert "All fixtures passed." not in lines, (
+            f"a run that skipped 4 fixtures claimed all of them passed:\n{text}"
+        )
+
+    def test_a_clean_run_still_says_so_plainly(self):
+        from nsm.validate import _fixture_summary
+
+        lines = _fixture_summary(passed=109, failed=0, skipped=0)
+        assert "All fixtures passed." in lines, lines
+
+    def test_a_failing_run_is_unambiguous(self):
+        from nsm.validate import _fixture_summary
+
+        text = "\n".join(_fixture_summary(passed=100, failed=9, skipped=0))
+        assert "9" in text and "All fixtures passed." not in text, text

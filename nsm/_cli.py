@@ -26,7 +26,7 @@ if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
 from ._node_io import NodeFile, Issue, load_nodes
-from ._common import _load_check_override_keys, MetaFileError
+from ._common import _load_check_override_keys, MetaFileError, report_root_error
 from ._version import version_string
 from .validate import validate_universe, run_test_mode, UNIVERSES_DIR, UNIVERSES_DIR_ERROR
 
@@ -74,6 +74,11 @@ def _format_json(results: list[tuple[str, dict]], genre_report: bool = False,
             "overall":  overall,
             "issues":   [_issue_to_dict(i) for i in result["all_issues"]],
         }
+        # Emitted only when a perspective was requested (BR-G21). A machine consumer
+        # must be able to tell a scoped run from an unscoped one; on a run that asked
+        # for no scoping there is nothing to say.
+        if result.get("perspective_applied") is not None:
+            entry["perspective_applied"] = result["perspective_applied"]
         if telemetry_gaps_by_universe and name in telemetry_gaps_by_universe:
             entry["telemetry_gaps"] = [
                 {"scene": s, "outcome_id": o}
@@ -255,19 +260,38 @@ def _print_result(result: dict, name: str = "") -> None:
 
 # ─── Perspective compatibility check ─────────────────────────────────────────
 
-def _check_perspective_compat(nodes: dict[str, NodeFile], perspective: Optional[str]) -> None:
-    """Warn to stderr if --perspective is used on a universe without scoped_overlay."""
+def _check_perspective_compat(nodes: dict[str, NodeFile],
+                              perspective: Optional[str]) -> bool:
+    """False when `--perspective` was asked for and cannot be honoured (BR-G21).
+
+    This warned to stderr and carried on validating the **whole** universe. A warning
+    is easy to miss in CI, and the run then answered a question nobody asked — the
+    accepted-but-not-enforced input ADR 0002 is about. The caller refuses instead.
+
+    The result object carries the same fact as `perspective_applied` for an embedder
+    that calls `validate_universe()` directly and never sees this layer.
+    """
     if not perspective:
-        return
+        return True
     for node in nodes.values():
         if node.node_type == "universe":
             if not node.header.get("scoped_overlay"):
                 print(
-                    f"Warning: --perspective '{perspective}' has no effect — "
-                    f"{node.node_id} does not declare scoped_overlay: true",
+                    f"Error: --perspective '{perspective}' cannot be applied — "
+                    f"{node.node_id} does not declare scoped_overlay: true. "
+                    f"Validating the whole universe instead would answer a different "
+                    f"question from the one asked.",
                     file=sys.stderr,
                 )
-            return
+                return False
+            return True
+    # No universe node: nothing declares scoped_overlay, so the filter cannot apply.
+    print(
+        f"Error: --perspective '{perspective}' cannot be applied — this node set "
+        f"contains no universe node to declare scoped_overlay: true.",
+        file=sys.stderr,
+    )
+    return False
 
 
 # ─── CLI entry point ──────────────────────────────────────────────────────────
@@ -386,7 +410,8 @@ def _main() -> int:
             return 1
         name = args.universe or target.name
         nodes = load_nodes(target)
-        _check_perspective_compat(nodes, perspective)
+        if not _check_perspective_compat(nodes, perspective):
+            return 1
         result = validate_universe(nodes, as_of=args.as_of, depth=args.depth,
                                    perspective=perspective)
         if use_json:
@@ -405,9 +430,7 @@ def _main() -> int:
     # one we could not honour, stop here and say why (BR-G12) — never proceed to find
     # zero universes and report success. --path has already returned above, so an
     # explicit path still works in a repo with a broken config.
-    if UNIVERSES_DIR_ERROR is not None:
-        print(f"Error: {UNIVERSES_DIR_ERROR}", file=sys.stderr)
-        return 2
+    report_root_error(UNIVERSES_DIR_ERROR)
 
     if args.universe:
         target = UNIVERSES_DIR / args.universe
@@ -416,7 +439,8 @@ def _main() -> int:
                   f"in {UNIVERSES_DIR}", file=sys.stderr)
             return 1
         nodes = load_nodes(target)
-        _check_perspective_compat(nodes, perspective)
+        if not _check_perspective_compat(nodes, perspective):
+            return 1
         result = validate_universe(nodes, as_of=args.as_of, depth=args.depth,
                                    perspective=perspective)
         if use_json:
@@ -443,12 +467,18 @@ def _main() -> int:
         return 1
 
     collected: list[tuple[str, dict]] = []
+    hollow: list[str] = []
     overall_exit = 0
     for universe_dir in sorted(UNIVERSES_DIR.iterdir()):
         if not universe_dir.is_dir():
             continue
         nodes = load_nodes(universe_dir)
         if not nodes:
+            # Named, never skipped in silence (BR-G19). A directory under the root
+            # that holds no node files is a repository problem — the universe was
+            # not committed, or the root points one level off — and the author can
+            # only fix what they are told about.
+            hollow.append(universe_dir.name)
             continue
         result = validate_universe(nodes, as_of=args.as_of, depth=args.depth)
         if not use_json:
@@ -456,6 +486,28 @@ def _main() -> int:
         collected.append((universe_dir.name, result))
         if _overall(result) == "fail":
             overall_exit = 1
+
+    # BR-G19 — a run that validated nothing is not a pass. `UNIVERSES_DIR.exists()`
+    # is true of an EMPTY universes/, so the loop above ran zero times and this
+    # function used to return 0 having printed nothing at all. action.yml issues this
+    # exact command when no universe is named, which made a required status check
+    # green over no nodes. Exit 2, the same code as an unresolvable root: both mean
+    # the engine cannot tell you anything trustworthy about this repo, which is a
+    # different answer from "this repo has a problem" (exit 1).
+    if not collected:
+        detail = (f" ({len(hollow)} director{'y' if len(hollow) == 1 else 'ies'} "
+                  f"present but holding no node files: {', '.join(sorted(hollow))})"
+                  if hollow else "")
+        print(f"Error: no universe under {UNIVERSES_DIR} yielded any nodes{detail}.\n"
+              "  Refusing to report success on a run that validated nothing — a "
+              "validator that silently checks nothing is worse than no validator, "
+              "because it is trusted (BR-G19).",
+              file=sys.stderr)
+        return 2
+
+    for name in sorted(hollow):
+        print(f"Warning: {UNIVERSES_DIR / name} holds no node files — nothing in it "
+              f"was validated (BR-G19)", file=sys.stderr)
 
     if use_json:
         print(_format_json(collected))

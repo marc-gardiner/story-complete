@@ -65,13 +65,23 @@ def _is_manual(br_id: str) -> bool:
 
 
 def _find_project_root(start: Path) -> Path:
+    """Walk up from `start` looking for the repo root.
+
+    It never walked: `parent` was computed and never assigned back to `current`, so
+    the loop tested the same directory ten times and fell through to `Path.cwd()`.
+    `python nsm/check_rule_coverage.py` therefore found the catalogue only when the
+    caller happened to be standing in the repo root, and printed "catalog not found"
+    from anywhere else. Masked in CI and in `validate.py --test`, which both pass the
+    catalogue path explicitly (BUG-12).
+    """
     current = start if start.is_dir() else start.parent
     for _ in range(10):
         if (current / "nsm" / "validate.py").exists():
             return current
         parent = current.parent
-        if parent == current:
+        if parent == current:  # filesystem root; nowhere left to walk
             break
+        current = parent
     return Path.cwd()
 
 
@@ -157,6 +167,15 @@ def collect_fixture_coverage(test_dir: Path) -> tuple[dict[str, list[str]], list
     Read all expected.yaml files. Return (coverage_map, missing_field_fixtures).
     coverage_map: { br_id -> [fixture_id, ...] }
     missing_field_fixtures: fixture IDs with no business_rule field
+
+    **`missing` is the default outcome.** Every fixture ends up in one bucket or the
+    other: it declared a rule, or it is reported as not having done so. The old shape
+    had a third, silent path — a fixture with no `business_rule` key fell into a regex
+    fallback, and if the file mentioned any BR ID *anywhere* (a comment, a `reason:`
+    string) the fallback ran, found no line starting with `business_rule:`, and added
+    the fixture to **neither** list. It escaped the check that exists to guarantee
+    every fixture declares what it covers (BUG-13). Only a fixture mentioning no BR ID
+    at all was ever reported.
     """
     coverage: dict[str, list[str]] = {}
     missing: list[str] = []
@@ -170,34 +189,35 @@ def collect_fixture_coverage(test_dir: Path) -> tuple[dict[str, list[str]], list
 
         text = expected_path.read_text(encoding="utf-8")
 
-        # Try to extract business_rule from YAML
+        # 1. The declared field, parsed as YAML.
+        declared: list[str] = []
         if yaml is not None:
             try:
                 data = yaml.safe_load(text)
             except Exception:
-                data = {}
-        else:
-            data = {}
+                data = None
+            if isinstance(data, dict) and "business_rule" in data:
+                value = data["business_rule"]
+                declared = ([str(v) for v in value] if isinstance(value, list)
+                            else [str(value)])
 
-        if data and "business_rule" in data:
-            br_list = data["business_rule"]
-            if isinstance(br_list, list):
-                for br_id in br_list:
-                    coverage.setdefault(str(br_id), []).append(fixture_dir.name)
-            elif isinstance(br_list, str):
-                coverage.setdefault(br_list, []).append(fixture_dir.name)
-        else:
-            # Fallback: regex scan for inline list format [BR-XX, ...]
-            inline = re.findall(r"BR-[A-Z]+\d+", text)
-            if inline:
-                # Only count if the line starts with business_rule:
-                for line in text.splitlines():
-                    if line.strip().startswith("business_rule:"):
-                        for br_id in re.findall(r"BR-[A-Z]+\d+", line):
-                            coverage.setdefault(br_id, []).append(fixture_dir.name)
-                        break
-            else:
-                missing.append(fixture_dir.name)
+        # 2. Failing that, the `business_rule:` line itself — for a file YAML cannot
+        #    parse, where the declaration is still legible. Scoped to that line: a BR
+        #    ID mentioned anywhere else in the file is prose, not a declaration.
+        if not declared:
+            for line in text.splitlines():
+                if line.strip().startswith("business_rule:"):
+                    declared = re.findall(r"BR-[A-Z]+\d+", line)
+                    break
+
+        # 3. Neither yielded an ID. That is the whole of the condition — there is no
+        #    fourth branch in which a fixture is silently neither covered nor missing.
+        if not declared:
+            missing.append(fixture_dir.name)
+            continue
+
+        for br_id in declared:
+            coverage.setdefault(br_id, []).append(fixture_dir.name)
 
     return coverage, missing
 
@@ -254,12 +274,27 @@ def check_coverage(
         # normal blocking failure rather than a traceback (BR-G17).
         return False, [f"[coverage] FAIL: {exc}"]
 
+    # BR-G20 — fail closed. This was `return True  # Don't block if catalog unreadable`,
+    # so emptying the catalogue, corrupting it, or changing the table format enough that
+    # the row regex stopped matching disarmed the one gate that guarantees every
+    # enforced rule has a covering fixture — and `validate.py --test` printed the
+    # warning among ~110 lines of fixture output and exited 0.
+    #
+    # The two absences are different, and the caller has already told them apart: a
+    # catalogue *file* that was never shipped is the installed-engine case and is
+    # skipped by validate.py before reaching here. A catalogue that is present and
+    # yields zero rules is damage, and damage is not a state to pass over.
     if not all_ids:
         messages.append(
-            f"[coverage] WARN: no BR IDs found in {catalog_path} — "
-            "is the file path correct?"
+            f"[coverage] FAIL: no BR IDs found in {catalog_path}. The catalogue is "
+            f"present but parses to zero rules — it has been emptied, corrupted, or "
+            f"its table format has changed so the row pattern no longer matches. "
+            f"Refusing to report coverage over a catalogue that declares nothing: "
+            f"this gate is what guarantees every enforced rule has a fixture, and a "
+            f"gate that disarms itself on damage to its own input is worse than no "
+            f"gate (BR-G20)."
         )
-        return True, messages  # Don't block if catalog unreadable
+        return False, messages
 
     coverage, missing_field = collect_fixture_coverage(test_dir)
 

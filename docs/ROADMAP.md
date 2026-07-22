@@ -38,7 +38,7 @@ Story Complete is a **validation service**. It does not provide an authoring too
 | 0.5 | Schema v1.1 + Three Pigs POC | ✅ Complete |
 | 1 | Story Taxonomy + Readiness Framework | ✅ Complete |
 | 3 | Validation Pipeline | ✅ Complete |
-| 4 | Hosted Validation Service | **Active** |
+| 4 | Hosted Validation Service | Shelved 2026-07-22 — hosted transport removed |
 | 5 | Continuity | Planned |
 | 6 | Execution Connectors | Planned |
 
@@ -346,22 +346,9 @@ covering test, and the eleven that remain are the subject of the item below.
 
 **What needs to be built (Phase 3 — local MCP server):** ✅ Complete
 
-**What needs to be built (Phase 4 — hosted), in priority order:**
+**The hosted transport was removed on 2026-07-22 — see [CHANGELOG.md](CHANGELOG.md).** Supabase is not the auth backend and no service is provisioned, so the code that assumed one is gone rather than dormant: `tools/auth.py`, the API-key middleware, `Dockerfile`, `fly.toml`, and the Supabase schema reference. `nsm-mcp` serves stdio and refuses any network transport. The deploy-pipeline, key-issuance, and usage-metering items that hung off those services went with them; the design content below stands, because what a hosted tier would look like is still an open product question and the answer was never the middleware.
 
-Completed: `Dockerfile`, inline universe content support, `fly.toml`, API key auth middleware (`Authorization: Bearer <key>` validated against Supabase `api_keys`; 60 s in-process cache; active only when `SUPABASE_URL` is set).
-
-**Before the deploy workflow can be built:** two external services must be provisioned first.
-
-- [ ] **Supabase** — unpause project; run `api_keys` + `usage_events` schema SQL; enable RLS; collect Project URL and service_role key
-- [ ] **Fly.io** — create account; install `flyctl`; `fly apps create story-complete`; `fly secrets set SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=...`; generate deploy token (`fly tokens create deploy -x 999999h`) and save as GitHub secret `FLY_API_TOKEN`
-
-1. - [ ] GitHub Actions deploy workflow — triggered on push to `main`; gates on `python nsm/validate.py --test`; builds image and deploys to Fly.io; requires `FLY_API_TOKEN` GitHub secret
-4. - [ ] **Story Complete GitHub Action** (reusable) — the distribution channel; authors add one workflow file to their universe repo, store their API key as a GitHub secret; the action reads all `.md` files, sends them as `universe_content` to the hosted MCP server, and reports pass/fail as a CI check; validation logic never runs locally; this is the product's primary adoption surface
-   - **Distribution:** the action must live in a dedicated public GitHub repository (e.g. `marc-gardiner/story-complete-action`) with its own `action.yml`; once published, submit to the GitHub Marketplace for discoverability; authors reference it as `uses: marc-gardiner/story-complete-action@v1` in their workflow files
-5. - [ ] Continuity tools behind key auth middleware
-6. - [ ] Usage metering: calls per key per month, emitted to Supabase `usage_events` for billing tier enforcement
-
-**Supabase schema:** see [reference/supabase-schema.md](reference/supabase-schema.md) (api_keys + usage_events, RLS, hash-only key storage).
+Anything hosted starts from a new auth decision. Until then the two shipped distribution surfaces are the local MCP server (stdio) and the in-runner GitHub Action (`action.yml`), which needs no key and transmits no universe content.
 
 **Universe ownership model:**
 
@@ -635,13 +622,7 @@ Authored Mermaid diagrams in `docs/` describing Story Complete's own pipeline an
 - [ ] GitHub repository (public): permanent URL; working validator; forkable — publish after Piece 2 article
 - [ ] Domain and landing page: minimum viable landing page before Phase 4 hosted launch
 
-**Hosted infrastructure (Phase 4):**
-
-| Tier | Service | Cost | When |
-|---|---|---|---|
-| Phase 4 start | Supabase free | $0 | API keys + usage only |
-| Phase 5 | Supabase Starter | $25/month | Growing teams |
-| Phase 5+ | Supabase Pro + serverless backend | $125+/month | Enterprise |
+**Hosted infrastructure:** none. The Supabase/Fly.io plan was retired on 2026-07-22 with the hosted transport (Goal #10). Both shipped surfaces — the stdio MCP server and the in-runner GitHub Action — cost nothing to run and store nothing remotely.
 
 ---
 
@@ -688,9 +669,9 @@ An existing test suite implicitly encodes an NSM graph (Given/When/Then ↔ prec
 
 Phases 0, 0.5, 1, and 3 are ✅ complete — one-line summaries live in the Phase Status table at the top; full detail in [CHANGELOG.md](CHANGELOG.md).
 
-### Phase 4 — Hosted Validation Service `[active]`
+### Phase 4 — Hosted Validation Service `[shelved — 2026-07-22]`
 
-Hosted MCP server, API key issuance, Supabase auth + billing, GitHub Actions deploy pipeline. See Goal #10 for full checklist.
+The hosted transport and its Supabase API-key backend were removed, not deferred (Goal #10, [CHANGELOG.md](CHANGELOG.md)). Reviving this phase starts with an auth decision, not with the deleted code.
 
 ### Phase 5 — Continuity `[planned]`
 

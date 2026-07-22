@@ -42,6 +42,7 @@ from ._common import (
     _is_typed_precondition,
     _milestone_le,
     _milestone_parts,
+    normalize_outcome_id,
 )
 
 
@@ -132,12 +133,12 @@ graph: "UniverseGraph", scenes: dict[str, NodeFile],
             if not participates(source_node):
                 continue  # a stub/draft/retired source cannot satisfy a typed precondition
             source_h = source_node.header
-            _norm = lambda s: str(s).replace("-", "_")
             wc = source_h.get("world_change") or []
             if wc:
                 declared = [e.get("id") for e in wc if isinstance(e, dict)]
-                if _norm(outcome_id) not in {_norm(d) for d in declared} \
-                        and override_precond:
+                if normalize_outcome_id(outcome_id) not in {
+                    normalize_outcome_id(d) for d in declared
+                } and override_precond:
                     issues.append(Issue(
                         node_id=nid, pass_num=3,
                         field=f"preconditions[{i}]", severity=override_precond,
@@ -151,8 +152,9 @@ graph: "UniverseGraph", scenes: dict[str, NodeFile],
             else:
                 obj_outcomes = source_h.get("outcomes") or {}
                 if obj_outcomes \
-                        and _norm(outcome_id) not in {_norm(k) for k in obj_outcomes} \
-                        and override_precond:
+                        and normalize_outcome_id(outcome_id) not in {
+                            normalize_outcome_id(k) for k in obj_outcomes
+                        } and override_precond:
                     issues.append(Issue(
                         node_id=nid, pass_num=3,
                         field=f"preconditions[{i}]", severity=override_precond,
