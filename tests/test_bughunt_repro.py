@@ -1,9 +1,18 @@
-"""Bug-hunt repro tests — 2026-07-21 sweep.
+"""Bug-hunt repro tests — 2026-07-21 sweep. **All fixed; all now permanent.**
 
-Each test asserts the CORRECT behaviour, so it FAILS while its bug is unfixed. Gated
-off by default; see `tests/bughunt_gate.py` for how to run them and how to un-gate one
-as it is fixed. Full analysis and fix instructions:
-`docs/plans/bug-hunt-remediation-2026-07-21.md`.
+Each test asserted the CORRECT behaviour, so each FAILED while its bug was unfixed.
+That is what made them evidence rather than opinion. Every one has since been un-gated
+as its fix landed, which was the entire point of the gate — they are ordinary
+regression tests now, and the bugs cannot come back silently. Full analysis:
+`docs/plans/bug-hunt-remediation-2026-07-21.md`; the class-level guards that stop these
+*shapes* returning are in `tests/test_ratchets.py`.
+
+Several assertions were sharpened as their fix landed, and each is noted where it
+happens: a proxy that counted raw `|` characters could not tell an escaped pipe from a
+cell delimiter, and two tests described a contract the fix deliberately replaced. The
+claim under test never moved.
+
+`tests/bughunt_gate.py` and the `@bughunt` marker are kept for the next sweep.
 
 Deliberately no module-level `BUSINESS_RULES` declaration: these tests are evidence of
 defects, not covering fixtures for catalogued rules, and claiming BR coverage from here
@@ -73,7 +82,6 @@ def test_world_state_export_offers_only_nodes_the_validator_accepts():
 # therefore sees zero edges, treats every story as a root, and returns them in
 # alphabetical order — while the code comment claims "Primary: dependency order".
 
-@bughunt
 def test_radial_story_ring_is_ordered_by_dependency_not_alphabetically():
     import tools.visualize_radial as viz
 
@@ -429,18 +437,31 @@ def test_fixture_mentioning_a_br_id_without_declaring_one_is_reported_missing(tm
 # collapsed to exactly one". Adding a final newline — what every end-of-file-fixer hook
 # and most editors do on save — silently invalidates a ratification signature (BR-S19).
 
-@bughunt
-def test_adding_a_final_newline_does_not_invalidate_a_signature():
+@pytest.mark.parametrize("suffix", ["", "\n", "\n\n", "\n\n\n", "\r\n"])
+def test_trailing_newlines_do_not_change_a_content_hash(suffix):
+    """Zero, one and many must all be the same hash — the rule as stated.
+
+    One and two were already equal; zero was not, so a file that gained a final
+    newline reported BR-S19 stale on a change that altered no content.
+    """
     from nsm._canonical import content_hash
 
     body = ('```json\n{"id": "scene.x", "type": "scene"}\n```\n\n'
             "# Scene: X\n\nProse with no final newline.")
 
-    assert content_hash(body) == content_hash(body + "\n"), (
-        "a file gains a trailing newline and its content hash changes, so every "
-        "`ratified` signature on it reports stale. Trailing newlines are meant to be "
-        "normalised — one and two are already equal; zero is not."
+    assert content_hash(body + suffix) == content_hash(body + "\n"), (
+        f"trailing {suffix!r} changed the content hash, so every `ratified` signature "
+        "on that file reports stale. Trailing newlines normalise to exactly one."
     )
+
+
+def test_the_body_content_still_decides_the_hash():
+    """The fix must not make the hash indifferent to real edits."""
+    from nsm._canonical import content_hash
+
+    base = '```json\n{"id": "scene.x", "type": "scene"}\n```\n\n# Scene: X\n\nProse.\n'
+    edited = base.replace("Prose.", "Different prose.")
+    assert content_hash(base) != content_hash(edited)
 
 
 # ─── BUG-15 ──────────────────────────────────────────────────────────────────

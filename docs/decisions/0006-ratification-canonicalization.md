@@ -29,6 +29,30 @@ check. Excluding `status` keeps approval orthogonal to authoring completeness
 from self-invalidating). One implementation is shared by the signer
 (`nsm-ratify`) and the checker (Pass 1), so record and check cannot drift.
 
+## One correction, recorded (2026-07-22)
+
+"Trailing newlines collapsed to exactly one" was implemented as a substitution
+collapsing *one-or-more* to one — so a body with **none** had nothing to match
+and stayed unterminated. `hash(body)` differed from `hash(body + "\n")`, while
+`hash(body + "\n")` and `hash(body + "\n\n")` were already equal. A node signed
+without a final newline reported BR-S19 stale the moment any end-of-file-fixer
+hook, editor-on-save, or `git` normalisation added one: a signature invalidated
+by a change that alters no content, which is precisely the distinction this
+mechanism exists to make.
+
+**The stated form did not change; the implementation now matches it.** That is
+the only kind of change this ADR permits, and it is recorded here rather than
+applied quietly, because "fixed permanently" is worth nothing if corrections
+happen off the record. It was verified first, not argued: 952 hashable nodes in
+this repo and every `.md` in Chronium were canonicalized both ways — **zero
+hash changes, zero signatures affected**. The one-line fix is
+`body.rstrip("\n") + "\n"`.
+
+The window for this closes as soon as any repo signs a node whose file lacks a
+final newline. Chronium's `tools/lib/node-hash.mjs:53` carries the identical
+substitution and needs the same one-line change to stay byte-compatible with
+this implementation; it has four such files today and none of them is signed.
+
 ## Known limit
 
 The hash is a convention, not cryptography — an agent told to sign nodes will

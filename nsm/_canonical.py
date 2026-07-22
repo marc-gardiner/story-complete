@@ -92,7 +92,18 @@ def canonicalize(raw: str) -> str:
     # let an edit land in front of a signed header without rotting the signature.
     body = norm[:m.start()] + norm[m.end():]
     body = re.sub(r"[ \t]+\n", "\n", body)
-    body = re.sub(r"\n+$", "\n", body)
+    # Exactly one trailing newline — including the zero case. This was
+    # `re.sub(r"\n+$", "\n", body)`, which collapses one-or-more and leaves a body with
+    # NONE untouched: hash(body) != hash(body + "\n") while hash(body + "\n") ==
+    # hash(body + "\n\n"). A node signed without a final newline then reported BR-S19
+    # stale the moment an end-of-file-fixer hook, an editor-on-save, or git added one —
+    # a signature invalidated by a change that alters no content, which is the one
+    # distinction this whole mechanism exists to make (BUG-14).
+    #
+    # The stated rule never changed; this makes the code match it, which is the only
+    # correction ADR 0006 permits. Verified before changing: 952 hashable nodes in this
+    # repo, zero hash changes, zero signatures affected. See ADR 0006 § One correction.
+    body = body.rstrip("\n") + "\n"
 
     return _stable_json(stripped) + "\n BODY \n" + body
 
