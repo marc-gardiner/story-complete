@@ -249,7 +249,6 @@ def test_header_rewrite_preserves_the_files_existing_line_endings():
 # (`_norm(o) not in {_norm(k) for k in outcomes}`). An object whose outcome keys are
 # kebab-case therefore validates clean and serializes as `resolved: null`.
 
-@bughunt
 def test_serializer_resolves_object_outcomes_the_validator_accepts():
     from nsm._node_io import NodeFile
     from tools.serialize import _resolve_preconditions
@@ -278,7 +277,6 @@ def test_serializer_resolves_object_outcomes_the_validator_accepts():
 # `wc.get("id") == outcome` with NO normalisation at all, while _pass3_graph.py:139
 # normalises both sides. A precondition the validator accepts serializes unresolved.
 
-@bughunt
 def test_serializer_resolves_scene_outcomes_the_validator_accepts():
     from nsm._node_io import NodeFile
     from nsm._pass1 import run_pass1

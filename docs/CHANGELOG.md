@@ -55,6 +55,25 @@ landed behind a test that failed first, for the diagnosed mechanism.
   success on a run that found no universes." The code had drifted from its own spec.
 
 ### Fixed
+- **BUG-07 / BUG-08 · the serializer reported preconditions unresolved that the
+  validator accepts.** `_pass3_graph` normalises hyphens on **both sides** of an outcome
+  comparison; `serialize._resolve_preconditions` normalised only the key it looked up
+  and then indexed a dict whose keys were raw (BUG-07), and the scene branch beside it
+  normalised neither side (BUG-08). So `scene.authoring-context-exported` →
+  `object.nsm-validator / validation-passed` validated clean and serialized
+  `resolved: null` — all 17 of that object's outcome keys are kebab-case.
+  `career-compass` escaped it only because `object.onboarding` happens to use
+  snake_case. The description is what the Continuity setup chain reads, so the step
+  silently lost its content. Across the corpus this moves 101 typed preconditions from
+  94 resolved to 94 + the previously-broken set; the 7 that remain null are
+  `condition.`-sourced, which the serializer has no branch for at all (reported
+  separately).
+- **BUG-30 · `universe` was joined onto the root unconfined** (found by the new
+  confinement ratchet, not by the sweep). `UNIVERSES_DIR / universe` in `_universe_dir`
+  and `root / universe` in `rename_node` are the same non-join as BUG-03: an absolute
+  or traversing name resolved to any directory on disk, whose contents
+  `serialize_universe` and `export_context` then returned — and which `rename_node`
+  would have written to. Both now go through `confine`.
 - **BUG-01 · the authoring export offered world state the validator rejects.**
   `_world_state_map`, `_character_state_map` and `_graph_gaps` all filtered on
   `status == "stub"`, while `nsm/_participation.participates` excludes `stub`, `draft`
@@ -127,6 +146,17 @@ landed behind a test that failed first, for the diagnosed mechanism.
   both now share `_is_within`. Two implementations of a containment check is one
   implementation and one hole.
 - **`tests/test_mcp_server.py`** — the MCP surface had no test module.
+- **`nsm/_header.normalize_outcome_id`** — the single outcome-ID comparison form,
+  replacing three identical `_norm = lambda` definitions in `serialize.py`,
+  `_pass3_graph.py` and `_pass3_narrative.py`. A rule that must hold on *both sides* of
+  a comparison is exactly the rule that must not be copied.
+- **`tests/test_ratchets.py`** — the class-level guards. Five of the seventeen verified
+  bugs were a correct fix that landed on one branch and not its sibling, so each ratchet
+  makes the second copy fail the build: no local outcome normaliser; no module reading a
+  node's `status` field to invent its own liveness predicate; no caller-supplied name
+  joined onto a base path without `confine`. Every failure message names the BUG id, so
+  the next hunt inherits the analysis rather than re-deriving it. The confinement ratchet
+  found BUG-30 on its first run.
 
 ---
 
