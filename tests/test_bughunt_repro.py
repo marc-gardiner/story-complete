@@ -503,7 +503,6 @@ def test_a_manifest_with_no_results_does_not_claim_to_answer_pass_fail():
 # is "stamp stable outcome IDs into scenes" errors out on the one input that most needs
 # stamping: an outcome that has no ID yet.
 
-@bughunt
 def test_backfill_stamps_outcome_entries_that_have_no_id_yet(tmp_path):
     from tools.backfill_outcome_ids import backfill_scene
 
