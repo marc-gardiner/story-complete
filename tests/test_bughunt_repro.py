@@ -103,22 +103,30 @@ def test_radial_story_ring_is_ordered_by_dependency_not_alphabetically():
 # right is absolute, so a caller can name any path on the server's filesystem. In
 # hosted mode this is an authenticated arbitrary file write.
 
-@bughunt
-def test_inline_universe_content_cannot_write_outside_its_sandbox(tmp_path):
+@pytest.mark.parametrize("key", [
+    "{escape}",                       # absolute — pathlib discards the left operand
+    "../escaped-the-sandbox.md",      # traversal
+    "sub/../../escaped-the-sandbox.md",  # traversal that looks contained
+])
+def test_inline_universe_content_cannot_write_outside_its_sandbox(tmp_path, key):
     pytest.importorskip("mcp")
+    from nsm._root import PathEscapeError
     from tools.mcp_server import _universe_dir
 
     escape_target = tmp_path / "escaped-the-sandbox.md"
-    payload = {str(escape_target): "written outside the temp universe directory"}
+    payload = {key.format(escape=escape_target): "written outside the universe dir"}
 
-    with _universe_dir(None, payload) as (udir, _name):
-        pass
+    # Refused, not skipped: dropping the key would silently validate a universe
+    # missing a file the caller sent.
+    with pytest.raises(PathEscapeError):
+        with _universe_dir(None, payload):
+            pass
 
     assert not escape_target.exists(), (
         f"universe_content wrote to {escape_target}, outside the temporary universe "
-        "directory. Keys are joined with `tmp_path / rel_path`, and an absolute path "
+        "directory. Keys were joined with `tmp_path / rel_path`, and an absolute path "
         "(or a ../ traversal) escapes the sandbox entirely — arbitrary file write for "
-        "any caller who reaches the hosted MCP server."
+        "any caller who reaches the MCP server."
     )
 
 
