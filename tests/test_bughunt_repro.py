@@ -373,7 +373,6 @@ def test_serialize_help_works_in_a_repo_with_a_broken_universes_root(tmp_path):
 # therefore only finds the catalogue when the caller happens to be standing in the repo
 # root, and silently reports "catalog not found" anywhere else.
 
-@bughunt
 def test_find_project_root_walks_up_to_the_repo_root(tmp_path, monkeypatch):
     from nsm.check_rule_coverage import _find_project_root
 
@@ -394,7 +393,6 @@ def test_find_project_root_walks_up_to_the_repo_root(tmp_path, monkeypatch):
 # adds the fixture to NEITHER `coverage` NOR `missing`. The fixture silently escapes the
 # gate that exists to ensure every fixture declares what it covers.
 
-@bughunt
 def test_fixture_mentioning_a_br_id_without_declaring_one_is_reported_missing(tmp_path):
     from nsm.check_rule_coverage import collect_fixture_coverage
 
