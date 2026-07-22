@@ -10,6 +10,52 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — bug-hunt remediation: the 2026-07-21 sweep] — 2026-07-22
+
+Fixes for the findings in `docs/plans/bug-hunt-remediation-2026-07-21.md`. Every fix
+landed behind a test that failed first, for the diagnosed mechanism.
+
+### Removed
+- **The hosted MCP transport, and the Supabase API-key backend with it** (BUG-18).
+  `tools/auth.py`, `_ApiKeyMiddleware`, `tests/test_auth.py`, `Dockerfile`, `fly.toml`
+  and `docs/reference/supabase-schema.md` are deleted; the `[mcp]` extra drops `httpx`
+  and `uvicorn`. `nsm-mcp` serves stdio and exits 2 on any other transport.
+
+  The branch read `if stdio: … elif SUPABASE_URL: add auth … else: bind anyway`, so a
+  deployment that lost one environment variable bound publicly with **no authentication
+  middleware at all** — over a tool surface that includes `rename_node`, which writes to
+  disk. Auth as a side effect of an unrelated variable is not a default. Supabase is not
+  the auth backend for this product, so the code that assumed one is gone rather than
+  dormant: a disabled auth path is one environment variable away from being trusted
+  again, which is how this happened. The self-model already described the shipped
+  position — `object.nsm-validator`: "There is no hosted service, no API key, and no
+  universe content transmitted anywhere."
+
+  Phase 4 is shelved in ROADMAP.md, not deferred. Reviving it starts from an auth
+  decision, not from this code.
+
+### Fixed
+- **BUG-03 · `universe_content` could write anywhere on the filesystem.** Keys are
+  client-supplied and were joined with `tmp_path / rel_path`; pathlib discards the left
+  operand when the right is absolute, so `{"C:/Windows/Temp/x.md": …}` wrote to
+  `C:/Windows/Temp/x.md` and `../../x.md` escaped by traversal. Reachable from
+  `validate_universe`, `serialize_universe` and `export_context`.
+- **BUG-19 · `get_schema` read any file on disk named `meta.*`.** The allowlist tested
+  `path.name.startswith("meta.")` — the basename only — so a traversal or an absolute
+  path pointed anywhere. It now matches against the `meta.*.yaml` files present in
+  `nsm/`: membership in a known set, which has nothing left to bypass.
+
+### Added
+- **`nsm/_root.confine(base, rel)`** — one path-confinement helper for every filesystem
+  access built from caller-supplied input, raising `PathEscapeError` on an absolute
+  path, a traversal, or a target that is the base directory itself. Lifted from
+  `_root_from_config`, which had the only correct containment check in the repo;
+  both now share `_is_within`. Two implementations of a containment check is one
+  implementation and one hole.
+- **`tests/test_mcp_server.py`** — the MCP surface had no test module.
+
+---
+
 ## [Unreleased — nsm-rename: the first graph-mediated write] — 2026-07-21
 
 Renaming a node meant hand-editing every file that referenced it, with no help finding

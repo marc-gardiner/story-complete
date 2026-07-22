@@ -4,11 +4,16 @@
 # The engine is source-available for internal business use only.
 # See LICENSE (engine) and docs/LICENSING.md (what each license covers).
 """
-NSM — universe root resolution (BR-G12).
+NSM — universe root resolution (BR-G12) and path confinement.
 
 Where the engine looks for the universes it governs, and why a declared root
 that cannot be honoured is always fatal. Split out of _common.py; every public
 name is re-exported there.
+
+`confine()` lives here because this module already had the only correct
+containment check in the repo (`_root_from_config`, which refuses a declared
+root resolving outside the repository). Every other caller-supplied path — MCP
+`universe_content` keys, `get_schema` filenames — must go through the same one.
 """
 
 import tomllib
@@ -44,6 +49,59 @@ CONFIG_FILENAME = ".story-complete.toml"
 
 class UniverseRootError(Exception):
     """The universe root was declared and could not be honoured. Always fatal."""
+
+
+# ─── Path confinement ────────────────────────────────────────────────────────
+#
+# BUG-03 / BUG-19 of the 2026-07-21 sweep. `base / rel` looks like a join and is
+# not: pathlib DISCARDS the left operand when the right is absolute, so any
+# caller who supplies `C:/Windows/Temp/x` or `/etc/x` names a path of their own
+# choosing, and `../../x` escapes by traversal. Both were reachable from the MCP
+# server's inline `universe_content` and from `get_schema`.
+#
+# One helper, used by every filesystem access built from external input. Two
+# implementations of a containment check is one implementation and one hole.
+
+
+class PathEscapeError(ValueError):
+    """A caller-supplied path resolved outside the directory it must stay in."""
+
+
+def _is_within(base: Path, target: Path) -> bool:
+    """True when `target` is `base` itself or sits beneath it. Both must already
+    be resolved — the caller does that, because resolution is what collapses the
+    `..` segments this predicate would otherwise have to reason about."""
+    return base == target or base in target.parents
+
+
+def confine(base: Path, rel: str, *, what: str = "path") -> Path:
+    """Join `rel` onto `base` and prove the result landed strictly beneath it.
+
+    Raises PathEscapeError naming the offending input. An absolute `rel` is
+    rejected on its own terms rather than being allowed to fail the containment
+    check by accident, so the message names the real problem.
+
+    Strictly beneath: `base` itself is refused. Every caller is naming a file
+    inside the directory, and `""`, `"."` and `"a/.."` all resolve to the
+    directory — which is not a file, and would surface as an IsADirectoryError
+    from somewhere far away instead of an error about the input that caused it.
+    (`_is_within` is the looser predicate, for the declared-root check where the
+    root legitimately IS the repository.)
+    """
+    if not str(rel).strip():
+        raise PathEscapeError(f"{what} is empty (BUG-03)")
+    if PurePosixPath(str(rel).replace("\\", "/")).is_absolute() or Path(rel).is_absolute():
+        raise PathEscapeError(
+            f"{what} must be relative to {base}, got an absolute path: {rel!r} (BUG-03)"
+        )
+
+    base = base.resolve()
+    target = (base / rel).resolve()
+    if target == base or not _is_within(base, target):
+        raise PathEscapeError(
+            f"{what} escapes {base}: {rel!r} resolves to {target} (BUG-03)"
+        )
+    return target
 
 
 def _find_config(start: Path) -> Optional[Path]:
@@ -92,7 +150,7 @@ def _root_from_config(config: Path) -> Optional[Path]:
     repo_root = config.parent.resolve()
     target = (repo_root / declared).resolve()
 
-    if repo_root != target and repo_root not in target.parents:
+    if not _is_within(repo_root, target):
         raise UniverseRootError(
             f"{config}: universes_root '{declared}' resolves outside the repository ({target})"
         )

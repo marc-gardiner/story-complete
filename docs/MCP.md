@@ -24,6 +24,11 @@ python tools/mcp_server.py
 The server runs over stdio (the MCP default). Claude Code and Cursor manage the
 process lifecycle — you do not need to keep a terminal open.
 
+**stdio is the only transport.** Setting `MCP_TRANSPORT` to anything else exits 2
+with an explanation rather than opening a port. This surface exposes `rename_node`,
+which writes to your disk, and it has no authentication backend — so it does not
+listen on a network. Removed 2026-07-22 with the Supabase API-key middleware.
+
 ---
 
 ## Claude Code configuration
@@ -125,7 +130,11 @@ schema_file — filename within nsm/ (default: meta.schema.yaml)
               e.g. meta.connection-types.yaml, meta.reasoning-modules.yaml
 ```
 
-Only `meta.*` files may be requested.
+The argument is matched against the `meta.*.yaml` files actually present in `nsm/` —
+membership in a known set, not a test on the name. Anything else returns an error
+listing what is available. (It previously checked only that the basename started with
+`meta.`, which a traversal or an absolute path satisfied while pointing anywhere on
+disk.)
 
 ---
 
@@ -138,6 +147,8 @@ context export. It does not:
 - Require an API key
 - Store universe content remotely
 
-Pass 4 (universe fixture assertions) is included in `validate_universe`. Continuity
-validators (`test-continuity`, `architecture-continuity`, `experience-continuity`) are
-planned for the hosted API tier (Phase 4).
+- Listen on a network. stdio only; see § Start the server.
+
+Pass 4 (universe fixture assertions) is included in `validate_universe`. The Continuity
+validators run from the CLI (`tools/continuity_plan.py`, `tools/continuity_check.py`);
+the hosted tier they were once planned for was shelved on 2026-07-22.

@@ -25,9 +25,12 @@ from ._node_io import Issue, NodeFile, TYPE_PREFIXES, _infer_type_from_filename
 
 from ._root import (
     CONFIG_FILENAME,
+    PathEscapeError,
     UniverseRootError,
     _find_config,
+    _is_within,
     _root_from_config,
+    confine,
     resolve_universes_dir,
 )
 
