@@ -38,7 +38,7 @@ from pathlib import Path
 from typing import Optional
 
 from ._canonical import content_hash
-from ._common import UniverseRootError, resolve_universes_dir
+from ._common import resolve_root_or_exit
 from ._node_io import parse_node
 from ._node_write import rewrite_header as _rewrite_header
 from ._version import version_string
@@ -138,11 +138,7 @@ def main() -> int:
     else:
         # Same resolution as every other entrypoint (BR-G12): a declared root that
         # does not resolve is exit 2, never a silent fallback.
-        try:
-            root = resolve_universes_dir()
-        except UniverseRootError as exc:
-            print(f"Error: {exc}", file=sys.stderr)
-            return 2
+        root = resolve_root_or_exit()
 
     path = _find_node(root, args.node_id)
     if path is None:

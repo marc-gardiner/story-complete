@@ -250,9 +250,11 @@ def main() -> None:
                         help="report what would be written without writing it")
     args = parser.parse_args()
 
-    from nsm._root import resolve_universes_dir
+    # BR-G12: shared handler, so a declared-but-absent root is a one-line exit 2
+    # here exactly as it is from nsm-validate, rather than a traceback (BUG-11).
+    from nsm._root import resolve_root_or_exit
 
-    root = resolve_universes_dir(Path.cwd())
+    root = resolve_root_or_exit(Path.cwd())
     universe_dir = root / args.universe
     if not universe_dir.exists():
         print(f"Error: universe not found: {universe_dir}", file=sys.stderr)

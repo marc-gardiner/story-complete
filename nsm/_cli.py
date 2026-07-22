@@ -26,7 +26,7 @@ if str(_HERE) not in _sys.path:
     _sys.path.insert(0, str(_HERE))
 
 from ._node_io import NodeFile, Issue, load_nodes
-from ._common import _load_check_override_keys, MetaFileError
+from ._common import _load_check_override_keys, MetaFileError, report_root_error
 from ._version import version_string
 from .validate import validate_universe, run_test_mode, UNIVERSES_DIR, UNIVERSES_DIR_ERROR
 
@@ -405,9 +405,7 @@ def _main() -> int:
     # one we could not honour, stop here and say why (BR-G12) — never proceed to find
     # zero universes and report success. --path has already returned above, so an
     # explicit path still works in a repo with a broken config.
-    if UNIVERSES_DIR_ERROR is not None:
-        print(f"Error: {UNIVERSES_DIR_ERROR}", file=sys.stderr)
-        return 2
+    report_root_error(UNIVERSES_DIR_ERROR)
 
     if args.universe:
         target = UNIVERSES_DIR / args.universe

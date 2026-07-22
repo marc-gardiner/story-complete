@@ -332,7 +332,6 @@ def test_duplicate_result_entries_are_rejected_like_duplicate_tests():
 # on None — producing the traceback the comment says it exists to prevent, with exit 1
 # instead of the exit 2 that means "the engine is misconfigured".
 
-@bughunt
 def test_nsm_context_reports_a_broken_universes_root_as_one_line(tmp_path):
     (tmp_path / ".story-complete.toml").write_text(
         'universes_root = "does-not-exist"\n', encoding="utf-8")
@@ -355,7 +354,6 @@ def test_nsm_context_reports_a_broken_universes_root_as_one_line(tmp_path):
 # even `--help`, and not even with `--path`, which is documented to bypass root
 # resolution entirely. tools/continuity_plan.py has the same failure in main().
 
-@bughunt
 def test_serialize_help_works_in_a_repo_with_a_broken_universes_root(tmp_path):
     (tmp_path / ".story-complete.toml").write_text(
         'universes_root = "does-not-exist"\n', encoding="utf-8")
