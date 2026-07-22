@@ -37,6 +37,19 @@ replacement through free text is how a rename corrupts a sentence. Occurrences a
 reported instead, so the author can decide.
 """
 
+if __package__ in (None, ""):  # executed as a script: python nsm/_rename.py
+    # Re-enter through the package so relative imports work, then hand over. Every
+    # other module with a main() carries this shim; this one did not, so
+    # `python nsm/_rename.py` failed at the first relative import — the only entry
+    # point in the repo that could not be run the way its siblings can.
+    import runpy
+    import sys
+    from pathlib import Path as _Path
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    runpy.run_module("nsm._rename", run_name="__main__")
+    raise SystemExit(0)
+
+
 import json
 import re
 from dataclasses import dataclass, field
@@ -395,7 +408,7 @@ def main(argv: Optional[list] = None) -> int:
     import argparse
     import sys
 
-    from ._common import UniverseRootError, resolve_universes_dir
+    from ._common import resolve_root_or_exit
     from ._version import version_string
 
     parser = argparse.ArgumentParser(
@@ -422,11 +435,7 @@ def main(argv: Optional[list] = None) -> int:
             return 1
     else:
         # BR-G12: a declared root that does not resolve is exit 2, never a fallback.
-        try:
-            root = resolve_universes_dir()
-        except UniverseRootError as exc:
-            print(f"Error: {exc}", file=sys.stderr)
-            return 2
+        root = resolve_root_or_exit()
 
     universe_dir = root / args.universe if args.universe else _universe_of(root, args.old_id)
     if universe_dir is None or not universe_dir.is_dir():

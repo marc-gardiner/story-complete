@@ -31,7 +31,10 @@ from ._root import (
     _is_within,
     _root_from_config,
     confine,
+    report_root_error,
+    resolve_root_or_exit,
     resolve_universes_dir,
+    try_resolve_root,
 )
 
 from ._meta import (

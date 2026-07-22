@@ -16,6 +16,7 @@ root resolving outside the repository). Every other caller-supplied path — MCP
 `universe_content` keys, `get_schema` filenames — must go through the same one.
 """
 
+import sys
 import tomllib
 from pathlib import Path, PurePosixPath
 from typing import Optional
@@ -202,3 +203,54 @@ def resolve_universes_dir(start: Optional[Path] = None) -> Path:
     if beside_engine.is_dir():
         return beside_engine
     return in_cwd
+
+
+# ─── One answer to a broken root, for every entry point ──────────────────────
+#
+# BR-G12 reserves exit 2 for "the engine is misconfigured", distinct from exit 1
+# ("your repo has a problem"), and the caller has to be able to tell them apart.
+# Seven CLIs need that; four had hand-copied the try/except and three had not, in
+# three different ways (BUG-10, BUG-11). So the handling lives here, once.
+#
+# Two shapes, because the entry points genuinely have two:
+#
+#   resolve_root_or_exit()  — the root is needed now. Report and exit.
+#   try_resolve_root()      — the root is resolved at module import, where raising
+#                             produces an import-time traceback from a command the
+#                             author has not finished typing. Hold the error; the
+#                             subcommand reports it. `--help` and `--path` must keep
+#                             working in a repo whose config is broken, and they
+#                             cannot if the import already failed.
+#
+# The second shape is the one that went wrong twice: nsm_context deferred the error
+# into a variable nothing ever read, and serialize did not defer at all.
+
+def resolve_root_or_exit(start: Optional[Path] = None) -> Path:
+    """Resolve the universe root, or print one line and exit 2."""
+    try:
+        return resolve_universes_dir(start)
+    except UniverseRootError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        raise SystemExit(2) from exc
+
+
+def try_resolve_root(
+    start: Optional[Path] = None,
+) -> tuple[Optional[Path], Optional[str]]:
+    """Resolve at import time without raising: `(root, None)` or `(None, error)`.
+
+    Whoever holds the error MUST report it before using the root. `report_root_error`
+    is the other half; a deferral nothing reads is worse than no deferral, because it
+    turns a one-line message into a `NoneType` traceback further downstream.
+    """
+    try:
+        return resolve_universes_dir(start), None
+    except UniverseRootError as exc:
+        return None, str(exc)
+
+
+def report_root_error(error: Optional[str]) -> None:
+    """Exit 2 with `error` if there is one. The other half of `try_resolve_root`."""
+    if error is not None:
+        print(f"Error: {error}", file=sys.stderr)
+        raise SystemExit(2)

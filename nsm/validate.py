@@ -47,6 +47,7 @@ from ._node_io import NodeFile, Issue, parse_node, load_nodes
 from ._common import (
     apply_milestone_filter, _load_yaml_sections,
     _get_genre_profile, _load_genre_profiles, resolve_universes_dir, UniverseRootError,
+    try_resolve_root,
 )
 from ._pass1 import run_pass1
 from ._pass2 import run_pass2
@@ -61,12 +62,7 @@ REPO_ROOT          = Path(__file__).resolve().parent.parent
 # the author ran, not as an import-time traceback. Defer the failure: hold it here,
 # and let the CLI report it (BR-G12). --path bypasses resolution entirely, so a
 # broken config must not stop an explicit --path run from working.
-try:
-    UNIVERSES_DIR  = resolve_universes_dir()
-    UNIVERSES_DIR_ERROR: Optional[str] = None
-except UniverseRootError as _exc:
-    UNIVERSES_DIR  = None  # type: ignore[assignment]
-    UNIVERSES_DIR_ERROR = str(_exc)
+UNIVERSES_DIR, UNIVERSES_DIR_ERROR = try_resolve_root()
 
 TEST_DIR           = Path(__file__).resolve().parent / "test"
 NSM_DIR            = Path(__file__).resolve().parent

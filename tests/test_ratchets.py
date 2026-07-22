@@ -147,6 +147,71 @@ def test_the_continuity_tools_state_their_status_set_once():
     )
 
 
+# ─── Ratchet 2 — every entry point answers a broken root the same way ────────
+# BR-G12 reserves exit 2 for "the engine is misconfigured", distinct from exit 1
+# ("your repo has a problem"). Four entry points got that right by hand-copying the
+# try/except, and three did not: nsm-context deferred the error into a variable it
+# never read and then tracebacked on None (BUG-10); serialize.py resolved at module
+# import with no guard, so even `--help` crashed and `--path` — documented to bypass
+# root resolution — could not be reached (BUG-11); continuity_plan and eval_writer
+# called it bare in main(). Seven CLIs, one rule, four copies of it.
+
+_BROKEN_CONFIG = 'universes_root = "does-not-exist"\n'
+
+# Every entry point that resolves a universe root, with an invocation that reaches
+# the resolution. A new CLI belongs on this list; that is the point of the list.
+_ROOT_RESOLVING_ENTRY_POINTS = [
+    ("nsm-validate",   ["nsm/validate.py"]),
+    ("nsm-context",    ["tools/nsm_context.py", "export", "--universe", "foo"]),
+    ("nsm-serialize",  ["tools/serialize.py", "--universe", "foo"]),
+    ("nsm-ratify",     ["nsm/_ratify.py", "scene.foo", "--by", "tester"]),
+    ("nsm-rename",     ["nsm/_rename.py", "scene.foo", "scene.bar"]),
+    ("continuity-plan", ["tools/continuity_plan.py", "--universe", "foo"]),
+    ("backfill",       ["tools/backfill_outcome_ids.py", "--universe", "foo"]),
+]
+
+
+def _run_in_broken_repo(tmp_path: Path, argv: list[str]):
+    import subprocess
+    import sys
+    (tmp_path / ".story-complete.toml").write_text(_BROKEN_CONFIG, encoding="utf-8")
+    return subprocess.run(
+        [sys.executable, str(_ROOT / argv[0]), *argv[1:]],
+        cwd=str(tmp_path), capture_output=True, text=True,
+    )
+
+
+@pytest.mark.parametrize("name,argv", _ROOT_RESOLVING_ENTRY_POINTS,
+                         ids=[n for n, _ in _ROOT_RESOLVING_ENTRY_POINTS])
+def test_every_entry_point_reports_a_broken_root_as_one_line(tmp_path, name, argv):
+    proc = _run_in_broken_repo(tmp_path, argv)
+
+    assert "Traceback" not in proc.stderr, (
+        f"{name} raised the root error as a traceback instead of reporting it "
+        f"(BUG-10, BUG-11):\n{proc.stderr}"
+    )
+    assert proc.returncode == 2, (
+        f"{name} exited {proc.returncode}; BR-G12 reserves 2 for 'the engine is "
+        f"misconfigured', which a caller must be able to tell from 1 ('your repo has a "
+        f"problem'). stderr:\n{proc.stderr}"
+    )
+    assert "does-not-exist" in proc.stderr, (
+        f"{name}'s error does not name the root that could not be resolved"
+    )
+
+
+def test_help_still_works_in_a_repo_with_a_broken_root(tmp_path):
+    """`--help` must never need a universe root, and neither must `--path`.
+
+    serialize.py resolved the root at module scope, so argparse never ran (BUG-11).
+    """
+    for argv in (["tools/serialize.py", "--help"], ["tools/nsm_context.py", "--help"],
+                 ["nsm/validate.py", "--help"]):
+        proc = _run_in_broken_repo(tmp_path, argv)
+        assert proc.returncode == 0, f"{argv[0]} --help exited {proc.returncode}"
+        assert "Traceback" not in proc.stderr
+
+
 # ─── Ratchet 5 — one path-confinement helper (BUG-03, BUG-19) ────────────────
 
 def test_confinement_refuses_absolute_paths_and_traversals(tmp_path):

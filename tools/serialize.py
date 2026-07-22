@@ -51,7 +51,7 @@ for _p in (_NSM_DIR, _TOOLS_DIR):
         sys.path.insert(0, str(_p))
 
 from nsm._node_io import load_nodes, NodeFile  # type: ignore
-from nsm._common import resolve_universes_dir  # type: ignore
+from nsm._common import report_root_error, try_resolve_root  # type: ignore
 from nsm._header import normalize_outcome_id  # type: ignore
 from nsm._participation import node_status  # type: ignore
 # One edge builder, in the engine. tools -> nsm; never the reverse.
@@ -59,7 +59,12 @@ from nsm._graph import build_edges as _build_edges  # type: ignore
 from ._slices import SLICE_TYPES as _SLICE_TYPES, apply_slice as _apply_slice  # type: ignore
 
 ROOT = Path(__file__).resolve().parent.parent
-UNIVERSES = resolve_universes_dir()
+
+# Deferred, not raised (BR-G12). This was a bare `resolve_universes_dir()` at module
+# scope, so in a repo with a broken .story-complete.toml the import raised before
+# argparse ran — `--help` tracebacked, and `--path`, documented to override universe
+# lookup entirely, could not be reached at all (BUG-11). main() reports it.
+UNIVERSES, UNIVERSES_ERROR = try_resolve_root()
 
 _VAR_RE = re.compile(r"\{\{([^}]+)\}\}")
 _SECTION_RE = re.compile(r"^##\s+(.+)$", re.MULTILINE)
@@ -351,6 +356,12 @@ def main() -> None:
                         metavar="TYPE", help="Emit a consumer-optimized subset: " + ", ".join(_SLICE_TYPES))
     parser.add_argument("--list", action="store_true", help="List available universes and exit")
     args = parser.parse_args()
+
+    # --path bypasses root resolution entirely, so it must keep working in a repo
+    # whose config is broken — the same carve-out nsm-validate makes. Every other
+    # branch needs the root, so report the deferred failure now (BR-G12, exit 2).
+    if not args.path:
+        report_root_error(UNIVERSES_ERROR)
 
     if args.list:
         for d in sorted(UNIVERSES.iterdir()):

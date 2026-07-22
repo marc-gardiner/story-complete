@@ -47,7 +47,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from nsm._common import resolve_universes_dir, UniverseRootError
+from nsm._common import resolve_root_or_exit
 
 # The same fence the parser, canonicalizer, and header-writer recognise.
 _JSON_BLOCK_RE = re.compile(r"```json\s*\n(.*?)\n```", re.DOTALL)
@@ -183,7 +183,7 @@ def _scene_files(args) -> list[Path]:
     if args.path:
         base = Path(args.path).resolve()
         return sorted(base.glob("**/scenes/*.md"))
-    root = resolve_universes_dir()
+    root = resolve_root_or_exit()
     if args.universe:
         return sorted((root / args.universe / "scenes").glob("*.md"))
     return sorted(root.glob("*/scenes/*.md"))
@@ -196,11 +196,9 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="report changes, write nothing")
     args = ap.parse_args()
 
-    try:
-        scenes = _scene_files(args)
-    except UniverseRootError as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 2
+    # The root error is reported by the shared handler inside _scene_files, which
+    # exits 2 — one implementation for all seven CLIs (BR-G12).
+    scenes = _scene_files(args)
 
     tally = {"changed": 0, "unchanged": 0, "skipped": 0, "error": 0}
     for path in scenes:

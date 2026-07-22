@@ -61,7 +61,7 @@ for _p in (_NSM_DIR, _TOOLS_DIR):
 from nsm._node_io import load_nodes, NodeFile  # type: ignore
 from nsm._common import (  # type: ignore
     _get_story_scenes, _get_connections, _load_yaml_sections, resolve_universes_dir,
-    UniverseRootError,
+    UniverseRootError, report_root_error, try_resolve_root,
 )
 # The one status predicate. This module used to ask `status == "stub"` in three places
 # and disagree with the validator in all three: `participates` also excludes `draft`
@@ -78,12 +78,12 @@ ROOT = Path(__file__).resolve().parent.parent
 # A misconfigured universes_root must surface as a one-line error from the command
 # the author actually ran, not as an import-time traceback. Defer the failure: hold
 # it here, and let the subcommand report it (BR-G12).
-try:
-    UNIVERSES = resolve_universes_dir()
-    UNIVERSES_ERROR: Optional[str] = None
-except UniverseRootError as _exc:
-    UNIVERSES = None  # type: ignore[assignment]
-    UNIVERSES_ERROR = str(_exc)
+#
+# It was held and never read (BUG-10). `main()` went straight to `UNIVERSES / name`
+# on None and raised `TypeError: unsupported operand type(s) for /` — the traceback
+# the deferral exists to prevent, at exit 1 rather than the 2 that means "the engine
+# is misconfigured". A deferral nothing reports is worse than no deferral.
+UNIVERSES, UNIVERSES_ERROR = try_resolve_root()
 META = ROOT / "nsm"
 GUIDE_PATH = ROOT / "docs" / "AUTHORING-GUIDE.generated.md"
 
@@ -962,9 +962,12 @@ def main() -> None:
         sys.exit(0)
 
     if args.path:
+        # --path bypasses root resolution entirely, so it works in a repo whose
+        # config is broken — the same carve-out nsm-validate makes.
         universe_dir = args.path.resolve()
         universe_name = universe_dir.name
     elif args.universe:
+        report_root_error(UNIVERSES_ERROR)  # BR-G12, exit 2 — see the deferral above
         universe_dir = UNIVERSES / args.universe
         universe_name = args.universe
     else:

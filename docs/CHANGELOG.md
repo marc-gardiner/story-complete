@@ -55,6 +55,22 @@ landed behind a test that failed first, for the diagnosed mechanism.
   success on a run that found no universes." The code had drifted from its own spec.
 
 ### Fixed
+- **BUG-10 · `nsm-context` tracebacked on the exact error it defers to prevent.**
+  `UNIVERSES_ERROR` was assigned at import and **never read**, so `main()` did
+  `UNIVERSES / args.universe` on `None` and raised `TypeError: unsupported operand
+  type(s) for /` — the import-time traceback the deferral's own comment says it exists
+  to replace — and exited 1 where BR-G12 reserves 2 for "the engine is misconfigured".
+  A deferral nothing reports is worse than no deferral.
+- **BUG-11 · three entry points could not run at all in a repo with a broken root.**
+  `serialize.py` resolved the root at module scope with no guard, so `--help`
+  tracebacked before argparse ran and `--path` — documented to override universe lookup
+  entirely — could not be reached. `continuity_plan.main()` and `eval_writer.main()`
+  called the resolver bare. Four CLIs handled this correctly by hand-copied
+  try/except; three did not.
+- **BUG-31 · `python nsm/_rename.py` failed at its first relative import** (found by the
+  entry-point ratchet). Every other module with a `main()` carries the runpy re-entry
+  shim; `_rename.py` did not, so it was the one entry point that could only be reached
+  through its console script.
 - **BUG-07 / BUG-08 · the serializer reported preconditions unresolved that the
   validator accepts.** `_pass3_graph` normalises hyphens on **both sides** of an outcome
   comparison; `serialize._resolve_preconditions` normalised only the key it looked up
@@ -146,6 +162,12 @@ landed behind a test that failed first, for the diagnosed mechanism.
   both now share `_is_within`. Two implementations of a containment check is one
   implementation and one hole.
 - **`tests/test_mcp_server.py`** — the MCP surface had no test module.
+- **`nsm/_root.resolve_root_or_exit` / `try_resolve_root` / `report_root_error`** — one
+  answer to a broken universe root for all seven CLIs, in the two shapes the entry
+  points actually have: resolve-now (report and exit 2) and resolve-at-import (hold the
+  error, and *report it*, which is the half BUG-10 dropped). The ratchet enumerates
+  every root-resolving entry point and asserts each gives one line and exit 2, so an
+  eighth CLI has to join the list rather than quietly inventing an eighth answer.
 - **`nsm/_header.normalize_outcome_id`** — the single outcome-ID comparison form,
   replacing three identical `_norm = lambda` definitions in `serialize.py`,
   `_pass3_graph.py` and `_pass3_narrative.py`. A rule that must hold on *both sides* of
