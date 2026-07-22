@@ -443,12 +443,18 @@ def _main() -> int:
         return 1
 
     collected: list[tuple[str, dict]] = []
+    hollow: list[str] = []
     overall_exit = 0
     for universe_dir in sorted(UNIVERSES_DIR.iterdir()):
         if not universe_dir.is_dir():
             continue
         nodes = load_nodes(universe_dir)
         if not nodes:
+            # Named, never skipped in silence (BR-G19). A directory under the root
+            # that holds no node files is a repository problem — the universe was
+            # not committed, or the root points one level off — and the author can
+            # only fix what they are told about.
+            hollow.append(universe_dir.name)
             continue
         result = validate_universe(nodes, as_of=args.as_of, depth=args.depth)
         if not use_json:
@@ -456,6 +462,28 @@ def _main() -> int:
         collected.append((universe_dir.name, result))
         if _overall(result) == "fail":
             overall_exit = 1
+
+    # BR-G19 — a run that validated nothing is not a pass. `UNIVERSES_DIR.exists()`
+    # is true of an EMPTY universes/, so the loop above ran zero times and this
+    # function used to return 0 having printed nothing at all. action.yml issues this
+    # exact command when no universe is named, which made a required status check
+    # green over no nodes. Exit 2, the same code as an unresolvable root: both mean
+    # the engine cannot tell you anything trustworthy about this repo, which is a
+    # different answer from "this repo has a problem" (exit 1).
+    if not collected:
+        detail = (f" ({len(hollow)} director{'y' if len(hollow) == 1 else 'ies'} "
+                  f"present but holding no node files: {', '.join(sorted(hollow))})"
+                  if hollow else "")
+        print(f"Error: no universe under {UNIVERSES_DIR} yielded any nodes{detail}.\n"
+              "  Refusing to report success on a run that validated nothing — a "
+              "validator that silently checks nothing is worse than no validator, "
+              "because it is trusted (BR-G19).",
+              file=sys.stderr)
+        return 2
+
+    for name in sorted(hollow):
+        print(f"Warning: {UNIVERSES_DIR / name} holds no node files — nothing in it "
+              f"was validated (BR-G19)", file=sys.stderr)
 
     if use_json:
         print(_format_json(collected))
