@@ -221,7 +221,6 @@ def test_eval_result_never_records_an_outcome_failure_no_layer_observed(tmp_path
 # defect BR-W3 removed from nsm/_rename.py ("a rename changing line endings it was never
 # asked to touch"); the fix landed on the rename path and not on its sibling write paths.
 
-@bughunt
 def test_header_rewrite_preserves_the_files_existing_line_endings():
     from nsm._node_write import rewrite_header
 

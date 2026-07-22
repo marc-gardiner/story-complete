@@ -60,31 +60,17 @@ from ._graph import UniverseGraph
 # TYPE_PREFIXES is the same map Pass 1 infers a node's type from (BR-S1); reusing it
 # is what keeps a renamed id one the validator will accept.
 from ._node_io import TYPE_PREFIXES, NodeFile, load_nodes
+from ._node_write import read_node, write_node
 
 _KEBAB_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
-# ─── File IO that does not translate line endings ────────────────────────────
-#
-# `Path.read_text()` opens in universal-newline mode, so CRLF becomes LF *in the
-# returned string* — the original is gone before any write is reached. `write_text()`
-# then translates LF to os.linesep. The two cancel on Windows and do not on Linux, so
-# a rename flattened CRLF files to LF on CI while passing locally, and separately
-# rewrote LF files as CRLF on Windows. Both are the same defect: a rename changing
-# line endings it was never asked to touch (BR-W3).
-#
-# `newline=""` disables translation in both directions. Bytes in, bytes out.
-
-def _read(path: Path, errors: str = "strict") -> str:
-    # `Path.read_text()` only grew a `newline` parameter in 3.13; pyproject requires
-    # 3.11, so the file object is opened directly rather than depending on it.
-    with path.open("r", encoding="utf-8", errors=errors, newline="") as fh:
-        return fh.read()
-
-
-def _write(path: Path, text: str) -> None:
-    with path.open("w", encoding="utf-8", newline="") as fh:
-        fh.write(text)
+# File IO that does not translate line endings (BR-W3). It moved to `_node_write`,
+# beside the header rewriter that needs it — keeping it here left every other write
+# path translating (BUG-06). Aliased rather than renamed at the call sites: the local
+# names are used a dozen times and the indirection is the point.
+_read = read_node
+_write = write_node
 
 
 class RenameError(Exception):
