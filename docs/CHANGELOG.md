@@ -10,6 +10,315 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — bug-hunt remediation: the 2026-07-21 sweep] — 2026-07-22
+
+Fixes for the findings in `docs/plans/bug-hunt-remediation-2026-07-21.md`. Every fix
+landed behind a test that failed first, for the diagnosed mechanism.
+
+### Removed
+- **The hosted MCP transport, and the Supabase API-key backend with it** (BUG-18).
+  `tools/auth.py`, `_ApiKeyMiddleware`, `tests/test_auth.py`, `Dockerfile`, `fly.toml`
+  and `docs/reference/supabase-schema.md` are deleted; the `[mcp]` extra drops `httpx`
+  and `uvicorn`. `nsm-mcp` serves stdio and exits 2 on any other transport.
+
+  The branch read `if stdio: … elif SUPABASE_URL: add auth … else: bind anyway`, so a
+  deployment that lost one environment variable bound publicly with **no authentication
+  middleware at all** — over a tool surface that includes `rename_node`, which writes to
+  disk. Auth as a side effect of an unrelated variable is not a default. Supabase is not
+  the auth backend for this product, so the code that assumed one is gone rather than
+  dormant: a disabled auth path is one environment variable away from being trusted
+  again, which is how this happened. The self-model already described the shipped
+  position — `object.nsm-validator`: "There is no hosted service, no API key, and no
+  universe content transmitted anywhere."
+
+  Phase 4 is shelved in ROADMAP.md, not deferred. Reviving it starts from an auth
+  decision, not from this code.
+
+### Changed
+- **Schema v1.19** — `eval_result.outcome_detail[].result` gains `unknown`, and
+  `pass_rate` is defined over the outcomes a layer actually judged. Documentation of
+  what the writer records; no field added or removed, and no existing node changes.
+- **Continuity report version 1.1** — adds `outcome_results` (scene → outcome ID →
+  `pass|fail|skip|unknown`). Additive; every 1.0 field is still there.
+
+### Added
+- **BR-G21 — a scoping request the engine cannot honour is refused** (BUG-22).
+  **Behaviour change:** `--perspective X` against a universe that does not declare
+  `scoped_overlay: true` now exits 1 instead of validating the whole universe. The check
+  was `if perspective and scoped_overlay:` with no else, so the flag was accepted,
+  acknowledged with a stderr warning easy to miss in CI, and dropped — and the JSON
+  result carried no record that the requested scoping had not happened, so a machine
+  consumer could not tell a scoped run from an unscoped one. Both halves are closed
+  because they serve different callers: the CLI exits 1 naming the universe and the
+  missing declaration, and `validate_universe()` records `perspective_applied` in its
+  result (`true`/`false` when a perspective was requested, absent when none was) for an
+  embedder that never sees a CLI.
+- **BR-G20 — a gate that cannot read its own inputs fails closed** (BUG-21).
+  **Behaviour change:** `check_coverage` returned `passed=True` over a catalogue that
+  parsed to zero rules, under the comment *"Don't block if catalog unreadable"*. So
+  emptying `docs/BUSINESS-RULES.md`, corrupting it, or changing the table format enough
+  that the row regex stopped matching disarmed the one gate guaranteeing every enforced
+  rule has a covering fixture — and `validate.py --test` printed that warning among ~110
+  lines of fixture output and exited 0. The two absences are told apart the way BR-G15
+  already tells them apart for a fixture's universe path: the catalogue **file absent**
+  is the installed-engine case and is skipped by the caller; **present and yielding zero
+  rules** beside a live fixture corpus is damage. This is BR-G16 one layer out — that
+  rule says a registry the engine validates *against* must not silently read empty; this
+  one says a gate's own input must not either.
+- **BR-G19 — a run that validated nothing is not a pass** (BUG-04, BUG-23). **Behaviour change:
+  a run that was green over zero universes now exits 2.** BR-G12 closed this for a
+  *declared* root; the default root had the same hole one layer in. `UNIVERSES_DIR
+  .exists()` is true of an empty `universes/`, so the all-universes loop ran zero times,
+  `overall_exit` stayed 0, and `nsm-validate` printed **nothing at all** and exited 0 —
+  and `action.yml` issues exactly that command when no universe is named, so a spec repo
+  could carry a required status check that was green over no nodes. In `--format json`
+  it was worse: `{"universes": [], "summary": {"total": 0, "fail": 0}}` parses cleanly
+  and reads as a pass to anything counting failures.
+
+  Two states, told apart. **No universe yielded a node** exits 2 naming the root that
+  was searched — the same code as an unresolvable root, because it is the same question
+  unanswered. **A directory under the root that yielded no nodes** is named on stderr
+  beside the universes that did validate: a half-empty root is a repository problem and
+  a wholly empty one is a configuration problem, and they need different fixes.
+
+  The self-model already claimed this behaviour — `object.nsm-validator`: "never reports
+  success on a run that found no universes." The code had drifted from its own spec.
+
+### Fixed
+- **BUG-14 · adding a final newline invalidated every ratification signature.**
+  `re.sub(r"\n+$", "\n", body)` collapses *one-or-more* trailing newlines to one, and a
+  body with **none** has nothing to match, so it stayed unterminated:
+  `hash(body) != hash(body + "\n")` while `hash(body + "\n") == hash(body + "\n\n")`. A
+  node signed without a final newline reported BR-S19 stale the moment any
+  end-of-file-fixer hook, editor-on-save or `git` normalisation added one — a signature
+  invalidated by a change that alters no content, which is the one distinction the
+  mechanism exists to make.
+
+  **The stated canonical form did not change; the implementation now matches it.** ADR
+  0006 fixes the form permanently, so this was verified before it was argued: 952
+  hashable nodes in this repo, and every `.md` in Chronium, canonicalized both ways —
+  **zero hash changes, zero signatures affected.** Recorded in ADR 0006 § One
+  correction rather than applied quietly, because "fixed permanently" is worth nothing
+  if corrections happen off the record. Chronium's `tools/lib/node-hash.mjs:53` carries
+  the identical substitution and needs the same one-line change to stay byte-compatible.
+- **BUG-05 · `eval_result` recorded per-outcome failures no layer observed.** Every
+  outcome's result came from one scene-level boolean — `threshold_missed`, true when any
+  BR-CT8 finding existed for the scene. BR-CT8 is computed from the pass rate over
+  covering **tests** and carries no `outcome_id`, so the writer fanned it across every
+  traceable outcome. A scene with 2 outcomes and 3 covering tests, 1 passing, threshold
+  0.5 recorded `o1: fail, o2: fail, pass_rate: 0.0` although no layer observed either
+  outcome failing. The inverse was worse: when the threshold was met, every outcome
+  recorded `pass` with `pass_rate: 1.0` even though covering tests had failed. `pass_rate`
+  was therefore always exactly 0.0 or 1.0 and never the observed rate — fabricated
+  evidence in a node the architecture calls proof.
+
+  Judged where the evidence is. `continuity_check._layer_3` now emits `outcome_results`
+  (report version 1.1), joining each outcome through the tests that assert it to
+  `results[test_id]`; the writer records them and refuses a report that carries none,
+  because the only way to fill that gap is the inference being removed. Three ways an
+  outcome goes unjudged are three recorded facts: `skip` (no test asserts it — BR-CT3
+  blocks), `unknown` (asserted, but the suite reported no outcome), and neither counts
+  toward `pass_rate`. A scene where nothing was judged is `inconclusive`, not a pass at
+  0/0. Schema v1.19 documents it; the corpus holds no `eval_result`, so this was the
+  last version at which the record's semantics could be corrected.
+- **BUG-20 · the eval-writer silently dropped evidence for scenes it could not find.**
+  `_scene_path` reconstructed `universe_dir/scenes/{scene_id}.md` while `load_nodes`
+  rglobs, so a scene in a nested directory — or one whose filename differs from its
+  declared `id` — was not found and the caller did a bare `continue`. A scene that *was*
+  evaluated got no `eval_result` and no warning. Paths now come from the loaded graph,
+  and a judged scene that still cannot be located raises: a missing input is not a
+  reason to drop evidence quietly.
+- **BUG-17 · the outcome-ID backfill refused the entries it exists to stamp.** The
+  search needle was built from the entry's **existing** id, so an entry with none gave
+  the needle `"id": null`, which is not in the file, and the count check failed the
+  whole scene with "could not restamp existing outcome ids unambiguously". A scene
+  declaring `expected_outcomes: [{"outcome": "..."}]` — the single input most in need of
+  stamping — was refused, and the create path was unreachable for it because that path
+  only runs when `expected_outcomes` is absent or empty. Where every entry has an id the
+  rewrite stays surgical (no header reformatting churn); where one is missing there is
+  nothing to substitute, so the `expected_outcomes` array alone is re-rendered, id
+  first, every other key preserved in order.
+- **BUG-02 · the radial view sorted stories alphabetically while claiming topological
+  order.** `_topo_sort(story_ids, edges, "follows_from")` — but `build_edges` normalises
+  `follows_from` to its inverse `leads_to`, so no edge of that type exists in any
+  serialize payload. The sort saw zero edges, treated every story as a root, and
+  returned `sorted(story_ids)`; the outer `sorted()` was then the only ordering that
+  applied. `story.alpha` declaring `follows_from: [story.zulu]` was placed at 12 o'clock
+  with `story.zulu` opposite it — the reverse of causal order. Dependency order now
+  dominates, with earliest-contained-scene as the tie-break *within* it (ruled
+  2026-07-22), which is what the comment always claimed. `visualize.py` and
+  `mermaid_graph.py` were checked for the same assumption: neither has it —
+  `mermaid_graph` reads connections off node headers and handles the inversion
+  explicitly.
+- **BUG-26 · `reachable_from` documented BFS and implemented DFS.** `queue.pop()` takes
+  from the end. No current caller is affected — the return value is a set — which is
+  precisely the problem: it is a correctness trap for the next distance- or
+  path-sensitive traversal, written against a docstring that was wrong. Now a real BFS,
+  and the order is observable through `walk_from()` so the claim is testable rather
+  than asserted.
+- **BUG-27 · `find_cycle` recursed per node.** Fine at this corpus's scale; a consuming
+  repo with a `follows_from` chain past ~1000 hops got `RecursionError` out of the
+  validator instead of a finding — a crash where the answer was "no cycle". Now an
+  explicit stack, verified against a chain twice the recursion limit.
+- **BUG-12 · `_find_project_root` never walked up; it returned the cwd.** The loop
+  computed `parent = current.parent` and never assigned it back, so it tested the same
+  directory ten times and fell through to `Path.cwd()`. `python
+  nsm/check_rule_coverage.py` therefore found the catalogue only when the caller
+  happened to be standing in the repo root and printed "catalog not found" from
+  anywhere else. Masked in CI and in `validate.py --test`, which both pass the path
+  explicitly. Verified fixed by running it from `nsm/`.
+- **BUG-13 · a fixture could escape the `business_rule` gate entirely.** A fixture with
+  no `business_rule` key fell into a regex fallback; if the file mentioned any BR ID
+  *anywhere* — a comment, a `reason:` string — the fallback ran, found no line starting
+  with `business_rule:`, and added the fixture to **neither** `coverage` **nor**
+  `missing`. Only a fixture mentioning no BR ID at all was ever reported. `missing` is
+  now the default outcome: every fixture lands in one bucket or the other, and there is
+  no third branch.
+- **BUG-23 · `--test` reported "All fixtures passed" when fixtures were skipped.** Skips
+  were excluded from the denominator and the final line printed unconditionally
+  whenever `failed == 0`, so a run where every golden fixture skipped printed
+  `94/94 … All fixtures passed` and exited 0 — against CLAUDE.md's "all fixtures must
+  pass". Latent in this repo (BR-G15 makes the skip path hard to reach) but it is the
+  reporting layer of BUG-04's class. Extracted to `_fixture_summary()` so the wording
+  is testable without arranging a corpus that skips.
+- **BUG-06 · `nsm-ratify` rewrote the whole file to LF.** `rewrite_header` returned
+  LF-normalised text and `_ratify` wrote it with `newline="\n"`, so signing a
+  CRLF-authored node rewrote every line of it, body included — a one-line approval fact
+  producing a whole-file diff on Windows or in any repo without `core.autocrlf`
+  normalisation. This is verbatim the defect BR-W3 removed from `_rename.py`, whose
+  comment names both directions of it; the fix landed on the rename path and not on its
+  siblings. The newline-preserving `read_node`/`write_node` pair now lives in
+  `_node_write.py` beside the rewriter that needs it, and `rewrite_header` restores
+  whatever endings it was given. `_canonical.canonicalize` keeps its own CRLF→LF
+  normalisation — that one is correct and load-bearing, because a content hash must be
+  indifferent to line endings; only the *write* path had to stop translating.
+- **BUG-10 · `nsm-context` tracebacked on the exact error it defers to prevent.**
+  `UNIVERSES_ERROR` was assigned at import and **never read**, so `main()` did
+  `UNIVERSES / args.universe` on `None` and raised `TypeError: unsupported operand
+  type(s) for /` — the import-time traceback the deferral's own comment says it exists
+  to replace — and exited 1 where BR-G12 reserves 2 for "the engine is misconfigured".
+  A deferral nothing reports is worse than no deferral.
+- **BUG-11 · three entry points could not run at all in a repo with a broken root.**
+  `serialize.py` resolved the root at module scope with no guard, so `--help`
+  tracebacked before argparse ran and `--path` — documented to override universe lookup
+  entirely — could not be reached. `continuity_plan.main()` and `eval_writer.main()`
+  called the resolver bare. Four CLIs handled this correctly by hand-copied
+  try/except; three did not.
+- **BUG-31 · `python nsm/_rename.py` failed at its first relative import** (found by the
+  entry-point ratchet). Every other module with a `main()` carries the runpy re-entry
+  shim; `_rename.py` did not, so it was the one entry point that could only be reached
+  through its console script.
+- **BUG-07 / BUG-08 · the serializer reported preconditions unresolved that the
+  validator accepts.** `_pass3_graph` normalises hyphens on **both sides** of an outcome
+  comparison; `serialize._resolve_preconditions` normalised only the key it looked up
+  and then indexed a dict whose keys were raw (BUG-07), and the scene branch beside it
+  normalised neither side (BUG-08). So `scene.authoring-context-exported` →
+  `object.nsm-validator / validation-passed` validated clean and serialized
+  `resolved: null` — all 17 of that object's outcome keys are kebab-case.
+  `career-compass` escaped it only because `object.onboarding` happens to use
+  snake_case. The description is what the Continuity setup chain reads, so the step
+  silently lost its content. Across the corpus this moves 101 typed preconditions from
+  94 resolved to 94 + the previously-broken set; the 7 that remain null are
+  `condition.`-sourced, which the serializer has no branch for at all (reported
+  separately).
+- **BUG-30 · `universe` was joined onto the root unconfined** (found by the new
+  confinement ratchet, not by the sweep). `UNIVERSES_DIR / universe` in `_universe_dir`
+  and `root / universe` in `rename_node` are the same non-join as BUG-03: an absolute
+  or traversing name resolved to any directory on disk, whose contents
+  `serialize_universe` and `export_context` then returned — and which `rename_node`
+  would have written to. Both now go through `confine`.
+- **BUG-01 · the authoring export offered world state the validator rejects.**
+  `_world_state_map`, `_character_state_map` and `_graph_gaps` all filtered on
+  `status == "stub"`, while `nsm/_participation.participates` excludes `stub`, `draft`
+  **and** `deprecated` and `_pass3_graph` refuses a non-participating precondition
+  source. Verified against `universes/story-complete`: 7 pairs from
+  `object.obsidian-plugin` and `scene.spec-validated-in-obsidian`, all `deprecated`,
+  were offered to an authoring agent as satisfiable — and Pass 3 would then block a
+  precondition sourced from any of them. The export and the validator now answer *what
+  exists* with the same predicate. `_participation.py` exists because this rule had been
+  hand-transcribed into 28 places; `nsm_context.py` was the 29th, which the BR-DP1 fix
+  never reached.
+- **BUG-24 · stub and retired scenes were reported as orphans.** Every other list in
+  `_graph_gaps` is built from the participating subset; `scenes_not_in_any_story`
+  iterated the raw dict, so a stub not yet placed in a story was reported as a gap —
+  which is the normal state of a stub. False items on the list the agent is told to act
+  on.
+- **BUG-25 · `_graph_gaps` crashed on a non-string `preconditions[].source`.** Guarded
+  by `isinstance(p, dict)` but not by the type of the value, so `{"source": null}` or
+  `{"source": ["scene.a"]}` raised `AttributeError`. This tool is what an author reaches
+  for *before* the universe validates, so it cannot assume Pass 1 has run.
+- **BUG-15 · a `|` or a newline in a description corrupted the world-state table.**
+  Descriptions were interpolated straight into a markdown row. `_oneline()` already
+  escaped pipes and collapsed newlines, and was used only by the authoring guide; every
+  interpolated cell in the export now goes through it. The export is a system-prompt
+  injection artifact, so the ragged row was what the authoring agent read as its map of
+  satisfiable world state.
+- **BUG-28 · the export wrote into the directory the loader scans.** The default
+  destination was `universe_dir / "{name}.context.md"`, and `load_nodes` rglobs that
+  directory. Harmless for every current universe name — but a universe directory named
+  `scene`, `story`, `character`, `object`, `location`, `rule`, `arc`, `condition` or
+  `universe` produced e.g. `scene.context.md`, which the parser claims as a node, finds
+  no header in, and blocks Pass 1 on permanently (BR-S18). Reachable through `--path`
+  against a consuming repo's layout. The default is now *beside* the universe directory.
+- **BUG-29 · `test_export_is_deterministic` passed by luck** (found while verifying the
+  fixes above, not part of the original sweep). The export took two `datetime.now()`
+  readings at second resolution, so the test failed whenever the two exports straddled a
+  second boundary and passed the rest of the time. `export_context` now takes an optional
+  `generated_at` that pins the one clock reading; a second test asserts the clock reaches
+  exactly one line of the output and nothing else. A test that is right most of the time
+  is not evidence of a property.
+- **BUG-09 · a duplicate `results[]` entry turned a failed suite into a passing one.**
+  `_check_tests` rejects a duplicate `test_id` with an explicit comment — *"the join
+  silently produces the wrong answer rather than failing"* — and `_check_results` applied
+  no such guard. `continuity_check` builds `{r["test_id"]: r["outcome"]}`, where the
+  **last** entry wins, so a manifest reporting `t1: fail` then `t1: pass` — exactly what a
+  retry-on-failure harness emits — recorded a pass and BR-CT8 never fired. Same guard,
+  same wording, so the two failures read as one rule.
+- **BUG-16 · an empty `results[]` claimed the suite answered pass/fail.**
+  `collection_only` was `"results" not in manifest` — a key-presence test. A manifest
+  carrying `"results": []` reported `answered: ["coverage", "pass/fail"]` while
+  `_layer_3` found nothing to judge, so BR-CT8 could not fire for any scene and the run
+  presented as clean. Now a content test. BR-CT8's catalogue row said "fires only when
+  the manifest carries `results[]`"; it now says *non-empty*, which is what it always
+  meant.
+- **BUG-03 · `universe_content` could write anywhere on the filesystem.** Keys are
+  client-supplied and were joined with `tmp_path / rel_path`; pathlib discards the left
+  operand when the right is absolute, so `{"C:/Windows/Temp/x.md": …}` wrote to
+  `C:/Windows/Temp/x.md` and `../../x.md` escaped by traversal. Reachable from
+  `validate_universe`, `serialize_universe` and `export_context`.
+- **BUG-19 · `get_schema` read any file on disk named `meta.*`.** The allowlist tested
+  `path.name.startswith("meta.")` — the basename only — so a traversal or an absolute
+  path pointed anywhere. It now matches against the `meta.*.yaml` files present in
+  `nsm/`: membership in a known set, which has nothing left to bypass.
+
+### Added
+- **`nsm/_root.confine(base, rel)`** — one path-confinement helper for every filesystem
+  access built from caller-supplied input, raising `PathEscapeError` on an absolute
+  path, a traversal, or a target that is the base directory itself. Lifted from
+  `_root_from_config`, which had the only correct containment check in the repo;
+  both now share `_is_within`. Two implementations of a containment check is one
+  implementation and one hole.
+- **`tests/test_mcp_server.py`** — the MCP surface had no test module.
+- **`nsm/_root.resolve_root_or_exit` / `try_resolve_root` / `report_root_error`** — one
+  answer to a broken universe root for all seven CLIs, in the two shapes the entry
+  points actually have: resolve-now (report and exit 2) and resolve-at-import (hold the
+  error, and *report it*, which is the half BUG-10 dropped). The ratchet enumerates
+  every root-resolving entry point and asserts each gives one line and exit 2, so an
+  eighth CLI has to join the list rather than quietly inventing an eighth answer.
+- **`nsm/_header.normalize_outcome_id`** — the single outcome-ID comparison form,
+  replacing three identical `_norm = lambda` definitions in `serialize.py`,
+  `_pass3_graph.py` and `_pass3_narrative.py`. A rule that must hold on *both sides* of
+  a comparison is exactly the rule that must not be copied.
+- **`tests/test_ratchets.py`** — the class-level guards. Five of the seventeen verified
+  bugs were a correct fix that landed on one branch and not its sibling, so each ratchet
+  makes the second copy fail the build: no local outcome normaliser; no module reading a
+  node's `status` field to invent its own liveness predicate; no caller-supplied name
+  joined onto a base path without `confine`. Every failure message names the BUG id, so
+  the next hunt inherits the analysis rather than re-deriving it. The confinement ratchet
+  found BUG-30 on its first run.
+
+---
+
 ## [Unreleased — nsm-rename: the first graph-mediated write] — 2026-07-21
 
 Renaming a node meant hand-editing every file that referenced it, with no help finding

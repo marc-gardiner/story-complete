@@ -90,6 +90,23 @@ def _is_typed_precondition(p) -> bool:
     return isinstance(p, dict) and "source" in p and "outcome" in p
 
 
+def normalize_outcome_id(value: object) -> str:
+    """The comparison form of an outcome ID: hyphens and underscores are the same.
+
+    Authors write `house-built` in one place and `house_built` in another, and the
+    graph is the same graph either way — so the engine compares the normalised forms.
+
+    **One implementation, applied to both sides, always.** This was a `_norm = lambda`
+    defined identically in three files, and the copies drifted: Pass 3 normalised both
+    sides of the comparison, while `serialize._resolve_preconditions` normalised only
+    the key it looked up and then indexed a dict whose keys were raw. Every kebab-case
+    object outcome therefore validated clean and serialized `resolved: null` (BUG-07),
+    and the scene branch beside it normalised neither side (BUG-08). A rule that must
+    hold on both sides of a comparison is exactly the rule that must not be copied.
+    """
+    return str(value).replace("-", "_")
+
+
 
 
 # ─── Milestone helpers ────────────────────────────────────────────────────────

@@ -38,8 +38,9 @@ from pathlib import Path
 from typing import Optional
 
 from ._canonical import content_hash
-from ._common import UniverseRootError, resolve_universes_dir
+from ._common import resolve_root_or_exit
 from ._node_io import parse_node
+from ._node_write import read_node, write_node
 from ._node_write import rewrite_header as _rewrite_header
 from ._version import version_string
 
@@ -82,7 +83,7 @@ def sign(path: Path, by: str, on: str) -> str:
     after the block is written. That property is asserted, not assumed: a failure
     here means the canonicalization contract is broken, and refusing to write is
     better than writing a signature that is stale at birth."""
-    raw = path.read_text(encoding="utf-8")
+    raw = read_node(path)
     sha = content_hash(raw)
 
     node = parse_node(path)
@@ -95,19 +96,23 @@ def sign(path: Path, by: str, on: str) -> str:
             "canonicalization self-check failed: writing the ratified block changed "
             "the content hash — refusing to write a signature that is stale at birth"
         )
-    path.write_text(new_raw, encoding="utf-8", newline="\n")
+    # Bytes in, bytes out (BR-W3). This was `write_text(..., newline="\n")` over a
+    # `read_text()` that had already flattened CRLF, so signing a Windows-authored
+    # node rewrote every line of it — a one-line approval fact producing a whole-file
+    # diff (BUG-06).
+    write_node(path, new_raw)
     return sha
 
 
 def unsign(path: Path) -> bool:
     """Remove the ratified block. Returns False when the node was not signed."""
-    raw = path.read_text(encoding="utf-8")
+    raw = read_node(path)
     node = parse_node(path)
     if "ratified" not in node.header:
         return False
     header = dict(node.header)
     del header["ratified"]
-    path.write_text(_rewrite_header(raw, header), encoding="utf-8", newline="\n")
+    write_node(path, _rewrite_header(raw, header))
     return True
 
 
@@ -138,11 +143,7 @@ def main() -> int:
     else:
         # Same resolution as every other entrypoint (BR-G12): a declared root that
         # does not resolve is exit 2, never a silent fallback.
-        try:
-            root = resolve_universes_dir()
-        except UniverseRootError as exc:
-            print(f"Error: {exc}", file=sys.stderr)
-            return 2
+        root = resolve_root_or_exit()
 
     path = _find_node(root, args.node_id)
     if path is None:

@@ -52,7 +52,9 @@ from typing import Union
 
 from tools.continuity_manifest import ManifestError, parse_manifest
 
-REPORT_VERSION = "1.0"
+# 1.1 added `outcome_results` — the per-outcome verdicts the eval-writer records.
+# Additive; a consumer reading 1.0 fields still finds them.
+REPORT_VERSION = "1.1"
 
 # Statuses the plan already excludes. Restated here only to assert the agreement — the
 # checker must not reintroduce a scene the generator deliberately left out.
@@ -120,9 +122,37 @@ def _layer_2(plan_scenes: dict, manifest: dict) -> list[dict]:
 
 # ─── Layer 3 — assertion matching (BR-CT3, CT4, CT5, CT8) ───────────────────
 
-def _layer_3(plan_scenes: dict, manifest: dict) -> tuple[list[dict], list[str]]:
+def _outcome_result(outcome_id: str, tests: list[dict],
+                    outcomes_by_test: dict, results: dict) -> str:
+    """What this run observed about one outcome. `pass | fail | skip | unknown`.
+
+    The join the eval-writer used to guess at. Continuity judges **tests**; an outcome
+    is judged through the tests that assert it, and there are three ways for that to
+    produce no verdict, which are three different facts:
+
+      skip     — no test asserts it. BR-CT3 has already blocked on that; it is a
+                 coverage gap, not a result.
+      unknown  — a test asserts it, but the manifest carries no outcome for that test.
+                 A collection-only run answers coverage and not pass/fail, and saying
+                 so is the whole of BR-CT8's reasoning applied per outcome.
+      fail     — some test asserting it did not pass.
+
+    Every asserting test must pass. An outcome checked three ways and failing one is
+    not demonstrated, and "demonstrated" is the only thing an eval_result may claim.
+    """
+    asserting = [t for t in tests if outcome_id in outcomes_by_test[t["test_id"]]]
+    if not asserting:
+        return "skip"
+    judged = [results[t["test_id"]] for t in asserting if t["test_id"] in results]
+    if not judged:
+        return "unknown"
+    return "pass" if all(o in _PASSING_OUTCOMES for o in judged) else "fail"
+
+
+def _layer_3(plan_scenes: dict, manifest: dict) -> tuple[list[dict], list[str], dict]:
     findings: list[dict] = []
     unknown: list[str] = []
+    outcome_results: dict[str, dict[str, str]] = {}
 
     covering: dict[str, list[dict]] = {}
     for test in manifest["tests"]:
@@ -146,10 +176,16 @@ def _layer_3(plan_scenes: dict, manifest: dict) -> tuple[list[dict], list[str]]:
 
         # BR-CT3 — every outcome is load-bearing (ADR 0008). There is no severity field
         # to read and none is inferred from prose: if it is in the array, it is asserted.
+        per_outcome: dict[str, str] = {}
         for assertion in scene.get("assertions") or []:
             outcome_id = assertion.get("outcome_id")
             if not outcome_id or not assertion.get("traceable"):
                 continue
+            # Judged here, where the tests and their outcomes both are. The eval-writer
+            # records this rather than re-deriving it from findings, which is how it
+            # came to fan one scene-level boolean across every outcome (BUG-05).
+            per_outcome[outcome_id] = _outcome_result(
+                outcome_id, tests, outcomes_by_test, results)
             if outcome_id not in asserted:
                 findings.append(_finding(
                     rule="BR-CT3", layer=3, severity="block", scene=scene_id,
@@ -157,6 +193,8 @@ def _layer_3(plan_scenes: dict, manifest: dict) -> tuple[list[dict], list[str]]:
                     expected=f"an assertion in some test carrying {outcome_id}",
                     actual="no assertion in the extracted manifest carries this outcome ID",
                 ))
+        if per_outcome:
+            outcome_results[scene_id] = per_outcome
 
         # BR-CT4 — warn. Clearable by writing the negative test, unlike a telemetry
         # binding, which is what makes warn defensible here where BR-T1's was not.
@@ -200,7 +238,7 @@ def _layer_3(plan_scenes: dict, manifest: dict) -> tuple[list[dict], list[str]]:
                     ),
                 ))
 
-    return findings, unknown
+    return findings, unknown, outcome_results
 
 
 # ─── The run ────────────────────────────────────────────────────────────────
@@ -222,10 +260,11 @@ def check(plan: dict, manifest: Union[str, bytes, dict]) -> dict:
     layers_run = [0, 1, 2]
     findings = _layer_2(plan_scenes, parsed)
     unknown: list[str] = []
+    outcome_results: dict[str, dict[str, str]] = {}
 
     if not findings:
         layers_run.append(3)
-        findings, unknown = _layer_3(plan_scenes, parsed)
+        findings, unknown, outcome_results = _layer_3(plan_scenes, parsed)
 
     findings.sort(key=lambda f: (f["scene"], f["rule"], f["outcome_id"]))
 
@@ -259,6 +298,12 @@ def check(plan: dict, manifest: Union[str, bytes, dict]) -> dict:
             ["coverage"] if parsed["collection_only"] else ["coverage", "pass/fail"]
         ),
         "findings": findings,
+        # Per-outcome verdicts, scene -> outcome_id -> pass|fail|skip|unknown. The
+        # eval-writer records these; it must never re-derive them from findings.
+        # BR-CT8 is a scene-level verdict computed over tests and carries no
+        # outcome_id, so fanning it across every outcome manufactured per-outcome
+        # evidence in a record that is immutable by design (BUG-05).
+        "outcome_results": outcome_results,
         "conformance_unknown": sorted(unknown),
         "coverage": {
             "scenes":   {"covered": len(covered_scenes), "total": len(plan_scenes)},

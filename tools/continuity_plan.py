@@ -366,11 +366,13 @@ def main() -> None:
     parser.add_argument("--output", type=Path, help="write to this path (default: stdout)")
     args = parser.parse_args()
 
-    from nsm._root import resolve_universes_dir
+    from nsm._root import resolve_root_or_exit
 
     # BR-G12: the root is resolved, never assumed — a declared-but-absent root is a
-    # blocking failure inside the resolver, not a silent fallback here.
-    root = resolve_universes_dir(Path.cwd())
+    # blocking failure. It was resolved bare here, so that failure arrived as an
+    # unhandled traceback instead of the one-line exit 2 every other CLI gives
+    # (BUG-11); `resolve_root_or_exit` is the shared handler.
+    root = resolve_root_or_exit(Path.cwd())
     universe_dir = root / args.universe
     if not universe_dir.exists():
         print(f"Error: universe not found: {universe_dir}", file=sys.stderr)

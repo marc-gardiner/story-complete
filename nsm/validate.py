@@ -47,6 +47,7 @@ from ._node_io import NodeFile, Issue, parse_node, load_nodes
 from ._common import (
     apply_milestone_filter, _load_yaml_sections,
     _get_genre_profile, _load_genre_profiles, resolve_universes_dir, UniverseRootError,
+    try_resolve_root,
 )
 from ._pass1 import run_pass1
 from ._pass2 import run_pass2
@@ -61,12 +62,7 @@ REPO_ROOT          = Path(__file__).resolve().parent.parent
 # the author ran, not as an import-time traceback. Defer the failure: hold it here,
 # and let the CLI report it (BR-G12). --path bypasses resolution entirely, so a
 # broken config must not stop an explicit --path run from working.
-try:
-    UNIVERSES_DIR  = resolve_universes_dir()
-    UNIVERSES_DIR_ERROR: Optional[str] = None
-except UniverseRootError as _exc:
-    UNIVERSES_DIR  = None  # type: ignore[assignment]
-    UNIVERSES_DIR_ERROR = str(_exc)
+UNIVERSES_DIR, UNIVERSES_DIR_ERROR = try_resolve_root()
 
 TEST_DIR           = Path(__file__).resolve().parent / "test"
 NSM_DIR            = Path(__file__).resolve().parent
@@ -162,7 +158,13 @@ def validate_universe(
                 coherence_model  = profile.get("coherence_model", "")
             break
 
-    # Apply perspective filter when the universe declares scoped_overlay support
+    # Apply the perspective filter when the universe declares scoped_overlay support,
+    # and RECORD whether it was applied (BR-G21). This was `if perspective and
+    # scoped_overlay:` with no else: a scoping request the universe could not honour
+    # validated the whole universe and left no trace in the result, so a machine
+    # consumer could not tell a scoped run from an unscoped one (BUG-22). `None` means
+    # none was requested, which is a third state and not the same as one dropped.
+    perspective_applied = None if not perspective else bool(scoped_overlay)
     if perspective and scoped_overlay:
         nodes = {
             nid: n for nid, n in nodes.items()
@@ -201,6 +203,8 @@ def validate_universe(
         "genre":           genre,
         "genre_overrides": genre_overrides,
         "scoped_overlay":  scoped_overlay,
+        # True/False when a perspective was requested, None when none was (BR-G21).
+        "perspective_applied": perspective_applied,
         "universe_role":   universe_role,
         "failures":        failures,
         "warnings":        warnings,
@@ -378,6 +382,34 @@ def _run_fixture(fixture_dir: Path) -> tuple[str, list[str]]:
     return ("pass" if not diffs else "fail"), diffs
 
 
+def _fixture_summary(passed: int, failed: int, skipped: int) -> list[str]:
+    """The `--test` verdict, stating the scope it covered (BR-G19).
+
+    Skips were excluded from the denominator and `"All fixtures passed."` printed
+    unconditionally whenever nothing failed, so a run where every golden fixture
+    skipped reported `94/94 … All fixtures passed` and exited 0 — while CLAUDE.md's
+    pre-PR gate reads "all fixtures must pass" (BUG-23). Latent rather than active in
+    this repo, because BR-G15 makes the skip path hard to reach here; it is the
+    reporting layer of the same green-over-nothing class as BUG-04.
+
+    A pure function so the wording is testable without arranging a corpus that skips.
+    """
+    total = passed + failed + skipped
+    lines = [f"\n{passed}/{total} fixtures passed."]
+    if skipped:
+        lines.append(f"{skipped} fixture(s) skipped — reference universes not present.")
+    if failed:
+        lines.append(f"{failed} fixture(s) failed.")
+        return lines
+    # Only a run with nothing skipped may claim completeness.
+    lines.append(
+        "All fixtures passed."
+        if not skipped
+        else f"All {passed} fixture(s) that ran passed ({skipped} skipped, not run)."
+    )
+    return lines
+
+
 def run_test_mode() -> int:
     """Run all fixtures, then verify BR ID coverage. Returns exit code (0=all pass, 1=some fail)."""
     from .check_rule_coverage import check_coverage
@@ -407,13 +439,10 @@ def run_test_mode() -> int:
                 print(d)
             failed += 1
 
-    print(f"\n{passed}/{passed + failed} fixtures passed.")
-    if skipped:
-        print(f"{skipped} fixture(s) skipped — reference universes not present.")
+    for line in _fixture_summary(passed, failed, skipped):
+        print(line)
     if failed:
-        print(f"{failed} fixture(s) failed.")
         return 1
-    print("All fixtures passed.")
 
     # ── Business Rule Coverage Check ─────────────────────────────────────────
     # The coverage gate cross-checks the BR catalog against the fixture corpus,

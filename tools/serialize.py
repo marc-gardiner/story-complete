@@ -51,13 +51,20 @@ for _p in (_NSM_DIR, _TOOLS_DIR):
         sys.path.insert(0, str(_p))
 
 from nsm._node_io import load_nodes, NodeFile  # type: ignore
-from nsm._common import resolve_universes_dir  # type: ignore
+from nsm._common import report_root_error, try_resolve_root  # type: ignore
+from nsm._header import normalize_outcome_id  # type: ignore
+from nsm._participation import node_status  # type: ignore
 # One edge builder, in the engine. tools -> nsm; never the reverse.
 from nsm._graph import build_edges as _build_edges  # type: ignore
 from ._slices import SLICE_TYPES as _SLICE_TYPES, apply_slice as _apply_slice  # type: ignore
 
 ROOT = Path(__file__).resolve().parent.parent
-UNIVERSES = resolve_universes_dir()
+
+# Deferred, not raised (BR-G12). This was a bare `resolve_universes_dir()` at module
+# scope, so in a repo with a broken .story-complete.toml the import raised before
+# argparse ran — `--help` tracebacked, and `--path`, documented to override universe
+# lookup entirely, could not be reached at all (BUG-11). main() reports it.
+UNIVERSES, UNIVERSES_ERROR = try_resolve_root()
 
 _VAR_RE = re.compile(r"\{\{([^}]+)\}\}")
 _SECTION_RE = re.compile(r"^##\s+(.+)$", re.MULTILINE)
@@ -83,7 +90,6 @@ def _resolve_preconditions(header: dict, nodes: dict[str, NodeFile]) -> list[dic
     Prose preconditions ({condition: ...}) pass through unchanged.
     Always included in serialized output; unresolvable references set resolved: null.
     """
-    _norm = lambda s: str(s).replace("-", "_")
     result = []
     for p in (header.get("preconditions") or []):
         if not (isinstance(p, dict) and "source" in p and "outcome" in p):
@@ -93,14 +99,25 @@ def _resolve_preconditions(header: dict, nodes: dict[str, NodeFile]) -> list[dic
         source, outcome = p["source"], p["outcome"]
         source_node = nodes.get(source)
         resolved = None
+        # Both sides normalised, on both branches — the same comparison Pass 3 makes,
+        # because a precondition the validator accepts must not serialize unresolved.
+        # The scene branch compared raw (BUG-08) and the object branch normalised only
+        # the lookup key while the dict's keys stayed raw (BUG-07), so every kebab-case
+        # outcome silently lost its description in the export and in the Continuity
+        # setup chain that reads it.
+        wanted = normalize_outcome_id(outcome)
         if source_node is not None:
             if source.startswith("scene."):
                 for wc in (source_node.header.get("world_change") or []):
-                    if isinstance(wc, dict) and wc.get("id") == outcome:
+                    if isinstance(wc, dict) and normalize_outcome_id(wc.get("id")) == wanted:
                         resolved = wc
                         break
             elif source.startswith("object."):
-                desc = (source_node.header.get("outcomes") or {}).get(_norm(outcome))
+                outcomes = {
+                    normalize_outcome_id(k): v
+                    for k, v in (source_node.header.get("outcomes") or {}).items()
+                }
+                desc = outcomes.get(wanted)
                 if desc is not None:
                     resolved = {"id": outcome, "description": desc}
         entry["resolved"] = resolved
@@ -263,14 +280,14 @@ def build_universe_payload(
             serialized_nodes.append({
                 "id": nid,
                 "type": node.node_type,
-                "status": node.header.get("status", ""),
+                "status": node_status(node),
                 **sliced,
             })
         else:
             serialized_nodes.append({
                 "id": nid,
                 "type": node.node_type,
-                "status": node.header.get("status", ""),
+                "status": node_status(node),
                 "header": node.header,
                 "prose": prose,
                 "sections": sections,
@@ -339,6 +356,12 @@ def main() -> None:
                         metavar="TYPE", help="Emit a consumer-optimized subset: " + ", ".join(_SLICE_TYPES))
     parser.add_argument("--list", action="store_true", help="List available universes and exit")
     args = parser.parse_args()
+
+    # --path bypasses root resolution entirely, so it must keep working in a repo
+    # whose config is broken — the same carve-out nsm-validate makes. Every other
+    # branch needs the root, so report the deferred failure now (BR-G12, exit 2).
+    if not args.path:
+        report_root_error(UNIVERSES_ERROR)
 
     if args.list:
         for d in sorted(UNIVERSES.iterdir()):

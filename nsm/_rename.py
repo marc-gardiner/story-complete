@@ -37,6 +37,19 @@ replacement through free text is how a rename corrupts a sentence. Occurrences a
 reported instead, so the author can decide.
 """
 
+if __package__ in (None, ""):  # executed as a script: python nsm/_rename.py
+    # Re-enter through the package so relative imports work, then hand over. Every
+    # other module with a main() carries this shim; this one did not, so
+    # `python nsm/_rename.py` failed at the first relative import — the only entry
+    # point in the repo that could not be run the way its siblings can.
+    import runpy
+    import sys
+    from pathlib import Path as _Path
+    sys.path.insert(0, str(_Path(__file__).resolve().parent.parent))
+    runpy.run_module("nsm._rename", run_name="__main__")
+    raise SystemExit(0)
+
+
 import json
 import re
 from dataclasses import dataclass, field
@@ -47,31 +60,17 @@ from ._graph import UniverseGraph
 # TYPE_PREFIXES is the same map Pass 1 infers a node's type from (BR-S1); reusing it
 # is what keeps a renamed id one the validator will accept.
 from ._node_io import TYPE_PREFIXES, NodeFile, load_nodes
+from ._node_write import read_node, write_node
 
 _KEBAB_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
-# ─── File IO that does not translate line endings ────────────────────────────
-#
-# `Path.read_text()` opens in universal-newline mode, so CRLF becomes LF *in the
-# returned string* — the original is gone before any write is reached. `write_text()`
-# then translates LF to os.linesep. The two cancel on Windows and do not on Linux, so
-# a rename flattened CRLF files to LF on CI while passing locally, and separately
-# rewrote LF files as CRLF on Windows. Both are the same defect: a rename changing
-# line endings it was never asked to touch (BR-W3).
-#
-# `newline=""` disables translation in both directions. Bytes in, bytes out.
-
-def _read(path: Path, errors: str = "strict") -> str:
-    # `Path.read_text()` only grew a `newline` parameter in 3.13; pyproject requires
-    # 3.11, so the file object is opened directly rather than depending on it.
-    with path.open("r", encoding="utf-8", errors=errors, newline="") as fh:
-        return fh.read()
-
-
-def _write(path: Path, text: str) -> None:
-    with path.open("w", encoding="utf-8", newline="") as fh:
-        fh.write(text)
+# File IO that does not translate line endings (BR-W3). It moved to `_node_write`,
+# beside the header rewriter that needs it — keeping it here left every other write
+# path translating (BUG-06). Aliased rather than renamed at the call sites: the local
+# names are used a dozen times and the indirection is the point.
+_read = read_node
+_write = write_node
 
 
 class RenameError(Exception):
@@ -395,7 +394,7 @@ def main(argv: Optional[list] = None) -> int:
     import argparse
     import sys
 
-    from ._common import UniverseRootError, resolve_universes_dir
+    from ._common import resolve_root_or_exit
     from ._version import version_string
 
     parser = argparse.ArgumentParser(
@@ -422,11 +421,7 @@ def main(argv: Optional[list] = None) -> int:
             return 1
     else:
         # BR-G12: a declared root that does not resolve is exit 2, never a fallback.
-        try:
-            root = resolve_universes_dir()
-        except UniverseRootError as exc:
-            print(f"Error: {exc}", file=sys.stderr)
-            return 2
+        root = resolve_root_or_exit()
 
     universe_dir = root / args.universe if args.universe else _universe_of(root, args.old_id)
     if universe_dir is None or not universe_dir.is_dir():

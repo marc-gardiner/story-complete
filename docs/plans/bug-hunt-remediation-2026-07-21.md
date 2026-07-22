@@ -1,5 +1,13 @@
 # Bug-Hunt Remediation Plan — 2026-07-21 sweep
 
+> **CLOSED 2026-07-22.** All 28 findings fixed on `fix/bug-hunt-remediation-2026-07-21`,
+> plus 4 more found while fixing them (BUG-29..BUG-32). All 26 repros are un-gated and
+> permanent; the suite is **725 passed, 0 skipped**, 109/109 fixtures, BR coverage PASS.
+> Three new governance rules (BR-G19, BR-G20, BR-G21), schema v1.19, report v1.1, and
+> five ratchets in `tests/test_ratchets.py`. The rulings taken on the ⚑ items are
+> recorded in § Decisions needed below. Findings deliberately **not** fixed are listed
+> in § Left open. Full narrative: `docs/CHANGELOG.md`.
+
 **Purpose.** A single, durable instruction file for a fix session. Each finding has a
 severity, exact code anchors, the failure scenario, and fix instructions. The first 17
 have run-verified failing repro tests committed on branch `chore/bug-hunt-repro-tests`;
@@ -612,7 +620,59 @@ analysis.
 
 ---
 
-## Decisions needed (⚑ — batch these at session start)
+## Left open — found while fixing, deliberately not fixed
+
+Each is real, reproduced, and outside what the rulings covered. Named here so the next
+sweep inherits the analysis instead of re-deriving it.
+
+- **BUG-32 · the serializer has no `condition.` branch.** `_resolve_preconditions`
+  handles `scene.` and `object.` sources only, so all 7 `condition.`-sourced
+  preconditions in `curse-of-strahd` serialize `resolved: null` — the same
+  validator/serializer disagreement as BUG-07 and BUG-08, from a different cause. Pass 3
+  accepts them silently (a `condition.` node has neither `world_change` nor `outcomes`,
+  so both branches of the check are skipped). Fixing it means deciding what a
+  condition-sourced precondition resolves to — presumably `{id, description: assertion}`
+  — which changes the serialized contract the Continuity setup chain reads.
+- **BUG-33 · a typed precondition with `"outcome": null` passes every layer.**
+  `universes/curse-of-strahd/scenes/scene.vallaki-arrival.md:17`. `_is_typed_precondition`
+  tests only for key presence, so the entry is treated as typed, and every downstream
+  check compares against `None` without objecting. Live in the corpus today.
+- **`_UNTESTABLE_STATUSES` is a fifth answer to the participation question.**
+  `continuity_check.py:59` and `continuity_plan.py` share `frozenset({"stub",
+  "deprecated"})`, which excludes retired and unwritten scenes but **not `draft`** — so
+  Continuity demands a covering test for a scene still being authored, where
+  `_participation.participates` would not. Deliberate on the plan side and documented
+  there; flagged because the pinning test in `test_ratchets.py` exempts it by name, and
+  an exemption nobody revisits is how the original five answers arose.
+- **`requirements.txt` still lists `httpx` and `uvicorn` as direct dependencies.** Both
+  are now transitive via `mcp` (they were removed from the `[mcp]` extra with the hosted
+  transport), so nothing is false — but the lockfiles would need regenerating to drop
+  them, and doing that mid-remediation risked version churn across the dev environment.
+- **`nsm-context root` exits 1, not 2,** on an unresolvable root. Left alone because this
+  plan explicitly called that handler correct; noted only because BR-G12 reserves 2 for
+  this exact condition everywhere else, and the pre-commit hook only tests for non-zero.
+
+---
+
+## Decisions needed (⚑) — RULED 2026-07-22
+
+1. **BUG-05** → *join through `tests[].asserts`, with a new `unknown` value.* Computed in
+   `continuity_check._layer_3` (report v1.1) rather than in the writer, because that is
+   the layer holding both maps; `pass_rate` over judged outcomes only; all-unknown is
+   `inconclusive`. Schema v1.19.
+2. **BUG-14** → *fix now.* Corpus audit first: 952 hashable nodes here and every `.md` in
+   Chronium, both ways, **zero hash changes**. Recorded in ADR 0006 § One correction.
+3. **BUG-18** → *delete the hosted path entirely.* Supabase is not this product's auth
+   backend, so `tools/auth.py`, the middleware, `Dockerfile`, `fly.toml` and the schema
+   reference are gone rather than defaulted-off; `nsm-mcp` serves stdio and exits 2 on
+   anything else. Phase 4 shelved in ROADMAP.
+4. **BUG-21** → *fail closed* (BR-G20). File-absent stays a skip; present-and-empty fails.
+5. **BUG-22** → *both* (BR-G21). CLI exits 1; `validate_universe()` records
+   `perspective_applied` for embedders that never see a CLI.
+6. **BUG-02** → *dependency order dominates,* earliest-scene as the tie-break within it.
+
+<details>
+<summary>Original text of the decision items</summary>
 
 1. **BUG-05, eval-writer per-outcome results.** Compute each outcome's result by joining
    through `tests[].asserts` to `results[test_id]` (recommended — honest, needs no new
@@ -635,6 +695,10 @@ analysis.
    `perspective_applied: false` field in the JSON result?
 6. **BUG-02, radial story ordering.** After the one-word fix, should dependency order
    dominate earliest-scene position, or remain the tie-break? Visual-design call.
+
+---
+
+</details>
 
 ---
 

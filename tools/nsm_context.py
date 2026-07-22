@@ -61,7 +61,16 @@ for _p in (_NSM_DIR, _TOOLS_DIR):
 from nsm._node_io import load_nodes, NodeFile  # type: ignore
 from nsm._common import (  # type: ignore
     _get_story_scenes, _get_connections, _load_yaml_sections, resolve_universes_dir,
-    UniverseRootError,
+    UniverseRootError, report_root_error, try_resolve_root,
+)
+# The one status predicate. This module used to ask `status == "stub"` in three places
+# and disagree with the validator in all three: `participates` also excludes `draft`
+# and `deprecated`, and _pass3_graph refuses to let a non-participating source satisfy
+# a typed precondition — so the export was offering an authoring agent world state that
+# Pass 3 would then block (BUG-01). _participation.py exists because this rule had been
+# transcribed by hand into 28 places; this module was the 29th the BR-DP1 fix missed.
+from nsm._participation import (  # type: ignore
+    is_unauthored, node_status, participates, participating,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -69,12 +78,12 @@ ROOT = Path(__file__).resolve().parent.parent
 # A misconfigured universes_root must surface as a one-line error from the command
 # the author actually ran, not as an import-time traceback. Defer the failure: hold
 # it here, and let the subcommand report it (BR-G12).
-try:
-    UNIVERSES = resolve_universes_dir()
-    UNIVERSES_ERROR: Optional[str] = None
-except UniverseRootError as _exc:
-    UNIVERSES = None  # type: ignore[assignment]
-    UNIVERSES_ERROR = str(_exc)
+#
+# It was held and never read (BUG-10). `main()` went straight to `UNIVERSES / name`
+# on None and raised `TypeError: unsupported operand type(s) for /` — the traceback
+# the deferral exists to prevent, at exit 1 rather than the 2 that means "the engine
+# is misconfigured". A deferral nothing reports is worse than no deferral.
+UNIVERSES, UNIVERSES_ERROR = try_resolve_root()
 META = ROOT / "nsm"
 GUIDE_PATH = ROOT / "docs" / "AUTHORING-GUIDE.generated.md"
 
@@ -163,10 +172,12 @@ def _character_state_map(nodes: dict[str, NodeFile]) -> dict:
             if scene_id not in scene_position:
                 scene_position[scene_id] = (s_pos, sc_pos, story_id)
 
-    # Group scenes by character.
+    # Group scenes by character. Participation, not stub-ness: a retired scene's
+    # character state is history, and offering it as current continuity would have an
+    # author write against a state the live graph no longer reaches.
     char_scenes: dict[str, list[tuple]] = {}
     for scene_id, scene_node in scenes.items():
-        if scene_node.header.get("status") == "stub":
+        if not participates(scene_node):
             continue
         h = scene_node.header
         chars: list[str] = []
@@ -216,10 +227,16 @@ def _character_state_map(nodes: dict[str, NodeFile]) -> dict:
 # ─── Section 2: Satisfiable world state ───────────────────────────────────────
 
 def _world_state_map(nodes: dict[str, NodeFile]) -> list[dict]:
-    """Collect all world_change outcomes (scenes) and named outcomes (objects)."""
+    """Collect all world_change outcomes (scenes) and named outcomes (objects).
+
+    Only from nodes the validator would accept as a precondition source. This section
+    is read as *"typed preconditions can reference any pair below"*, so anything listed
+    here that Pass 3 then rejects is the export telling an authoring agent to write
+    something the merge gate will block (BUG-01).
+    """
     entries: list[dict] = []
     for nid, node in sorted(nodes.items()):
-        if node.header.get("status") == "stub":
+        if not participates(node):
             continue
         if node.node_type == "scene":
             for wc in node.header.get("world_change", []) or []:
@@ -249,22 +266,21 @@ def _graph_gaps(nodes: dict[str, NodeFile]) -> dict:
     """Identify stubs, scenes without world_change, prose preconditions, isolated stories."""
     stories = {nid: n for nid, n in nodes.items() if n.node_type == "story"}
     scenes = {nid: n for nid, n in nodes.items() if n.node_type == "scene"}
-    active_scenes = {nid: n for nid, n in scenes.items()
-                     if n.header.get("status") != "stub"}
+    active_scenes = participating(scenes)
 
-    # Stub nodes referenced by non-stub nodes (foreshadows + story scenes[]).
+    # Unauthored nodes referenced by participating ones (foreshadows + story scenes[]).
+    # `is_unauthored`, not `not participates`: this list is a to-write list, and a
+    # retired node is not something anyone is waiting on.
     stubs_referenced: dict[str, list[str]] = {}
     for nid, node in nodes.items():
-        if node.header.get("status") == "stub":
+        if not participates(node):
             continue
         conns = _get_connections(node.header)
         for ref in conns.get("foreshadows", []):
-            target = nodes.get(ref)
-            if target and target.header.get("status") == "stub":
+            if is_unauthored(nodes.get(ref)):
                 stubs_referenced.setdefault(ref, []).append(f"foreshadowed by {nid}")
         for ref in _get_story_scenes(node.header):
-            target = nodes.get(ref)
-            if target and target.header.get("status") == "stub":
+            if is_unauthored(nodes.get(ref)):
                 stubs_referenced.setdefault(ref, []).append(f"scene in {nid}")
 
     stub_list = [
@@ -273,11 +289,17 @@ def _graph_gaps(nodes: dict[str, NodeFile]) -> dict:
     ]
 
     # Scenes that are typed precondition sources and lack world_change.
+    # `isinstance(..., str)` before `.startswith`: this tool runs on repos Pass 1 has
+    # not cleaned — it is what an author reaches for *before* the universe validates —
+    # so a header field may hold any type at all (BUG-25).
     precond_sources: set[str] = set()
     for scene_node in active_scenes.values():
         for p in scene_node.header.get("preconditions", []) or []:
-            if isinstance(p, dict) and "source" in p and p["source"].startswith("scene."):
-                precond_sources.add(p["source"])
+            if not isinstance(p, dict):
+                continue
+            source = p.get("source")
+            if isinstance(source, str) and source.startswith("scene."):
+                precond_sources.add(source)
 
     scenes_needed_missing_wc = [
         nid for nid, n in sorted(active_scenes.items())
@@ -303,16 +325,20 @@ def _graph_gaps(nodes: dict[str, NodeFile]) -> dict:
         if not conns.get("follows_from") and not conns.get("leads_to"):
             isolated_stories.append({
                 "story": story_id,
-                "status": story_node.header.get("status", "active"),
+                "status": node_status(story_node),
                 "scene_count": len(_get_story_scenes(story_node.header)),
             })
 
     # Scenes that do not appear in any story.
+    # Over participating scenes only. Every other list in this function is; this one
+    # iterated the raw dict, so a stub not yet placed in a story was reported as a gap
+    # — which is the normal, expected state of a stub — and a retired scene was
+    # reported as one it is nobody's job to close (BUG-24).
     in_story: set[str] = set()
     for story_node in stories.values():
         for sc in _get_story_scenes(story_node.header):
             in_story.add(sc)
-    orphan_scenes = sorted(nid for nid in scenes if nid not in in_story)
+    orphan_scenes = sorted(nid for nid in active_scenes if nid not in in_story)
 
     return {
         "stub_nodes": stub_list,
@@ -325,6 +351,17 @@ def _graph_gaps(nodes: dict[str, NodeFile]) -> dict:
 
 
 # ─── Formatters ───────────────────────────────────────────────────────────────
+
+def _utc_now() -> str:
+    """The export's one clock reading, in one place.
+
+    Every caller can pin it (`generated_at=`), which is what makes "the export is
+    deterministic" a testable claim rather than a hopeful one: it was two `now()`
+    calls at second resolution, so the determinism test passed whenever both exports
+    landed in the same second and failed the rest of the time (BUG-29).
+    """
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
 
 def _fmt_state(state: object) -> str:
     """Format a character_state dict or string as a compact display value."""
@@ -344,6 +381,7 @@ def _render_markdown(
     char_map: dict,
     world_state: list[dict],
     gaps: dict,
+    generated_at: Optional[str] = None,
 ) -> str:
     lines: list[str] = []
     universe_node = next((n for n in nodes.values() if n.node_type == "universe"), None)
@@ -351,7 +389,7 @@ def _render_markdown(
     n_stories = sum(1 for n in nodes.values() if n.node_type == "story")
     n_scenes = sum(1 for n in nodes.values() if n.node_type == "scene")
     n_chars = sum(1 for n in nodes.values() if n.node_type == "character")
-    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    now = generated_at or _utc_now()
 
     lines += [
         f"# NSM Authoring Context — {universe_name} ({genre})",
@@ -414,10 +452,15 @@ def _render_markdown(
             "|---|---|---|---|",
         ]
         for e in world_state:
-            otype = e["outcome_type"] or "—"
-            desc = (e["description"] or "")[:80]
+            # Every interpolated cell goes through _oneline: it escapes `|` and
+            # collapses newlines, both of which are legal in a description and both
+            # of which split the row into extra cells. The corrupted row is what an
+            # authoring agent reads as its map of satisfiable world state (BUG-15).
+            otype = _oneline(e["outcome_type"]) or "—"
+            desc = _oneline(e["description"])[:80]
             lines.append(
-                f"| `{e['source']}` | `{e['outcome']}` | {desc} | {otype} |"
+                f"| `{_oneline(e['source'])}` | `{_oneline(e['outcome'])}` | "
+                f"{desc} | {otype} |"
             )
     lines += ["", "---", ""]
 
@@ -496,13 +539,14 @@ def _render_json(
     char_map: dict,
     world_state: list[dict],
     gaps: dict,
+    generated_at: Optional[str] = None,
 ) -> str:
     universe_node = next((n for n in nodes.values() if n.node_type == "universe"), None)
     genre = universe_node.header.get("genre", "unknown") if universe_node else "unknown"
     data = {
         "universe": universe_name,
         "genre": genre,
-        "generated_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+        "generated_at": generated_at or _utc_now(),
         "character_state_continuity": char_map,
         "satisfiable_world_state": world_state,
         "graph_gaps": gaps,
@@ -810,7 +854,13 @@ def export_context(
     universe_name: str,
     fmt: str = "md",
     output: Optional[Path] = None,
+    generated_at: Optional[str] = None,
 ) -> None:
+    """Write the authoring context package for a universe.
+
+    `generated_at` pins the one clock reading in the output. Everything else is a pure
+    function of the universe, which is what lets two runs be diffed (BUG-29).
+    """
     if not universe_dir.exists():
         print(f"Error: universe directory not found: {universe_dir}", file=sys.stderr)
         sys.exit(1)
@@ -825,13 +875,23 @@ def export_context(
     gaps = _graph_gaps(nodes)
 
     if fmt == "json":
-        text = _render_json(universe_name, nodes, char_map, world_state, gaps)
+        text = _render_json(universe_name, nodes, char_map, world_state, gaps,
+                            generated_at=generated_at)
         ext = ".json"
     else:
-        text = _render_markdown(universe_name, nodes, char_map, world_state, gaps)
+        text = _render_markdown(universe_name, nodes, char_map, world_state, gaps,
+                                generated_at=generated_at)
         ext = ".md"
 
-    dest = output or (universe_dir / f"{universe_name}.context{ext}")
+    # Beside the universe directory, never inside it (BUG-28). `load_nodes` rglobs the
+    # directory for `*.md`, and `_infer_type_from_filename` claims any file whose name
+    # starts with a type prefix — so a universe directory named `scene` produced
+    # `scene.context.md`, which the parser claimed as a node, found no header in, and
+    # blocked Pass 1 on permanently (BR-S18). Harmless for every current universe name
+    # and reachable through `--path` against a consuming repo's layout, which is
+    # exactly the kind of latent trap that only fires in someone else's repo.
+    dest = output or (universe_dir.parent / f"{universe_name}.context{ext}")
+    dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(text, encoding="utf-8")
     size_kb = len(text.encode("utf-8")) / 1024
     print(f"{universe_name}: context exported -> {dest} ({size_kb:.1f} KB)")
@@ -902,9 +962,12 @@ def main() -> None:
         sys.exit(0)
 
     if args.path:
+        # --path bypasses root resolution entirely, so it works in a repo whose
+        # config is broken — the same carve-out nsm-validate makes.
         universe_dir = args.path.resolve()
         universe_name = universe_dir.name
     elif args.universe:
+        report_root_error(UNIVERSES_ERROR)  # BR-G12, exit 2 — see the deferral above
         universe_dir = UNIVERSES / args.universe
         universe_name = args.universe
     else:
