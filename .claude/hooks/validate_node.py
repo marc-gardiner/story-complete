@@ -90,6 +90,11 @@ def engine_command(project_root: Path) -> list[str] | None:
 
 
 def main():
+    # Windows stdout defaults to cp1252, which cannot encode the non-ASCII
+    # characters in this hook's messages; print() would raise UnicodeEncodeError
+    # and mask the real result behind an exit 1.
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
     try:
         data = json.load(sys.stdin)
     except (json.JSONDecodeError, EOFError):
