@@ -57,7 +57,26 @@ mkdir -p .claude/hooks
 cp <engine>/templates/spec-repo/.claude/hooks/validate_node.py .claude/hooks/
 ```
 
-Register it as a `PostToolUse` hook in `.claude/settings.json`.
+Register it as a `PostToolUse` hook in `.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [{
+      "matcher": "Edit|Write",
+      "hooks": [{
+        "type": "command",
+        "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/validate_node.py\""
+      }]
+    }]
+  }
+}
+```
+
+Use `$CLAUDE_PROJECT_DIR`, not a bare `.claude/hooks/...`. A relative path is resolved
+against the directory the session was started in, so the hook is found when you open
+Claude Code at the repo root and silently *not* found when you open it in a
+subdirectory — the no-op failure this file warns about, arriving through the back door.
 
 **Pre-commit hook** — catches everything that did not come from Claude Code (hand edits, merges, bulk replacements):
 
