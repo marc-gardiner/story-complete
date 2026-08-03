@@ -4,10 +4,14 @@
 **Question:** The folder structure is the ontology (ADR 0009). OWL is *the* standard
 ontology language. Should Story Complete adopt it — as internal representation, as an
 export target, or as vocabulary — and where would it actively hurt?
-**Companion:** [`modelling-standards-map.md`](modelling-standards-map.md) § 5 already
+**Companions:** [`modelling-standards-map.md`](modelling-standards-map.md) § 5 already
 recorded the one-line verdict ("RDF / OWL as internal representation — no"). This note
 does the work that one line stood in for, and reaches the same place by a longer road that
 also finds the two narrow things OWL *is* good for here.
+[`shacl-fit.md`](shacl-fit.md) examines SHACL — the **closer analogue** to what our
+validator already is (validation, not entailment) — and distils, against `VISION.md`, the
+three insights the OWL/SHACL family is actually load-bearing for. Read that note for the
+"what must we borrow, given the vision" synthesis; this note is the OWL half of the fork.
 
 > **Sourcing note.** Standards are cited by body and originator (W3C, named authors), not
 > by URL. The external links at the foot are for this note's authors; verify them before
@@ -109,6 +113,9 @@ argument. SHACL validates a graph against declared shapes under a (largely) clos
 OWL infers over an open world. `modelling-standards-map.md` § 2.4 already chose SHACL's
 *concept* as the lineage for Passes 1–3. This note simply names the fork in the road that
 choice was standing at: **we took the closed-world branch, and OWL is the open-world one.**
+The SHACL branch — the one we are actually on — is examined in its own note
+([`shacl-fit.md`](shacl-fit.md)); it is the closer mirror and the one that carries the
+must-borrow synthesis.
 
 ### 3.2 Absence is not approval — the CWA is an ADR, not a default
 
