@@ -37,7 +37,7 @@ colorama==0.4.6 ; sys_platform == "win32"
     # via
     #   click
     #   pytest
-cryptography==49.0.0
+cryptography==50.0.0
     # via pyjwt
 cyclonedx-python-lib==11.7.0
     # via pip-audit
