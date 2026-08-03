@@ -202,7 +202,7 @@ the export should be deleted rather than reconciled.
 | **SysML v2 / KerML** | The closest genuine formal analogue — requirements, constraints, and state machines in one textual notation, and worth reading for vocabulary. But its ecosystem is aerospace and defence; adopting the format means adopting tooling gravity from an industry we do not sell to |
 | **ArchiMate** | Enterprise architecture altitude. Wrong layer; the motivation-layer overlap is superficial |
 | **OSLC** | Linked-data lifecycle interop (OASIS). Real, but strictly demand-driven — build when a customer names it, never before |
-| **RDF / OWL as internal representation** | § 2.4 takes SHACL's *concept*. Taking its substrate means triples, IRIs, and a reasoner, and markdown-with-frontmatter stops being hand-editable — which is the exact maintainability failure that killed MDD |
+| **RDF / OWL as internal representation** | § 2.4 takes SHACL's *concept*. Taking its substrate means triples, IRIs, and a reasoner, and markdown-with-frontmatter stops being hand-editable — which is the exact maintainability failure that killed MDD. Examined in full in [`web-ontology-language-fit.md`](web-ontology-language-fit.md): the deeper reason is that OWL is open-world and Story Complete is closed-world by design (ADR 0002) — opposite stances, not a substrate preference |
 
 ---
 
