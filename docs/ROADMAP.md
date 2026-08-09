@@ -30,6 +30,28 @@ Story Complete is a **validation service**. It does not provide an authoring too
 
 ---
 
+## Open Decision: Mandate Pydantic
+
+*Added 2026-08-09.* Proposal: mandate Pydantic for schema/data validation in this project (likely candidates: node parsing in `nsm/validate.py` and the `_pass*.py` modules, or the `meta.schema.yaml` field contract itself).
+
+This conflicts with a constraint stated elsewhere in this file and in `CLAUDE.md`: the validator is **stdlib + PyYAML only** — no other dependencies (see Goal #15's "no Docker; Pass 1–3 is stdlib + PyYAML" and Goal #16 candidate #2, where adding `z3-solver` is flagged as a trade needing an explicit decision precisely because it costs this property). Adopting Pydantic is the same category of trade, not a style preference — it is a real dependency added to code that currently has none.
+
+- [ ] Decide: does Pydantic replace the current hand-rolled dict/YAML validation in the node-loading path, or is its use scoped narrower (e.g. only new tooling, not the Pass 1–3 core)? Resolve the stdlib-only conflict explicitly — amend or retire that constraint, or scope Pydantic's mandate to exclude the parts of the codebase it protects.
+
+---
+
+## Open Decision: Assess Schema.org and RDF Schema (RDFS)
+
+*Added 2026-08-09.* Assess two prior-art vocabularies as positioning/framing reference — explicitly to sharpen the contrast against Chronium's offerings (see Goal #4), per Goal #16's "shop window" positioning concern and the same landscape-research pattern that already covers SHACL, Pact, and Palantir's Ontology.
+
+- **[Schema.org](https://schema.org/)** — a shared, flat vocabulary of types (`Person`, `Event`, `Product`, …) and properties for structured data, consumed by search engines. No preconditions, no world-state transitions, no satisfiability checking — it describes *what things are*, not *what must be true before a scene can occur*. Useful as the "everyone already knows this shape" baseline to contrast against NSM's graph-of-typed-claims model.
+- **[RDF Schema (RDFS)](https://en.wikipedia.org/wiki/RDF_Schema)** — W3C vocabulary for RDF: classes (`rdfs:Class`), property hierarchies (`rdfs:subClassOf`, `rdfs:subPropertyOf`), and type constraints on triples (`rdfs:domain`, `rdfs:range`). Closer kin than Schema.org — both are typed-graph systems — but RDFS/OWL model taxonomic and relational consistency (is this triple well-typed?), not narrative satisfiability (can this precondition be produced by an earlier world_change?). The gap between "well-typed graph" and "satisfiable path through the graph" is the same distinction Goal #16 draws against SHACL and the neurosymbolic literature.
+
+- [ ] Write up the comparison (where does each stop short of NSM's satisfiability/coverage checking) and fold the result into the positioning material Goal #16 already flags as needed (§6 item 3: "the three-sentence position and the prepared UML answer")
+- [ ] Decide whether this belongs in `docs/research/` as its own landscape note (matching the Goal #14/#16 precedent) or as a subsection of the existing `context-substrate-landscape.md`
+
+---
+
 ## Phase Status
 
 | Phase | Name | Status |
