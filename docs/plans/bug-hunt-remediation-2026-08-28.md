@@ -9,7 +9,10 @@ explicit ruling on the record that a count is a **ceiling on effort, not a quota
 sweep produced **28 findings** — 1 Critical, 5 High, 11 Medium, 4 Low, 7 Info/code-read.
 Of those, **21 are verified by a committed failing test** (1 Critical, 5 High, 11 Medium,
 4 Low) and **7 are code-read only**, listed separately and never mixed into the verified
-count.
+count. **One of the 28 (BUG-A17) was already on the roadmap** and is kept only because
+this sweep sharpens its failure mode from "a colleague is inconvenienced" to "their
+commits pass the hook unvalidated" — see the note on it below, and the Phase 0 lesson it
+carries.
 
 The ceiling is where it is because the sweep was time-boxed to the surfaces where a
 defect changes a *verdict*: the four validator passes, the node loader, the Continuity
@@ -471,6 +474,15 @@ implementing them. They are collected in § Decisions needed.
 
 ### BUG-A17 · the hook's root resolution silently falls back on macOS
 
+> **Already logged — not a new find.** `docs/ROADMAP.md` § Repository Health carries this
+> as an open item: *"`templates/spec-repo/pre-commit` uses `realpath --relative-to`, which
+> is GNU coreutils… a colleague on macOS with BSD `realpath` would hit it."* I missed it in
+> Phase 0 by reading `CLAUDE.md` and the prior bug-hunt document but **not** `ROADMAP.md`;
+> the next hunt's Phase 0 must include it. What this sweep adds is the *failure mode*,
+> which the roadmap entry understates: the consequence is not that a macOS colleague is
+> inconvenienced, it is that their commits **pass the hook without being validated**. The
+> entry should be re-worded to say so, and the repro below pins it either way.
+
 - **Where** `templates/spec-repo/pre-commit` —
   `prefix="$(realpath --relative-to="$repo_root" "$universes_root" 2>/dev/null || echo "universes")"`
 - **Failure** `realpath --relative-to=` is GNU coreutils. BSD `realpath` (stock macOS)
@@ -677,6 +689,12 @@ decides it, taken during the hunt.
 ---
 
 ## Areas not swept (honest gaps — a third hunt would start here)
+
+> **Phase 0 lesson for the next hunt:** read `docs/ROADMAP.md` § Repository Health as
+> chartering input, alongside `CLAUDE.md` and the prior plan documents. This sweep did not,
+> and re-filed a known open item as a find (BUG-A17). The standing open-item lists are
+> where a maintainer records "known, unfixed" — re-filing from them costs trust in the
+> whole report.
 
 - **`nsm/_meta.py` (441 lines)** — the meta-file loader, enum registry, and gate-severity
   resolution. Not read. It decides what severity every gate-driven check emits, so a
