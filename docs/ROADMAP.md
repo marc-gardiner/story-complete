@@ -68,7 +68,7 @@ This conflicts with a constraint stated elsewhere in this file and in `CLAUDE.md
 
 ## Active Priority Stack
 
-*Resequenced 2026-07-10 for the internal-team deployment track; resequenced again 2026-07-21 to put the Cowork authoring surface ahead of both the pilot and Continuity. Decision dependencies — top to bottom.*
+*Resequenced 2026-07-10 for the internal-team deployment track; resequenced again 2026-07-21 to put the Cowork authoring surface ahead of both the pilot and Continuity. Resequenced again 2026-08-29 to put bug-hunt remediation ahead of all three — the sweep found gate-integrity defects in surfaces that are already shipped and in use, and onboarding a team onto a gate with a known hole is the one sequencing mistake that is expensive to undo. Decision dependencies — top to bottom.*
 
 | Priority | Item | Type | Dependency |
 |---|---|---|---|
@@ -77,9 +77,10 @@ This conflicts with a constraint stated elsewhere in this file and in `CLAUDE.md
 | ~~3~~ | ~~GitHub Action merge gate — in-runner (Goal #10, internal variant)~~ | — | ✅ Complete 2026-07-11 — `action.yml` composite action; wheel published per release; branch protection makes the check required |
 | ~~4~~ | ~~Drift-detection minimum (Goal #13, first item)~~ | — | ✅ Complete 2026-07-11 — gate specs and gate code share one rule identity; divergence fails CI (BR-G11) |
 | ~~5~~ | ~~Ratification — Story Complete as the single signer (Goal #15)~~ | — | ✅ Complete 2026-07-17 — `ratified: { by, on, sha }` (schema v1.12), `nsm-ratify` / `--unsign`, BR-S19 ACTIVE, coverage inform; canonicalization fixed in `nsm/_canonical.py`. Chronium migration remains (Goal #15) |
-| **6** | Cowork authoring surface (Goal #17) | **Decide** | Promoted 2026-07-21; **build side ✅ Complete the same day** — the plugin exists, is built from its sources, and is gated in CI. What remains needs a live Cowork session (prototype Option A; test whether a remote sandbox can install the wheel with no network), a licence decision before publication, and the session-mode fact-find the pilot org answers. No remaining item is blocked on code |
-| **7** | Pilot universe + team onboarding (Goal #15) | **Author** | Build side unblocked; now also depends on #6, since Cowork is the PM authoring surface the pilot assumes. **Gated on the prior-inventions exclusion** (Goal #15 governance prerequisite) — the license now permits company use; the IP-ownership question does not |
-| **8** | Test Continuity validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #7 for a live target. Slices 1–4 shipped; the self-model is tagged (13/24 scenes) but Layer 3 has not run against it yet — blocked on the outcome-verifiability decision, not on code. Layer 4 is deferred indefinitely (2026-07-21). Inherits the fingerprint from #5 rather than defining a second one. Named per [ADR 0007](decisions/0007-continuity-not-marionette.md) |
+| **6** | Bug-hunt remediation — Critical + High cluster (Goal #19) | **Build** | Added 2026-08-29. Six findings in shipped, in-use surfaces: Continuity claims `pass` over evidence it never gathered (BUG-A01/A02), `nsm-validate --universe` over an empty directory reports PASS/exit 0 on the branch `action.yml` actually runs (BUG-A03), an empty `resolution_note` clears a Rule #4 merge block (BUG-A04), a duplicate node `id` silently deletes a node (BUG-A05), and a scene with null character/location/object validates clean (BUG-A06). Ahead of #7 because A01/A02 are in the extractor #9 depends on, and A03 means the gate #7 onboards a team onto can pass over zero nodes. Repros committed and failing; plan: [`plans/bug-hunt-remediation-2026-08-28.md`](plans/bug-hunt-remediation-2026-08-28.md). Three ⚑ rulings needed first — BUG-A01, A04, A14 |
+| **7** | Cowork authoring surface (Goal #17) | **Decide** | Promoted 2026-07-21; **build side ✅ Complete the same day** — the plugin exists, is built from its sources, and is gated in CI. What remains needs a live Cowork session (prototype Option A; test whether a remote sandbox can install the wheel with no network), a licence decision before publication, and the session-mode fact-find the pilot org answers. No remaining item is blocked on code |
+| **8** | Pilot universe + team onboarding (Goal #15) | **Author** | Build side unblocked; now also depends on #7, since Cowork is the PM authoring surface the pilot assumes. **Gated on the prior-inventions exclusion** (Goal #15 governance prerequisite) — the license now permits company use; the IP-ownership question does not |
+| **9** | Test Continuity validator + closed-loop regeneration (Goals #9 + #14) | **Build** | The enforcement mechanism — resequenced up from Phase 5 per Goal #14; needs #8 for a live target. **Blocked on #6** — BUG-A01/A02 mean the extractor drops every class-based test's result and the report still says `pass`, so a Layer 3 run against a real suite would be measuring nothing. Slices 1–4 shipped; the self-model is tagged (13/24 scenes) but Layer 3 has not run against it yet — blocked on the outcome-verifiability decision, not on code. Layer 4 is deferred indefinitely (2026-07-21). Inherits the fingerprint from #5 rather than defining a second one. Named per [ADR 0007](decisions/0007-continuity-not-marionette.md) |
 
 *Removed from the stack (2026-07-10):* Product Pass ROI gate (Goal #12 — dissolved under company procurement), Universe Management Portal (Goal #11 — deferred; a key-issuance script suffices for one team), public presence (deferred — no external users on this track).
 
@@ -93,7 +94,7 @@ This conflicts with a constraint stated elsewhere in this file and in `CLAUDE.md
 - [ ] Positioning per [`research/modelling-standards-map.md`](research/modelling-standards-map.md) § 6 item 3 — the three-sentence position and the prepared UML answer into `docs/README.md` and `docs/SALES-FUNNEL.md`, so there is one prepared answer rather than an improvised one per conversation. (The vocabulary half is done: `borrowed_vocabulary` in the canonical glossary, and Rules #3/#6 restated as Design by Contract in CLAUDE.md)
 - [ ] The canonical glossary is authoritative by convention only — nothing in `nsm/` parses it, so a term can drift out of the prose without any signal. A Pass 3 prose-vocabulary check would close it. Sizeable work; noted here so the gap is not mistaken for enforcement that exists
 - [ ] **No universe in the corpus contains a single stub node** (found 2026-07-21). The item that used to sit here asked for five `curse-of-strahd` stub objects to be promoted; two are now `active` and the other three no longer exist as files, so the item was obsolete in both directions. The consequence is bigger than the stale item: every engine behaviour that depends on `status: stub` — Pass 3 skipping stubs, the stub-node gap list, stub scenes in active stories — is exercised only by synthetic fixtures, never by a reference universe. Decide whether one universe should carry stubs deliberately, as the corpus's worked example of an unfinished graph
-- [ ] `templates/spec-repo/pre-commit` uses `realpath --relative-to`, which is GNU coreutils. Works in Git Bash and on Linux CI; a colleague on macOS with BSD `realpath` would hit it. Not a problem for a solo Windows author; it is one at the pilot
+- [ ] `templates/spec-repo/pre-commit` uses `realpath --relative-to`, which is GNU coreutils. Works in Git Bash and on Linux CI; a colleague on macOS with BSD `realpath` would hit it. Not a problem for a solo Windows author; it is one at the pilot. **Severity corrected 2026-08-29 (BUG-A17, Goal #19):** the consequence is not that a macOS colleague is inconvenienced — the `|| echo "universes"` fallback substitutes a guessed prefix, so in a repo declaring its own `universes_root` the hook matches no staged path and **exits 0 having validated nothing**. That is the same silent-green failure BR-G12 exists to prevent, and it is a pilot blocker rather than a papercut. Tracked with its repro in Goal #19
 - [ ] `universes/career-compass` — four stories now warn on `propp.acquisition-outcome-required`: `story.applying-to-a-match`, `story.career-path-exploration`, `story.skills-gap-exploration`, `story.return-visit-job-search`. Each is a `core-journey` that produces no `outcome_type: signal` outcome — it delivers nothing the character can act on. The finding was always true and was unreachable until v0.3.0, because the stories carried unregistered `story_type` values (`transactional`, `exploratory`, `return-visit`) and `_pass3_propp` silently skips a type it cannot resolve. Two candidate resolutions, and the choice is the authoring decision: author the missing signal outcomes, or conclude these are not core journeys and that the taxonomy needs a type for a secondary value path (the remap to `core-journey` was the closest honest fit among registered types, not a comfortable one)
 - [ ] **Strategy-doc contradiction (found 2026-07-18):** `PRINCIPLES.md` § Foundational Decisions #5 still states, as a closed decision, "Distribution strategy: Obsidian plugin + Claude plugin → standalone → execution connectors," and `VISION.md` spends its Phase 5 Strategy Pivot section, its Obsidian + Juggl → Cytoscape.js visualization plan, and its Knowledge-Workers/Product-Leaders go-to-market channels designing an Obsidian plugin and a Web CMS in detail. This file's own Product Direction section retired both ("users have authoring tools; building another one is the wrong bet"). The three docs disagree; needs an explicit decision (confirm the retirement and correct PRINCIPLES.md + VISION.md, or reverse the retirement here) rather than a silent read-around
 - [ ] **Two reasoning modules are committed to in prose but never registered, not even as `planned`, in `nsm/meta.reasoning-modules.yaml`:** `module.emotional-arc-review` (`PRINCIPLES.md` § Story Spine and Emotional Arc commits to this validating the `character_state`/`character_state_after`/`story.emotional_arc` fields already shipped in schema v1.3) and `module.edge-inference` (`VISION.md` Phase 4 — AI-inferred edge proposals; the natural building block for Goal #16 candidate #1, universe ingest). Register both as `planned` with an input/output contract, or explicitly drop the commitment from the docs that make it
@@ -536,7 +537,7 @@ Source: `docs/research/context-substrate-landscape.md` — a survey of adjacent 
 
 ---
 
-### 17. Cowork Authoring Surface `[active — Priority 6; added 2026-07-21]`
+### 17. Cowork Authoring Surface `[active — Priority 7; added 2026-07-21, resequenced 2026-08-29]`
 
 Everything required for a product manager to author and validate a universe from Claude Cowork. This is the PM-facing half of Goal #15: engineers get Claude Code, which is solved — hooks, CLI, pinned engine, merge gate. PMs get Cowork, which today has **one markdown template and no delivery mechanism**.
 
@@ -632,6 +633,58 @@ Source: [`docs/research/domain-driven-design-map.md`](research/domain-driven-des
 - [ ] **If built, it follows the full required sequence** — a BR ID for the cross-universe relationship check; a self-model node describing it; `meta.context-map.yaml` (or a field on the `universe.` governance node — an open choice) plus a new connection type in `meta.connection-types.yaml`; a fixture; then code. It obeys § 0: a typed declaration the engine reads, never a format the graph must conform to. The payoff a shared-kernel change enumerates its downstream re-validation set as a graph query, and published-language dependencies pin one universe's `entry_conditions` to another's `world_effects` (Rule #6 satisfiability across the universe boundary for the first time)
 
 **What is deliberately not adopted (`domain-driven-design-map.md` § 5):** the Repository / persistence abstraction (contradicts [ADR 0009](decisions/0009-the-universe-graph-is-the-directory.md) — the universe graph *is* the directory, no persistent state); Entity vs. Value Object as schema fields (a teaching lens, not a check); factories / domain services as node types; hexagonal / CQRS infrastructure (the one useful idea in that cluster — a translation boundary — is already the determinism boundary); and DDD as an internal-model conformance target (the § 0 rule).
+
+---
+
+### 19. Bug-Hunt Remediation — the 2026-08-28 sweep `[Critical/High cluster = Priority 6; tail unsequenced]`
+
+Full analysis, per-finding code anchors, failure scenarios and fix instructions:
+[`plans/bug-hunt-remediation-2026-08-28.md`](plans/bug-hunt-remediation-2026-08-28.md). Repro
+tests are committed and failing on `chore/bug-hunt-repro-tests-2026-08-28`, gated behind
+`STORYCOMPLETE_BUGHUNT=1`. **Each fix un-gates its own repro** — deleting the `@bughunt`
+decorator is what turns the proof into a permanent regression test, and is part of the fix,
+not a follow-up.
+
+**28 findings — 21 verified by a failing test, 7 code-read only.** One (the macOS `realpath`
+item) was already open in Repository Health; this sweep sharpened its failure mode rather
+than finding it.
+
+**The structural finding, which outranks any single item.** The 2026-07-21 sweep named its
+own lesson — *a correct fix that lands on one branch and not its sibling* — and it recurred
+inside the fix that lesson produced. **BR-G19 was implemented on `_cli._main`'s
+all-universes branch and neither of its two siblings**, and `action.yml` runs one of the two
+it missed. Four more findings share the shape. The ratchets below are aimed at the class, not
+the instances; they matter more than the fixes.
+
+**Priority 6 — the Critical + High cluster (shipped, in-use surfaces):**
+- [ ] **BUG-A01/A02 ⚑ — Continuity claims `pass` over evidence it never gathered.** The pytest extractor rebuilds an unjoinable `test_id` for every class-based test, `build_manifest` silently filters those results out, and `continuity_check` then skips BR-CT8 for the affected scenes while reporting `result: pass` and `answered: ["coverage", "pass/fail"]`. Fix A02 first — it is A01's cause. Blocks Priority 9
+- [ ] **BUG-A03 — `nsm-validate --universe X` / `--path X` over an empty directory reports `Overall: PASS`, exit 0.** BR-G19 unfinished on two of three entry points; `action.yml` runs one of them, so a spec repo with an empty universe has a required status check passing over zero nodes
+- [ ] **BUG-A04 ⚑ — `resolution_note: ""` or `null` clears a Rule #4 merge block.** Presence-tested, never read. The ⚑ is scope: the self-model says both endpoints need a documented resolution, the code checks one. Measured — the corpus has exactly two `contradicts` edges, both deliberate, so either ruling changes zero verdicts
+- [ ] **BUG-A05 — a duplicate node `id` silently deletes a node.** The graph's primary key is the one key in the system with no uniqueness guard, while outcome IDs and `test_id` both have one. Needs a new BR ID
+- [ ] **BUG-A06 ⚑ — a scene with null `primary_character`/`location`/`object` passes Pass 1 and Pass 2 clean.** Pass 1 tests key presence; Pass 2 skips a falsy ref. Both halves need fixing or the hole stays open
+
+**Unsequenced tail — 11 Medium/Low, grouped as they should be fixed:**
+- [ ] **BUG-A07 — an explicit JSON `null` in a list field crashes the validator** with an uncaught `TypeError` at 19 unguarded `.get(k, [])` sites. Fails closed, but hands the author a traceback instead of a finding
+- [ ] **BUG-A08/A09/A15 ⚑ — one milestone pass, three defects.** `v1` ≠ `v1.0`; `v2.0-rc1` sorts *after* `v2.0`; an empty milestone means "evergreen" in two places and "later than everything" in a third. Measured: **no node in any universe declares a milestone**, so this is a latent defect in a shipped feature — the cheapest moment it will ever be to fix, and the ⚑ (what is a legal milestone string?) is free today and a migration later
+- [ ] **BUG-A10 — `status: null` silently disables BR-DP2**, a sixth answer to the participation question in the module that imports `_participation` for exactly that reason. The existing ratchet cannot see it: its regex is anchored on the identifier `header` and `_pass2` names its local `h`
+- [ ] **BUG-A11 — a condition whose `satisfied_by` names only stub/deprecated scenes passes BR-I13**, the check whose stated purpose is "no scene produces this world state". Gets only the first half of `_participation`'s two-directional rule
+- [ ] **BUG-A12/A13 — Pass 4 silently no-ops** on an assertion whose subject does not resolve, and on an unrecognised assertion `type`. Verbatim the defect `test_fixture_contract.py` was written for one layer up. A13's fix is to register the type vocabulary so BR-S17 enforces it, rather than adding an `else`
+- [ ] **BUG-A14 ⚑ — moving body text across the header fence leaves the ratification hash unchanged.** ADR 0006 fixes the canonical form permanently, so this is now-or-never. Measured: **2 `ratified` + 3 `sealed` nodes across 947** — five signatures, re-signable in one command. Chronium's corpus still needs counting before the change lands
+- [ ] **BUG-A16/A17 — the pre-commit hook exits 0 without validating** on a delete-only commit (`--diff-filter=ACM` excludes `D`), and on macOS where `realpath --relative-to` does not exist and the fallback substitutes a guessed prefix. A17 supersedes the Repository Health entry above
+- [ ] **BUG-A18 — the fixture corpus can shrink in silence.** Nothing pins the count, so a deleted fixture leaves `--test` reporting "All fixtures passed" over a smaller corpus. Fix: `fixture_count: 109` beside the existing `schema_version` pin in `nsm/test/CORPUS.yaml`
+
+**Ratchets — the point of the exercise (`plans/…-2026-08-28.md` § Ratchets):**
+- [ ] No module reads a list header field as `.get(k, [])` without `or []` (BUG-A07 — 19 offenders today)
+- [ ] Widen `_RAW_STATUS_READ` so a local rename cannot defeat it (BUG-A10)
+- [ ] `_is_typed_precondition` has exactly one definition — `tools/serialize.py` currently carries a hand copy that agrees today, in the same file BUG-07/08 lived in
+- [ ] **Every entry point that produces a verdict refuses a zero-node scope** (BUG-A03) — the ratchet the last sweep's own lesson called for and did not get
+- [ ] Presence-not-value: no gate is cleared by a key alone (BUG-A04, BUG-A06, and the still-open BUG-33)
+
+**Infrastructure gap this sweep hit:** `requirements-dev.txt` is `pytest` + `pip-audit` only — no coverage plugin, no `hypothesis`, no mutation tester, so neither aiming tool the method calls for was available and targeting was done by hand.
+- [ ] Add `pytest-cov` and `hypothesis` to `requirements-dev.txt`; run a scoped `mutmut` pass over `nsm/_pass3_*.py` and `tools/continuity_*.py` to aim the next sweep. `hypothesis` alone would have found BUG-A08/A09 as one class rather than two instances
+
+**Where the third hunt starts (§ Areas not swept):** `nsm/_meta.py` (441 lines, decides every gate's severity, unread) is now what `_pass3_*` was to the last sweep. `nsm/_variables.py` has now been named as unswept by **two** consecutive hunts. Also unread: `tools/nsm_context.py`, eight `_pass3_*` modules, `_rename.py`, and all of `scripts/`.
+- [ ] **Phase 0 correction for the next hunt:** read `docs/ROADMAP.md` § Repository Health as chartering input. This sweep did not, and re-filed a known open item (BUG-A17) as a find
 
 ---
 
