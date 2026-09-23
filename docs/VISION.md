@@ -398,6 +398,51 @@ A process node that nobody can reach is an orphaned design defect. An approval s
 
 Policy contradictions — two stories making incompatible eligibility claims — are graph failures. Service deserts — entire populations with no reachable path to any benefit — are coverage gaps.
 
+### Deal Closings (M&A, Financing)
+
+The domain already speaks the language. Lawyers call the things that must be true before a deal closes *conditions precedent* — the same idea as a scene's `preconditions`. The closing checklist is a story; each consent, filing, and signature is a scene whose `world_change` satisfies a condition. A condition nothing produces — a third-party consent nobody is assigned to obtain — is an unsatisfiable precondition. Two deal terms that cannot both hold are a `contradicts` edge.
+
+### Incident Runbooks and Disaster Recovery
+
+Characters: on-call engineer, incident commander, service owner.
+Locations: the systems and environments under incident.
+Scenes: detect, contain, fail over, restore, verify, close.
+Conditions: `backups-verified`, `traffic-drained`, `service-restored`.
+
+A runbook step that assumes a state no earlier step creates is an orphaned scene. An emergency path with no terminal "resolved" state is a runbook that can strand the responder mid-incident — the same trap as an exception path with no success state.
+
+### Threat Models and Attack Trees
+
+The attacker is a character. What the attacker already controls is the precondition set; a compromise is a `world_change`. Security controls are rules declaring `applies_to` against the capabilities they protect. An attack path with no rule in effect is an unguarded route; a control that governs nothing reachable is dead weight.
+
+### Safety-Critical Procedures
+
+Aviation checklists, manufacturing changeovers, lockout/tagout. Each check is a scene; "power isolated" is a condition that must hold before "open panel". An out-of-order step is a precondition failure, and a safety rule no procedure applies is an invariant with nothing to govern.
+
+### Construction Sequencing
+
+Inspections are gates: foundation before framing, framing before electrical. This joins up with zoning — the permit is the entry condition for the whole build. Work scheduled before its inspection can pass is unsatisfiable; two trades on the same site at the same time are `runs_parallel_to` with a shared-state conflict.
+
+### Insurance Claims and Benefit Eligibility
+
+Claimant journeys are stories; exclusions are rules. A coverage clause and an exclusion that can both apply to the same case is a `contradicts` edge. A claim type with no reachable path to payout is a coverage gap.
+
+### Clinical Trial Protocols
+
+Eligibility, enrolment, study arm, stopping rules. A study arm no patient can qualify for is unreachable. A rule for stopping the trial early that no scene can trigger is an invariant that never fires.
+
+### Employee Lifecycle and HR Policy
+
+Hire, onboard, review, promote, exit — approvals as scenes. An approval that must be signed off by the person requesting it is a cycle. A role with no promotion path is a character with no reachable next story.
+
+### What Makes a Domain a Good Fit
+
+The graph earns its keep where mistakes are *structural*: steps with gates, rules written by many hands, and failures that come from how the pieces fit together rather than from any one piece. That is exactly what the validator catches — a step that can never be reached, two rules that cannot both be true, a path that never ends, a population with no route through at all.
+
+It is a poor fit where the substance is mostly quantitative (financial models, physical simulations) or has no real sequence (brand or visual design). Those domains have mistakes, but not ones a typed graph can see.
+
+The strongest early candidates are domains where the core idea already has a name in the field — *conditions precedent* in deal closings, *prerequisites* in runbooks and curricula. There, Story Complete is not teaching a new concept; it is enforcing one practitioners already use and currently check by hand.
+
 ---
 
 ## Deterministic Visualized Graphs
@@ -407,6 +452,8 @@ A deterministic graph layout is one where the same structure always produces the
 The design principle: **the graph renders from the structure, not from force-directed physics.** Causal chains (`follows_from`) flow left to right. Parallel paths (`runs_parallel_to`) are vertically aligned. Contradictions (`contradicts`) are rendered in a distinct visual register. Node prominence weights visual size. The same universe viewed on two different machines produces the same layout.
 
 **Chronological layout** is the primary axis. The horizontal axis is time — earlier scenes on the left, later scenes on the right, determined by `follows_from` depth from the root. The vertical axis is populated by character or domain grouping. This gives every universe a natural swimlane layout.
+
+Determinism matters most outside software. In legal, zoning, and compliance work, people currently argue over prose. A layout that is identical for every viewer lets the graph serve as a shared record: a council member, an auditor, and opposing counsel can all point at "this box, left of that box" and mean the same thing.
 
 This is a Phase 4 / Phase 5 design constraint, not an implementation detail.
 
