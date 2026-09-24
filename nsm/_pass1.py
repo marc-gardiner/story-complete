@@ -340,6 +340,43 @@ def _p1_check_sealed(node: NodeFile, issues: list[Issue]) -> None:
         ))
 
 
+# Ratification is DISABLED (decided 2026-09-24, schema v1.20; BR-S19 DISABLED in the
+# catalogue). Source control already records who authorised a change and what changed,
+# and a reviewed pull request is the approval — the per-node signature was turning every
+# edit to a signed node into a re-sign chore for a guarantee review already gives.
+# Switched off, not removed: _p1_check_ratified and the coverage inform below are kept
+# intact so re-enabling is this one line. Re-enabling is a decision, not a fix, and
+# BUG-A14 (text moved across the header fence leaves the hash unchanged) must be fixed
+# before it. nsm-ratify reads this flag to tell its user the signature is not checked.
+RATIFICATION_ENABLED = False
+
+
+def _p1_report_unverified_signatures(nodes: dict[str, NodeFile], carrying: int,
+                                     issues: list[Issue]) -> None:
+    """While ratification is disabled: say that signatures are present and unchecked.
+
+    A `ratified` block is still accepted, so a file can go on asserting "a human approved
+    this content" long after the content moved. Accepting that silently is the
+    accepted-but-not-enforced input ADR 0002 names — a signature nothing checks must not
+    read as an approval something checked. One inform on the universe node, like the
+    coverage inform it replaces; nothing at all when no node carries a block.
+    """
+    if carrying == 0:
+        return
+    universe = next((n for n in nodes.values() if n.node_type == "universe"), None)
+    if universe is None:
+        return
+    total = sum(1 for n in nodes.values() if not n.parse_error)
+    issues.append(Issue(
+        node_id=universe.node_id, pass_num=1, field="ratified", severity="inform",
+        reason=(
+            f"{carrying} of {total} nodes carry a ratified block — ratification is "
+            f"disabled, so none of these signatures is verified (BR-S19 DISABLED)"
+        ),
+        rule_id="schema.ratification-disabled",
+    ))
+
+
 def _p1_check_ratified(node: NodeFile, issues: list[Issue]) -> bool:
     """1l. A ratified block must still match the node it signs (BR-S19).
 
@@ -454,7 +491,8 @@ PASS1_CHECKS: tuple[tuple[str, tuple[str, ...], object, object], ...] = (
     # BR-S19 is invoked by name in run_pass1 rather than through this lambda
     # column: its per-node boolean feeds the universe-level coverage inform,
     # which no other check has. The row keeps its position (emission order is
-    # load-bearing) and its fixture wiring.
+    # load-bearing) and its fixture wiring. While RATIFICATION_ENABLED is False
+    # the row only counts ratified blocks for the not-verified inform.
     ("ratified", ("test.stale-ratification-signature",), None, None),
     ("sealed", ("test.eval-result-mutated",), ("eval_result",),
      lambda n, i: _p1_check_sealed(n, i)),
@@ -470,6 +508,7 @@ PASS1_CHECKS: tuple[tuple[str, tuple[str, ...], object, object], ...] = (
 def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
     issues: list[Issue] = []
     signed = 0
+    carrying = 0
 
     for node in nodes.values():
         # Must come first and short-circuit: every check below reads the header, and a
@@ -481,10 +520,15 @@ def run_pass1(nodes: dict[str, NodeFile]) -> list[Issue]:
             if node_types is not None and node.node_type not in node_types:
                 continue
             if _name == "ratified":
-                if _p1_check_ratified(node, issues):
+                if not RATIFICATION_ENABLED:
+                    carrying += node.header.get("ratified") is not None
+                elif _p1_check_ratified(node, issues):
                     signed += 1
                 continue
             invoke(node, issues)
 
-    _p1_report_signature_coverage(nodes, signed, issues)
+    if RATIFICATION_ENABLED:
+        _p1_report_signature_coverage(nodes, signed, issues)
+    else:
+        _p1_report_unverified_signatures(nodes, carrying, issues)
     return issues

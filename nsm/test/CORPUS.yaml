@@ -10,4 +10,4 @@
 # A fixture that deliberately asserts old-schema behaviour may still declare
 # its own schema_version in expected.yaml; the per-fixture value overrides
 # this one and documents itself by existing.
-schema_version: "1.19"
+schema_version: "1.20"

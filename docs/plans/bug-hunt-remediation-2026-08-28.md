@@ -676,6 +676,13 @@ decides it, taken during the hunt.
    BUG-14 last sweep made exactly this kind of correction under ADR 0006 § One correction
    after an audit returning zero affected nodes. **Recommendation: fix it now** — the
    window closes as signature adoption grows, and the defect is in the trust anchor.
+   **Ruled 2026-09-24: parked.** The ruling went one level up: ratification is not
+   earning its place next to source control, so it was disabled (BR-S19 DISABLED, schema
+   v1.20) rather than repaired. With no signature being checked, adoption cannot grow and
+   the window this recommendation rested on no longer closes. A14 becomes a precondition
+   of ever re-enabling ratification. The repro stays gated. Residual: `sealed` (BR-S21,
+   still ACTIVE) shares the hash, so a pure move of existing text across an
+   eval_result's header fence would not break its seal.
 
 4. **BUG-A09 — what is a legal milestone string?** Nothing in `meta.schema.yaml`
    constrains the format, which is why the comparator is guessing. Either define it
@@ -789,6 +796,7 @@ decides it, taken during the hunt.
 - **Install editable first:** `pip install -e .`, so `nsm-validate` on `PATH` is the
   working tree and not the stale `site-packages` copy that misled two measurements in
   this hunt.
-- **⚑ items needing a ruling before implementation:** BUG-A14, BUG-A09. BUG-A01, A04
-  and A06 were ruled 2026-09-24 — see § Decisions needed. BUG-A02, A03 and A05 are fixed
+- **⚑ items needing a ruling before implementation:** BUG-A09. BUG-A01, A04 and A06
+  were ruled 2026-09-24; BUG-A14 was parked the same day when ratification was
+  disabled — see § Decisions needed. BUG-A02, A03 and A05 are fixed
   (PR #177).

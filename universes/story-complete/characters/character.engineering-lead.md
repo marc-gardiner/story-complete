@@ -21,8 +21,7 @@
   "connections": {
     "appears_in": [
       "story.stakeholder-handoff",
-      "story.continuity-conformance",
-      "story.ratification"
+      "story.continuity-conformance"
     ],
     "shares_scenes_with": [
       "character.spec-author"

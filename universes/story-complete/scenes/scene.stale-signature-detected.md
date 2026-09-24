@@ -2,8 +2,8 @@
 {
   "id": "scene.stale-signature-detected",
   "type": "scene",
-  "version": "1.0",
-  "status": "active",
+  "version": "1.1",
+  "status": "deprecated",
   "owned_by": "story-complete-team",
   "primary_character": "character.engineering-lead",
   "location": "location.validation-pipeline",
@@ -70,6 +70,11 @@
 ```
 
 # Scene: Stale Signature Detected
+
+> **Disabled 2026-09-24 — deprecated, not removed.** Pass 1 no longer blocks on a stale
+> signature (BR-S19 is DISABLED). An edited signed node now validates normally, and the
+> universe gets one inform saying its `ratified` blocks are not checked. See
+> `object.ratification-signer`. Kept as history.
 
 ## Setup
 
