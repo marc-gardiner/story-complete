@@ -69,6 +69,30 @@ def _p1_check_id_prefix(node_id: str, filename: str, issues: list[Issue]) -> Non
             ))
 
 
+def _p1_check_duplicate_id(node: NodeFile, issues: list[Issue]) -> None:
+    """1a'. Node IDs are unique within a universe (BR-S22).
+
+    The loader marks a file whose id an earlier file already claimed, and keeps it under
+    its path so neither file vanishes. Blocking is the only honest answer: two files
+    claiming one identity is not a state any later pass can reason about, and picking
+    one on the author's behalf is how the other went missing (BUG-A05). The same guard
+    already existed for outcome IDs (BR-S20) and manifest test_ids; the graph's own
+    primary key was the one without it.
+    """
+    if not node.duplicate_of:
+        return
+    first, this = node.duplicate_of
+    issues.append(Issue(
+        node_id=node.node_id, pass_num=1, field="id", severity="block",
+        reason=(
+            f"id '{node.node_id}' is declared by two files: {first} and {this} — the "
+            f"id is the graph's primary key, so one would silently replace the other; "
+            f"give each file its own id (BR-S22)"
+        ),
+        rule_id="schema.duplicate-node-id",
+    ))
+
+
 def _p1_check_declared_enums(node_id: str, ntype: str, h: dict, issues: list[Issue]) -> None:
     """1b/1f/1h/1i/1j. Every field with a declared vocabulary is checked (BR-S17).
 
@@ -409,6 +433,8 @@ def _p1_report_signature_coverage(nodes: dict[str, NodeFile], signed: int,
 PASS1_CHECKS: tuple[tuple[str, tuple[str, ...], object, object], ...] = (
     ("id-prefix", ("test.schema-wrong-id-prefix",), None,
      lambda n, i: _p1_check_id_prefix(n.node_id, n.filename, i)),
+    ("duplicate-id", ("test.duplicate-node-id",), None,
+     lambda n, i: _p1_check_duplicate_id(n, i)),
     ("declared-enums",
      ("test.declared-enum-vocabulary", "test.schema-unknown-status",
       "test.rule-invalid-enum", "test.schema-scene-type-invalid",

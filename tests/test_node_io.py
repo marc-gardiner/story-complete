@@ -167,6 +167,35 @@ def test_load_nodes_includes_broken_nodes_despite_tag_filter(tmp_path):
     assert "scene.broken.md" in nodes
 
 
+def _dup(directory: Path, name: str, tags: list) -> None:
+    header = {"id": "scene.dup", "type": "scene", "version": "1.0",
+              "status": "active", "tags": tags}
+    directory.mkdir(parents=True, exist_ok=True)
+    _write_md(directory, name, f"```json\n{json.dumps(header)}\n```\n")
+
+
+def test_load_nodes_keeps_both_files_that_claim_one_id(tmp_path):
+    """BR-S22. Neither file vanishes: the first keeps the id, the later one is keyed
+    by its relative path and names both files for Pass 1 to report."""
+    _dup(tmp_path / "scenes", "scene.a.md", [])
+    _dup(tmp_path / "drafts", "scene.a.md", [])   # same filename, different folder
+    nodes = load_nodes(tmp_path)
+    assert set(nodes) == {"scene.dup", "scenes/scene.a.md"}
+    assert nodes["scene.dup"].duplicate_of is None
+    assert nodes["scenes/scene.a.md"].duplicate_of == ("drafts/scene.a.md",
+                                                       "scenes/scene.a.md")
+
+
+def test_load_nodes_detects_a_duplicate_across_the_tag_filter(tmp_path):
+    """The collision is a fact about the universe on disk, not about the slice loaded.
+    A first claimant the filter excludes still makes the included file a duplicate."""
+    _dup(tmp_path, "scene.first.md", [])
+    _dup(tmp_path, "scene.second.md", ["foo"])
+    nodes = load_nodes(tmp_path, tag_filter="foo")
+    assert list(nodes) == ["scene.second.md"]
+    assert nodes["scene.second.md"].duplicate_of == ("scene.first.md", "scene.second.md")
+
+
 def test_load_nodes_tag_filter(tmp_path):
     for nid, tags in [("scene.tagged", ["foo", "bar"]), ("scene.untagged", [])]:
         header = {"id": nid, "type": "scene", "version": "1.0", "status": "active", "tags": tags}

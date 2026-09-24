@@ -1,0 +1,25 @@
+id: test.duplicate-node-id
+business_rule: [BR-S22]
+description: >
+  Node IDs are unique within a universe (BR-S22). Two scene files, scene.dup-first.md and
+  scene.dup-second.md, both declare id scene.dup-node. The loader keyed the graph on id
+  with no collision guard, so the later file silently replaced the earlier one. Both are
+  now kept, and Pass 1 blocks on the later one in path order, naming both files. Passes
+  2-4 skip because Pass 1 failed: two files claiming one identity is not a state any
+  later pass can reason about.
+
+pass_1_result: fail
+pass_2_result: skip
+pass_3_result: skip
+
+failures:
+  - node_id: scene.dup-node
+    pass: 1
+    field: id
+    severity: block
+    reason: >
+      id 'scene.dup-node' is declared by two files: scene.dup-first.md and
+      scene.dup-second.md (BR-S22)
+
+warnings: []
+informs: []

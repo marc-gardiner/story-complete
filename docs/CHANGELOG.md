@@ -16,6 +16,21 @@ Fixes for BUG-A03, BUG-A05 and BUG-A02 in `docs/plans/bug-hunt-remediation-2026-
 Each fix landed behind its committed repro, which failed first for the diagnosed mechanism
 and is now un-gated as a permanent regression test.
 
+### Added
+- **BR-S22 — node IDs are unique within a universe** (BUG-A05). **Behaviour change: two
+  node files declaring the same `id` are now a blocking Pass 1 failure naming both
+  files.** `load_nodes` keyed the graph on `id` with no collision guard, so the later file
+  in path order silently replaced the earlier one — its world changes, preconditions and
+  connections dropped, no diagnostic. The usual cause is copying a node file and editing
+  the prose before the `id`. Outcome IDs (BR-S20) and manifest `test_id`s already had
+  this guard; the graph's own primary key did not. The loader now keeps both: the first
+  claimant under its id, the later one under its relative path with `duplicate_of` set,
+  and `_p1_check_duplicate_id` blocks on it. Collisions are detected before the tag
+  filter, because a duplicate is a fact about the universe on disk. New fixture
+  `test.duplicate-node-id`. No universe in the corpus holds a duplicate, so no existing
+  verdict changes. Tools that read `load_nodes` without validating (e.g. `nsm-serialize`)
+  now see both files rather than one chosen silently.
+
 ### Fixed
 - **BR-G19 now covers every entry point that produces a verdict** (BUG-A03).
   **Behaviour change: `nsm-validate --universe X` and `nsm-validate --path X` over a
