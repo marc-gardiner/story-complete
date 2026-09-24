@@ -10,6 +10,59 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — bug-hunt remediation: the 2026-08-28 sweep] — 2026-09-24
+
+Fixes for BUG-A03, BUG-A05 and BUG-A02 in `docs/plans/bug-hunt-remediation-2026-08-28.md`.
+Each fix landed behind its committed repro, which failed first for the diagnosed mechanism
+and is now un-gated as a permanent regression test.
+
+### Added
+- **BR-S22 — node IDs are unique within a universe** (BUG-A05). **Behaviour change: two
+  node files declaring the same `id` are now a blocking Pass 1 failure naming both
+  files.** `load_nodes` keyed the graph on `id` with no collision guard, so the later file
+  in path order silently replaced the earlier one — its world changes, preconditions and
+  connections dropped, no diagnostic. The usual cause is copying a node file and editing
+  the prose before the `id`. Outcome IDs (BR-S20) and manifest `test_id`s already had
+  this guard; the graph's own primary key did not. The loader now keeps both: the first
+  claimant under its id, the later one under its relative path with `duplicate_of` set,
+  and `_p1_check_duplicate_id` blocks on it. Collisions are detected before the tag
+  filter, because a duplicate is a fact about the universe on disk. New fixture
+  `test.duplicate-node-id`. No universe in the corpus holds a duplicate, so no existing
+  verdict changes. Tools that read `load_nodes` without validating (e.g. `nsm-serialize`)
+  now see both files rather than one chosen silently.
+
+### Fixed
+- **BR-G19 now covers every entry point that produces a verdict** (BUG-A03).
+  **Behaviour change: `nsm-validate --universe X` and `nsm-validate --path X` over a
+  directory holding no node files now exit 2 instead of reporting `Overall: PASS`, exit
+  0.** BR-G19 landed on the no-flag branch only, and `action.yml` runs the `--universe`
+  form whenever a universe is named — so a spec repo whose named universe was empty (a
+  sparse checkout, a bad merge, a renamed folder) had a required status check passing
+  over zero nodes. All three branches of `_cli._main` now call one guard,
+  `_refuse_empty`, instead of the no-flag branch carrying its own copy. The ratchet
+  `test_every_entry_point_refuses_a_zero_node_scope` runs all three branches, in text
+  and JSON, against an empty directory. `action.yml` needs no change: its validate step
+  runs under `set -euo pipefail`, so exit 2 fails the check.
+- **The pytest extractor no longer discards every class-based test's result** (BUG-A02).
+  `run_suite` rebuilt each result's `test_id` from junit's dotted `classname`, turning
+  `tests/test_x.py::TestG::test_b` into `tests/test_x/TestG.py::test_b`, a path that does
+  not exist. `build_manifest` then filtered `results[]` down to ids in `tests[]`, so those
+  results vanished from every manifest the extractor produced. That filter also meant
+  the checker's own guard against unjoinable results never saw one. Now each junit case
+  is matched to the node id `--collect-only` reported: collected ids are run forwards
+  through pytest's own junit naming, never reverse-parsed. A junit case matching no
+  collected test, or two collected tests junit cannot tell apart, stops extraction. The
+  filter now drops only results for tests left out of `tests[]` because their scene
+  could not be determined. Anything else reaches `parse_manifest`, which refuses it
+  loudly. Also fixed while there: `_load_marked_tests` found a test's function by
+  scanning top-level classes for its name. So a nested-class test was omitted despite
+  naming its scene, and two classes sharing a method name both read the first one's
+  docstring. It now follows the node id's own `Class::Nested::test` path. BUG-A01 (the
+  report claiming `pass` over outcomes it never judged) is **not** addressed here and
+  still needs a ruling. This fix removes its known cause, not the reporting hole.
+
+---
+
 ## [Unreleased — bug-hunt remediation: the 2026-07-21 sweep] — 2026-07-22
 
 Fixes for the findings in `docs/plans/bug-hunt-remediation-2026-07-21.md`. Every fix

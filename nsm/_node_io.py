@@ -73,6 +73,11 @@ class NodeFile:
     # (BR-S18). Such a node carries no id and no usable header — it exists only to be
     # reported by Pass 1, which blocks, so it never reaches a later pass.
     parse_error: Optional[str] = None
+    # Set when an earlier file in the same load already declared this node's id
+    # (BR-S22): (the file that claimed it first, this file), both relative to the loaded
+    # directory. Such a node is kept under its path rather than its id, so neither file
+    # vanishes — it exists to be reported by Pass 1, which blocks.
+    duplicate_of: Optional[tuple[str, str]] = None
 
 
 # ─── Node parsing ────────────────────────────────────────────────────────────
@@ -157,8 +162,16 @@ def load_nodes(directory: Path, tag_filter: Optional[str] = None) -> dict[str, N
     is precisely what is wrong with them. They are included unconditionally: Pass 1
     blocks on them, and because it blocks, Passes 2-4 are skipped and never meet a node
     with an empty header.
+
+    A node whose id an earlier file already claimed (BR-S22) is keyed by its relative
+    path, for the same reason. This was `nodes[node.node_id] = node` with no collision
+    guard, so of two files declaring one id the later silently replaced the earlier —
+    its world changes, preconditions and connections gone with no diagnostic (BUG-A05).
+    Collisions are detected before the tag filter: a duplicate is a fact about the
+    universe on disk, not about the slice being loaded.
     """
     nodes: dict[str, NodeFile] = {}
+    claimed: dict[str, Path] = {}
     for md in sorted(directory.rglob("*.md")):
         node = parse_node(md)
         if node is None:
@@ -169,7 +182,14 @@ def load_nodes(directory: Path, tag_filter: Optional[str] = None) -> dict[str, N
             # becomes an absent one.
             nodes[node.filename] = node
             continue
+        first = claimed.setdefault(node.node_id, md)
+        if first != md:
+            node.duplicate_of = (first.relative_to(directory).as_posix(),
+                                 md.relative_to(directory).as_posix())
         if tag_filter and tag_filter not in node.header.get("tags", []):
+            continue
+        if node.duplicate_of:
+            nodes[node.duplicate_of[1]] = node
             continue
         nodes[node.node_id] = node
     return nodes
