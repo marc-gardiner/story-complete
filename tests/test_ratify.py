@@ -155,9 +155,11 @@ def _write_node(tmp_path: Path) -> Path:
     return p
 
 
-@pytest.mark.scene("scene.node-ratified", asserts=["scene.node-ratified/o1"],
-                   kind="happy-path",
-                   nfr_checks=["rule.determinism-boundary", "rule.schema-conformance"])
+# No `@pytest.mark.scene` markers below: scene.node-ratified and
+# scene.stale-signature-detected were deprecated when ratification was disabled
+# (2026-09-24), and a covering test naming a retired scene is a manifest entry the
+# Continuity plan no longer contains.
+
 def test_sign_writes_matching_signature(tmp_path):
     p = _write_node(tmp_path)
     sha = sign(p, by="Tester", on="2026-07-17")
@@ -166,8 +168,6 @@ def test_sign_writes_matching_signature(tmp_path):
     assert content_hash(p.read_text(encoding="utf-8")) == sha
 
 
-@pytest.mark.scene("scene.node-ratified", asserts=["scene.node-ratified/o3"],
-                   kind="happy-path", nfr_checks=["rule.determinism-boundary"])
 def test_sign_is_idempotent_on_content(tmp_path):
     p = _write_node(tmp_path)
     assert sign(p, by="A", on="2026-07-16") == sign(p, by="B", on="2026-07-17")
@@ -187,10 +187,88 @@ def test_unsign_removes_block(tmp_path):
     assert unsign(p) is False  # not signed -> nothing to remove, reported honestly
 
 
-# ─── The check (BR-S19) end to end against Pass 1 ────────────────────────────
+# ─── Disabled (2026-09-24): signatures are accepted, reported, never verified ─
 
 def _issues_for(tmp_path):
     return run_pass1(load_nodes(tmp_path))
+
+
+def _edited_after_signing(tmp_path) -> Path:
+    p = _write_node(tmp_path)
+    sign(p, by="Tester", on="2026-07-17")
+    p.write_text(p.read_text(encoding="utf-8") + "\nEdited after approval.\n",
+                 encoding="utf-8")
+    return p
+
+
+def test_ratification_is_disabled():
+    """The switch is the decision. Flipping it back is a decision too, and BUG-A14
+    must be fixed first — see nsm/_pass1.py."""
+    from nsm._pass1 import RATIFICATION_ENABLED
+    assert RATIFICATION_ENABLED is False
+
+
+def test_an_edit_to_a_signed_node_is_not_a_finding_while_disabled(tmp_path):
+    """The chore this decision removes: editing a signed node no longer blocks."""
+    _edited_after_signing(tmp_path)
+    assert not [i for i in _issues_for(tmp_path) if i.severity == "block"]
+
+
+def test_an_unverifiable_block_is_not_a_finding_while_disabled(tmp_path):
+    p = tmp_path / "object.bad.md"
+    p.write_text(NODE.replace(
+        '"owned_by": "test"', '"owned_by": "test",\n  "ratified": "yes"'
+    ).replace("object.example", "object.bad"), encoding="utf-8")
+    assert not [i for i in _issues_for(tmp_path) if i.severity == "block"]
+
+
+def test_carried_signatures_are_reported_as_not_verified(tmp_path):
+    """Accepted input that is not enforced says so (ADR 0002): one inform, on the
+    universe node, counting every block present — stale or not, since nothing checks."""
+    _edited_after_signing(tmp_path)
+    (tmp_path / "universe.t.md").write_text(
+        '```json\n{"id": "universe.t", "type": "universe", "version": "1.0",\n'
+        ' "status": "active", "owned_by": "t", "genre": "product-spec",\n'
+        ' "universe_role": "test-fixture"}\n```\n', encoding="utf-8")
+    informs = [i for i in _issues_for(tmp_path)
+               if i.rule_id == "schema.ratification-disabled"]
+    assert len(informs) == 1
+    assert informs[0].severity == "inform" and informs[0].node_id == "universe.t"
+    assert "1 of 2 nodes carry a ratified block" in informs[0].reason
+    assert not [i for i in _issues_for(tmp_path)
+                if i.rule_id == "schema.ratification-coverage"]
+
+
+def test_no_not_verified_inform_when_no_node_carries_a_block(tmp_path):
+    _write_node(tmp_path)
+    (tmp_path / "universe.t.md").write_text(
+        '```json\n{"id": "universe.t", "type": "universe", "version": "1.0",\n'
+        ' "status": "active", "owned_by": "t", "genre": "product-spec",\n'
+        ' "universe_role": "test-fixture"}\n```\n', encoding="utf-8")
+    assert not [i for i in _issues_for(tmp_path) if "ratif" in (i.rule_id or "")]
+
+
+def test_nsm_ratify_says_the_signature_is_not_checked(tmp_path, monkeypatch, capsys):
+    """Signing still works; the signer does not let its user believe it is enforced."""
+    from nsm import _ratify
+    _write_node(tmp_path)
+    monkeypatch.setattr("sys.argv", ["nsm-ratify", "object.example", "--by", "T",
+                                     "--path", str(tmp_path)])
+    assert _ratify.main() == 0
+    out = capsys.readouterr()
+    assert "signed object.example" in out.out
+    assert "ratification is disabled" in out.err
+
+
+# ─── The check (BR-S19) as it would return — switch forced on ─────────────────
+# The check is kept, not removed, so re-enabling must work. Every test below runs with
+# RATIFICATION_ENABLED patched to True; together they are the contract a re-enable
+# restores.
+
+@pytest.fixture(autouse=False)
+def enabled(monkeypatch):
+    import nsm._pass1 as pass1
+    monkeypatch.setattr(pass1, "RATIFICATION_ENABLED", True)
 
 
 def _signed_universe(tmp_path) -> Path:
@@ -203,17 +281,13 @@ def _signed_universe(tmp_path) -> Path:
     return p
 
 
-@pytest.mark.scene("scene.node-ratified", asserts=["scene.node-ratified/o2"],
-                   kind="happy-path", nfr_checks=["rule.schema-conformance"])
-def test_valid_signature_is_silent(tmp_path):
+def test_valid_signature_is_silent(enabled, tmp_path):
     """A signature that still matches its node produces no finding at all."""
     _signed_universe(tmp_path)
     assert not [i for i in _issues_for(tmp_path) if i.severity == "block"]
 
 
-@pytest.mark.scene("scene.node-ratified", asserts=["scene.node-ratified/o4"],
-                   kind="happy-path", nfr_checks=["rule.determinism-boundary"])
-def test_signature_coverage_is_reported_as_an_inform(tmp_path):
+def test_signature_coverage_is_reported_as_an_inform(enabled, tmp_path):
     """The engine reports N of M signed; whether that number is acceptable is policy."""
     _signed_universe(tmp_path)
     informs = [i for i in _issues_for(tmp_path)
@@ -221,11 +295,7 @@ def test_signature_coverage_is_reported_as_an_inform(tmp_path):
     assert len(informs) == 1 and "1 of 2 nodes signed" in informs[0].reason
 
 
-@pytest.mark.scene("scene.stale-signature-detected",
-                   asserts=["scene.stale-signature-detected/o1"],
-                   kind="adversarial",
-                   nfr_checks=["rule.determinism-boundary", "rule.schema-conformance"])
-def test_stale_signature_blocks(tmp_path):
+def test_stale_signature_blocks(enabled, tmp_path):
     p = _write_node(tmp_path)
     sign(p, by="Tester", on="2026-07-17")
     p.write_text(p.read_text(encoding="utf-8") + "\nEdited after approval.\n",
@@ -236,29 +306,20 @@ def test_stale_signature_blocks(tmp_path):
     assert blocks[0].field == "ratified.sha" and blocks[0].severity == "block"
 
 
-@pytest.mark.scene("scene.stale-signature-detected",
-                   asserts=["scene.stale-signature-detected/o2"],
-                   kind="adversarial", nfr_checks=["rule.schema-conformance"])
-def test_unsigned_node_is_not_a_finding(tmp_path):
+def test_unsigned_node_is_not_a_finding(enabled, tmp_path):
     _write_node(tmp_path)
     assert not [i for i in _issues_for(tmp_path)
                 if "ratif" in i.field or "ratif" in (i.rule_id or "")]
 
 
-@pytest.mark.scene("scene.stale-signature-detected",
-                   asserts=["scene.stale-signature-detected/o3"],
-                   kind="adversarial", nfr_checks=["rule.determinism-boundary"])
-def test_matching_signature_produces_no_staleness_finding(tmp_path):
+def test_matching_signature_produces_no_staleness_finding(enabled, tmp_path):
     """The check speaks only when the record and the content disagree."""
     _signed_universe(tmp_path)
     assert not [i for i in _issues_for(tmp_path)
                 if i.rule_id == "schema.stale-ratification-signature"]
 
 
-@pytest.mark.scene("scene.stale-signature-detected",
-                   asserts=["scene.stale-signature-detected/o4"],
-                   kind="adversarial", nfr_checks=["rule.schema-conformance"])
-def test_resigning_the_edited_node_clears_the_block(tmp_path):
+def test_resigning_the_edited_node_clears_the_block(enabled, tmp_path):
     """A fresh sha over the current content restores the claim to truth.
 
     The scene declared this outcome and nothing exercised it — found by tagging.
@@ -275,7 +336,7 @@ def test_resigning_the_edited_node_clears_the_block(tmp_path):
                 if i.rule_id == "schema.stale-ratification-signature"]
 
 
-def test_unverifiable_block_blocks(tmp_path):
+def test_unverifiable_block_blocks(enabled, tmp_path):
     p = tmp_path / "object.bad.md"
     p.write_text(NODE.replace(
         '"owned_by": "test"', '"owned_by": "test",\n  "ratified": "yes"'
@@ -284,7 +345,7 @@ def test_unverifiable_block_blocks(tmp_path):
     assert len(blocks) == 1 and blocks[0].field == "ratified"
 
 
-def test_no_inform_when_nothing_is_signed(tmp_path):
+def test_no_inform_when_nothing_is_signed(enabled, tmp_path):
     """Adoption is additive: a universe that has not opted in gets no new output."""
     _write_node(tmp_path)
     (tmp_path / "universe.t.md").write_text(

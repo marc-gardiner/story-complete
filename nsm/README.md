@@ -38,7 +38,7 @@ validator. Decision rationale lives in [docs/decisions/](../docs/decisions/READM
 | `_pass3.py` | Pass 3 orchestration + `PASS3_CHECKS` registry (checks live in `_pass3_*.py`) |
 | `_pass4.py` | Universe fixture assertions |
 | `_canonical.py` | The fingerprint: `content_hash` (BR-S19), `outcome_block_hash` (BR-CT6, ADR 0006) |
-| `_ratify.py` | `nsm-ratify` — sign / unsign |
+| `_ratify.py` | `nsm-ratify` — sign / unsign. Ratification is DISABLED (BR-S19, 2026-09-24): the block is written but Pass 1 does not verify it — switch is `_pass1.RATIFICATION_ENABLED` |
 | `_node_write.py` | The one way the engine writes a fact into a node header |
 | `_version.py` | Engine + schema version reporting |
 | `check_rule_coverage.py` | BR catalogue ↔ fixture coverage check (runs after `--test`) |

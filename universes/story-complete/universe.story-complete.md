@@ -133,8 +133,8 @@ The seven assertions in this universe's `assertions[]` block express the load-be
 **Active (Continuity — first arm, promoted to the active priority stack):**
 - `object.test-continuity` — spec-to-implementation conformance: deterministic Layers 0-3 (extraction, manifest conformance, reference resolution, assertion matching), delegated Layer 4 (semantic adequacy, warn-only), eval_result write-back with outcome-block hashes
 
-**Active (Ratification — the engine as single signer):**
-- `object.ratification-signer` — `nsm-ratify`: per-node human approval recorded as `ratified: { by, on, sha }`; staleness checked at Pass 1 (BR-S19); coverage reported as an inform
+**Deprecated 2026-09-24 (Ratification — disabled, not removed):**
+- `object.ratification-signer` — `nsm-ratify` still records `ratified: { by, on, sha }`, but the validator no longer verifies it (BR-S19 DISABLED): source control and a reviewed pull request already record who approved what. A universe carrying any `ratified` block gets one inform saying they are not checked. Re-enabling is a decision, and BUG-A14 must be fixed first
 
 All objects are fully specified. Phase 4-6 and Continuity capabilities are authored and in the graph; their delivery is phased but their contracts are complete.
 
