@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.19"
+version: "1.20"
 description: >
   Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,16 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.20": >
+    Ratification disabled (BR-S19 -> DISABLED). The `ratified` field stays valid and
+    nsm-ratify still writes and removes it, but Pass 1 no longer verifies a signature:
+    editing a signed node is not a finding, the unverifiable-block check is off, and the
+    signature-coverage inform is replaced by one inform stating how many ratified blocks
+    the universe carries and that they are not checked. Decided 2026-09-24 — source
+    control already records who authorised a change and what changed, and a reviewed
+    pull request is the approval. No field added or removed; no existing node needs a
+    change. The canonicalization is untouched (BR-S21 and BR-CT6 still consume it).
+    Re-enabling is a decision, and BUG-A14 must be fixed before it.
   "1.19": >
     eval_result.outcome_detail[].result gains `unknown`, and pass_rate is defined over the
     outcomes a layer actually judged. Documentation of what the writer records; no field
@@ -407,6 +417,15 @@ deprecated_semantics:
 ---
 
 ratification_semantics:
+  status: disabled
+  disabled: >
+    Disabled 2026-09-24 (schema v1.20), not removed. Pass 1 accepts a ratified block and
+    does not verify it; a universe carrying any receives one inform saying so, because a
+    signature nothing checks must not read as an approval something checked (ADR 0002).
+    The validation_rules below record the rule as it stood and as it would return;
+    their severities read `disabled` while this status holds. Re-enabling is a decision,
+    not a fix, and BUG-A14 (text moved across the header fence leaves the hash
+    unchanged) must be fixed first.
   description: >
     ratified records a human approval decision on a single node: { by, on, sha }. Signing
     is not authoring — the human reads the node and decides; the engine (nsm-ratify)
@@ -471,14 +490,14 @@ ratification_semantics:
   validation_rules:
     pass_1:
       stale_signature:
-        severity: block
+        severity: disabled  # block when ratification is enabled
         business_rule: BR-S19
         condition: >
           the node carries a ratified block whose sha does not match the node's current
           content hash — the node was edited after it was signed. Resolution is a human
           decision: revert the edit, or re-read the node and re-sign it (nsm-ratify).
       unverifiable_signature:
-        severity: block
+        severity: disabled  # block when ratification is enabled
         business_rule: BR-S19
         condition: >
           the node carries a ratified block that is not an object or has no sha — a
@@ -487,8 +506,14 @@ ratification_semantics:
       unsigned_node:
         severity: none
         condition: "an absent ratified block is not a finding — unsigned is a fact, not a defect"
-      signature_coverage:
+      signatures_not_verified:
         severity: inform
+        condition: >
+          while ratification is disabled: when any node in the universe carries a ratified
+          block, Pass 1 emits one inform on the universe node stating how many do and that
+          they are not verified. Replaces signature_coverage for as long as the status holds.
+      signature_coverage:
+        severity: disabled  # inform when ratification is enabled
         condition: >
           when at least one node in the universe carries a valid ratified block, Pass 1
           emits one inform on the universe node stating N of M nodes signed. The engine
@@ -530,9 +555,10 @@ node_types:
         description: >
           Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
           person signs off the node. sha is the node's content hash at signing time,
-          computed with the ratified block and status field excluded. A sha that no longer
-          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
-          not a finding. See ratification_semantics.
+          computed with the ratified block and status field excluded. DISABLED since v1.20
+          (BR-S19): the block is accepted but not verified — a sha that no longer matches
+          is not a finding, and a universe carrying any ratified block gets one inform
+          saying they are not checked. See ratification_semantics.
         type: object
         example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       aliases:
@@ -618,9 +644,10 @@ node_types:
         description: >
           Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
           person signs off the node. sha is the node's content hash at signing time,
-          computed with the ratified block and status field excluded. A sha that no longer
-          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
-          not a finding. See ratification_semantics.
+          computed with the ratified block and status field excluded. DISABLED since v1.20
+          (BR-S19): the block is accepted but not verified — a sha that no longer matches
+          is not a finding, and a universe carrying any ratified block gets one inform
+          saying they are not checked. See ratification_semantics.
         type: object
         example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       system_state:
@@ -689,9 +716,10 @@ node_types:
         description: >
           Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
           person signs off the node. sha is the node's content hash at signing time,
-          computed with the ratified block and status field excluded. A sha that no longer
-          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
-          not a finding. See ratification_semantics.
+          computed with the ratified block and status field excluded. DISABLED since v1.20
+          (BR-S19): the block is accepted but not verified — a sha that no longer matches
+          is not a finding, and a universe carrying any ratified block gets one inform
+          saying they are not checked. See ratification_semantics.
         type: object
         example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       outcomes:
@@ -780,9 +808,10 @@ node_types:
         description: >
           Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
           person signs off the node. sha is the node's content hash at signing time,
-          computed with the ratified block and status field excluded. A sha that no longer
-          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
-          not a finding. See ratification_semantics.
+          computed with the ratified block and status field excluded. DISABLED since v1.20
+          (BR-S19): the block is accepted but not verified — a sha that no longer matches
+          is not a finding, and a universe carrying any ratified block gets one inform
+          saying they are not checked. See ratification_semantics.
         type: object
         example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       secondary_characters:
@@ -1107,9 +1136,10 @@ node_types:
         description: >
           Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
           person signs off the node. sha is the node's content hash at signing time,
-          computed with the ratified block and status field excluded. A sha that no longer
-          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
-          not a finding. See ratification_semantics.
+          computed with the ratified block and status field excluded. DISABLED since v1.20
+          (BR-S19): the block is accepted but not verified — a sha that no longer matches
+          is not a finding, and a universe carrying any ratified block gets one inform
+          saying they are not checked. See ratification_semantics.
         type: object
         example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       character_gate:
@@ -1257,9 +1287,10 @@ node_types:
         description: >
           Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
           person signs off the node. sha is the node's content hash at signing time,
-          computed with the ratified block and status field excluded. A sha that no longer
-          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
-          not a finding. See ratification_semantics.
+          computed with the ratified block and status field excluded. DISABLED since v1.20
+          (BR-S19): the block is accepted but not verified — a sha that no longer matches
+          is not a finding, and a universe carrying any ratified block gets one inform
+          saying they are not checked. See ratification_semantics.
         type: object
         example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       phase:
@@ -1307,9 +1338,10 @@ node_types:
         description: >
           Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
           person signs off the node. sha is the node's content hash at signing time,
-          computed with the ratified block and status field excluded. A sha that no longer
-          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
-          not a finding. See ratification_semantics.
+          computed with the ratified block and status field excluded. DISABLED since v1.20
+          (BR-S19): the block is accepted but not verified — a sha that no longer matches
+          is not a finding, and a universe carrying any ratified block gets one inform
+          saying they are not checked. See ratification_semantics.
         type: object
         example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       escalation_threshold:
@@ -1374,9 +1406,10 @@ node_types:
         description: >
           Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
           person signs off the node. sha is the node's content hash at signing time,
-          computed with the ratified block and status field excluded. A sha that no longer
-          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
-          not a finding. See ratification_semantics.
+          computed with the ratified block and status field excluded. DISABLED since v1.20
+          (BR-S19): the block is accepted but not verified — a sha that no longer matches
+          is not a finding, and a universe carrying any ratified block gets one inform
+          saying they are not checked. See ratification_semantics.
         type: object
         example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       violated_by:
@@ -1470,9 +1503,10 @@ node_types:
         description: >
           Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
           person signs off the node. sha is the node's content hash at signing time,
-          computed with the ratified block and status field excluded. A sha that no longer
-          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
-          not a finding. See ratification_semantics.
+          computed with the ratified block and status field excluded. DISABLED since v1.20
+          (BR-S19): the block is accepted but not verified — a sha that no longer matches
+          is not a finding, and a universe carrying any ratified block gets one inform
+          saying they are not checked. See ratification_semantics.
         type: object
         example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       fixture_inputs:
@@ -1560,9 +1594,10 @@ node_types:
         description: >
           Human approval record — { by, on, sha } — written by nsm-ratify at the moment a
           person signs off the node. sha is the node's content hash at signing time,
-          computed with the ratified block and status field excluded. A sha that no longer
-          matches the node's current content blocks at Pass 1 (BR-S19); an absent block is
-          not a finding. See ratification_semantics.
+          computed with the ratified block and status field excluded. DISABLED since v1.20
+          (BR-S19): the block is accepted but not verified — a sha that no longer matches
+          is not a finding, and a universe carrying any ratified block gets one inform
+          saying they are not checked. See ratification_semantics.
         type: object
         example: '{ "by": "Priya", "on": "2026-07-17", "sha": "9f2a…" }'
       scoped_overlay:
