@@ -228,6 +228,46 @@ def test_the_empty_root_refusal_survives_json_format(tmp_path):
     assert '"universes": []' not in proc.stdout
 
 
+# ─── Ratchet: every entry point that produces a verdict refuses a zero-node scope ─
+# BR-G19 first landed on the no-flag branch only. `--universe X` and `--path X` over
+# a directory holding no node files printed four green passes and `Overall: PASS`,
+# exit 0 — and action.yml runs the `--universe` form whenever a universe is named
+# (BUG-A03). A fix that reaches one branch and not its siblings is the lesson the
+# 2026-07-21 sweep named and then repeated. This runs every branch, so a fourth
+# entry point that skips the guard fails here rather than in someone's CI.
+
+_ENTRY_POINTS = {
+    "all-universes": [],
+    "universe":      ["--universe", "hollow"],
+    "path":          ["--path", "universes/hollow"],
+}
+
+
+@pytest.mark.parametrize("fmt", ["text", "json"])
+@pytest.mark.parametrize("entry", sorted(_ENTRY_POINTS))
+def test_every_entry_point_refuses_a_zero_node_scope(tmp_path, entry, fmt):
+    # Subdirectories and a README, but no node file — the shape a universe has after
+    # a sparse checkout, a bad merge, or a .gitignore that swallowed the tree.
+    hollow = tmp_path / "universes" / "hollow"
+    (hollow / "scenes").mkdir(parents=True)
+    (hollow / "README.md").write_text("# Not a node\n", encoding="utf-8")
+
+    proc = _validate_in(tmp_path, *_ENTRY_POINTS[entry], "--format", fmt)
+
+    assert proc.returncode == 2, (
+        f"nsm-validate {' '.join(_ENTRY_POINTS[entry]) or '(no flags)'} over a scope "
+        f"holding no node files exited {proc.returncode}. Every entry point that "
+        f"produces a verdict must refuse a zero-node scope (BR-G19, BUG-A03).\n"
+        f"stdout:\n{proc.stdout}\nstderr:\n{proc.stderr}"
+    )
+    assert "BR-G19" in proc.stderr, "the refusal must name the rule it enforces"
+    assert "hollow" in proc.stderr, "the refusal must name the scope it searched"
+    assert "PASS" not in proc.stdout, "no pass verdict may be printed for a scope never loaded"
+    assert '"universes"' not in proc.stdout, (
+        "a machine consumer must not receive a well-formed report over zero nodes"
+    )
+
+
 # ─── The hooks must share the resolution, not re-derive it ───────────────────
 # The original defect lived in the hooks, not the engine: each one independently
 # hardcoded `universes/`, so each one independently no-opped. If they keep their

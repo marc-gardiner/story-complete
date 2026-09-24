@@ -10,6 +10,27 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — bug-hunt remediation: the 2026-08-28 sweep] — 2026-09-24
+
+Fixes for BUG-A03, BUG-A05 and BUG-A02 in `docs/plans/bug-hunt-remediation-2026-08-28.md`.
+Each fix landed behind its committed repro, which failed first for the diagnosed mechanism
+and is now un-gated as a permanent regression test.
+
+### Fixed
+- **BR-G19 now covers every entry point that produces a verdict** (BUG-A03).
+  **Behaviour change: `nsm-validate --universe X` and `nsm-validate --path X` over a
+  directory holding no node files now exit 2 instead of reporting `Overall: PASS`, exit
+  0.** BR-G19 landed on the no-flag branch only, and `action.yml` runs the `--universe`
+  form whenever a universe is named — so a spec repo whose named universe was empty (a
+  sparse checkout, a bad merge, a renamed folder) had a required status check passing
+  over zero nodes. All three branches of `_cli._main` now call one guard,
+  `_refuse_empty`, instead of the no-flag branch carrying its own copy. The ratchet
+  `test_every_entry_point_refuses_a_zero_node_scope` runs all three branches, in text
+  and JSON, against an empty directory. `action.yml` needs no change: its validate step
+  runs under `set -euo pipefail`, so exit 2 fails the check.
+
+---
+
 ## [Unreleased — bug-hunt remediation: the 2026-07-21 sweep] — 2026-07-22
 
 Fixes for the findings in `docs/plans/bug-hunt-remediation-2026-07-21.md`. Every fix
