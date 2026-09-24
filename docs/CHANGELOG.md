@@ -43,6 +43,23 @@ and is now un-gated as a permanent regression test.
   `test_every_entry_point_refuses_a_zero_node_scope` runs all three branches, in text
   and JSON, against an empty directory. `action.yml` needs no change: its validate step
   runs under `set -euo pipefail`, so exit 2 fails the check.
+- **The pytest extractor no longer discards every class-based test's result** (BUG-A02).
+  `run_suite` rebuilt each result's `test_id` from junit's dotted `classname`, turning
+  `tests/test_x.py::TestG::test_b` into `tests/test_x/TestG.py::test_b`, a path that does
+  not exist. `build_manifest` then filtered `results[]` down to ids in `tests[]`, so those
+  results vanished from every manifest the extractor produced. That filter also meant
+  the checker's own guard against unjoinable results never saw one. Now each junit case
+  is matched to the node id `--collect-only` reported: collected ids are run forwards
+  through pytest's own junit naming, never reverse-parsed. A junit case matching no
+  collected test, or two collected tests junit cannot tell apart, stops extraction. The
+  filter now drops only results for tests left out of `tests[]` because their scene
+  could not be determined. Anything else reaches `parse_manifest`, which refuses it
+  loudly. Also fixed while there: `_load_marked_tests` found a test's function by
+  scanning top-level classes for its name. So a nested-class test was omitted despite
+  naming its scene, and two classes sharing a method name both read the first one's
+  docstring. It now follows the node id's own `Class::Nested::test` path. BUG-A01 (the
+  report claiming `pass` over outcomes it never judged) is **not** addressed here and
+  still needs a ruling. This fix removes its known cause, not the reporting hole.
 
 ---
 

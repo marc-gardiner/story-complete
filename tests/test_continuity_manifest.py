@@ -304,3 +304,113 @@ def test_extractor_records_results_when_the_suite_is_run(tmp_path):
     assert parsed["collection_only"] is False
     outcomes = {r["test_id"].split("::")[-1]: r["outcome"] for r in parsed["results"]}
     assert outcomes == {"test_passes": "pass", "test_fails": "fail"}
+
+
+# ── Results carry the id the runner collected (BUG-A02) ──────────────────────
+# run_suite rebuilt each id from junit's dotted classname, so a test in a class became
+# `tests/test_x/TestG.py::test_b` — a path that does not exist — and build_manifest
+# then filtered results[] to ids in tests[], so every class-based test's result was
+# discarded from every manifest while _check_results' guard never saw one.
+
+_SHAPES = (
+    'import pytest\n\n'
+    'def test_module_level():\n'
+    '    """scene.s/o1 — module level."""\n'
+    '    assert True\n\n\n'
+    'class TestGrouped:\n'
+    '    def test_in_a_class(self):\n'
+    '        """scene.s/o2 — class based, and it fails."""\n'
+    '        assert False\n\n'
+    '    class TestNested:\n'
+    '        def test_in_a_nested_class(self):\n'
+    '            """scene.s/o3 — nested class."""\n'
+    '            assert True\n\n'
+    '    @pytest.mark.parametrize("n", [1, 2])\n'
+    '    def test_parametrised(self, n):\n'
+    '        """scene.s/o4 — parametrised inside a class."""\n'
+    '        assert n == 1\n'
+)
+
+
+def test_every_declared_test_joins_to_its_result_whatever_its_shape(tmp_path):
+    """A result the runner observed is not lost because of where the test was written."""
+    from tools.extract_pytest import build_manifest, collect, run_suite
+
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "tests" / "test_shapes.py").write_text(_SHAPES, encoding="utf-8")
+
+    collected, _ = collect(tmp_path, [])
+    results = run_suite(tmp_path, [], tmp_path / "j.xml")
+    parsed = parse_manifest(build_manifest(tmp_path, [], results, now="2026-07-18T00:00:00Z"))
+
+    by_id = {r["test_id"]: r["outcome"] for r in parsed["results"]}
+    assert {t["test_id"] for t in parsed["tests"]} == set(collected)
+    assert by_id == {
+        "tests/test_shapes.py::test_module_level": "pass",
+        "tests/test_shapes.py::TestGrouped::test_in_a_class": "fail",
+        "tests/test_shapes.py::TestGrouped::TestNested::test_in_a_nested_class": "pass",
+        "tests/test_shapes.py::TestGrouped::test_parametrised[1]": "pass",
+        "tests/test_shapes.py::TestGrouped::test_parametrised[2]": "fail",
+    }
+
+
+def test_two_classes_sharing_a_method_name_each_keep_their_own_scene(tmp_path):
+    """The lookup followed the bare function name to the first top-level class that
+    had it, so both tests below read TestA's docstring and claimed scene.a."""
+    from tools.extract_pytest import build_manifest
+
+    (tmp_path / "test_thing.py").write_text(
+        'class TestA:\n'
+        '    def test_same(self):\n'
+        '        """scene.a/o1 — A."""\n'
+        '        assert True\n\n\n'
+        'class TestB:\n'
+        '    def test_same(self):\n'
+        '        """scene.b/o1 — B."""\n'
+        '        assert True\n',
+        encoding="utf-8",
+    )
+    parsed = parse_manifest(build_manifest(tmp_path, [], now="2026-07-18T00:00:00Z"))
+    assert {t["test_id"]: t["scene"] for t in parsed["tests"]} == {
+        "test_thing.py::TestA::test_same": "scene.a",
+        "test_thing.py::TestB::test_same": "scene.b",
+    }
+
+
+def test_a_result_for_a_test_omitted_for_want_of_a_scene_is_left_out(tmp_path):
+    """The one legitimate omission: the test itself was left out of tests[] because
+    its scene could not be determined, so its result has nothing to join to."""
+    from tools.extract_pytest import build_manifest, run_suite
+
+    (tmp_path / "test_thing.py").write_text(
+        'def test_mapped():\n'
+        '    """scene.s/o1 — mapped."""\n'
+        '    assert True\n'
+        'def test_unmapped():\n'
+        '    """Names no scene."""\n'
+        '    assert True\n',
+        encoding="utf-8",
+    )
+    results = run_suite(tmp_path, [], tmp_path / "j.xml")
+    parsed = parse_manifest(build_manifest(tmp_path, [], results, now="2026-07-18T00:00:00Z"))
+    assert [r["test_id"] for r in parsed["results"]] == ["test_thing.py::test_mapped"]
+
+
+def test_a_result_that_joins_nothing_collected_is_not_dropped_in_silence(tmp_path):
+    """The filter is what turned the checker's loud refusal into silence. A result
+    for a test the runner never collected is an extractor defect, and the manifest
+    must carry it to parse_manifest rather than discard it."""
+    from tools.extract_pytest import build_manifest
+
+    (tmp_path / "test_thing.py").write_text(
+        'def test_one():\n'
+        '    """scene.s/o1 — one."""\n'
+        '    assert True\n',
+        encoding="utf-8",
+    )
+    stray = {"test_id": "test_thing/Nowhere.py::test_one", "outcome": "fail",
+             "duration_ms": 1}
+    manifest = build_manifest(tmp_path, [], [stray], now="2026-07-18T00:00:00Z")
+    assert stray in manifest["results"]
+    with pytest.raises(ManifestError, match="not in tests"):
+        parse_manifest(manifest)
