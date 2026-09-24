@@ -35,7 +35,7 @@
     },
     {
       "id": "signatures-reported",
-      "description": "Every ratified signature the rename invalidated is named in the result and left broken, so Pass 1 blocks until a human renews it"
+      "description": "Every ratified signature the rename invalidated is named in the result and left broken — never renewed on the author's behalf"
     }
   ],
   "expected_outcomes": [

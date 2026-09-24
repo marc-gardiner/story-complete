@@ -18,6 +18,11 @@ drift apart by construction.
 The command deliberately does NOT touch `status`. Approval is orthogonal to authoring
 completeness; the presence of the block is the ratification state, and a universe
 opts in one node at a time. An unsigned node is a fact, not a defect.
+
+Ratification is DISABLED (2026-09-24; see _pass1.RATIFICATION_ENABLED). The command
+still writes and removes the block, but the validator does not verify it, and every
+signing run says so — a signature written with no notice that nothing will check it
+would be the same accepted-but-not-enforced input the validator's own inform names.
 """
 
 if __package__ in (None, ""):  # executed as a script: python nsm/_ratify.py
@@ -42,7 +47,13 @@ from ._common import resolve_root_or_exit
 from ._node_io import parse_node
 from ._node_write import read_node, write_node
 from ._node_write import rewrite_header as _rewrite_header
+from ._pass1 import RATIFICATION_ENABLED
 from ._version import version_string
+
+_DISABLED_NOTICE = (
+    "note: ratification is disabled (BR-S19) — the validator does not verify this "
+    "signature, so editing the node later will not be reported"
+)
 
 
 def _default_by() -> str:
@@ -164,6 +175,8 @@ def main() -> int:
     print(f"signed {args.node_id}  by {by}  on {on}")
     print(f"  sha {sha}")
     print(f"  ({path})")
+    if not RATIFICATION_ENABLED:
+        print(_DISABLED_NOTICE, file=sys.stderr)
     return 0
 
 

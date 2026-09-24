@@ -2,8 +2,8 @@
 {
   "id": "scene.node-ratified",
   "type": "scene",
-  "version": "1.0",
-  "status": "active",
+  "version": "1.1",
+  "status": "deprecated",
   "owned_by": "story-complete-team",
   "primary_character": "character.engineering-lead",
   "location": "location.review-session",
@@ -62,6 +62,10 @@
 ```
 
 # Scene: Node Ratified
+
+> **Disabled 2026-09-24 — deprecated, not removed.** `nsm-ratify` still writes the block,
+> but nothing checks it any more, and the signature-coverage inform is gone (BR-S19 is
+> DISABLED). See `object.ratification-signer`. Kept as history.
 
 ## Setup
 
