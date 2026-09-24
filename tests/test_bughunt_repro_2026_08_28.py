@@ -202,7 +202,6 @@ def test_extractor_results_join_class_based_tests():
 # branch of _cli._main only. The --universe and --path branches load zero nodes and
 # report Overall: PASS, exit 0. action.yml runs the --universe form.
 
-@bughunt
 @pytest.mark.parametrize("mode", ["universe", "path"])
 def test_validating_an_empty_universe_is_not_a_pass(mode):
     repo = Path(tempfile.mkdtemp())

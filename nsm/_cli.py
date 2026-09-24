@@ -294,6 +294,31 @@ def _check_perspective_compat(nodes: dict[str, NodeFile],
     return False
 
 
+# ─── BR-G19 — a run that validated nothing is not a pass ─────────────────────
+
+def _refuse_empty(scope, what: str) -> Optional[int]:
+    """Exit 2 when `scope` is empty, naming `what` was searched; None otherwise.
+
+    One guard for every branch of _main that produces a verdict. The rule first landed
+    on the all-universes branch alone, and `--universe X` / `--path X` over a directory
+    holding no node files went on printing four green passes and `Overall: PASS`, exit
+    0 — while action.yml runs the `--universe` form whenever a universe is named
+    (BUG-A03). A second copy of the check is how that happened; a shared one is the fix.
+
+    Exit 2, not 1: the engine cannot tell you anything trustworthy about a scope it
+    never loaded, which is BR-G12's reservation for that code — a different answer from
+    "this repo has a problem" (exit 1), and the caller needs to tell them apart.
+    """
+    if scope:
+        return None
+    print(f"Error: {what}.\n"
+          "  Refusing to report success on a run that validated nothing — a "
+          "validator that silently checks nothing is worse than no validator, "
+          "because it is trusted (BR-G19).",
+          file=sys.stderr)
+    return 2
+
+
 # ─── CLI entry point ──────────────────────────────────────────────────────────
 
 def main() -> int:
@@ -410,6 +435,9 @@ def _main() -> int:
             return 1
         name = args.universe or target.name
         nodes = load_nodes(target)
+        refused = _refuse_empty(nodes, f"path '{args.path}' holds no node files")
+        if refused is not None:
+            return refused
         if not _check_perspective_compat(nodes, perspective):
             return 1
         result = validate_universe(nodes, as_of=args.as_of, depth=args.depth,
@@ -439,6 +467,10 @@ def _main() -> int:
                   f"in {UNIVERSES_DIR}", file=sys.stderr)
             return 1
         nodes = load_nodes(target)
+        refused = _refuse_empty(
+            nodes, f"universe '{args.universe}' at {target} holds no node files")
+        if refused is not None:
+            return refused
         if not _check_perspective_compat(nodes, perspective):
             return 1
         result = validate_universe(nodes, as_of=args.as_of, depth=args.depth,
@@ -487,23 +519,17 @@ def _main() -> int:
         if _overall(result) == "fail":
             overall_exit = 1
 
-    # BR-G19 — a run that validated nothing is not a pass. `UNIVERSES_DIR.exists()`
-    # is true of an EMPTY universes/, so the loop above ran zero times and this
-    # function used to return 0 having printed nothing at all. action.yml issues this
-    # exact command when no universe is named, which made a required status check
-    # green over no nodes. Exit 2, the same code as an unresolvable root: both mean
-    # the engine cannot tell you anything trustworthy about this repo, which is a
-    # different answer from "this repo has a problem" (exit 1).
-    if not collected:
-        detail = (f" ({len(hollow)} director{'y' if len(hollow) == 1 else 'ies'} "
-                  f"present but holding no node files: {', '.join(sorted(hollow))})"
-                  if hollow else "")
-        print(f"Error: no universe under {UNIVERSES_DIR} yielded any nodes{detail}.\n"
-              "  Refusing to report success on a run that validated nothing — a "
-              "validator that silently checks nothing is worse than no validator, "
-              "because it is trusted (BR-G19).",
-              file=sys.stderr)
-        return 2
+    # BR-G19 — `UNIVERSES_DIR.exists()` is true of an EMPTY universes/, so the loop
+    # above ran zero times and this function used to return 0 having printed nothing
+    # at all. action.yml issues this exact command when no universe is named, which
+    # made a required status check green over no nodes.
+    detail = (f" ({len(hollow)} director{'y' if len(hollow) == 1 else 'ies'} "
+              f"present but holding no node files: {', '.join(sorted(hollow))})"
+              if hollow else "")
+    refused = _refuse_empty(
+        collected, f"no universe under {UNIVERSES_DIR} yielded any nodes{detail}")
+    if refused is not None:
+        return refused
 
     for name in sorted(hollow):
         print(f"Warning: {UNIVERSES_DIR / name} holds no node files — nothing in it "
