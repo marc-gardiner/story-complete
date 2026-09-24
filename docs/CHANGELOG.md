@@ -10,6 +10,56 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — ratification disabled] — 2026-09-24
+
+Ratification is not earning its place. Source control already records who authorised a
+change and what changed, and a reviewed pull request is the approval, tied to real
+accounts, where a signature's `by` is free text. What a signature added on top was a
+per-node check that approved content had not moved. In practice that turned every edit
+to a signed node into a re-sign chore. Switched off, not removed.
+
+### Added
+- **`DISABLED` rule status** in `docs/BUSINESS-RULES.md`: implemented and kept, switched
+  off by a recorded decision, not enforced and not required to have a covering fixture.
+  `nsm/check_rule_coverage.py` excludes it alongside GAP and DEPRECATED.
+- **A Pass 1 inform when signatures are present but unchecked**
+  (`schema.ratification-disabled`): one inform on the universe node, e.g. *"2 of 4 nodes
+  carry a ratified block — ratification is disabled, so none of these signatures is
+  verified"*. A universe with no `ratified` block sees nothing. Accepted input that is not
+  enforced has to say so (ADR 0002).
+- `nsm-ratify` prints a notice on every signing run saying the validator will not verify
+  the signature.
+
+### Changed
+- **BR-S19 is DISABLED. Behaviour change: editing a node that carries a `ratified` block
+  is no longer a Pass 1 block, and neither is a malformed `ratified` block.** The
+  "N of M nodes signed" coverage inform is replaced by the inform above. The switch is
+  `nsm/_pass1.RATIFICATION_ENABLED`; `_p1_check_ratified` and the coverage inform are
+  kept intact, and `tests/test_ratify.py` still runs their whole contract with the switch
+  forced on, so switching back is proven to work. Re-enabling is a decision, not a fix,
+  and BUG-A14 must be fixed first.
+- **Schema v1.20.** `ratification_semantics` gains `status: disabled`, and its
+  `stale_signature`, `unverifiable_signature` and `signature_coverage` severities read
+  `disabled`. The `ratified` field description on every node type says it is accepted but
+  not verified. No field added or removed; no existing node needs a change. The
+  canonicalization is untouched: BR-S21 (`sealed`) and BR-CT6 still use it, and BR-S21
+  stays ACTIVE because it protects evidence, not approval. The corpus pin and the
+  generated authoring guide follow.
+- Self-model: `object.ratification-signer`, `story.ratification`, `scene.node-ratified`
+  and `scene.stale-signature-detected` are `deprecated`. `object.nsm-validator` replaces
+  `stale-signature-blocked` and `signature-coverage-reported` with `signatures-not-verified`.
+  Active references to the retired story are removed, so no BR-DP2 warning is left.
+- `test.stale-ratification-signature` now proves the check is off: the stale node
+  passes, and Passes 2–3 run and report the findings the old Pass 1 block used to hide.
+- BR-W2 is unchanged — `nsm-rename` still never renews a signature it invalidates;
+  `tests/test_rename.py` proves the broken signature would block with the switch on.
+
+### Removed
+- The Chronium migration item (re-sign 11 nodes under the engine hash). There is nothing
+  to migrate to while the engine does not check signatures.
+
+---
+
 ## [Unreleased — bug-hunt remediation: the 2026-08-28 sweep] — 2026-09-24
 
 Fixes for BUG-A03, BUG-A05 and BUG-A02 in `docs/plans/bug-hunt-remediation-2026-08-28.md`.

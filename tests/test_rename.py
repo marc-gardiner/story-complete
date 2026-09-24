@@ -177,9 +177,14 @@ def test_ratified_signatures_are_reported_not_renewed(universe, monkeypatch):
     nodes = load_nodes(universe)
     signed = nodes["story.main"].header["ratified"]
     assert signed["by"] == "someone", "the rename must not re-sign on the author's behalf"
+    # Ratification is disabled (2026-09-24), so nothing blocks on the broken signature
+    # today. BR-W2's guarantee is that the rename leaves it broken rather than renewed,
+    # which is what makes it block the moment the check is switched back on.
+    import nsm._pass1 as pass1
+    monkeypatch.setattr(pass1, "RATIFICATION_ENABLED", True)
     blocks = [i for i in run_pass1(nodes)
               if i.severity == "block" and i.node_id == "story.main"]
-    assert blocks, "a broken signature must still block at Pass 1 (BR-S19)"
+    assert blocks, "a broken signature must block at Pass 1 when BR-S19 is enabled"
 
 
 def test_dry_run_writes_nothing(universe):

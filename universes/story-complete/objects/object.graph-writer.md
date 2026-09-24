@@ -42,7 +42,7 @@ It exists because renaming was the one structural edit with no answer. An author
 
 **It does not own every write, and does not claim to.** A hand edit in an editor, a find-and-replace, and above all a merge resolution all reach the repository without passing any API. Two branches can each hold a valid graph and merge into one with a dangling reference, with no write path violated. That is why the validator remains the gate and why this is a *preferred* path rather than an exclusive one. What a graph-mediated write buys is that the edits it performs are complete, so a class of error stops being introduced rather than merely being caught.
 
-**It does not re-sign.** A rename changes node content, which invalidates any `ratified` signature on the renamed node and on every node that referenced it. The invalidated signatures are reported by name and left broken, so Pass 1 blocks until a human renews them. Renewing on the author's behalf would record an approval nobody gave.
+**It does not re-sign.** A rename changes node content, which invalidates any `ratified` signature on the renamed node and on every node that referenced it. The invalidated signatures are reported by name and left broken. Renewing on the author's behalf would record an approval nobody gave. (Since ratification was disabled on 2026-09-24, Pass 1 no longer blocks on a broken signature, so the report is information rather than a gate; the rule against forging an approval stands either way.)
 
 **It does not rewrite prose.** A node ID in prose is documentation, and blind replacement through free text is how a rename corrupts a sentence. Occurrences are counted and reported for the author to review.
 
