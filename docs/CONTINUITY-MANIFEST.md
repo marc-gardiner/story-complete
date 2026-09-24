@@ -164,3 +164,14 @@ outcome ID each test covers in its docstring).
 An extractor that cannot determine a test's scene must **omit the test**, not guess. A
 guessed mapping produces a green Layer 2 over a suite that does not cover what the report
 claims — which is the failure this whole layer exists to prevent.
+
+**A result carries the id the runner collected, and is never dropped in silence.** The
+first rule applies to results as much as to tests. The reference extractor once rebuilt
+each result's `test_id` from junit's dotted `classname`, so a test inside a class became
+`tests/test_x/TestG.py::test_b`, a path that does not exist. It then filtered `results[]`
+down to ids present in `tests[]`, and every class-based test's result disappeared from
+every manifest it produced (BUG-A02). The `results[]` guard above would have refused
+that manifest loudly, but the filter meant it never saw one. Now each junit case is
+matched back to the node id `--collect-only` reported. The only results left out are
+those for tests the extractor omitted because it could not tell their scene. A result
+that matches nothing the runner collected stops extraction.

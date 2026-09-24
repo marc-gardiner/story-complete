@@ -158,7 +158,6 @@ def test_conformance_never_claims_pass_over_unjudged_outcomes():
 # discarded — and that filter is what turns _check_results' loud ManifestError into
 # silence.
 
-@bughunt
 def test_extractor_results_join_class_based_tests():
     from tools.extract_pytest import build_manifest, collect, run_suite
 
