@@ -2,8 +2,8 @@
 {
   "id": "story.ratification",
   "type": "story",
-  "version": "1.0",
-  "status": "active",
+  "version": "1.1",
+  "status": "deprecated",
   "owned_by": "story-complete-team",
   "character": "character.engineering-lead",
   "story_type": "core-journey",
@@ -38,6 +38,11 @@
 ```
 
 # Story: Ratification
+
+> **Disabled 2026-09-24 — deprecated, not removed.** This journey is no longer part of
+> managing a universe. Source control records who authorised a change and what changed, and
+> a reviewed pull request is the approval. The validator no longer checks signatures
+> (BR-S19 is DISABLED). See `object.ratification-signer`. Kept as history.
 
 ## The Journey
 

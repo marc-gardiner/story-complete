@@ -47,13 +47,6 @@ warnings:
     reason: >
       story has follows_from connections — verify that story delivers standalone value
       if prior stories are deferred (INVEST I criterion)
-  - node_id: story.ratification
-    pass: 3
-    field: connections.follows_from
-    severity: warn
-    reason: >
-      story has follows_from connections — verify that story delivers standalone value
-      if prior stories are deferred (INVEST I criterion)
   - node_id: story.stakeholder-handoff
     pass: 3
     field: connections.follows_from

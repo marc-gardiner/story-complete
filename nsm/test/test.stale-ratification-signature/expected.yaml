@@ -1,42 +1,76 @@
 id: test.stale-ratification-signature
 business_rule: [BR-S19]
 description: >
-  A signature must still match the node it sits on (BR-S19). Three objects and the
-  universe node exercise the whole rule, including its deliberate limits:
+  BR-S19 is DISABLED (decided 2026-09-24, schema v1.20). This fixture used to prove the
+  check fired; it now proves the check is off, and that switching it off is stated rather
+  than silent. The node set is unchanged:
 
     object.signed-stale   — carries a ratified block whose sha does not match the node's
                             current content hash; the node was edited after it was signed.
-                            Pass 1 blocks naming the node and ratified.sha. This is the
-                            only false claim in the model and the only thing that blocks.
-    object.signed-valid   — signed and untouched since; sha matches. A valid signature is
-                            silent. This node also proves the exclusions: the sha was
-                            computed with ratified and status excluded, which is why
-                            writing the signature into the file did not invalidate it.
-    object.unsigned       — no ratified block at all. NOT a finding: an unsigned node is
-                            unsigned, which is a fact, not a defect. The rule is
-                            deliberately narrower than the gap it addresses.
+                            This USED to block at Pass 1 on ratified.sha. Disabled, it
+                            validates like any other node — no Pass 1 finding.
+    object.signed-valid   — signed and untouched since. Silent, as it always was.
+    object.unsigned       — no ratified block. Silent, as it always was.
 
-  Because at least one node carries a valid signature, Pass 1 emits the coverage inform
-  on the universe node (1 of 4 nodes signed) — the engine reports the number, the
-  consuming repo's CI sets the bar. A universe with no signatures never receives the
-  inform: adoption is additive and a universe that has not opted in stays untouched.
+  Pass 1 emits one inform on the universe node: 2 of the 4 nodes carry a ratified block
+  and none is verified. Accepted input that is not enforced has to say so (ADR 0002) — a
+  signature nothing checks must not read as an approval something checked. It replaces the
+  old "N of M nodes signed" coverage inform, which counted only VALID signatures and so
+  could not be computed without doing the verification that is now off.
 
-  Passes 2-4 skip because Pass 1 failed.
+  Because Pass 1 no longer fails, Passes 2 and 3 run. Pass 3's warns are the ordinary
+  coverage findings for three objects with no scenes, plus the test-fixture role inform —
+  nothing about ratification. They were always true; the old Pass 1 block hid them.
 
-pass_1_result: fail
-pass_2_result: skip
-pass_3_result: skip
+  Re-enabling BR-S19 is a decision, not a fix, and BUG-A14 must be fixed first. When it is
+  re-enabled this fixture flips back: object.signed-stale blocks on ratified.sha.
 
-failures:
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
   - node_id: object.signed-stale
-    pass: 1
-    field: ratified.sha
-    severity: block
+    pass: 3
+    field: connections.scenes
+    severity: warn
     reason: >
-      ratified.sha does not match the node's current content hash — the node was edited
-      after it was signed (BR-S19)
-
-warnings: []
+      object.signed-stale is not referenced as the 'object' field of any scene in the
+      universe — no eval coverage
+  - node_id: object.signed-valid
+    pass: 3
+    field: connections.scenes
+    severity: warn
+    reason: >
+      object.signed-valid is not referenced as the 'object' field of any scene in the
+      universe — no eval coverage
+  - node_id: object.unsigned
+    pass: 3
+    field: connections.scenes
+    severity: warn
+    reason: >
+      object.unsigned is not referenced as the 'object' field of any scene in the
+      universe — no eval coverage
+  - node_id: object.signed-stale
+    pass: 3
+    field: connections.scenes
+    severity: warn
+    reason: >
+      object.signed-stale has no adversarial scene (BR-I6)
+  - node_id: object.signed-valid
+    pass: 3
+    field: connections.scenes
+    severity: warn
+    reason: >
+      object.signed-valid has no adversarial scene (BR-I6)
+  - node_id: object.unsigned
+    pass: 3
+    field: connections.scenes
+    severity: warn
+    reason: >
+      object.unsigned has no adversarial scene (BR-I6)
 
 informs:
   - node_id: universe.ratification-fixture
@@ -44,4 +78,11 @@ informs:
     field: ratified
     severity: inform
     reason: >
-      signature coverage: 1 of 4 nodes signed
+      2 of 4 nodes carry a ratified block — ratification is disabled, so none of these
+      signatures is verified (BR-S19 DISABLED)
+  - node_id: universe.ratification-fixture
+    pass: 3
+    field: universe_role
+    severity: inform
+    reason: >
+      test-fixture universe — purpose-built to exercise specific validator behaviour

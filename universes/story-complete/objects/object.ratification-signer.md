@@ -2,8 +2,8 @@
 {
   "id": "object.ratification-signer",
   "type": "object",
-  "version": "1.0",
-  "status": "active",
+  "version": "1.1",
+  "status": "deprecated",
   "owned_by": "story-complete-team",
   "outcomes": {
     "node-signed": "the engine records a human approval decision on a node as a ratified block — { by, on, sha } — where sha is a content hash of the node taken at signing time, computed with the ratified block and the status field excluded; re-signing or a status flip never invalidates a signature, a content edit always does",
@@ -23,6 +23,14 @@
 ```
 
 # Object: The Ratification Signer
+
+> **Disabled 2026-09-24 — this capability is deprecated, not removed.** Ratification was
+> not earning its place: source control already records who authorised a change and what
+> changed, and a reviewed pull request is the approval. `nsm-ratify` still writes and
+> removes the block, but the validator no longer verifies it (BR-S19 is DISABLED), and a
+> universe carrying any `ratified` block gets one inform saying so. Re-enabling is a
+> decision, and it must fix BUG-A14 first. The rest of this node describes the capability
+> as it stood, kept as history.
 
 ## What This Does
 

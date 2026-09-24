@@ -654,6 +654,9 @@ decides it, taken during the hunt.
    from `answered` whenever anything is unknown — honest, one-line, no schema growth;
    (c) go per-scene — most precise, a `1.2`. **Recommendation: (b)**, with (a)'s
    `conformance_unknown` fix landing regardless.
+   **Ruled 2026-09-24: (b).** Implement fixes 1 and 2 in § BUG-A01, and drop
+   `"pass/fail"` from `answered` whenever `conformance_unknown` is non-empty. No
+   per-scene `answered`, no report version 1.2.
 
 2. **BUG-A04 — does a `contradicts` resolution require a note on both endpoints?**
    The self-model says both; the code checks one. **Measured:** across all eight
@@ -661,6 +664,9 @@ decides it, taken during the hunt.
    deliberate ones in `universes/requirements-conflict/`, which the `contract` genre
    downgrades to warn by design. So **either ruling changes zero existing verdicts** —
    this is a free choice about which document is right, not a migration.
+   **Ruled 2026-09-24: both scenes.** A `contradicts` edge is cleared only when *both*
+   endpoint scenes carry a non-empty (after `.strip()`) `resolution_note`. The self-model
+   sentence at `scene.contradiction-flagged.md:88` is right; the code grows to match it.
 
 3. **BUG-A14 — fix the canonicalization fence boundary, given ADR 0006's permanence?**
    **Measured:** of 947 hashable nodes in this repo, **2 carry `ratified` and 3 carry
@@ -670,6 +676,13 @@ decides it, taken during the hunt.
    BUG-14 last sweep made exactly this kind of correction under ADR 0006 § One correction
    after an audit returning zero affected nodes. **Recommendation: fix it now** — the
    window closes as signature adoption grows, and the defect is in the trust anchor.
+   **Ruled 2026-09-24: parked.** The ruling went one level up: ratification is not
+   earning its place next to source control, so it was disabled (BR-S19 DISABLED, schema
+   v1.20) rather than repaired. With no signature being checked, adoption cannot grow and
+   the window this recommendation rested on no longer closes. A14 becomes a precondition
+   of ever re-enabling ratification. The repro stays gated. Residual: `sealed` (BR-S21,
+   still ACTIVE) shares the hash, so a pure move of existing text across an
+   eval_result's header fence would not break its seal.
 
 4. **BUG-A09 — what is a legal milestone string?** Nothing in `meta.schema.yaml`
    constrains the format, which is why the comparator is guessing. Either define it
@@ -685,6 +698,11 @@ decides it, taken during the hunt.
    for a scene's `primary_character` / `location` / `object`, but the required-field check
    is generic across node types and a blanket change will move fixture expectations.
    Recommendation: block, and audit first with `grep -l '": *null' universes/**/*.md`.
+   **Ruled 2026-09-24: block.** The spirit of a required field is a concrete value, so
+   "present but empty" (`null`, `""`, `[]`, `{}`) blocks at Pass 1, worded differently from
+   "absent". Measured 2026-09-24: no scene in any universe has a null or empty
+   `primary_character`, `location` or `object`. The generic required-field change still
+   needs its corpus check across the other node types before landing.
 
 ---
 
@@ -778,5 +796,7 @@ decides it, taken during the hunt.
 - **Install editable first:** `pip install -e .`, so `nsm-validate` on `PATH` is the
   working tree and not the stale `site-packages` copy that misled two measurements in
   this hunt.
-- **⚑ items needing a ruling before implementation:** BUG-A01, BUG-A04, BUG-A14,
-  BUG-A09, BUG-A06 (minor).
+- **⚑ items needing a ruling before implementation:** BUG-A09. BUG-A01, A04 and A06
+  were ruled 2026-09-24; BUG-A14 was parked the same day when ratification was
+  disabled — see § Decisions needed. BUG-A02, A03 and A05 are fixed
+  (PR #177).

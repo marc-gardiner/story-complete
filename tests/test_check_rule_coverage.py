@@ -59,6 +59,27 @@ def test_extract_excludes_deprecated_rules(tmp_path):
     assert "BR-SC2" in machine_ids
 
 
+def test_extract_excludes_disabled_rules(tmp_path):
+    """DISABLED: implemented and kept, switched off by a recorded decision (BR-S19,
+    2026-09-24). Not enforced, so not required to have a covering fixture."""
+    catalog = tmp_path / "BUSINESS-RULES.md"
+    catalog.write_text(textwrap.dedent("""\
+        | BR-SC1 | rule text | SEV-1 | condition | fixture | DISABLED |
+        | BR-SC2 | rule text | SEV-2 | condition | fixture | ACTIVE |
+    """))
+    all_ids, machine_ids, gap_ids = extract_br_ids_from_catalog(catalog)
+    assert "BR-SC1" in all_ids and "BR-SC1" in gap_ids
+    assert "BR-SC1" not in machine_ids
+    assert "BR-SC2" in machine_ids
+
+
+def test_the_live_catalogue_lists_br_s19_as_disabled():
+    from pathlib import Path as _P
+    catalog = _P(__file__).resolve().parent.parent / "docs" / "BUSINESS-RULES.md"
+    _all, machine_ids, gap_ids = extract_br_ids_from_catalog(catalog)
+    assert "BR-S19" in gap_ids and "BR-S19" not in machine_ids
+
+
 def test_extract_empty_catalog(tmp_path):
     catalog = tmp_path / "BUSINESS-RULES.md"
     catalog.write_text("# No rules here\n")
