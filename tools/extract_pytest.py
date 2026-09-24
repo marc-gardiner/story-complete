@@ -117,7 +117,6 @@ def _load_marked_tests(project: Path, node_ids: list[str]) -> dict[str, dict]:
         module_path = project / path_part
         if not module_path.exists():
             continue
-        func_name = test_part.split("[")[0].split("::")[-1]
         try:
             spec = importlib.util.spec_from_file_location(
                 f"_ct_{abs(hash(str(module_path)))}", module_path
@@ -130,12 +129,16 @@ def _load_marked_tests(project: Path, node_ids: list[str]) -> dict[str, dict]:
             # A module that will not import cannot be described. Omitting it is honest;
             # inventing an entry for it is the guess this extractor refuses to make.
             continue
-        func = getattr(module, func_name, None)
-        if func is None:
-            for attr in vars(module).values():
-                if isinstance(attr, type) and hasattr(attr, func_name):
-                    func = getattr(attr, func_name)
-                    break
+        # Follow the node id's own path — `Class::Nested::test_x` is
+        # module.Class.Nested.test_x. This used to look the bare function name up on
+        # the module and then on any top-level class that had it, so a nested-class
+        # test was never found and was omitted despite naming its scene, and two
+        # classes sharing a method name both read the first one's docstring (BUG-A02).
+        func = module
+        for part in test_part.split("[")[0].split("::"):
+            func = getattr(func, part, None)
+            if func is None:
+                break
         if func is None:
             continue
 
@@ -155,8 +158,42 @@ def _load_marked_tests(project: Path, node_ids: list[str]) -> dict[str, dict]:
     return meta
 
 
+def _junit_address(node_id: str) -> tuple[str, str]:
+    """The (classname, name) pytest's junit writer derives from a node id.
+
+    Mirrors `_pytest.junitxml.mangle_test_address`: the file path becomes a dotted
+    module path, every `::` segment but the last joins it as a class, and the
+    parametrisation stays on the name. The mapping is lossy in that direction — `.`
+    means both "directory" and "class" — so it is never inverted. Collected ids are
+    mangled forwards and looked up instead, which keeps the id the runner reported.
+    """
+    path, bracket, params = node_id.partition("[")
+    names = path.split("::")
+    names[0] = re.sub(r"\.py$", "", names[0].replace("/", "."))
+    names[-1] += bracket + params
+    return ".".join(names[:-1]), names[-1]
+
+
 def run_suite(project: Path, pytest_args: list[str], report: Path) -> list[dict]:
-    """Run the suite and read the runner's own junit record. Observed, not described."""
+    """Run the suite and read the runner's own junit record. Observed, not described.
+
+    Each result carries the node id `--collect-only` reported for that test. This used
+    to rebuild the id from junit's dotted `classname`, which turned a test inside a
+    class into `tests/test_x/TestG.py::test_b` — a path that does not exist — so every
+    class-based result failed to join and was then discarded (BUG-A02). A junit case
+    that matches no collected id is an extraction failure, never a guess.
+    """
+    node_ids, _ = collect(project, pytest_args)
+    by_address: dict[tuple[str, str], str] = {}
+    for node_id in node_ids:
+        address = _junit_address(node_id)
+        if address in by_address:
+            raise RuntimeError(
+                f"junit cannot tell {by_address[address]!r} from {node_id!r} — both "
+                f"report as {'::'.join(address)!r}, so their results cannot be joined"
+            )
+        by_address[address] = node_id
+
     cmd = [sys.executable, "-m", "pytest", f"--junit-xml={report}", *pytest_args]
     _run(cmd, project)
     if not report.exists():
@@ -171,10 +208,14 @@ def run_suite(project: Path, pytest_args: list[str], report: Path) -> list[dict]
 
     results: list[dict] = []
     for case in root.iter("testcase"):
-        classname = case.get("classname", "")
-        name = case.get("name", "")
-        file_part = classname.replace(".", "/") + ".py" if classname else ""
-        test_id = f"{file_part}::{name}" if file_part else name
+        address = (case.get("classname", ""), case.get("name", ""))
+        test_id = by_address.get(address)
+        if test_id is None:
+            raise RuntimeError(
+                f"the junit report has a result for {'::'.join(address)!r}, which "
+                f"matches no test pytest collected — it cannot be joined, and dropping "
+                f"it would report a suite run while discarding what it observed"
+            )
 
         outcome = "pass"
         for child in case:
@@ -229,8 +270,15 @@ def build_manifest(
         "tests": tests,
     }
     if results is not None:
-        known = {t["test_id"] for t in tests}
-        manifest["results"] = [r for r in results if r["test_id"] in known]
+        # The one legitimate omission: a test left out of tests[] because its scene
+        # could not be determined has nothing to join to, and neither does its result.
+        # This was `r["test_id"] in known`, which also discarded every result that
+        # failed to join for any other reason — and a result that cannot join is an
+        # extractor defect. It stays in, so parse_manifest refuses it loudly rather
+        # than the manifest claiming a suite ran while dropping what it observed
+        # (BUG-A02).
+        omitted = set(node_ids) - {t["test_id"] for t in tests}
+        manifest["results"] = [r for r in results if r["test_id"] not in omitted]
     return manifest
 
 

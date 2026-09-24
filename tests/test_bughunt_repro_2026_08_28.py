@@ -158,7 +158,6 @@ def test_conformance_never_claims_pass_over_unjudged_outcomes():
 # discarded — and that filter is what turns _check_results' loud ManifestError into
 # silence.
 
-@bughunt
 def test_extractor_results_join_class_based_tests():
     from tools.extract_pytest import build_manifest, collect, run_suite
 
@@ -202,7 +201,6 @@ def test_extractor_results_join_class_based_tests():
 # branch of _cli._main only. The --universe and --path branches load zero nodes and
 # report Overall: PASS, exit 0. action.yml runs the --universe form.
 
-@bughunt
 @pytest.mark.parametrize("mode", ["universe", "path"])
 def test_validating_an_empty_universe_is_not_a_pass(mode):
     repo = Path(tempfile.mkdtemp())
@@ -246,7 +244,6 @@ def test_empty_resolution_note_does_not_resolve_a_contradiction(note):
 # no error, no warning. Pass 1 guards duplicate expected_outcomes[].id and the manifest
 # layer guards duplicate test_id; the graph's own primary key is unguarded.
 
-@bughunt
 def test_duplicate_node_id_across_files_is_reported():
     from nsm._node_io import load_nodes
     from nsm._pass1 import run_pass1
