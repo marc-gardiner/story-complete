@@ -659,7 +659,6 @@ the instances; they matter more than the fixes.
 **Priority 6 — the Critical + High cluster (shipped, in-use surfaces):**
 - [ ] **BUG-A01/A02 ⚑ — Continuity claims `pass` over evidence it never gathered.** The pytest extractor rebuilds an unjoinable `test_id` for every class-based test, `build_manifest` silently filters those results out, and `continuity_check` then skips BR-CT8 for the affected scenes while reporting `result: pass` and `answered: ["coverage", "pass/fail"]`. Fix A02 first — it is A01's cause. Blocks Priority 9
 - [ ] **BUG-A04 ⚑ — `resolution_note: ""` or `null` clears a Rule #4 merge block.** Presence-tested, never read. The ⚑ is scope: the self-model says both endpoints need a documented resolution, the code checks one. Measured — the corpus has exactly two `contradicts` edges, both deliberate, so either ruling changes zero verdicts
-- [ ] **BUG-A05 — a duplicate node `id` silently deletes a node.** The graph's primary key is the one key in the system with no uniqueness guard, while outcome IDs and `test_id` both have one. Needs a new BR ID
 - [ ] **BUG-A06 ⚑ — a scene with null `primary_character`/`location`/`object` passes Pass 1 and Pass 2 clean.** Pass 1 tests key presence; Pass 2 skips a falsy ref. Both halves need fixing or the hole stays open
 
 **Unsequenced tail — 11 Medium/Low, grouped as they should be fixed:**

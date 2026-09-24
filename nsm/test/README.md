@@ -70,6 +70,7 @@ warnings:
 | `test.golden-requirements-conflict` | 1–Pass 4 | Requirements-conflict universe — validates `contract` genre downgrades `contradicts_unresolved` to warning | Pass 3 warn |
 | `test.schema-missing-required-field` | 1 | Scene missing its `location` field | Pass 1 block |
 | `test.schema-wrong-id-prefix` | 1 | Character file whose `id` starts with `scene.` instead of `character.` | Pass 1 block |
+| `test.duplicate-node-id` | 1 | Two scene files declaring the same `id` — both kept, the later one blocked naming both files (BR-S22) | Pass 1 block |
 | `test.schema-unknown-status` | 1 | Node whose `status` value is not in the allowed list | Pass 1 block |
 | `test.character-missing-required-fields` | 1 | Character missing provenance fields (aliases, family_relationships, etc.) — BR-S14 | Pass 1 warn; Pass 3 warn (no story coverage) |
 | `test.story-missing-required-fields` | 1 | Story missing structural fields (character, scenes) — BR-S15 | Pass 1 block |

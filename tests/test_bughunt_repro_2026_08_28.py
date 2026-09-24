@@ -245,7 +245,6 @@ def test_empty_resolution_note_does_not_resolve_a_contradiction(note):
 # no error, no warning. Pass 1 guards duplicate expected_outcomes[].id and the manifest
 # layer guards duplicate test_id; the graph's own primary key is unguarded.
 
-@bughunt
 def test_duplicate_node_id_across_files_is_reported():
     from nsm._node_io import load_nodes
     from nsm._pass1 import run_pass1
