@@ -221,6 +221,8 @@ scope_extension:
   constraint: >
     context_refs aliases may not shadow built-in scopes
     (self, character, location, object, preconditions, connections).
+    context_refs must be an object whose values are all node ID strings; any other
+    shape is a blocking Pass 1 finding (BR-S23).
 
 ---
 

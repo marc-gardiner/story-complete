@@ -1,5 +1,11 @@
 # Bug-hunt remediation — 2026-09-25 (targeted sweep)
 
+> **Status: both findings FIXED** on `fix/non-string-refs-and-context-refs` by BR-S23 (one Pass 1
+> check, fixture `test.reference-shape-invalid`), repros un-gated. Deviation from the plan below:
+> `context_refs` was **not** added to `meta.schema.yaml` — it is cross-cutting and already declared
+> in `meta.variable-injection.yaml`, so its shape rule went there. The Pass 2 / `_variables.py`
+> reads are unchanged: Pass 1 failing skips them.
+
 **Scope:** `nsm/_variables.py` (named unswept by both prior hunts) and the Pass 2 code beside its
 scene-reference reads. Deliberately narrow — the session was token-limited.
 **Result:** 2 findings, both **verified** by a failing repro (6 parametrised cases). 0 code-read.

@@ -467,6 +467,39 @@ def _p1_report_signature_coverage(nodes: dict[str, NodeFile], signed: int,
 # whether the table runs at all) and BR-S19 (its per-node result feeds the
 # universe-level coverage inform).
 
+def _p1_check_reference_shapes(node_id: str, ntype: str, h: dict, issues: list[Issue]) -> None:
+    """1l. Reference-valued header fields hold the shape later passes read them with (BR-S23).
+
+    Passes 2-4 use these values as dictionary keys, so a list or object there ended the run
+    in a TypeError. Type only: whether the ID resolves stays Pass 2's job, and null counts
+    as absent (null and empty bindings are BUG-A06 / BUG-A07).
+    """
+    def _bad(field: str, reason: str) -> None:
+        issues.append(Issue(node_id=node_id, pass_num=1, field=field, severity="block",
+                            reason=f"{reason} (BR-S23)"))
+
+    if ntype == "scene":
+        for fld in ("primary_character", "location", "object"):
+            ref = h.get(fld)
+            if ref is not None and not isinstance(ref, str):
+                _bad(fld, f"{fld} must be a single node ID string, got {type(ref).__name__}")
+        secondary = h.get("secondary_characters")
+        if isinstance(secondary, list):
+            for ref in secondary:
+                if ref is not None and not isinstance(ref, str):
+                    _bad("secondary_characters",
+                         f"secondary_characters entries must be node ID strings, got {type(ref).__name__}")
+                    break
+    crefs = h.get("context_refs")
+    if crefs is None:
+        return
+    if not isinstance(crefs, dict):
+        _bad("context_refs",
+             f"context_refs must be an object mapping an alias to a node ID string, got {type(crefs).__name__}")
+    elif any(not isinstance(v, str) for v in crefs.values()):
+        _bad("context_refs", "context_refs values must be node ID strings")
+
+
 PASS1_CHECKS: tuple[tuple[str, tuple[str, ...], object, object], ...] = (
     ("id-prefix", ("test.schema-wrong-id-prefix",), None,
      lambda n, i: _p1_check_id_prefix(n.node_id, n.filename, i)),
@@ -502,6 +535,8 @@ PASS1_CHECKS: tuple[tuple[str, tuple[str, ...], object, object], ...] = (
      lambda n, i: _p1_check_outcome_ids(n.node_id, n.header, i)),
     ("universe-genre", ("test.universe-invalid-genre",), ("universe",),
      lambda n, i: _p1_check_universe_genre(n.node_id, n.header, i)),
+    ("reference-shapes", ("test.reference-shape-invalid",), None,
+     lambda n, i: _p1_check_reference_shapes(n.node_id, n.node_type, n.header, i)),
 )
 
 
