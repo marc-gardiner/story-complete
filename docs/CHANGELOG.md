@@ -10,6 +10,25 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — reference shape check] — 2026-09-25
+
+A header field written in the wrong shape (a list where a node ID belongs) now gets a
+finding that names the field, instead of a traceback that ends the run.
+
+### Added
+- **BR-S23** — reference-valued header fields must have the shape later passes read them
+  with: `primary_character`, `location`, `object` are strings, `secondary_characters`
+  entries are strings, and `context_refs` is an object of string node IDs. Blocking, Pass 1.
+  Fixture `test.reference-shape-invalid`. Shape rule for `context_refs` recorded in
+  `meta.variable-injection.yaml`.
+
+### Fixed
+- BUG-B01: a malformed `context_refs` crashed variable resolution with a `TypeError`.
+- BUG-B02: a list- or object-valued scene reference crashed Pass 2 with an unhashable-type
+  `TypeError`. Both repros (`tests/test_bughunt_repro_2026_09_25.py`) are un-gated.
+
+---
+
 ## [Unreleased — ratification disabled] — 2026-09-24
 
 Ratification is not earning its place. Source control already records who authorised a

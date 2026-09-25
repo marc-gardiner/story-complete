@@ -1,21 +1,16 @@
-"""Bug-hunt repro tests — 2026-09-25 targeted sweep (nsm/_variables.py + its Pass 2 neighbour).
+"""Regression tests for the 2026-09-25 targeted bug-hunt sweep (BUG-B01, BUG-B02).
 
-Each test asserts the **correct** behaviour of a defect that is live today, so each
-FAILS while its bug is unfixed. Skipped unless `STORYCOMPLETE_BUGHUNT=1`.
-
-    STORYCOMPLETE_BUGHUNT=1 python -m pytest tests/test_bughunt_repro_2026_09_25.py -v
-    python -m pytest tests/ -q          # repros skipped, suite green
-
-The fixer un-gates as they go: fail -> fix -> pass -> delete `@bughunt` from that test.
+Both were found as repros gated behind STORYCOMPLETE_BUGHUNT=1, then fixed by BR-S23
+(nsm/_pass1.py `_p1_check_reference_shapes`) and un-gated. They now run in the normal suite.
 
 Remediation document: docs/plans/bug-hunt-remediation-2026-09-25.md
 
-No module-level `BUSINESS_RULES` declaration, deliberately (see the 2026-08-28 file).
+No module-level `BUSINESS_RULES` declaration, deliberately (see the 2026-08-28 file); the
+covering fixture for BR-S23 is nsm/test/test.reference-shape-invalid.
 """
 
 import pytest
 
-from tests.bughunt_gate import bughunt
 from tests.test_bughunt_repro_2026_08_28 import _scene, _support, _validate
 
 
@@ -36,7 +31,6 @@ def _validate_or_fail(files: dict, what: str) -> None:
 # is not a string ID all raise TypeError the moment prose holds a `{{foo.x}}` token
 # whose scope matches. Without the token the same header validates fine.
 
-@bughunt
 @pytest.mark.parametrize("context_refs", [
     pytest.param(["foo"], id="list"),
     pytest.param("foo", id="string"),
@@ -54,7 +48,6 @@ def test_malformed_context_refs_is_a_finding_not_a_traceback(context_refs):
 # value. A list or dict is unhashable, so `"location": ["location.l"]` raises TypeError.
 # Reproduces with no prose token at all, so it is independent of BUG-B01.
 
-@bughunt
 @pytest.mark.parametrize("field,value", [
     pytest.param("location", ["location.l"], id="location-list"),
     pytest.param("object", {"id": "object.o"}, id="object-dict"),
