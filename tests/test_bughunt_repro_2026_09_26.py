@@ -48,7 +48,6 @@ from tests.test_bughunt_repro_2026_08_28 import _node, _scene, _support, _valida
 # run with a raw TypeError the moment any covering test has actually been judged —
 # the merge-relevant "does this scene pass?" check dies instead of reporting a finding.
 
-@bughunt
 def test_null_pass_threshold_is_a_finding_not_a_traceback():
     from tools.continuity_check import check
 

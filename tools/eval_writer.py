@@ -256,11 +256,16 @@ def write_back(
 
         index = _next_index(out_dir, scene_id, run_date) if not dry_run else 1
         node_id = _node_id(scene_id, run_date, index)
+        # Explicit None check, not `.get(..., 1.0)` or `X or 1.0`: an explicit
+        # `pass_threshold: null` keeps the key present (BUG-C01), and `0.0` is
+        # itself a legitimate, falsy-but-valid threshold `or 1.0` would override.
+        threshold = scene.get("pass_threshold")
+        threshold = threshold if threshold is not None else 1.0
         content = build_eval_result(
             scene_id=scene_id,
             scene_raw=scene_raw,
             outcome_results=outcome_results,
-            threshold=scene.get("pass_threshold", 1.0),
+            threshold=threshold,
             run_date=run_date,
             node_id=node_id,
         )

@@ -227,7 +227,11 @@ def _layer_3(plan_scenes: dict, manifest: dict) -> tuple[list[dict], list[str], 
         if judged:
             passed = sum(1 for outcome in judged if outcome in _PASSING_OUTCOMES)
             rate = passed / len(judged)
-            threshold = scene.get("pass_threshold", 1.0)
+            # Explicit None check, not `.get(..., 1.0)` or `X or 1.0`: an explicit
+            # `pass_threshold: null` keeps the key present (BUG-C01), and `0.0` is
+            # itself a legitimate, falsy-but-valid threshold `or 1.0` would override.
+            threshold = scene.get("pass_threshold")
+            threshold = threshold if threshold is not None else 1.0
             if rate < threshold:
                 findings.append(_finding(
                     rule="BR-CT8", layer=3, severity="block", scene=scene_id,
