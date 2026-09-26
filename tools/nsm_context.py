@@ -249,7 +249,10 @@ def _world_state_map(nodes: dict[str, NodeFile]) -> list[dict]:
                         "outcome_type": wc.get("outcome_type", ""),
                     })
         elif node.node_type == "object":
-            for k, v in (node.header.get("outcomes", {}) or {}).items():
+            outcomes = node.header.get("outcomes")
+            if not isinstance(outcomes, dict):
+                outcomes = {}
+            for k, v in outcomes.items():
                 entries.append({
                     "source": nid,
                     "source_type": "object",
