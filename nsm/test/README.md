@@ -80,6 +80,7 @@ warnings:
 | `test.stub-in-foreshadows` | 2 | A stub node is referenced in `foreshadows` — allowed with a warning | Pass 2 warn only |
 | `test.stub-in-active-scenes` | 2 | A stub scene appears in the `scenes[]` list of an active story | Pass 2 block |
 | `test.stub-in-draft-scenes` | 2 | A stub scene appears in the `scenes[]` list of a draft story — allowed with a warning | Pass 2 warn only |
+| `test.stub-scene-broken-connection` | 2 | A stub scene declares `connections.follows_from` pointing at a node that does not exist — a stub scene's connections block is still checked, the same as every other stub node type | Pass 2 block |
 | `test.circular-follows-from` | 3 | scene.a → scene.b → scene.a forms a loop — no story can traverse it | Pass 3 block |
 | `test.orphaned-precondition` | 3 | A scene requires a world state that no earlier scene in the chain produces | Pass 3 block |
 | `test.object-without-scene` | 3 | An object node exists but no scene exercises it | Pass 3 warn |

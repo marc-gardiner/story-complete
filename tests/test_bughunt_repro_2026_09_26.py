@@ -127,7 +127,6 @@ def test_unhashable_test_id_is_a_manifest_error_not_a_traceback(bad_id):
 # expected status for an early-authored scene (CLAUDE.md: "Stub nodes ... are a
 # lagging indicator", not an exemption from graph integrity).
 
-@bughunt
 def test_stub_scene_broken_connection_reference_is_reported():
     files = _support()
     files["scene.stub.md"] = _scene(
