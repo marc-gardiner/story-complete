@@ -1011,7 +1011,6 @@ def test_mermaid_appears_in_edge_points_from_the_character():
 # an id has nsm-ratify silently sign whichever file sorts first, with no warning
 # that a second same-id node exists elsewhere.
 
-@bughunt
 def test_ratify_refuses_an_ambiguous_node_id_across_universes():
     from nsm._ratify import _find_node
 
