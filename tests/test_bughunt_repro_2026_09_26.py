@@ -48,7 +48,6 @@ from tests.test_bughunt_repro_2026_08_28 import _node, _scene, _support, _valida
 # run with a raw TypeError the moment any covering test has actually been judged —
 # the merge-relevant "does this scene pass?" check dies instead of reporting a finding.
 
-@bughunt
 def test_null_pass_threshold_is_a_finding_not_a_traceback():
     from tools.continuity_check import check
 
@@ -90,7 +89,6 @@ def test_null_pass_threshold_is_a_finding_not_a_traceback():
 # it raises a raw, unhandled TypeError out of the one module whose docstring says its
 # job is to "refuse it when it is not what it claims to be."
 
-@bughunt
 @pytest.mark.parametrize("bad_id", [["not", "a", "string"], {"nested": "id"}])
 def test_unhashable_test_id_is_a_manifest_error_not_a_traceback(bad_id):
     from tools.continuity_manifest import ManifestError, parse_manifest
@@ -129,7 +127,6 @@ def test_unhashable_test_id_is_a_manifest_error_not_a_traceback(bad_id):
 # expected status for an early-authored scene (CLAUDE.md: "Stub nodes ... are a
 # lagging indicator", not an exemption from graph integrity).
 
-@bughunt
 def test_stub_scene_broken_connection_reference_is_reported():
     files = _support()
     files["scene.stub.md"] = _scene(
@@ -165,7 +162,6 @@ def test_stub_scene_broken_connection_reference_is_reported():
 # one code path (`--test`'s per-fixture `tag_filter` in expected.yaml) that the BR-S22
 # fix did not exercise.
 
-@bughunt
 def test_duplicate_node_id_is_not_silently_dropped_by_a_tag_filter():
     from nsm._node_io import load_nodes
 
@@ -208,7 +204,6 @@ def test_duplicate_node_id_is_not_silently_dropped_by_a_tag_filter():
 # The same meta file states plainly: "Raw variable tokens in user-facing output are a
 # rendering failure, not a formatting convention."
 
-@bughunt
 def test_resolve_variables_honours_context_refs_like_pass_2_does():
     from tools.serialize import resolve_variables
 
@@ -236,7 +231,6 @@ def test_resolve_variables_honours_context_refs_like_pass_2_does():
 # header value" idiom, on two required fields (meta.schema.yaml pass1_required) BR-S23
 # never reached.
 
-@bughunt
 def test_non_string_story_character_is_a_finding_not_a_traceback():
     files = _support()
     files["story.x.md"] = _node({
@@ -254,7 +248,6 @@ def test_non_string_story_character_is_a_finding_not_a_traceback():
         )
 
 
-@bughunt
 def test_non_string_eval_result_scene_id_is_a_finding_not_a_traceback():
     from nsm._node_io import NodeFile
     from nsm._pass2 import _p2_check_eval_result_refs
@@ -286,7 +279,6 @@ def test_non_string_eval_result_scene_id_is_a_finding_not_a_traceback():
 # elements as if they were dict keys, emitting nonsense warnings rather than a shape
 # violation, and does not stop Pass 2 from being reached.)
 
-@bughunt
 def test_non_dict_connections_is_a_finding_not_a_traceback():
     files = _support()
     files["scene.x.md"] = _scene("x", connections=["not", "a", "dict"])
@@ -311,7 +303,6 @@ def test_non_dict_connections_is_a_finding_not_a_traceback():
 # it were a node ID. The result is not a crash but a spray of nonsense findings that
 # bury the one real problem (secondary_characters must be a list) under noise.
 
-@bughunt
 def test_string_secondary_characters_is_one_shape_finding_not_many_bogus_ones():
     files = _support()
     files["scene.x.md"] = _scene("x", secondary_characters="character.c")
@@ -346,7 +337,6 @@ def test_string_secondary_characters_is_one_shape_finding_not_many_bogus_ones():
 # correctly in the same run. Symmetrically, B3b would never fire for such a story
 # (false negative): a real backward location transition goes unreported.
 
-@bughunt
 def test_propp_acquisition_outcome_sees_scenes_under_connections_scenes():
     from nsm._node_io import NodeFile
     from nsm._graph import UniverseGraph
@@ -389,7 +379,6 @@ def test_propp_acquisition_outcome_sees_scenes_under_connections_scenes():
 # coverage_role: adversarial silently satisfies invest.t-no-adversarial for a live
 # story whose only real coverage is happy-path.
 
-@bughunt
 @pytest.mark.parametrize("status", ["deprecated", "stub", "draft"])
 def test_invest_adversarial_via_contrasts_with_requires_participation(status):
     from nsm._node_io import NodeFile
@@ -437,7 +426,6 @@ def test_invest_adversarial_via_contrasts_with_requires_participation(status):
 # world_effects therefore counts toward "does some story in this arc declare
 # world_effects?", masking the case where every LIVE story in the arc has none.
 
-@bughunt
 def test_deep_e_ignores_a_retired_storys_stale_world_effects():
     from nsm._node_io import NodeFile
     from nsm._graph import UniverseGraph
@@ -484,7 +472,6 @@ def test_deep_e_ignores_a_retired_storys_stale_world_effects():
 # an empty world_change therefore validates clean, even though BR-I9 (a sibling WARN
 # check) already flags that such a source "cannot produce any named outcome."
 
-@bughunt
 def test_precondition_outcome_from_an_empty_world_change_is_a_block():
     files = _support()
     files["scene.source.md"] = _scene("source", world_change=[])
@@ -519,7 +506,6 @@ def test_precondition_outcome_from_an_empty_world_change_is_a_block():
 # detection still recurses natively and crashes with RecursionError on a chain
 # longer than Python's default recursion limit (1000).
 
-@bughunt
 def test_circular_follows_from_does_not_crash_on_a_long_chain():
     from nsm._node_io import NodeFile
     from nsm._pass3_graph import _p3_check_circular_follows_from
@@ -559,7 +545,6 @@ def test_circular_follows_from_does_not_crash_on_a_long_chain():
 # push a story from `inform` (1 dimension) toward the `block` severity at 3+
 # dimensions on the strength of retired content alone.
 
-@bughunt
 def test_spidr_p_dimension_requires_a_participating_rule():
     from nsm._node_io import NodeFile
     from nsm._graph import UniverseGraph
@@ -605,7 +590,6 @@ def test_spidr_p_dimension_requires_a_participating_rule():
 # scenes declare `follows_from: [this_scene]` has an empty raw leads_to field, so B6
 # never sees the fork — `graph.targets(scene_id, "leads_to")` would, and does, see it.
 
-@bughunt
 def test_branching_outcomes_required_sees_forks_declared_via_follows_from():
     from nsm._node_io import NodeFile
     from nsm._graph import UniverseGraph
@@ -655,7 +639,6 @@ def test_branching_outcomes_required_sees_forks_declared_via_follows_from():
 # `exposes` list doesn't happen to list the referenced outcome — noise on a node
 # nothing else in Pass 3 still holds accountable.
 
-@bughunt
 def test_genette_focalization_requires_a_participating_source():
     from nsm._node_io import NodeFile
     from nsm._graph import UniverseGraph
@@ -696,7 +679,6 @@ def test_genette_focalization_requires_a_participating_source():
 # one eval_result node crashes visualize.py's main() with KeyError('x') the moment
 # it tries `max(n["x"] for n in nodes)`.
 
-@bughunt
 def test_visualize_positions_every_shipped_node_type():
     from tools.visualize import assign_positions
 
@@ -724,7 +706,6 @@ def test_visualize_positions_every_shipped_node_type():
 # export — the ground truth an authoring LLM is handed about character
 # continuity.
 
-@bughunt
 def test_character_state_map_does_not_shred_a_string_field():
     from nsm._node_io import NodeFile
     import tools.nsm_context as ctx
@@ -757,7 +738,6 @@ def test_character_state_map_does_not_shred_a_string_field():
 # through _oneline() first. That fix was applied only to Section 2 — Section 1's
 # _fmt_state calls were never touched.
 
-@bughunt
 def test_character_state_table_survives_an_awkward_state_string():
     from nsm._node_io import NodeFile
     import tools.nsm_context as ctx
@@ -803,7 +783,6 @@ def test_character_state_table_survives_an_awkward_state_string():
 # repo before or independent of validation) crashes the whole diagram generation
 # with AttributeError instead of skipping the malformed node.
 
-@bughunt
 def test_mermaid_graph_tolerates_a_non_dict_connections_field():
     from tools.mermaid_graph import build_mermaid
 
@@ -831,7 +810,6 @@ def test_mermaid_graph_tolerates_a_non_dict_connections_field():
 # a real node id, so the edge is silently dropped — no crash, no warning, just a
 # missing edge, inconsistent with how the connections loop treats the same shape.
 
-@bughunt
 def test_mermaid_structural_edges_accept_a_scalar_like_connections_does():
     from tools.mermaid_graph import build_mermaid
 
@@ -860,7 +838,6 @@ def test_mermaid_structural_edges_accept_a_scalar_like_connections_does():
 # nsm_context.py's own BUG-25 fix comment names as the reason these tools must not
 # assume Pass 1 has already cleaned the input.
 
-@bughunt
 def test_resolve_preconditions_is_a_finding_not_a_traceback_on_list_outcomes():
     from nsm._node_io import NodeFile
     from tools.serialize import _resolve_preconditions
@@ -883,7 +860,6 @@ def test_resolve_preconditions_is_a_finding_not_a_traceback_on_list_outcomes():
         )
 
 
-@bughunt
 def test_world_state_map_is_a_finding_not_a_traceback_on_list_outcomes():
     from nsm._node_io import NodeFile
     import tools.nsm_context as ctx
@@ -915,7 +891,6 @@ def test_world_state_map_is_a_finding_not_a_traceback_on_list_outcomes():
 # resolve, but to DIFFERENT nodes, so a {{character.name}} token Pass 2 validated
 # against one character silently renders a different character's name.
 
-@bughunt
 def test_resolve_variables_character_scope_matches_pass_2_priority():
     from tools.serialize import resolve_variables
 
@@ -948,7 +923,6 @@ def test_resolve_variables_character_scope_matches_pass_2_priority():
 # this check currently never fires for a single real adversarial scene in that
 # universe's generated diagram.
 
-@bughunt
 def test_mermaid_adversarial_class_honours_coverage_role():
     from tools.mermaid_graph import build_mermaid
 
@@ -981,7 +955,6 @@ def test_mermaid_adversarial_class_honours_coverage_role():
 # [story]` — backwards; nsm/_meta.py's own comment confirms "appears_in # character
 # -> story/scene" is the correct reading).
 
-@bughunt
 def test_mermaid_rules_edge_points_from_the_rule():
     from tools.mermaid_graph import build_mermaid
 
@@ -999,7 +972,6 @@ def test_mermaid_rules_edge_points_from_the_rule():
     )
 
 
-@bughunt
 def test_mermaid_appears_in_edge_points_from_the_character():
     from tools.mermaid_graph import build_mermaid
 
@@ -1029,7 +1001,6 @@ def test_mermaid_appears_in_edge_points_from_the_character():
 # an id has nsm-ratify silently sign whichever file sorts first, with no warning
 # that a second same-id node exists elsewhere.
 
-@bughunt
 def test_ratify_refuses_an_ambiguous_node_id_across_universes():
     from nsm._ratify import _find_node
 
@@ -1071,7 +1042,6 @@ def test_ratify_refuses_an_ambiguous_node_id_across_universes():
 # no sign the flag was dropped — the "accepted but not enforced" input shape this
 # codebase treats as a rule violation (BR-G21) everywhere else it appears.
 
-@bughunt
 def test_telemetry_gaps_without_scope_is_refused_like_its_siblings():
     import subprocess
     import sys
@@ -1103,7 +1073,6 @@ def test_telemetry_gaps_without_scope_is_refused_like_its_siblings():
 # effect whatsoever — verbose output (the PASS summary line) is always printed,
 # with or without the flag.
 
-@bughunt
 def test_verbose_flag_actually_changes_coverage_output(capsys, monkeypatch):
     from nsm import check_rule_coverage as crc
 

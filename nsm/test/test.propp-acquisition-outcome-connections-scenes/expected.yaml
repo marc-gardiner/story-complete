@@ -1,0 +1,15 @@
+id: test.propp-acquisition-outcome-connections-scenes
+business_rule: [BR-N3]
+description: >
+  A core-journey story declares its scene list under connections.scenes (top-level
+  scenes[] is empty) and its one scene declares a world_change outcome with
+  outcome_type: signal. propp.acquisition-outcome-required must not fire — B3c
+  must resolve the story's scene list the same way _get_story_scenes does
+  everywhere else (BUG-C09), not by reading the raw scenes[] field directly.
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: pass
+
+failures: []
+warnings: []

@@ -61,7 +61,8 @@ graph: "UniverseGraph", stories: dict[str, NodeFile],
                 all_roles.update(_get_coverage_roles(sn.header))
                 for cref in _get_connections(sn.header).get("contrasts_with", []):
                     cnode = graph.get(cref)
-                    if cnode and "adversarial" in _get_coverage_roles(cnode.header):
+                    if (participates(cnode)
+                            and "adversarial" in _get_coverage_roles(cnode.header)):
                         has_adversarial_via_contrasts = True
 
         has_happy_path = "happy-path" in all_roles

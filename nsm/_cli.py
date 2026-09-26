@@ -488,8 +488,9 @@ def _main() -> int:
         return 0 if _overall(result) != "fail" else 1
 
     # No flags — validate all universes
-    if genre_report or perspective:
-        print("Error: --genre-report and --perspective require --universe or --path",
+    if genre_report or perspective or show_gaps:
+        print("Error: --genre-report, --perspective and --telemetry-gaps "
+              "require --universe or --path",
               file=sys.stderr)
         return 1
 

@@ -149,10 +149,14 @@ def _p2_check_story_refs(node_id: str, h: dict, status: str,
                          nodes: dict[str, NodeFile], issues: list[Issue]) -> None:
     """Story character reference and scene[] references (incl. stub policy)."""
     char_ref = h.get("character")
-    if char_ref and char_ref not in nodes:
-        _p2_missing(issues, char_ref, node_id, "character")
-    elif char_ref:
-        _p2_check_deprecated_ref(node_id, status, char_ref, "character", nodes, issues)
+    # A non-string char_ref is BR-S23's job (Pass 1 blocks it before Pass 2 ever
+    # runs); guarded here too so this function is safe to call on its own, not just
+    # through the full pipeline (BUG-C06).
+    if char_ref and isinstance(char_ref, str):
+        if char_ref not in nodes:
+            _p2_missing(issues, char_ref, node_id, "character")
+        else:
+            _p2_check_deprecated_ref(node_id, status, char_ref, "character", nodes, issues)
 
     for i, ref in enumerate(_get_story_scenes(h)):
         target = nodes.get(ref)
@@ -245,7 +249,10 @@ def _p2_check_eval_result_refs(node_id: str, h: dict,
                                nodes: dict[str, NodeFile], issues: list[Issue]) -> None:
     """Eval result scene_id reference."""
     ref = h.get("scene_id")
-    if ref and ref not in nodes:
+    # A non-string ref is BR-S23's job (Pass 1 blocks it before Pass 2 ever runs);
+    # guarded here too so this function is safe to call on its own, not just
+    # through the full pipeline (BUG-C06).
+    if ref and isinstance(ref, str) and ref not in nodes:
         _p2_missing(issues, ref, node_id, "scene_id")
 
 
@@ -263,10 +270,12 @@ def run_pass2(
         status = h.get("status", "active")
         conns  = _get_connections(h)
 
-        # Stub and draft scenes have no outgoing reference obligations.
-        if ntype == "scene":
-            if status in ("stub", "draft"):
-                continue
+        # Stub and draft scenes have no primary_character/location/object
+        # obligations — but their `connections` block is still checked below,
+        # exactly as it is for a stub node of every other type (BUG-C03: a bare
+        # `continue` here used to skip that check too, so a stub scene's broken
+        # follows_from/contradicts/etc. reference went unreported).
+        if ntype == "scene" and status not in ("stub", "draft"):
             _p2_check_scene_refs(node_id, h, nodes, issues)
 
         # Stories: scenes[] is always checked (stub/draft target policy runs inside).

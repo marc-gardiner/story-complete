@@ -175,9 +175,13 @@ def test_b6_fork_without_two_world_change_outcomes_triggers():
         "connections": {"leads_to": ["scene.b", "scene.c"]},
         "world_change": [{"sets": "x.y", "value": True}]
     })
+    scene_b = _make_node("scene.b")
+    scene_c = _make_node("scene.c")
     issues = []
     _p3_check_branching_outcomes_required(
-        graph=UniverseGraph.build({"scene.a": scene}),
+        graph=UniverseGraph.build(
+            {"scene.a": scene, "scene.b": scene_b, "scene.c": scene_c}
+        ),
         scenes={"scene.a": scene},
         override="warn",
         issues=issues,
@@ -193,9 +197,13 @@ def test_b6_fork_with_two_outcomes_no_issue():
             {"sets": "x.z", "value": False},
         ]
     })
+    scene_b = _make_node("scene.b")
+    scene_c = _make_node("scene.c")
     issues = []
     _p3_check_branching_outcomes_required(
-        graph=UniverseGraph.build({"scene.a": scene}),
+        graph=UniverseGraph.build(
+            {"scene.a": scene, "scene.b": scene_b, "scene.c": scene_c}
+        ),
         scenes={"scene.a": scene},
         override="warn",
         issues=issues,

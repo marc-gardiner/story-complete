@@ -187,6 +187,16 @@ def load_nodes(directory: Path, tag_filter: Optional[str] = None) -> dict[str, N
             node.duplicate_of = (first.relative_to(directory).as_posix(),
                                  md.relative_to(directory).as_posix())
         if tag_filter and tag_filter not in node.header.get("tags", []):
+            if node.duplicate_of:
+                # This file (the later, colliding one) carries the computed
+                # collision, but the tag filter excludes it entirely — it is
+                # never stored anywhere below, and the fact it carried would be
+                # discarded with it (BUG-C04). Record it on the surviving node
+                # instead, if already loaded, so a duplicate can never be
+                # silently dropped by a tag_filter slice.
+                survivor = nodes.get(node.node_id)
+                if survivor is not None and not survivor.duplicate_of:
+                    survivor.duplicate_of = node.duplicate_of
             continue
         if node.duplicate_of:
             nodes[node.duplicate_of[1]] = node
