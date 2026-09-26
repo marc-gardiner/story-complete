@@ -143,18 +143,36 @@ def _p1_check_status(node_id: str, h: dict, issues: list[Issue]) -> None:
 
 
 def _p1_check_pass_threshold(node_id: str, h: dict, issues: list[Issue]) -> None:
-    """1d. pass_threshold must be a float in [0.0, 1.0] if present."""
-    pt = h.get("pass_threshold")
-    if pt is not None:
-        try:
-            pt_f = float(pt)
-            if not (0.0 <= pt_f <= 1.0):
-                raise ValueError
-        except (TypeError, ValueError):
-            issues.append(Issue(
-                node_id=node_id, pass_num=1, field="pass_threshold", severity="block",
-                reason=f"pass_threshold '{pt}' must be a float in [0.0, 1.0]",
-            ))
+    """1d. pass_threshold must be a float in [0.0, 1.0] if present.
+
+    "Absent" and "present but null" are not the same shape here (BUG-C01): unlike a
+    reference field, where null and absent both mean "nothing to check", a declared
+    `pass_threshold: null` is a broken required-shaped numeric field, and downstream
+    consumers (tools/continuity_plan.py, tools/continuity_check.py) read the key with
+    a default that only applies when it is absent — `header.get("pass_threshold",
+    1.0)` returns None, not 1.0, when the key is present and null, and crashes
+    comparing `rate < None`. Block it here instead of letting it reach Continuity.
+    """
+    if "pass_threshold" not in h:
+        return
+    pt = h["pass_threshold"]
+    if pt is None:
+        issues.append(Issue(
+            node_id=node_id, pass_num=1, field="pass_threshold", severity="block",
+            reason="pass_threshold: null is not a valid shape — omit the field "
+                   "entirely if no threshold applies, or declare a float in "
+                   "[0.0, 1.0]",
+        ))
+        return
+    try:
+        pt_f = float(pt)
+        if not (0.0 <= pt_f <= 1.0):
+            raise ValueError
+    except (TypeError, ValueError):
+        issues.append(Issue(
+            node_id=node_id, pass_num=1, field="pass_threshold", severity="block",
+            reason=f"pass_threshold '{pt}' must be a float in [0.0, 1.0]",
+        ))
 
 
 def _p1_check_required_fields(node_id: str, ntype: str, h: dict, issues: list[Issue]) -> None:

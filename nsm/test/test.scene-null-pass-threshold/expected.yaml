@@ -1,0 +1,15 @@
+id: test.scene-null-pass-threshold
+business_rule: [BR-S9]
+description: "scene.test-scene has pass_threshold: null — an explicit null is not the same as absent, and Pass 1 must block rather than silently treat it as no threshold declared"
+
+pass_1_result: fail
+pass_2_result: skip
+pass_3_result: skip
+
+failures:
+  - node_id: scene.test-scene
+    pass: 1
+    field: pass_threshold
+    severity: block
+
+warnings: []
