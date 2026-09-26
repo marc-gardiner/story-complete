@@ -206,7 +206,9 @@ def build_mermaid(
 
     for nid in sorted(in_scope):
         data = nodes[nid]
-        connections: dict = data.get("connections", {})
+        connections = data.get("connections") or {}
+        if not isinstance(connections, dict):
+            continue  # malformed shape — a diagram tool skips it, Pass 1 blocks it
 
         for conn_type, targets in connections.items():
             if not targets:

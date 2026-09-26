@@ -113,9 +113,12 @@ def _resolve_preconditions(header: dict, nodes: dict[str, NodeFile]) -> list[dic
                         resolved = wc
                         break
             elif source.startswith("object."):
+                raw_outcomes = source_node.header.get("outcomes")
+                if not isinstance(raw_outcomes, dict):
+                    raw_outcomes = {}
                 outcomes = {
                     normalize_outcome_id(k): v
-                    for k, v in (source_node.header.get("outcomes") or {}).items()
+                    for k, v in raw_outcomes.items()
                 }
                 desc = outcomes.get(wanted)
                 if desc is not None:

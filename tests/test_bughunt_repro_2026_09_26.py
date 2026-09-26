@@ -797,7 +797,6 @@ def test_character_state_table_survives_an_awkward_state_string():
 # repo before or independent of validation) crashes the whole diagram generation
 # with AttributeError instead of skipping the malformed node.
 
-@bughunt
 def test_mermaid_graph_tolerates_a_non_dict_connections_field():
     from tools.mermaid_graph import build_mermaid
 
@@ -854,7 +853,6 @@ def test_mermaid_structural_edges_accept_a_scalar_like_connections_does():
 # nsm_context.py's own BUG-25 fix comment names as the reason these tools must not
 # assume Pass 1 has already cleaned the input.
 
-@bughunt
 def test_resolve_preconditions_is_a_finding_not_a_traceback_on_list_outcomes():
     from nsm._node_io import NodeFile
     from tools.serialize import _resolve_preconditions
@@ -877,7 +875,6 @@ def test_resolve_preconditions_is_a_finding_not_a_traceback_on_list_outcomes():
         )
 
 
-@bughunt
 def test_world_state_map_is_a_finding_not_a_traceback_on_list_outcomes():
     from nsm._node_io import NodeFile
     import tools.nsm_context as ctx
