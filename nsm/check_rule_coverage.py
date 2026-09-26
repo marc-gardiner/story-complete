@@ -369,7 +369,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"ERROR: catalog not found at {catalog}", file=sys.stderr)
         return 1
 
-    passed, messages = check_coverage(catalog, test_dir, verbose=args.verbose or True)
+    passed, messages = check_coverage(catalog, test_dir, verbose=args.verbose)
     for msg in messages:
         print(msg)
 
