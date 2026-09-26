@@ -135,6 +135,7 @@ warnings:
 | `test.spec-root-cause-chain` | 3 | `eval_result` with `result: fail` on a scene that has a `follows_from` ancestor — spec root-cause chain is surfaced as inform. The eval failed; the spec graph is clean, so Pass 3 passes (BR-G14) | Pass 3 pass |
 | `test.deep-d-stub-at-top` | 3 | Arc whose first 2 stories have `status: stub` — arc shape cannot be assessed; `deep.p-no-ordering` also fires (no inter-arc ordering) | Pass 3 warn |
 | `test.deep-e-unestimateable-arc` | 3 | Arc whose stories all lack `world_effects` — arc scope and completion cannot be estimated; `deep.p-no-ordering` also fires | Pass 3 warn |
+| `test.deep-e-ignores-retired-world-effects` | 3 | Arc with one `deprecated` story carrying stale `world_effects` and one `active` story with none — the retired story's stale declaration must not mask DEEP-E on the live story | Pass 3 warn |
 | `test.deep-p-no-ordering` | 3 | Arc whose constituent stories declare no `follows_from` ordering between each other — arc execution sequence is undefined; isolated single warning | Pass 3 warn |
 | `test.telemetry-unregistered-event` | 3 | Scene `expected_outcomes[].telemetry.event` is absent from `meta.instrumentation-registry.yaml` — BR-T2; also emits the BR-T4 coverage inform | Pass 3 warn |
 | `test.telemetry-unobservable-outcome` | 3 | A blocking `expected_outcomes[]` declares no telemetry binding — BR-T1 (unobservable); also emits the BR-T4 coverage inform | Pass 3 warn |

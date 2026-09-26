@@ -429,7 +429,6 @@ def test_invest_adversarial_via_contrasts_with_requires_participation(status):
 # world_effects therefore counts toward "does some story in this arc declare
 # world_effects?", masking the case where every LIVE story in the arc has none.
 
-@bughunt
 def test_deep_e_ignores_a_retired_storys_stale_world_effects():
     from nsm._node_io import NodeFile
     from nsm._graph import UniverseGraph
