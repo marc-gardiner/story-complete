@@ -282,7 +282,6 @@ def test_non_string_eval_result_scene_id_is_a_finding_not_a_traceback():
 # elements as if they were dict keys, emitting nonsense warnings rather than a shape
 # violation, and does not stop Pass 2 from being reached.)
 
-@bughunt
 def test_non_dict_connections_is_a_finding_not_a_traceback():
     files = _support()
     files["scene.x.md"] = _scene("x", connections=["not", "a", "dict"])

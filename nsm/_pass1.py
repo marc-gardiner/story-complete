@@ -293,6 +293,8 @@ def _p1_check_outcome_ids(node_id: str, h: dict, issues: list[Issue]) -> None:
 def _p1_check_connection_keys(node_id: str, h: dict, issues: list[Issue]) -> None:
     """1j. Every connections block key must be a registered type or known field."""
     conns = h.get("connections") or {}
+    if not isinstance(conns, dict):
+        return  # shape violation — _p1_check_reference_shapes (BR-S23) already blocks
     valid = _load_valid_connection_types()
     if not valid:
         return  # meta file unreadable — skip
@@ -520,6 +522,14 @@ def _p1_check_reference_shapes(node_id: str, ntype: str, h: dict, issues: list[I
         ref = h.get("scene_id")
         if ref is not None and not isinstance(ref, str):
             _bad("scene_id", f"scene_id must be a single node ID string, got {type(ref).__name__}")
+
+    # Every node type: `connections` must be an object. _p2_check_connection_refs
+    # calls `.get()` on whatever it got with no shape check upstream, so a list or
+    # other non-dict crashed Pass 2 with AttributeError instead of a finding.
+    conns = h.get("connections")
+    if conns is not None and not isinstance(conns, dict):
+        _bad("connections", f"connections must be an object, got {type(conns).__name__}")
+
     crefs = h.get("context_refs")
     if crefs is None:
         return
