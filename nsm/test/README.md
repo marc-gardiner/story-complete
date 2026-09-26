@@ -94,6 +94,7 @@ warnings:
 | `test.invest-e-no-scenes` | 3 | Active story has an empty `scenes[]` list — INVEST E criterion (Estimable) | Pass 3 block |
 | `test.invest-s-oversized` | 3 | Story has 8 scenes, exceeding the 7-scene limit — INVEST S criterion (Small) | Pass 3 warn |
 | `test.invest-t-no-adversarial` | 3 | Story has no adversarial scene and no `contrasts_with` reference — INVEST T criterion (Testable) | Pass 3 warn |
+| `test.invest-t-adversarial-via-retired-contrasts` | 3 | Story's only participating scene `contrasts_with` a `deprecated` scene carrying `coverage_role: adversarial` — a retired node cannot satisfy INVEST T | Pass 3 warn |
 | `test.spidr-d-many-preconditions` | 3 | One scene has 4 preconditions (threshold is 3) — SPIDR D dimension; single dimension = inform only | Pass 3 warn |
 | `test.spidr-story-soft-block` | 3 | Story triggers SPIDR D (4 preconditions) and R (3 rules_in_effect) — two dimensions means a soft block | Pass 3 warn |
 | `test.spidr-story-hard-block` | 3 | Story triggers SPIDR I (depends_on), D (4 preconditions), and R (3 rules_in_effect) — three dimensions means a hard block | Pass 3 fail |
