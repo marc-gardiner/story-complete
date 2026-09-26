@@ -679,7 +679,6 @@ def test_genette_focalization_requires_a_participating_source():
 # one eval_result node crashes visualize.py's main() with KeyError('x') the moment
 # it tries `max(n["x"] for n in nodes)`.
 
-@bughunt
 def test_visualize_positions_every_shipped_node_type():
     from tools.visualize import assign_positions
 
