@@ -810,7 +810,6 @@ def test_mermaid_graph_tolerates_a_non_dict_connections_field():
 # a real node id, so the edge is silently dropped — no crash, no warning, just a
 # missing edge, inconsistent with how the connections loop treats the same shape.
 
-@bughunt
 def test_mermaid_structural_edges_accept_a_scalar_like_connections_does():
     from tools.mermaid_graph import build_mermaid
 
@@ -924,7 +923,6 @@ def test_resolve_variables_character_scope_matches_pass_2_priority():
 # this check currently never fires for a single real adversarial scene in that
 # universe's generated diagram.
 
-@bughunt
 def test_mermaid_adversarial_class_honours_coverage_role():
     from tools.mermaid_graph import build_mermaid
 
@@ -957,7 +955,6 @@ def test_mermaid_adversarial_class_honours_coverage_role():
 # [story]` — backwards; nsm/_meta.py's own comment confirms "appears_in # character
 # -> story/scene" is the correct reading).
 
-@bughunt
 def test_mermaid_rules_edge_points_from_the_rule():
     from tools.mermaid_graph import build_mermaid
 
@@ -975,7 +972,6 @@ def test_mermaid_rules_edge_points_from_the_rule():
     )
 
 
-@bughunt
 def test_mermaid_appears_in_edge_points_from_the_character():
     from tools.mermaid_graph import build_mermaid
 
