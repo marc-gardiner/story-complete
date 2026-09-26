@@ -1042,7 +1042,6 @@ def test_ratify_refuses_an_ambiguous_node_id_across_universes():
 # no sign the flag was dropped — the "accepted but not enforced" input shape this
 # codebase treats as a rule violation (BR-G21) everywhere else it appears.
 
-@bughunt
 def test_telemetry_gaps_without_scope_is_refused_like_its_siblings():
     import subprocess
     import sys
@@ -1074,7 +1073,6 @@ def test_telemetry_gaps_without_scope_is_refused_like_its_siblings():
 # effect whatsoever — verbose output (the PASS summary line) is always printed,
 # with or without the flag.
 
-@bughunt
 def test_verbose_flag_actually_changes_coverage_output(capsys, monkeypatch):
     from nsm import check_rule_coverage as crc
 
