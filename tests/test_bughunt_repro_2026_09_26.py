@@ -593,7 +593,6 @@ def test_spidr_p_dimension_requires_a_participating_rule():
 # scenes declare `follows_from: [this_scene]` has an empty raw leads_to field, so B6
 # never sees the fork — `graph.targets(scene_id, "leads_to")` would, and does, see it.
 
-@bughunt
 def test_branching_outcomes_required_sees_forks_declared_via_follows_from():
     from nsm._node_io import NodeFile
     from nsm._graph import UniverseGraph
