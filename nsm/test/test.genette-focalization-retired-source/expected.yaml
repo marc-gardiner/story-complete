@@ -1,0 +1,24 @@
+id: test.genette-focalization-retired-source
+business_rule: [BR-N7]
+description: >
+  A precondition sources a DEPRECATED object whose exposes list doesn't
+  happen to list the referenced outcome. genette.focalization-violation must
+  not fire (BUG-C16) — B5 must resolve the source through participates(),
+  the same way the structurally identical typed-precondition-outcome check
+  (3.3) already excludes a retired source.
+
+pass_1_result: pass
+pass_2_result: warn
+pass_3_result: pass
+
+failures: []
+
+warnings:
+  - node_id: scene.test-scene
+    pass: 2
+    field: object
+    severity: warn
+    reason: >
+      referenced node 'object.source-object' has status: deprecated but
+      scene.test-scene is active — retirement is not complete until nothing
+      active references it; retire this node too, or repoint it at a live node
