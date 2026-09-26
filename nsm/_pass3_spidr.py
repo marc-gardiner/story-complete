@@ -41,7 +41,8 @@ graph: "UniverseGraph", stories: dict[str, NodeFile],
             # P: any rules_in_effect rule has escalation_threshold
             for rule_ref in _get_rules_in_effect(sh):
                 rule_node = graph.get(rule_ref)
-                if rule_node and "escalation_threshold" in rule_node.header:
+                if (participates(rule_node)
+                        and "escalation_threshold" in rule_node.header):
                     if "P" not in story_dims:
                         story_dims.append("P")
                     issues.append(Issue(
@@ -62,7 +63,7 @@ graph: "UniverseGraph", stories: dict[str, NodeFile],
             # I: scene's object has depends_on
             obj_ref  = sh.get("object")
             obj_node = graph.get(obj_ref) if obj_ref else None
-            if obj_node:
+            if participates(obj_node):
                 obj_deps = _get_depends_on(obj_node.header)
                 if obj_deps:
                     if "I" not in story_dims:

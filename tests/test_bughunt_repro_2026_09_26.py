@@ -548,7 +548,6 @@ def test_circular_follows_from_does_not_crash_on_a_long_chain():
 # push a story from `inform` (1 dimension) toward the `block` severity at 3+
 # dimensions on the strength of retired content alone.
 
-@bughunt
 def test_spidr_p_dimension_requires_a_participating_rule():
     from nsm._node_io import NodeFile
     from nsm._graph import UniverseGraph

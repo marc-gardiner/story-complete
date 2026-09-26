@@ -1,0 +1,26 @@
+id: test.spidr-p-dimension-retired-rule
+business_rule: [BR-SP1]
+description: >
+  Scene references a deprecated rule that declares escalation_threshold. A
+  retired rule must not trigger the SPIDR P dimension (BUG-C14) — the check
+  must resolve the rule through participates(), the same way sibling Pass 3
+  checks treat a retired reference as unable to satisfy anything live.
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: story.perf-story
+    pass: 3
+    field: scenes[*].coverage_role
+    severity: warn
+    reason: >
+      story has no adversarial scene and no contrasts_with reference to one —
+      failure modes are unspecified; story cannot be confirmed testable
+      (INVEST T criterion); add coverage_role: adversarial to the
+      failure-mode scene
+
+informs: []
