@@ -96,7 +96,17 @@ CLASS_DEFS = [
 
 # Connection types that cross FROM target TO source in the connection declaration
 # (e.g., scene A declares follows_from=[B] means B→A causally, but we render A→B)
-REVERSED_CONNECTIONS = {"follows_from", "reached_from", "appears_in"}
+#
+# rules_in_effect/rules: the RULE governs the scene/object that declares the
+# field (CLAUDE.md rule #3, "Rules govern objects, not the reverse"; confirmed
+# by real corpus data, e.g. object.job-matching.md's connections.rules) — the
+# declaring node is the one governed, so this is reversed like follows_from.
+#
+# appears_in is NOT reversed: a character declares connections.appears_in and
+# is the one that appears (nsm/_meta.py: "appears_in # character -> story/scene"),
+# so the default (declaring node -> target) direction is already correct
+# (BUG-C25).
+REVERSED_CONNECTIONS = {"follows_from", "reached_from", "rules_in_effect", "rules"}
 
 
 def safe_id(node_id: str) -> str:
@@ -260,13 +270,19 @@ def build_mermaid(
         t = data.get("type", "")
 
         if t == "object":
-            for scene_id in data.get("scenes", []):
+            obj_scenes = data.get("scenes") or []
+            if not isinstance(obj_scenes, list):
+                obj_scenes = [obj_scenes]  # a scalar is a one-item list (BUG-C21)
+            for scene_id in obj_scenes:
                 if scene_id in in_scope:
                     key = (nid, scene_id, "scenes")
                     if key not in structural_emitted:
                         structural_emitted.add(key)
                         lines.append(f"    {safe_id(nid)} ---|exercises| {safe_id(scene_id)}")
-            for rule_id in data.get("rules", []):
+            obj_rules = data.get("rules") or []
+            if not isinstance(obj_rules, list):
+                obj_rules = [obj_rules]  # a scalar is a one-item list (BUG-C21)
+            for rule_id in obj_rules:
                 if rule_id in in_scope:
                     key = (nid, rule_id, "obj_rules")
                     if key not in structural_emitted:
@@ -274,7 +290,10 @@ def build_mermaid(
                         lines.append(f"    {safe_id(rule_id)} ==>|governs| {safe_id(nid)}")
 
         if t == "story":
-            for scene_id in data.get("scenes", []):
+            story_scenes = data.get("scenes") or []
+            if not isinstance(story_scenes, list):
+                story_scenes = [story_scenes]  # a scalar is a one-item list (BUG-C21)
+            for scene_id in story_scenes:
                 if scene_id in in_scope:
                     key = (nid, scene_id, "story_scenes")
                     if key not in structural_emitted:
@@ -294,6 +313,14 @@ def build_mermaid(
             is_adversarial = "adversarial" in raw_scene_type
         else:
             is_adversarial = raw_scene_type == "adversarial"
+        # coverage_role (schema v1.10) is the modern, primary way to declare this —
+        # scene_type is the legacy compound convention (BUG-C24: real corpus scenes
+        # use coverage_role exclusively, so this check never fired for any of them).
+        raw_coverage_role = data.get("coverage_role", "")
+        if isinstance(raw_coverage_role, list):
+            is_adversarial = is_adversarial or "adversarial" in raw_coverage_role
+        else:
+            is_adversarial = is_adversarial or raw_coverage_role == "adversarial"
         if t == "scene" and is_adversarial:
             css = ADVERSARIAL_CLASS
         else:
