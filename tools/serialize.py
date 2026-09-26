@@ -138,16 +138,19 @@ def _get_header(nid: str | None, nodes: dict[str, NodeFile]) -> dict | None:
 def resolve_variables(text: str, self_header: dict, headers_by_id: dict[str, dict]) -> str:
     """Replace `{{scope.field}}` per `nsm/meta.variable-injection.yaml`.
 
-    All seven declared scopes are implemented. Three of them read the node's own
+    All eight built-in scopes are implemented. Three of them read the node's own
     header (`self`, `preconditions`, `connections`); three dereference a header field
     to another node (`character`/`primary_character`, `location`, `object`); and
     `secondary_characters` is the ID-chaining case — index the array to get a node ID,
-    then read the remaining path on *that* node's header.
+    then read the remaining path on *that* node's header. Two more scopes extend
+    beyond the built-ins, per meta.variable-injection.yaml § scope_extension: a
+    `context_refs` alias, and any top-level header field used directly as a scope
+    name (BUG-C05) — both mirror nsm/_variables.py's _check_variable_injection
+    exactly, because a variable that resolves in the export but not in the test plan
+    is the kind of divergence this repo treats as a defect.
 
     Operates on plain header dicts rather than NodeFile objects so the serializer and
-    Continuity's plan builder share one implementation. Two resolvers would drift, and
-    a variable that resolves in the export but not in the test plan is the kind of
-    divergence this repo treats as a defect.
+    Continuity's plan builder share one implementation.
 
     An unresolvable variable is left written as-is. Emptying it would produce prose
     that reads as complete and is not.
@@ -155,11 +158,20 @@ def resolve_variables(text: str, self_header: dict, headers_by_id: dict[str, dic
     def deref(node_id: object) -> dict | None:
         return headers_by_id.get(node_id) if isinstance(node_id, str) else None
 
+    crefs = self_header.get("context_refs")
+    if not isinstance(crefs, dict):
+        crefs = {}
+
     scope_map: dict[str, object] = {
         "self":              self_header,
         "primary_character": deref(self_header.get("primary_character")),
-        "character":         deref(self_header.get("character")
-                                   or self_header.get("primary_character")),
+        # primary_character first, matching Pass 2's own resolution order
+        # (nsm/_variables.py's _check_variable_injection) — the two must agree on
+        # which node a header carrying both fields resolves {{character.*}}
+        # against, or a token Pass 2 validates against one character silently
+        # renders a different character's name (BUG-C23).
+        "character":         deref(self_header.get("primary_character")
+                                   or self_header.get("character")),
         "location":          deref(self_header.get("location")),
         "object":            deref(self_header.get("object")),
         # Self-header scopes: the field name is the scope, so the remaining path
@@ -174,9 +186,14 @@ def resolve_variables(text: str, self_header: dict, headers_by_id: dict[str, dic
     def replace(m: re.Match) -> str:
         parts = m.group(1).split(".")
         scope = parts[0]
-        if scope not in scope_map:
+        if scope in scope_map:
+            val: object = scope_map[scope]
+        elif scope in crefs:
+            val = deref(crefs.get(scope))
+        elif scope in self_header:
+            val = self_header.get(scope)
+        else:
             return m.group(0)
-        val: object = scope_map[scope]
         if val is None:
             return m.group(0)
 
