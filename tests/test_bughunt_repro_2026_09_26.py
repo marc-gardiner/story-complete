@@ -89,7 +89,6 @@ def test_null_pass_threshold_is_a_finding_not_a_traceback():
 # it raises a raw, unhandled TypeError out of the one module whose docstring says its
 # job is to "refuse it when it is not what it claims to be."
 
-@bughunt
 @pytest.mark.parametrize("bad_id", [["not", "a", "string"], {"nested": "id"}])
 def test_unhashable_test_id_is_a_manifest_error_not_a_traceback(bad_id):
     from tools.continuity_manifest import ManifestError, parse_manifest
