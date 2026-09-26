@@ -42,6 +42,7 @@ LEVEL_Y: dict[str, int] = {
     "object":   1040,
     "location": 1200,
     "rule":     1360,
+    "eval_result": 1520,
 }
 
 SCENE_FIRST = 500
@@ -57,6 +58,7 @@ MIN_SEP: dict[str, int] = {
     "location": 215,
     "object":   245,
     "rule":     230,
+    "eval_result": 220,
 }
 
 
@@ -171,7 +173,8 @@ def assign_positions(nodes: list[dict], edges: list[dict]) -> list[dict]:
         return sum(xs) / len(xs) if xs else center
 
     bands: dict[int, list[tuple]] = defaultdict(list)
-    for typ in ("universe", "arc", "story", "character", "condition", "object", "location", "rule"):
+    for typ in ("universe", "arc", "story", "character", "condition", "object", "location",
+                "rule", "eval_result"):
         group = by_type[typ]
         if not group:
             continue
