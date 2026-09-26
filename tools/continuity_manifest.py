@@ -134,6 +134,11 @@ def _check_tests(manifest: dict) -> list[dict]:
                 f"tests[{index}] is missing {', '.join(missing)}"
             )
         test_id = entry["test_id"]
+        if not isinstance(test_id, str):
+            raise ManifestError(
+                f"tests[{index}].test_id is a {type(test_id).__name__}, "
+                f"expected a string"
+            )
         # test_id is the key results[] joins on. A duplicate makes that join
         # ambiguous, which is BR-S20's failure one artifact over: the join silently
         # produces the wrong answer rather than failing.
@@ -180,6 +185,11 @@ def _check_results(manifest: dict, known_test_ids: set[str]) -> list[dict]:
         if not isinstance(entry, dict):
             raise ManifestError(f"results[{index}] is not an object")
         test_id = entry.get("test_id")
+        if not isinstance(test_id, str):
+            raise ManifestError(
+                f"results[{index}].test_id is a {type(test_id).__name__}, "
+                f"expected a string"
+            )
         # The same rule `tests[]` carries, for the same reason. continuity_check builds
         # `{r["test_id"]: r["outcome"]}`, where the LAST entry wins — so a duplicate does
         # not make the join ambiguous, it makes it silently wrong. A retry-on-failure
