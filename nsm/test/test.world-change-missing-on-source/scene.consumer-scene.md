@@ -20,7 +20,7 @@
 ```
 # Scene: Consumer Scene (Test Fixture)
 
-This scene has a typed precondition requiring outcome `test-outcome` from `scene.source-scene`. Because `scene.source-scene` declares no `world_change`, the precondition cannot be satisfied. Pass 3 warns on the source (BR-I9). Note: Pass 3 may also block on the typed precondition mismatch (BR-I1/BR-I3); the fixture isolates BR-I9.
+This scene has a typed precondition requiring outcome `test-outcome` from `scene.source-scene`. Because `scene.source-scene` declares no `world_change`, the precondition cannot be satisfied. Pass 3 warns on the source (BR-I9) *and* blocks on the typed precondition mismatch (BR-I8) — the named outcome plainly does not exist against an empty world_change (BUG-C12: an empty world_change used to fall through to the object-shaped `outcomes{}` branch, which is always empty for a scene, so the block never fired).
 
 ## Setup
 Test fixture — not evaluated for prose quality.

@@ -114,8 +114,14 @@ graph: "UniverseGraph", scenes: dict[str, NodeFile],
             if not participates(source_node):
                 continue  # a stub/draft/retired source cannot satisfy a typed precondition
             source_h = source_node.header
-            wc = source_h.get("world_change") or []
-            if wc:
+            # Routed by source node TYPE, not by whether world_change happens to be
+            # non-empty (BUG-C12): a SCENE source with an empty/absent world_change
+            # was falling into the object-shaped `outcomes{}` branch below, where
+            # `obj_outcomes` is always empty for a scene — so `if obj_outcomes and
+            # ...` was never true and no block was ever raised for a made-up
+            # outcome name against such a source.
+            if source_node.node_type == "scene":
+                wc = source_h.get("world_change") or []
                 declared = [e.get("id") for e in wc if isinstance(e, dict)]
                 if normalize_outcome_id(outcome_id) not in {
                     normalize_outcome_id(d) for d in declared
