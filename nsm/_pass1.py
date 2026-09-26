@@ -508,6 +508,18 @@ def _p1_check_reference_shapes(node_id: str, ntype: str, h: dict, issues: list[I
                     _bad("secondary_characters",
                          f"secondary_characters entries must be node ID strings, got {type(ref).__name__}")
                     break
+    elif ntype == "story":
+        # _p2_check_story_refs indexes `nodes` with the raw `character` value the
+        # same unguarded way the scene fields above were fixed for.
+        ref = h.get("character")
+        if ref is not None and not isinstance(ref, str):
+            _bad("character", f"character must be a single node ID string, got {type(ref).__name__}")
+    elif ntype == "eval_result":
+        # _p2_check_eval_result_refs indexes `nodes` with the raw `scene_id` value
+        # the same unguarded way the scene fields above were fixed for.
+        ref = h.get("scene_id")
+        if ref is not None and not isinstance(ref, str):
+            _bad("scene_id", f"scene_id must be a single node ID string, got {type(ref).__name__}")
     crefs = h.get("context_refs")
     if crefs is None:
         return
