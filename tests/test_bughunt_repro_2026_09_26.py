@@ -642,7 +642,6 @@ def test_branching_outcomes_required_sees_forks_declared_via_follows_from():
 # `exposes` list doesn't happen to list the referenced outcome — noise on a node
 # nothing else in Pass 3 still holds accountable.
 
-@bughunt
 def test_genette_focalization_requires_a_participating_source():
     from nsm._node_io import NodeFile
     from nsm._graph import UniverseGraph

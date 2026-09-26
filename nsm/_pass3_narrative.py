@@ -148,6 +148,8 @@ graph: "UniverseGraph", scenes: dict[str, NodeFile],
             source_obj = graph.get(source_id)
             if source_obj is None:
                 continue
+            if not participates(source_obj):
+                continue  # a stub/draft/retired source cannot hold anything accountable
             exposes = source_obj.header.get("exposes")
             if not exposes:
                 continue  # opt-in: no exposes → check suppressed
