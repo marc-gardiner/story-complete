@@ -1,0 +1,27 @@
+id: test.branching-outcomes-required-via-follows-from
+business_rule: [BR-G10]
+description: >
+  A maintenance-service universe where scene.fork-scene declares NO raw
+  connections.leads_to itself — it is a decision fork purely because
+  scene.resolved and scene.unresolved each declare follows_from:
+  [scene.fork-scene]. branching.outcomes-required must resolve the fork via
+  graph.targets(scene_id, "leads_to") (which combines a scene's own leads_to
+  with the inverse of every other scene's follows_from), not the raw header
+  field, or a fork declared entirely by its successors' follows_from is
+  invisible to it (BUG-C15).
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: fail
+
+failures:
+  - node_id: scene.fork-scene
+    pass: 3
+    field: world_change
+    severity: block
+    reason: >
+      scene.fork-scene is a decision fork (leads_to 2 targets) but declares only 1
+      world_change outcome — every branch point must declare ≥2 outcomes in
+      world_change[] (branching.outcomes-required)
+
+warnings: []
