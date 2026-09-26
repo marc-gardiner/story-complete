@@ -303,7 +303,6 @@ def test_non_dict_connections_is_a_finding_not_a_traceback():
 # it were a node ID. The result is not a crash but a spray of nonsense findings that
 # bury the one real problem (secondary_characters must be a list) under noise.
 
-@bughunt
 def test_string_secondary_characters_is_one_shape_finding_not_many_bogus_ones():
     files = _support()
     files["scene.x.md"] = _scene("x", secondary_characters="character.c")
