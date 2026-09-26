@@ -1,10 +1,19 @@
 # Bug-hunt remediation — 2026-09-26
 
-> **Status: all findings UNFIXED.** Per instruction, this sweep only finds and proves —
-> it does not fix. Every finding below is a failing repro gated behind
-> `STORYCOMPLETE_BUGHUNT=1` in `tests/test_bughunt_repro_2026_09_26.py`. The next PR that
-> fixes one un-gates its test (delete the `@bughunt` decorator) per the process in
-> `tests/bughunt_gate.py`.
+> **Status: all 30 findings FIXED and un-gated** on `claude/bug-hunt-test-reproduction-ktffib`
+> (PR #181). Every repro in `tests/test_bughunt_repro_2026_09_26.py` now asserts and passes the
+> **correct** behaviour with its `@bughunt` decorator removed — all 34 test cases (two findings
+> each cover two sibling repro tests, and two more are parametrised) are permanent regression
+> tests. `python -m pytest tests/ -q` is green (the one remaining failure,
+> `test_packaging.py::test_console_scripts_resolve`, is a pre-existing, unrelated environment
+> gap — the optional `mcp` extra is not installed in this container — and predates this sweep).
+> `python nsm/validate.py --test` is 120/120 fixtures passed, BR coverage PASS. Of the 30, all but
+> two (BUG-C04, BUG-C26) were defects in already-catalogued rules and needed no new BR ID; three
+> new fixtures were added by extending existing directories (`test.reference-shape-invalid`,
+> `test.world-change-missing-on-source`) and the rest are new standalone fixtures, all under
+> existing BR IDs. No new schema fields, connection types, or reasoning modules were introduced.
+> Full per-bug commit history is on the branch; each commit message names the bug id and the
+> fix.
 
 **Scope:** whole-repo, cross-checked against `tests/test_ratchets.py` and every prior
 `tests/test_bughunt_repro*.py` (2026-07-21, 2026-08-28, 2026-09-25) first, so nothing
@@ -20,14 +29,16 @@ findings total**, all verified by direct reproduction (not just code reading): a
 traceback out of a merge-gate-relevant code path, a silent wrong answer from a semantic
 check, or a silent no-op on a documented CLI/tool contract. 0 fixes applied.
 
-## How to run the repros
+## How to run the repros (now permanent regression tests)
 
-    STORYCOMPLETE_BUGHUNT=1 python -m pytest tests/test_bughunt_repro_2026_09_26.py -v   # 34 fail
-    python -m pytest tests/ -q                                                            # green, 34 skipped
-    python nsm/validate.py --test                                                         # 111/111, unaffected
+    STORYCOMPLETE_BUGHUNT=1 python -m pytest tests/test_bughunt_repro_2026_09_26.py -v   # 34 pass
+    python -m pytest tests/ -q                                                            # green
+    python nsm/validate.py --test                                                         # 120/120
 
-Per fix: fail -> fix -> pass -> delete `@bughunt` from that test -> re-run
-`python nsm/validate.py --test` and the module's own test file.
+Every finding below was fixed in place: fail -> fix -> pass -> `@bughunt` decorator
+deleted from that test -> `python nsm/validate.py --test` and the module's own test file
+re-run clean. The findings below are left as originally written (the evidence of what
+was wrong); they are historical record, not a to-do list.
 
 ---
 
