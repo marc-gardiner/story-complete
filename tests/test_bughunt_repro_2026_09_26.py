@@ -706,7 +706,6 @@ def test_visualize_positions_every_shipped_node_type():
 # export — the ground truth an authoring LLM is handed about character
 # continuity.
 
-@bughunt
 def test_character_state_map_does_not_shred_a_string_field():
     from nsm._node_io import NodeFile
     import tools.nsm_context as ctx
@@ -739,7 +738,6 @@ def test_character_state_map_does_not_shred_a_string_field():
 # through _oneline() first. That fix was applied only to Section 2 — Section 1's
 # _fmt_state calls were never touched.
 
-@bughunt
 def test_character_state_table_survives_an_awkward_state_string():
     from nsm._node_io import NodeFile
     import tools.nsm_context as ctx
