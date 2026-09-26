@@ -382,7 +382,6 @@ def test_propp_acquisition_outcome_sees_scenes_under_connections_scenes():
 # coverage_role: adversarial silently satisfies invest.t-no-adversarial for a live
 # story whose only real coverage is happy-path.
 
-@bughunt
 @pytest.mark.parametrize("status", ["deprecated", "stub", "draft"])
 def test_invest_adversarial_via_contrasts_with_requires_participation(status):
     from nsm._node_io import NodeFile
