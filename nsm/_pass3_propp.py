@@ -108,7 +108,7 @@ graph: "UniverseGraph",
         return  # genre-suppressed or no universe genre
 
     for story_id, story_node in stories.items():
-        scene_ids = story_node.header.get("scenes") or []
+        scene_ids = _get_story_scenes(story_node.header)
         prev_ordinal: Optional[int] = None
         prev_loc_id: Optional[str] = None
         prev_func: Optional[str] = None
@@ -170,7 +170,7 @@ graph: "UniverseGraph",
         if story_node.header.get("story_type") != "core-journey":
             continue
 
-        scene_ids = story_node.header.get("scenes") or []
+        scene_ids = _get_story_scenes(story_node.header)
         has_signal = False
 
         for scene_id in scene_ids:

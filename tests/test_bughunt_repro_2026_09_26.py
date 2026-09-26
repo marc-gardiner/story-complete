@@ -340,7 +340,6 @@ def test_string_secondary_characters_is_one_shape_finding_not_many_bogus_ones():
 # correctly in the same run. Symmetrically, B3b would never fire for such a story
 # (false negative): a real backward location transition goes unreported.
 
-@bughunt
 def test_propp_acquisition_outcome_sees_scenes_under_connections_scenes():
     from nsm._node_io import NodeFile
     from nsm._graph import UniverseGraph
