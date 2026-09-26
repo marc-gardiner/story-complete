@@ -3,10 +3,17 @@ business_rule: [BR-S23]
 description: >
   Reference-valued header fields must have the shape the engine reads them with (BR-S23).
   scene.list-location writes `location` as a list; scene.list-context-refs writes
-  `context_refs` as a list and uses a {{persona.name}} token. Before BR-S23 the first
-  raised an unhashable-type TypeError from Pass 2 and the second an index TypeError from
-  variable resolution, so the run ended in a traceback naming no field. Pass 1 now blocks
-  on each and names the field; Passes 2-4 skip because Pass 1 failed, so they never see
+  `context_refs` as a list and uses a {{persona.name}} token; story.list-character writes
+  `character` as a list; eval_result.list-scene-id writes `scene_id` as a list;
+  scene.list-connections writes `connections` as a list; scene.string-secondary-
+  characters writes `secondary_characters` as a bare string. Before BR-S23 covered
+  them, each raised an unhashable-type TypeError (or, for connections, an
+  AttributeError) from Pass 2 (or, for context_refs, from variable resolution), or —
+  for secondary_characters — produced 11 bogus "does not exist" findings, one per
+  character of the string, instead of a single shape violation (BUG-C06 extended
+  BR-S23 to the story and eval_result fields; BUG-C07 extended it to connections;
+  BUG-C08 made the secondary_characters check unconditional). Pass 1 now blocks on
+  each and names the field; Passes 2-4 skip because Pass 1 failed, so they never see
   the bad value.
 
 pass_1_result: fail
@@ -26,6 +33,30 @@ failures:
     severity: block
     reason: >
       location must be a single node ID string, got list (BR-S23)
+  - node_id: story.list-character
+    pass: 1
+    field: character
+    severity: block
+    reason: >
+      character must be a single node ID string, got list (BR-S23)
+  - node_id: eval_result.list-scene-id
+    pass: 1
+    field: scene_id
+    severity: block
+    reason: >
+      scene_id must be a single node ID string, got list (BR-S23)
+  - node_id: scene.list-connections
+    pass: 1
+    field: connections
+    severity: block
+    reason: >
+      connections must be an object, got list (BR-S23)
+  - node_id: scene.string-secondary-characters
+    pass: 1
+    field: secondary_characters
+    severity: block
+    reason: >
+      secondary_characters must be a list, got str (BR-S23)
 
 warnings: []
 informs: []

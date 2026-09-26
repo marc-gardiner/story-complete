@@ -32,7 +32,7 @@ if str(_HERE) not in _sys.path:
 
 from ._canonical import CanonicalizationError, outcome_block_hash
 from ._node_io import Issue, NodeFile
-from ._graph import UniverseGraph
+from ._graph import UniverseGraph, find_cycle_over
 from ._participation import participates
 from ._common import (
     _get_connections,
@@ -49,50 +49,31 @@ from ._common import (
 def _p3_check_circular_follows_from(
     scenes: dict[str, NodeFile], issues: list[Issue]
 ) -> None:
-    """3.1. Detect circular follows_from chains among active scenes."""
+    """3.1. Detect circular follows_from chains among active scenes.
+
+    Uses the shared iterative `find_cycle_over` (an explicit stack, not recursion) —
+    the same fix BUG-27 already applied to `UniverseGraph.find_cycle` — instead of a
+    private recursive DFS, which crashed the validator with `RecursionError` on a
+    `follows_from` chain past Python's default recursion limit (BUG-C13).
+    """
     ff_graph: dict[str, list[str]] = {
         nid: [r for r in _get_connections(n.header).get("follows_from", []) if r in scenes]
         for nid, n in scenes.items()
     }
 
-    globally_visited: set[str] = set()
-    reported_cycle_nodes: set[str] = set()
-
-    def find_cycle(node: str, path: list[str], in_path: set[str]) -> Optional[list[str]]:
-        if node in in_path:
-            idx = path.index(node)
-            return path[idx:] + [node]
-        if node in globally_visited:
-            return None
-        in_path.add(node)
-        path.append(node)
-        for neighbor in ff_graph.get(node, []):
-            result = find_cycle(neighbor, path, in_path)
-            if result:
-                path.pop()
-                in_path.discard(node)
-                return result
-        path.pop()
-        in_path.discard(node)
-        globally_visited.add(node)
-        return None
-
-    for scene_id in sorted(scenes.keys()):
-        if scene_id in globally_visited or scene_id in reported_cycle_nodes:
-            continue
-        cycle = find_cycle(scene_id, [], set())
-        if cycle:
-            entry = cycle[0]
-            if entry not in reported_cycle_nodes:
-                path_str = " → ".join(cycle)
-                issues.append(Issue(
-                    node_id=entry, pass_num=3,
-                    field="connections.follows_from[0]", severity="block",
-                    reason=f"circular follows_from chain detected: {path_str}",
-                ))
-            for n in cycle[:-1]:
-                reported_cycle_nodes.add(n)
-            globally_visited.update(cycle[:-1])
+    remaining = set(scenes)
+    while True:
+        cycle = find_cycle_over(lambda n: ff_graph.get(n, []), remaining)
+        if not cycle:
+            break
+        entry = cycle[0]
+        path_str = " → ".join(cycle)
+        issues.append(Issue(
+            node_id=entry, pass_num=3,
+            field="connections.follows_from[0]", severity="block",
+            reason=f"circular follows_from chain detected: {path_str}",
+        ))
+        remaining -= set(cycle[:-1])
 
 
 def _p3_check_unresolved_contradictions(
@@ -133,8 +114,14 @@ graph: "UniverseGraph", scenes: dict[str, NodeFile],
             if not participates(source_node):
                 continue  # a stub/draft/retired source cannot satisfy a typed precondition
             source_h = source_node.header
-            wc = source_h.get("world_change") or []
-            if wc:
+            # Routed by source node TYPE, not by whether world_change happens to be
+            # non-empty (BUG-C12): a SCENE source with an empty/absent world_change
+            # was falling into the object-shaped `outcomes{}` branch below, where
+            # `obj_outcomes` is always empty for a scene — so `if obj_outcomes and
+            # ...` was never true and no block was ever raised for a made-up
+            # outcome name against such a source.
+            if source_node.node_type == "scene":
+                wc = source_h.get("world_change") or []
                 declared = [e.get("id") for e in wc if isinstance(e, dict)]
                 if normalize_outcome_id(outcome_id) not in {
                     normalize_outcome_id(d) for d in declared

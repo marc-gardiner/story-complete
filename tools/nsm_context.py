@@ -183,9 +183,16 @@ def _character_state_map(nodes: dict[str, NodeFile]) -> dict:
         chars: list[str] = []
         if h.get("primary_character"):
             chars.append(h["primary_character"])
-        for sc in h.get("secondary_characters", []):
-            if isinstance(sc, str):
-                chars.append(sc)
+        sc_field = h.get("secondary_characters")
+        if isinstance(sc_field, list):
+            # Guard the field's own shape, not just each element (BUG-C18): a
+            # bare string here (a plausible authoring slip for a one-item list)
+            # is itself `isinstance(sc, str)` once Python iterates its
+            # characters, so guarding only the element let a string be shredded
+            # into fabricated single-character "character" ids.
+            for sc in sc_field:
+                if isinstance(sc, str):
+                    chars.append(sc)
 
         entry = h.get("character_state")
         exit_ = h.get("character_state_after")
@@ -249,7 +256,10 @@ def _world_state_map(nodes: dict[str, NodeFile]) -> list[dict]:
                         "outcome_type": wc.get("outcome_type", ""),
                     })
         elif node.node_type == "object":
-            for k, v in (node.header.get("outcomes", {}) or {}).items():
+            outcomes = node.header.get("outcomes")
+            if not isinstance(outcomes, dict):
+                outcomes = {}
+            for k, v in outcomes.items():
                 entries.append({
                     "source": nid,
                     "source_type": "object",
@@ -420,13 +430,13 @@ def _render_markdown(
                 for s in data["scenes"]:
                     lines.append(
                         f"| {s['scene']} | {s['story']} "
-                        f"| {_fmt_state(s['entry_state'])} "
-                        f"| {_fmt_state(s['exit_state'])} |"
+                        f"| {_oneline(_fmt_state(s['entry_state']))} "
+                        f"| {_oneline(_fmt_state(s['exit_state']))} |"
                     )
             lines.append("")
             if data["latest_exit_state"] is not None:
                 lines.append(
-                    f"**Latest exit state:** `{_fmt_state(data['latest_exit_state'])}` "
+                    f"**Latest exit state:** `{_oneline(_fmt_state(data['latest_exit_state']))}` "
                     f"— after `{data['latest_exit_scene']}`"
                 )
             else:

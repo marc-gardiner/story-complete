@@ -1,0 +1,34 @@
+id: test.spidr-i-dimension-retired-object
+business_rule: [BR-SP2]
+description: >
+  A scene's object is deprecated and still declares depends_on. A retired
+  object must not trigger the SPIDR I dimension (BUG-C14) — the check must
+  resolve the object through participates(), the same way sibling Pass 3
+  checks treat a retired reference as unable to satisfy anything live.
+
+pass_1_result: pass
+pass_2_result: warn
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: scene.iface-scene
+    pass: 2
+    field: object
+    severity: warn
+    reason: >
+      referenced node 'object.test-object' has status: deprecated but
+      scene.iface-scene is active — retirement is not complete until nothing
+      active references it; retire this node too, or repoint it at a live node
+  - node_id: story.iface-story
+    pass: 3
+    field: scenes[*].coverage_role
+    severity: warn
+    reason: >
+      story has no adversarial scene and no contrasts_with reference to one —
+      failure modes are unspecified; story cannot be confirmed testable
+      (INVEST T criterion); add coverage_role: adversarial to the
+      failure-mode scene
+
+informs: []

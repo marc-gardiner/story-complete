@@ -76,14 +76,32 @@ def _default_by() -> str:
         return "unknown"
 
 
-def _find_node(root: Path, node_id: str) -> Optional[Path]:
-    """Locate the node file declaring this id. Exact match only — signing the wrong
-    node is worse than signing none, so there is no fuzzy lookup."""
+def _find_node_candidates(root: Path, node_id: str) -> list[Path]:
+    """Every file under `root` declaring this id, in path order."""
+    candidates = []
     for md in sorted(root.rglob("*.md")):
         node = parse_node(md)
         if node is not None and not node.parse_error and node.node_id == node_id:
-            return md
-    return None
+            candidates.append(md)
+    return candidates
+
+
+def _find_node(root: Path, node_id: str) -> Optional[Path]:
+    """Locate the node file declaring this id. Exact match only — signing the wrong
+    node is worse than signing none, so there is no fuzzy lookup.
+
+    Node ids are only guaranteed unique WITHIN one universe (the same reading
+    nsm-rename's sibling write path takes with its own --universe flag) — a root
+    holding several universes can legitimately have two files declare the same id.
+    Refuses (returns None) rather than picking one when that happens (BUG-C26):
+    signing whichever file sorts first with no indication a second candidate
+    exists anywhere is exactly the "signing the wrong node" failure this function's
+    docstring already says must never happen.
+    """
+    candidates = _find_node_candidates(root, node_id)
+    if len(candidates) != 1:
+        return None
+    return candidates[0]
 
 
 def sign(path: Path, by: str, on: str) -> str:
@@ -158,8 +176,19 @@ def main() -> int:
 
     path = _find_node(root, args.node_id)
     if path is None:
-        print(f"Error: no node with id '{args.node_id}' found under {root}",
-              file=sys.stderr)
+        candidates = _find_node_candidates(root, args.node_id)
+        if len(candidates) > 1:
+            print(f"Error: '{args.node_id}' is declared by {len(candidates)} files "
+                  f"under {root} — node ids are only unique within one universe, "
+                  f"and there is no way to tell which one you mean:",
+                  file=sys.stderr)
+            for c in candidates:
+                print(f"  {c}", file=sys.stderr)
+            print("Disambiguate by running from a root that resolves to a single "
+                  "universe.", file=sys.stderr)
+        else:
+            print(f"Error: no node with id '{args.node_id}' found under {root}",
+                  file=sys.stderr)
         return 1
 
     if args.unsign:

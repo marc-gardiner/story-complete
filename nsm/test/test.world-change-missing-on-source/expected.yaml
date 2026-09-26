@@ -1,12 +1,17 @@
 id: test.world-change-missing-on-source
-business_rule: [BR-I9]
-description: "scene.source-scene is referenced as a typed precondition source but declares no world_change — Pass 3 must warn that the source cannot satisfy any precondition"
+business_rule: [BR-I9, BR-I8]
+description: "scene.source-scene is referenced as a typed precondition source but declares no world_change — Pass 3 must warn that the source cannot satisfy any precondition (BR-I9), and must also block because the named outcome plainly does not exist against an empty world_change (BR-I8, BUG-C12 — an empty world_change used to fall through to the object-shaped outcomes{} branch, which is always empty for a scene, so the block never fired)"
 
 pass_1_result: pass
 pass_2_result: pass
-pass_3_result: warn
+pass_3_result: fail
 
-failures: []
+failures:
+  - node_id: scene.consumer-scene
+    pass: 3
+    field: preconditions[0]
+    severity: block
+    reason: "typed precondition references outcome \"test-outcome\" from scene.source-scene, but scene.source-scene.world_change[] does not contain an entry with id \"test-outcome\"; declared outcomes are: []"
 
 warnings:
   - node_id: scene.source-scene

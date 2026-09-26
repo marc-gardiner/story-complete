@@ -261,8 +261,16 @@ def build_plan(payload: dict) -> dict:
             "scene_type": header.get("scene_type", ""),
             "coverage_role": header.get("coverage_role", ""),
             # A scene with no declared threshold must still pass everything it
-            # asserts; a missing bar is not a lower bar.
-            "pass_threshold": header.get("pass_threshold", 1.0),
+            # asserts; a missing bar is not a lower bar. Checked explicitly against
+            # None (not `.get(..., 1.0)` or `X or 1.0`) because an explicit
+            # `pass_threshold: null` keeps the key present — Pass 1 blocks that shape
+            # (BUG-C01), but this stays belt-and-braces for a plan built without
+            # going through Pass 1 first — and `0.0` is itself a legitimate,
+            # falsy-but-valid threshold that `or 1.0` would silently override.
+            "pass_threshold": (
+                header.get("pass_threshold")
+                if header.get("pass_threshold") is not None else 1.0
+            ),
             "setup": _setup_chain(node),
             "assertions": assertions,
             "adversarial": adversarial,

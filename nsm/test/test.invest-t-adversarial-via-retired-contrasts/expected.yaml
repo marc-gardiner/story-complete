@@ -1,0 +1,22 @@
+id: test.invest-t-adversarial-via-retired-contrasts
+business_rule: [BR-IV6]
+description: >
+  Story's only participating scene contrasts_with a deprecated scene carrying
+  coverage_role: adversarial. A retired scene cannot satisfy INVEST T (BUG-C10) —
+  invest.t-no-adversarial must still warn, exactly as it would with no
+  contrasts_with edge at all.
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+warnings:
+  - node_id: story.untestable-story
+    pass: 3
+    field: scenes[*].coverage_role
+    severity: warn
+    reason: >
+      story has no adversarial scene and no contrasts_with reference to one —
+      failure modes are unspecified; story cannot be confirmed testable
+      (INVEST T criterion)

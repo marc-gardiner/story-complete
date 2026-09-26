@@ -29,12 +29,54 @@ reads a clock or calls out. Rule #1 is untouched.
 """
 
 from collections import deque
-from typing import TYPE_CHECKING, Iterable, Iterator, Optional
+from typing import TYPE_CHECKING, Callable, Iterable, Iterator, Optional
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from ._node_io import NodeFile
 
 from ._participation import participates
+
+
+def find_cycle_over(neighbours: Callable[[str], Iterable[str]],
+                     scope: Iterable[str]) -> Optional[list]:
+    """One cycle over an arbitrary adjacency, as the node list in path order, or None.
+
+    The traversal core of `UniverseGraph.find_cycle`, lifted out so a caller with its
+    own adjacency (not built from typed edges — e.g. a single connection field read
+    straight off raw headers) gets the same explicit-stack, non-recursive guarantee
+    instead of writing its own recursive DFS and re-introducing BUG-27/BUG-C13's
+    RecursionError on a long chain.
+    """
+    scope = set(scope)
+    colour: dict[str, int] = {}  # 0 = in progress, 1 = done
+
+    for root in sorted(scope):
+        if root in colour:
+            continue
+        # Each frame is (node, iterator over its unexplored successors), which is
+        # exactly what the call stack was holding.
+        path: list = [root]
+        colour[root] = 0
+        stack: list = [(root, iter(neighbours(root)))]
+        while stack:
+            node, successors = stack[-1]
+            advanced = False
+            for nxt in successors:
+                if nxt not in scope:
+                    continue
+                if colour.get(nxt) == 0:
+                    return path[path.index(nxt):] + [nxt]
+                if nxt not in colour:
+                    colour[nxt] = 0
+                    path.append(nxt)
+                    stack.append((nxt, iter(neighbours(nxt))))
+                    advanced = True
+                    break
+            if not advanced:
+                colour[node] = 1
+                path.pop()
+                stack.pop()
+    return None
 
 
 def build_edges(meta: dict, node_ids: set) -> list[dict]:
@@ -270,37 +312,9 @@ class UniverseGraph:
         available: a crash where the answer was "no cycle".
         """
         scope = set(among) if among is not None else set(self.nodes)
-        colour: dict[str, int] = {}  # 0 = in progress, 1 = done
-
-        for root in sorted(scope):
-            if root in colour:
-                continue
-            # Each frame is (node, iterator over its unexplored successors), which is
-            # exactly what the call stack was holding.
-            path: list = [root]
-            colour[root] = 0
-            stack: list = [(root, iter(self._out.get((root, edge_type), ())))]
-            while stack:
-                node, successors = stack[-1]
-                advanced = False
-                for nxt in successors:
-                    if nxt not in scope:
-                        continue
-                    if colour.get(nxt) == 0:
-                        return path[path.index(nxt):] + [nxt]
-                    if nxt not in colour:
-                        colour[nxt] = 0
-                        path.append(nxt)
-                        stack.append(
-                            (nxt, iter(self._out.get((nxt, edge_type), ())))
-                        )
-                        advanced = True
-                        break
-                if not advanced:
-                    colour[node] = 1
-                    path.pop()
-                    stack.pop()
-        return None
+        return find_cycle_over(
+            lambda n: self._out.get((n, edge_type), ()), scope,
+        )
 
     def index_by_target(self, edge_type: str) -> dict[str, list]:
         """target -> sources, for every edge of a type. One pass, not one per node."""

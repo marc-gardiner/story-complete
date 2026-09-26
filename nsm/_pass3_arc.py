@@ -63,7 +63,8 @@ def _p3_check_deep_e_unestimateable_arc(
     """
     for arc_id, arc_node in arcs.items():
         story_ids = arc_node.header.get("stories") or []
-        present = [graph[sid] for sid in story_ids if sid in graph]
+        present = [graph[sid] for sid in story_ids
+                   if sid in graph and graph.participates(sid)]
         if not present:
             continue
         if all(not n.header.get("world_effects") for n in present):

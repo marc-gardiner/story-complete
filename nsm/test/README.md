@@ -80,6 +80,7 @@ warnings:
 | `test.stub-in-foreshadows` | 2 | A stub node is referenced in `foreshadows` — allowed with a warning | Pass 2 warn only |
 | `test.stub-in-active-scenes` | 2 | A stub scene appears in the `scenes[]` list of an active story | Pass 2 block |
 | `test.stub-in-draft-scenes` | 2 | A stub scene appears in the `scenes[]` list of a draft story — allowed with a warning | Pass 2 warn only |
+| `test.stub-scene-broken-connection` | 2 | A stub scene declares `connections.follows_from` pointing at a node that does not exist — a stub scene's connections block is still checked, the same as every other stub node type | Pass 2 block |
 | `test.circular-follows-from` | 3 | scene.a → scene.b → scene.a forms a loop — no story can traverse it | Pass 3 block |
 | `test.orphaned-precondition` | 3 | A scene requires a world state that no earlier scene in the chain produces | Pass 3 block |
 | `test.object-without-scene` | 3 | An object node exists but no scene exercises it | Pass 3 warn |
@@ -93,9 +94,12 @@ warnings:
 | `test.invest-e-no-scenes` | 3 | Active story has an empty `scenes[]` list — INVEST E criterion (Estimable) | Pass 3 block |
 | `test.invest-s-oversized` | 3 | Story has 8 scenes, exceeding the 7-scene limit — INVEST S criterion (Small) | Pass 3 warn |
 | `test.invest-t-no-adversarial` | 3 | Story has no adversarial scene and no `contrasts_with` reference — INVEST T criterion (Testable) | Pass 3 warn |
+| `test.invest-t-adversarial-via-retired-contrasts` | 3 | Story's only participating scene `contrasts_with` a `deprecated` scene carrying `coverage_role: adversarial` — a retired node cannot satisfy INVEST T | Pass 3 warn |
 | `test.spidr-d-many-preconditions` | 3 | One scene has 4 preconditions (threshold is 3) — SPIDR D dimension; single dimension = inform only | Pass 3 warn |
 | `test.spidr-story-soft-block` | 3 | Story triggers SPIDR D (4 preconditions) and R (3 rules_in_effect) — two dimensions means a soft block | Pass 3 warn |
 | `test.spidr-story-hard-block` | 3 | Story triggers SPIDR I (depends_on), D (4 preconditions), and R (3 rules_in_effect) — three dimensions means a hard block | Pass 3 fail |
+| `test.spidr-p-dimension-retired-rule` | 3 | Scene references a deprecated rule declaring `escalation_threshold` — a retired rule must not trigger the SPIDR P dimension | Pass 3 warn (INVEST T only) |
+| `test.spidr-i-dimension-retired-object` | 3 | A scene's object is deprecated and still declares `depends_on` — a retired object must not trigger the SPIDR I dimension | Pass 3 warn (INVEST T only) |
 | `test.genre-check-override` | 3 | A genre override downgrades `contradicts_unresolved` from block to warning | Pass 3 warn |
 | `test.as-of-milestone` | 1, 3 | `--as-of` milestone validation overrides future-milestone nodes to stub | Pass 1 warn, Pass 3 warn |
 | `test.p4-all-reference-fail` | Pass 4 | Universe declares an `all_reference` assertion; a scene omits the required reference | Pass 4 block |
@@ -113,6 +117,7 @@ warnings:
 | `test.rule-invalid-enum` | 1 | Rule node declares `category: database` and `review_frequency: daily` — both are invalid enum values | Pass 1 block |
 | `test.declared-enum-vocabulary` | 1 | Every field with a declared vocabulary is enforced (BR-S17). Scene carries `prominence: high` and two illegal `world_change[].outcome_type` values (`information-disclosed`, `state`); story carries an unregistered `story_type`. The legal outcome in the same scene must not be reported — the element-wise walk names the offending index | Pass 1 block |
 | `test.scene-invalid-pass-threshold` | 1 | Scene declares `pass_threshold: 1.5` — outside the valid `[0.0, 1.0]` range | Pass 1 block |
+| `test.scene-null-pass-threshold` | 1 | Scene declares `pass_threshold: null` — an explicit null is not the same as an absent field | Pass 1 block |
 | `test.universe-invalid-genre` | 1 | Universe declares a `genre` value not registered in `meta.genre-profiles.yaml` | Pass 1 block |
 | `test.cross-story-closed-entry` | 3 | A downstream story requires a condition that a prior story's `world_change` permanently closes — cross-story coherence block | Pass 3 block |
 | `test.cross-story-unreachable` | 3 | A story has sourced entry conditions but no predecessor story in the graph that produces them | Pass 3 warn |
@@ -127,10 +132,12 @@ warnings:
 | `test.propp-sequence-violation` | 3 | An onboarding story (spine position 1) declares `follows_from` a core-journey story (spine position 3) — predecessor has a higher Proppian ordinal, inverting the product arc | Pass 3 block |
 | `test.propp-location-transition-violation` | 3 | A story's scene sequence visits an acquisition location (ordinal 3) then a departure location (ordinal 2) — the transition moves backward through the Proppian spine (narrative genres only) | Pass 3 warn |
 | `test.propp-acquisition-outcome-required` | 3 | A core-journey story in a product-spec universe has no scene declaring `outcome_type: signal` in its `world_change` — the primary value delivery must produce a signal outcome | Pass 3 warn |
+| `test.propp-acquisition-outcome-connections-scenes` | 3 | A core-journey story declares its scene list under `connections.scenes` (not top-level `scenes[]`) and its one scene does declare a signal outcome — B3b/B3c must resolve the scene list via `_get_story_scenes` and not false-positive | All pass |
 | `test.decision-log-missing` | 3 | Story with `follows_from` and no `decision_log` — scope-narrowing dependency is undocumented. Inform-only, so the result is a pass (BR-G14); the fixture's inform assertions are what hold it to its purpose | Pass 3 pass |
 | `test.spec-root-cause-chain` | 3 | `eval_result` with `result: fail` on a scene that has a `follows_from` ancestor — spec root-cause chain is surfaced as inform. The eval failed; the spec graph is clean, so Pass 3 passes (BR-G14) | Pass 3 pass |
 | `test.deep-d-stub-at-top` | 3 | Arc whose first 2 stories have `status: stub` — arc shape cannot be assessed; `deep.p-no-ordering` also fires (no inter-arc ordering) | Pass 3 warn |
 | `test.deep-e-unestimateable-arc` | 3 | Arc whose stories all lack `world_effects` — arc scope and completion cannot be estimated; `deep.p-no-ordering` also fires | Pass 3 warn |
+| `test.deep-e-ignores-retired-world-effects` | 3 | Arc with one `deprecated` story carrying stale `world_effects` and one `active` story with none — the retired story's stale declaration must not mask DEEP-E on the live story | Pass 3 warn |
 | `test.deep-p-no-ordering` | 3 | Arc whose constituent stories declare no `follows_from` ordering between each other — arc execution sequence is undefined; isolated single warning | Pass 3 warn |
 | `test.telemetry-unregistered-event` | 3 | Scene `expected_outcomes[].telemetry.event` is absent from `meta.instrumentation-registry.yaml` — BR-T2; also emits the BR-T4 coverage inform | Pass 3 warn |
 | `test.telemetry-unobservable-outcome` | 3 | A blocking `expected_outcomes[]` declares no telemetry binding — BR-T1 (unobservable); also emits the BR-T4 coverage inform | Pass 3 warn |

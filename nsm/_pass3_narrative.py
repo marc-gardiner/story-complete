@@ -28,7 +28,6 @@ from ._node_io import Issue, NodeFile
 from ._graph import UniverseGraph
 from ._participation import participates
 from ._common import (
-    _get_connections,
     _get_preconditions,
     _get_rules_in_effect,
     _get_story_scenes,
@@ -149,6 +148,8 @@ graph: "UniverseGraph", scenes: dict[str, NodeFile],
             source_obj = graph.get(source_id)
             if source_obj is None:
                 continue
+            if not participates(source_obj):
+                continue  # a stub/draft/retired source cannot hold anything accountable
             exposes = source_obj.header.get("exposes")
             if not exposes:
                 continue  # opt-in: no exposes → check suppressed
@@ -182,8 +183,11 @@ graph: "UniverseGraph",
         return
 
     for scene_id, scene in scenes.items():
-        conns = _get_connections(scene.header)
-        leads_to = conns.get("leads_to", [])
+        # graph.targets computes leads_to from BOTH a scene's own connections.leads_to
+        # AND the inverse of every other scene's connections.follows_from (BUG-C15):
+        # reading the raw header field alone misses a fork declared purely by two
+        # sibling scenes' follows_from pointing back at this one.
+        leads_to = graph.targets(scene_id, "leads_to")
         rules_in_effect = _get_rules_in_effect(scene.header)
         world_change = scene.header.get("world_change") or []
 
