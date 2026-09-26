@@ -1,5 +1,6 @@
 """Unit tests for nsm/_pass3_arc.py — DEEP arc health checks."""
 from pathlib import Path
+from nsm._graph import UniverseGraph
 from nsm._node_io import Issue, NodeFile
 from nsm._pass3_arc import (
     _p3_check_deep_d_stub_at_top,
@@ -57,30 +58,53 @@ def test_d1_fewer_than_two_stories_skipped():
 def test_d2_all_stories_lack_world_effects_warns():
     arc = _arc("arc.a", ["story.x", "story.y"])
     nodes = {
+        "arc.a": arc,
         "story.x": _make_node("story.x"),
         "story.y": _make_node("story.y"),
     }
+    graph = UniverseGraph.build(nodes)
     issues = []
-    _p3_check_deep_e_unestimateable_arc({"arc.a": arc}, nodes, issues)
+    _p3_check_deep_e_unestimateable_arc({"arc.a": arc}, graph, issues)
     assert any(i.severity == "warn" for i in issues)
 
 
 def test_d2_one_story_has_world_effects_no_warn():
     arc = _arc("arc.a", ["story.x", "story.y"])
     nodes = {
+        "arc.a": arc,
         "story.x": _make_node("story.x", extra={"world_effects": ["state.set"]}),
         "story.y": _make_node("story.y"),
     }
+    graph = UniverseGraph.build(nodes)
     issues = []
-    _p3_check_deep_e_unestimateable_arc({"arc.a": arc}, nodes, issues)
+    _p3_check_deep_e_unestimateable_arc({"arc.a": arc}, graph, issues)
     assert issues == []
 
 
 def test_d2_no_present_stories_skipped():
     arc = _arc("arc.a", ["story.missing"])
+    graph = UniverseGraph.build({"arc.a": arc})
     issues = []
-    _p3_check_deep_e_unestimateable_arc({"arc.a": arc}, {}, issues)
+    _p3_check_deep_e_unestimateable_arc({"arc.a": arc}, graph, issues)
     assert issues == []
+
+
+def test_d2_ignores_a_retired_storys_stale_world_effects():
+    """BUG-C11: a non-participating story's stale world_effects must not mask
+    DEEP-E on the arc's one live story, which declares none."""
+    arc = _arc("arc.a", ["story.retired", "story.live"])
+    nodes = {
+        "arc.a": arc,
+        "story.retired": _make_node(
+            "story.retired",
+            extra={"status": "deprecated", "world_effects": ["a stale effect"]},
+        ),
+        "story.live": _make_node("story.live"),
+    }
+    graph = UniverseGraph.build(nodes)
+    issues = []
+    _p3_check_deep_e_unestimateable_arc({"arc.a": arc}, graph, issues)
+    assert any(i.severity == "warn" for i in issues)
 
 
 # ─── D3: no ordering ─────────────────────────────────────────────────────────

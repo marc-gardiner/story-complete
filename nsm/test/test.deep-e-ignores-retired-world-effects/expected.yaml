@@ -1,0 +1,30 @@
+id: test.deep-e-ignores-retired-world-effects
+business_rule: [BR-I22]
+description: >
+  Arc with one deprecated story carrying stale world_effects and one active
+  story with none. DEEP-E must fire on the live story's absence of
+  world_effects — a retired story's stale declaration must not mask it
+  (BUG-C11). DEEP-P also fires (no follows_from ordering between the two
+  stories) — a sibling, unrelated check on the same fixture.
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: arc.test-arc
+    pass: 3
+    field: stories[*].world_effects
+    severity: warn
+    reason: >
+      all 1 story in arc lack world_effects — arc scope and completion
+      cannot be estimated (DEEP E criterion)
+  - node_id: arc.test-arc
+    pass: 3
+    field: connections.follows_from
+    severity: warn
+    reason: >
+      arc constituent stories declare no follows_from ordering between each
+      other — arc execution sequence is undefined (DEEP P criterion)
