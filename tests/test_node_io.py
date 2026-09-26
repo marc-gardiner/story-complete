@@ -196,6 +196,18 @@ def test_load_nodes_detects_a_duplicate_across_the_tag_filter(tmp_path):
     assert nodes["scene.second.md"].duplicate_of == ("scene.first.md", "scene.second.md")
 
 
+def test_load_nodes_duplicate_not_dropped_when_the_later_file_lacks_the_tag(tmp_path):
+    """BUG-C04. The opposite ordering from the test above: the FIRST claimant carries
+    the requested tag and is kept; the LATER, colliding file lacks the tag and is
+    excluded by the filter. The collision must still be recorded on the surviving
+    node — not discarded along with the excluded file that computed it."""
+    _dup(tmp_path, "scene.first.md", ["foo"])
+    _dup(tmp_path, "scene.second.md", [])
+    nodes = load_nodes(tmp_path, tag_filter="foo")
+    assert list(nodes) == ["scene.dup"]
+    assert nodes["scene.dup"].duplicate_of == ("scene.first.md", "scene.second.md")
+
+
 def test_load_nodes_tag_filter(tmp_path):
     for nid, tags in [("scene.tagged", ["foo", "bar"]), ("scene.untagged", [])]:
         header = {"id": nid, "type": "scene", "version": "1.0", "status": "active", "tags": tags}

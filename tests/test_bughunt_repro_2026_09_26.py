@@ -162,7 +162,6 @@ def test_stub_scene_broken_connection_reference_is_reported():
 # one code path (`--test`'s per-fixture `tag_filter` in expected.yaml) that the BR-S22
 # fix did not exercise.
 
-@bughunt
 def test_duplicate_node_id_is_not_silently_dropped_by_a_tag_filter():
     from nsm._node_io import load_nodes
 
