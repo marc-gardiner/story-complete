@@ -519,7 +519,6 @@ def test_precondition_outcome_from_an_empty_world_change_is_a_block():
 # detection still recurses natively and crashes with RecursionError on a chain
 # longer than Python's default recursion limit (1000).
 
-@bughunt
 def test_circular_follows_from_does_not_crash_on_a_long_chain():
     from nsm._node_io import NodeFile
     from nsm._pass3_graph import _p3_check_circular_follows_from
