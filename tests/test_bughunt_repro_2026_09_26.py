@@ -204,7 +204,6 @@ def test_duplicate_node_id_is_not_silently_dropped_by_a_tag_filter():
 # The same meta file states plainly: "Raw variable tokens in user-facing output are a
 # rendering failure, not a formatting convention."
 
-@bughunt
 def test_resolve_variables_honours_context_refs_like_pass_2_does():
     from tools.serialize import resolve_variables
 
@@ -897,7 +896,6 @@ def test_world_state_map_is_a_finding_not_a_traceback_on_list_outcomes():
 # resolve, but to DIFFERENT nodes, so a {{character.name}} token Pass 2 validated
 # against one character silently renders a different character's name.
 
-@bughunt
 def test_resolve_variables_character_scope_matches_pass_2_priority():
     from tools.serialize import resolve_variables
 
