@@ -270,10 +270,12 @@ def run_pass2(
         status = h.get("status", "active")
         conns  = _get_connections(h)
 
-        # Stub and draft scenes have no outgoing reference obligations.
-        if ntype == "scene":
-            if status in ("stub", "draft"):
-                continue
+        # Stub and draft scenes have no primary_character/location/object
+        # obligations — but their `connections` block is still checked below,
+        # exactly as it is for a stub node of every other type (BUG-C03: a bare
+        # `continue` here used to skip that check too, so a stub scene's broken
+        # follows_from/contradicts/etc. reference went unreported).
+        if ntype == "scene" and status not in ("stub", "draft"):
             _p2_check_scene_refs(node_id, h, nodes, issues)
 
         # Stories: scenes[] is always checked (stub/draft target policy runs inside).

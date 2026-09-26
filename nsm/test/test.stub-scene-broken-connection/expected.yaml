@@ -1,0 +1,21 @@
+id: test.stub-scene-broken-connection
+business_rule: [BR-R1]
+description: "scene.stub-broken-connection has status: stub and declares connections.follows_from: [scene.does-not-exist] — a stub scene's connections block must still be checked, the same way it is for a stub node of every other type"
+
+pass_1_result: warn
+pass_2_result: fail
+pass_3_result: skip
+
+failures:
+  - node_id: scene.stub-broken-connection
+    pass: 2
+    field: connections.follows_from
+    severity: block
+    reason: "referenced node 'scene.does-not-exist' does not exist in the universe"
+
+warnings:
+  - node_id: scene.stub-broken-connection
+    pass: 1
+    field: status
+    severity: warn
+    reason: "node scene.stub-broken-connection has status: stub — content not yet authored"
