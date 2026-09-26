@@ -475,7 +475,6 @@ def test_deep_e_ignores_a_retired_storys_stale_world_effects():
 # an empty world_change therefore validates clean, even though BR-I9 (a sibling WARN
 # check) already flags that such a source "cannot produce any named outcome."
 
-@bughunt
 def test_precondition_outcome_from_an_empty_world_change_is_a_block():
     files = _support()
     files["scene.source.md"] = _scene("source", world_change=[])
