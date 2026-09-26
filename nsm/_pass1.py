@@ -504,7 +504,15 @@ def _p1_check_reference_shapes(node_id: str, ntype: str, h: dict, issues: list[I
             if ref is not None and not isinstance(ref, str):
                 _bad(fld, f"{fld} must be a single node ID string, got {type(ref).__name__}")
         secondary = h.get("secondary_characters")
-        if isinstance(secondary, list):
+        if secondary is not None and not isinstance(secondary, list):
+            # Checked unconditionally, not only "if it happens to already be a
+            # list" (BUG-C08): a bare string used to skip this check entirely,
+            # and Pass 2 then iterated it character by character (Python iterates
+            # a string), producing one bogus "does not exist" finding per letter
+            # instead of a single shape violation.
+            _bad("secondary_characters",
+                 f"secondary_characters must be a list, got {type(secondary).__name__}")
+        elif isinstance(secondary, list):
             for ref in secondary:
                 if ref is not None and not isinstance(ref, str):
                     _bad("secondary_characters",
