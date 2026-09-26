@@ -234,7 +234,6 @@ def test_resolve_variables_honours_context_refs_like_pass_2_does():
 # header value" idiom, on two required fields (meta.schema.yaml pass1_required) BR-S23
 # never reached.
 
-@bughunt
 def test_non_string_story_character_is_a_finding_not_a_traceback():
     files = _support()
     files["story.x.md"] = _node({
@@ -252,7 +251,6 @@ def test_non_string_story_character_is_a_finding_not_a_traceback():
         )
 
 
-@bughunt
 def test_non_string_eval_result_scene_id_is_a_finding_not_a_traceback():
     from nsm._node_io import NodeFile
     from nsm._pass2 import _p2_check_eval_result_refs

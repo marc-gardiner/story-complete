@@ -3,11 +3,13 @@ business_rule: [BR-S23]
 description: >
   Reference-valued header fields must have the shape the engine reads them with (BR-S23).
   scene.list-location writes `location` as a list; scene.list-context-refs writes
-  `context_refs` as a list and uses a {{persona.name}} token. Before BR-S23 the first
-  raised an unhashable-type TypeError from Pass 2 and the second an index TypeError from
-  variable resolution, so the run ended in a traceback naming no field. Pass 1 now blocks
-  on each and names the field; Passes 2-4 skip because Pass 1 failed, so they never see
-  the bad value.
+  `context_refs` as a list and uses a {{persona.name}} token; story.list-character writes
+  `character` as a list; eval_result.list-scene-id writes `scene_id` as a list. Before
+  BR-S23 covered them, each of the four raised an unhashable-type TypeError from Pass 2
+  (or, for context_refs, from variable resolution), so the run ended in a traceback
+  naming no field (BUG-C06 extended BR-S23 to the story and eval_result fields). Pass 1
+  now blocks on each and names the field; Passes 2-4 skip because Pass 1 failed, so they
+  never see the bad value.
 
 pass_1_result: fail
 pass_2_result: skip
@@ -26,6 +28,18 @@ failures:
     severity: block
     reason: >
       location must be a single node ID string, got list (BR-S23)
+  - node_id: story.list-character
+    pass: 1
+    field: character
+    severity: block
+    reason: >
+      character must be a single node ID string, got list (BR-S23)
+  - node_id: eval_result.list-scene-id
+    pass: 1
+    field: scene_id
+    severity: block
+    reason: >
+      scene_id must be a single node ID string, got list (BR-S23)
 
 warnings: []
 informs: []
