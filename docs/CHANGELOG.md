@@ -10,6 +10,37 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — partial runs never read as pass] — 2026-10-02
+
+A Continuity run whose results cover only part of the suite no longer reports a clean
+`pass` over the part nothing judged. It names those scenes, blocks the ones with no
+results at all, and stops claiming it answered pass/fail.
+
+### Changed
+- **BR-CT8 also fires when the suite ran but none of a scene's covering tests has a
+  result** (block). Before, the check skipped such a scene. The BR-CT8 next-instruction
+  now reads "Make the tests covering … run and pass", which fits both cases.
+- **`answered` drops `pass/fail` whenever `conformance_unknown` is non-empty.** No new
+  report fields; report version stays `1.1` (ruling (b), 2026-09-24).
+- **The eval writer skips only scenes Layer 3 could not run on.** A scene listed as
+  unknown because one outcome had no result still gets its `eval_result`, with that
+  outcome recorded as `unknown`. Otherwise the new listing would have thrown away real
+  evidence, including failures.
+
+### Fixed
+- **BUG-A01 — Continuity reported `pass` over outcomes it never judged.** Take a manifest
+  with results for some scenes but not others. It is not collection-only, so the report
+  claimed `answered: [coverage, pass/fail]`. A scene whose covering tests had no result
+  was skipped by BR-CT8, and its outcomes became `unknown` while `conformance_unknown`
+  stayed empty. The run then said `pass`, over a test whose real verdict could have been
+  a failure. Now any scene with an unjudged outcome is listed in `conformance_unknown`
+  (which already makes the result at least `warn`). Collection-only runs are unchanged:
+  they already say they did not answer pass/fail. The repro in
+  `tests/test_bughunt_repro_2026_08_28.py` is un-gated. Self-model outcome
+  `partial-run-never-reads-as-pass` on `object.test-continuity`.
+
+---
+
 ## [Unreleased — reference shape check] — 2026-09-25
 
 A header field written in the wrong shape (a list where a node ID belongs) now gets a

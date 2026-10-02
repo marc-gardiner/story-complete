@@ -799,4 +799,6 @@ decides it, taken during the hunt.
 - **⚑ items needing a ruling before implementation:** BUG-A09. BUG-A01, A04 and A06
   were ruled 2026-09-24; BUG-A14 was parked the same day when ratification was
   disabled — see § Decisions needed. BUG-A02, A03 and A05 are fixed
-  (PR #177).
+  (PR #177). BUG-A01 is fixed (2026-10-02) per ruling (b); one detail beyond the
+  plan: `eval_writer` now skips only scenes Layer 3 could not run on, so a scene
+  listed as unknown for one unjudged outcome keeps its record.

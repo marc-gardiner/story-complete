@@ -2,7 +2,7 @@
 {
   "id": "object.test-continuity",
   "type": "object",
-  "version": "1.2",
+  "version": "1.3",
   "status": "active",
   "owned_by": "story-complete-team",
   "outcomes": {
@@ -19,7 +19,8 @@
     "eval-result-immutable": "an eval_result that was edited after it was written is a blocking Pass 1 failure — the record carries its own content hash, so immutability is caught rather than merely asked for",
     "manifest-join-unambiguous": "a manifest reporting the same test_id twice in results[] is refused, exactly as a duplicate in tests[] is — the join takes the last entry for a repeated key, so a retry harness emitting fail-then-pass would have the run record a pass over a suite that failed",
     "extracted-results-join": "every result the runner reports carries the id the runner collected for that test, so a result for a declared test always joins — including a test inside a class; a runner result that matches no collected test halts extraction rather than being dropped, because a manifest must not claim a suite ran while discarding what it observed",
-    "unjudged-suite-answers-coverage-only": "a manifest carrying no judged results — the key absent, or present and empty — reports that it answered coverage and not pass/fail, so a run in which no scene could be judged never presents as a clean one"
+    "unjudged-suite-answers-coverage-only": "a manifest carrying no judged results — the key absent, or present and empty — reports that it answered coverage and not pass/fail, so a run in which no scene could be judged never presents as a clean one",
+    "partial-run-never-reads-as-pass": "a run whose results judge some scenes and not others never reports a clean pass over the rest — a scene with any outcome no result judged is named as conformance unknown, a scene none of whose covering tests has a result blocks because its threshold was never shown to be met, and the report stops claiming it answered pass/fail while anything is unknown"
   },
   "exposes": [
     "test-stubs-emitted",
@@ -35,7 +36,8 @@
     "eval-result-immutable",
     "manifest-join-unambiguous",
     "extracted-results-join",
-    "unjudged-suite-answers-coverage-only"
+    "unjudged-suite-answers-coverage-only",
+    "partial-run-never-reads-as-pass"
   ],
   "depends_on": ["object.serialized-universe"],
   "tags": ["story-complete", "product-governance", "continuity"],
@@ -63,7 +65,7 @@ This arm answers one question deterministically: **does the implementation's tes
 - **Layer 0 — Extraction.** The test manifest is derived from the implementation artifact by deterministic extraction (test collection), never accepted as an unverified self-description. A manifest without extraction provenance is rejected **unread** — no later layer runs, because matching assertions against a self-report produces a confident answer to the wrong question. Observed behaviour over described behaviour. The format is `docs/CONTINUITY-MANIFEST.md`; the provenance block names the extractor that collected the tests, which is what makes the claim auditable. It is deliberately weak — a determined harness can fabricate it — and catches the failure that happens by default rather than by malice: a harness summarising its own work instead of collecting it. The reference extractor holds itself to the same rule for results. It used to rebuild each result's test id from the runner's dotted class name, which turned a test inside a class into a path that does not exist, and then quietly filtered out every result that failed to join — so every class-based test's result vanished from every manifest, while the checker's own guard against unjoinable results never saw one. Each result now carries the id the runner collected for that test. The only results left out are those for tests the extractor omitted because it could not tell their scene; a result that matches nothing the runner collected stops extraction.
 - **Layer 1 — Manifest conformance.** The extracted manifest parses and conforms to its format spec. Two of those format rules exist because breaking them is silent rather than loud. `results[]` joins to `tests[]` on `test_id`, and the join takes the last entry for a repeated key — so a duplicate does not make the join ambiguous, it makes it **wrong**, and a retry harness emitting `t1: fail` then `t1: pass` would have the run record a pass over a suite that failed. `tests[]` already refused duplicates for that reason; `results[]` now does too. And a manifest whose `results[]` is present but **empty** answers coverage only: the flag was a key-presence test, so an empty array claimed the run had answered pass/fail while no scene could be judged, and the run presented as clean. An unrun suite reported as passing is BR-G12's failure through another door.
 - **Layer 2 — Reference resolution.** Every manifest entry maps to an existing node ID; every active scene has at least one covering test.
-- **Layer 3 — Assertion matching.** Every expected outcome maps to at least one assertion by stable outcome ID; adversarial cases and `rules_in_effect` NFR checks are covered; the scene's `pass_threshold` is respected. Set arithmetic, not judgment. There is no severity to exempt an outcome from this — every entry in `expected_outcomes[]` is load-bearing (ADR 0008).
+- **Layer 3 — Assertion matching.** Every expected outcome maps to at least one assertion by stable outcome ID; adversarial cases and `rules_in_effect` NFR checks are covered; the scene's `pass_threshold` is respected. Set arithmetic, not judgment. There is no severity to exempt an outcome from this — every entry in `expected_outcomes[]` is load-bearing (ADR 0008). A run that judged only part of the suite is held to the same honesty as one that judged none of it. A manifest whose results cover some scenes is not collection-only, so it used to claim it had answered pass/fail and report `pass` while a scene whose covering tests had no result was simply skipped — a pass over an outcome nothing judged, whose real verdict may have been a failure. Now a scene with any unjudged outcome is listed as conformance unknown, a scene none of whose covering tests has a result blocks under the threshold rule, and `answered` drops pass/fail whenever anything is unknown.
 - **Layer 4 — Semantic adequacy.** Does the covering test meaningfully exercise the outcome? Delegated to the calling agent's LLM. Findings warn; they never block.
 
 The determinism boundary sits between Layer 3 and Layer 4, mirroring the validator's own Pass 1-3 / Pass 4 split. Deterministic findings block. An LLM judgment never gates a merge.
