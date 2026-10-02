@@ -657,7 +657,6 @@ it missed. Four more findings share the shape. The ratchets below are aimed at t
 the instances; they matter more than the fixes.
 
 **Priority 6 — the Critical + High cluster (shipped, in-use surfaces):**
-- [ ] **BUG-A04 ⚑ — `resolution_note: ""` or `null` clears a Rule #4 merge block.** Presence-tested, never read. **Ruled 2026-09-24: both endpoints** must carry a non-empty `resolution_note`; the self-model is right and the code grows to match. Measured — the corpus has exactly two `contradicts` edges, both deliberate, so the ruling changes zero verdicts
 - [ ] **BUG-A06 ⚑ — a scene with null `primary_character`/`location`/`object` passes Pass 1 and Pass 2 clean.** Pass 1 tests key presence; Pass 2 skips a falsy ref. Both halves need fixing or the hole stays open. **Ruled 2026-09-24: present-but-empty blocks** — a required field means a concrete value
 
 **Unsequenced tail — 11 Medium/Low, grouped as they should be fixed:**
