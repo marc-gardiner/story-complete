@@ -10,6 +10,29 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — an empty required reference no longer passes validation] — 2026-10-02
+
+A scene whose `primary_character`, `location` or `object` is `null`, `""` or whitespace is
+now blocked. Before, it validated clean and quietly dropped out of object coverage,
+character coverage and focalization.
+
+### Changed
+- **BR-S1 (Pass 1) tests the value, not just the key** (BUG-A06, ruled 2026-09-24). A
+  required field that is present but `null`, `""` or whitespace blocks, with wording
+  separate from "absent". Empty lists/objects are not caught, because some required list
+  fields (a stub story's `scenes`) may legitimately be empty. No corpus node changes.
+- **Pass 2 reports an empty reference instead of skipping it** for a scene's
+  `primary_character` / `location` / `object`, a story's `character` and an eval_result's
+  `scene_id`. Either half now catches the case on its own.
+
+### Added
+- Fixture `test.schema-empty-required-field`; Pass 2 unit tests for the three sites.
+
+### Fixed
+- BUG-A06. Its repro test is un-gated and now runs in the normal suite.
+
+---
+
 ## [Unreleased — a blank resolution_note no longer clears a contradiction] — 2026-10-02
 
 A scene with a `contradicts` connection stays merge-blocked until **both** scenes carry a
