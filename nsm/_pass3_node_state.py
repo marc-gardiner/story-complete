@@ -100,7 +100,7 @@ def _p3_check_contrasts_with_shared_elements(
     """BR-C3. Warn if a contrasts_with pair shares fewer than 2 of {character, location, object}."""
     reported: set = set()
     for scene_id, scene_node in scenes.items():
-        for target_id in _get_connections(scene_node.header).get("contrasts_with", []):
+        for target_id in _get_connections(scene_node.header).get("contrasts_with") or []:
             pair = frozenset({scene_id, target_id})
             if pair in reported:
                 continue

@@ -104,23 +104,23 @@ def build_edges(meta: dict, node_ids: set) -> list[dict]:
         if val and isinstance(val, str):
             add(nid, val, etype)
 
-    for sc in meta.get("secondary_characters", []):
+    for sc in meta.get("secondary_characters") or []:
         if isinstance(sc, str):
             add(nid, sc, "involves")
 
-    for s in meta.get("scenes", []):
+    for s in meta.get("scenes") or []:
         if isinstance(s, str):
             add(nid, s, "contains")
 
-    for src in meta.get("produced_by", []):
+    for src in meta.get("produced_by") or []:
         if isinstance(src, str):
             add(src, nid, "produces")
 
-    for pc in meta.get("preconditions", []):
+    for pc in meta.get("preconditions") or []:
         if isinstance(pc, dict) and pc.get("source"):
             add(pc["source"], nid, "precondition_for")
 
-    for k, v in meta.get("connections", {}).items():
+    for k, v in (meta.get("connections") or {}).items():
         vals = v if isinstance(v, list) else [v]
         for val in vals:
             if not isinstance(val, str) or not val:

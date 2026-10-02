@@ -156,7 +156,7 @@ def _p2_check_scene_refs(node_id: str, h: dict, nodes: dict[str, NodeFile],
             _p2_missing(issues, ref, node_id, fld)
         elif ref:
             _p2_check_deprecated_ref(node_id, status, ref, fld, nodes, issues)
-    for ref in h.get("secondary_characters", []):
+    for ref in h.get("secondary_characters") or []:
         if ref not in nodes:
             _p2_missing(issues, ref, node_id, "secondary_characters")
         else:
@@ -213,16 +213,16 @@ def _p2_check_connection_refs(node_id: str, conns: dict,
     """Generic connection references shared by all node types."""
     for conn_key in ("follows_from", "leads_to", "contrasts_with",
                      "contradicts", "runs_parallel_to"):
-        for ref in conns.get(conn_key, []):
+        for ref in conns.get(conn_key) or []:
             if ref not in nodes:
                 _p2_missing(issues, ref, node_id, f"connections.{conn_key}")
 
-    for ref in conns.get("rules_in_effect", []):
+    for ref in conns.get("rules_in_effect") or []:
         if ref not in nodes:
             _p2_missing(issues, ref, node_id, "connections.rules_in_effect")
 
     # foreshadows — stub targets emit a warn, not a block
-    for i, ref in enumerate(conns.get("foreshadows", [])):
+    for i, ref in enumerate(conns.get("foreshadows") or []):
         target = nodes.get(ref)
         if target is None:
             _p2_missing(issues, ref, node_id, f"connections.foreshadows[{i}]")
@@ -240,10 +240,10 @@ def _p2_check_connection_refs(node_id: str, conns: dict,
 def _p2_check_object_refs(node_id: str, h: dict, conns: dict,
                           nodes: dict[str, NodeFile], issues: list[Issue]) -> None:
     """Object scenes, rules, and depends_on references."""
-    for ref in conns.get("scenes", []):
+    for ref in conns.get("scenes") or []:
         if ref not in nodes:
             _p2_missing(issues, ref, node_id, "connections.scenes")
-    for ref in conns.get("rules", []):
+    for ref in conns.get("rules") or []:
         if ref not in nodes:
             _p2_missing(issues, ref, node_id, "connections.rules")
     status = h.get("status", "active")
