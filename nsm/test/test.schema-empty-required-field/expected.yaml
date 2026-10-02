@@ -1,0 +1,26 @@
+id: test.schema-empty-required-field
+business_rule: [BR-S1]
+description: "Scene declares primary_character/location/object as null, empty and whitespace — Pass 1 must block, not just check the key exists"
+
+pass_1_result: fail
+pass_2_result: skip
+pass_3_result: skip
+
+failures:
+  - node_id: scene.empty-refs
+    pass: 1
+    field: primary_character
+    severity: block
+    reason: "required field 'primary_character' is present but empty (None); a required field needs a concrete value"
+  - node_id: scene.empty-refs
+    pass: 1
+    field: location
+    severity: block
+    reason: "required field 'location' is present but empty (''); a required field needs a concrete value"
+  - node_id: scene.empty-refs
+    pass: 1
+    field: object
+    severity: block
+    reason: "required field 'object' is present but empty ('   '); a required field needs a concrete value"
+
+warnings: []

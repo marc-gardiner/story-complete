@@ -277,7 +277,6 @@ def test_duplicate_node_id_across_files_is_reported():
 # primary_character, location and object are all null therefore validates clean — and
 # silently drops out of object coverage, character coverage and focalization.
 
-@bughunt
 @pytest.mark.parametrize("empty", [None, ""])
 def test_scene_with_empty_required_reference_is_reported(empty):
     files = _support()

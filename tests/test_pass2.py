@@ -370,3 +370,28 @@ def test_run_pass2_story_with_stub_scene_in_active_story():
     nodes = {"story.x": story, "scene.stub": stub_scene}
     issues = run_pass2(nodes, [])
     assert any(i.severity == "block" and i.node_id == "story.x" for i in issues)
+
+
+# ─── BUG-A06: a present-but-empty reference is a finding, not a skip ─────────
+
+@pytest.mark.parametrize("empty", [None, "", "   "])
+def test_empty_scene_ref_is_blocked(empty):
+    issues = []
+    h = {"primary_character": empty, "location": empty, "object": empty}
+    _p2_check_scene_refs("scene.test", h, {}, issues)
+    assert {i.field for i in issues} == {"primary_character", "location", "object"}
+    assert all(i.severity == "block" for i in issues)
+
+
+@pytest.mark.parametrize("empty", [None, ""])
+def test_empty_story_character_and_eval_scene_id_are_blocked(empty):
+    issues = []
+    _p2_check_story_refs("story.x", {"character": empty}, "active", {}, issues)
+    _p2_check_eval_result_refs("eval_result.x", {"scene_id": empty}, {}, issues)
+    assert {i.field for i in issues} == {"character", "scene_id"}
+
+
+def test_absent_ref_is_left_to_pass1():
+    issues = []
+    _p2_check_scene_refs("scene.test", {}, {}, issues)
+    assert issues == []

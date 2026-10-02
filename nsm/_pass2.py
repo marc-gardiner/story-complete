@@ -94,6 +94,23 @@ def _p2_missing(issues: list[Issue], ref_id: str, nid: str, fld: str) -> None:
     ))
 
 
+def _p2_is_blank_ref(h: dict, fld: str) -> bool:
+    """True when `fld` is present but null / empty / whitespace (BUG-A06).
+
+    An absent key is Pass 1's finding (BR-S1) and is not repeated here; this catches the
+    key-present-but-empty case that a bare `if ref:` used to skip silently.
+    """
+    return fld in h and (h[fld] is None or (isinstance(h[fld], str) and not h[fld].strip()))
+
+
+def _p2_empty_ref(issues: list[Issue], nid: str, fld: str) -> None:
+    """Append the Pass 2 block for a reference field that is present but empty."""
+    issues.append(Issue(
+        node_id=nid, pass_num=2, field=fld, severity="block",
+        reason=f"reference field '{fld}' is empty — it must name an existing node",
+    ))
+
+
 def _p2_check_deprecated_ref(node_id: str, status: str, ref: str, fld: str,
                              nodes: dict[str, NodeFile], issues: list[Issue]) -> None:
     """BR-DP2. An active node still depending on a retired one.
@@ -133,7 +150,9 @@ def _p2_check_scene_refs(node_id: str, h: dict, nodes: dict[str, NodeFile],
     status = h.get("status", "active")
     for fld in ("primary_character", "location", "object"):
         ref = h.get(fld)
-        if ref and ref not in nodes:
+        if _p2_is_blank_ref(h, fld):
+            _p2_empty_ref(issues, node_id, fld)
+        elif ref and ref not in nodes:
             _p2_missing(issues, ref, node_id, fld)
         elif ref:
             _p2_check_deprecated_ref(node_id, status, ref, fld, nodes, issues)
@@ -152,7 +171,9 @@ def _p2_check_story_refs(node_id: str, h: dict, status: str,
     # A non-string char_ref is BR-S23's job (Pass 1 blocks it before Pass 2 ever
     # runs); guarded here too so this function is safe to call on its own, not just
     # through the full pipeline (BUG-C06).
-    if char_ref and isinstance(char_ref, str):
+    if _p2_is_blank_ref(h, "character"):
+        _p2_empty_ref(issues, node_id, "character")
+    elif char_ref and isinstance(char_ref, str):
         if char_ref not in nodes:
             _p2_missing(issues, char_ref, node_id, "character")
         else:
@@ -252,7 +273,9 @@ def _p2_check_eval_result_refs(node_id: str, h: dict,
     # A non-string ref is BR-S23's job (Pass 1 blocks it before Pass 2 ever runs);
     # guarded here too so this function is safe to call on its own, not just
     # through the full pipeline (BUG-C06).
-    if ref and isinstance(ref, str) and ref not in nodes:
+    if _p2_is_blank_ref(h, "scene_id"):
+        _p2_empty_ref(issues, node_id, "scene_id")
+    elif ref and isinstance(ref, str) and ref not in nodes:
         _p2_missing(issues, ref, node_id, "scene_id")
 
 
