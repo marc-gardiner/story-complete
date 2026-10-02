@@ -80,11 +80,22 @@ def _p3_check_unresolved_contradictions(
     scenes: dict[str, NodeFile], override_contradicts: Optional[str],
     issues: list[Issue]
 ) -> None:
-    """3.2. Scenes with an unresolved contradicts connection are merge-blocked."""
+    """3.2. Scenes with an unresolved contradicts connection are merge-blocked.
+
+    Resolved means BOTH endpoints carry a non-empty `resolution_note` (BR-I5,
+    BUG-A04). The value is tested, not the key: "", whitespace and null document
+    no decision. A target that is not an active scene here (missing, stub, retired)
+    is Pass 2's concern, so only the declaring side is checked in that case.
+    """
+    def _has_note(n: NodeFile) -> bool:
+        return bool(str(n.header.get("resolution_note") or "").strip())
+
     for nid, node in scenes.items():
         contradicts = _get_connections(node.header).get("contradicts", [])
         for ref in contradicts:
-            if "resolution_note" not in node.header and override_contradicts:
+            target = scenes.get(ref)
+            resolved = _has_note(node) and (target is None or _has_note(target))
+            if not resolved and override_contradicts:
                 issues.append(Issue(
                     node_id=nid, pass_num=3,
                     field="connections.contradicts[0]", severity=override_contradicts,
