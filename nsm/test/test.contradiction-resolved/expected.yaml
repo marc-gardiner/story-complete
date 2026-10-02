@@ -1,0 +1,11 @@
+id: test.contradiction-resolved
+business_rule: [BR-I5, BR-C5]
+description: "Both endpoints carry a non-empty resolution_note — Pass 3 passes"
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: pass
+
+failures: []
+
+warnings: []

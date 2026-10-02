@@ -85,7 +85,7 @@ Either way, the validator runs and the contradiction is now named.
 
 ## The Interaction
 
-Pass 3 traverses the `contradicts` graph. For every `contradicts` edge, it checks whether both endpoint scenes have a documented resolution (a `resolution_note` field or the edge has been removed following a design decision). If neither is present, the contradiction is unresolved.
+Pass 3 traverses the `contradicts` graph. For every `contradicts` edge, it checks whether both endpoint scenes have a documented resolution (a non-empty `resolution_note` field on each endpoint, or the edge has been removed following a design decision). A blank, whitespace-only or `null` note does not count, and a note on only one endpoint does not count. If either endpoint lacks one, the contradiction is unresolved.
 
 In a product-spec genre universe, an unresolved contradiction is blocking. The validator reports:
 

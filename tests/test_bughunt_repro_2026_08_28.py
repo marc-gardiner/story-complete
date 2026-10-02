@@ -223,7 +223,6 @@ def test_validating_an_empty_universe_is_not_a_pass(mode):
 # a documented decision. `resolution_note: ""` or `: null` clears the block. Rule #4 in
 # CLAUDE.md is non-negotiable and merge-blocking.
 
-@bughunt
 @pytest.mark.parametrize("note", ["", None, "   "])
 def test_empty_resolution_note_does_not_resolve_a_contradiction(note):
     files = _support()

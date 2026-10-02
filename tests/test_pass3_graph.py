@@ -75,13 +75,26 @@ def test_unresolved_contradiction_emits_warn():
 
 
 def test_resolved_contradiction_no_issue():
-    scene = _make_scene("scene.a", {
+    a = _make_scene("scene.a", {
         "connections": {"contradicts": ["scene.b"]},
         "resolution_note": "scene.b removed — design decision documented",
     })
+    b = _make_scene("scene.b", {"resolution_note": "see scene.a"})
     issues = []
-    _p3_check_unresolved_contradictions({"scene.a": scene}, "warn", issues)
+    _p3_check_unresolved_contradictions({"scene.a": a, "scene.b": b}, "warn", issues)
     assert issues == []
+
+
+@pytest.mark.parametrize("note", ["", "   ", None])
+def test_blank_resolution_note_on_either_endpoint_still_blocks(note):
+    good = "design decision documented"
+    for a_note, b_note in [(note, good), (good, note)]:
+        a = _make_scene("scene.a", {"connections": {"contradicts": ["scene.b"]},
+                                    "resolution_note": a_note})
+        b = _make_scene("scene.b", {"resolution_note": b_note})
+        issues = []
+        _p3_check_unresolved_contradictions({"scene.a": a, "scene.b": b}, "block", issues)
+        assert len(issues) == 1, (a_note, b_note)
 
 
 def test_contradiction_suppressed_when_override_none():
