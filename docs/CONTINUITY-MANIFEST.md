@@ -110,6 +110,11 @@ clean. The empty array is deliberately in that bucket — a suite that ran and c
 zero outcomes has judged nothing, so treating it as collection-only is the reading that
 cannot overstate.
 
+A manifest whose `results[]` covers **some** tests and not others is not collection-only,
+but the report still will not claim more than it saw. A scene with any outcome that no
+result judged is listed in `conformance_unknown`; a scene none of whose covering tests has
+a result blocks under BR-CT8; and `answered` drops `pass/fail` while anything is unknown.
+
 ---
 
 ## The `kind` vocabulary — decided

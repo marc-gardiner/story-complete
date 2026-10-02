@@ -359,7 +359,7 @@ shape as the refusal for a universe that does not validate, and the same princip
 | BR-CT4 | adversarial cases have negative tests | `docs/ROADMAP.md` § 9 | 3 | warn | A scene declaring `## When It Goes Wrong` cases has no covering test of `kind: adversarial` | `test.continuity-uncovered-adversarial` | ACTIVE |
 | BR-CT5 | rules_in_effect NFR checks present | `docs/ROADMAP.md` § 9 | 3 | warn | A scene's `rules_in_effect` rule appears in no covering test's `nfr_checks[]` | `test.continuity-uncovered-nfr` | ACTIVE |
 | BR-CT6 | stale eval_result is conformance unknown | `docs/ARCHITECTURE.md` § layer taxonomy | 3 | warn | The scene's latest `eval_result` records an outcome-block hash that no longer matches the scene — the conformance claim predates the current spec. Scope of the hash is `expected_outcomes` + `world_change` + `pass_threshold`, fixed permanently ([ADR 0006](decisions/0006-ratification-canonicalization.md); `meta.schema.yaml` § `outcome_block_canonicalization`) | `test.continuity-stale-eval` | ACTIVE |
-| BR-CT8 | the declared pass_threshold is met | `docs/ARCHITECTURE.md` § layer taxonomy | 3 | block | A scene's covering tests were run and their pass rate is below the scene's declared `pass_threshold`. Fires only when the manifest carries a **non-empty** `results[]` — a collection-only manifest is reported as such, never as passing. `"results": []` counts as collection-only: the flag was a key-presence test, so an empty array reported `answered: [coverage, pass/fail]` while no scene could be judged, and the run presented as clean (BUG-16) | `test.continuity-threshold-unmet` | ACTIVE |
+| BR-CT8 | the declared pass_threshold is met | `docs/ARCHITECTURE.md` § layer taxonomy | 3 | block | A scene's covering tests were run and their pass rate is below the scene's declared `pass_threshold`. Fires only when the manifest carries a **non-empty** `results[]` — a collection-only manifest is reported as such, never as passing. `"results": []` counts as collection-only: the flag was a key-presence test, so an empty array reported `answered: [coverage, pass/fail]` while no scene could be judged, and the run presented as clean (BUG-16). Also fires when the manifest carries results but **none of a scene's covering tests has one** — the suite ran without them, so the threshold was never shown to be met; the check used to skip such a scene and report `pass` over it (BUG-A01). In that same non-collection-only run, any scene with an outcome no result judged is listed in `conformance_unknown`, and the report drops `pass/fail` from `answered` whenever `conformance_unknown` is non-empty | `test.continuity-threshold-unmet` | ACTIVE |
 | BR-CT7 | LLM findings never block | `docs/ARCHITECTURE.md` § severity policy | 4 | block (meta) | A Layer 4 (semantic) finding is emitted at blocking severity — the report generator itself violates the determinism boundary | `test.continuity-semantic-severity` | GAP |
 
 **BR-CT8 was added when Layer 3 was implemented, because the plan named the check and
@@ -369,7 +369,12 @@ that answers *"does the suite pass?"* rather than *"does it cover?"* would have 
 implemented against no rule, which is the drift the required sequence exists to prevent.
 It fires **only when the manifest carries `results[]`**: a collection-only manifest can
 answer coverage but not pass/fail, and reporting an unrun suite as passing is the same
-class of error as a green run that checked nothing (BR-G12).
+class of error as a green run that checked nothing (BR-G12). A **partly** run suite is the
+same error at smaller scale: a manifest whose results cover some scenes and not others is
+not collection-only, so it used to claim `answered: [coverage, pass/fail]` and report
+`pass` while some scenes had nothing judged (BUG-A01). A scene whose covering tests all
+lack a result now blocks under this rule, and a scene with any unjudged outcome is named
+as conformance unknown.
 
 **Layers short-circuit.** A Layer 2 failure stops the run before Layer 3. Matching
 assertions against a manifest whose scene references do not resolve produces noise rather

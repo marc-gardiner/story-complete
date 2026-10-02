@@ -273,6 +273,101 @@ def test_a_collection_only_manifest_is_reported_as_such_never_as_passing():
     assert report["result"] == "pass"
     assert "coverage" in report["answered"]
     assert "pass/fail" not in report["answered"]
+    # A collection-only run already says it did not answer pass/fail, so its unjudged
+    # outcomes are not a hidden claim and do not make every scene conformance unknown.
+    assert report["conformance_unknown"] == []
+
+
+# ── BUG-A01: a partly run suite never reads as a clean pass ──────────────────
+
+def _two_scene_plan() -> dict:
+    plan = _plan()
+    beta = json.loads(json.dumps(plan["tests"][0]))
+    beta["scene"] = "scene.beta"
+    beta["adversarial"] = []
+    beta["nfr_checks"] = []
+    beta["assertions"] = [
+        {"outcome_id": "scene.beta/o1", "outcome": "**It also works**", "traceable": True}]
+    plan["tests"].append(beta)
+    return plan
+
+
+_TWO_SCENE_TESTS = [
+    {"test_id": "t::happy", "scene": "scene.alpha",
+     "asserts": ["scene.alpha/o1", "scene.alpha/o2"],
+     "kind": "happy-path", "nfr_checks": ["rule.privacy"]},
+    {"test_id": "t::nasty", "scene": "scene.alpha", "asserts": [],
+     "kind": "adversarial", "nfr_checks": []},
+    {"test_id": "t::TestBeta::test_b", "scene": "scene.beta",
+     "asserts": ["scene.beta/o1"], "kind": "happy-path", "nfr_checks": []},
+]
+
+
+def test_a_scene_whose_covering_tests_have_no_result_blocks():
+    """BR-CT8 over a partial run. The suite ran — alpha's results are there — but none
+    of beta's covering tests has a result. Beta's threshold was never shown to be met,
+    so it blocks; it used to be skipped and the run reported pass (BUG-A01)."""
+    report = check(_two_scene_plan(), _manifest(tests=_TWO_SCENE_TESTS, results=[
+        {"test_id": "t::happy", "outcome": "pass"},
+        {"test_id": "t::nasty", "outcome": "pass"}]))
+    assert report["collection_only"] is False
+    ct8 = [f for f in report["findings"] if f["rule"] == "BR-CT8"]
+    assert [(f["scene"], f["severity"]) for f in ct8] == [("scene.beta", "block")]
+    assert report["result"] == "block"
+    assert report["conformance_unknown"] == ["scene.beta"]
+    assert report["answered"] == ["coverage"]
+    # Alpha was judged and recorded as such; beta's outcome is unknown, not pass.
+    assert report["outcome_results"]["scene.alpha"] == {
+        "scene.alpha/o1": "pass", "scene.alpha/o2": "pass"}
+    assert report["outcome_results"]["scene.beta"] == {"scene.beta/o1": "unknown"}
+    rendered = render_agent_instructions(report)
+    assert "scene.beta" in rendered and "run and pass" in rendered
+
+
+def test_a_partly_judged_scene_is_conformance_unknown():
+    """One of alpha's outcomes is asserted only by a test with no result. The judged
+    tests passed, so BR-CT8 is met over what was judged — but the report must not say
+    pass over the outcome nothing judged."""
+    tests = [
+        {"test_id": "t::happy", "scene": "scene.alpha", "asserts": ["scene.alpha/o1"],
+         "kind": "happy-path", "nfr_checks": ["rule.privacy"]},
+        {"test_id": "t::logged", "scene": "scene.alpha", "asserts": ["scene.alpha/o2"],
+         "kind": "happy-path", "nfr_checks": []},
+        {"test_id": "t::nasty", "scene": "scene.alpha", "asserts": [],
+         "kind": "adversarial", "nfr_checks": []},
+    ]
+    report = check(_plan(), _manifest(tests=tests, results=[
+        {"test_id": "t::happy", "outcome": "pass"},
+        {"test_id": "t::nasty", "outcome": "pass"}]))
+    assert "BR-CT8" not in _rules(report)
+    assert report["outcome_results"]["scene.alpha"]["scene.alpha/o2"] == "unknown"
+    assert report["conformance_unknown"] == ["scene.alpha"]
+    assert report["result"] == "warn"
+    assert report["answered"] == ["coverage"]
+
+
+def test_a_fully_judged_run_still_answers_pass_fail():
+    """The other side of the boundary: every outcome judged, nothing unknown."""
+    report = check(_two_scene_plan(), _manifest(tests=_TWO_SCENE_TESTS, results=[
+        {"test_id": "t::happy", "outcome": "pass"},
+        {"test_id": "t::nasty", "outcome": "pass"},
+        {"test_id": "t::TestBeta::test_b", "outcome": "pass"}]))
+    assert report["result"] == "pass"
+    assert report["conformance_unknown"] == []
+    assert report["answered"] == ["coverage", "pass/fail"]
+
+
+def test_an_untraceable_scene_drops_pass_fail_from_answered():
+    """`answered` is a run-level claim. While any scene is conformance unknown — for
+    whatever reason — the run did not answer pass/fail for all of it."""
+    plan = _two_scene_plan()
+    plan["tests"][1]["layer_3_ready"] = False
+    report = check(plan, _manifest(tests=_TWO_SCENE_TESTS, results=[
+        {"test_id": "t::happy", "outcome": "pass"},
+        {"test_id": "t::nasty", "outcome": "pass"},
+        {"test_id": "t::TestBeta::test_b", "outcome": "pass"}]))
+    assert report["conformance_unknown"] == ["scene.beta"]
+    assert report["answered"] == ["coverage"]
 
 
 def test_a_scene_below_a_sub_one_threshold_still_blocks():
