@@ -111,6 +111,8 @@ The report is produced: per scene, per expected outcome — covered, passed. The
 
 **Someone edits an eval_result to make history look better.** The node is immutable by rule — Pass 1 checks it has no edit history after creation. A new run writes a new node; the old record stands. An audit trail that can be retouched is not an audit trail.
 
+**The suite ran, but some results never arrived.** One scene's covering tests reported; another's were lost between the runner and the manifest. The run is not collection-only — it carries results — so the old report claimed it had answered pass/fail and said `pass`, over a scene nothing judged whose real verdict was a failure. Now the scene with no results blocks, any scene with an unjudged outcome is named as conformance unknown, and the report stops claiming pass/fail authority it does not have. A partial run is not a green one.
+
 ## World Change
 
 After this scene, `conformance-report-produced`, `conformance-format-explained`, and `eval-result-written` hold. The universe now contains its own conformance history, hash-anchored to the spec state each run proved against.

@@ -200,8 +200,8 @@ def write_back(
     plan_scenes = {t["scene"]: t for t in plan.get("tests") or []}
 
     # A scene is evaluated when the run reached Layer 3 for it: coverage was resolved and
-    # its outcomes were matched. Layer 2 failures and conformance-unknown scenes are not
-    # evaluations and get no record.
+    # its outcomes were matched. Layer 2 failures and scenes Layer 3 could not run on are
+    # not evaluations and get no record.
     if 3 not in report.get("layers_run", []):
         return []
     unknown = set(report.get("conformance_unknown") or [])
@@ -231,7 +231,11 @@ def write_back(
         out_dir.mkdir(parents=True, exist_ok=True)
 
     for scene_id in sorted(plan_scenes):
-        if scene_id in unknown:
+        # Two kinds of conformance unknown. Layer 3 could not run on the scene, so it has
+        # no outcome_results and nothing to record; or Layer 3 ran and some outcome had
+        # no result (BUG-A01). The second is still an evaluation — its judged outcomes
+        # are evidence, and its unjudged ones are recorded as `unknown`.
+        if scene_id in unknown and scene_id not in judged_by_scene:
             continue
         scene = plan_scenes[scene_id]
         assertions = [a for a in scene.get("assertions") or [] if a.get("traceable")]

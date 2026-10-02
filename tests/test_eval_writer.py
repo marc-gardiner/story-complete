@@ -198,9 +198,26 @@ def test_a_run_that_never_reached_layer_3_records_nothing(tmp_path):
 
 
 def test_a_conformance_unknown_scene_gets_no_record(tmp_path):
+    """Layer 3 could not run on the scene (no stable outcome IDs), so the report carries
+    no outcome_results for it. Nothing was evaluated; nothing is recorded."""
     universe = _universe(tmp_path)
-    report = _report(_BOTH_PASSED, conformance_unknown=["scene.alpha"])
+    report = _report(conformance_unknown=["scene.alpha"])
     assert write_back(report, _plan(), universe, run_date="2026-07-18") == []
+
+
+def test_a_scene_unknown_for_an_unjudged_outcome_keeps_its_record(tmp_path):
+    """BUG-A01 lists a scene as conformance unknown when Layer 3 ran on it but some
+    outcome had no result. Its judged outcomes are still evidence — dropping the record
+    would lose a real failure — and the unjudged one is recorded as unknown."""
+    universe = _universe(tmp_path)
+    report = _report({"scene.alpha/o1": "fail", "scene.alpha/o2": "unknown"},
+                     conformance_unknown=["scene.alpha"])
+    written = write_back(report, _plan(), universe, run_date="2026-07-18")
+    assert len(written) == 1
+    header = _header(Path(written[0][1]).read_text(encoding="utf-8"))
+    assert {d["outcome_id"]: d["result"] for d in header["outcome_detail"]} == {
+        "scene.alpha/o1": "fail", "scene.alpha/o2": "unknown"}
+    assert header["result"] == "fail"
 
 
 def test_an_unasserted_outcome_is_recorded_as_skip_not_pass(tmp_path):
