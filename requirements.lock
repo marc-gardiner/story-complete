@@ -60,7 +60,7 @@ pydantic-core==2.46.4
     # via pydantic
 pydantic-settings==2.14.2
     # via mcp
-pyjwt[crypto]==2.13.0
+pyjwt[crypto]==2.15.1
     # via mcp
 python-dotenv==1.2.2
     # via pydantic-settings
