@@ -353,3 +353,89 @@ def test_no_module_joins_external_input_onto_a_base_without_confining_it():
         "(BUG-03, BUG-19):\n  " + "\n  ".join(unconfined) + "\n"
         "Use nsm._root.confine(base, rel)."
     )
+
+
+# ─── Ratchet — a list header field is read null-safe (BUG-A07) ───────────────
+# `h.get("follows_from", [])` returns the default only when the key is *absent*. An
+# author who writes `"follows_from": null` gets `None` back, and iterating it raised an
+# uncaught TypeError — a traceback with no node or field named, from a merge gate. The
+# rest of the codebase already read these fields as `.get(k) or []`; nineteen sites did
+# not. The fix is the `or` form, and this ratchet stops a twentieth appearing.
+#
+# A `.get(<name>, [])` or `.get(<name>, {})` is flagged unless the call is itself the
+# left operand of an `or`. The allow-list is for reads of things that are not node
+# headers (exported JSON, schema YAML, CLI result dicts) where the producer, not an
+# author, controls whether a null can appear.
+
+_NULL_UNSAFE_ALLOWED = {
+    # CLI result dicts and schema/registry YAML the engine itself produces
+    ("nsm/_cli.py", "genre_overrides"),
+    ("nsm/_meta.py", "genre_profiles"),
+    ("nsm/_meta.py", "check_override_keys"),
+    ("nsm/_meta.py", "events"),
+    ("tools/nsm_context.py", "pass1_required"),
+    ("tools/nsm_context.py", "pass1_warn_required"),
+    ("tools/nsm_context.py", "node_types"),
+    ("tools/nsm_context.py", "enum_values"),
+    ("tools/nsm_context.py", "coverage_role"),
+    # report / export JSON written by our own tools, not authored headers
+    ("tools/continuity_check.py", "universe"),
+    ("tools/continuity_plan.py", "universe"),
+    ("tools/continuity_plan.py", "all_issues"),
+    ("tools/eval_writer.py", "layers_run"),
+    ("tools/visualize.py", "edges"),
+    ("tools/visualize.py", "nodes"),
+    ("tools/visualize.py", "header"),
+    ("tools/visualize.py", "sections"),
+    ("tools/visualize_radial.py", "edges"),
+    ("tools/visualize_radial.py", "nodes"),
+    ("tools/visualize_radial.py", "header"),
+    ("tools/visualize_radial.py", "sections"),
+}
+
+
+_HEADER_RECEIVERS = {"h", "header", "meta", "conns", "connections"}
+
+
+def _unguarded_empty_defaults(path: Path) -> list[tuple[int, str]]:
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    guarded: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.BoolOp) and isinstance(node.op, ast.Or):
+            guarded.add(id(node.values[0]))
+    found = []
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "get" and len(node.args) == 2):
+            continue
+        key, default = node.args
+        empty = (isinstance(default, ast.List) and not default.elts) or (
+            isinstance(default, ast.Dict) and not default.keys)
+        if not empty or id(node) in guarded:
+            continue
+        if isinstance(key, ast.Constant):
+            found.append((node.lineno, key.value))
+        elif ast.unparse(node.func.value).split(".")[-1] in _HEADER_RECEIVERS:
+            # A variable key (`conns.get(conn_key, [])`) is the same read, and the first
+            # version of this ratchet missed exactly that site. Only on a receiver that
+            # is a header or connections dict: `by_type.get(node_type, {})` is an index
+            # the engine builds, not something an author can null.
+            found.append((node.lineno, ast.unparse(key)))
+    return found
+
+
+def test_list_header_fields_are_read_null_safe():
+    offenders = [
+        f"{_rel(path)}:{line_no}  .get({key!r}, ...)"
+        for path in _python_sources()
+        for line_no, key in _unguarded_empty_defaults(path)
+        if (_rel(path), key) not in _NULL_UNSAFE_ALLOWED
+    ]
+
+    assert offenders == [], (
+        "a header field is read with `.get(k, [])` and no `or []`:\n  "
+        + "\n  ".join(offenders) + "\n"
+        "That is BUG-A07: the default applies only when the key is absent, so an "
+        "explicit `null` returns None and iterating it raises TypeError. Write "
+        "`.get(k) or []` (or `or {}`)."
+    )

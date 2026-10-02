@@ -10,6 +10,29 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — a null list field no longer crashes the validator] — 2026-10-02
+
+A node with `"follows_from": null` (or `null` in any other list field) used to end the run
+with an uncaught `TypeError` traceback that named no node and no field. A null list is now
+read the same as an absent one, so validation carries on.
+
+### Fixed
+- **Every list-valued header read is null-safe** (BUG-A07). Thirty-four
+  `.get(key, [])` / `.get(key, {})` reads across `nsm/` and `tools/` became
+  `.get(key) or []`, because the default only applies when the key is *absent*. Covers
+  `secondary_characters`, all connection lists (including the variable-keyed loop in Pass 2),
+  `scenes`, `rules`, `tags`, `preconditions`, `produced_by`, `connections`, and the
+  visualiser's `world_change` / `emotional_arc`.
+- Null is treated as absent, as BR-S23 already says. No new finding is raised for it; a
+  Pass 1 "list field must be a list" check was not added.
+
+### Added
+- Ratchet `test_list_header_fields_are_read_null_safe` (AST sweep over `nsm/` and `tools/`)
+  fails on any new unguarded read of a header field; non-header reads are allow-listed.
+- BUG-A07's repro test is un-gated and now runs in the normal suite.
+
+---
+
 ## [Unreleased — an empty required reference no longer passes validation] — 2026-10-02
 
 A scene whose `primary_character`, `location` or `object` is `null`, `""` or whitespace is

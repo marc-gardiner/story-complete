@@ -96,7 +96,7 @@ def _p3_check_deep_p_no_ordering(
         if len(arc_story_set) < 2:
             continue
         has_ordering = any(
-            any(ref in arc_story_set for ref in _get_connections(graph[sid].header).get("follows_from", []))
+            any(ref in arc_story_set for ref in _get_connections(graph[sid].header).get("follows_from") or [])
             for sid in story_ids
             if sid in graph
         )

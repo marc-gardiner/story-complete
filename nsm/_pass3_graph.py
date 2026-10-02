@@ -57,7 +57,7 @@ def _p3_check_circular_follows_from(
     `follows_from` chain past Python's default recursion limit (BUG-C13).
     """
     ff_graph: dict[str, list[str]] = {
-        nid: [r for r in _get_connections(n.header).get("follows_from", []) if r in scenes]
+        nid: [r for r in _get_connections(n.header).get("follows_from") or [] if r in scenes]
         for nid, n in scenes.items()
     }
 
@@ -91,7 +91,7 @@ def _p3_check_unresolved_contradictions(
         return bool(str(n.header.get("resolution_note") or "").strip())
 
     for nid, node in scenes.items():
-        contradicts = _get_connections(node.header).get("contradicts", [])
+        contradicts = _get_connections(node.header).get("contradicts") or []
         for ref in contradicts:
             target = scenes.get(ref)
             resolved = _has_note(node) and (target is None or _has_note(target))
@@ -624,10 +624,10 @@ def _p3_check_qus_conflict_free_candidate(
                         if not node_a or not node_b:
                             continue
                         contradicts_a = set(
-                            _get_connections(node_a.header).get("contradicts", [])
+                            _get_connections(node_a.header).get("contradicts") or []
                         )
                         contradicts_b = set(
-                            _get_connections(node_b.header).get("contradicts", [])
+                            _get_connections(node_b.header).get("contradicts") or []
                         )
                         if scene_b not in contradicts_a and scene_a not in contradicts_b:
                             reported.add(pair)

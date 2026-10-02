@@ -297,7 +297,6 @@ def test_scene_with_empty_required_reference_is_reported(empty):
 # guard, so an author writing `"follows_from": null` gets an uncaught TypeError instead
 # of a finding. The rest of the codebase uses the `or []` form.
 
-@bughunt
 @pytest.mark.parametrize("field,header_patch", [
     pytest.param("secondary_characters", {"secondary_characters": None},
                  id="secondary_characters"),

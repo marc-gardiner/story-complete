@@ -186,7 +186,7 @@ def load_nodes(directory: Path, tag_filter: Optional[str] = None) -> dict[str, N
         if first != md:
             node.duplicate_of = (first.relative_to(directory).as_posix(),
                                  md.relative_to(directory).as_posix())
-        if tag_filter and tag_filter not in node.header.get("tags", []):
+        if tag_filter and tag_filter not in (node.header.get("tags") or []):
             if node.duplicate_of:
                 # This file (the later, colliding one) carries the computed
                 # collision, but the tag filter excludes it entirely — it is
