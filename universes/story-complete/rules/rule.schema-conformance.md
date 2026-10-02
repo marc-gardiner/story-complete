@@ -26,7 +26,7 @@ Schema conformance is Pass 1: the first gate, the lowest bar, the easiest fix. A
 
 ## Specific Checks (Pass 1)
 
-**BR-S1 â€” required fields present.** Every node type declares a minimum field set in `nsm/meta.schema.yaml`. Missing any required field is a block.
+**BR-S1 â€” required fields present.** Every node type declares a minimum field set in `nsm/meta.schema.yaml`. Missing any required field is a block, and so is one that is present but empty (`null`, `""` or whitespace) — a key alone does not satisfy a required field.
 
 **BR-S2 â€” id prefix matches type.** A character whose `id` starts with `scene.` is not a character â€” it is a mistake. The prefix is the only unambiguous identifier of node type.
 
