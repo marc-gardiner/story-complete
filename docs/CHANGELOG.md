@@ -10,6 +10,29 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — a blank resolution_note no longer clears a contradiction] — 2026-10-02
+
+A scene with a `contradicts` connection stays merge-blocked until **both** scenes carry a
+real `resolution_note`. A key with no text in it no longer counts as a documented decision.
+
+### Changed
+- **BR-I5 now reads the value, not the key, and checks both endpoints** (BUG-A04, ruled
+  2026-09-24). `resolution_note: ""`, whitespace-only and `null` all leave the block in
+  place; a note on only one of the two scenes also leaves it in place. If the other scene is
+  missing or a stub, only the declaring scene is checked (Pass 2 reports the broken link).
+  The two real `contradicts` edges in the corpus are both downgraded to warn by the
+  `contract` genre, so no existing verdict changes.
+- The self-model scene `scene.contradiction-flagged` now says the same thing the code does.
+
+### Added
+- Fixtures `test.contradiction-empty-note`, `test.contradiction-one-sided-note`,
+  `test.contradiction-resolved`; unit tests for blank notes on either endpoint.
+
+### Fixed
+- BUG-A04. Its repro test is un-gated and now runs in the normal suite.
+
+---
+
 ## [Unreleased — partial runs never read as pass] — 2026-10-02
 
 A Continuity run whose results cover only part of the suite no longer reports a clean
