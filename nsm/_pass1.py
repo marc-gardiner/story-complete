@@ -176,12 +176,27 @@ def _p1_check_pass_threshold(node_id: str, h: dict, issues: list[Issue]) -> None
 
 
 def _p1_check_required_fields(node_id: str, ntype: str, h: dict, issues: list[Issue]) -> None:
-    """1e. Required fields per node type must be present in the JSON header."""
+    """1e. Required fields per node type must be present and non-empty (BR-S1).
+
+    "Absent" and "present but empty" are different author mistakes, so they get
+    different wording. Testing the key alone let `"location": null` through: Pass 2 then
+    skipped the falsy ref and the scene dropped out of every coverage check (BUG-A06).
+    Only null, "" and whitespace count as empty — an empty list/object is left alone,
+    because some required list fields may legitimately be empty on a stub.
+    """
     for rf in _get_pass1_required().get(ntype, []):
         if rf not in h:
             issues.append(Issue(
                 node_id=node_id, pass_num=1, field=rf, severity="block",
                 reason=f"required field '{rf}' is absent from JSON header",
+            ))
+        elif h[rf] is None or (isinstance(h[rf], str) and not h[rf].strip()):
+            issues.append(Issue(
+                node_id=node_id, pass_num=1, field=rf, severity="block",
+                reason=(
+                    f"required field '{rf}' is present but empty ({h[rf]!r}); "
+                    f"a required field needs a concrete value"
+                ),
             ))
 
 

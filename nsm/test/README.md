@@ -87,6 +87,7 @@ warnings:
 | `test.character-without-story` | 3 | A character node exists but appears in no story | Pass 3 warn |
 | `test.rule-without-scene` | 3 | A rule node exists but no scene references it | Pass 3 warn |
 | `test.unresolved-contradiction` | 3 | Two scenes are connected by `contradicts` and neither has been corrected | Pass 3 block |
+| `test.schema-empty-required-field` | 1 | A scene's `primary_character`, `location` and `object` are present but `null` / `""` | Pass 1 block |
 | `test.contradiction-empty-note` | 3 | The declaring scene's `resolution_note` is `""` — a key with no decision | Pass 3 block |
 | `test.contradiction-one-sided-note` | 3 | Only the declaring scene has a note; the other endpoint has none | Pass 3 block |
 | `test.contradiction-resolved` | 3 | Both endpoints carry a non-empty `resolution_note` | Pass 3 pass |

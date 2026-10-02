@@ -657,7 +657,6 @@ it missed. Four more findings share the shape. The ratchets below are aimed at t
 the instances; they matter more than the fixes.
 
 **Priority 6 — the Critical + High cluster (shipped, in-use surfaces):**
-- [ ] **BUG-A06 ⚑ — a scene with null `primary_character`/`location`/`object` passes Pass 1 and Pass 2 clean.** Pass 1 tests key presence; Pass 2 skips a falsy ref. Both halves need fixing or the hole stays open. **Ruled 2026-09-24: present-but-empty blocks** — a required field means a concrete value
 
 **Unsequenced tail — 11 Medium/Low, grouped as they should be fixed:**
 - [ ] **BUG-A07 — an explicit JSON `null` in a list field crashes the validator** with an uncaught `TypeError` at 19 unguarded `.get(k, [])` sites. Fails closed, but hands the author a traceback instead of a finding
