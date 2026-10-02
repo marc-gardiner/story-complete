@@ -195,6 +195,12 @@ def _layer_3(plan_scenes: dict, manifest: dict) -> tuple[list[dict], list[str], 
                 ))
         if per_outcome:
             outcome_results[scene_id] = per_outcome
+        # A run that carries results claims to have answered pass/fail. An outcome it
+        # did not judge is then a hole in that claim, not an absence: a partial run
+        # reporting pass over it is the unrun-suite failure at smaller scale (BUG-A01).
+        # A collection-only run already disclaims pass/fail, so it is not listed.
+        if not manifest["collection_only"] and "unknown" in per_outcome.values():
+            unknown.append(scene_id)
 
         # BR-CT4 — warn. Clearable by writing the negative test, unlike a telemetry
         # binding, which is what makes warn defensible here where BR-T1's was not.
@@ -224,7 +230,20 @@ def _layer_3(plan_scenes: dict, manifest: dict) -> tuple[list[dict], list[str], 
         # answer "does it cover?" but not "does it pass?", and an unrun suite reported as
         # passing is BR-G12's failure through another door.
         judged = [results[t["test_id"]] for t in tests if t["test_id"] in results]
-        if judged:
+        if tests and not judged and not manifest["collection_only"]:
+            # The suite ran, and none of this scene's covering tests has a result. That
+            # is a defect, not an absence: skipping the scene let the run report pass
+            # over a test whose real verdict may have been a failure (BUG-A01).
+            threshold = scene.get("pass_threshold", 1.0)
+            findings.append(_finding(
+                rule="BR-CT8", layer=3, severity="block", scene=scene_id,
+                expected=f"a pass rate of at least {threshold:.2f}",
+                actual=(
+                    f"the suite ran, but none of the {len(tests)} covering test(s) "
+                    f"has a result — an unrun test is not a pass"
+                ),
+            ))
+        elif judged:
             passed = sum(1 for outcome in judged if outcome in _PASSING_OUTCOMES)
             rate = passed / len(judged)
             # Explicit None check, not `.get(..., 1.0)` or `X or 1.0`: an explicit
@@ -298,8 +317,11 @@ def check(plan: dict, manifest: Union[str, bytes, dict]) -> dict:
         # not be read as a clean one (BR-CT7 ships with the layer it governs).
         "semantic_layer": "not-run",
         "collection_only": parsed["collection_only"],
+        # A run-level claim. While any scene is conformance unknown, the run did not
+        # answer pass/fail for all of it, and saying it did is what misleads (BUG-A01).
         "answered": (
-            ["coverage"] if parsed["collection_only"] else ["coverage", "pass/fail"]
+            ["coverage"] if parsed["collection_only"] or unknown
+            else ["coverage", "pass/fail"]
         ),
         "findings": findings,
         # Per-outcome verdicts, scene -> outcome_id -> pass|fail|skip|unknown. The
@@ -344,7 +366,7 @@ _TEMPLATES = {
         "list it in that test's `nfr_checks`."
     ),
     "BR-CT8": (
-        "Fix the failing tests covering `{scene}`. {actual}; the scene declares "
+        "Make the tests covering `{scene}` run and pass. {actual}; the scene declares "
         "{expected}."
     ),
 }
@@ -378,7 +400,7 @@ def render_agent_instructions(report: dict, instructions: bool = True) -> str:
         )
     if report["conformance_unknown"]:
         lines.append(
-            "CONFORMANCE UNKNOWN (no stable outcome IDs; Layer 3 could not run): "
+            "CONFORMANCE UNKNOWN (Layer 3 could not run, or an outcome has no result): "
             + ", ".join(report["conformance_unknown"])
         )
 

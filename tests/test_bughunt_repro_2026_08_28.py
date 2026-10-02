@@ -101,7 +101,6 @@ def _cli(args: list, cwd: Path):
 # to "unknown", and the report still says result: pass with
 # answered: ["coverage", "pass/fail"]. A conformance claim over evidence nobody gathered.
 
-@bughunt
 def test_conformance_never_claims_pass_over_unjudged_outcomes():
     from tools.continuity_check import check
 
