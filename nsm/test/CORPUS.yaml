@@ -10,10 +10,10 @@
 # A fixture that deliberately asserts old-schema behaviour may still declare
 # its own schema_version in expected.yaml; the per-fixture value overrides
 # this one and documents itself by existing.
-schema_version: "1.20"
+schema_version: "1.21"
 #
 # The number of fixture directories (a directory holding an expected.yaml) the
 # corpus must contain. `--test` fails when the count on disk differs, so a deleted
 # fixture — or one whose expected.yaml was renamed — cannot shrink the pre-PR gate
 # in silence (BR-G19, BUG-A18). Adding a fixture means bumping this in the same PR.
-fixture_count: 126
+fixture_count: 128
