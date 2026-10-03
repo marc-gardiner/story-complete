@@ -41,7 +41,8 @@ universes_root = "universe"
 The path is relative to the config file, and may be nested (`spec/universes`). The engine, the editor hook, and the pre-commit hook all resolve the root the same way, so they cannot disagree about what they are governing. Ask what they resolved with:
 
 ```
-nsm-context root
+nsm-context root                          # the absolute path
+nsm-context root --relative-to "$(git rev-parse --show-toplevel)"   # relative to the repo, as the pre-commit hook asks
 ```
 
 Only the **anchor** is configurable. Beneath the root the structure is fixed — one directory per universe, each containing `characters/`, `locations/`, `objects/`, `scenes/`, `stories/`, `rules/`. The folder structure is the ontology, and an ontology each repo may rename is not one.
