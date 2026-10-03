@@ -355,7 +355,6 @@ def test_release_candidate_precedes_its_release():
 # The existing ratchet cannot see these sites: its regex is anchored on the identifier
 # `header`, and _pass2 names the local `h`.
 
-@bughunt
 def test_explicit_null_status_still_reports_a_retired_reference():
     files = _support()
     files["character.old.md"] = _node({
@@ -365,8 +364,23 @@ def test_explicit_null_status_still_reports_a_retired_reference():
         "id": "scene.ref", "type": "scene", "version": "1.0", "owned_by": "t",
         "status": None, "primary_character": "character.old",
         "location": "location.l", "object": "object.o"})
-    result = _validate(files)
-    assert any("retirement is not complete" in r for r in _reasons(result, "warn")), (
+    # Asked of Pass 2 directly, not through the whole pipeline. Since BUG-A06 the full
+    # run blocks a `status: null` at Pass 1 (BR-S1: a required field must hold a value)
+    # and skips Pass 2 for that node, so the pipeline now reports the author's mistake
+    # one pass earlier. Pass 2 documents itself as safe to call on its own (BUG-C06), and
+    # its four reads of the field were still wrong — so that is where the regression is.
+    from nsm._node_io import load_nodes
+    from nsm._pass2 import run_pass2
+
+    d = Path(tempfile.mkdtemp())
+    try:
+        for name, content in files.items():
+            (d / name).write_text(content, encoding="utf-8")
+        issues = run_pass2(load_nodes(d), [])
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    assert any(i.severity == "warn" and "retirement is not complete" in (i.reason or "")
+               for i in issues), (
         "a node with an explicit null status is treated as active everywhere except "
         "BR-DP2, which silently skips it"
     )
