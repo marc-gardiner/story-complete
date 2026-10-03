@@ -84,9 +84,20 @@ def _non_participating_statuses() -> frozenset:
     return _CACHE
 
 
+def header_status(header: dict) -> str:
+    """A header's status, with the assumed value applied consistently.
+
+    For a caller holding a header rather than a NodeFile. `status: null` is an absent
+    status here, exactly as it is in `node_status` — `header.get("status", "active")`
+    returns None for a present-but-null key, and the four Pass 2 sites that read it that
+    way silently skipped BR-DP2 for such a node (BUG-A10).
+    """
+    return header.get("status") or _ASSUMED_STATUS
+
+
 def node_status(node: "NodeFile") -> str:
     """The node's status, with the assumed value applied consistently."""
-    return node.header.get("status") or _ASSUMED_STATUS
+    return header_status(node.header)
 
 
 def participates(node: Optional["NodeFile"]) -> bool:
