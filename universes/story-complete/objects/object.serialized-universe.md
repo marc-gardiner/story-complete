@@ -33,6 +33,8 @@ The serialized universe is the output of `tools/serialize.py`. It is a single JS
 
 The serialized universe is the artifact that bridges the authoring surface and every downstream consumer. An AI tool cannot efficiently parse 40 markdown files. It can efficiently process a 200KB JSON with a consistent schema. The architecture brief generator, the UI design brief generator, and the Gherkin exporter all consume the serialized universe as their input.
 
+Typed preconditions are exported with the thing they point at inlined, so a consumer does not have to chase the reference: a scene source resolves to its `world_change` entry, an object source to its named outcome, and a condition source to the condition's `assertion` (a condition produces one world state and has no outcomes to look up). A precondition the serializer cannot resolve carries `resolved: null` rather than being dropped.
+
 The serializer is deterministic. Given the same universe directory, it always produces the same output (modulo `generated_at` timestamp). No LLM calls are made during serialization. Template variables (double-brace scope.field syntax) are optionally resolved with `--resolve-templates`. Output can be compacted with `--compact` or streamed as JSONL with `--format jsonl`.
 
 ## What It Does Not Do

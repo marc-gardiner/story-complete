@@ -19,7 +19,11 @@ changelog:
     pass over an assertion nobody evaluated, the same defect BR-S17 closed for the other
     vocabularies. (2) scene.milestone and story.milestone now document the format and
     ordering the engine applies (BR-I17, BUG-A08/A09/A15) — description only; the field
-    is unchanged. Additive: no existing node requires changes.
+    is unchanged. (3) New Pass 1 check BR-S24: a scene precondition that carries an
+    `outcome` key must hold a non-empty string (BUG-33) — the key alone made the entry
+    typed and every later check compared against None. No field added or removed. One
+    node needed a change: curse-of-strahd's scene.vallaki-arrival wrote `"outcome": null`
+    for a condition-sourced precondition and now names the condition. Otherwise additive.
   "1.20": >
     Ratification disabled (BR-S19 -> DISABLED). The `ratified` field stays valid and
     nsm-ratify still writes and removes it, but Pass 1 no longer verifies a signature:
@@ -849,6 +853,9 @@ node_types:
           are never satisfied by any prior scene's world_change is an orphaned scene —
           flagged by integrity checker. May reference condition node IDs for
           named world states, or inline condition strings for scene-specific guards.
+          A typed entry is { source, outcome }: when an entry carries an `outcome` key
+          it must hold a non-empty string naming the outcome needed from the source
+          (BR-S24). For a condition source, repeat the condition's own name.
         type: list
         example:
           - "character has completed profile (object.onboarding outcome: profile-saved)"
