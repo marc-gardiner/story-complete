@@ -659,7 +659,6 @@ the instances; they matter more than the fixes.
 **Priority 6 — the Critical + High cluster (shipped, in-use surfaces):**
 
 **Unsequenced tail — 11 Medium/Low, grouped as they should be fixed:**
-- [ ] **BUG-A07 — an explicit JSON `null` in a list field crashes the validator** with an uncaught `TypeError` at 19 unguarded `.get(k, [])` sites. Fails closed, but hands the author a traceback instead of a finding
 - [ ] **BUG-A08/A09/A15 ⚑ — one milestone pass, three defects.** `v1` ≠ `v1.0`; `v2.0-rc1` sorts *after* `v2.0`; an empty milestone means "evergreen" in two places and "later than everything" in a third. Measured: **no node in any universe declares a milestone**, so this is a latent defect in a shipped feature — the cheapest moment it will ever be to fix, and the ⚑ (what is a legal milestone string?) is free today and a migration later
 - [ ] **BUG-A10 — `status: null` silently disables BR-DP2**, a sixth answer to the participation question in the module that imports `_participation` for exactly that reason. The existing ratchet cannot see it: its regex is anchored on the identifier `header` and `_pass2` names its local `h`
 - [ ] **BUG-A11 — a condition whose `satisfied_by` names only stub/deprecated scenes passes BR-I13**, the check whose stated purpose is "no scene produces this world state". Gets only the first half of `_participation`'s two-directional rule
@@ -669,7 +668,6 @@ the instances; they matter more than the fixes.
 - [ ] **BUG-A18 — the fixture corpus can shrink in silence.** Nothing pins the count, so a deleted fixture leaves `--test` reporting "All fixtures passed" over a smaller corpus. Fix: `fixture_count: 109` beside the existing `schema_version` pin in `nsm/test/CORPUS.yaml`
 
 **Ratchets — the point of the exercise (`plans/…-2026-08-28.md` § Ratchets):**
-- [ ] No module reads a list header field as `.get(k, [])` without `or []` (BUG-A07 — 19 offenders today)
 - [ ] Widen `_RAW_STATUS_READ` so a local rename cannot defeat it (BUG-A10)
 - [ ] `_is_typed_precondition` has exactly one definition — `tools/serialize.py` currently carries a hand copy that agrees today, in the same file BUG-07/08 lived in
 - [ ] Presence-not-value: no gate is cleared by a key alone (BUG-A04, BUG-A06, and the still-open BUG-33)

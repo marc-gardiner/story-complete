@@ -26,7 +26,7 @@ def _get_story_scenes(h: dict) -> list[str]:
     top = h.get("scenes")
     if top:
         return list(top)
-    return list(h.get("connections", {}).get("scenes", []))
+    return list((h.get("connections") or {}).get("scenes") or [])
 
 
 def _get_connections(h: dict) -> dict:

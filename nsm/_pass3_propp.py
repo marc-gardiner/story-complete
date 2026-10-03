@@ -67,7 +67,7 @@ def _p3_check_propp_sequence(
             continue
         story_pos = min(positions)
 
-        for pred_id in _get_connections(h).get("follows_from", []):
+        for pred_id in _get_connections(h).get("follows_from") or []:
             pred_node = stories.get(pred_id)
             if pred_node is None:
                 continue

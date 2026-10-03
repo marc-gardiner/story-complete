@@ -82,14 +82,14 @@ def _check_variable_injection(
             ref = h.get("primary_character")
             src = nodes[ref].header if ref in nodes else None
         elif scope == "secondary_characters":
-            src, rest = h.get("secondary_characters", []), rest
+            src, rest = h.get("secondary_characters") or [], rest
         elif scope in ("location", "object"):
             ref = h.get(scope)
             src = nodes[ref].header if ref in nodes else None
         elif scope == "preconditions":
-            src = h.get("preconditions", [])
+            src = h.get("preconditions") or []
         elif scope == "connections":
-            src = h.get("connections", {})
+            src = h.get("connections") or {}
         elif scope in crefs:
             ref = crefs[scope]
             src = nodes[ref].header if ref in nodes else None

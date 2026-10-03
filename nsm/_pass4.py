@@ -153,7 +153,7 @@ def run_pass_4(nodes: dict[str, NodeFile]) -> list[Issue]:
             for story_id, story_node in stories.items():
                 story_scenes = set(_get_story_scenes(story_node.header))
                 if node_set.issubset(story_scenes):
-                    listed = list(assertion.get("nodes", []))
+                    listed = list(assertion.get("nodes") or [])
                     issues.append(Issue(
                         node_id=story_id, pass_num=4, field=field, severity="block",
                         reason=(
