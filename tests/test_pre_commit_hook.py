@@ -86,7 +86,9 @@ def _run_hook(repo: Path, tmp_path: Path, context_body: str = "") -> subprocess.
         "nsm-context": context_body + f'exec "{py}" "{(_ROOT / "tools" / "nsm_context.py").as_posix()}" "$@"\n',
     }
     for name, body in shims.items():
-        (bin_dir / name).write_text("#!/usr/bin/env bash\n" + body, encoding="utf-8", newline="\n")
+        shim = bin_dir / name
+        shim.write_text("#!/usr/bin/env bash\n" + body, encoding="utf-8", newline="\n")
+        shim.chmod(0o755)  # a no-op on Windows; on Linux an unexecutable shim is "Permission denied"
     hook = tmp_path / "pre-commit"
     # The checkout may carry CRLF; bash does not forgive a trailing \r.
     hook.write_bytes(_HOOK.read_bytes().replace(b"\r\n", b"\n"))
