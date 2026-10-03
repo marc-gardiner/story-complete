@@ -438,8 +438,8 @@ ratification_semantics:
     signature nothing checks must not read as an approval something checked (ADR 0002).
     The validation_rules below record the rule as it stood and as it would return;
     their severities read `disabled` while this status holds. Re-enabling is a decision,
-    not a fix, and BUG-A14 (text moved across the header fence leaves the hash
-    unchanged) must be fixed first.
+    not a fix. Its one known precondition, BUG-A14 (text moved across the header fence
+    left the hash unchanged), was fixed 2026-10-03 (schema v1.21; ADR 0006).
   description: >
     ratified records a human approval decision on a single node: { by, on, sha }. Signing
     is not authoring — the human reads the node and decides; the engine (nsm-ratify)
@@ -482,6 +482,14 @@ ratification_semantics:
     edit. The stated rule never changed; the implementation now matches it. Verified
     against the corpus at the time: 952 hashable nodes, zero hash changes, zero
     signatures affected (BUG-14).
+
+    A second correction, made 2026-10-03 and recorded in ADR 0006 (BUG-A14). Text before
+    the header fence and text after it were concatenated with nothing between them, so
+    moving a line across the fence left the hash unchanged. A preamble is now hashed
+    under a length-prefixed boundary marker. A node with no preamble — the fence at
+    byte 0, as every signed node and every Chronium node has it — hashes exactly as
+    before. Verified: of 1,053 hashable files in this repo, 16 change (11 documents that
+    are not nodes, 5 unsigned rule nodes opening with a BOM) and zero signatures do.
   outcome_block_canonicalization: >
     The BR-CT6 fingerprint — the second consumer of the one fingerprint. Scope: the
     scene header's expected_outcomes, world_change and pass_threshold, key-sorted by the

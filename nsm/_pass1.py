@@ -380,9 +380,9 @@ def _p1_check_sealed(node: NodeFile, issues: list[Issue]) -> None:
 # and a reviewed pull request is the approval — the per-node signature was turning every
 # edit to a signed node into a re-sign chore for a guarantee review already gives.
 # Switched off, not removed: _p1_check_ratified and the coverage inform below are kept
-# intact so re-enabling is this one line. Re-enabling is a decision, not a fix, and
-# BUG-A14 (text moved across the header fence leaves the hash unchanged) must be fixed
-# before it. nsm-ratify reads this flag to tell its user the signature is not checked.
+# intact so re-enabling is this one line. Re-enabling is a decision, not a fix. Its one
+# known precondition, BUG-A14 (text moved across the header fence left the hash
+# unchanged), was fixed 2026-10-03 -- ADR 0006 section "Second correction". nsm-ratify reads this flag to tell its user the signature is not checked.
 RATIFICATION_ENABLED = False
 
 
