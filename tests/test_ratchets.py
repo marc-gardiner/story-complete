@@ -448,3 +448,24 @@ def test_list_header_fields_are_read_null_safe():
         "explicit `null` returns None and iterating it raises TypeError. Write "
         "`.get(k) or []` (or `or {}`)."
     )
+
+
+# ─── Ratchet — "is this precondition typed?" has one definition ──────────────
+# `_is_typed_precondition` in nsm/_header.py is the answer. tools/serialize.py carried a
+# hand copy of the same expression, in the file BUG-07, BUG-08 and BUG-32 lived in; it
+# agreed with the original, which is how a copy stays until the day the original changes.
+_TYPED_PRECONDITION_COPY = re.compile(r'"source"\s+in\s+\w+\s+and\s+"outcome"\s+in\s+\w+')
+
+
+def test_only_header_py_decides_whether_a_precondition_is_typed():
+    offenders = [
+        f"{_rel(path)}:{line_no}  {line.strip()}"
+        for path in _python_sources()
+        if _rel(path) != "nsm/_header.py"
+        for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if not line.strip().startswith("#") and _TYPED_PRECONDITION_COPY.search(line)
+    ]
+    assert offenders == [], (
+        "a module re-states what makes a precondition typed instead of calling "
+        "nsm._header._is_typed_precondition:\n  " + "\n  ".join(offenders)
+    )
