@@ -21,7 +21,7 @@ from ._common import (
 # policy and BR-DP2 retirement each name one status — which is why `_participation`
 # exposes `is_stub` and `is_retired` beside `participates`: reading the field directly
 # is how the same rule ends up written five different ways (BUG-01).
-from ._participation import is_retired, is_stub
+from ._participation import header_status, is_retired, is_stub
 
 
 # ─── Reverse reference map (depth context) ───────────────────────────────────
@@ -147,7 +147,7 @@ def _p2_check_deprecated_ref(node_id: str, status: str, ref: str, fld: str,
 def _p2_check_scene_refs(node_id: str, h: dict, nodes: dict[str, NodeFile],
                          issues: list[Issue]) -> None:
     """Scene primary/secondary character, location, and object references."""
-    status = h.get("status", "active")
+    status = header_status(h)
     for fld in ("primary_character", "location", "object"):
         ref = h.get(fld)
         if _p2_is_blank_ref(h, fld):
@@ -246,7 +246,7 @@ def _p2_check_object_refs(node_id: str, h: dict, conns: dict,
     for ref in conns.get("rules") or []:
         if ref not in nodes:
             _p2_missing(issues, ref, node_id, "connections.rules")
-    status = h.get("status", "active")
+    status = header_status(h)
     for ref in _get_depends_on(h):
         if ref not in nodes:
             _p2_missing(issues, ref, node_id, "connections.depends_on")
@@ -258,7 +258,7 @@ def _p2_check_object_refs(node_id: str, h: dict, conns: dict,
 def _p2_check_condition_refs(node_id: str, h: dict, conns: dict,
                              nodes: dict[str, NodeFile], issues: list[Issue]) -> None:
     """Condition satisfied_by references (header and connections forms)."""
-    status = h.get("status", "active")
+    status = header_status(h)
     for ref in list(h.get("satisfied_by", []) or []) + list(conns.get("satisfied_by", []) or []):
         if ref not in nodes:
             _p2_missing(issues, ref, node_id, "satisfied_by")
@@ -290,7 +290,7 @@ def run_pass2(
             continue
         h      = node.header
         ntype  = node.node_type
-        status = h.get("status", "active")
+        status = header_status(h)
         conns  = _get_connections(h)
 
         # Stub and draft scenes have no primary_character/location/object

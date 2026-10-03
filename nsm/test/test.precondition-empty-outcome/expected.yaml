@@ -1,0 +1,24 @@
+id: test.precondition-empty-outcome
+business_rule: [BR-S24]
+description: >
+  A typed precondition is a { source, outcome } pair, and the outcome has to hold a
+  value. scene.null-outcome writes `"outcome": null` and scene.blank-outcome writes
+  whitespace — the key alone made the entry typed and every later check compared the
+  source's outcomes against None and passed (BUG-33). scene.named-outcome is the
+  control: the same shape with a real outcome raises nothing at Pass 1.
+
+pass_1_result: fail
+pass_2_result: skip
+pass_3_result: skip
+
+failures:
+  - node_id: scene.null-outcome
+    pass: 1
+    field: preconditions[0].outcome
+    severity: block
+  - node_id: scene.blank-outcome
+    pass: 1
+    field: preconditions[0].outcome
+    severity: block
+
+warnings: []

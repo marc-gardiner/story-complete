@@ -938,9 +938,18 @@ def main() -> None:
     # the convention — which is the defect that started this: a `universes/` prefix
     # baked into the pre-commit grep matched nothing under a `universe/` layout, so
     # the hook checked no files and exited green.
-    sub.add_parser(
+    root_cmd = sub.add_parser(
         "root",
         help="Print the resolved universe root for this repository, or exit 1 with the reason",
+    )
+    # The pre-commit hook has to match the root against paths git reports relative to the
+    # repo. It used `realpath --relative-to`, which BSD realpath (macOS) lacks, and fell
+    # back to a guessed `universes` — verbatim the silent-green failure BR-G12 exists to
+    # prevent (BUG-A17). The engine already knows the root, so it answers this too.
+    root_cmd.add_argument(
+        "--relative-to", default=None, type=Path, metavar="DIR",
+        help="Print the root as a '/'-separated path relative to DIR (e.g. the git "
+             "toplevel); exit 1 if it is not inside DIR",
     )
 
     exp = sub.add_parser("export", help="Export authoring context for a universe")
@@ -961,10 +970,22 @@ def main() -> None:
 
     if args.command == "root":
         try:
-            print(resolve_universes_dir())
+            root = resolve_universes_dir()
         except UniverseRootError as exc:
             print(f"Error: {exc}", file=sys.stderr)
             sys.exit(1)
+        if args.relative_to is None:
+            print(root)
+            sys.exit(0)
+        base = args.relative_to.resolve()
+        try:
+            relative = root.resolve().relative_to(base)
+        except ValueError:
+            # Never a guess: a root that is not under DIR cannot be matched against
+            # DIR-relative paths, and a hook that matches nothing exits green.
+            print(f"Error: universe root {root} is not inside {base}", file=sys.stderr)
+            sys.exit(1)
+        print(relative.as_posix())  # "." when the root is DIR itself
         sys.exit(0)
 
     if args.command != "export":

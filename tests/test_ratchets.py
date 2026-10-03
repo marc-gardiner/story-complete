@@ -85,12 +85,17 @@ def test_the_normaliser_is_imported_wherever_outcomes_are_compared():
 # and `_participation` exposes `is_stub` / `is_retired` / `is_unauthored` for exactly
 # those. So the ratchet is on the raw read.
 #
-# Anchored on `header` so it catches a *node's* status and nothing else. Plenty of
-# unrelated things in this repo carry a `status` key — a genre-report row, a scene-type
-# spec in the taxonomy, a gaps-table cell — and none of them is the node lifecycle.
-_RAW_STATUS_READ = re.compile(
-    r'header(?:\s*\)?)?\s*(?:\.get\(\s*["\']status["\']|\[\s*["\']status["\'])'
-)
+# Matches the read whatever the local is called. It used to be anchored on the literal
+# identifier `header`, and `_pass2` named its local `h` — four `h.get("status", "active")`
+# sites sailed past it, and each returned None for `status: null` where `node_status`
+# returns "active", so a null-status node silently escaped BR-DP2 (BUG-A10). A ratchet
+# that a rename defeats is a ratchet on the author's spelling, not on the behaviour.
+#
+# The price of dropping the anchor is that unrelated dicts carrying a `status` key now
+# match — a result row, the schema's enum registry, a story summary row. None of them
+# is the node lifecycle, and the files that read them are named in
+# `_RAW_STATUS_ALLOWED` below with the reason, instead of being exempted by a regex.
+_RAW_STATUS_READ = re.compile(r'(?:\.get\(\s*|\[\s*)["\']status["\']')
 
 # Three modules legitimately read a node's raw status, none of them to answer "is this
 # node live?": _participation owns the predicate; _pass1 validates the field's value
@@ -99,6 +104,10 @@ _RAW_STATUS_ALLOWED = {
     "nsm/_participation.py",
     "nsm/_pass1.py",
     "nsm/_header.py",
+    # Not node statuses — dicts that merely carry a `status` key:
+    "nsm/_cli.py",            # a per-universe result row (pass/warn/fail)
+    "nsm/_meta.py",           # the schema's `status` enum registry
+    "tools/nsm_context.py",   # a story-summary row, and a taxonomy scene-type spec
 }
 
 
@@ -438,4 +447,25 @@ def test_list_header_fields_are_read_null_safe():
         "That is BUG-A07: the default applies only when the key is absent, so an "
         "explicit `null` returns None and iterating it raises TypeError. Write "
         "`.get(k) or []` (or `or {}`)."
+    )
+
+
+# ─── Ratchet — "is this precondition typed?" has one definition ──────────────
+# `_is_typed_precondition` in nsm/_header.py is the answer. tools/serialize.py carried a
+# hand copy of the same expression, in the file BUG-07, BUG-08 and BUG-32 lived in; it
+# agreed with the original, which is how a copy stays until the day the original changes.
+_TYPED_PRECONDITION_COPY = re.compile(r'"source"\s+in\s+\w+\s+and\s+"outcome"\s+in\s+\w+')
+
+
+def test_only_header_py_decides_whether_a_precondition_is_typed():
+    offenders = [
+        f"{_rel(path)}:{line_no}  {line.strip()}"
+        for path in _python_sources()
+        if _rel(path) != "nsm/_header.py"
+        for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1)
+        if not line.strip().startswith("#") and _TYPED_PRECONDITION_COPY.search(line)
+    ]
+    assert offenders == [], (
+        "a module re-states what makes a precondition typed instead of calling "
+        "nsm._header._is_typed_precondition:\n  " + "\n  ".join(offenders)
     )

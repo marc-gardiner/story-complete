@@ -53,6 +53,34 @@ final newline. Chronium's `tools/lib/node-hash.mjs:53` carries the identical
 substitution and needs the same one-line change to stay byte-compatible with
 this implementation; it has four such files today and none of them is signed.
 
+## Second correction, recorded (2026-10-03)
+
+The body was hashed as `text before the header fence` + `text after it`, the two
+regions concatenated with nothing between them. The boundary was therefore not in
+the hash: a line moved from above the header to below it produced the **identical**
+`content_hash`, so a signed node's visible content could be rearranged across its own
+fence and BR-S19 / BR-S21 reported the signature still valid. The module's own
+rationale for hashing the preamble at all is that "an edit [must not] land in front of
+a signed header without rotting the signature" — relocating content across the fence
+is that edit (BUG-A14).
+
+**The stated form did not change; the code now honours it.** A node with no preamble
+— the fence at byte 0, which is every signed node in this repo and every node Chronium's
+`tools/lib/node-hash.mjs` can hash, since it anchors the fence at byte 0 — hashes
+**exactly as before**. Only a node with text before its fence moves: that text is now
+hashed under a `PREAMBLE <length>` marker, length-prefixed so no body text can imitate
+the boundary.
+
+Verified first, not argued: across every `.md` in this repo with a parseable header
+(1,053), **16 hashes change and 1,037 do not**. The 16 are the 11 documents that open
+with prose before an example fence (not nodes, never signed) and 5 `story-complete`
+rule nodes that begin with a byte-order mark (unsigned). **Zero signatures are
+affected**, and `tests/test_canonical.py` pins the no-preamble hash so it cannot move
+by accident. Chronium's corpus is not readable from here; because its hasher cannot
+produce a preamble, no Chronium node it signed can have one, so its signatures are
+unaffected too. Re-enabling ratification (BR-S19, disabled 2026-09-24) no longer has
+this defect as a precondition.
+
 ## Known limit
 
 The hash is a convention, not cryptography — an agent told to sign nodes will

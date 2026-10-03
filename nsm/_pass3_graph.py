@@ -33,7 +33,7 @@ if str(_HERE) not in _sys.path:
 from ._canonical import CanonicalizationError, outcome_block_hash
 from ._node_io import Issue, NodeFile
 from ._graph import UniverseGraph, find_cycle_over
-from ._participation import participates
+from ._participation import node_status, participates
 from ._common import (
     _get_connections,
     _get_preconditions,
@@ -41,7 +41,7 @@ from ._common import (
     _get_story_scenes,
     _is_typed_precondition,
     _milestone_le,
-    _milestone_parts,
+    _milestone_key,
     normalize_outcome_id,
 )
 
@@ -504,28 +504,34 @@ graph: "UniverseGraph", scenes: dict[str, NodeFile],
     if universe_node_id is None:
         return
 
-    milestones: set[str] = set()
+    # Keyed by the ordering key, not the spelling: `v1` and `v1.0` are one milestone and
+    # must not be reported as two (BUG-A08). The first spelling seen names it.
+    milestones: dict[tuple, str] = {}
     for scene_node in scenes.values():
         m = scene_node.header.get("milestone")
-        if m:
-            milestones.add(str(m))
+        if m and str(m).strip():
+            milestones.setdefault(_milestone_key(str(m)), str(m))
 
     if len(milestones) < 2:
         return
 
-    sorted_milestones = sorted(milestones, key=_milestone_parts)
+    sorted_milestones = [milestones[k] for k in sorted(milestones)]
 
     for m in sorted_milestones:
         milestone_scenes = {
             nid: n for nid, n in scenes.items()
-            if str(n.header.get("milestone", "")) == m
+            if str(n.header.get("milestone") or "").strip()
+            and _milestone_key(str(n.header["milestone"])) == _milestone_key(m)
         }
 
         # World-change IDs available from all scenes with milestone ≤ m
         produced: list[str] = []
         for scene_id, scene_node in scenes.items():
+            # A blank milestone is evergreen, and _milestone_le says so (BUG-A15) — the
+            # old `sm is None` gate sent "" through the comparator, which ranked it
+            # after every numeric milestone and dropped its world changes from all of them.
             sm = scene_node.header.get("milestone")
-            if sm is None or _milestone_le(str(sm), m):
+            if _milestone_le(str(sm or ""), m):
                 for wc in (scene_node.header.get("world_change") or []):
                     if isinstance(wc, dict) and wc.get("id"):
                         produced.append(f"{scene_id}.{wc['id']}")
@@ -746,9 +752,16 @@ graph: "UniverseGraph", stories: dict[str, "NodeFile"], issues: list["Issue"]
 
 
 def _p3_check_condition_satisfiability(
-    conditions: dict[str, "NodeFile"], issues: list["Issue"]
+    graph: "UniverseGraph", conditions: dict[str, "NodeFile"], issues: list["Issue"]
 ) -> None:
-    """BR-I13. Block if a condition node declares no satisfied_by scenes."""
+    """BR-I13. Block if no *participating* scene satisfies a condition.
+
+    Naming scenes is not enough: a stub, draft or deprecated scene produces no world
+    state, so `satisfied_by: ["scene.stub"]` makes the condition exactly as unreachable
+    as `satisfied_by: []`. `_participation` states the rule — a non-participating node
+    does not *satisfy* a check for anything still live — and this check applied only the
+    other half of it (BUG-A11).
+    """
     for cond_id, cond_node in conditions.items():
         satisfied_by = cond_node.header.get("satisfied_by") or []
         if not satisfied_by:
@@ -759,3 +772,19 @@ def _p3_check_condition_satisfiability(
                     f"world state; the condition is permanently unreachable (BR-I13)"
                 ),
             ))
+            continue
+        if any(participates(graph.get(ref)) for ref in satisfied_by):
+            continue
+        named = ", ".join(
+            f"{ref} is {node_status(graph.get(ref))}" if graph.get(ref) is not None
+            else f"{ref} does not exist"
+            for ref in satisfied_by
+        )
+        issues.append(Issue(
+            node_id=cond_id, pass_num=3, field="satisfied_by", severity="block",
+            reason=(
+                f"{cond_id} has no participating scene in satisfied_by — {named}; no "
+                f"live scene produces this world state, so the condition is "
+                f"permanently unreachable (BR-I13)"
+            ),
+        ))

@@ -14,7 +14,7 @@
   "preconditions": [
     {
       "source": "condition.vallaki-journey-begun",
-      "outcome": null
+      "outcome": "vallaki-journey-begun"
     }
   ],
   "world_change": [

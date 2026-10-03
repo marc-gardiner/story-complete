@@ -1,0 +1,18 @@
+id: test.pass4-unknown-assertion-type
+business_rule: [BR-S17]
+description: >
+  The universe declares an assertion of type `outcome_exsits` (a transposition of
+  `outcome_exists`). No Pass 4 branch handles it, so it used to be skipped and Pass 4
+  reported pass. The type is a declared vocabulary, so Pass 1 must block (BUG-A13).
+
+pass_1_result: fail
+pass_2_result: skip
+pass_3_result: skip
+
+failures:
+  - node_id: universe.test-product
+    pass: 1
+    field: assertions[0].type
+    severity: block
+
+warnings: []
