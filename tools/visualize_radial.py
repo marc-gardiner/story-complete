@@ -386,11 +386,11 @@ def main() -> None:
             "label":                 extract_label(header, prose),
             "description":           extract_description(prose),
             "attrs":                 build_attrs(header),
-            "preconditions":         n.get("resolved_preconditions") or header.get("preconditions", []),
-            "world_change":          header.get("world_change", []),
+            "preconditions":         n.get("resolved_preconditions") or header.get("preconditions") or [],
+            "world_change":          header.get("world_change") or [],
             "character_state":       header.get("character_state"),
             "character_state_after": header.get("character_state_after"),
-            "emotional_arc":         header.get("emotional_arc", []),
+            "emotional_arc":         header.get("emotional_arc") or [],
             "sections":              n.get("sections", {}),
         })
 

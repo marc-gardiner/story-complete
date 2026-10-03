@@ -133,11 +133,11 @@ def _topo_sort_stories(stories: dict[str, NodeFile]) -> list[str]:
 
     for sid, snode in stories.items():
         conns = _get_connections(snode.header)
-        for ref in conns.get("follows_from", []):
+        for ref in conns.get("follows_from") or []:
             if ref in stories:
                 successors[ref].append(sid)
                 in_degree[sid] += 1
-        for ref in conns.get("leads_to", []):
+        for ref in conns.get("leads_to") or []:
             if ref in stories:
                 successors[sid].append(ref)
                 in_degree[ref] += 1
@@ -286,7 +286,7 @@ def _graph_gaps(nodes: dict[str, NodeFile]) -> dict:
         if not participates(node):
             continue
         conns = _get_connections(node.header)
-        for ref in conns.get("foreshadows", []):
+        for ref in conns.get("foreshadows") or []:
             if is_unauthored(nodes.get(ref)):
                 stubs_referenced.setdefault(ref, []).append(f"foreshadowed by {nid}")
         for ref in _get_story_scenes(node.header):

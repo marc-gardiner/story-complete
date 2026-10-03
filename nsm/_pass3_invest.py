@@ -59,7 +59,7 @@ graph: "UniverseGraph", stories: dict[str, NodeFile],
             sn = graph.get(sid)
             if participates(sn):
                 all_roles.update(_get_coverage_roles(sn.header))
-                for cref in _get_connections(sn.header).get("contrasts_with", []):
+                for cref in _get_connections(sn.header).get("contrasts_with") or []:
                     cnode = graph.get(cref)
                     if (participates(cnode)
                             and "adversarial" in _get_coverage_roles(cnode.header)):
