@@ -220,7 +220,7 @@ PASS3_CHECKS: tuple[tuple[str, tuple[str, ...], bool, object], ...] = (
     ("interlude-at-boundaries", ("test.interlude-at-middle",), False,
      lambda c, i: _p3_check_interlude_at_boundaries(c.graph, c.stories, i)),
     ("condition-satisfiability", ("test.condition-no-satisfied-by",), False,
-     lambda c, i: _p3_check_condition_satisfiability(c.conditions, i)),
+     lambda c, i: _p3_check_condition_satisfiability(c.graph, c.conditions, i)),
     ("character-state-completeness", ("test.character-state-missing-after",), False,
      lambda c, i: _p3_check_character_state_completeness(c.scenes, i)),
     ("emotional-arc-has-character-state", ("test.emotional-arc-no-character-state",), False,
