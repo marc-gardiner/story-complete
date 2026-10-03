@@ -168,3 +168,27 @@ class TestTheVerdictNamesWhatItSkipped:
 
         text = "\n".join(_fixture_summary(passed=100, failed=9, skipped=0))
         assert "9" in text and "All fixtures passed." not in text, text
+
+
+class TestCorpusSizeIsPinned:
+    """BR-G19 / BUG-A18: the fixture corpus cannot shrink (or grow) in silence."""
+
+    def test_matching_count_is_not_a_problem(self):
+        from nsm.validate import _corpus_size_problem
+
+        pinned = yaml.safe_load((TEST_DIR / "CORPUS.yaml").read_text(encoding="utf-8"))
+        assert _corpus_size_problem(pinned["fixture_count"]) is None
+
+    def test_a_shrunken_corpus_names_both_numbers(self):
+        from nsm.validate import _corpus_size_problem
+
+        pinned = yaml.safe_load((TEST_DIR / "CORPUS.yaml").read_text(encoding="utf-8"))
+        msg = _corpus_size_problem(pinned["fixture_count"] - 1)
+        assert msg and str(pinned["fixture_count"]) in msg and str(pinned["fixture_count"] - 1) in msg
+
+    def test_run_test_mode_fails_on_a_shrunken_corpus(self, monkeypatch, capsys):
+        from nsm import validate
+
+        monkeypatch.setattr(validate, "_corpus_size_problem", lambda n: "corpus shrank")
+        assert validate.run_test_mode() == 1
+        assert "corpus shrank" in capsys.readouterr().out

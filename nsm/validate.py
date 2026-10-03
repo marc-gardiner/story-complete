@@ -236,6 +236,31 @@ def _corpus_schema_pin() -> str:
     return _CORPUS_PIN
 
 
+def _corpus_size_problem(found: int) -> Optional[str]:
+    """BR-G19. Does the fixture count on disk match the one CORPUS.yaml pins?
+
+    `--test` globs for directories holding an `expected.yaml` and reports whatever it
+    found, so a deleted fixture directory — or one whose `expected.yaml` was renamed —
+    left the corpus smaller with nothing saying so (BUG-A18). Returns the message to
+    fail with, or None when the count agrees. No manifest at all is the installed-engine
+    case (the source repo's corpus was never shipped) and is not a problem; a manifest
+    that exists but pins no count is damage to the gate and is.
+    """
+    manifest = TEST_DIR / "CORPUS.yaml"
+    if not manifest.is_file():
+        return None
+    with manifest.open(encoding="utf-8") as f:
+        pinned = (yaml.safe_load(f) or {}).get("fixture_count")
+    if pinned is None:
+        return ("nsm/test/CORPUS.yaml pins no fixture_count — the corpus can shrink "
+                f"in silence ({found} fixtures found)")
+    if pinned != found:
+        return (f"nsm/test/CORPUS.yaml pins {pinned} fixtures but {found} were found "
+                "— a fixture was added, deleted, or lost its expected.yaml. Update "
+                "fixture_count in the same PR if the change is intended")
+    return None
+
+
 def _run_fixture(fixture_dir: Path) -> tuple[str, list[str]]:
     """
     Run validation against a single fixture.
@@ -420,6 +445,11 @@ def run_test_mode() -> int:
     passed = 0
     failed = 0
     skipped = 0
+
+    problem = _corpus_size_problem(len(fixtures))
+    if problem:
+        print(f"FAIL  {problem}")
+        return 1
 
     print(f"Running {len(fixtures)} test fixtures...\n")
     for fixture_dir in fixtures:
