@@ -118,6 +118,8 @@ warnings:
 | `test.broken-story-character-ref` | 2 | Story `character` field references a character node that does not exist | Pass 2 block |
 | `test.milestone-forward-coherence` | 3 | Scene in milestone v1.0 has a typed precondition sourcing from a scene in milestone v1.1 — source ships after consumer; also triggers boundary-report INFORMs | Pass 3 warn |
 | `test.milestone-spelling-equivalence` | 3 | Scene in milestone `v1` sources from a scene in `v1.0` — the same milestone, so no forward-coherence warning and no boundary report (BUG-A08) | Pass 3 pass |
+| `test.condition-no-satisfied-by` | 3 | A condition declares `satisfied_by: []` — no scene can ever produce its world state | Pass 3 block |
+| `test.condition-satisfied-only-by-unauthored` | 3 | A condition's only `satisfied_by` scene is a stub — a non-empty list that no live scene backs is as unreachable as an empty one (BUG-A11) | Pass 3 block |
 | `test.qus-conflict-candidate` | 3 | Two scenes declare `world_change[].sets` for the same world-state key with conflicting values and no `contradicts` edge between them | Pass 3 warn |
 | `test.rule-invalid-enum` | 1 | Rule node declares `category: database` and `review_frequency: daily` — both are invalid enum values | Pass 1 block |
 | `test.declared-enum-vocabulary` | 1 | Every field with a declared vocabulary is enforced (BR-S17). Scene carries `prominence: high` and two illegal `world_change[].outcome_type` values (`information-disclosed`, `state`); story carries an unregistered `story_type`. The legal outcome in the same scene must not be reported — the element-wise walk names the offending index | Pass 1 block |
