@@ -498,7 +498,6 @@ def test_empty_milestone_is_evergreen_everywhere():
 # `$universes` is empty and it exits 0 — while deleting a referenced scene is exactly
 # what breaks the graph.
 
-@bughunt
 def test_pre_commit_hook_sees_deleted_nodes():
     hook = (_ROOT / "templates" / "spec-repo" / "pre-commit").read_text(encoding="utf-8")
     assert "--diff-filter=ACMD" in hook or "--diff-filter=ACMRD" in hook, (
@@ -514,7 +513,6 @@ def test_pre_commit_hook_sees_deleted_nodes():
 # default prefix. That is verbatim the defect the comment above it says was fixed: a
 # repo declaring `universes_root = "universe"` matches nothing and the hook exits green.
 
-@bughunt
 def test_pre_commit_root_prefix_has_no_silent_platform_fallback():
     hook = (_ROOT / "templates" / "spec-repo" / "pre-commit").read_text(encoding="utf-8")
     if "realpath --relative-to" not in hook:
