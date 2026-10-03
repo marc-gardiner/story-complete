@@ -190,3 +190,47 @@ def test_a_slice_declares_which_slice_it_is():
     meta, _, _ = build_universe_payload(_UNIVERSE, "three-pigs",
                                         slice_mode="architecture")
     assert meta["slice"] == "architecture"
+
+
+# ─── BUG-32 — a condition-sourced precondition resolves ──────────────────────
+
+def _node_file(node_id, node_type, header):
+    from nsm._node_io import NodeFile
+    h = {"id": node_id, "type": node_type, "version": "1.0", "status": "active", **header}
+    return NodeFile(path=Path(f"{node_id}.md"), node_id=node_id, node_type=node_type,
+                    header=h, filename=f"{node_id}.md", prose="")
+
+
+def test_condition_sourced_precondition_resolves_to_the_assertion():
+    """The serializer had no `condition.` branch, so every condition-sourced typed
+    precondition exported `resolved: null` while Pass 3 accepted it — the same
+    validator/serializer disagreement as BUG-07 and BUG-08. The Continuity setup chain
+    reads `resolved.description`, so the step arrived with no description."""
+    from tools.serialize import _resolve_preconditions
+
+    cond = _node_file("condition.k", "condition", {"assertion": "The key is known."})
+    out = _resolve_preconditions(
+        {"preconditions": [{"source": "condition.k", "outcome": "k"}]},
+        {"condition.k": cond})[0]
+    assert out["resolved"] == {"id": "k", "description": "The key is known."}
+
+
+def test_condition_without_an_assertion_stays_unresolved_not_invented():
+    from tools.serialize import _resolve_preconditions
+
+    cond = _node_file("condition.k", "condition", {})
+    out = _resolve_preconditions(
+        {"preconditions": [{"source": "condition.k", "outcome": "k"}]},
+        {"condition.k": cond})[0]
+    assert out["resolved"] is None
+
+
+def test_curse_of_strahd_condition_preconditions_all_resolve():
+    universe = _ROOT / "universes" / "curse-of-strahd"
+    if not universe.is_dir():
+        pytest.skip("curse-of-strahd not present")
+    _meta, nodes, _edges = build_universe_payload(universe, "curse-of-strahd")
+    typed = [p for n in nodes for p in n.get("resolved_preconditions", [])
+             if isinstance(p, dict) and str(p.get("source", "")).startswith("condition.")]
+    assert typed, "the corpus no longer holds a condition-sourced precondition"
+    assert all(p["resolved"] for p in typed), [p for p in typed if not p["resolved"]]

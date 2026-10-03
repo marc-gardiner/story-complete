@@ -90,8 +90,15 @@ def canonicalize(raw: str) -> str:
     # BEFORE the fence. Chronium anchored its fence at byte 0 so a preamble could
     # not exist; the engine's parser accepts one, and a hash that ignored it would
     # let an edit land in front of a signed header without rotting the signature.
-    body = norm[:m.start()] + norm[m.end():]
-    body = re.sub(r"[ \t]+\n", "\n", body)
+    #
+    # The two regions are kept apart. They used to be concatenated with nothing between
+    # them, so the fence boundary was not in the hash and a line moved from above the
+    # header to below it left the signature valid (BUG-A14) -- the very edit the
+    # paragraph above says must rot it. A node with no preamble (every Chronium node,
+    # and every signed node in this repo) hashes exactly as before: the preamble is
+    # only represented when there is one. See ADR 0006 section "Second correction".
+    preamble = re.sub(r"[ \t]+\n", "\n", norm[:m.start()])
+    body = re.sub(r"[ \t]+\n", "\n", norm[m.end():])
     # Exactly one trailing newline — including the zero case. This was
     # `re.sub(r"\n+$", "\n", body)`, which collapses one-or-more and leaves a body with
     # NONE untouched: hash(body) != hash(body + "\n") while hash(body + "\n") ==
@@ -105,7 +112,11 @@ def canonicalize(raw: str) -> str:
     # repo, zero hash changes, zero signatures affected. See ADR 0006 § One correction.
     body = body.rstrip("\n") + "\n"
 
-    return _stable_json(stripped) + "\n BODY \n" + body
+    if not preamble:
+        return _stable_json(stripped) + "\n BODY \n" + body
+    # Length-prefixed, so no body text can imitate the boundary.
+    return (_stable_json(stripped) + f"\n PREAMBLE {len(preamble)} \n" + preamble
+            + "\n BODY \n" + body)
 
 
 def content_hash(raw: str) -> str:

@@ -1,0 +1,20 @@
+id: test.condition-satisfied-only-by-unauthored
+business_rule: [BR-I13]
+description: "Condition node's only satisfied_by scene is a stub — no live scene produces this world state; Pass 3 must block on the unreachable condition even though the list is non-empty"
+
+pass_1_result: warn
+pass_2_result: pass
+pass_3_result: fail
+
+failures:
+  - node_id: condition.test-condition
+    pass: 3
+    field: satisfied_by
+    severity: block
+    reason: "condition.test-condition has no participating scene in satisfied_by — scene.unauthored is stub; no live scene produces this world state, so the condition is permanently unreachable (BR-I13)"
+
+warnings:
+  - node_id: scene.unauthored
+    pass: 1
+    field: status
+    severity: warn

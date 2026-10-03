@@ -52,7 +52,7 @@ for _p in (_NSM_DIR, _TOOLS_DIR):
 
 from nsm._node_io import load_nodes, NodeFile  # type: ignore
 from nsm._common import report_root_error, try_resolve_root  # type: ignore
-from nsm._header import normalize_outcome_id  # type: ignore
+from nsm._header import _is_typed_precondition, normalize_outcome_id  # type: ignore
 from nsm._participation import node_status  # type: ignore
 # One edge builder, in the engine. tools -> nsm; never the reverse.
 from nsm._graph import build_edges as _build_edges  # type: ignore
@@ -87,12 +87,17 @@ def _resolve_preconditions(header: dict, nodes: dict[str, NodeFile]) -> list[dic
 
     For scene. sources: resolves to the matching world_change entry dict.
     For object. sources: resolves to {id, description} from the outcomes map.
+    For condition. sources: resolves to {id, description} where the description is the
+    condition's `assertion` — the one world state a condition produces. There is no
+    outcomes map to look the name up in (BUG-32): all 7 condition-sourced preconditions
+    in curse-of-strahd serialized `resolved: null` while the validator accepted them,
+    the same validator/serializer disagreement as BUG-07 and BUG-08 from a third cause.
     Prose preconditions ({condition: ...}) pass through unchanged.
     Always included in serialized output; unresolvable references set resolved: null.
     """
     result = []
     for p in (header.get("preconditions") or []):
-        if not (isinstance(p, dict) and "source" in p and "outcome" in p):
+        if not _is_typed_precondition(p):
             result.append(p)
             continue
         entry = dict(p)
@@ -123,6 +128,13 @@ def _resolve_preconditions(header: dict, nodes: dict[str, NodeFile]) -> list[dic
                 desc = outcomes.get(wanted)
                 if desc is not None:
                     resolved = {"id": outcome, "description": desc}
+            elif source.startswith("condition."):
+                # Any outcome resolves, because Pass 3 accepts any: a condition has no
+                # outcomes to name (its corpus convention is to repeat its own name),
+                # and a serializer stricter than the validator is BUG-07 again.
+                assertion = source_node.header.get("assertion")
+                if assertion:
+                    resolved = {"id": outcome, "description": assertion}
         entry["resolved"] = resolved
         result.append(entry)
     return result

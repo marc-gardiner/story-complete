@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.20"
+version: "1.21"
 description: >
   Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,20 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.21": >
+    Closed the known-bug backlog's schema-visible items. (1) New enum assertion_type
+    [all_reference, field_unique, field_ordered, outcome_exists, outcome_absent,
+    mutual_exclusion, complete_cluster] with an assertions[].type row in enum_enforcement,
+    so Pass 1 blocks a universe assertion whose type no Pass 4 branch handles (BR-S17,
+    BUG-A13). The dispatch had no else: a transposed type was skipped and Pass 4 reported
+    pass over an assertion nobody evaluated, the same defect BR-S17 closed for the other
+    vocabularies. (2) scene.milestone and story.milestone now document the format and
+    ordering the engine applies (BR-I17, BUG-A08/A09/A15) — description only; the field
+    is unchanged. (3) New Pass 1 check BR-S24: a scene precondition that carries an
+    `outcome` key must hold a non-empty string (BUG-33) — the key alone made the entry
+    typed and every later check compared against None. No field added or removed. One
+    node needed a change: curse-of-strahd's scene.vallaki-arrival wrote `"outcome": null`
+    for a condition-sourced precondition and now names the condition. Otherwise additive.
   "1.20": >
     Ratification disabled (BR-S19 -> DISABLED). The `ratified` field stays valid and
     nsm-ratify still writes and removes it, but Pass 1 no longer verifies a signature:
@@ -424,8 +438,8 @@ ratification_semantics:
     signature nothing checks must not read as an approval something checked (ADR 0002).
     The validation_rules below record the rule as it stood and as it would return;
     their severities read `disabled` while this status holds. Re-enabling is a decision,
-    not a fix, and BUG-A14 (text moved across the header fence leaves the hash
-    unchanged) must be fixed first.
+    not a fix. Its one known precondition, BUG-A14 (text moved across the header fence
+    left the hash unchanged), was fixed 2026-10-03 (schema v1.21; ADR 0006).
   description: >
     ratified records a human approval decision on a single node: { by, on, sha }. Signing
     is not authoring — the human reads the node and decides; the engine (nsm-ratify)
@@ -468,6 +482,14 @@ ratification_semantics:
     edit. The stated rule never changed; the implementation now matches it. Verified
     against the corpus at the time: 952 hashable nodes, zero hash changes, zero
     signatures affected (BUG-14).
+
+    A second correction, made 2026-10-03 and recorded in ADR 0006 (BUG-A14). Text before
+    the header fence and text after it were concatenated with nothing between them, so
+    moving a line across the fence left the hash unchanged. A preamble is now hashed
+    under a length-prefixed boundary marker. A node with no preamble — the fence at
+    byte 0, as every signed node and every Chronium node has it — hashes exactly as
+    before. Verified: of 1,053 hashable files in this repo, 16 change (11 documents that
+    are not nodes, 5 unsigned rule nodes opening with a BOM) and zero signatures do.
   outcome_block_canonicalization: >
     The BR-CT6 fingerprint — the second consumer of the one fingerprint. Scope: the
     scene header's expected_outcomes, world_change and pass_threshold, key-sorted by the
@@ -839,6 +861,9 @@ node_types:
           are never satisfied by any prior scene's world_change is an orphaned scene —
           flagged by integrity checker. May reference condition node IDs for
           named world states, or inline condition strings for scene-specific guards.
+          A typed entry is { source, outcome }: when an entry carries an `outcome` key
+          it must hold a non-empty string naming the outcome needed from the source
+          (BR-S24). For a condition source, repeat the condition's own name.
         type: list
         example:
           - "character has completed profile (object.onboarding outcome: profile-saved)"
@@ -990,7 +1015,13 @@ node_types:
         description: >
           The planned delivery milestone for this scene (e.g., "v1.0", "v1.1", "Phase-2").
           Used by the --as-of <milestone> coherence check (Phase 3 implementation).
-          Nodes without milestone are evergreen — always treated as available.
+          Nodes without milestone (or with a blank one) are evergreen — always treated
+          as available. Format: a dotted release number with an optional pre-release
+          suffix after the first "-" ("v1.2", "v2.0-rc1"). A leading "v" is ignored and
+          trailing ".0" parts are insignificant ("v1" and "v1.0" are one milestone); a
+          pre-release sorts before its own release ("v2.0-rc1" < "v2.0"). A label that is
+          not a dotted number ("Phase-2") is ordered by its tokens, after every numeric
+          milestone.
         type: string
         example: "v1.0"
       character_state:
@@ -1178,7 +1209,8 @@ node_types:
         description: >
           The planned delivery milestone for this story (e.g., "v1.0", "v1.1").
           Used by the --as-of <milestone> coherence check (Phase 3 implementation).
-          Nodes without milestone are evergreen.
+          Nodes without milestone (or with a blank one) are evergreen. The format and
+          ordering are the same as scene.milestone.
         type: string
         example: "v1.0"
       emotional_arc:
@@ -1852,6 +1884,7 @@ enum_values:
   outcome_type: [signal, explanation, state-change, verification]
   story_type: [onboarding, core-journey, recovery, adversarial, migration, accessibility, side-quest]
   scene_type: [threshold, standard, interlude, resolution, happy-path, adversarial, edge-case, discovery, decision]
+  assertion_type: [all_reference, field_unique, field_ordered, outcome_exists, outcome_absent, mutual_exclusion, complete_cluster]
 
 ---
 
@@ -1937,6 +1970,15 @@ enum_enforcement:
     severity: block
     message: registry
     registry_file: meta.story-taxonomy.yaml
+    business_rule: BR-S17
+
+  # Pass 4's dispatch has no else, so an unrecognised type is a no-op. Enforcing the
+  # vocabulary here is what makes a misspelt assertion a finding (BUG-A13).
+  - field: assertions[].type
+    node_types: [universe]
+    enum: assertion_type
+    severity: block
+    message: allowed_set
     business_rule: BR-S17
 
 

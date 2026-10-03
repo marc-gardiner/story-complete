@@ -326,7 +326,6 @@ def test_null_list_field_is_a_finding_not_a_traceback(field, header_patch):
 # node milestoned v1.0, and forward-coherence warns that a v1.0 source "ships after" a
 # v1 consumer.
 
-@bughunt
 def test_equivalent_milestone_spellings_compare_equal():
     from nsm._header import _milestone_le
 
@@ -340,7 +339,6 @@ def test_equivalent_milestone_spellings_compare_equal():
 # "v2.0-rc1" -> [(0,2),(0,0),(1,'rc1')] which is GREATER than "v2.0" -> [(0,2),(0,0)].
 # `--as-of v2.0` therefore stubs out the v2.0 release candidates.
 
-@bughunt
 def test_release_candidate_precedes_its_release():
     from nsm._header import _milestone_le
 
@@ -357,7 +355,6 @@ def test_release_candidate_precedes_its_release():
 # The existing ratchet cannot see these sites: its regex is anchored on the identifier
 # `header`, and _pass2 names the local `h`.
 
-@bughunt
 def test_explicit_null_status_still_reports_a_retired_reference():
     files = _support()
     files["character.old.md"] = _node({
@@ -367,8 +364,23 @@ def test_explicit_null_status_still_reports_a_retired_reference():
         "id": "scene.ref", "type": "scene", "version": "1.0", "owned_by": "t",
         "status": None, "primary_character": "character.old",
         "location": "location.l", "object": "object.o"})
-    result = _validate(files)
-    assert any("retirement is not complete" in r for r in _reasons(result, "warn")), (
+    # Asked of Pass 2 directly, not through the whole pipeline. Since BUG-A06 the full
+    # run blocks a `status: null` at Pass 1 (BR-S1: a required field must hold a value)
+    # and skips Pass 2 for that node, so the pipeline now reports the author's mistake
+    # one pass earlier. Pass 2 documents itself as safe to call on its own (BUG-C06), and
+    # its four reads of the field were still wrong — so that is where the regression is.
+    from nsm._node_io import load_nodes
+    from nsm._pass2 import run_pass2
+
+    d = Path(tempfile.mkdtemp())
+    try:
+        for name, content in files.items():
+            (d / name).write_text(content, encoding="utf-8")
+        issues = run_pass2(load_nodes(d), [])
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+    assert any(i.severity == "warn" and "retirement is not complete" in (i.reason or "")
+               for i in issues), (
         "a node with an explicit null status is treated as active everywhere except "
         "BR-DP2, which silently skips it"
     )
@@ -380,7 +392,6 @@ def test_explicit_null_status_still_reports_a_retired_reference():
 # _participation is explicit that a non-participating node "does not satisfy [a check]
 # for anything still live" — and it passes.
 
-@bughunt
 @pytest.mark.parametrize("status", ["stub", "deprecated"])
 def test_condition_satisfied_only_by_nonparticipating_scenes_is_unreachable(status):
     files = _support()
@@ -404,7 +415,6 @@ def test_condition_satisfied_only_by_nonparticipating_scenes_is_unreachable(stat
 # This is the same defect test_fixture_contract.py was written for one layer up, where
 # three declared assertions were dead and the fixture still reported green.
 
-@bughunt
 def test_pass4_assertion_with_an_unresolvable_subject_is_reported():
     files = _support()
     files["scene.real.md"] = _scene(
@@ -425,7 +435,6 @@ def test_pass4_assertion_with_an_unresolvable_subject_is_reported():
 # The dispatch is an if/elif chain with no else, so a misspelled `type` is a no-op and
 # the universe reports pass over an assertion nobody evaluated.
 
-@bughunt
 def test_pass4_unrecognised_assertion_type_is_reported():
     files = _support()
     files["scene.real.md"] = _scene(
@@ -436,7 +445,11 @@ def test_pass4_unrecognised_assertion_type_is_reported():
         "assertions": [{"id": "assert.misspelled", "type": "outcome_exsits",
                         "subject": "scene.real", "outcome": "nope"}]})
     result = _validate(files)
-    assert any(i.pass_num == 4 for i in result["failures"] + result["warnings"]), (
+    # Any pass will do. The fix registers the type vocabulary (BR-S17), so Pass 1 now
+    # blocks the misspelling and Pass 4 never runs; the invariant is that the assertion
+    # is not skipped in silence, not which pass says so.
+    assert any("outcome_exsits" in (i.reason or "") and i.severity == "block"
+               for i in result["failures"]), (
         "assert.misspelled declares type 'outcome_exsits', which no branch handles; "
         "it was silently skipped and pass_4_result=%s" % result["pass_4_result"]
     )
@@ -449,7 +462,6 @@ def test_pass4_unrecognised_assertion_type_is_reported():
 # The docstring states the preamble is covered precisely so "an edit [cannot] land in
 # front of a signed header without rotting the signature".
 
-@bughunt
 def test_moving_body_text_across_the_header_fence_rots_the_signature():
     from nsm._canonical import content_hash
 
@@ -469,7 +481,6 @@ def test_moving_body_text_across_the_header_fence_rots_the_signature():
 # numeric milestone, because "" parses to [(1, "")] and type-tag 1 sorts after 0. Pass
 # 3.13 and apply_milestone_filter both treat an empty milestone as evergreen.
 
-@bughunt
 def test_empty_milestone_is_evergreen_everywhere():
     from nsm._header import _milestone_le
 
@@ -486,7 +497,6 @@ def test_empty_milestone_is_evergreen_everywhere():
 # `$universes` is empty and it exits 0 — while deleting a referenced scene is exactly
 # what breaks the graph.
 
-@bughunt
 def test_pre_commit_hook_sees_deleted_nodes():
     hook = (_ROOT / "templates" / "spec-repo" / "pre-commit").read_text(encoding="utf-8")
     assert "--diff-filter=ACMD" in hook or "--diff-filter=ACMRD" in hook, (
@@ -502,7 +512,6 @@ def test_pre_commit_hook_sees_deleted_nodes():
 # default prefix. That is verbatim the defect the comment above it says was fixed: a
 # repo declaring `universes_root = "universe"` matches nothing and the hook exits green.
 
-@bughunt
 def test_pre_commit_root_prefix_has_no_silent_platform_fallback():
     hook = (_ROOT / "templates" / "spec-repo" / "pre-commit").read_text(encoding="utf-8")
     if "realpath --relative-to" not in hook:
@@ -522,7 +531,6 @@ def test_pre_commit_root_prefix_has_no_silent_platform_fallback():
 # so deleting a fixture directory — or renaming its expected.yaml — removes it from the
 # pre-PR gate and the run still reports "All fixtures passed."
 
-@bughunt
 def test_fixture_corpus_size_is_pinned():
     import yaml
 

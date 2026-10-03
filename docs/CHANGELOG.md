@@ -10,6 +10,61 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — the known-bug backlog is closed] — 2026-10-03
+
+The validator, hook and serializer no longer pass over things they never checked. Eleven open
+bugs from the 2026-08-28 sweep and two from the 2026-07-21 sweep are fixed, so a misspelt
+universe assertion, a deleted node, a `v1`/`v1.0` milestone mix-up and a condition nothing
+can satisfy each now show up as a finding instead of a green run. Schema v1.21.
+
+### Added
+- **BR-A1** (Pass 4): an assertion naming a subject that is not a node is a block, against the
+  universe node. One check ahead of the dispatch covers every assertion type (BUG-A12).
+- **BR-S24** (Pass 1): a scene precondition whose `outcome` key is `null`, blank or not a string
+  is a block (BUG-33). Fixture `test.precondition-empty-outcome`.
+- `assertion_type` vocabulary and an `assertions[].type` row in `enum_enforcement`, so BR-S17 blocks
+  a misspelt assertion type at Pass 1 (BUG-A13). Drift tests tie the vocabulary to the
+  documented types and to the Pass 4 branches.
+- `nsm-context root --relative-to DIR` — the root as a repo-relative path, or exit 1 if it is not
+  inside DIR. The pre-commit hook uses it.
+- `fixture_count` in `nsm/test/CORPUS.yaml`; `--test` fails when the count on disk differs (BUG-A18).
+- Fixtures `test.milestone-spelling-equivalence`, `test.condition-satisfied-only-by-unauthored`,
+  `test.pass4-unresolved-subject`, `test.pass4-unknown-assertion-type`,
+  `test.precondition-empty-outcome` (corpus is 129).
+- `tests/test_pre_commit_hook.py` runs the hook template against a throwaway git repo, and
+  `tests/test_canonical.py` pins the content-hash form. A ratchet makes `_header._is_typed_precondition`
+  the only definition of a typed precondition.
+
+### Changed
+- **Milestones have one ordering** (BUG-A08, A09, A15; BR-I17): trailing `.0` is insignificant
+  (`v1` = `v1.0`), a pre-release sorts before its release (`v2.0-rc1` < `v2.0`), a blank milestone is
+  evergreen everywhere. `--as-of v1` no longer stubs every `v1.0` node. The boundary report counts
+  equivalent spellings as one milestone. Format documented on `scene.milestone` / `story.milestone`.
+- **BR-I13** blocks a condition whose `satisfied_by` names only stub, draft or deprecated scenes,
+  and says which (BUG-A11).
+- **Pass 4** no longer skips an assertion it cannot evaluate: an unresolvable subject is BR-A1, an
+  unhandled type is a block (BUG-A12, A13). Two unit tests that asserted the old silence were rewritten.
+- **The pre-commit hook** validates commits that only delete nodes (`ACMRD`) and asks the engine for
+  its path prefix instead of `realpath --relative-to` plus a guessed fallback; a prefix it cannot get
+  blocks the commit (BUG-A16, A17).
+- **The serializer** resolves a condition-sourced typed precondition to the condition's `assertion`
+  instead of `resolved: null` (BUG-32), and shares the validator's typed-precondition test.
+- **Content hash** (ADR 0006 § Second correction): text before a header fence is hashed under a
+  length-prefixed boundary, so moving a line across the fence rots the hash (BUG-A14). A node with no
+  preamble hashes exactly as before — 1,037 of 1,053 hashable files unchanged; the 16 that move are
+  unsigned, so no signature is affected.
+- `universes/curse-of-strahd/scenes/scene.vallaki-arrival.md`: its one `"outcome": null` now names
+  `vallaki-journey-begun`, matching the other condition-sourced preconditions.
+
+### Fixed
+- `_pass2` read a node's status four ways that returned `None` for `status: null` where
+  `node_status` returns `active`, skipping BR-DP2. It now asks `_participation.header_status`, and
+  the ratchet matches the read whatever the local variable is called (BUG-A10).
+- The BUG-A10 repro asks Pass 2 directly rather than the whole pipeline: since BUG-A06 a null status
+  is blocked at Pass 1 and Pass 2 never runs for that node.
+
+---
+
 ## [Unreleased — a null list field no longer crashes the validator] — 2026-10-02
 
 A node with `"follows_from": null` (or `null` in any other list field) used to end the run

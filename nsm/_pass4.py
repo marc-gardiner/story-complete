@@ -28,6 +28,45 @@ def _traverse_field(header: dict, field_path: str):
     return current
 
 
+def _subject_ids(assertion: dict) -> list:
+    """Every node ID an assertion makes a claim about: `subject`, `subjects[]`, `nodes[]`.
+
+    `target` and `via` are values compared against a field, not nodes, so they are not
+    subjects. Non-strings are returned as-is so the caller can report them rather than
+    crash on an unhashable lookup.
+    """
+    ids: list = []
+    if assertion.get("subject"):
+        ids.append(assertion["subject"])
+    for key in ("subjects", "nodes"):
+        value = assertion.get(key) or []
+        ids.extend(value if isinstance(value, list) else [value])
+    return ids
+
+
+def _unresolved_subjects(const_node: NodeFile, aid: str, assertion: dict,
+                         nodes: dict[str, NodeFile]) -> list[Issue]:
+    """BR-A1. A subject that is not a node makes the assertion a silent no-op.
+
+    Every branch below opens with `if subj_node is None: continue`, so a subject that
+    was renamed, deleted or mistyped turned a claim someone chose to make into nothing,
+    and Pass 4 reported pass (BUG-A12). One check ahead of the dispatch covers every
+    assertion type and cannot drift per branch.
+    """
+    return [
+        Issue(
+            node_id=const_node.node_id, pass_num=4, field=f"assertion.{aid}",
+            severity="block",
+            reason=(
+                f"[{aid}] names '{subj}', which is not a node in this universe — the "
+                f"assertion cannot be evaluated against it (BR-A1)"
+            ),
+        )
+        for subj in _subject_ids(assertion)
+        if not isinstance(subj, str) or subj not in nodes
+    ]
+
+
 def run_pass_4(nodes: dict[str, NodeFile]) -> list[Issue]:
     """
     Pass 4 — Universe Fixture Assertions.
@@ -51,6 +90,10 @@ def run_pass_4(nodes: dict[str, NodeFile]) -> list[Issue]:
         atype = assertion.get("type", "")
         aid   = assertion.get("id", "unknown")
         field = f"assertion.{aid}"
+
+        issues.extend(_unresolved_subjects(const_node, aid, assertion, nodes))
+        if any(not isinstance(s, str) for s in _subject_ids(assertion)):
+            continue  # reported above; every branch below uses the ID as a dict key
 
         # ── all_reference ────────────────────────────────────────────────────
         if atype == "all_reference":
@@ -184,5 +227,18 @@ def run_pass_4(nodes: dict[str, NodeFile]) -> list[Issue]:
                             f"cluster members; missing: {sorted(missing)}"
                         ),
                     ))
+
+        # ── anything else ────────────────────────────────────────────────────
+        # BR-S17 blocks an unregistered type at Pass 1, and Pass 1 failing skips this
+        # pass — so through the pipeline this is unreachable. It is here for a direct
+        # caller: an assertion no branch handles must never be a silent no-op (BUG-A13).
+        else:
+            issues.append(Issue(
+                node_id=const_node.node_id, pass_num=4, field=field, severity="block",
+                reason=(
+                    f"[{aid}] has type '{atype}', which no Pass 4 assertion handles — "
+                    f"it was not evaluated"
+                ),
+            ))
 
     return issues

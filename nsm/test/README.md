@@ -72,6 +72,7 @@ warnings:
 | `test.schema-wrong-id-prefix` | 1 | Character file whose `id` starts with `scene.` instead of `character.` | Pass 1 block |
 | `test.duplicate-node-id` | 1 | Two scene files declaring the same `id` — both kept, the later one blocked naming both files (BR-S22) | Pass 1 block |
 | `test.reference-shape-invalid` | 1 | A scene with a list-valued `location` and a scene with a list-valued `context_refs` — Pass 1 blocks on each naming the field, instead of a traceback (BR-S23) | Pass 1 block |
+| `test.precondition-empty-outcome` | 1 | A scene's typed precondition writes `"outcome": null` or a blank — the key alone must not make it typed (BUG-33) | Pass 1 block |
 | `test.schema-unknown-status` | 1 | Node whose `status` value is not in the allowed list | Pass 1 block |
 | `test.character-missing-required-fields` | 1 | Character missing provenance fields (aliases, family_relationships, etc.) — BR-S14 | Pass 1 warn; Pass 3 warn (no story coverage) |
 | `test.story-missing-required-fields` | 1 | Story missing structural fields (character, scenes) — BR-S15 | Pass 1 block |
@@ -113,10 +114,15 @@ warnings:
 | `test.p4-field-unique-fail` | Pass 4 | Two scenes share the same `pass_threshold` value — `field_unique` assertion requires uniqueness across the subject set | Pass 4 block |
 | `test.p4-outcome-absent-fail` | Pass 4 | A scene declares a `world_change` outcome that the `outcome_absent` assertion forbids | Pass 4 block |
 | `test.p4-outcome-exists-fail` | Pass 4 | A scene has no `world_change` — the `outcome_exists` assertion requiring a named outcome blocks | Pass 4 block |
+| `test.pass4-unresolved-subject` | Pass 4 | An assertion names a subject that is not a node — it can no longer be a silent no-op (BUG-A12) | Pass 4 block |
+| `test.pass4-unknown-assertion-type` | 1 | An assertion declares an unregistered `type` (`outcome_exsits`) — the vocabulary is enforced at Pass 1 (BUG-A13) | Pass 1 block |
 | `test.unresolved-variable` | 2 | Scene prose references a `{{scope.field}}` token the source node does not declare — variable injection | Pass 2 warn (not block) |
 | `test.broken-connection-ref` | 2 | Scene `connections.follows_from` names a node that does not exist | Pass 2 block |
 | `test.broken-story-character-ref` | 2 | Story `character` field references a character node that does not exist | Pass 2 block |
 | `test.milestone-forward-coherence` | 3 | Scene in milestone v1.0 has a typed precondition sourcing from a scene in milestone v1.1 — source ships after consumer; also triggers boundary-report INFORMs | Pass 3 warn |
+| `test.milestone-spelling-equivalence` | 3 | Scene in milestone `v1` sources from a scene in `v1.0` — the same milestone, so no forward-coherence warning and no boundary report (BUG-A08) | Pass 3 pass |
+| `test.condition-no-satisfied-by` | 3 | A condition declares `satisfied_by: []` — no scene can ever produce its world state | Pass 3 block |
+| `test.condition-satisfied-only-by-unauthored` | 3 | A condition's only `satisfied_by` scene is a stub — a non-empty list that no live scene backs is as unreachable as an empty one (BUG-A11) | Pass 3 block |
 | `test.qus-conflict-candidate` | 3 | Two scenes declare `world_change[].sets` for the same world-state key with conflicting values and no `contradicts` edge between them | Pass 3 warn |
 | `test.rule-invalid-enum` | 1 | Rule node declares `category: database` and `review_frequency: daily` — both are invalid enum values | Pass 1 block |
 | `test.declared-enum-vocabulary` | 1 | Every field with a declared vocabulary is enforced (BR-S17). Scene carries `prominence: high` and two illegal `world_change[].outcome_type` values (`information-disclosed`, `state`); story carries an unregistered `story_type`. The legal outcome in the same scene must not be reported — the element-wise walk names the offending index | Pass 1 block |
