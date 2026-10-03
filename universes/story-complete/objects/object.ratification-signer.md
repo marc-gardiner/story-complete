@@ -29,7 +29,7 @@
 > changed, and a reviewed pull request is the approval. `nsm-ratify` still writes and
 > removes the block, but the validator no longer verifies it (BR-S19 is DISABLED), and a
 > universe carrying any `ratified` block gets one inform saying so. Re-enabling is a
-> decision, and it must fix BUG-A14 first. The rest of this node describes the capability
+> decision. Its one known precondition, BUG-A14, was fixed 2026-10-03 (ADR 0006). The rest of this node describes the capability
 > as it stood, kept as history.
 
 ## What This Does

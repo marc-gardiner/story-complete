@@ -462,7 +462,6 @@ def test_pass4_unrecognised_assertion_type_is_reported():
 # The docstring states the preamble is covered precisely so "an edit [cannot] land in
 # front of a signed header without rotting the signature".
 
-@bughunt
 def test_moving_body_text_across_the_header_fence_rots_the_signature():
     from nsm._canonical import content_hash
 
