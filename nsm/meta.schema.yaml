@@ -990,7 +990,13 @@ node_types:
         description: >
           The planned delivery milestone for this scene (e.g., "v1.0", "v1.1", "Phase-2").
           Used by the --as-of <milestone> coherence check (Phase 3 implementation).
-          Nodes without milestone are evergreen — always treated as available.
+          Nodes without milestone (or with a blank one) are evergreen — always treated
+          as available. Format: a dotted release number with an optional pre-release
+          suffix after the first "-" ("v1.2", "v2.0-rc1"). A leading "v" is ignored and
+          trailing ".0" parts are insignificant ("v1" and "v1.0" are one milestone); a
+          pre-release sorts before its own release ("v2.0-rc1" < "v2.0"). A label that is
+          not a dotted number ("Phase-2") is ordered by its tokens, after every numeric
+          milestone.
         type: string
         example: "v1.0"
       character_state:
@@ -1178,7 +1184,8 @@ node_types:
         description: >
           The planned delivery milestone for this story (e.g., "v1.0", "v1.1").
           Used by the --as-of <milestone> coherence check (Phase 3 implementation).
-          Nodes without milestone are evergreen.
+          Nodes without milestone (or with a blank one) are evergreen. The format and
+          ordering are the same as scene.milestone.
         type: string
         example: "v1.0"
       emotional_arc:

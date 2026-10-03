@@ -1,0 +1,17 @@
+id: test.milestone-spelling-equivalence
+business_rule: [BR-I17]
+description: >
+  scene.consumer-scene (milestone v1) has a typed precondition sourcing from
+  scene.source-scene (milestone v1.0). The two spellings name the same milestone
+  (trailing .0 parts are insignificant), so the source does not ship after the
+  consumer. Pass 3 must emit no milestone.forward-coherence warning, and the
+  boundary report must see ONE milestone, not two — fewer than two distinct
+  milestones means no report at all (BUG-A08).
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: pass
+
+failures: []
+
+warnings: []

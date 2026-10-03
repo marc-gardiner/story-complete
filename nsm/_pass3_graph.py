@@ -41,7 +41,7 @@ from ._common import (
     _get_story_scenes,
     _is_typed_precondition,
     _milestone_le,
-    _milestone_parts,
+    _milestone_key,
     normalize_outcome_id,
 )
 
@@ -504,28 +504,34 @@ graph: "UniverseGraph", scenes: dict[str, NodeFile],
     if universe_node_id is None:
         return
 
-    milestones: set[str] = set()
+    # Keyed by the ordering key, not the spelling: `v1` and `v1.0` are one milestone and
+    # must not be reported as two (BUG-A08). The first spelling seen names it.
+    milestones: dict[tuple, str] = {}
     for scene_node in scenes.values():
         m = scene_node.header.get("milestone")
-        if m:
-            milestones.add(str(m))
+        if m and str(m).strip():
+            milestones.setdefault(_milestone_key(str(m)), str(m))
 
     if len(milestones) < 2:
         return
 
-    sorted_milestones = sorted(milestones, key=_milestone_parts)
+    sorted_milestones = [milestones[k] for k in sorted(milestones)]
 
     for m in sorted_milestones:
         milestone_scenes = {
             nid: n for nid, n in scenes.items()
-            if str(n.header.get("milestone", "")) == m
+            if str(n.header.get("milestone") or "").strip()
+            and _milestone_key(str(n.header["milestone"])) == _milestone_key(m)
         }
 
         # World-change IDs available from all scenes with milestone ≤ m
         produced: list[str] = []
         for scene_id, scene_node in scenes.items():
+            # A blank milestone is evergreen, and _milestone_le says so (BUG-A15) — the
+            # old `sm is None` gate sent "" through the comparator, which ranked it
+            # after every numeric milestone and dropped its world changes from all of them.
             sm = scene_node.header.get("milestone")
-            if sm is None or _milestone_le(str(sm), m):
+            if _milestone_le(str(sm or ""), m):
                 for wc in (scene_node.header.get("world_change") or []):
                     if isinstance(wc, dict) and wc.get("id"):
                         produced.append(f"{scene_id}.{wc['id']}")

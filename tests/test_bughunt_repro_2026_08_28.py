@@ -326,7 +326,6 @@ def test_null_list_field_is_a_finding_not_a_traceback(field, header_patch):
 # node milestoned v1.0, and forward-coherence warns that a v1.0 source "ships after" a
 # v1 consumer.
 
-@bughunt
 def test_equivalent_milestone_spellings_compare_equal():
     from nsm._header import _milestone_le
 
@@ -340,7 +339,6 @@ def test_equivalent_milestone_spellings_compare_equal():
 # "v2.0-rc1" -> [(0,2),(0,0),(1,'rc1')] which is GREATER than "v2.0" -> [(0,2),(0,0)].
 # `--as-of v2.0` therefore stubs out the v2.0 release candidates.
 
-@bughunt
 def test_release_candidate_precedes_its_release():
     from nsm._header import _milestone_le
 
@@ -469,7 +467,6 @@ def test_moving_body_text_across_the_header_fence_rots_the_signature():
 # numeric milestone, because "" parses to [(1, "")] and type-tag 1 sorts after 0. Pass
 # 3.13 and apply_milestone_filter both treat an empty milestone as evergreen.
 
-@bughunt
 def test_empty_milestone_is_evergreen_everywhere():
     from nsm._header import _milestone_le
 
@@ -522,7 +519,6 @@ def test_pre_commit_root_prefix_has_no_silent_platform_fallback():
 # so deleting a fixture directory — or renaming its expected.yaml — removes it from the
 # pre-PR gate and the run still reports "All fixtures passed."
 
-@bughunt
 def test_fixture_corpus_size_is_pinned():
     import yaml
 

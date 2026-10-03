@@ -111,21 +111,56 @@ def normalize_outcome_id(value: object) -> str:
 
 # ─── Milestone helpers ────────────────────────────────────────────────────────
 
-def _milestone_parts(s: str) -> list:
-    """Split a milestone string into comparable parts."""
-    s = s.strip().lstrip("vV")
-    parts = []
-    for p in re.split(r"[.\-]", s):
-        try:
-            parts.append((0, int(p)))
-        except ValueError:
-            parts.append((1, p.lower()))
-    return parts
+_DOTTED_NUMBER = re.compile(r"\d+(?:\.\d+)*")
+
+
+def _milestone_key(s: str) -> tuple:
+    """The sort key for a milestone string. Equal keys are the same milestone (BR-I17).
+
+    A milestone is a dotted release number with an optional pre-release suffix after
+    the first `-` (`v1.2`, `v2.0-rc1`). Three rules, each of which the old
+    token-list comparison got wrong (BUG-A08, BUG-A09):
+
+      * Trailing `.0` parts are insignificant, so `v1` and `v1.0` are one milestone.
+        Comparing the raw lists put the shorter one *before* the longer one, so
+        `--as-of v1` stubbed out every node milestoned `v1.0`.
+      * A pre-release sorts *before* its own release, so `v2.0-rc1` ships with `v2.0`.
+        The old comparison ranked the longer list higher, which excluded a release's
+        own candidates from that release.
+      * A label that is not a dotted number (`Phase-2`) cannot be ordered numerically;
+        it is ordered by its tokens, after every numeric milestone.
+
+    Blank is not handled here: it means evergreen, which `_milestone_le` answers.
+    """
+    s = str(s).strip()
+    if s[:1] in ("v", "V"):
+        s = s[1:]
+    base, _, pre = s.partition("-")
+    if _DOTTED_NUMBER.fullmatch(base):
+        release = [int(p) for p in base.split(".")]
+        while release and release[-1] == 0:
+            release.pop()
+        # (1,) sorts after any (0, ...), so a bare release follows its pre-releases.
+        pre_key = ((0, tuple((0, int(t)) if t.isdigit() else (1, t.lower())
+                             for t in re.findall(r"\d+|[A-Za-z]+", pre))) if pre else (1,))
+        return (0, tuple(release), pre_key)
+    tokens = tuple((0, int(t)) if t.isdigit() else (1, t.lower())
+                   for t in re.findall(r"\d+|[A-Za-z]+", s))
+    return (1, tokens, (1,))
 
 
 def _milestone_le(a: str, b: str) -> bool:
-    """Return True if milestone a is less than or equal to milestone b."""
-    return _milestone_parts(a) <= _milestone_parts(b)
+    """Return True if milestone a is less than or equal to milestone b.
+
+    A blank `a` is evergreen — available at every milestone — so it is always <= b.
+    That is the one answer `--as-of`, forward coherence and the boundary report share
+    (BUG-A15); the boundary report used to read a blank as later than everything.
+    """
+    if not str(a or "").strip():
+        return True
+    if not str(b or "").strip():
+        return False
+    return _milestone_key(a) <= _milestone_key(b)
 
 
 def apply_milestone_filter(nodes: dict[str, NodeFile], as_of: str) -> dict[str, NodeFile]:

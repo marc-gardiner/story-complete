@@ -16,7 +16,7 @@ from nsm._common import (
     _infer_type_from_filename,
     _is_typed_precondition,
     _milestone_le,
-    _milestone_parts,
+    _milestone_key,
     apply_milestone_filter,
     _apply_genre_override,
 )
@@ -130,14 +130,41 @@ def test_milestone_le(a, b, expected):
     assert _milestone_le(a, b) == expected
 
 
-def test_milestone_parts_numeric():
-    assert _milestone_parts("v1.2") == [(0, 1), (0, 2)]
+def test_milestone_key_ignores_leading_v_and_case():
+    assert _milestone_key("v1.2") == _milestone_key("1.2") == _milestone_key("V1.2")
 
 
-def test_milestone_parts_mixed():
-    parts = _milestone_parts("v1.0-alpha")
-    assert (0, 1) in parts
-    assert (0, 0) in parts
+@pytest.mark.parametrize("a,b", [
+    ("v1", "v1.0"),            # trailing .0 is insignificant (BUG-A08)
+    ("v1.0", "v1.0.0"),
+])
+def test_equivalent_milestone_spellings_share_a_key(a, b):
+    assert _milestone_key(a) == _milestone_key(b)
+    assert _milestone_le(a, b) and _milestone_le(b, a)
+
+
+@pytest.mark.parametrize("pre,release", [
+    ("v2.0-rc1", "v2.0"),      # a pre-release precedes its own release (BUG-A09)
+    ("v1.0-alpha", "v1.0-beta"),
+    ("v2.0-rc2", "v2.0-rc10"),
+    ("v2.0-rc1", "v2.1"),
+])
+def test_prerelease_ordering(pre, release):
+    assert _milestone_le(pre, release)
+    assert not _milestone_le(release, pre)
+
+
+def test_blank_milestone_is_evergreen():
+    # BUG-A15: available at every milestone, as --as-of and forward coherence read it.
+    for blank in ("", "  ", None):
+        assert _milestone_le(blank, "v1")
+    assert not _milestone_le("v1", "")
+
+
+def test_non_numeric_label_sorts_after_numeric_milestones():
+    assert _milestone_le("v9.9", "Phase-2")
+    assert not _milestone_le("Phase-2", "v9.9")
+    assert _milestone_le("Phase-1", "Phase-2")
 
 
 def _make_node(node_id, node_type, header, path=None):
@@ -208,3 +235,12 @@ def test_apply_genre_override_blocking():
 
 def test_apply_genre_override_unknown_value_falls_back():
     assert _apply_genre_override("warn", "unknown-value") == "warn"
+
+
+@pytest.mark.parametrize("node_ms,as_of", [("v1.0", "v1"), ("v2.0-rc1", "v2.0"), ("v1", "v1.0")])
+def test_apply_milestone_filter_keeps_nodes_in_the_same_release(node_ms, as_of):
+    # BUG-A08/A09: `--as-of v1` stubbed every v1.0 node; `--as-of v2.0` its own release
+    # candidates.
+    node = _make_node("scene.n", "scene", {
+        "id": "scene.n", "type": "scene", "status": "active", "milestone": node_ms})
+    assert apply_milestone_filter({"scene.n": node}, as_of=as_of)["scene.n"].header["status"] == "active"
