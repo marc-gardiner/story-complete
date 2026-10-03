@@ -415,7 +415,6 @@ def test_condition_satisfied_only_by_nonparticipating_scenes_is_unreachable(stat
 # This is the same defect test_fixture_contract.py was written for one layer up, where
 # three declared assertions were dead and the fixture still reported green.
 
-@bughunt
 def test_pass4_assertion_with_an_unresolvable_subject_is_reported():
     files = _support()
     files["scene.real.md"] = _scene(
@@ -436,7 +435,6 @@ def test_pass4_assertion_with_an_unresolvable_subject_is_reported():
 # The dispatch is an if/elif chain with no else, so a misspelled `type` is a no-op and
 # the universe reports pass over an assertion nobody evaluated.
 
-@bughunt
 def test_pass4_unrecognised_assertion_type_is_reported():
     files = _support()
     files["scene.real.md"] = _scene(
@@ -447,7 +445,11 @@ def test_pass4_unrecognised_assertion_type_is_reported():
         "assertions": [{"id": "assert.misspelled", "type": "outcome_exsits",
                         "subject": "scene.real", "outcome": "nope"}]})
     result = _validate(files)
-    assert any(i.pass_num == 4 for i in result["failures"] + result["warnings"]), (
+    # Any pass will do. The fix registers the type vocabulary (BR-S17), so Pass 1 now
+    # blocks the misspelling and Pass 4 never runs; the invariant is that the assertion
+    # is not skipped in silence, not which pass says so.
+    assert any("outcome_exsits" in (i.reason or "") and i.severity == "block"
+               for i in result["failures"]), (
         "assert.misspelled declares type 'outcome_exsits', which no branch handles; "
         "it was silently skipped and pass_4_result=%s" % result["pass_4_result"]
     )

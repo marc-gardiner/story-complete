@@ -1,5 +1,5 @@
 id: meta.schema
-version: "1.20"
+version: "1.21"
 description: >
   Defines all node types in the Story Complete specification system.
   Every file in /app must conform to one of these node schemas.
@@ -10,6 +10,16 @@ owned_by: meta
 review_trigger: any new node type proposed, or when two stories require a concept not expressible in current schema
 
 changelog:
+  "1.21": >
+    Closed the known-bug backlog's schema-visible items. (1) New enum assertion_type
+    [all_reference, field_unique, field_ordered, outcome_exists, outcome_absent,
+    mutual_exclusion, complete_cluster] with an assertions[].type row in enum_enforcement,
+    so Pass 1 blocks a universe assertion whose type no Pass 4 branch handles (BR-S17,
+    BUG-A13). The dispatch had no else: a transposed type was skipped and Pass 4 reported
+    pass over an assertion nobody evaluated, the same defect BR-S17 closed for the other
+    vocabularies. (2) scene.milestone and story.milestone now document the format and
+    ordering the engine applies (BR-I17, BUG-A08/A09/A15) — description only; the field
+    is unchanged. Additive: no existing node requires changes.
   "1.20": >
     Ratification disabled (BR-S19 -> DISABLED). The `ratified` field stays valid and
     nsm-ratify still writes and removes it, but Pass 1 no longer verifies a signature:
@@ -1859,6 +1869,7 @@ enum_values:
   outcome_type: [signal, explanation, state-change, verification]
   story_type: [onboarding, core-journey, recovery, adversarial, migration, accessibility, side-quest]
   scene_type: [threshold, standard, interlude, resolution, happy-path, adversarial, edge-case, discovery, decision]
+  assertion_type: [all_reference, field_unique, field_ordered, outcome_exists, outcome_absent, mutual_exclusion, complete_cluster]
 
 ---
 
@@ -1944,6 +1955,15 @@ enum_enforcement:
     severity: block
     message: registry
     registry_file: meta.story-taxonomy.yaml
+    business_rule: BR-S17
+
+  # Pass 4's dispatch has no else, so an unrecognised type is a no-op. Enforcing the
+  # vocabulary here is what makes a misspelt assertion a finding (BUG-A13).
+  - field: assertions[].type
+    node_types: [universe]
+    enum: assertion_type
+    severity: block
+    message: allowed_set
     business_rule: BR-S17
 
 

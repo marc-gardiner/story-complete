@@ -129,3 +129,32 @@ def test_no_declared_vocabulary_goes_unenforced():
         "validator's silence is read as approval. Add a row to enum_enforcement naming "
         "the field, the node types it applies to, and this registry key."
     )
+
+
+def test_assertion_type_registry_mirrors_the_documented_assertion_types():
+    """enum_values.assertion_type must be exactly the types the universe node documents.
+
+    BUG-A13: Pass 4's dispatch had no `else`, so a type the dispatch did not handle was
+    skipped. The vocabulary is enforced by BR-S17 now, which makes this mirror what keeps
+    a documented type from being rejected, or a rejected one from being documented.
+    """
+    universe = _load_yaml_sections(_NSM / "meta.schema.yaml")["node_types"]["universe"]
+    documented = set(
+        universe["optional_header_fields"]["assertions"]["assertion_types"].keys()
+    )
+    assert documented, "meta.schema.yaml documents no universe assertion_types"
+    assert _enum("assertion_type") == documented, (
+        f"enum_values.assertion_type has drifted from the universe node's documented "
+        f"assertion_types: {sorted(_enum('assertion_type') ^ documented)}"
+    )
+
+
+def test_every_registered_assertion_type_has_a_pass4_branch():
+    """The inverse drift: a registered type Pass 4 would hit its `else` on."""
+    import inspect
+
+    from nsm import _pass4
+
+    src = inspect.getsource(_pass4.run_pass_4)
+    unhandled = [t for t in sorted(_enum("assertion_type")) if f'atype == "{t}"' not in src]
+    assert not unhandled, f"registered assertion types with no Pass 4 branch: {unhandled}"

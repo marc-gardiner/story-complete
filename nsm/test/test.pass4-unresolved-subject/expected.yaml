@@ -1,0 +1,19 @@
+id: test.pass4-unresolved-subject
+business_rule: [BR-A1]
+description: >
+  The universe asserts something about `scene.typoed`, which does not exist. The
+  assertion used to be skipped and Pass 4 reported pass; a claim about a node that is
+  not there must be a finding (BUG-A12).
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: pass
+pass_4_result: fail
+
+failures:
+  - node_id: universe.test-product
+    pass: 4
+    field: assertion.assert.typo
+    severity: block
+
+warnings: []

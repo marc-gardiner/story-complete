@@ -37,7 +37,7 @@ Rules enforced by field inspection of each node file. Pass 1 blocks on any viola
 | BR-S14 | character provenance fields present | `meta.schema.yaml` § character.pass1_warn_required | warn | Any of `aliases`, `family_relationships`, `true_identity`, `backstory_source`, `motivation_source` absent from a character node | `test.character-missing-required-fields` | ACTIVE |
 | BR-S15 | story structural fields present | `meta.schema.yaml` § story.pass1_required | block | `character` or `scenes` absent from a story node (`story_type` is authoring guidance, not enforced at Pass 1) | `test.story-missing-required-fields` | ACTIVE |
 | BR-S16 | coverage_role value valid | `meta.schema.yaml` § scene.coverage_role | block | `coverage_role` is present but contains a value not in the schema enum (`happy-path`, `adversarial`, `edge-case`, `discovery`, `decision`) | `test.coverage-role-invalid-value` | ACTIVE |
-| BR-S17 | every declared vocabulary is enforced | `meta.schema.yaml` § enum_values + § enum_enforcement | block | Any header field listed in `enum_enforcement` carries a value not in its declared vocabulary. Covers `status`, `universe_role`, `rule.category`, `rule.review_frequency`, `coverage_role`, `scene_type` (BR-S3/S4/S5/S6/S13/S16 are now enforced *through* this check) and closes the previously unchecked fields: `scene.prominence`, `scene.world_change[].outcome_type`, `story.story_type` | `test.declared-enum-vocabulary` | ACTIVE |
+| BR-S17 | every declared vocabulary is enforced | `meta.schema.yaml` § enum_values + § enum_enforcement | block | Any header field listed in `enum_enforcement` carries a value not in its declared vocabulary. Covers `status`, `universe_role`, `rule.category`, `rule.review_frequency`, `coverage_role`, `scene_type` (BR-S3/S4/S5/S6/S13/S16 are now enforced *through* this check) and closes the previously unchecked fields: `scene.prominence`, `scene.world_change[].outcome_type`, `story.story_type`, and the universe's `assertions[].type` (schema v1.21, BUG-A13) — Pass 4's dispatch has no `else`, so an unregistered type such as `outcome_exsits` was skipped and Pass 4 reported pass over an assertion nobody evaluated | `test.declared-enum-vocabulary`, `test.pass4-unknown-assertion-type` | ACTIVE |
 
 | BR-S18 | node file header must parse | `meta.schema.yaml` § node_types + `CLAUDE.md` § File Naming Convention | block | A file whose name carries a node prefix (`scene.`, `character.`, `object.`, …) has no ` ```json ` header block, a header that is not valid JSON, a header that is not a JSON object, or a header with no `id`/`type`. A file whose name carries no node prefix (`README.md`, planning docs) is not a node and is not checked | `test.unparseable-node-header` | ACTIVE |
 | BR-S19 | a signature still matches the node it sits on | `meta.schema.yaml` § ratification_semantics | block | **DISABLED 2026-09-24 — not enforced; see the note below the table.** A node carries a `ratified` block whose `sha` does not match a content hash of the node computed with the `ratified` block excluded — the node was edited after it was signed, so the signature describes content that is no longer there. A `ratified` block with no verifiable `sha` also blocks: a signature that cannot be verified asserts nothing checkable. An *absent* `ratified` block is not a violation: the node is unsigned, which is a fact, not a defect | `test.stale-ratification-signature` | DISABLED |
@@ -138,6 +138,18 @@ Semantic rules applied to the full scene/story graph after all references resolv
 | BR-I20 | cross-story coherence — unreachable | Pass 3 cross-story checks | warn | A story has sourced entry conditions but no predecessor in the graph produces them | `test.cross-story-unreachable` | ACTIVE |
 | BR-I21 | arc ordering undefined | Pass 3 arc checks | warn | An arc's stories declare no `follows_from` ordering between each other | `test.deep-p-no-ordering` | ACTIVE |
 | BR-I22 | arc scope unestimateable | Pass 3 arc checks | warn | An arc's stories all lack `world_effects` | `test.deep-e-unestimateable-arc` | ACTIVE |
+
+---
+
+## Category 3b — Universe Assertions (Pass 4)
+
+Rules enforced when the universe node's `assertions[]` are executed against the live node files. Pass 4 runs only after Pass 2 passes.
+
+| BR ID | Validator Rule | Source | Sev | Condition | Fixture | Status |
+|---|---|---|---|---|---|---|
+| BR-A1 | an assertion's subjects resolve | `meta.schema.yaml` § universe.assertions; `docs/plans/bug-hunt-remediation-2026-08-28.md` (BUG-A12) | block | A universe assertion names a `subject`, a `subjects[]` entry or a `nodes[]` entry that is not a node in the universe. Reported against the universe node, naming the assertion and the missing ID; the assertion is not evaluated further for that ID | `test.pass4-unresolved-subject` | ACTIVE |
+
+**BR-A1 is `test_fixture_contract.py`'s defect one layer up.** That test exists because three declared assertions were dead — violating one on purpose still produced `pass_4_result: pass` — and was fixed at the fixture level. At the assertion level the same thing was still true: every assertion branch opened with `if subj_node is None: continue`, so a subject that was renamed, deleted or mistyped turned a claim someone chose to make into a no-op, and nothing else looked at `assertions[].subject` (Pass 2 does not). One check ahead of the dispatch covers every assertion type, so it cannot drift per branch. The assertion *type* vocabulary is BR-S17's (Pass 1), for the same reason.
 
 ---
 

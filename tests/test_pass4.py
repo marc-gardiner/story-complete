@@ -54,17 +54,42 @@ def test_no_universe_node_passes_silently():
     assert run_pass_4({"scene.a": _node("scene.a")}) == []
 
 
-def test_an_absent_subject_is_skipped_not_invented():
-    """An assertion naming a node that does not exist reports nothing here.
+def test_an_absent_subject_is_reported_once_not_skipped():
+    """An assertion naming a node that does not exist is a finding (BR-A1, BUG-A12).
 
-    Pass 2 owns unresolvable references. Reporting it again at Pass 4 would give the
-    same defect two IDs and make the count of real invariant failures unreadable.
+    This used to report nothing, on the stated ground that Pass 2 owns unresolvable
+    references. Pass 2 does not read `assertions[]`, so nothing owned it: a renamed or
+    mistyped subject turned a declared invariant into a no-op and Pass 4 said pass. It
+    is reported once, against the universe node, and the assertion is not also
+    evaluated against the node that is not there.
     """
     nodes = {"universe.t": _universe([{
         "id": "A1", "type": "all_reference", "subjects": ["scene.missing"],
         "field": "connections.rules_in_effect", "target": "rule.r",
     }])}
-    assert run_pass_4(nodes) == []
+    issues = run_pass_4(nodes)
+    assert len(issues) == 1
+    assert (issues[0].node_id, issues[0].severity, issues[0].field) == (
+        "universe.t", "block", "assertion.A1")
+    assert "scene.missing" in issues[0].reason and "BR-A1" in issues[0].reason
+
+
+@pytest.mark.parametrize("assertion", [
+    {"id": "S", "type": "outcome_exists", "subject": "scene.typoed", "outcome": "o"},
+    {"id": "N", "type": "mutual_exclusion", "nodes": ["scene.a", "scene.typoed"]},
+    {"id": "C", "type": "complete_cluster", "subjects": ["scene.a", "scene.typoed"],
+     "via": "connections.contrasts_with"},
+])
+def test_every_subject_field_is_resolved_not_only_subjects(assertion):
+    nodes = {"scene.a": _node("scene.a"), "universe.t": _universe([assertion])}
+    assert any("scene.typoed" in i.reason and i.severity == "block"
+               for i in run_pass_4(nodes))
+
+
+def test_a_non_string_subject_is_a_finding_not_a_crash():
+    nodes = {"universe.t": _universe([{
+        "id": "A1", "type": "outcome_exists", "subject": ["scene.a"], "outcome": "o"}])}
+    assert any(i.severity == "block" for i in run_pass_4(nodes))
 
 
 # ─── o2 — failures name the assertion, the node, the field and the value ──────
@@ -152,15 +177,19 @@ def test_each_assertion_type_can_actually_fail():
     )
 
 
-def test_an_unknown_assertion_type_is_ignored_rather_than_crashing():
-    """Forward compatibility: a universe pinned to a newer schema than the engine.
+def test_an_unknown_assertion_type_is_a_finding_not_a_silent_skip():
+    """BUG-A13. Pass 1 blocks an unregistered type (BR-S17), so through the pipeline
+    this branch is unreachable; it exists for a direct caller.
 
-    Silence is the right answer only because Pass 1 enforces the vocabulary — this is
-    the second line, not the first.
+    This used to be ignored "for forward compatibility" with a newer schema. A pass
+    that cannot evaluate an assertion has not evaluated it, and reporting nothing says
+    it did — the engine does not get to approve what it did not check.
     """
     nodes = {"scene.a": _node("scene.a"),
              "universe.t": _universe([{"id": "X1", "type": "not-a-real-type"}])}
-    assert run_pass_4(nodes) == []
+    issues = run_pass_4(nodes)
+    assert len(issues) == 1 and issues[0].severity == "block"
+    assert "not-a-real-type" in issues[0].reason
 
 
 def test_a_malformed_assertion_entry_is_skipped():

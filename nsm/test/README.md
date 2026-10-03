@@ -113,6 +113,8 @@ warnings:
 | `test.p4-field-unique-fail` | Pass 4 | Two scenes share the same `pass_threshold` value — `field_unique` assertion requires uniqueness across the subject set | Pass 4 block |
 | `test.p4-outcome-absent-fail` | Pass 4 | A scene declares a `world_change` outcome that the `outcome_absent` assertion forbids | Pass 4 block |
 | `test.p4-outcome-exists-fail` | Pass 4 | A scene has no `world_change` — the `outcome_exists` assertion requiring a named outcome blocks | Pass 4 block |
+| `test.pass4-unresolved-subject` | Pass 4 | An assertion names a subject that is not a node — it can no longer be a silent no-op (BUG-A12) | Pass 4 block |
+| `test.pass4-unknown-assertion-type` | 1 | An assertion declares an unregistered `type` (`outcome_exsits`) — the vocabulary is enforced at Pass 1 (BUG-A13) | Pass 1 block |
 | `test.unresolved-variable` | 2 | Scene prose references a `{{scope.field}}` token the source node does not declare — variable injection | Pass 2 warn (not block) |
 | `test.broken-connection-ref` | 2 | Scene `connections.follows_from` names a node that does not exist | Pass 2 block |
 | `test.broken-story-character-ref` | 2 | Story `character` field references a character node that does not exist | Pass 2 block |
