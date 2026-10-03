@@ -33,7 +33,7 @@ if str(_HERE) not in _sys.path:
 from ._canonical import CanonicalizationError, outcome_block_hash
 from ._node_io import Issue, NodeFile
 from ._graph import UniverseGraph, find_cycle_over
-from ._participation import participates
+from ._participation import node_status, participates
 from ._common import (
     _get_connections,
     _get_preconditions,
@@ -752,9 +752,16 @@ graph: "UniverseGraph", stories: dict[str, "NodeFile"], issues: list["Issue"]
 
 
 def _p3_check_condition_satisfiability(
-    conditions: dict[str, "NodeFile"], issues: list["Issue"]
+    graph: "UniverseGraph", conditions: dict[str, "NodeFile"], issues: list["Issue"]
 ) -> None:
-    """BR-I13. Block if a condition node declares no satisfied_by scenes."""
+    """BR-I13. Block if no *participating* scene satisfies a condition.
+
+    Naming scenes is not enough: a stub, draft or deprecated scene produces no world
+    state, so `satisfied_by: ["scene.stub"]` makes the condition exactly as unreachable
+    as `satisfied_by: []`. `_participation` states the rule — a non-participating node
+    does not *satisfy* a check for anything still live — and this check applied only the
+    other half of it (BUG-A11).
+    """
     for cond_id, cond_node in conditions.items():
         satisfied_by = cond_node.header.get("satisfied_by") or []
         if not satisfied_by:
@@ -765,3 +772,19 @@ def _p3_check_condition_satisfiability(
                     f"world state; the condition is permanently unreachable (BR-I13)"
                 ),
             ))
+            continue
+        if any(participates(graph.get(ref)) for ref in satisfied_by):
+            continue
+        named = ", ".join(
+            f"{ref} is {node_status(graph.get(ref))}" if graph.get(ref) is not None
+            else f"{ref} does not exist"
+            for ref in satisfied_by
+        )
+        issues.append(Issue(
+            node_id=cond_id, pass_num=3, field="satisfied_by", severity="block",
+            reason=(
+                f"{cond_id} has no participating scene in satisfied_by — {named}; no "
+                f"live scene produces this world state, so the condition is "
+                f"permanently unreachable (BR-I13)"
+            ),
+        ))

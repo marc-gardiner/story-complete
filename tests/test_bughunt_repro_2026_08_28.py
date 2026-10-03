@@ -392,7 +392,6 @@ def test_explicit_null_status_still_reports_a_retired_reference():
 # _participation is explicit that a non-participating node "does not satisfy [a check]
 # for anything still live" — and it passes.
 
-@bughunt
 @pytest.mark.parametrize("status", ["stub", "deprecated"])
 def test_condition_satisfied_only_by_nonparticipating_scenes_is_unreachable(status):
     files = _support()

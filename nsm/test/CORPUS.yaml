@@ -16,4 +16,4 @@ schema_version: "1.20"
 # corpus must contain. `--test` fails when the count on disk differs, so a deleted
 # fixture — or one whose expected.yaml was renamed — cannot shrink the pre-PR gate
 # in silence (BR-G19, BUG-A18). Adding a fixture means bumping this in the same PR.
-fixture_count: 125
+fixture_count: 126
