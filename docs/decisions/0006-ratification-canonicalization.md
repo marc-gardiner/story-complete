@@ -81,6 +81,22 @@ produce a preamble, no Chronium node it signed can have one, so its signatures a
 unaffected too. Re-enabling ratification (BR-S19, disabled 2026-09-24) no longer has
 this defect as a precondition.
 
+## Third correction, recorded (2026-11-03)
+
+The stated rule is "trailing whitespace stripped per line". The code stripped it with
+`[ 	]+
+`, which only sees a line that *ends in a newline*, and normalised the final
+newline afterwards. So a body whose last line was `text   ` with no newline kept its
+spaces; add the newline (an editor on save, an end-of-file fixer, git) and they were
+stripped, and the hash changed. That is BUG-14's false-stale -- a signature invalidated
+by a change that alters no content -- surviving in one corner (BUG-D10). Trailing
+whitespace is now stripped from every line, the last one included, in both regions.
+
+**The stated form did not change; the code now honours it.** Verified first: across
+every `.md` in this repo with a parseable header (1,731), **0 hashes change**, so zero
+signatures and zero `sealed` eval_results are affected. `tests/test_bughunt_repro_2026_11_03.py`
+pins the corrected case.
+
 ## Known limit
 
 The hash is a convention, not cryptography — an agent told to sign nodes will
