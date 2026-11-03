@@ -274,7 +274,6 @@ def test_a_root_with_regex_characters_is_still_validated(tmp_path):
 # manifest and eval_result keyed on those IDs now points at a different outcome — a
 # conformance claim silently re-attached to the wrong requirement.
 
-@bughunt
 def test_backfill_keeps_existing_outcome_ids_after_a_deletion(tmp_path):
     from tools.backfill_outcome_ids import backfill_scene
 
@@ -413,7 +412,6 @@ def test_adding_a_final_newline_after_trailing_spaces_does_not_change_the_hash()
 # tests/test_universes_root_config.py::test_every_entry_point_refuses_a_zero_node_scope);
 # this one was not in that list.
 
-@bughunt
 def test_backfill_refuses_a_universe_that_does_not_exist():
     proc = subprocess.run(
         [sys.executable, str(_ROOT / "tools" / "backfill_outcome_ids.py"),

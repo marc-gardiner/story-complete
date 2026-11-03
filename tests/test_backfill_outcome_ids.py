@@ -43,7 +43,13 @@ def test_an_entry_with_no_id_is_stamped(tmp_path):
     ]
 
 
-def test_a_mix_of_stamped_and_unstamped_entries_is_renumbered_in_order(tmp_path):
+def test_a_mix_of_stamped_and_unstamped_entries_keeps_the_stamped_ids(tmp_path):
+    """Well-formed ids survive; the unstamped entry gets the next n above them all.
+
+    This test used to expect [o1, o2, o3] — o7 renumbered to its position. BR-S20 says
+    the suffix need not equal position and the id is stable under deletion; renumbering
+    is what re-keyed every recorded verdict (BUG-D02).
+    """
     path = _scene(tmp_path,
                   '{\n  "id": "scene.checkout",\n  "type": "scene",\n'
                   '  "expected_outcomes": [\n'
@@ -54,7 +60,7 @@ def test_a_mix_of_stamped_and_unstamped_entries_is_renumbered_in_order(tmp_path)
 
     assert backfill_scene(path, dry_run=False) == "changed"
     assert [e["id"] for e in _header(path)["expected_outcomes"]] == [
-        "scene.checkout/o1", "scene.checkout/o2", "scene.checkout/o3"
+        "scene.checkout/o1", "scene.checkout/o8", "scene.checkout/o7"
     ]
 
 
