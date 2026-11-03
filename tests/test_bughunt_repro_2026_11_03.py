@@ -199,7 +199,6 @@ _needs_bash = pytest.mark.skipif(
 # (delete-only commits) through the sibling door: A16 added `D` to the filter, but a
 # cross-universe move is not reported as a delete at all.
 
-@bughunt
 @_needs_bash
 def test_moving_a_referenced_node_to_another_universe_validates_the_source(tmp_path):
     repo = _repo(tmp_path, "universes", toml=False)
@@ -222,7 +221,6 @@ def test_moving_a_referenced_node_to_another_universe_validates_the_source(tmp_p
 # hook's header says it is "the last check that runs on the author's machine"; it checks
 # something other than what is being committed.
 
-@bughunt
 @_needs_bash
 def test_the_hook_validates_the_staged_content_not_the_working_tree(tmp_path):
     repo = _repo(tmp_path, "universes", toml=False)
@@ -248,7 +246,6 @@ def test_the_hook_validates_the_staged_content_not_the_working_tree(tmp_path):
 # `$universes` is empty, and the hook exits 0 having validated nothing: the BR-G12
 # silent-green failure, via a directory name the config loader accepts.
 
-@bughunt
 @_needs_bash
 def test_a_root_with_regex_characters_is_still_validated(tmp_path):
     root = "spec+v2/universes"
