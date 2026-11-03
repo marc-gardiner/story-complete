@@ -157,7 +157,7 @@ The check inherits the validator's own exit semantics: blocking findings fail it
 
 The workflow alone only reports. Branch protection, marking the check required, is what stops the merge. A spec repo that copies the workflow but never ticks that box has a red X anyone can click past.
 
-The engine is installed from a wheel published as an immutable release asset, not from a git tag. A tag can be moved; if it ever is, every runner silently installs different validator logic under a name that promises it has not changed — which breaks the guarantee that an author's machine and the merge gate execute identical code. The release workflow refuses to publish when the tag and the packaged version disagree.
+The engine is installed from a wheel published as an immutable release asset, not from a git tag. A tag can be moved; if it ever is, every runner silently installs different validator logic under a name that promises it has not changed — which breaks the guarantee that an author's machine and the merge gate execute identical code. The release workflow refuses to publish when the tag and the packaged version disagree. It also never overwrites a published wheel: a re-run against a tag that has since moved fails instead of replacing the asset every pinned spec repo installs.
 
 ## What It Does Not Do
 
