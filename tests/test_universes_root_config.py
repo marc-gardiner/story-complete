@@ -349,3 +349,46 @@ def test_editor_hook_does_not_hardcode_the_universes_path():
         "validate_node.py still derives the universe name by looking for a path component "
         "literally named `universes`; under a declared root it returns None and never validates"
     )
+
+
+# ─── `nsm-context root` exits 2 on a root it cannot answer ───────────────────
+# BR-G12 reserves exit 2 for "the root could not be resolved" on every entry point;
+# exit 1 means "a universe failed validation". `nsm-context root` exited 1 for both of
+# its root failures, so a caller could not tell a misconfigured engine from a failing
+# universe. The pre-commit hook only tests non-zero, which is why nothing caught it.
+
+_NSM_CONTEXT = Path(__file__).resolve().parent.parent / "tools" / "nsm_context.py"
+
+
+def _nsm_context_root(cwd: Path, *extra: str):
+    import subprocess
+    import sys
+    return subprocess.run(
+        [sys.executable, str(_NSM_CONTEXT), "root", *extra],
+        cwd=cwd, capture_output=True, text=True,
+    )
+
+
+def test_nsm_context_root_exits_2_when_the_declared_root_is_missing(tmp_path):
+    _repo(tmp_path, 'universes_root = "does-not-exist"\n')
+    proc = _nsm_context_root(tmp_path)
+    assert proc.returncode == 2, (
+        f"exit {proc.returncode}; BR-G12 reserves 2 for an unresolvable root\n{proc.stderr}")
+    assert "Traceback" not in proc.stderr
+
+
+def test_nsm_context_root_exits_2_when_the_root_is_outside_relative_to(tmp_path):
+    repo = _repo(tmp_path / "repo", None, ("universes",))
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    proc = _nsm_context_root(repo, "--relative-to", str(elsewhere))
+    assert proc.returncode == 2, (
+        f"exit {proc.returncode}; a root the caller cannot locate is a root failure\n"
+        f"{proc.stderr}")
+
+
+def test_nsm_context_root_exits_0_on_a_resolvable_root(tmp_path):
+    repo = _repo(tmp_path, None, ("universes",))
+    proc = _nsm_context_root(repo, "--relative-to", str(repo))
+    assert proc.returncode == 0, proc.stderr
+    assert proc.stdout.strip() == "universes"
