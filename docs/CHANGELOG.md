@@ -10,6 +10,33 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — the roadmap's last open bugs] — 2026-11-03
+
+A loop between two stories now blocks the way a loop between two scenes always has, and
+`nsm-context root` now exits 2 (not 1) when it cannot find the universes, the same as every
+other command. No reference universe had a story loop, so nothing that validated before is
+newly blocked.
+
+### Added
+- Fixture `test.circular-story-follows-from` (corpus is 130).
+
+### Fixed
+- **Circular `follows_from` among stories was never detected** (BR-I2). The rule says "any
+  scene or story transitively follows from itself", but check 3.1 only ever got the scenes, so
+  story A following story B following story A validated clean. Pass 3 now runs the same check
+  over every participating story, including stories deferred for an unauthored scene: a loop is
+  wrong however finished its scenes are.
+- **`nsm-context root` exited 1 on an unresolvable root** (BR-G12). Both of its root failures
+  (a declared root that does not exist, and a root outside `--relative-to DIR`) now exit 2, the
+  code BR-G12 keeps for "the root could not be resolved". Exit 1 stays reserved for "a universe
+  failed validation". The pre-commit hook only tests for non-zero, so it behaves the same.
+
+### Removed
+- `httpx` and `uvicorn` as direct dependencies in `requirements.txt`; both still arrive through
+  `mcp`. The lockfiles keep every pin; only their `# via` comments changed.
+
+---
+
 ## [Unreleased — the known-bug backlog is closed] — 2026-10-03
 
 The validator, hook and serializer no longer pass over things they never checked. Eleven open
@@ -26,7 +53,7 @@ can satisfy each now show up as a finding instead of a green run. Schema v1.21.
   a misspelt assertion type at Pass 1 (BUG-A13). Drift tests tie the vocabulary to the
   documented types and to the Pass 4 branches.
 - `nsm-context root --relative-to DIR` — the root as a repo-relative path, or exit 1 if it is not
-  inside DIR. The pre-commit hook uses it.
+  inside DIR (exit 2 since 2026-11-03). The pre-commit hook uses it.
 - `fixture_count` in `nsm/test/CORPUS.yaml`; `--test` fails when the count on disk differs (BUG-A18).
 - Fixtures `test.milestone-spelling-equivalence`, `test.condition-satisfied-only-by-unauthored`,
   `test.pass4-unresolved-subject`, `test.pass4-unknown-assertion-type`,
