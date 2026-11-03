@@ -49,7 +49,13 @@ from ._common import (
 def _p3_check_circular_follows_from(
     scenes: dict[str, NodeFile], issues: list[Issue]
 ) -> None:
-    """3.1. Detect circular follows_from chains among active scenes.
+    """3.1. Detect circular follows_from chains among the nodes given.
+
+    BR-I2 forbids any scene *or story* transitively following from itself. The check
+    is node-type agnostic: Pass 3 calls it once with the participating scenes and once
+    with the participating stories. It was only ever called with scenes, so a story
+    loop (A follows B follows A) validated clean. Edges only count between nodes of
+    the set passed in, so a story never forms a loop by routing through a scene.
 
     Uses the shared iterative `find_cycle_over` (an explicit stack, not recursion) —
     the same fix BUG-27 already applied to `UniverseGraph.find_cycle` — instead of a

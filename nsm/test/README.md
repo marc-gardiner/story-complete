@@ -83,6 +83,7 @@ warnings:
 | `test.stub-in-draft-scenes` | 2 | A stub scene appears in the `scenes[]` list of a draft story — allowed with a warning | Pass 2 warn only |
 | `test.stub-scene-broken-connection` | 2 | A stub scene declares `connections.follows_from` pointing at a node that does not exist — a stub scene's connections block is still checked, the same as every other stub node type | Pass 2 block |
 | `test.circular-follows-from` | 3 | scene.a → scene.b → scene.a forms a loop — no story can traverse it | Pass 3 block |
+| `test.circular-story-follows-from` | 3 | story.downstream → story.upstream → story.downstream forms a loop — neither story can come first | Pass 3 block |
 | `test.orphaned-precondition` | 3 | A scene requires a world state that no earlier scene in the chain produces | Pass 3 block |
 | `test.object-without-scene` | 3 | An object node exists but no scene exercises it | Pass 3 warn |
 | `test.character-without-story` | 3 | A character node exists but appears in no story | Pass 3 warn |

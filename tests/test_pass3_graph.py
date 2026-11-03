@@ -166,3 +166,18 @@ def test_typed_precondition_suppressed_when_override_none():
     issues = []
     _p3_check_typed_precondition_outcomes(nodes, {"scene.dep": dependent}, None, issues)
     assert issues == []
+
+
+def test_story_cycle_detected():
+    """BR-I2 covers stories as well as scenes; the check is node-type agnostic."""
+    def _story(sid, ff):
+        h = {"id": sid, "type": "story", "version": "1.0", "status": "active",
+             "connections": {"follows_from": ff}}
+        return NodeFile(path=Path(f"{sid}.md"), node_id=sid, node_type="story",
+                        header=h, filename=f"{sid}.md", prose="")
+    stories = {"story.a": _story("story.a", ["story.b"]),
+               "story.b": _story("story.b", ["story.a"])}
+    issues = []
+    _p3_check_circular_follows_from(stories, issues)
+    assert [i.node_id for i in issues] == ["story.a"]
+    assert issues[0].severity == "block"
