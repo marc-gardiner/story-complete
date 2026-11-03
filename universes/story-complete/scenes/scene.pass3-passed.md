@@ -107,7 +107,7 @@ One INVEST I warning fires: `story.validation-driven-iteration` has a `follows_f
 
 **An orphaned precondition is found.** A scene requires `{ source: "scene.X", outcome: "Y" }` but no scene in any story that contains the target scene has a `follows_from` path to `scene.X`. The precondition is unsatisfiable. Pass 3 blocks. {{character.name}} either authors the missing scene or restructures the precondition chain.
 
-**A circular `follows_from` loop is detected.** Scene A follows from scene B which follows from scene A. Pass 3 blocks with a cycle detection report. {{character.name}} breaks the cycle — one of the connections is wrong.
+**A circular `follows_from` loop is detected.** Scene A follows from scene B which follows from scene A — or story A follows from story B which follows from story A; the check runs over scenes and stories alike (BR-I2). Pass 3 blocks with a cycle detection report. {{character.name}} breaks the cycle — one of the connections is wrong.
 
 **An object has no scenes.** `object.execution-connectors` is declared in the universe but no scene exercises it. Pass 3 warns. Because the object is a stub, the warn is expected and documented. {{character.name}} acknowledges it and continues.
 

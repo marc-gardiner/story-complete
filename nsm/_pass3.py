@@ -141,6 +141,11 @@ class _Ctx:
 PASS3_CHECKS: tuple[tuple[str, tuple[str, ...], bool, object], ...] = (
     ("circular-follows-from", ("test.circular-follows-from",), False,
      lambda c, i: _p3_check_circular_follows_from(c.scenes, i)),
+    # Every participating story, not `c.stories`: that set drops stories deferred for
+    # an unauthored scene, and a follows_from loop is wrong however finished the
+    # scenes inside it are (BR-I2).
+    ("circular-follows-from-stories", ("test.circular-story-follows-from",), False,
+     lambda c, i: _p3_check_circular_follows_from(c.graph.participating_of_type("story"), i)),
     ("unresolved-contradictions", ("test.unresolved-contradiction",), False,
      lambda c, i: _p3_check_unresolved_contradictions(c.scenes, c.ov_contradicts, i)),
     ("typed-precondition-outcomes",

@@ -1,0 +1,20 @@
+id: test.circular-story-follows-from
+business_rule: [BR-I2, BR-C2]
+description: >
+  story.downstream-story follows_from story.upstream-story, which follows_from
+  story.downstream-story. BR-I2 forbids any scene or story transitively following from
+  itself; the check used to read scene edges only, so this loop validated clean.
+  Pass 3 must block.
+
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: fail
+
+failures:
+  - node_id: story.downstream-story
+    pass: 3
+    field: connections.follows_from[0]
+    severity: block
+    reason: "circular follows_from chain detected: story.downstream-story → story.upstream-story → story.downstream-story"
+
+warnings: []
