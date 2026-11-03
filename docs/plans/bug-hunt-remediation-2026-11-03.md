@@ -4,6 +4,16 @@
 anchors, a concrete failure, and fix instructions. BUG-D01–D11 have run-verified failing repros
 on branch `chore/bug-hunt-repro-tests-2026-11-03`; BUG-D12–D15 are code-read only.
 
+**Status (2026-11-03): all fixed.** D01 to D15 are fixed on the same branch, plus **BUG-D16**,
+found while fixing D01: the editor hook resolved the universe root from the edited file's own
+folder, so in a default-layout spec repo (`universes/` at the top, no `.story-complete.toml`)
+it found no root and validated nothing. It now resolves from the project directory. Every
+repro is un-gated and runs in the normal suite (13 cases). The four code-read findings got
+tests as part of their fix: D12 to D14 in `tests/test_workflows.py`, D15 in
+`tests/test_protect_files.py`. Rulings applied: D05 blocks (BR-I23), D10 is ADR 0006's third
+correction (0 of 1,731 hashes move), D15 extends the fence to Bash and PowerShell. Final run:
+`pytest` 911 passed, 0 skipped; fixtures 131/131.
+
 **Honesty note.** Asked for up to 25, with the count ruled a ceiling, not a quota. This sweep
 produced **15 findings: 11 verified by a failing test** (12 failing test cases; D05 is parametrised)
 **and 4 code-read**. The ceiling is low because four earlier hunts (2026-07-21, 08-28, 09-25,

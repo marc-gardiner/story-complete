@@ -10,6 +10,60 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — the hooks and the merge gate tell the truth] — 2026-11-03
+
+The editor hook now shows Claude the findings it blocks on, and says so when it could not
+validate at all; before, both reached only a debug log and every edit looked clean. The
+pre-commit hook now checks what is being committed, not what is on disk. A story's typed
+entry condition must point at something real, the same rule scenes already followed. Outcome
+IDs no longer shift when an outcome is deleted. Sixteen fixes from the 2026-11-03 bug hunt
+([plan](plans/bug-hunt-remediation-2026-11-03.md)). No reference universe is newly blocked,
+and no content hash changes.
+
+### Added
+- **BR-I23: a typed story entry condition must resolve** (block; genre-overridable through
+  `precondition_satisfiability`). A story's `entry_conditions[]` entry with `source` and
+  `outcome` must name a participating node that declares that outcome, as BR-I8 already
+  required of scene preconditions. A typo'd source passed silently (BUG-D05). Fixture
+  `test.story-entry-condition-unresolved` (corpus is 131); BR-S24's empty-outcome check now
+  covers story entry conditions too.
+- `tests/test_protect_files.py`, `tests/test_workflows.py`, and a ratchet in
+  `tests/test_ratchets.py` that fails on any `.get("pass_threshold", default)`.
+
+### Changed
+- **The protected-file fence watches shell commands** (BUG-D15). A Bash or PowerShell command
+  that names a protected file and writes to it (`sed -i`, a redirect, `tee`, `rm`, `git
+  checkout`, a Python `open(..., 'w')`) is blocked like an Edit. It reads command text, so it
+  is a speed bump, not a wall; its limits are written down in BUSINESS-RULES § Protected File
+  Fence, whose file list now matches the hook's (it was missing three files).
+
+### Fixed
+- **The editor hook's findings never reached Claude** (BUG-D01). It printed them to stdout
+  with exit 0, which Claude Code sends to its debug log. Blocking findings now go to stderr
+  with exit 2.
+- **A validator crash in the editor hook looked like a clean pass** (BUG-D06). A missing
+  `nsm-context`, a non-zero exit other than 1, or unreadable output now says "This edit was
+  NOT validated".
+- **The editor hook validated nothing in a default-layout spec repo** (BUG-D16). It resolved
+  the root from the edited file's folder; it now uses the project directory.
+- **The fence blocked without saying why** (BUG-D07). Its reason went to stdout; Claude only
+  sees stderr for a block.
+- **Pre-commit validated the working tree, not the commit** (BUG-D04); **missed the universe
+  a node was moved out of** (BUG-D03); and **validated nothing when the root path held a
+  regex character** such as `+` (BUG-D08).
+- **The backfill renumbered outcome IDs by position** (BUG-D02), so deleting `o1` re-keyed
+  every recorded verdict. Well-formed IDs now stay; new ones count up from the highest in use
+  (BR-S20). It also **exited 0 on a universe that does not exist** (BUG-D11); now exit 2.
+- **Continuity crashed on `pass_threshold: null`** for a scene with no test result
+  (BUG-D09).
+- **Adding a final newline after trailing spaces changed a node's hash** (BUG-D10). ADR 0006
+  records it as the third correction; no existing hash moves.
+- **The release workflow could overwrite a published wheel** (`--clobber`, BUG-D12); **the
+  merge gate asked for a pip cache a spec repo cannot key** (BUG-D13); **action inputs were
+  pasted into shell scripts** instead of passed through `env:` (BUG-D14).
+
+---
+
 ## [Unreleased — the roadmap's last open bugs] — 2026-11-03
 
 A loop between two stories now blocks the way a loop between two scenes always has, and
