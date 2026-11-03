@@ -165,7 +165,6 @@ def test_editor_hook_reports_a_validator_crash_instead_of_passing(tmp_path, monk
 # spells out ("State the specific rule being changed (BR-ID) ... say 'approved'") is never
 # delivered. The fence holds; its instructions vanish.
 
-@bughunt
 def test_protected_file_block_reason_reaches_claude():
     target = _ROOT / "nsm" / "meta.schema.yaml"
     proc = subprocess.run(

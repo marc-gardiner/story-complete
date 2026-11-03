@@ -43,7 +43,7 @@ docs/BUSINESS-RULES.md            â€” the full rule catalog
 
 ## Enforcement
 
-A `PreToolUse` Claude Code hook (`protect_files.py`) intercepts any `Write` or `Edit` call targeting these files and blocks it, requiring the project owner to explicitly approve the change in the session. This does not replace PR review â€” it adds a friction point inside the authoring session, before the change is even staged.
+A `PreToolUse` Claude Code hook (`protect_files.py`) intercepts any `Write` or `Edit` call targeting these files — and any `Bash` or `PowerShell` command that names one and writes to it — and blocks it, telling Claude why on stderr, requiring the project owner to explicitly approve the change in the session. This does not replace PR review â€” it adds a friction point inside the authoring session, before the change is even staged.
 
 The enforcement cascade when a meta file changes:
 
