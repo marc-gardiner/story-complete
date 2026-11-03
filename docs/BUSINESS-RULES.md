@@ -318,7 +318,7 @@ There are two kinds of gap. BR-S10 and BR-S11 are *implementation drift*: the ru
 
 ## Protected File Fence
 
-The following files are authoritative sources for the rules above. A `PreToolUse` Claude Code hook blocks any `Write` or `Edit` call targeting these files without explicit per-call approval from the project owner.
+The following files are authoritative sources for the rules above. A `PreToolUse` Claude Code hook (`.claude/hooks/protect_files.py`) blocks any `Write` or `Edit` call targeting these files without explicit per-call approval from the project owner. It also blocks a `Bash` or `PowerShell` command that names one of them and writes to it: a redirect into the file, or a write command anywhere in the line (`sed -i`, `tee`, `mv`, `cp`, `rm`, `Set-Content`, `write_text`, `git checkout`, ...). The shell check reads the command's text, so it can be wrong both ways: a command that `cd`s first and names only the bare filename passes, and copying a protected file *out* is blocked. The fence slows an unapproved edit down; git history and PR review are what catch one that gets past it.
 
 ```
 nsm/meta.schema.yaml              — all schema rules, node types, integrity rules
@@ -331,8 +331,11 @@ nsm/meta.reasoning-modules.yaml   — reasoning module registry
 nsm/meta.variable-injection.yaml  — variable injection rules
 nsm/meta.domain-vocabulary.yaml   — canonical term definitions
 nsm/meta.scalability-constraints.yaml — known risk registry
+nsm/meta.emotion-vocabulary.yaml  — emotion vocabulary
 docs/PRINCIPLES.md                — foundational governance decisions
 docs/BUSINESS-RULES.md            — this file
+.claude/hooks/protect_files.py    — this fence
+.claude/hooks/validate_node.py    — the editor hook (the local validation tier)
 ```
 
 To request a change to a protected file, state the specific rule you are modifying, the before and after condition, and the test fixture that will validate the change.
