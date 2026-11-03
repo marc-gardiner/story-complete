@@ -389,7 +389,6 @@ def test_null_threshold_on_an_unjudged_scene_is_a_finding_not_a_traceback():
 # false-stale that ADR 0006's correction removed, surviving in one sub-case. Applies to
 # both the body and the preamble region.
 
-@bughunt
 def test_adding_a_final_newline_after_trailing_spaces_does_not_change_the_hash():
     from nsm._canonical import content_hash
 
