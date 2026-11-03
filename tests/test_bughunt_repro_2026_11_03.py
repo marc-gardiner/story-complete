@@ -318,7 +318,6 @@ def _story(sid: str, scenes: list, **extra) -> str:
     return _node(h)
 
 
-@bughunt
 @pytest.mark.parametrize("entry", [
     {"source": "scene.ghost", "outcome": "done"},        # source is not a node
     {"source": "scene.a", "outcome": "typo-not-declared"},  # source never produces it

@@ -38,6 +38,7 @@ from ._common import _apply_genre_override, _get_story_scenes, gate_severity
 from ._pass3_graph import (
     _p3_check_circular_follows_from,
     _p3_check_unresolved_contradictions,
+    _p3_check_story_entry_conditions,
     _p3_check_typed_precondition_outcomes,
     _p3_check_orphaned_preconditions,
     _p3_check_cross_story_coherence,
@@ -159,6 +160,8 @@ PASS3_CHECKS: tuple[tuple[str, tuple[str, ...], bool, object], ...] = (
       "test.deprecated-scene-in-active-story"), False,
      lambda c, i: _p3_check_orphaned_preconditions(c.graph, c.stories, c.ov_precond,
                                                    c.coherence_model, i)),
+    ("story-entry-conditions", ("test.story-entry-condition-unresolved",), False,
+     lambda c, i: _p3_check_story_entry_conditions(c.graph, c.stories, c.ov_precond, i)),
     ("object-coverage", ("test.object-without-scene",), False,
      lambda c, i: _p3_check_object_coverage(c.graph, c.objects, c.has_active_stories, i)),
     ("character-coverage", ("test.character-without-story",), False,
