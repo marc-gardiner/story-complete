@@ -6,6 +6,8 @@ description: >
   whitespace — the key alone made the entry typed and every later check compared the
   source's outcomes against None and passed (BUG-33). scene.named-outcome is the
   control: the same shape with a real outcome raises nothing at Pass 1.
+  story.null-entry-outcome is the same shape in a story's entry_conditions
+  (BUG-D05): BR-S24 covers both.
 
 pass_1_result: fail
 pass_2_result: skip
@@ -19,6 +21,10 @@ failures:
   - node_id: scene.blank-outcome
     pass: 1
     field: preconditions[0].outcome
+    severity: block
+  - node_id: story.null-entry-outcome
+    pass: 1
+    field: entry_conditions[0].outcome
     severity: block
 
 warnings: []

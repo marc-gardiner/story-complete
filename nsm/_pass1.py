@@ -563,15 +563,19 @@ def _p1_check_reference_shapes(node_id: str, ntype: str, h: dict, issues: list[I
         _bad("context_refs", "context_refs values must be node ID strings")
 
 
-def _p1_check_precondition_outcomes(node_id: str, h: dict, issues: list[Issue]) -> None:
+def _p1_check_precondition_outcomes(node_id: str, h: dict, issues: list[Issue],
+                                    fld: str = "preconditions") -> None:
     """1m. A typed precondition must name its outcome (BR-S24).
 
     `_is_typed_precondition` is true on the presence of the `outcome` key, so
     `{"source": ..., "outcome": null}` was typed — and every later check compared the
     source's outcomes against None and found nothing wrong (BUG-33). The key does not
     satisfy the field; the value has to.
+
+    `fld` is `preconditions` on a scene and `entry_conditions` on a story: a story's
+    typed entry condition is the same claim at the story's door (BUG-D05, BR-I23).
     """
-    preconditions = h.get("preconditions")
+    preconditions = h.get(fld)
     if not isinstance(preconditions, list):
         return
     for i, p in enumerate(preconditions):
@@ -581,10 +585,10 @@ def _p1_check_precondition_outcomes(node_id: str, h: dict, issues: list[Issue]) 
         if isinstance(outcome, str) and outcome.strip():
             continue
         issues.append(Issue(
-            node_id=node_id, pass_num=1, field=f"preconditions[{i}].outcome",
+            node_id=node_id, pass_num=1, field=f"{fld}[{i}].outcome",
             severity="block",
             reason=(
-                f"preconditions[{i}] declares an outcome key but it is "
+                f"{fld}[{i}] declares an outcome key but it is "
                 f"{'empty' if outcome is None or isinstance(outcome, str) else type(outcome).__name__}"
                 f" — a typed precondition must name the outcome it needs from "
                 f"{p.get('source', 'its source')} (BR-S24)"
@@ -629,8 +633,10 @@ PASS1_CHECKS: tuple[tuple[str, tuple[str, ...], object, object], ...] = (
      lambda n, i: _p1_check_universe_genre(n.node_id, n.header, i)),
     ("reference-shapes", ("test.reference-shape-invalid",), None,
      lambda n, i: _p1_check_reference_shapes(n.node_id, n.node_type, n.header, i)),
-    ("precondition-outcomes", ("test.precondition-empty-outcome",), ("scene",),
-     lambda n, i: _p1_check_precondition_outcomes(n.node_id, n.header, i)),
+    ("precondition-outcomes", ("test.precondition-empty-outcome",), ("scene", "story"),
+     lambda n, i: _p1_check_precondition_outcomes(
+         n.node_id, n.header, i,
+         "entry_conditions" if n.node_type == "story" else "preconditions")),
 )
 
 
