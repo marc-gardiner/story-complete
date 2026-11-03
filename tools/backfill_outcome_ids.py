@@ -11,10 +11,15 @@ the form `{scene-id}/o{n}` — the join key every Continuity conformance capabil
 Nobody hand-numbers ~250 scenes, so this tool does it mechanically and deterministically.
 
 For each scene:
-  - If it already declares `expected_outcomes[]`, restamp each entry's `id` to
-    `{scene-id}/o{n}` by array order, preserving every other field (outcome, severity,
-    assertion_expression, telemetry). This restamps hand-authored semantic IDs onto the
-    canonical positional scheme without touching their curated bindings.
+  - If it already declares `expected_outcomes[]`, an entry whose `id` is already a
+    well-formed `{scene-id}/o{n}` KEEPS it — outcome IDs are stable under reordering and
+    deletion (BR-S20), and they are the join key test manifests and immutable
+    eval_results are written against. Only an entry with no id, a hand-authored semantic
+    id, or a duplicate gets a new one, numbered upward from the highest n already used,
+    so it can never collide with a survivor. Every other field is preserved. (This
+    restamped every entry by array position until BUG-D02: deleting o1 and re-running
+    turned o2 into o1, silently re-attaching every recorded verdict to the wrong
+    requirement.)
   - Otherwise, parse the `## Expected Outcomes` prose section into top-level bullets and
     insert `expected_outcomes[]` = [{id, outcome}] in list order, one entry per bullet.
 
@@ -27,8 +32,7 @@ this is a bulk migration of existing content: normalizing the reference universe
 under thousands of lines of reformatting. The eval-writer (slice 3) writes fresh nodes and
 reuses _node_write; the backfill preserves existing ones.
 
-Deterministic and idempotent: a second run restamps to the same IDs and re-derives the same
-block, so it is a no-op. Severity and telemetry are NOT synthesized here — they are
+Deterministic and idempotent: a second run finds every id well-formed and changes nothing. Severity and telemetry are NOT synthesized here — they are
 populated in slice 2 alongside the observability export, after the telemetry pass is scoped
 to the universe that owns the instrumentation registry.
 
@@ -173,6 +177,29 @@ def _rerender_outcomes(header_text: str, outcomes: list[dict],
     return header_text[:start] + rendered + header_text[end:]
 
 
+def _planned_ids(scene_id: str, existing: list) -> list[str]:
+    """The id each entry should carry: its own if well-formed and first, else a fresh one.
+
+    Fresh ids start above the highest n any well-formed id already uses, so a new id can
+    never equal a survivor's — including one a later entry keeps (BUG-D02).
+    """
+    canonical = re.compile(r"^" + re.escape(scene_id) + r"/o([1-9]\d*)$")
+    used = [int(m.group(1)) for e in existing
+            if isinstance(e.get("id"), str) and (m := canonical.match(e["id"]))]
+    next_n = max(used, default=0) + 1
+    seen: set[str] = set()
+    planned: list[str] = []
+    for entry in existing:
+        oid = entry.get("id")
+        if isinstance(oid, str) and canonical.match(oid) and oid not in seen:
+            planned.append(oid)
+        else:
+            planned.append(f"{scene_id}/o{next_n}")
+            next_n += 1
+        seen.add(planned[-1])
+    return planned
+
+
 def _restamp_ids(header_text: str, scene_id: str, existing: list) -> tuple[str, bool] | None:
     """Rewrite each expected_outcomes entry's id to {scene-id}/o{n} in place.
 
@@ -185,10 +212,10 @@ def _restamp_ids(header_text: str, scene_id: str, existing: list) -> tuple[str, 
     """
     new_text = header_text
     changed = False
-    for i, entry in enumerate(existing, start=1):
-        if not isinstance(entry, dict):
-            return None  # non-dict entry can't be surgically restamped; fail loudly
-        old, new = entry.get("id"), f"{scene_id}/o{i}"
+    if any(not isinstance(entry, dict) for entry in existing):
+        return None  # non-dict entry can't be surgically restamped; fail loudly
+    for entry, new in zip(existing, _planned_ids(scene_id, existing)):
+        old = entry.get("id")
         if old == new:
             continue
         needle = f'"id": {json.dumps(old)}'
@@ -241,9 +268,8 @@ def backfill_scene(path: Path, dry_run: bool) -> str:
             # Re-render the array with the id first on each entry and every other key
             # preserved in its original order (BUG-17).
             stamped = [
-                {"id": f"{scene_id}/o{i}",
-                 **{k: v for k, v in entry.items() if k != "id"}}
-                for i, entry in enumerate(existing, start=1)
+                {"id": oid, **{k: v for k, v in entry.items() if k != "id"}}
+                for entry, oid in zip(existing, _planned_ids(scene_id, existing))
             ]
             if stamped == existing:
                 return "unchanged"
@@ -268,13 +294,35 @@ def backfill_scene(path: Path, dry_run: bool) -> str:
     return "changed"
 
 
+def _refuse(scope: Path, why: str) -> None:
+    """An explicit scope that holds nothing to stamp is a mistake, not a clean run.
+
+    `--universe nope` used to process zero scenes and exit 0 (BUG-D11) — the
+    green-over-nothing failure BR-G19 removed from every validator entry point.
+    """
+    print(f"Error: {why}: {scope} (BR-G19: a run over nothing is not a success)",
+          file=sys.stderr)
+    raise SystemExit(2)
+
+
 def _scene_files(args) -> list[Path]:
     if args.path:
         base = Path(args.path).resolve()
-        return sorted(base.glob("**/scenes/*.md"))
+        if not base.is_dir():
+            _refuse(base, "--path is not a directory")
+        found = sorted(base.glob("**/scenes/*.md"))
+        if not found:
+            _refuse(base, "no scene files under --path")
+        return found
     root = resolve_root_or_exit()
     if args.universe:
-        return sorted((root / args.universe / "scenes").glob("*.md"))
+        universe = root / args.universe
+        if not universe.is_dir():
+            _refuse(universe, f"universe '{args.universe}' not found")
+        found = sorted((universe / "scenes").glob("*.md"))
+        if not found:
+            _refuse(universe, f"universe '{args.universe}' holds no scene files")
+        return found
     return sorted(root.glob("*/scenes/*.md"))
 
 
