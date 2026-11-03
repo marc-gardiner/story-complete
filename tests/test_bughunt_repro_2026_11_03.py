@@ -124,7 +124,6 @@ def _drive_editor_hook(tmp_path, monkeypatch, capsys, validator_stdout: str,
 # "The local tier enforces in Claude Code only, because a PostToolUse hook runs". The
 # hook runs; its result goes nowhere.
 
-@bughunt
 def test_editor_hook_delivers_blocking_findings_to_claude(tmp_path, monkeypatch, capsys):
     report = {"universes": [{"overall": "fail", "issues": [{
         "node_id": "scene.x", "field": "location", "severity": "block",
@@ -146,7 +145,6 @@ def test_editor_hook_delivers_blocking_findings_to_claude(tmp_path, monkeypatch,
 # edits nodes for an hour believing they are being validated"); this path is that, for
 # the case where the validator itself broke. Same for `universes: []` at :143-145.
 
-@bughunt
 def test_editor_hook_reports_a_validator_crash_instead_of_passing(tmp_path, monkeypatch, capsys):
     code, out, err = _drive_editor_hook(
         tmp_path, monkeypatch, capsys, validator_stdout="", validator_returncode=1,
@@ -426,4 +424,52 @@ def test_backfill_refuses_a_universe_that_does_not_exist():
     )
     assert proc.returncode != 0, (
         "a misspelled --universe processed zero scenes and exited 0:\n" + proc.stdout
+    )
+
+
+# ─── BUG-D16 · the editor hook validates nothing in a default-layout spec repo ─
+# Found while verifying the D01 fix against a real repo. validate_node.universe_root()
+# runs `nsm-context root` with cwd = the edited file's directory. Only the config-file
+# lookup walks up from there; the default `universes/` lookup is cwd-only
+# (nsm/_root.py resolve_universes_dir, step 2). So in a spec repo using the default
+# layout with no .story-complete.toml — the README's primary setup — the engine answers
+# `<scenes-dir>/universes`, which does not exist, the hook returns None and exits 0. It
+# validated nothing, silently. Hidden in this repo by the beside-the-engine fallback and
+# in Chronium by its config file.
+
+def test_editor_hook_validates_a_default_layout_spec_repo(tmp_path, monkeypatch, capsys):
+    hook = _load_editor_hook()
+    repo = tmp_path / "spec"
+    universe = repo / "universes" / "demo"
+    folders = {"character": "characters", "location": "locations",
+               "object": "objects", "scene": "scenes"}
+    files = {**_support(),
+             "scene.s.md": _scene("s").replace('"location.l"', '"location.ghost"')}
+    for name, text in files.items():
+        folder = universe / folders[name.split(".")[0]]
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_text(text, encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=repo, capture_output=True)
+    node = universe / "scenes" / "scene.s.md"
+
+    # The source tree's engine, not whatever is installed on this machine.
+    monkeypatch.setattr(hook, "resolver_command",
+                        lambda _p: [sys.executable, str(_ROOT / "tools" / "nsm_context.py")])
+    monkeypatch.setattr(hook, "engine_command",
+                        lambda _p: [sys.executable, str(_ROOT / "nsm" / "validate.py")])
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(repo))
+    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(
+        {"tool_input": {"file_path": str(node)}})))
+
+    code = 0
+    try:
+        hook.main()
+    except SystemExit as exc:
+        code = exc.code or 0
+    out = capsys.readouterr()
+    assert "location.ghost" in _text_claude_sees(code, out.out, out.err), (
+        "an edit introducing a dangling reference in universes/demo of a spec repo with "
+        f"no config file was not reported (exit {code}, stdout={out.out!r}, "
+        f"stderr={out.err[:300]!r}) — the hook resolved the root from the scenes/ "
+        "directory, found no universes/ there, and validated nothing"
     )

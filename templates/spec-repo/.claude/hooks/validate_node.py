@@ -3,12 +3,25 @@
 PostToolUse hook: runs the NSM validator after any edit to a universe node file.
 Injects blocking violations and warnings into the next Claude turn.
 Suppresses informs to avoid noise. Exits cleanly (no output) when the universe is valid.
+
+**How the report reaches Claude.** Everything Claude must see goes to stderr with exit
+code 2 (`tell_claude`). For a PostToolUse hook, Claude Code writes plain stdout from an
+exit-0 hook to its debug log, not to the model — so a report printed that way reaches
+nobody (BUG-D01). Exit 2 does not undo the edit (the tool already ran); it delivers stderr
+to Claude next to the tool result. The only silent exit is "nothing to report".
 """
 import json
+import os
 import shutil
 import sys
 import subprocess
 from pathlib import Path
+
+
+def tell_claude(text: str) -> None:
+    """Deliver `text` to Claude and stop. The one channel this hook reports through."""
+    print(text, file=sys.stderr)
+    sys.exit(2)
 
 
 def resolver_command(start: Path) -> list[str] | None:
@@ -28,6 +41,37 @@ def resolver_command(start: Path) -> list[str] | None:
     return [installed] if installed else None
 
 
+_NOT_INSTALLED = (
+    "[NSM] validator not found — install the engine to validate on edit:\n"
+    "      pip install story-complete@git+https://github.com/marc-gardiner/"
+    "story-complete@v0.3.0"
+)
+
+
+def resolution_dir(probe: Path) -> Path:
+    """The directory to ask for the root from: the project, not the edited file's folder.
+
+    Only the config-file lookup walks up; the default `universes/` lookup is relative to
+    the directory asked from. Asking from `scenes/` therefore found no root at all in a
+    repo using the default layout with no config file, and the hook validated nothing
+    (BUG-D16). Claude Code sets CLAUDE_PROJECT_DIR for hooks; git's top level is the
+    fallback; the edited file's folder is the last resort.
+    """
+    project = os.environ.get("CLAUDE_PROJECT_DIR")
+    if project:
+        base = Path(project).resolve()
+        if base == probe.resolve() or base in probe.resolve().parents:
+            return base
+    try:
+        top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=probe,
+                             capture_output=True, text=True, timeout=10)
+        if top.returncode == 0 and top.stdout.strip():
+            return Path(top.stdout.strip())
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return probe
+
+
 def universe_root(start: Path) -> Path | None:
     """Ask the engine where this repo's universes live (BR-G12).
 
@@ -37,23 +81,26 @@ def universe_root(start: Path) -> Path | None:
     returned None and the hook validated nothing — silently, which is the worst
     way for a validator to fail, because the author still believes they are covered.
 
-    So the hook does not keep its own copy of the convention. It asks.
+    So the hook does not keep its own copy of the convention. It asks. If it cannot
+    ask (no engine) or the engine refuses (a broken declared root), Claude is told —
+    neither is a reason to stay silent (BUG-D06).
     """
     probe = start if start.is_dir() else start.parent
 
     resolver = resolver_command(probe)
     if not resolver:
+        if start.suffix == ".md":
+            tell_claude(_NOT_INSTALLED)
         return None
     try:
-        done = subprocess.run([*resolver, "root"], cwd=probe,
+        done = subprocess.run([*resolver, "root"], cwd=resolution_dir(probe),
                               capture_output=True, text=True, timeout=30)
-    except (OSError, subprocess.SubprocessError):
-        return None
+    except (OSError, subprocess.SubprocessError) as exc:
+        tell_claude(f"[NSM] could not ask the engine for the universe root: {exc}")
     if done.returncode != 0:
         # The repo declared a root the engine could not honour. That is a real
         # misconfiguration and the author needs to see it, not have it swallowed.
-        print(f"[NSM] {done.stderr.strip()}")
-        return None
+        tell_claude(f"[NSM] {done.stderr.strip()}")
     root = Path(done.stdout.strip())
     return root if root.is_dir() else None
 
@@ -89,11 +136,22 @@ def engine_command(project_root: Path) -> list[str] | None:
     return None
 
 
+def _validator_failed(universe: str, result, why: str) -> None:
+    """The validator ran and produced no usable report. That is not a pass (BUG-D06)."""
+    tail = "\n".join((getattr(result, "stderr", "") or "").strip().splitlines()[-20:])
+    tell_claude(
+        f"[NSM] {universe} — the validator did not produce a report ({why}; "
+        f"exit {getattr(result, 'returncode', '?')}). This edit was NOT validated."
+        + (f"\n{tail}" if tail else "")
+    )
+
+
 def main():
-    # Windows stdout defaults to cp1252, which cannot encode the non-ASCII
-    # characters in this hook's messages; print() would raise UnicodeEncodeError
-    # and mask the real result behind an exit 1.
+    # Windows stdio defaults to cp1252, which cannot encode the non-ASCII characters
+    # in this hook's messages; print() would raise UnicodeEncodeError and mask the
+    # real result behind an exit 1.
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
     try:
         data = json.load(sys.stdin)
@@ -123,10 +181,7 @@ def main():
     if not command:
         # Say so. A silent no-op here means the author edits nodes for an hour
         # believing they are being validated when nothing is running at all.
-        print("[NSM] validator not found — install the engine to validate on edit:\n"
-              "      pip install story-complete@git+https://github.com/marc-gardiner/"
-              "story-complete@v0.3.0")
-        sys.exit(0)
+        tell_claude(_NOT_INSTALLED)
 
     result = subprocess.run(
         command + ["--universe", universe, "--format", "json"],
@@ -135,14 +190,18 @@ def main():
         cwd=str(project_root),
     )
 
+    # 0 = clean or warnings only, 1 = blocking findings. Anything else (2 = engine
+    # misconfigured, a traceback, a kill) means there is no verdict to report.
+    if getattr(result, "returncode", 0) not in (0, 1):
+        _validator_failed(universe, result, "unexpected exit code")
     try:
         output = json.loads(result.stdout)
-    except json.JSONDecodeError:
-        sys.exit(0)
+    except (json.JSONDecodeError, TypeError):
+        _validator_failed(universe, result, "output was not JSON")
 
-    universes = output.get("universes", [])
+    universes = output.get("universes", []) if isinstance(output, dict) else []
     if not universes:
-        sys.exit(0)
+        _validator_failed(universe, result, "the report named no universe")
 
     u = universes[0]
     overall = u.get("overall", "pass")
@@ -168,7 +227,7 @@ def main():
         for issue in warns:
             lines.append(f"  [{issue['node_id']}] {issue['field']}: {issue['reason']}")
 
-    print("\n".join(lines))
+    tell_claude("\n".join(lines))
 
 
 if __name__ == "__main__":
