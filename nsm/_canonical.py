@@ -55,6 +55,10 @@ UNHASHED_HEADER_FIELDS = ("ratified", "sealed", "status")
 _JSON_BLOCK_RE = re.compile(r"```json\s*\n(.*?)\n```", re.DOTALL)
 
 
+# Trailing spaces/tabs at the end of any line, including a final line with no newline.
+_TRAILING_WS = re.compile(r"[ \t]+(?=\n|\Z)")
+
+
 class CanonicalizationError(ValueError):
     """The file cannot be canonicalized — no parseable ```json header (BR-S18)."""
 
@@ -97,8 +101,14 @@ def canonicalize(raw: str) -> str:
     # paragraph above says must rot it. A node with no preamble (every Chronium node,
     # and every signed node in this repo) hashes exactly as before: the preamble is
     # only represented when there is one. See ADR 0006 section "Second correction".
-    preamble = re.sub(r"[ \t]+\n", "\n", norm[:m.start()])
-    body = re.sub(r"[ \t]+\n", "\n", norm[m.end():])
+    #
+    # Trailing whitespace is stripped from EVERY line, the last one included. The
+    # pattern was `[ \t]+\n`, which only sees a line that ends in a newline: a body
+    # ending `text   ` kept its spaces until an editor added the final newline and then
+    # lost them, so adding a newline changed the hash (BUG-D10) -- BUG-14's false-stale
+    # surviving in one corner. Third correction in ADR 0006; no node's hash moves.
+    preamble = _TRAILING_WS.sub("", norm[:m.start()])
+    body = _TRAILING_WS.sub("", norm[m.end():])
     # Exactly one trailing newline — including the zero case. This was
     # `re.sub(r"\n+$", "\n", body)`, which collapses one-or-more and leaves a body with
     # NONE untouched: hash(body) != hash(body + "\n") while hash(body + "\n") ==

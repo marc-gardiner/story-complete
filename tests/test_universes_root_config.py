@@ -327,6 +327,8 @@ def test_editor_hook_main_runs_end_to_end(tmp_path, monkeypatch, capsys):
 
     class _Done:
         stdout = json.dumps({"universes": [{"overall": "pass", "issues": []}]})
+        stderr = ""
+        returncode = 0
 
     def _fake_run(cmd, **kwargs):
         seen["cmd"] = cmd

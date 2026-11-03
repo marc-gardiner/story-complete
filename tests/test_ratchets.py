@@ -469,3 +469,30 @@ def test_only_header_py_decides_whether_a_precondition_is_typed():
         "a module re-states what makes a precondition typed instead of calling "
         "nsm._header._is_typed_precondition:\n  " + "\n  ".join(offenders)
     )
+
+
+# ─── Ratchet — `pass_threshold` is never read with a `.get` default (BUG-C01, D09) ──
+# `scene.get("pass_threshold", 1.0)` returns None for an explicit `null`: the default
+# applies only when the key is absent. BUG-C01 fixed one read in continuity_check; the
+# branch BUG-A01 added fourteen lines above it reintroduced the same read and crashed on
+# the same input (BUG-D09). AST, not text, so the comments explaining the rule are fine.
+
+def _threshold_get_defaults(path: Path) -> list[int]:
+    hits = []
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "get" and len(node.args) == 2
+                and isinstance(node.args[0], ast.Constant)
+                and node.args[0].value == "pass_threshold"):
+            hits.append(node.lineno)
+    return hits
+
+
+def test_pass_threshold_is_never_read_with_a_get_default():
+    offenders = [f"{_rel(path)}:{line_no}" for path in _python_sources()
+                 for line_no in _threshold_get_defaults(path)]
+    assert offenders == [], (
+        "`.get('pass_threshold', default)` returns None for an explicit null (BUG-C01, "
+        "BUG-D09). Read it with `.get('pass_threshold')` and an explicit `is not None` "
+        "check:\n  " + "\n  ".join(offenders)
+    )

@@ -1,0 +1,39 @@
+id: test.story-entry-condition-unresolved
+business_rule: [BR-I23]
+description: >
+  A story's typed entry condition { source, outcome } is a scene precondition at the
+  story's door, and resolves by the same rule (BR-I23, BUG-D05). Three gated stories
+  must block: story.missing-source names scene.ghost, which is not a node;
+  story.stub-source names scene.stub, which declares state-x but as a stub produces no
+  world state; story.undeclared-outcome names state-y, which scene.producer does not
+  declare. Three controls must raise nothing: story.resolves spells the outcome
+  state_x (hyphen/underscore equivalence), story.condition-source sources a condition
+  (any outcome resolves, as BR-I8), and story.prose-entry carries only prose forms.
+
+pass_1_result: warn
+pass_2_result: pass
+pass_3_result: fail
+
+failures:
+  - node_id: story.missing-source
+    pass: 3
+    field: entry_conditions[0]
+    severity: block
+  - node_id: story.stub-source
+    pass: 3
+    field: entry_conditions[0]
+    severity: block
+  - node_id: story.undeclared-outcome
+    pass: 3
+    field: entry_conditions[0]
+    severity: block
+
+warnings:
+  - {node_id: character.c, pass: 1, field: aliases, severity: warn}
+  - {node_id: character.c, pass: 1, field: family_relationships, severity: warn}
+  - {node_id: character.c, pass: 1, field: true_identity, severity: warn}
+  - {node_id: character.c, pass: 1, field: backstory_source, severity: warn}
+  - {node_id: character.c, pass: 1, field: motivation_source, severity: warn}
+  - {node_id: scene.stub, pass: 1, field: status, severity: warn}
+
+informs: []

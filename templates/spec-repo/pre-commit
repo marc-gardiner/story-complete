@@ -45,34 +45,62 @@ if ! prefix="$(nsm-context root --relative-to "$repo_root" 2>&1)"; then
   exit 1
 fi
 if [ "$prefix" = "." ]; then match_prefix=""; else match_prefix="${prefix}/"; fi
-# Which '/'-separated field of a staged path names the universe.
-field=$(( $(printf '%s' "$match_prefix" | tr -cd '/' | wc -c) + 1 ))
 
 # Only the universes actually touched by this commit, so a large spec repo does not
-# pay for a full-corpus validation on every commit. Deletions count: removing a scene
-# that other nodes reference is exactly what breaks the graph, and a commit that only
-# deletes staged nothing the old `ACM` filter could see — the hook exited 0 (BUG-A16).
-universes="$(git diff --cached --name-only --diff-filter=ACMRD \
-  | grep -E "^${match_prefix}[^/]+/.*\.md$" \
-  | cut -d/ -f"$field" \
-  | sort -u)"
+# pay for a full-corpus validation on every commit.
+#
+#   * Deletions count: removing a scene that other nodes reference is exactly what
+#     breaks the graph (BUG-A16).
+#   * --no-renames: with rename detection on (git's default), a node moved from one
+#     universe to another lists only its NEW path, and the universe it left — which
+#     may still reference it — was never validated (BUG-D03). Without it a move is a
+#     delete plus an add, and both universes are checked.
+#   * The prefix is matched as literal text, never pasted into a regex. A root named
+#     `spec+v2/universes` read as "one or more c" and matched nothing, so the hook
+#     validated nothing and exited 0 (BUG-D08).
+#   * -z: paths with spaces or non-ASCII arrive unquoted and whole.
+universes=""
+while IFS= read -r -d '' path; do
+  case "$path" in
+    "$match_prefix"*) rest="${path#"$match_prefix"}" ;;
+    *) continue ;;
+  esac
+  case "$rest" in
+    */*.md) universes="${universes}${rest%%/*}"$'\n' ;;
+  esac
+done < <(git diff --cached --name-only -z --no-renames --diff-filter=ACMRD)
+universes="$(printf '%s' "$universes" | sort -u)"
 
 if [ -z "$universes" ]; then
   exit 0
 fi
 
+# Validate what is being COMMITTED — the index — not the files on disk. Validating the
+# working tree passed a commit whose staged copy was broken whenever the author had
+# fixed the file without re-staging it (BUG-D04). The staged universe tree and config
+# are exported to a scratch directory and validated there; the author's working tree is
+# never touched.
+snapshot="$(mktemp -d)"
+trap 'rm -rf "$snapshot"' EXIT
+git ls-files -z --cached -- "$prefix" | git checkout-index -z --stdin --prefix="$snapshot/"
+if git ls-files --error-unmatch -- .story-complete.toml >/dev/null 2>&1; then
+  git checkout-index --prefix="$snapshot/" -- .story-complete.toml
+elif [ -f "$repo_root/.story-complete.toml" ]; then
+  cp "$repo_root/.story-complete.toml" "$snapshot/"
+fi
+
 status=0
-for u in $universes; do
+while IFS= read -r u; do
   # A commit that deletes a whole universe leaves nothing to validate.
-  if [ ! -d "${match_prefix}${u}" ]; then
+  if [ ! -d "$snapshot/${match_prefix}${u}" ]; then
     echo "[NSM] universe $u no longer exists — nothing to validate"
     continue
   fi
   echo "[NSM] validating universe: $u"
-  if ! nsm-validate --universe "$u"; then
+  if ! (cd "$snapshot" && nsm-validate --universe "$u"); then
     status=1
   fi
-done
+done <<< "$universes"
 
 if [ "$status" -ne 0 ]; then
   echo
