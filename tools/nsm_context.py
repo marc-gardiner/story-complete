@@ -940,7 +940,7 @@ def main() -> None:
     # the hook checked no files and exited green.
     root_cmd = sub.add_parser(
         "root",
-        help="Print the resolved universe root for this repository, or exit 1 with the reason",
+        help="Print the resolved universe root for this repository, or exit 2 with the reason",
     )
     # The pre-commit hook has to match the root against paths git reports relative to the
     # repo. It used `realpath --relative-to`, which BSD realpath (macOS) lacks, and fell
@@ -949,7 +949,7 @@ def main() -> None:
     root_cmd.add_argument(
         "--relative-to", default=None, type=Path, metavar="DIR",
         help="Print the root as a '/'-separated path relative to DIR (e.g. the git "
-             "toplevel); exit 1 if it is not inside DIR",
+             "toplevel); exit 2 if it is not inside DIR",
     )
 
     exp = sub.add_parser("export", help="Export authoring context for a universe")
@@ -972,8 +972,10 @@ def main() -> None:
         try:
             root = resolve_universes_dir()
         except UniverseRootError as exc:
+            # Exit 2, not 1: BR-G12 reserves 2 for "the root could not be resolved"
+            # on every entry point, and 1 for "a universe failed validation".
             print(f"Error: {exc}", file=sys.stderr)
-            sys.exit(1)
+            sys.exit(2)
         if args.relative_to is None:
             print(root)
             sys.exit(0)
@@ -984,7 +986,7 @@ def main() -> None:
             # Never a guess: a root that is not under DIR cannot be matched against
             # DIR-relative paths, and a hook that matches nothing exits green.
             print(f"Error: universe root {root} is not inside {base}", file=sys.stderr)
-            sys.exit(1)
+            sys.exit(2)
         print(relative.as_posix())  # "." when the root is DIR itself
         sys.exit(0)
 

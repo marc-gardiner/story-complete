@@ -591,20 +591,7 @@ Everything below needs a live Cowork session, a decision, or the pilot org — n
 
 **Self-model drift this surfaced — closed 2026-07-21.** `object.obsidian-plugin` was `status: active`, declaring four outcomes for a capability Product Direction retired. The self-model was asserting a live capability the roadmap had killed — the drift the required sequence exists to catch, found again in the self-model rather than in code. Both it and its scene are now `deprecated`, and `object.cowork-authoring-surface` carries the role.
 
-**Two engine limits this surfaced — both closed 2026-07-21.** Both were found by using the product on its own self-model, and neither was worked around: the typed precondition story boundary (BR-I1 widened to resolve across the story graph) and `status: deprecated` on an object (BR-DP1/BR-DP2, schema v1.18). See CHANGELOG. Fixing the second turned up a third limit, which is still open:
-- [ ] **Circular `follows_from` among stories is undetected** (found 2026-07-21 while
-  implementing the cross-story precondition widening). Check 3.1
-  (`_p3_check_circular_follows_from`) is invoked with `c.scenes` and reads scene edges
-  only — a story graph where A follows B follows A is legal today and nothing reports it.
-  It was assumed blocked while writing the closure helper, which is why the traversal is
-  a per-story BFS rather than a memoised DFS: on a cyclic graph a memoised walk returns
-  answers that depend on file iteration order, so two stories in one cycle would disagree
-  about what precedes them.
-  **Now cheap.** `graph.find_cycle(edge_type, among=...)` is written and tested, and is
-  generic over edge type precisely so this class of gap stops happening — cycle detection
-  written against one node type is why nobody decided stories were exempt, they were just
-  never asked about. What remains is the check itself, a BR decision on severity (scene
-  cycles block), and a fixture
+**Three engine limits this surfaced — all closed.** All were found by using the product on its own self-model: the typed precondition story boundary (BR-I1 widened to resolve across the story graph), `status: deprecated` on an object (BR-DP1/BR-DP2, schema v1.18), and circular `follows_from` among stories (BR-I2, closed 2026-11-03). See CHANGELOG.
 
 ---
 
@@ -668,10 +655,6 @@ modules, `_rename.py`, and all of `scripts/`.
   authored where `_participation.participates` would not. Deliberate on the plan side and documented
   there; the pinning test in `test_ratchets.py` exempts it by name, and an exemption nobody revisits
   is how the original five answers to the participation question arose
-- [ ] `requirements.txt` still lists `httpx` and `uvicorn` as direct dependencies; both are now
-  transitive via `mcp`. Dropping them means regenerating the lockfiles
-- [ ] `nsm-context root` exits 1, not 2, on an unresolvable root; BR-G12 reserves 2 for that
-  condition everywhere else. The pre-commit hook only tests for non-zero
 
 ---
 

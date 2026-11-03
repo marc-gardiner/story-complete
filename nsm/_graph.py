@@ -243,8 +243,8 @@ class UniverseGraph:
     # Generic over edge type, which is the whole point. Cycle detection used to be
     # written against scenes specifically (`_p3_check_circular_follows_from` takes
     # `c.scenes`), so circular follows_from among *stories* was legal and unreported
-    # — not decided, just never written. A traversal that takes the edge type as an
-    # argument cannot forget a node type.
+    # — not decided, just never written (fixed: Pass 3 now runs the check over stories
+    # too). A traversal that takes the edge type as an argument cannot forget a node type.
 
     def walk_from(self, start: str, edge_type: str,
                   reverse: bool = False,
@@ -277,8 +277,8 @@ class UniverseGraph:
                        within: Optional[Iterable[str]] = None) -> set:
         """Every node reachable from `start`, excluding `start` unless a cycle returns to it.
 
-        Iterative BFS, not a memoised DFS. The graph is not guaranteed acyclic — story
-        cycles are undetected today — and on a cyclic graph a memoised walk returns
+        Iterative BFS, not a memoised DFS. The graph is not guaranteed acyclic — Pass 3
+        reports a story cycle, but this walk runs on the graph before any block lands — and on a cyclic graph a memoised walk returns
         answers that depend on which node it started from, so two nodes in one cycle
         would disagree about what precedes them. Recomputing per start is correct
         whatever the graph does, and at this size (213 nodes in the largest universe)
