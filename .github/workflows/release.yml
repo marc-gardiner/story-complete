@@ -72,8 +72,13 @@ jobs:
         run: |
           set -e
           tag="${{ github.event.inputs.tag || github.ref_name }}"
+          # No --clobber. A published wheel is immutable: re-running this workflow
+          # against a tag that was moved would otherwise overwrite the asset every
+          # pinned spec repo installs, under an unchanged version (BUG-D12). Without
+          # it, upload fails if the asset exists and still attaches one to a release
+          # that has none.
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" dist/*.whl --clobber
+            gh release upload "$tag" dist/*.whl
           else
             gh release create "$tag" dist/*.whl \
               --title "$tag" \

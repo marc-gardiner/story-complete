@@ -72,10 +72,11 @@ warnings:
 | `test.schema-wrong-id-prefix` | 1 | Character file whose `id` starts with `scene.` instead of `character.` | Pass 1 block |
 | `test.duplicate-node-id` | 1 | Two scene files declaring the same `id` — both kept, the later one blocked naming both files (BR-S22) | Pass 1 block |
 | `test.reference-shape-invalid` | 1 | A scene with a list-valued `location` and a scene with a list-valued `context_refs` — Pass 1 blocks on each naming the field, instead of a traceback (BR-S23) | Pass 1 block |
-| `test.precondition-empty-outcome` | 1 | A scene's typed precondition writes `"outcome": null` or a blank — the key alone must not make it typed (BUG-33) | Pass 1 block |
+| `test.precondition-empty-outcome` | 1 | A scene's typed precondition (or a story's typed entry condition) writes `"outcome": null` or a blank — the key alone must not make it typed (BUG-33) | Pass 1 block |
 | `test.schema-unknown-status` | 1 | Node whose `status` value is not in the allowed list | Pass 1 block |
 | `test.character-missing-required-fields` | 1 | Character missing provenance fields (aliases, family_relationships, etc.) — BR-S14 | Pass 1 warn; Pass 3 warn (no story coverage) |
 | `test.story-missing-required-fields` | 1 | Story missing structural fields (character, scenes) — BR-S15 | Pass 1 block |
+| `test.story-entry-condition-unresolved` | 3 | A story's typed entry condition names a missing source, a stub source, or an outcome its source does not declare — BR-I23 (BUG-D05) | Pass 3 block |
 | `test.broken-character-ref` | 2 | Scene that names a character file which does not exist | Pass 2 block |
 | `test.broken-location-ref` | 2 | Scene that names a location file which does not exist | Pass 2 block |
 | `test.stub-in-foreshadows` | 2 | A stub node is referenced in `foreshadows` — allowed with a warning | Pass 2 warn only |

@@ -114,11 +114,42 @@ def _p3_check_unresolved_contradictions(
                 ))
 
 
+def _undeclared_outcome(source_node: NodeFile, source_id: str,
+                        outcome_id: object) -> Optional[str]:
+    """Why `source_node` does not produce `outcome_id`, or None if it does (BR-I8).
+
+    One statement of the per-source rule, read by every typed reference — a scene's
+    precondition (BR-I8) and a story's entry condition (BR-I23). Two copies of a rule
+    that must agree is how BUG-07/08 and BUG-32 happened.
+
+    Routed by source node TYPE, not by whether world_change happens to be non-empty
+    (BUG-C12): a SCENE source with an empty/absent world_change was falling into the
+    object-shaped `outcomes{}` branch, where `obj_outcomes` is always empty for a scene —
+    so no block was ever raised for a made-up outcome name against such a source. An
+    object (or condition) declaring no `outcomes` accepts any name, as it always has.
+    """
+    source_h = source_node.header
+    wanted = normalize_outcome_id(outcome_id)
+    if source_node.node_type == "scene":
+        wc = source_h.get("world_change") or []
+        declared = [e.get("id") for e in wc if isinstance(e, dict)]
+        if wanted in {normalize_outcome_id(d) for d in declared}:
+            return None
+        return (f"{source_id}.world_change[] does not contain an entry with id "
+                f"\"{outcome_id}\"; declared outcomes are: {declared}")
+    obj_outcomes = source_h.get("outcomes") or {}
+    if obj_outcomes and wanted not in {normalize_outcome_id(k) for k in obj_outcomes}:
+        return "that node does not declare it in outcomes or world_change"
+    return None
+
+
 def _p3_check_typed_precondition_outcomes(
 graph: "UniverseGraph", scenes: dict[str, NodeFile],
     override_precond: Optional[str], issues: list[Issue]
 ) -> None:
     """3.3. Typed preconditions must reference an outcome the source declares."""
+    if not override_precond:
+        return
     for nid, node in scenes.items():
         for i, p in enumerate(_get_preconditions(node.header)):
             if not _is_typed_precondition(p):
@@ -127,47 +158,60 @@ graph: "UniverseGraph", scenes: dict[str, NodeFile],
             outcome_id = p["outcome"]
             source_node = graph.get(source_id)
             if source_node is None:
-                continue  # Pass 2 caught the missing reference
+                continue  # BR-I1 blocks a source that is not a node (3.4)
             if not participates(source_node):
                 continue  # a stub/draft/retired source cannot satisfy a typed precondition
-            source_h = source_node.header
-            # Routed by source node TYPE, not by whether world_change happens to be
-            # non-empty (BUG-C12): a SCENE source with an empty/absent world_change
-            # was falling into the object-shaped `outcomes{}` branch below, where
-            # `obj_outcomes` is always empty for a scene — so `if obj_outcomes and
-            # ...` was never true and no block was ever raised for a made-up
-            # outcome name against such a source.
-            if source_node.node_type == "scene":
-                wc = source_h.get("world_change") or []
-                declared = [e.get("id") for e in wc if isinstance(e, dict)]
-                if normalize_outcome_id(outcome_id) not in {
-                    normalize_outcome_id(d) for d in declared
-                } and override_precond:
-                    issues.append(Issue(
-                        node_id=nid, pass_num=3,
-                        field=f"preconditions[{i}]", severity=override_precond,
-                        reason=(
-                            f"typed precondition references outcome \"{outcome_id}\" "
-                            f"from {source_id}, but {source_id}.world_change[] does "
-                            f"not contain an entry with id \"{outcome_id}\"; "
-                            f"declared outcomes are: {declared}"
-                        ),
-                    ))
+            why = _undeclared_outcome(source_node, source_id, outcome_id)
+            if why:
+                issues.append(Issue(
+                    node_id=nid, pass_num=3,
+                    field=f"preconditions[{i}]", severity=override_precond,
+                    reason=(
+                        f"typed precondition references outcome \"{outcome_id}\" "
+                        f"from {source_id}, but {why}"
+                    ),
+                ))
+
+
+def _p3_check_story_entry_conditions(
+    graph: "UniverseGraph", stories: dict[str, NodeFile],
+    override_precond: Optional[str], issues: list[Issue]
+) -> None:
+    """BR-I23. A story's typed entry condition must resolve, as a scene precondition does.
+
+    The schema calls `entry_conditions` "a scene precondition applied to the whole
+    journey", and the corpus writes them in the typed `{ source, outcome }` form — but
+    nothing read them, so a deleted source or a misspelled outcome validated clean
+    (BUG-D05). Three ways to fail, in the order a reader would check them: the source
+    is not a node; it does not participate (a stub produces no world state —
+    `_participation`'s rule, as BUG-A11 applied it to conditions); it does not declare
+    the outcome (`_undeclared_outcome`, BR-I8's own rule). A null or blank outcome is
+    Pass 1's (BR-S24) and never reaches here.
+    """
+    if not override_precond:
+        return
+    for story_id, story_node in stories.items():
+        for i, ec in enumerate(story_node.header.get("entry_conditions") or []):
+            if not _is_typed_precondition(ec):
+                continue
+            source_id, outcome_id = ec["source"], ec["outcome"]
+            source_node = graph.get(source_id) if isinstance(source_id, str) else None
+            if source_node is None:
+                why = f"{source_id!r} is not a node in this universe"
+            elif not participates(source_node):
+                why = (f"{source_id} is {node_status(source_node)} and produces no world "
+                       f"state")
             else:
-                obj_outcomes = source_h.get("outcomes") or {}
-                if obj_outcomes \
-                        and normalize_outcome_id(outcome_id) not in {
-                            normalize_outcome_id(k) for k in obj_outcomes
-                        } and override_precond:
-                    issues.append(Issue(
-                        node_id=nid, pass_num=3,
-                        field=f"preconditions[{i}]", severity=override_precond,
-                        reason=(
-                            f"typed precondition references outcome \"{outcome_id}\" "
-                            f"from {source_id}, but that node does not declare it "
-                            f"in outcomes or world_change"
-                        ),
-                    ))
+                why = _undeclared_outcome(source_node, source_id, outcome_id)
+            if why:
+                issues.append(Issue(
+                    node_id=story_id, pass_num=3,
+                    field=f"entry_conditions[{i}]", severity=override_precond,
+                    reason=(
+                        f"typed entry condition requires outcome \"{outcome_id}\" from "
+                        f"{source_id}, but {why} — the story can never begin (BR-I23)"
+                    ),
+                ))
 
 
 def _p3_check_orphaned_preconditions(

@@ -646,6 +646,9 @@ for the classes of defect it found.
 what `_pass3_*` was to the last sweep. `nsm/_variables.py` was named as unswept by two consecutive
 hunts and had a narrow pass on 2026-09-25. Also unread: `tools/nsm_context.py`, eight `_pass3_*`
 modules, `_rename.py`, and all of `scripts/`.
+- [ ] **Phase 0 for the next hunt:** also read "Areas not swept" in
+  [`plans/bug-hunt-remediation-2026-11-03.md`](plans/bug-hunt-remediation-2026-11-03.md); that
+  sweep covered the hooks, the merge gate and the backfill, all now fixed.
 - [ ] **Phase 0 for the next hunt:** read `docs/ROADMAP.md` section Repository Health as chartering input. The
   last sweep did not, and re-filed a known open item (BUG-A17) as a find
 

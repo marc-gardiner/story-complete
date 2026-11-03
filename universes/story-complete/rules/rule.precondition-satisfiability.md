@@ -9,7 +9,7 @@
   "assertion": "Every scene precondition must be producible by the world_change of some scene already executed on a path reaching this scene: a scene earlier in the consuming story, or any scene of a story transitively upstream via follows_from. A precondition no such scene can satisfy is an orphaned scene â€” the scene is structurally unreachable. In an episodic universe the upstream clause does not apply; stories stand alone.",
   "applies_to": ["object.nsm-validator"],
   "review_frequency": "on-architecture-change",
-  "mitigation": "Every typed { source, outcome } precondition must reference a scene that declares the named outcome in world_change[]. Prose-only preconditions degrade to non-deterministic resolution and do not block merge but warn.",
+  "mitigation": "Every typed { source, outcome } precondition must reference a scene that declares the named outcome in world_change[]. Prose-only preconditions degrade to non-deterministic resolution and do not block merge but warn. A story's typed entry_conditions are held to the same contract: the source must be a participating node that declares the named outcome (BR-I23).",
   "tags": ["story-complete", "product-governance"]
 }
 ```
@@ -35,6 +35,8 @@ Two paths reach a scene, and the rule reads both.
 This is what makes the typed form usable across a story boundary. Before it, the only way to express a cross-story dependency was a prose precondition plus the story's `entry_conditions` — and a prose precondition is not a weaker typed one, it is outside the graph entirely. The narrower rule was therefore pushing exactly the dependencies that most needed checking into the one form nothing checks.
 
 **Episodic universes are the exception.** When the genre profile declares `coherence_model: episodic`, stories are self-contained by design and may not depend on each other's outcomes — a scene reaching into another story is the defect this rule exists to catch, and only the same-story chain resolves.
+
+**A story's typed entry conditions are the same claim at the story's door.** A story may declare `entry_conditions: [{ source, outcome }]` — the schema calls them a scene precondition applied to the whole journey — and they are checked as one (BR-I23): the source must be a node, it must participate (a stub or retired node produces no world state), and it must declare the outcome by the same per-source rule a scene precondition uses. Before BR-I23 nothing read them: a deleted source or a misspelled outcome validated clean, which made the typed form at a story boundary exactly as unchecked as the prose form it replaced. A null or blank `outcome` is Pass 1's (BR-S24), for stories as for scenes.
 
 ## Two Precondition Forms
 

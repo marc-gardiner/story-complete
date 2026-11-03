@@ -44,7 +44,7 @@ Rules enforced by field inspection of each node file. Pass 1 blocks on any viola
 | BR-S20 | outcome IDs are well-formed and unique | `meta.schema.yaml` § scene.expected_outcomes | block | A scene's `expected_outcomes[]` entry carries an `id` that is not of the form `{scene-id}/o{n}` (n a positive integer), or two entries in the same scene share an `id`. The suffix need not equal list position — the ID is stable under reordering and deletion. Fires only when the optional `expected_outcomes` field is present | `test.outcome-id-wellformed`, `test.outcome-id-duplicate` | ACTIVE |
 | BR-S22 | node IDs are unique within a universe | `CLAUDE.md` § File Naming Convention | block | Two node files in one universe declare the same `id`. The loader keeps both and Pass 1 blocks on the later one in path order, naming both files | `test.duplicate-node-id` | ACTIVE |
 | BR-S23 | reference-valued header fields have the shape the engine reads them with | `meta.schema.yaml` § scene; `meta.variable-injection.yaml` § context_refs | block | On a scene, `primary_character`, `location` or `object` is present and is not a string, or `secondary_characters` is not a list of strings. On a story, `character`, or on an eval_result, `scene_id`, is present and is not a string. On any node, `connections` is present and is not an object, or `context_refs` is present and is not an object whose values are all strings. `null` counts as absent; an empty or null required binding is BR-S1's. Checks the type only — whether the ID resolves is Pass 2's | `test.reference-shape-invalid` | ACTIVE |
-| BR-S24 | a typed precondition names its outcome | `meta.schema.yaml` § scene.preconditions | block | A scene `preconditions[]` entry carries an `outcome` key that is `null`, blank or not a string. A prose precondition (`{condition: ...}`) or a source with no `outcome` key is a different, legitimate shape and is not checked. For a condition source, `outcome` repeats the condition's own name | `test.precondition-empty-outcome` | ACTIVE |
+| BR-S24 | a typed precondition names its outcome | `meta.schema.yaml` § scene.preconditions | block | A scene `preconditions[]` or story `entry_conditions[]` entry carries an `outcome` key that is `null`, blank or not a string. A prose precondition (`{condition: ...}`) or a source with no `outcome` key is a different, legitimate shape and is not checked. For a condition source, `outcome` repeats the condition's own name | `test.precondition-empty-outcome` | ACTIVE |
 
 **BR-S19 is DISABLED (decided 2026-09-24).** Source control and a reviewed pull request already record who approved what, so the per-node signature is not enforced. `nsm-ratify` still writes and removes the `ratified` block, `nsm/_canonical.py` is unchanged (BR-S21 and BR-CT6 use it), and Pass 1 still accepts the field without verifying it. A universe carrying any `ratified` block gets one inform saying they are not checked, because a signature nothing checks must not read as an approval something checked. Switching it back on is a decision, not a fix. BR-S21 (`sealed` on eval_result) is a different rule — evidence immutability, not approval — and stays ACTIVE.
 
@@ -95,6 +95,7 @@ Semantic rules applied to the full scene/story graph after all references resolv
 | BR-I20 | cross-story coherence — unreachable | Pass 3 cross-story checks | warn | A story has sourced entry conditions but no predecessor in the graph produces them | `test.cross-story-unreachable` | ACTIVE |
 | BR-I21 | arc ordering undefined | Pass 3 arc checks | warn | An arc's stories declare no `follows_from` ordering between each other | `test.deep-p-no-ordering` | ACTIVE |
 | BR-I22 | arc scope unestimateable | Pass 3 arc checks | warn | An arc's stories all lack `world_effects` | `test.deep-e-unestimateable-arc` | ACTIVE |
+| BR-I23 | typed story entry condition resolvable | `meta.schema.yaml` § story.entry_conditions | block (genre-overridable via `precondition_satisfiability`, as BR-I8) | A story `entry_conditions[]` entry of the typed form `{ source, outcome }` names a `source` that is not a node in the universe, a source that does not participate (stub, draft, retired — it produces no world state), or an `outcome` the source does not declare in `world_change[]` (scene) or `outcomes{}` (object). The per-source outcome rule is BR-I8's, read through one shared function: a `condition.` source, or an object declaring no `outcomes`, accepts any outcome name. A prose entry (a string, or `{ source, condition }`) is not checked | `test.story-entry-condition-unresolved` | ACTIVE |
 
 ---
 
@@ -317,7 +318,7 @@ There are two kinds of gap. BR-S10 and BR-S11 are *implementation drift*: the ru
 
 ## Protected File Fence
 
-The following files are authoritative sources for the rules above. A `PreToolUse` Claude Code hook blocks any `Write` or `Edit` call targeting these files without explicit per-call approval from the project owner.
+The following files are authoritative sources for the rules above. A `PreToolUse` Claude Code hook (`.claude/hooks/protect_files.py`) blocks any `Write` or `Edit` call targeting these files without explicit per-call approval from the project owner. It also blocks a `Bash` or `PowerShell` command that names one of them and writes to it: a redirect into the file, or a write command anywhere in the line (`sed -i`, `tee`, `mv`, `cp`, `rm`, `Set-Content`, `write_text`, `git checkout`, ...). The shell check reads the command's text, so it can be wrong both ways: a command that `cd`s first and names only the bare filename passes, and copying a protected file *out* is blocked. The fence slows an unapproved edit down; git history and PR review are what catch one that gets past it.
 
 ```
 nsm/meta.schema.yaml              — all schema rules, node types, integrity rules
@@ -330,8 +331,11 @@ nsm/meta.reasoning-modules.yaml   — reasoning module registry
 nsm/meta.variable-injection.yaml  — variable injection rules
 nsm/meta.domain-vocabulary.yaml   — canonical term definitions
 nsm/meta.scalability-constraints.yaml — known risk registry
+nsm/meta.emotion-vocabulary.yaml  — emotion vocabulary
 docs/PRINCIPLES.md                — foundational governance decisions
 docs/BUSINESS-RULES.md            — this file
+.claude/hooks/protect_files.py    — this fence
+.claude/hooks/validate_node.py    — the editor hook (the local validation tier)
 ```
 
 To request a change to a protected file, state the specific rule you are modifying, the before and after condition, and the test fixture that will validate the change.

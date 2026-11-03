@@ -20,9 +20,9 @@ Every release builds a wheel and attaches it to the GitHub Release (`.github/wor
 
 Two reasons, and the second is the important one.
 
-Installing from git makes pip clone and *build* the package on every run, and pip does not cache VCS builds. A wheel installs in place and is cacheable — which is what lets the action use `setup-python`'s pip cache at all.
+Installing from git makes pip clone and *build* the package on every run, and pip does not cache VCS builds. A wheel installs in place, with no build step.
 
-More significantly: **a git tag is mutable.** If a tag is ever moved — by accident, or by a force-push during a release fix — every runner silently installs different validator logic under a name that promises it has not changed. That destroys the guarantee this entire policy exists to provide. A release asset is immutable. The release workflow additionally refuses to publish when the tag and the `pyproject.toml` version disagree, because a wheel published under a tag it does not match is the same problem wearing a different hat.
+More significantly: **a git tag is mutable.** If a tag is ever moved — by accident, or by a force-push during a release fix — every runner silently installs different validator logic under a name that promises it has not changed. That destroys the guarantee this entire policy exists to provide. A release asset is immutable: the release workflow uploads without `--clobber`, so a re-run against a moved tag fails rather than overwriting the wheel every pinned repo installs. The release workflow additionally refuses to publish when the tag and the `pyproject.toml` version disagree, because a wheel published under a tag it does not match is the same problem wearing a different hat.
 
 Local development installs from a clone and does not need the wheel. It is CI, where nobody is watching, that needs the immutable artifact.
 
