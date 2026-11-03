@@ -39,24 +39,27 @@ inputs:
 runs:
   using: composite
   steps:
+    # No `cache: pip`. setup-python's pip cache needs a dependency file in the checked-out
+    # repo to key on, and a spec repo (markdown plus .story-complete.toml) has none, so
+    # the cache step would fail the gate before it ran (BUG-D13). Installing one local
+    # wheel gains nothing from a pip cache anyway.
     - uses: actions/setup-python@v5
       with:
         python-version: ${{ inputs.python-version }}
-        # Caches the downloaded wheel between runs. This is only cacheable because
-        # we install a prebuilt artifact — pip does not cache VCS builds, so a
-        # `git+https://...@tag` install would rebuild the engine every run.
-        cache: pip
 
+    # Every input reaches bash through `env:`, never as `${{ inputs.* }}` inside `run:`.
+    # GitHub expands that syntax into the script text before bash runs, so an input
+    # holding `"; cmd; "` would execute — in a runner that holds the engine-read token
+    # (BUG-D14).
     - name: Download pinned engine wheel
       shell: bash
       env:
         GH_TOKEN: ${{ inputs.token }}
+        ENGINE_VERSION: ${{ inputs.engine-version }}
+        ENGINE_REPO: ${{ inputs.engine-repo }}
       run: |
         set -euo pipefail
-        gh release download "${{ inputs.engine-version }}" \
-          --repo "${{ inputs.engine-repo }}" \
-          --pattern "*.whl" \
-          --dir "${RUNNER_TEMP}/engine"
+        gh release download "$ENGINE_VERSION"           --repo "$ENGINE_REPO"           --pattern "*.whl"           --dir "${RUNNER_TEMP}/engine"
 
     - name: Install engine
       shell: bash
@@ -64,14 +67,18 @@ runs:
 
     - name: Report engine version
       shell: bash
-      run: echo "Story Complete engine ${{ inputs.engine-version }} (pinned)"
+      env:
+        ENGINE_VERSION: ${{ inputs.engine-version }}
+      run: echo "Story Complete engine ${ENGINE_VERSION} (pinned)"
 
     - name: Validate
       shell: bash
+      env:
+        UNIVERSE: ${{ inputs.universe }}
       run: |
         set -euo pipefail
-        if [ -n "${{ inputs.universe }}" ]; then
-          nsm-validate --universe "${{ inputs.universe }}"
+        if [ -n "$UNIVERSE" ]; then
+          nsm-validate --universe "$UNIVERSE"
         else
           nsm-validate
         fi
