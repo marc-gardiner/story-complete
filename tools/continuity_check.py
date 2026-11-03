@@ -230,11 +230,17 @@ def _layer_3(plan_scenes: dict, manifest: dict) -> tuple[list[dict], list[str], 
         # answer "does it cover?" but not "does it pass?", and an unrun suite reported as
         # passing is BR-G12's failure through another door.
         judged = [results[t["test_id"]] for t in tests if t["test_id"] in results]
+        # Read once, for both branches below. Explicit None check, not `.get(..., 1.0)`
+        # or `X or 1.0`: an explicit `pass_threshold: null` keeps the key present
+        # (BUG-C01), and `0.0` is itself a legitimate, falsy-but-valid threshold that
+        # `or 1.0` would override. The BUG-A01 branch was added with `.get(..., 1.0)`
+        # beside this fix and crashed on exactly that input (BUG-D09).
+        threshold = scene.get("pass_threshold")
+        threshold = threshold if threshold is not None else 1.0
         if tests and not judged and not manifest["collection_only"]:
             # The suite ran, and none of this scene's covering tests has a result. That
             # is a defect, not an absence: skipping the scene let the run report pass
             # over a test whose real verdict may have been a failure (BUG-A01).
-            threshold = scene.get("pass_threshold", 1.0)
             findings.append(_finding(
                 rule="BR-CT8", layer=3, severity="block", scene=scene_id,
                 expected=f"a pass rate of at least {threshold:.2f}",
@@ -246,11 +252,6 @@ def _layer_3(plan_scenes: dict, manifest: dict) -> tuple[list[dict], list[str], 
         elif judged:
             passed = sum(1 for outcome in judged if outcome in _PASSING_OUTCOMES)
             rate = passed / len(judged)
-            # Explicit None check, not `.get(..., 1.0)` or `X or 1.0`: an explicit
-            # `pass_threshold: null` keeps the key present (BUG-C01), and `0.0` is
-            # itself a legitimate, falsy-but-valid threshold `or 1.0` would override.
-            threshold = scene.get("pass_threshold")
-            threshold = threshold if threshold is not None else 1.0
             if rate < threshold:
                 findings.append(_finding(
                     rule="BR-CT8", layer=3, severity="block", scene=scene_id,
