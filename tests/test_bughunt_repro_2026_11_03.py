@@ -344,7 +344,6 @@ def test_a_typed_story_entry_condition_must_resolve(entry):
 # applies. A plan scene with `pass_threshold: null` whose covering test has no result
 # crashes the conformance run with TypeError instead of reporting BR-CT8.
 
-@bughunt
 def test_null_threshold_on_an_unjudged_scene_is_a_finding_not_a_traceback():
     from tools.continuity_check import check
 
