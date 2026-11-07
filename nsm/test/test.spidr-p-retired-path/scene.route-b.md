@@ -1,9 +1,9 @@
 ```json
 {
-  "id": "scene.perf-scene",
+  "id": "scene.route-b",
   "type": "scene",
   "version": "1.0",
-  "status": "active",
+  "status": "deprecated",
   "owned_by": "test-harness",
   "primary_character": "character.test-character",
   "location": "location.test-location",
@@ -14,15 +14,14 @@
     "follows_from": [],
     "leads_to": [],
     "contrasts_with": [],
-    "rules_in_effect": ["rule.perf-threshold"]
+    "rules_in_effect": []
   }
 }
 ```
 
-# Scene: Performance Scene (Test Fixture)
+# Scene: Route B (Retired) (Test Fixture)
 
-Scene that references rule.perf-threshold via rules_in_effect. That rule is
-deprecated, so it must not trigger the SPIDR P dimension (BUG-C14).
+A retired route. It is not a path anyone can take, so it must not count toward the fork.
 
 ## Setup
 Test fixture — not evaluated for prose quality.

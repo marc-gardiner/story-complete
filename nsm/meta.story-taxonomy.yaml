@@ -543,16 +543,17 @@ spidr_gate:
   spec_ref: nsm/meta.spidr-gate.yaml
   description: >
     SPIDR sizing gate for story nodes. Runs after INVEST as a story-splitting signal.
-    Assesses five decomposition dimensions (Split, Performance, Interfaces, Data, Rules).
+    Assesses Mike Cohn's five decomposition dimensions (Spike, Paths, Interfaces, Data, Rules).
     Four dimensions (P, I, D, R) have structural Pass 3 proxies. S is Pass 4 only.
     Story-level aggregate triggers escalation: 1 dim=inform, 2=soft block, 3+=hard block.
     See meta.spidr-gate.yaml for full dimension definitions and escalation logic.
 
   pass_3_rules:
-    - spidr.p-quantitative-rule    # inform: scene references quantitative rule
+    - spidr.p-multiple-paths       # inform: scene leads to 2+ scenes in the same story
     - spidr.i-interface-dependency # inform: scene object has depends_on
     - spidr.d-many-preconditions   # inform: scene has > 3 preconditions
     - spidr.r-multi-rule           # inform: scene has > 2 rules_in_effect
+    - spidr.r-quantitative-rule    # inform: scene references quantitative rule
     - spidr.story-1-dimension      # inform: 1 of P,I,D,R triggered
     - spidr.story-2-dimensions     # warn (soft block): 2 of P,I,D,R triggered
     - spidr.story-3plus-dimensions # block (hard block): 3+ of P,I,D,R triggered

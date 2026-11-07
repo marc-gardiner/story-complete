@@ -545,7 +545,9 @@ def test_circular_follows_from_does_not_crash_on_a_long_chain():
 # push a story from `inform` (1 dimension) toward the `block` severity at 3+
 # dimensions on the strength of retired content alone.
 
-def test_spidr_p_dimension_requires_a_participating_rule():
+def test_spidr_quantitative_rule_requires_a_participating_rule():
+    # The quantitative-rule check was the P dimension until SPIDR gate spec 2.0, when SPIDR
+    # moved to Cohn's letters; it is now spidr.r-quantitative-rule (R).
     from nsm._node_io import NodeFile
     from nsm._graph import UniverseGraph
     from nsm._pass3_spidr import _p3_check_spidr
@@ -573,9 +575,9 @@ def test_spidr_p_dimension_requires_a_participating_rule():
     issues = []
     _p3_check_spidr(graph, {"story.s1": story}, issues)
 
-    assert not any(i.rule_id == "spidr.p-quantitative-rule" for i in issues), (
-        f"a deprecated rule (rule.retired) triggered the SPIDR P dimension: "
-        f"{[i.reason for i in issues]}. The P-dimension check resolves the "
+    assert not any(i.rule_id == "spidr.r-quantitative-rule" for i in issues), (
+        f"a deprecated rule (rule.retired) triggered the SPIDR R dimension: "
+        f"{[i.reason for i in issues]}. The quantitative-rule check resolves the "
         f"referenced rule with no participates() guard, unlike sibling Pass 3 "
         f"checks that treat a retired reference as unable to satisfy anything live."
     )

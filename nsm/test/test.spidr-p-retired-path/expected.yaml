@@ -1,0 +1,34 @@
+id: test.spidr-p-retired-path
+business_rule: [BR-SP8]
+description: >
+  A scene leads to two scenes, but one of them is deprecated. The retired scene
+  is still listed in the story's scenes[], so only participation keeps it from
+  counting: a retired scene is not a path anyone can take, this is not a fork,
+  and the SPIDR P dimension must not fire. The check resolves each target
+  through participates(), as the I and R checks do for objects and rules
+  (BUG-C14). Pass 2's warning on the active story naming a retired scene is
+  expected and is not what this fixture tests.
+
+pass_1_result: pass
+pass_2_result: warn
+pass_3_result: warn
+
+failures: []
+
+warnings:
+  - node_id: story.paths-story
+    pass: 2
+    field: scenes[2]
+    severity: warn
+    reason: >
+      referenced node 'scene.route-b' has status: deprecated but story.paths-story
+      is active — retirement is not complete until nothing active references it
+  - node_id: story.paths-story
+    pass: 3
+    field: scenes[*].coverage_role
+    severity: warn
+    reason: >
+      story has no adversarial scene and no contrasts_with reference to one
+      (INVEST T criterion)
+
+informs: []

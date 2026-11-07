@@ -1,6 +1,6 @@
 ```json
 {
-  "id": "story.perf-story",
+  "id": "story.paths-story",
   "type": "story",
   "version": "1.0",
   "status": "active",
@@ -10,10 +10,12 @@
     "test-corpus"
   ],
   "scenes": [
-    "scene.perf-scene"
+    "scene.choose-route",
+    "scene.route-a",
+    "scene.route-b"
   ],
   "world_effects": [
-    "performance boundary established"
+    "the character reaches the goal by one of two routes"
   ],
   "connections": {
     "follows_from": [],
@@ -23,10 +25,9 @@
 }
 ```
 
-# Story: Performance Story (Test Fixture)
+# Story: Paths Story (Test Fixture)
 
-Story containing scene.perf-scene which references a rule with escalation_threshold.
-This triggers the SPIDR P dimension (1 dimension = inform only, no block).
+Story whose first scene once forked; one route is now retired. The retired scene is still listed in scenes[], so only the participation check keeps it from counting as a path: the SPIDR P dimension must not fire.
 
 ## Setup
 Test fixture — not evaluated for prose quality.

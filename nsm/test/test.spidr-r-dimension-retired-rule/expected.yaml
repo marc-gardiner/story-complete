@@ -1,8 +1,9 @@
-id: test.spidr-p-dimension-retired-rule
+id: test.spidr-r-dimension-retired-rule
 business_rule: [BR-SP1]
 description: >
   Scene references a deprecated rule that declares escalation_threshold. A
-  retired rule must not trigger the SPIDR P dimension (BUG-C14) — the check
+  retired rule must not trigger the SPIDR R dimension (BUG-C14; the P dimension
+  before SPIDR gate spec 2.0) — the check
   must resolve the rule through participates(), the same way sibling Pass 3
   checks treat a retired reference as unable to satisfy anything live.
 

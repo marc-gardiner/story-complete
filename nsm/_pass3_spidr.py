@@ -7,7 +7,8 @@
 Pass 3 — SPIDR decomposition gate check (3.9).
 
 Gate is triggered when story.story_type is declared.
-Detects P (performance), I (interface), D (data), R (rules) dimensions.
+SPIDR is Mike Cohn's: Spike, Paths, Interfaces, Data, Rules. Detects P (paths),
+I (interfaces), D (data) and R (rules) from the graph; S (spike) is Pass 4 only.
 1 dimension → inform; 2 → warn; 3+ → block.
 """
 
@@ -38,27 +39,27 @@ graph: "UniverseGraph", stories: dict[str, NodeFile],
                 continue
             sh = scene_node.header
 
-            # P: any rules_in_effect rule has escalation_threshold
-            for rule_ref in _get_rules_in_effect(sh):
-                rule_node = graph.get(rule_ref)
-                if (participates(rule_node)
-                        and "escalation_threshold" in rule_node.header):
-                    if "P" not in story_dims:
-                        story_dims.append("P")
-                    issues.append(Issue(
-                        node_id=scene_id, pass_num=3,
-                        rule_id="spidr.p-quantitative-rule",
-                        field="connections.rules_in_effect",
-                        severity=gate_severity("spidr.p-quantitative-rule", "inform"),
-                        reason=(
-                            f"scene references quantitative rule {rule_ref} "
-                            f"(escalation_threshold declared) — P dimension "
-                            f"triggered; verify that performance and functional "
-                            f"outcomes are specified in separate expected outcomes "
-                            f"or separate scenes (SPIDR P dimension)"
-                        ),
-                    ))
-                    break  # one inform per scene for P
+            # P: the scene is a fork inside this story — it leads to two or more
+            # participating scenes the story itself carries, so the user can go more
+            # than one way within it. A branch that belongs to another story is
+            # already split off and does not count. graph.targets reads leads_to
+            # from both ends of the edge, as the branching check does (BUG-C15).
+            paths = [t for t in graph.targets(scene_id, "leads_to")
+                     if t in story_scene_ids and participates(graph.get(t))]
+            if len(paths) >= 2:
+                if "P" not in story_dims:
+                    story_dims.append("P")
+                issues.append(Issue(
+                    node_id=scene_id, pass_num=3,
+                    rule_id="spidr.p-multiple-paths",
+                    field="connections.leads_to",
+                    severity=gate_severity("spidr.p-multiple-paths", "inform"),
+                    reason=(
+                        f"scene leads to {len(paths)} scenes in this story — P dimension "
+                        f"triggered; each path the user can take is a candidate "
+                        f"story of its own (SPIDR P dimension)"
+                    ),
+                ))
 
             # I: scene's object has depends_on
             obj_ref  = sh.get("object")
@@ -114,6 +115,28 @@ graph: "UniverseGraph", stories: dict[str, NodeFile],
                         f"may be covering a rules/policy split scenario (SPIDR R dimension)"
                     ),
                 ))
+
+            # R: a rule with a measurable bound (escalation_threshold) is a rule a first
+            # story can relax and a later one can enforce.
+            for rule_ref in scene_rules:
+                rule_node = graph.get(rule_ref)
+                if (participates(rule_node)
+                        and "escalation_threshold" in rule_node.header):
+                    if "R" not in story_dims:
+                        story_dims.append("R")
+                    issues.append(Issue(
+                        node_id=scene_id, pass_num=3,
+                        rule_id="spidr.r-quantitative-rule",
+                        field="connections.rules_in_effect",
+                        severity=gate_severity("spidr.r-quantitative-rule", "inform"),
+                        reason=(
+                            f"scene references quantitative rule {rule_ref} "
+                            f"(escalation_threshold declared) — R dimension "
+                            f"triggered; a first story can relax the bound and a "
+                            f"later one enforce it (SPIDR R dimension)"
+                        ),
+                    ))
+                    break  # one inform per scene
 
         # Story-level aggregate
         dim_count  = len(story_dims)
