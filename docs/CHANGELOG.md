@@ -10,6 +10,61 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — SPIDR is Mike Cohn's] — 2026-11-07
+
+The SPIDR gate now uses Mike Cohn's five splits: Spike, Paths, Interfaces, Data, Rules
+([source](https://www.mountaingoatsoftware.com/blog/five-simple-but-powerful-ways-to-split-user-stories)).
+It had read S as "Split" and P as "Performance", while `meta.invest-gate.yaml` already named
+Cohn's five, so the engine disagreed with itself. P is now a new check, for a story that carries
+more than one path through a fork; the quantitative-rule check that used to be P now counts as R.
+**Breaking under `docs/VERSIONING.md`:** a story that already triggered two dimensions in a spec
+repo can now reach three through P and be blocked. No reference universe is blocked; three carry
+a two-dimension soft signal and now say why in `decision_log`. `nsm-validate` exits 0 on WARN.
+
+### Added
+- **BR-SP8 `spidr.p-multiple-paths`** (inform): a scene that leads to two or more participating
+  scenes in the same story's `scenes[]`, so the user can go more than one way within it.
+  `leads_to` is read from both ends of the edge, as the branching check reads it (BUG-C15). A
+  retired target does not count, and neither does a branch into another story, which is already
+  split. Fixtures `test.spidr-p-multiple-paths` and `test.spidr-p-retired-path` (corpus is 133);
+  unit tests for a fork, a single path, a fork declared only through `follows_from`, a retired
+  path and a branch into another story.
+- `decision_log` entries on the three reference stories that carry a two-dimension soft signal:
+  `story.assault-on-castle-ravenloft` (Curse of Strahd), `story.design-validation`
+  (Requirements Conflict), and `story.validation-driven-iteration` (self-model; it already
+  carried a P + R soft signal under the old letters, with no entry). Any `decision_log` also
+  silences the scope-narrowing inform for an undocumented `follows_from`, so each story gains a
+  second entry giving that dependency's reason, taken from its own `entry_conditions`, rather
+  than silencing it by accident.
+
+### Changed
+- **`nsm/meta.spidr-gate.yaml` is version 2.0.** S is Spike (what the team must learn before it
+  can size the story; Pass 4 only, as Split was). P is Paths.
+- **BR-SP1 is `spidr.r-quantitative-rule`, dimension R.** A rule with `escalation_threshold` is a
+  measurable bound a first story can relax and a later one enforce, which is Cohn's rules split.
+  Same condition, same participation guard (BUG-C14). Fixtures renamed:
+  `test.spidr-p-quantitative` → `test.spidr-r-quantitative`, and
+  `test.spidr-p-dimension-retired-rule` → `test.spidr-r-dimension-retired-rule`. A story that
+  triggered both the quantitative check and more than two rules now counts one dimension (R), not
+  two (P and R).
+- The letters now match in `meta.story-taxonomy.yaml`, `meta.domain-vocabulary.yaml`,
+  `meta.reasoning-modules.yaml` (the Pass 4 module's S), `docs/BUSINESS-RULES.md`,
+  `docs/README.md`, `docs/AUTHORING.md`, the self-model's `rule.spidr-gate`, and the Plausible
+  README (its quantitative inform is now SPIDR R).
+- `tests/test_pass3_spidr.py` builds the real `UniverseGraph` rather than passing a dict, since
+  the P check reads `leads_to` through `graph.targets`.
+- Four fixtures' expectations move with the new P check: `test.branching-outcomes-required-fail`
+  and `-via-follows-from` (their fork's two targets are in the story, so P informs), and
+  `test.golden-requirements-conflict` and `test.golden-story-complete` (the new P informs, the
+  Requirements Conflict story's 1-dimension inform becoming a 2-dimension warn, and the
+  scope-narrowing informs the new `decision_log` entries answer).
+
+### Fixed
+- The self-model's `rule.spidr-gate` section heading and dimension lines showed `â€"` for each
+  dash (text that had been decoded with the wrong encoding); the rewritten lines use a real dash.
+
+---
+
 ## [Unreleased — the hooks and the merge gate tell the truth] — 2026-11-03
 
 The editor hook now shows Claude the findings it blocks on, and says so when it could not

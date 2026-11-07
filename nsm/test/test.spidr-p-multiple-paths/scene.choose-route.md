@@ -1,6 +1,6 @@
 ```json
 {
-  "id": "scene.perf-scene",
+  "id": "scene.choose-route",
   "type": "scene",
   "version": "1.0",
   "status": "active",
@@ -12,17 +12,16 @@
   "tags": ["test-corpus"],
   "connections": {
     "follows_from": [],
-    "leads_to": [],
+    "leads_to": ["scene.route-a", "scene.route-b"],
     "contrasts_with": [],
-    "rules_in_effect": ["rule.perf-threshold"]
+    "rules_in_effect": []
   }
 }
 ```
 
-# Scene: Performance Scene (Test Fixture)
+# Scene: Choose Route (Test Fixture)
 
-Scene that references rule.perf-threshold via rules_in_effect. That rule declares
-escalation_threshold, triggering the SPIDR P dimension on this scene.
+Scene that leads to two scenes: the character can reach the goal by either route. This is a fork, the structural signal for the SPIDR P (Paths) dimension.
 
 ## Setup
 Test fixture — not evaluated for prose quality.

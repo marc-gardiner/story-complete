@@ -1,11 +1,12 @@
-id: test.spidr-p-quantitative
+id: test.spidr-r-quantitative
 business_rule: [BR-SP1, BR-SP5]
 description: >
   Scene references a rule that declares escalation_threshold — triggering the
-  SPIDR P dimension (performance/quantitative split). Story has only the P
-  dimension triggered, so spidr.story-1-dimension fires (inform) on the story.
-  Primary test: BR-SP1 - escalation_threshold on a rules_in_effect rule triggers
-  spidr.p-quantitative-rule inform.
+  SPIDR R dimension (a measurable bound is a rule a first story can relax).
+  Story has only the R dimension triggered, so spidr.story-1-dimension fires
+  (inform) on the story. Primary test: BR-SP1 - escalation_threshold on a
+  rules_in_effect rule triggers spidr.r-quantitative-rule inform. Before SPIDR gate
+  spec 2.0 this was the P (Performance) check, in test.spidr-p-quantitative.
 pass_1_result: pass
 pass_2_result: pass
 pass_3_result: warn
@@ -25,12 +26,12 @@ informs:
     severity: inform
     reason: >
       scene references quantitative rule rule.perf-threshold
-      (escalation_threshold declared) — P dimension triggered; scene may
-      warrant splitting along the performance boundary (SPIDR P dimension)
+      (escalation_threshold declared) — R dimension triggered; a first story
+      can relax the bound and a later one enforce it (SPIDR R dimension)
   - node_id: story.perf-story
     pass: 3
     field: scenes
     severity: inform
     reason: >
-      story triggers 1 SPIDR dimension (P) — splitting opportunity; no action required
+      story triggers 1 SPIDR dimension (R) — splitting opportunity; no action required
       but splitting may improve delivery granularity (SPIDR 1-dimension inform)

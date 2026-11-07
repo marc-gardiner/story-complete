@@ -362,22 +362,22 @@ INVEST:
 
 SPIDR:
   definition: >
-    A story decomposition framework: Split, Performance, Interfaces, Data, Rules.
+    Mike Cohn's story decomposition framework: Spike, Paths, Interfaces, Data, Rules.
     In Story Complete, SPIDR is applied at the scene level — each dimension is triggered by
     a structural characteristic — and aggregated at the story level to produce a
     splitting signal. Full spec: nsm/meta.spidr-gate.yaml.
-  usage: ["SPIDR hard block", "story triggers 2 SPIDR dimensions", "SPIDR P dimension"]
+  usage: ["SPIDR hard block", "story triggers 2 SPIDR dimensions", "SPIDR R dimension"]
   dimensions:
     S: >
-      Split — can a scene be extracted as a standalone story? No structural proxy; Pass 4 only.
+      Spike — must the team learn something before it can size the story? No structural proxy; Pass 4 only.
     P: >
-      Performance — scene references a rule with escalation_threshold. Pass 3 structural check.
+      Paths — a scene leads to 2 or more scenes in the same story, so the user can go more than one way within it. Pass 3 structural check.
     I: >
       Interfaces — scene's object has depends_on declared. Pass 3 structural check.
     D: >
       Data — scene has more than 3 preconditions. Pass 3 structural check.
     R: >
-      Rules — scene references more than 2 rules_in_effect. Pass 3 structural check.
+      Rules — scene references more than 2 rules_in_effect, or a rule with escalation_threshold. Pass 3 structural check.
   escalation: >
     1 structural dimension triggered → inform (opportunity).
     2 structural dimensions → warn (soft block; splits recommended).

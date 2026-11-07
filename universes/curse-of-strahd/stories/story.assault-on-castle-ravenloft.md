@@ -27,6 +27,10 @@
     "curse-broken: The curse binding Barovia and Strahd is shattered",
     "barovia-freed: Barovia and its people are released from Strahd's dominion"
   ],
+  "decision_log": [
+    "SPIDR soft signal, P and R (2026-11-07, SPIDR gate spec 2.0): kept as one story. The forks are the campaign's finale: at the gate (enter, or attack too early) and at the end (Strahd defeated, the party consumed, Strahd redeemed). In a game campaign the branching endings are the content, and they share one approach through the castle, so splitting by path would cut one finale into four. R: approaching the castle runs several of Barovia's rules at once by design.",
+    "follows_from story.collect-the-artifacts and story.gather-the-allies: a state dependency, not a sequencing preference. The assault needs every artifact in hand (entry condition: scene.artifacts-assembled outcome all-artifacts-held) and the party ready to face Strahd."
+  ],
   "connections": {
     "follows_from": ["story.collect-the-artifacts", "story.gather-the-allies"],
     "leads_to": [],

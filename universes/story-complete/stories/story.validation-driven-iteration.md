@@ -40,6 +40,10 @@
     }
   ],
   "tags": ["story-complete", "product-governance"],
+  "decision_log": [
+    "SPIDR soft signal, P and R (2026-11-07, SPIDR gate spec 2.0): kept as one story. After Pass 3 the author goes on to telemetry validation or to the universe fixtures; each branch is one scene, and both are part of reaching a fully valid universe (see world_effects). R: scene.pass3-passed runs the validator's own governance rules at once by design; it is the scene that checks them.",
+    "follows_from story.spec-authoring: a state dependency, not a sequencing preference. Validation needs at least one schema-conformant node in the universe directory (entry condition), which is what spec authoring produces."
+  ],
   "connections": {
     "follows_from": ["story.spec-authoring"],
     "leads_to": ["story.export-and-consume"],
