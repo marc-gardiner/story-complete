@@ -16,5 +16,5 @@
 
 # Rule: Performance Threshold (Test Fixture)
 
-Rule that declares escalation_threshold — triggers SPIDR P dimension when
+Rule that declares escalation_threshold — triggers SPIDR R dimension when
 referenced by a scene's rules_in_effect.

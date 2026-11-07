@@ -136,6 +136,13 @@ warnings:
       story triggers 2 SPIDR dimensions (P, R) — soft split signal; consider splitting
       this story by dimension before merge (SPIDR 2-dimension warn)
 informs:
+  - node_id: scene.pass3-passed
+    pass: 3
+    field: connections.leads_to
+    severity: inform
+    reason: >
+      scene leads to 2 scenes in this story — P dimension triggered; each path
+      the user can take is a candidate story of its own (SPIDR P dimension)
   # Pass 3 — telemetry coverage (BR-T4). The self-model is product-spec, so it opts
   # in to observability; 0/97 is the honest current state, reported as one number
   # rather than 97 findings (ADR 0008). Specifics via --telemetry-gaps.
@@ -189,15 +196,6 @@ informs:
     reason: >
       story has scope-narrowing follows_from connections (story.export-and-consume) but no
       decision_log entry (scope-narrowing.undocumented)
-  - node_id: story.validation-driven-iteration
-    pass: 3
-    field: decision_log
-    severity: inform
-    reason: >
-      story has scope-narrowing follows_from connections (story.spec-authoring) but no
-      decision_log entry (scope-narrowing.undocumented)
-
-  # Pass 3 — SPIDR informs (advisory; no action required)
   - node_id: scene.node-drafted-with-ai
     pass: 3
     field: object.connections.depends_on

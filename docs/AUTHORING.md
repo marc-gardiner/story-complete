@@ -111,7 +111,7 @@ Both files live in the universe root directory (alongside `universe.*.md`). They
 Two meta-gate files define the INVEST and SPIDR quality checks run at Pass 3:
 
 - **`nsm/meta.invest-gate.yaml`** — INVEST gate spec. Checks I (Independent), N (Negotiable), V (Valuable), E (Estimatable), S (Small), T (Testable). Stories failing 3+ INVEST criteria trigger a Pass 3 warning.
-- **`nsm/meta.spidr-gate.yaml`** — SPIDR decomposition gate spec. Checks P (Performance), I (Interface), D (Data), R (Rules) dimensions. 3+ dimensions → hard block (forced split). Exactly 2 → soft block (split recommended; PM override via `decision_log`). 1 → inform only.
+- **`nsm/meta.spidr-gate.yaml`** — SPIDR decomposition gate spec. Mike Cohn's SPIDR: checks P (Paths), I (Interfaces), D (Data), R (Rules) from the graph; S (Spike) is Pass 4 only. 3+ dimensions → hard block (forced split). Exactly 2 → soft block (split recommended; PM override via `decision_log`). 1 → inform only.
 
 Run `python nsm/validate.py --universe {name}` to see all gate findings for a universe.
 

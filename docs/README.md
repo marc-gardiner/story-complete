@@ -418,11 +418,12 @@ Cross-file structural rules that require reading multiple nodes:
   - `invest.e-no-scenes` — block if `scenes[]` is empty
   - `invest.s-oversized` — warn if story has more than 7 scenes
   - `invest.t-no-adversarial` — warn if story has no scene with `coverage_role: adversarial` and no `contrasts_with` reference to one (legacy `scene_type` fallback honoured; genre-overridable via `adversarial_scene_required`)
-- **SPIDR gate** — structural proxies for 4 of 5 SPIDR dimensions (S requires prose analysis, Pass 4 only):
-  - `spidr.p-quantitative-rule` — inform if scene's `rules_in_effect` includes a rule with `escalation_threshold`
+- **SPIDR gate** — Mike Cohn's Spike, Paths, Interfaces, Data, Rules. Structural proxies for 4 of the 5 dimensions (S, the spike, requires prose analysis, Pass 4 only):
+  - `spidr.p-multiple-paths` — inform if a scene leads to 2 or more scenes in the same story (a fork: the user can go more than one way)
   - `spidr.i-interface-dependency` — inform if scene's object has `connections.depends_on` non-empty
   - `spidr.d-many-preconditions` — inform if scene has more than 3 preconditions
   - `spidr.r-multi-rule` — inform if scene has more than 2 `rules_in_effect`
+  - `spidr.r-quantitative-rule` — inform if scene's `rules_in_effect` includes a rule with `escalation_threshold` (counted as P, Performance, before gate spec 2.0)
   - Story-level SPIDR aggregation: 1 dimension = inform, 2 dimensions = warn (soft block), 3+ dimensions = block (hard block)
 
 ### Pass 4 — Universe Fixture Assertions
@@ -437,7 +438,7 @@ Pass 4 runs whenever Pass 2 did not fail — it is independent of Pass 3.
 Triggered explicitly via `nsm assess --invest story.X` or `nsm assess --spidr story.X`. Never a pipeline requirement and never a blocker. Modules are registered in `nsm/meta.reasoning-modules.yaml`. Each module is bounded: fixed input schema, temperature 0, declared max token budget, versioned prompt.
 
 - `module.invest-gate` — assesses all 6 INVEST criteria including N (Negotiable); uses scene headers only for token efficiency
-- `module.spidr-gate` — assesses all 5 SPIDR dimensions including S (Split candidate); uses full scene prose
+- `module.spidr-gate` — assesses all 5 SPIDR dimensions including S (Spike: what the team must learn first); uses full scene prose
 
 See `nsm/meta.invest-gate.yaml` and `nsm/meta.spidr-gate.yaml` for the full gate specifications.
 

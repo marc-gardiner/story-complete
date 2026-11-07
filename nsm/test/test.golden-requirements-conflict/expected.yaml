@@ -17,6 +17,13 @@ pass_4_result: pass
 
 failures: []
 warnings:
+  - node_id: story.design-validation
+    pass: 3
+    field: scenes
+    severity: warn
+    reason: >
+      story triggers 2 SPIDR dimensions (P, I) — soft split signal; the reason it
+      stays one story is in its decision_log (SPIDR 2-dimension warn)
   - node_id: scene.completeness-req-conflict-flagged
     pass: 3
     field: connections.contradicts[0]
@@ -49,14 +56,6 @@ informs:
       test-fixture universe — purpose-built to exercise specific validator
       behaviour; intentional violations or genre-specific checks are expected
       and do not represent authoring errors
-  - node_id: story.design-validation
-    pass: 3
-    field: decision_log
-    severity: inform
-    reason: >
-      story has scope-narrowing follows_from connections
-      (story.requirements-conflict-detection) but no decision_log entry
-      (scope-narrowing.undocumented)
   - node_id: scene.design-proposal-submitted
     pass: 3
     field: object.connections.depends_on
@@ -78,13 +77,13 @@ informs:
     reason: >
       scene's object declares depends_on — I dimension triggered; object has an interface
       dependency that may warrant splitting along the interface boundary (SPIDR I dimension)
-  - node_id: story.design-validation
+  - node_id: scene.design-proposal-submitted
     pass: 3
-    field: scenes
+    field: connections.leads_to
     severity: inform
     reason: >
-      story triggers 1 SPIDR dimension (I) — splitting opportunity; no action required
-      but splitting may improve delivery granularity (SPIDR 1-dimension inform)
+      scene leads to 2 scenes in this story — P dimension triggered; each path
+      the user can take is a candidate story of its own (SPIDR P dimension)
 
 # Nodes covered by this fixture (for documentation — the validator reads them from universes/):
 nodes:

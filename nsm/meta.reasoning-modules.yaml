@@ -117,7 +117,7 @@ planned_modules:
   - id: module.spidr-gate
     description: >
       On-demand SPIDR sizing gate for story nodes. Assesses all five SPIDR dimensions
-      (S, P, I, D, R) with qualitative LLM reasoning. The S dimension (Split) has no
+      (S, P, I, D, R) with qualitative LLM reasoning. The S dimension (Spike) has no
       structural proxy and is exclusively assessed here. P, I, D, R each have Pass 3
       structural checks; this module adds qualitative depth, computes acceptance criteria
       count (from prose), and generates structured split candidates.
@@ -152,7 +152,7 @@ planned_modules:
       - scenes_full_json: array of objects (full scene content including prose — needed for S and acceptance criteria)
       - character_json: object (character node JSON header)
       - dimension_letter: string (one of S, P, I, D, R)
-      - dimension_label: string (e.g., "Split")
+      - dimension_label: string (e.g., "Spike")
       - dimension_question: string (from meta.spidr-gate.yaml pass_4_check.question)
       - signals_list: string (formatted list from meta.spidr-gate.yaml pass_4_check.signals_to_consider)
     output_contract:

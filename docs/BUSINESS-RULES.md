@@ -128,15 +128,18 @@ Per-story checks against the INVEST criteria. Defined in `nsm/meta.invest-gate.y
 
 Per-scene complexity signals aggregated to story-level splitting recommendations. Defined in `nsm/meta.spidr-gate.yaml`.
 
+SPIDR is Mike Cohn's: **S**pike, **P**aths, **I**nterfaces, **D**ata, **R**ules. A spike has no structural signal, so S is Pass 4 only. Before SPIDR gate spec 2.0 the gate read P as Performance, and BR-SP1's quantitative-rule check counted as P; it now counts as R, because a measurable bound is a rule a first story can relax.
+
 | BR ID | Validator Rule ID | Dimension | Source | Sev | Condition | Fixture | Status |
 |---|---|---|---|---|---|---|---|
-| BR-SP1 | `spidr.p-quantitative-rule` | P — Performance | `meta.spidr-gate.yaml` | inform | Any `rules_in_effect` entry references a rule with `escalation_threshold` declared | `test.spidr-p-quantitative` | ACTIVE |
+| BR-SP1 | `spidr.r-quantitative-rule` | R — Rules | `meta.spidr-gate.yaml` | inform | Any `rules_in_effect` entry references a participating rule with `escalation_threshold` declared | `test.spidr-r-quantitative` | ACTIVE |
 | BR-SP2 | `spidr.i-interface-dependency` | I — Interfaces | `meta.spidr-gate.yaml` | inform | Scene's object declares non-empty `depends_on` | `test.spidr-story-hard-block` | ACTIVE |
 | BR-SP3 | `spidr.d-many-preconditions` | D — Data | `meta.spidr-gate.yaml` | inform | `len(preconditions) > 3` | `test.spidr-d-many-preconditions` | ACTIVE |
 | BR-SP4 | `spidr.r-multi-rule` | R — Rules | `meta.spidr-gate.yaml` | inform | `len(rules_in_effect) > 2` | `test.spidr-story-soft-block`, `test.spidr-story-hard-block` | ACTIVE |
 | BR-SP5 | `spidr.story-1-dimension` | aggregate | `meta.spidr-gate.yaml` | inform | Exactly 1 of P/I/D/R triggered across story's scenes | `test.spidr-d-many-preconditions` | ACTIVE |
 | BR-SP6 | `spidr.story-2-dimensions` | aggregate | `meta.spidr-gate.yaml` | warn | Exactly 2 of P/I/D/R triggered | `test.spidr-story-soft-block` | ACTIVE |
 | BR-SP7 | `spidr.story-3plus-dimensions` | aggregate | `meta.spidr-gate.yaml` | block | 3 or more of P/I/D/R triggered | `test.spidr-story-hard-block` | ACTIVE |
+| BR-SP8 | `spidr.p-multiple-paths` | P — Paths | `meta.spidr-gate.yaml` | inform | Scene leads to 2 or more participating scenes in the same story's `scenes[]` (`leads_to`, read from both ends of the edge, as the branching check reads it); a branch into another story is already split and does not count | `test.spidr-p-multiple-paths`, `test.spidr-p-retired-path` | ACTIVE |
 
 ---
 

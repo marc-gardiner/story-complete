@@ -6,7 +6,7 @@
   "status": "active",
   "owned_by": "story-complete-team",
   "category": "reliability",
-  "assertion": "Stories triggering 3 or more SPIDR dimensions (Performance, Interfaces, Data, Rules) across their scenes must be split before merging. Stories triggering exactly 2 dimensions receive a soft-block warning requiring a decision_log justification. Single-dimension stories receive an inform only.",
+  "assertion": "Stories triggering 3 or more SPIDR dimensions (Paths, Interfaces, Data, Rules) across their scenes must be split before merging. Stories triggering exactly 2 dimensions receive a soft-block warning requiring a decision_log justification. Single-dimension stories receive an inform only.",
   "applies_to": ["object.nsm-validator"],
   "review_frequency": "on-architecture-change",
   "escalation_threshold": 3,
@@ -19,21 +19,23 @@
 
 ## The World Physics
 
-SPIDR (Split, Performance, Interfaces, Data, Rules) answers the question INVEST S raises: not "is this story too large?" but "along which dimensions should it be split?" A story that spans multiple independent complexity dimensions is an integration story masquerading as a unit story. When it fails, the failure cannot be attributed cleanly.
+SPIDR (Mike Cohn's Spike, Paths, Interfaces, Data, Rules) answers the question INVEST S raises: not "is this story too large?" but "along which dimensions should it be split?" A story that spans multiple independent complexity dimensions is an integration story masquerading as a unit story. When it fails, the failure cannot be attributed cleanly.
 
 **The full assertion:** `{{self.assertion}}`
 
-## The Dimensions â€” Pass 3 Structural Signals
+## The Dimensions — Pass 3 Structural Signals
 
-**P â€” Performance:** A scene references a rule with `escalation_threshold` declared. The performance contract and the functional contract are separate concerns.
+SPIDR is Mike Cohn's split: Spike, Paths, Interfaces, Data, Rules.
 
-**I â€” Interfaces:** The scene's object declares `depends_on`. The story spans an object dependency boundary â€” an implicit integration test.
+**P — Paths:** A scene leads to two or more participating scenes in the same story. The user can go more than one way within the story, and each way is a candidate story of its own. A branch into another story is already split off.
 
-**D â€” Data:** A scene has more than 3 preconditions. The scene requires convergence of multiple accumulated world states.
+**I — Interfaces:** The scene's object declares `depends_on`. The story spans an object dependency boundary — an implicit integration test.
 
-**R â€” Rules:** A scene references more than 2 rules in `rules_in_effect`. The scene exercises multiple independent constraints simultaneously.
+**D — Data:** A scene has more than 3 preconditions. The scene requires convergence of multiple accumulated world states.
 
-**S â€” Split (Pass 4 only):** Whether a scene can be extracted as a standalone story. No structural proxy â€” requires prose analysis.
+**R — Rules:** A scene references more than 2 rules in `rules_in_effect`, or a rule with `escalation_threshold` declared. Several constraints at once, or a measurable bound, are rules a first story can relax and a later one enforce.
+
+**S — Spike (Pass 4 only):** Whether the team must learn something before it can size the story. No structural signal — it needs prose analysis.
 
 ## Severity Thresholds
 

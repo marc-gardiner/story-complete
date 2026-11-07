@@ -1,8 +1,9 @@
 id: meta.spidr-gate
-version: "1.0"
+version: "2.0"
 description: >
-  SPIDR sizing gate specification for Story Complete story nodes. SPIDR (Split, Performance,
-  Interfaces, Data, Rules) is a story decomposition framework. In Story Complete, SPIDR is
+  SPIDR sizing gate specification for Story Complete story nodes. SPIDR is Mike Cohn's
+  story-splitting framework: Spike, Paths, Interfaces, Data, Rules
+  (https://www.mountaingoatsoftware.com/blog/five-simple-but-powerful-ways-to-split-user-stories). In Story Complete, SPIDR is
   applied at the scene level to identify which complexity dimensions a scene spans,
   then aggregated at the story level to produce a story-splitting signal.
 
@@ -13,6 +14,10 @@ description: >
   Like INVEST, SPIDR is split across Pass 3 (deterministic) and Pass 4 (on-demand LLM).
   Four dimensions (P, I, D, R) have structural proxies checkable from JSON headers.
   The S dimension requires prose analysis and is Pass 4 only.
+
+  Version 2.0 follows Cohn's letters. Version 1.0 read S as Split and P
+  as Performance; its quantitative-rule check (now spidr.r-quantitative-rule) counted
+  as P and now counts as R, and P is the new paths check (spidr.p-multiple-paths).
 status: active
 owned_by: meta
 review_trigger: any new story splitting pattern that cannot be classified by the current dimension set; any change to the escalation thresholds
@@ -22,77 +27,78 @@ review_trigger: any new story splitting pattern that cannot be classified by the
 dimensions:
 
   S:
-    label: Split
+    label: Spike
     definition: >
-      Can any scene in the story be extracted as a standalone story without losing
-      narrative coherence? A scene is a Split candidate when its world_change is
-      meaningful to the character independently of the scenes that follow it —
-      when the character is materially better off after that scene regardless of
-      whether the story continues.
+      Must the team learn something before it can size or build this story? Cohn's
+      spike is a short research activity — a prototype, a technical probe, a question
+      put to a user — that turns an unknown into something the team can split.
+      Splitting the spike out lets the rest of the story be sized on facts.
     why_it_matters: >
-      Stories that cannot be split are monolithic deliveries. The S dimension asks
-      whether the story has a natural increment boundary — a point where partial value
-      is delivered. If it does, the team can ship that partial story first and deliver
-      the rest in a subsequent iteration.
+      A story carrying an unknown cannot be estimated, and an estimate made over an
+      unknown is a guess. The spike makes the unknown its own, small, timeboxed piece
+      of work, and the stories after it are sized on what it found.
 
     pass_3_check:
       id: spidr.s-no-structural-proxy
       note: >
-        There is no structural proxy for the S dimension. Whether a scene can be
-        extracted without losing coherence requires understanding the narrative intent
-        — which lives in the prose, not the JSON header. S is Pass 4 only.
+        There is no structural proxy for the S dimension. Whether a story carries an
+        unknown the team must resolve first lives in the prose — open questions,
+        unvalidated assumptions — not in the JSON header. S is Pass 4 only.
 
     pass_4_check:
       module: module.spidr-gate
       dimension: S
       question: >
-        Is there a scene in this story after which the character has already received
-        meaningful value — such that the story could end there and a follow-on story
-        could pick up from that world_change? Name the scene and the split boundary.
+        Is there something the team must learn before it can size or build this
+        story — a technical unknown, an untested assumption about the character, an
+        unproven integration? Name it, and the spike that would answer it.
       signals_to_consider:
-        - world_change entries on mid-story scenes that satisfy the character's primary need
-        - scenes whose world_change is referenced as an entry_condition by another story
-        - scenes with scene_type "resolution" that are not the final scene in the story
+        - scenes whose prose names an open question, an assumption or a "to be decided"
+        - objects or rules the story depends on whose status is draft or stub
+        - expected outcomes that cannot be stated precisely yet
 
   P:
-    label: Performance
+    label: Paths
     definition: >
-      Does any scene in the story invoke a rule with a quantitative threshold?
-      A scene that exercises a quantitative rule is in the P (Performance) dimension —
-      it has a testable bound that can be specified independently of the story's
-      functional logic. The performance contract and the functional contract are
-      different things and benefit from being specified and tested separately.
+      Does any scene in the story lead to two or more scenes that the same story
+      carries? Such a scene is a fork inside the story: the user can go more than one
+      way from it — Cohn's example is paying by card or by another wallet. Each path
+      is a candidate story of its own: deliver one path first, the others later. A
+      branch whose target belongs only to another story is already split off, so it
+      does not count.
     why_it_matters: >
-      Mixing performance requirements into functional scenes obscures both concerns.
-      A scene that simultaneously specifies what the system does AND how fast it does
-      it produces two independent failure modes that may confuse the eval result.
-      Performance isolation makes attribution clean.
+      A story that carries every path through a fork has to finish all of them before
+      any of them ships, and a failure on one path holds back the rest. Splitting by
+      path delivers the most common path first and attributes a failure to the path
+      it happened on.
 
     pass_3_check:
-      id: spidr.p-quantitative-rule
+      id: spidr.p-multiple-paths
       description: >
-        A scene references in rules_in_effect a rule node that declares an
-        escalation_threshold. The presence of escalation_threshold is the structural
-        signal that the rule is quantitative — it has a measurable bound, not just
-        a categorical assertion. This triggers the P dimension for the scene and,
-        by extension, for any story containing this scene.
-      field: connections.rules_in_effect (cross-ref to rule.escalation_threshold)
-      condition: >
-        any rule in scene.connections.rules_in_effect has escalation_threshold declared
+        The scene leads to two or more participating scenes listed in the same
+        story's scenes[]. leads_to is read from both ends of the edge — the scene's own connections.leads_to and the
+        follows_from of every scene pointing back at it — the same way the branching
+        check (branching.outcomes-required) finds a fork (BUG-C15). A retired target
+        does not count: it is not a path anyone can take.
+      field: connections.leads_to
+      condition: "the scene leads to 2 or more participating scenes in the same story's scenes[]"
       severity: inform
       message: >
-        scene references quantitative rule {rule_id} (escalation_threshold declared) —
-        P dimension triggered; verify that performance and functional outcomes are
-        specified in separate expected outcomes or separate scenes (SPIDR P dimension)
+        scene leads to {count} scenes in this story — P dimension triggered; each
+        path the user can take is a candidate story of its own (SPIDR P dimension)
       pass: 3
 
     pass_4_check:
       module: module.spidr-gate
       dimension: P
       question: >
-        Does this story's performance requirement belong in a separate story, or is it
-        tightly coupled to the functional outcome? Could a separate story exist that
-        exercises the same scenes but tests only the performance bound?
+        Which path through this story's forks would most users take first? Could that
+        path ship as its own story, with the other paths following as separate
+        stories?
+      signals_to_consider:
+        - scenes with two or more leads_to targets, and where each target goes
+        - contrasts_with connections between scenes that are alternative routes, not failures
+        - world_change entries that only some paths produce
 
   I:
     label: Interfaces
@@ -199,6 +205,25 @@ dimensions:
         rule-isolated decomposition (SPIDR R dimension)
       pass: 3
 
+    pass_3_check_quantitative:
+      id: spidr.r-quantitative-rule
+      description: >
+        A scene references in rules_in_effect a participating rule that declares an
+        escalation_threshold. The threshold is the structural signal that the rule
+        has a measurable bound — a response time, a limit, a rate. A first story can
+        relax the bound and a later one enforce it, which is Cohn's rules split. Until
+        version 2.0 this check counted as P (Performance).
+      field: connections.rules_in_effect (cross-ref to rule.escalation_threshold)
+      condition: >
+        any participating rule in scene.connections.rules_in_effect has
+        escalation_threshold declared
+      severity: inform
+      message: >
+        scene references quantitative rule {rule_id} (escalation_threshold declared) —
+        R dimension triggered; a first story can relax the bound and a later one
+        enforce it (SPIDR R dimension)
+      pass: 3
+
     pass_4_check:
       module: module.spidr-gate
       dimension: R
@@ -276,11 +301,19 @@ story_aggregation:
 
 pass_3_rules:
   # Collected for the validator — same content as per-dimension pass_3_check blocks
-  - id: spidr.p-quantitative-rule
+  - id: spidr.p-multiple-paths
     dimension: P
     scope: scene
+    field: connections.leads_to
+    condition: "the scene leads to 2 or more participating scenes in the same story (leads_to, both ends)"
+    severity: inform
+    pass: 3
+
+  - id: spidr.r-quantitative-rule
+    dimension: R
+    scope: scene
     field: "connections.rules_in_effect (cross-ref rule.escalation_threshold)"
-    condition: "any rules_in_effect entry references a rule with escalation_threshold"
+    condition: "any rules_in_effect entry references a participating rule with escalation_threshold"
     severity: inform
     pass: 3
 

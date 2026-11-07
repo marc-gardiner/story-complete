@@ -105,7 +105,10 @@ warnings:
 | `test.spidr-d-many-preconditions` | 3 | One scene has 4 preconditions (threshold is 3) — SPIDR D dimension; single dimension = inform only | Pass 3 warn |
 | `test.spidr-story-soft-block` | 3 | Story triggers SPIDR D (4 preconditions) and R (3 rules_in_effect) — two dimensions means a soft block | Pass 3 warn |
 | `test.spidr-story-hard-block` | 3 | Story triggers SPIDR I (depends_on), D (4 preconditions), and R (3 rules_in_effect) — three dimensions means a hard block | Pass 3 fail |
-| `test.spidr-p-dimension-retired-rule` | 3 | Scene references a deprecated rule declaring `escalation_threshold` — a retired rule must not trigger the SPIDR P dimension | Pass 3 warn (INVEST T only) |
+| `test.spidr-r-dimension-retired-rule` | 3 | Scene references a deprecated rule declaring `escalation_threshold` — a retired rule must not trigger the SPIDR R dimension | Pass 3 warn (INVEST T only) |
+| `test.spidr-r-quantitative` | 3 | Scene references a rule declaring `escalation_threshold` — SPIDR R dimension (a measurable bound a first story can relax); single dimension = inform only | Pass 3 warn |
+| `test.spidr-p-multiple-paths` | 3 | A scene leads to two scenes in the same story — a fork, SPIDR P (Paths) dimension; single dimension = inform only | Pass 3 warn |
+| `test.spidr-p-retired-path` | 3 | A scene leads to two scenes in the story, one deprecated — a retired scene is not a path, so SPIDR P must not fire | Pass 2 warn (retired reference), Pass 3 warn (INVEST T only) |
 | `test.spidr-i-dimension-retired-object` | 3 | A scene's object is deprecated and still declares `depends_on` — a retired object must not trigger the SPIDR I dimension | Pass 3 warn (INVEST T only) |
 | `test.genre-check-override` | 3 | A genre override downgrades `contradicts_unresolved` from block to warning | Pass 3 warn |
 | `test.as-of-milestone` | 1, 3 | `--as-of` milestone validation overrides future-milestone nodes to stub | Pass 1 warn, Pass 3 warn |

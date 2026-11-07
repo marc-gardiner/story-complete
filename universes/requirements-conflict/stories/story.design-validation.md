@@ -19,6 +19,10 @@
   "world_effects": [
     "Either the design is approved and engineering may proceed to implementation, or a breach report is on record and the design must be revised before re-submission"
   ],
+  "decision_log": [
+    "SPIDR soft signal, P and I (2026-11-07, SPIDR gate spec 2.0): kept as one story. The fork after the proposal is the story's own result: the design is accepted, or a freshness breach is recorded (see world_effects), and the breach branch is its adversarial case. Splitting by path would leave the acceptance path with no failure case. I: the scenes cross object dependencies because checking a design against its requirements is what this contract story exercises.",
+    "follows_from story.requirements-conflict-detection: a state dependency, not a sequencing preference. A design can only be validated against requirements that are approved with no unresolved conflicts (entry condition), which is what conflict detection produces."
+  ],
   "connections": {
     "follows_from": ["story.requirements-conflict-detection"],
     "leads_to": [],

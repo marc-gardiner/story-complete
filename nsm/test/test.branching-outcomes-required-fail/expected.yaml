@@ -22,3 +22,21 @@ failures:
       world_change[] (branching.outcomes-required)
 
 warnings: []
+
+# SPIDR P (Paths, gate spec 2.0): the fork's two targets are both in the story, so the
+# story carries two paths — an inform on the fork and the story's 1-dimension inform.
+informs:
+  - node_id: scene.fork-scene
+    pass: 3
+    field: connections.leads_to
+    severity: inform
+    reason: >
+      scene leads to 2 scenes in this story — P dimension triggered; each path
+      the user can take is a candidate story of its own (SPIDR P dimension)
+  - node_id: story.test-story
+    pass: 3
+    field: scenes
+    severity: inform
+    reason: >
+      story triggers 1 SPIDR dimension (P) — splitting opportunity; no action required
+      but splitting may improve delivery granularity (SPIDR 1-dimension inform)

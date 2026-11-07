@@ -1,0 +1,35 @@
+id: test.spidr-p-multiple-paths
+business_rule: [BR-SP8, BR-SP5]
+description: >
+  A scene leads to two participating scenes — a fork, so the user can go more
+  than one way. That triggers the SPIDR P dimension (Cohn's Paths). The story
+  has only the P dimension triggered, so spidr.story-1-dimension fires (inform).
+  Primary test: BR-SP8 - a scene leading to 2+ participating scenes triggers
+  spidr.p-multiple-paths inform.
+pass_1_result: pass
+pass_2_result: pass
+pass_3_result: warn
+failures: []
+warnings:
+  - node_id: story.paths-story
+    pass: 3
+    field: scenes[*].coverage_role
+    severity: warn
+    reason: >
+      story has no adversarial scene and no contrasts_with reference to one
+      (INVEST T criterion)
+informs:
+  - node_id: scene.choose-route
+    pass: 3
+    field: connections.leads_to
+    severity: inform
+    reason: >
+      scene leads to 2 scenes — P dimension triggered; each path the user can
+      take is a candidate story of its own (SPIDR P dimension)
+  - node_id: story.paths-story
+    pass: 3
+    field: scenes
+    severity: inform
+    reason: >
+      story triggers 1 SPIDR dimension (P) — splitting opportunity; no action required
+      but splitting may improve delivery granularity (SPIDR 1-dimension inform)
