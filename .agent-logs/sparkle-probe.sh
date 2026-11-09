@@ -1,0 +1,184 @@
+#!/usr/bin/env bash
+# sparkle-probe.sh — Sparkle consolidated environment probe.
+#
+# Read-only. Runs the entire init/discovery gather in ONE invocation so the
+# whole sequence costs at most a single permission prompt instead of one per
+# compound command. /sparkle:ignite runs this after pre-provisioning permission
+# patterns (see commands/ignite.md Step 0); it runs with no prompt when the
+# project has `permissions.defaultMode: "auto"` set (see
+# context/ignite/permissions-setup.md) — otherwise it prompts once like any
+# other bash call.
+#
+# Output is a flat, grep-friendly `KEY: value` / `SECTION ===` report. It never
+# writes to the repo and never exits non-zero — every probe is best-effort and
+# failures degrade to an empty/`(none)` value so the caller can always parse it.
+# The last section, `=== QUALITY ===`, lists the quality configs the project already has
+# (`covered: <dimension-id> <path>`), for ignite's topology step.
+#
+# Usage: bash .agent-logs/sparkle-probe.sh [metadata_branch]
+#   metadata_branch defaults to the remote HEAD branch, else `main`.
+
+set +e  # never abort the probe on a failed sub-probe
+q() { "$@" 2>/dev/null; }   # quiet runner
+
+echo "Sparkle-PROBE v1"
+echo "probe_time_epoch: $(q date +%s)"
+
+# ---- GIT base ----
+echo "=== GIT ==="
+if q git rev-parse --is-inside-work-tree | grep -q true; then
+  echo "is_git_repo: true"
+  echo "repo_root: $(q git rev-parse --show-toplevel)"
+  echo "repo_name: $(basename "$(q git rev-parse --show-toplevel)")"
+  echo "current_branch: $(q git branch --show-current)"
+  echo "remote_url: $(q git remote get-url origin || echo '(none)')"
+  # default branch (origin/HEAD target), falling back to main
+  defbranch="$(q git symbolic-ref --quiet refs/remotes/origin/HEAD | sed 's#refs/remotes/origin/##')"
+  [ -z "$defbranch" ] && defbranch="main"
+  echo "default_branch: $defbranch"
+else
+  echo "is_git_repo: false"
+fi
+
+META="${1:-$defbranch}"
+[ -z "$META" ] && META="main"
+echo "assumed_metadata_branch: $META"
+
+# ---- Clean-tree gate (invariant 7): uncommitted Sparkle edits in THIS worktree ----
+echo "=== STATUS ==="
+echo "porcelain_sparkle:"
+q git status --porcelain -- .sparkle/ | sed 's/^/  /'
+echo "porcelain_all_count: $(q git status --porcelain | wc -l | tr -d ' ')"
+
+# ---- Synchronous fetch (mutating command policy) ----
+echo "=== FETCH ==="
+if q git remote get-url origin >/dev/null; then
+  q git fetch origin --prune >/dev/null 2>&1 && echo "fetched: true" || echo "fetched: false (offline or no access)"
+else
+  echo "fetched: false (no remote)"
+fi
+
+# ---- In-flight work (local + remote) ----
+echo "=== INFLIGHT ==="
+echo "local_branches:"
+q git branch --list "feature/*" "chore/*" "task/*" --format='  %(refname:short)'
+echo "remote_branches:"
+q git for-each-ref --format='  %(refname:short)' refs/remotes/origin/feature refs/remotes/origin/chore refs/remotes/origin/task 2>/dev/null
+# broader remote glob (covers nested names)
+q git ls-remote --heads origin "feature/*" "chore/*" "task/*" 2>/dev/null | awk '{print "  remote: "$2}'
+
+echo "=== WORKTREES ==="
+q git worktree list --porcelain | sed 's/^/  /'
+
+# ---- Sparkle presence / structure version ----
+echo "=== MB ==="
+[ -d .sparkle ] && echo "sparkle_exists: true" || echo "sparkle_exists: false"
+[ -f CLAUDE.md ] && echo "claude_md_exists: true" || echo "claude_md_exists: false"
+[ -f .sparkle/sparkle-config.md ] && echo "project_config_present: true" || echo "project_config_present: false"
+[ -f .github/CODEOWNERS ] && echo "codeowners_present: true" || echo "codeowners_present: false"
+[ -f .sparkle/c4/c4-glossary.md ] && echo "c4_glossary_present: true" || echo "c4_glossary_present: false"
+
+# ---- Codebase maturity (greenfield vs brownfield classification) ----
+echo "=== MATURITY ==="
+src_count=$(q find . -type f \( -name '*.py' -o -name '*.ts' -o -name '*.tsx' -o -name '*.js' -o -name '*.jsx' -o -name '*.go' -o -name '*.rs' -o -name '*.java' -o -name '*.rb' -o -name '*.php' -o -name '*.cs' -o -name '*.vue' \) -not -path '*/.git/*' -not -path '*/node_modules/*' -not -path '*/.venv/*' -not -path '*/bin/*' -not -path '*/obj/*' | wc -l | tr -d ' ')
+echo "source_file_count: ${src_count:-0}"
+echo "commit_count: $(q git rev-list --count HEAD || echo 0)"
+echo "contributor_count: $(q git log --format='%ae' | sort -u | wc -l | tr -d ' ')"
+
+# ---- PR CLI availability + auth (provider detection) ----
+echo "=== PRCLI ==="
+if command -v gh >/dev/null 2>&1; then
+  q gh auth status >/dev/null 2>&1 && echo "gh: authed" || echo "gh: present-unauthed"
+else echo "gh: absent"; fi
+command -v glab >/dev/null 2>&1 && echo "glab: present" || echo "glab: absent"
+command -v bb   >/dev/null 2>&1 && echo "bb: present"   || echo "bb: absent"
+
+# ---- Ecosystem manifests (for dev-tool permission patterns) ----
+echo "=== ECOSYSTEM ==="
+for m in package.json tsconfig.json pyproject.toml setup.py requirements.txt go.mod Cargo.toml pom.xml build.gradle Gemfile composer.json; do
+  [ -f "$m" ] && echo "manifest: $m"
+done
+# .NET keeps its project files in subfolders, so these are found up to four folders down, build
+# output and installed packages skipped: one line each, sorted, paths without a leading ./
+# (context/ignite/sbom-init.md's .NET row; docs/quality-programme-design.md § 40).
+q find . -maxdepth 4 \( -name bin -o -name obj -o -name .git -o -name node_modules \) -prune -o -type f \
+  \( -name '*.sln' -o -name '*.slnx' -o -name '*.csproj' -o -name '*.fsproj' -o -name '*.vbproj' \
+     -o -name Directory.Packages.props -o -name Directory.Build.props -o -name Directory.Build.targets \
+     -o -name packages.config \) -print | sed 's#^\./##' | LC_ALL=C sort | sed 's/^/manifest: /'
+# web/UI surface signal (for E2E offer)
+{ [ -f package.json ] || q find . -maxdepth 2 -name '*.html' -not -path '*/.git/*' | grep -q .; } && echo "web_surface: likely" || echo "web_surface: unlikely"
+
+# ---- What the project already covers outside Sparkle (ROADMAP.md Phase 87 Wave 3c;
+# docs/quality-programme-design.md § 26). One `covered: <dimension-id> <path>` line per config
+# found, so ignite's topology proposal says "covered outside Sparkle by <path>" instead of
+# "nothing checks it yet". A config file says a tool is set up; it is never a reading, so this
+# only prints. File names are the tools' own documented ones (§ 26 cites each).
+echo "=== QUALITY ==="
+qfound=0
+covered() { echo "covered: $1 ${2#./}"; qfound=1; }
+has() { [ -f "$1" ] && q grep -qE "$2" "$1"; }
+lint() { covered readability-complexity "$1"; covered code-smells "$1"; }
+
+# diff-coverage: coverage.py's own files, its sections in shared ones; a jest, vitest, nyc or
+# c8 config only when it sets a threshold; Codecov's file in any of its three folders.
+for f in .coveragerc .coveragerc.toml; do [ -f "$f" ] && covered diff-coverage "$f"; done
+for f in setup.cfg tox.ini; do has "$f" '^\[coverage:' && covered diff-coverage "$f"; done
+has pyproject.toml '^\[tool\.coverage' && covered diff-coverage pyproject.toml
+for f in jest.config.js jest.config.ts jest.config.mjs jest.config.mts jest.config.cjs jest.config.cts jest.config.json; do
+  has "$f" 'coverageThreshold' && covered diff-coverage "$f"
+done
+for f in vitest.config.ts vitest.config.mts vitest.config.cts vitest.config.js vitest.config.mjs vitest.config.cjs \
+         vite.config.ts vite.config.mts vite.config.cts vite.config.js vite.config.mjs vite.config.cjs; do
+  has "$f" 'thresholds' && covered diff-coverage "$f"
+done
+for f in .nycrc .nycrc.json .nycrc.yaml .nycrc.yml nyc.config.js nyc.config.cjs nyc.config.mjs .c8rc .c8rc.json; do
+  has "$f" 'check-coverage|checkCoverage' && covered diff-coverage "$f"
+done
+has package.json '"(coverageThreshold|check-coverage|checkCoverage)"' && covered diff-coverage package.json
+for d in . dev .github; do
+  for f in codecov.yml .codecov.yml; do [ -f "$d/$f" ] && covered diff-coverage "$d/$f"; done
+done
+
+# supply-chain: Dependabot's file (only in .github/), and Renovate's file names.
+[ -f .github/dependabot.yml ] && covered supply-chain .github/dependabot.yml
+for f in renovate.json renovate.jsonc renovate.json5 .github/renovate.json .github/renovate.jsonc .github/renovate.json5 \
+         .gitlab/renovate.json .gitlab/renovate.jsonc .gitlab/renovate.json5 .renovaterc .renovaterc.json .renovaterc.jsonc .renovaterc.json5; do
+  [ -f "$f" ] && covered supply-chain "$f"
+done
+
+# readability-complexity and code-smells: a linter's config. ESLint (flat and eslintrc), Ruff,
+# flake8, Pylint, golangci-lint, RuboCop.
+for f in eslint.config.js eslint.config.mjs eslint.config.cjs eslint.config.ts eslint.config.mts eslint.config.cts \
+         .eslintrc.js .eslintrc.cjs .eslintrc.yaml .eslintrc.yml .eslintrc.json \
+         ruff.toml .ruff.toml .flake8 pylintrc .pylintrc pylintrc.toml .pylintrc.toml \
+         .golangci.yml .golangci.yaml .golangci.toml .golangci.json .rubocop.yml; do
+  [ -f "$f" ] && lint "$f"
+done
+has package.json '"eslintConfig"' && lint package.json
+has pyproject.toml '^\[tool\.(ruff|pylint)' && lint pyproject.toml
+for f in setup.cfg tox.ini; do has "$f" '^\[(flake8\]|pylint\.)' && lint "$f"; done
+
+# The api surface: an OpenAPI (or Swagger 2.0) document, found by the
+# root field the specification requires, in the first 4 KB of any JSON or YAML file. The field
+# must carry its version (openapi 3.x, swagger "2.0") and, in JSON, sit at the root's indent
+# (at most 4 columns, or just after the opening brace): a package.json depending on the npm
+# `swagger` package, or a YAML `swagger:` settings block, is not an API document (bug hunt
+# 2026-11-06, BUG-255). It covers no dimension: the document is what Sparkle's own
+# api-compatibility and interoperability checkers read (docs/quality-programme-design.md § 45),
+# so ignite proposes them for it rather than calling them covered. scripts/lib/api-spec.sh
+# holds the same two oas_re lines (tests/scripts/api-spec-lint.test.sh keeps them equal).
+oas_re="^(openapi:[[:space:]]*['\"]?3\.|swagger:[[:space:]]*['\"]?2\.0)"
+oas_re="$oas_re|^(\{[[:space:]]*|[[:space:]]{0,4})\"(openapi\"[[:space:]]*:[[:space:]]*\"3\.|swagger\"[[:space:]]*:[[:space:]]*\"2\.0\")"
+oas=$(q find . -maxdepth 4 \( -name .git -o -name node_modules -o -name .venv -o -name vendor \) -prune -o \
+        -type f \( -name '*.json' -o -name '*.yaml' -o -name '*.yml' \) -print | sed 's#^\./##' | LC_ALL=C sort |
+      while IFS= read -r f; do
+        head -c 4096 "$f" 2>/dev/null | grep -qE "$oas_re" && printf '%s\n' "$f"
+      done)
+if [ -n "$oas" ]; then
+  while IFS= read -r f; do
+    echo "surface: api $f"
+  done <<< "$oas"
+fi
+[ "$qfound" = 0 ] && echo "covered: (none)"
+
+echo "=== END ==="

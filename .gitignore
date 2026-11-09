@@ -34,3 +34,6 @@ universes/**/*.jsonl
 
 # Local health check reports
 health-checks/
+
+# Sparkle advisory cache (never synced)
+.sparkle/.local/
