@@ -40,7 +40,7 @@ team:
 
 Opt-in spec gate (ROADMAP.md Phase 18a). Empty or absent means off.
 
-- **universe_path**:
+- **universe_path**: universes/story-complete
 
 ## Scout
 
