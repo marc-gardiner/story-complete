@@ -155,10 +155,10 @@ nsm-mcp
 ## Sources
 | Question | State | Source | Checked |
 |---|---|---|---|
-| purpose | derived | README.md, docs/PRINCIPLES.md, CLAUDE.md | blob 94946e0fec2b, blob 483efd32a5b0, blob 20fb1ccb32e9 |
+| purpose | derived | README.md, docs/PRINCIPLES.md, CLAUDE.md | blob 94946e0fec2b, blob 483efd32a5b0, blob dd46832a39ac |
 | personas | derived | docs/VISION.md, docs/DEVELOPER-EXPERIENCE.md | blob 8b6d3bed416c, blob 5faa673eea5f |
-| principles | derived | docs/PRINCIPLES.md, CLAUDE.md | blob 483efd32a5b0, blob 20fb1ccb32e9 |
-| architecture | derived | docs/ARCHITECTURE.md, CLAUDE.md | blob 80655be65571, blob 20fb1ccb32e9 |
+| principles | derived | docs/PRINCIPLES.md, CLAUDE.md | blob 483efd32a5b0, blob dd46832a39ac |
+| architecture | derived | docs/ARCHITECTURE.md, CLAUDE.md | blob 80655be65571, blob dd46832a39ac |
 | layout | value | git ls-files | 2026-11-11 |
 | testing | value | tests/conftest.py, tests/bughunt_gate.py, nsm/test/README.md, nsm/test/CORPUS.yaml, .github/workflows/validate.yml, requirements-dev.txt | blob bfbdfc6885c1, blob fbd2378808c8, blob affbfa557927, blob 909c8415b16a, blob a7cedb40a4e6, blob 4273acdc8aa0 |
 | stack | value | pyproject.toml, requirements.txt, requirements-dev.txt, .github/workflows/validate.yml, .github/workflows/release.yml, action.yml | blob 36e4e9d268ab, blob 9ae0ed6843bf, blob 4273acdc8aa0, blob a7cedb40a4e6, blob 7f821e2a7ad0, blob 4d49c882c52b |
