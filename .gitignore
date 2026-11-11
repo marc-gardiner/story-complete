@@ -34,3 +34,5 @@ universes/**/*.jsonl
 
 # Local health check reports
 health-checks/
+
+.sparkle/.local/
