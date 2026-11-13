@@ -26,6 +26,8 @@ None — the Guard & Recovery Log has no entries; the commit guard passed the ph
 ### Extractable Learnings
 - **[data-validation]** (tools/): Accept a user-given universe or folder name only when it equals the name of a direct child of the root (`name in {p.name for p in root.iterdir() if p.is_dir()}`); never by joining it onto the root and calling `is_dir()`, which lets `""`, `"."`, `"a/.."` and, on Windows, a trailing space or dot through. [iter-log tdd-init-impl-project-phase-1-iter-1] [iter-log tdd-init-impl-project-phase-1-iter-2]
 
+- **[conventions]** (pull requests): A PR title uses this project's commit conventions and vocabulary: Conventional Commits `type(scope): summary`, with `type` from the project's list (feat, fix, docs, test, refactor, risk, chore), `scope` taken from the scopes the project already uses (CLAUDE.md § Git Commit Conventions and recent merged PR titles: validator, hooks, ci, continuity, deps, the node types), and the summary in the domain's canonical terms (`nsm/meta.domain-vocabulary.yaml`); never a scope the project has never used, such as `tools` in #198. [Marc's review of PR #198 and #199, 2026-11-13]
+
 ### Technical Debt & Future Work
 - **An OSError after the up-front checks is not caught** — a read-only or full output disk prints a Python traceback and can leave `story-spec/` with one new file and one stale one, so an implementation session reads a mixed export without knowing it. [standards run 4, Major, fault-tolerance]
 - **`CLAUDE.md` presence is checked with `exists()`, not `is_file()`** — a folder named `CLAUDE.md` in the project counts as "exists, left unchanged", so the project gets no template and the message says it is fine. [mutant tools/init_impl_project.py:79]
