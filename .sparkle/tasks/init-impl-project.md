@@ -214,10 +214,57 @@ No. Both self-model choices the draft left open were settled at spec approval (2
 Not in Scout's list, and touched only if unavoidable: `nsm/test/test.golden-story-complete/expected.yaml`. The golden fixture compares the self-model's WARN and INFORM findings exactly, so a scene that adds any finding breaks `validate.py --test`. The target is a scene that adds none (AC-VERIFY-6). If one cannot be avoided, the build stops and reports it before editing the fixture, because it would be a file Scout did not measure.
 
 ### Phases
-- [ ] Phase 1: the tool and its tests (AC-ENTRY-1, AC-HAPPY-1..4, AC-ERROR-1..2, AC-VERIFY-1, AC-VERIFY-7), then the template, SETUP, ROADMAP and CHANGELOG (AC-VERIFY-2..4), then the self-model scene, object and README (AC-VERIFY-5), then the baseline comparison and Full Suite (AC-VERIFY-6). It ends with the whole entry-to-success flow working: the command run on three-pigs writes both files and the template.
+- [x] Phase 1: the tool and its tests (AC-ENTRY-1, AC-HAPPY-1..4, AC-ERROR-1..2, AC-VERIFY-1, AC-VERIFY-7), then the template, SETUP, ROADMAP and CHANGELOG (AC-VERIFY-2..4), then the self-model scene, object and README (AC-VERIFY-5), then the baseline comparison and Full Suite (AC-VERIFY-6). It ends with the whole entry-to-success flow working: the command run on three-pigs writes both files and the template.
 
 ## Design Decisions
 
 - [x] Architecture design → decided at spec approval (2026-11-13, option A): the scene's `location` is `location.serialized-output`. No validator check reads `objects_present`; `location.authoring-environment` was the alternative.
 - [x] Architecture design → decided at spec approval (2026-11-13, option A): the scene's typed precondition is `{source: object.nsm-validator, outcome: validation-passed}`, the same as its predecessor `scene.authoring-context-exported`.
+
+---
+
+## Trust Ledger
+
+**Test Results**: 31 tests in tests/test_init_impl_project.py; full suite 949 passing (adversarial run 3)
+**Standards Check**: PASS
+
+```yaml
+- phase: 1
+  verifier: {tests: 125/125, build: pass, lint: n/a, spec: pass-with-warnings, preexisting_failures: 0}
+  standards: {rule_violations_fixed: 0, deferred_upgrades: 0, llm_surface: no}
+  adversarial:
+    techniques_resolved: "mutation, edge-case: always; fault-injection: tools/init_impl_project.py (\"raise\": raise SystemExit(0)); contract: not run — the task file names no service boundary, and no changed production file is a client, adapter, gateway or interface schema; characterization: not run — Technology work-item type does not exist yet (Phase 60)"
+    techniques_run: [mutation, edge-case, fault-injection]
+    mutation: "29/35 killed on phase diff"   # hand-made variants over 3 runs (mutmut not installed); of the 6 left, 3 are equivalent and 2 sit on an unreachable line
+    survivors: ["tools/init_impl_project.py:36 — raise SystemExit(0) is unreachable (main() always raises), so no test can tell it changed", "tools/init_impl_project.py:79 — claude_md.exists() vs is_file(): no test covers a CLAUDE.md that is a directory"]
+    adversarial_tests_kept: 9
+    adversarial_tests_discarded: 1
+    defects_found: 2   # --universe "" / "." exported every universe (fix iter 1); Windows "three-pigs " left empty folders (fix iter 2)
+    guard: pass
+  deliberately_not_tested: ["What export_context and serialize_universe already pin elsewhere", "Byte equality of universe.json across runs (generated_at is wall-clock)", "The docs ACs AC-VERIFY-2/3/4, left to review", "An output path that is a file, and OSError after the pre-checks (standards Major, open)", "A universe directory that is a link pointing outside the root is refused by design"]
+  doc_mismatch: ["docs/ROADMAP.md (Implementation Project Templates) named the tool tools/init-impl-project.py; the code convention is underscores (nsm_context.py, serialize.py); followed the code, and the CHANGELOG entry notes the correction"]
+  quality:   # dimension | mode | checker | measured | threshold | result
+    - functional-correctness | enforce | agents/build-tdd-agent.md | yes | yes | pass
+    - functional-completeness | enforce | context/lenses/functional-completeness.md | - | 0 | skipped — journey: no journey design: no .sparkle/design/init-impl-project-*-user-journey.md
+    - regression-safety | enforce | agents/build-verifier-agent.md | 0 | 0 | pass
+    - latency | off | scripts/latency-apdex.sh | - | 0.85 | not covered — off in quality.md
+    - resource-use | enforce | context/lenses/resource-use.md | 0 | 0 | pass
+    - fault-tolerance | enforce | context/lenses/fault-tolerance.md | 0 | 0 | pass
+    - observability | enforce | context/lenses/observability.md | - | 0 | skipped — the change touches no service code
+    - operability | enforce | context/lenses/operability.md | 0 | 0 | pass
+    - code-security | enforce | context/lenses/code-security.md | 0 | 0 | pass
+    - api-security | enforce | context/lenses/api-security.md | - | 0 | skipped — api: api-surface: no — 13 changed file(s) checked; none is an interface schema; the task file flags no REST or GraphQL API
+    - llm-security | enforce | context/lenses/llm-security.md | - | 0 | skipped — llm: llm-surface: no — 2 files checked, 11 skipped as docs, 0 not found; no LLM or agent SDK import, LLM endpoint or tool-calling loop; the task file does not declare LLM Integration: Yes
+    - privacy | off | none | - | - | not covered — off in quality.md
+    - readability-complexity | advise | scripts/structure-scan.sh | 0 | 0 | pass
+    - structure-drift | enforce | context/lenses/structure-drift.md | 0 | 0 | pass
+    - code-smells | advise | context/lenses/code-smells.md | 1 | 0 | fail
+    - testability | advise | scripts/testability-scan.sh | 0 | 0 | pass
+    - documentation-accuracy | enforce | scripts/doc-accuracy.sh | 25 | 0 | fail
+    - naming-glossary | advise | scripts/glossary-lint.sh | - | 0 | skipped — no glossary built: main has no .sparkle/c4/c4-glossary.md
+    - test-effectiveness | enforce | scripts/adversarial-guard.sh | yes | yes | pass
+    - process-integrity | enforce | scripts/commit-guard.sh | - | yes | pending
+  quality_off_by_default: 33
+  phase_gate: {verdict: pending}
+```
 

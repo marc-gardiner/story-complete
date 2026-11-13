@@ -239,39 +239,32 @@ Run a full graph integrity check after:
 
 An implementation project builds against a validated Story Complete universe. It consumes the graph as a read-only specification; it does not author or modify nodes.
 
-### Step 1 — Export the universe context
+### Step 1 — Run the init command
 
-From the Story Complete repository, export the target universe:
-
-```bash
-python tools/nsm_context.py export --universe {universe-name} --output path/to/impl-project/story-spec/context.md
-```
-
-This produces the serialized NSM graph — all nodes, all connections, schema version — in a single Claude-friendly file.
-
-### Step 2 — Install the CLAUDE.md template
-
-Copy `templates/CLAUDE.md` from this repository to the root of the implementation project:
+From the Story Complete repository, with the target universe validated (`python nsm/validate.py --universe {universe-name}`):
 
 ```bash
-cp templates/CLAUDE.md path/to/impl-project/CLAUDE.md
+python tools/init_impl_project.py --universe {universe-name} --output path/to/impl-project
 ```
 
-The template references `story-spec/context.md` by convention. Do not rename that file or move it out of `story-spec/`. Claude reads it at the start of every implementation session — no manual configuration required.
+This writes `story-spec/context.md` (the authoring view) and `story-spec/universe.json` (every node and edge) under the output folder, creating the folder if it is missing. It installs `templates/CLAUDE.md` as `CLAUDE.md` only when the project has none; an existing `CLAUDE.md` is left as it is. It exits 2 if the universe root cannot be resolved and 1 if the universe does not exist, and in both cases writes nothing.
 
-### Step 3 — Conventions the template assumes
+The template references the `story-spec/` files by convention. Do not rename them or move them out of `story-spec/`. Claude reads them at the start of every implementation session — no manual configuration required.
+
+### Step 2 — Conventions the template assumes
 
 | Convention | Path |
 |---|---|
-| Serialized universe context | `story-spec/context.md` |
+| Authoring view of the universe (state, gaps) | `story-spec/context.md` |
+| Full graph: every node, its prose sections and every edge | `story-spec/universe.json` |
 | CLAUDE.md template (source) | `templates/CLAUDE.md` in this repo |
 | CLAUDE.md (destination) | root of the implementation project |
 
-The template contains no user-fillable placeholders. Universe name, schema version, and all node IDs are discovered by Claude from `story-spec/context.md` at session start.
+The template contains no user-fillable placeholders. Universe name, schema version, and all node IDs are discovered by Claude from `story-spec/universe.json` at session start.
 
-### Step 4 — Re-export when the spec changes
+### Step 3 — Re-export when the spec changes
 
-Whenever a Story Complete universe is updated and merged, re-run the export and commit the updated `story-spec/context.md` in the implementation project. Implementation sessions started before the re-export are working against a stale spec.
+Whenever a Story Complete universe is updated and merged, re-run the command from Step 1 with the same arguments and commit the updated `story-spec/` files in the implementation project. It rewrites both files and keeps your `CLAUDE.md`. Implementation sessions started before the re-export are working against a stale spec.
 
 ---
 

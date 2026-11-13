@@ -10,6 +10,37 @@ written; a changelog records what was true at the time.
 
 ---
 
+## [Unreleased — one command starts an implementation project] — 2026-11-13
+
+`python tools/init_impl_project.py --universe <name> --output <dir>` now sets up an
+implementation project in one step: the spec export in `story-spec/` and a `CLAUDE.md` that
+describes it. Before, that was two manual steps in `docs/SETUP.md`, and the `CLAUDE.md` they
+installed told sessions that `story-spec/context.md` held the whole graph when it holds only the
+authoring view.
+
+### Added
+- **`tools/init_impl_project.py`**: writes `story-spec/context.md` (the authoring export) and
+  `story-spec/universe.json` (every node and edge), and copies `templates/CLAUDE.md` to
+  `<dir>/CLAUDE.md` only when the project has none. `story-spec/` is rewritten on every run; an
+  existing `CLAUDE.md` is kept and reported. An unknown universe exits 1 and an unresolvable
+  universe root exits 2 (BR-G12), both before anything is written. It calls the two exporters
+  in-process and runs no validator. The ROADMAP item spelled it `init-impl-project.py`; the
+  file name uses an underscore, like the other tools.
+- `scene.implementation-project-initialized` in the self-model, attached to
+  `object.authoring-context`.
+
+### Changed
+- `templates/CLAUDE.md` now says what each `story-spec/` file holds, and points sessions at
+  `story-spec/universe.json` for node IDs and each scene's `## Expected Outcomes`.
+- `docs/SETUP.md` § "Starting an Implementation Project": the manual export and copy steps are
+  replaced by the one command, the conventions table gains a `story-spec/universe.json` row, and
+  the wrong claim that `context.md` holds all nodes and connections is gone.
+
+### Removed
+- The "Implementation Project Templates" item from `docs/ROADMAP.md` (it moved here).
+
+---
+
 ## [Unreleased — SPIDR is Mike Cohn's] — 2026-11-07
 
 The SPIDR gate now uses Mike Cohn's five splits: Spike, Paths, Interfaces, Data, Rules

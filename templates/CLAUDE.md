@@ -2,7 +2,20 @@
 
 This project implements against a validated Story Complete universe. The spec lives upstream; your job is to build from it.
 
-Read `story-spec/context.md` before doing any implementation work. That file is the serialized NSM graph for this project — universe name, schema version, all nodes, all connections. Every spec claim in this session must trace to a node ID found there.
+Read `story-spec/context.md` before doing any implementation work, then look up node detail in `story-spec/universe.json`. Every spec claim in this session must trace to a node ID found in `story-spec/universe.json`.
+
+---
+
+## What Is in `story-spec/`
+
+Both files are read-only exports of one universe. Each holds something the other does not.
+
+| File | What it holds | Use it for |
+|---|---|---|
+| `story-spec/universe.json` | Every node (ID, header, prose sections — including each scene's `## Expected Outcomes`) and every edge | Node IDs, acceptance criteria, connections, rules |
+| `story-spec/context.md` | The authoring view: character state continuity, satisfiable world state, graph gaps, schema quick reference | Where each character's arc stands, which world states are producible, what is still a stub or a gap |
+
+`context.md` is a summary. It does not carry node prose, so it cannot tell you what a scene's expected outcomes are — read `universe.json` for that.
 
 ---
 
@@ -67,7 +80,7 @@ Typed preconditions like `{ "source": "scene.profile-completion", "outcome": "pr
 ## Before Starting Any Task
 
 **Implementing a feature:**
-1. Read `story-spec/context.md`
+1. Read `story-spec/context.md` for the current state, then `story-spec/universe.json` for node detail
 2. Find the `object.*` node for the capability — read its `outcomes`, `depends_on`, and `## What It Does Not Do`
 3. Read every `scene.*` that references this object
 4. Read the `rule.*` nodes in `rules_in_effect` for those scenes
@@ -113,7 +126,7 @@ These are not preferences. Violating them means the implementation diverges from
 
 **Never:**
 - Modify files in `story-spec/` — they are read-only exports from upstream
-- Invent node IDs that do not exist in `story-spec/context.md`
+- Invent node IDs that do not exist in `story-spec/universe.json`
 - Add implementation constraints that contradict a `rule.assertion`
 - Suppress or skip adversarial cases from `## When It Goes Wrong`
 - Reference framework or technology names when making spec claims — those belong in implementation code
