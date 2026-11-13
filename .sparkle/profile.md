@@ -164,4 +164,4 @@ nsm-mcp
 | stack | value | pyproject.toml, requirements.txt, requirements-dev.txt, .github/workflows/validate.yml, .github/workflows/release.yml, action.yml | blob 36e4e9d268ab, blob 9ae0ed6843bf, blob 4273acdc8aa0, blob a7cedb40a4e6, blob 7f821e2a7ad0, blob 4d49c882c52b |
 | external-systems | value | .github/workflows/release.yml, .github/workflows/validate.yml, action.yml, plugin/.mcp.json, tools/mcp_server.py | blob 7f821e2a7ad0, blob a7cedb40a4e6, blob 4d49c882c52b, blob b72b3de49f7c, blob 01158092043c |
 | commands | value | pyproject.toml, requirements-dev.txt, .github/workflows/validate.yml, .github/workflows/release.yml | blob 36e4e9d268ab, blob 4273acdc8aa0, blob a7cedb40a4e6, blob 7f821e2a7ad0 |
-| known-failures | value | ran at ignite on origin/main | 2026-11-11 |
+| known-failures | value | ran at ignite on origin/main | 2026-11-13 |

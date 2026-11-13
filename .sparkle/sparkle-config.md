@@ -4,9 +4,9 @@
 
 This section is auto-managed by `/sparkle:ignite`. Do not edit manually.
 
-- **Sparkle Version**: 21.0.0
+- **Sparkle Version**: 24.0.0
 - **Initialized**: 2026-11-11
-- **Last Updated**: 2026-11-11
+- **Last Updated**: 2026-11-13
 
 ## Git & Branching (v2)
 
