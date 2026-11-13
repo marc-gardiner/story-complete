@@ -9,6 +9,8 @@ status: COMPLETE
 **Status**: COMPLETE
 **Closed out**: .sparkle/completed/init-impl-project-closeout.md
 **Completed**: 2026-11-13
+**PR Created**: YES
+**PR URL**: https://github.com/marc-gardiner/story-complete/pull/198
 **Roadmap**: init-impl-project
 **Branch**: feat/init-impl-project
 **Worktree**: ~/sparkle-wt/story-complete/feat-init-impl-project
