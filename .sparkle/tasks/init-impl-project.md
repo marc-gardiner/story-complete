@@ -1,12 +1,14 @@
 ---
 slug: init-impl-project
 feature: init-impl-project
-status: INITIALIZED
+status: COMPLETE
 ---
 
 # init-impl-project: Implementation project scaffolding script
 
-**Status**: INITIALIZED
+**Status**: COMPLETE
+**Closed out**: .sparkle/completed/init-impl-project-closeout.md
+**Completed**: 2026-11-13
 **Roadmap**: init-impl-project
 **Branch**: feat/init-impl-project
 **Worktree**: ~/sparkle-wt/story-complete/feat-init-impl-project
