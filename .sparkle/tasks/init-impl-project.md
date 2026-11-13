@@ -263,8 +263,8 @@ Not in Scout's list, and touched only if unavoidable: `nsm/test/test.golden-stor
     - documentation-accuracy | enforce | scripts/doc-accuracy.sh | 25 | 0 | fail
     - naming-glossary | advise | scripts/glossary-lint.sh | - | 0 | skipped — no glossary built: main has no .sparkle/c4/c4-glossary.md
     - test-effectiveness | enforce | scripts/adversarial-guard.sh | yes | yes | pass
-    - process-integrity | enforce | scripts/commit-guard.sh | - | yes | pending
+    - process-integrity | enforce | scripts/commit-guard.sh | yes | yes | pass
   quality_off_by_default: 33
-  phase_gate: {verdict: pending}
+  phase_gate: {verdict: approved, by: human, at: 2026-11-13T20:36:57Z}
 ```
 
