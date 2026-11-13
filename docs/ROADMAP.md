@@ -705,12 +705,6 @@ Authored Mermaid diagrams in `docs/` describing Story Complete's own pipeline an
 
 Story Complete produces the validated graph. Ecosystem integrations are the surfaces through which that graph connects to adjacent tooling.
 
-### Implementation Project Templates
-
-- [ ] `tools/init-impl-project.py` — scaffolding script: accepts `--universe <name>` and `--output <dir>`; runs `nsm-context export`, copies `templates/CLAUDE.md`, creates `story-spec/`
-
----
-
 ### OpenSpec `[priority]`
 
 - [ ] `--slice openspec` flag: emit per-capability `spec.md` files in OpenSpec SHALL-statement format derived from `scene.expected_outcomes[]`

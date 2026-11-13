@@ -108,6 +108,7 @@ universes/story-complete/
     ├── scene.universe-fixture-passes.md (active)
     ├── scene.ai-context-injected.md (active)
     ├── scene.authoring-context-exported.md (active)
+    ├── scene.implementation-project-initialized.md (active)
     ├── scene.contradiction-flagged.md (active)
     ├── scene.contradiction-resolved.md (active)
     ├── scene.gherkin-exported.md (active)

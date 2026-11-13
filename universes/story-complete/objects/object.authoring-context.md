@@ -17,7 +17,7 @@
   "depends_on": ["object.nsm-validator"],
   "tags": ["story-complete", "product-governance"],
   "connections": {
-    "scenes": ["scene.authoring-context-exported"],
+    "scenes": ["scene.authoring-context-exported", "scene.implementation-project-initialized"],
     "depends_on": ["object.nsm-validator"]
   }
 }
@@ -67,4 +67,4 @@ The authoring context depends on `object.nsm-validator` having run recently enou
 
 ## Connections
 
-`object.authoring-context` is exercised in `scene.authoring-context-exported`.
+`object.authoring-context` is exercised in `scene.authoring-context-exported` and, when the export is handed on to a project that builds from the spec, in `scene.implementation-project-initialized`.

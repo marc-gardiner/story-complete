@@ -36,3 +36,4 @@ universes/**/*.jsonl
 health-checks/
 
 .sparkle/.local/
+.sparkle/.test-logs/

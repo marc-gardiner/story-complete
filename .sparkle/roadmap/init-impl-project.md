@@ -1,6 +1,6 @@
 ---
 version: next
-status: planned
+status: complete
 priority: medium
 created: 2026-11-13
 success_criteria:
